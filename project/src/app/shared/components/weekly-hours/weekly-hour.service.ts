@@ -380,8 +380,10 @@ export class AvailabilityService {
             const date = new Date(data);
             const hours = date.getUTCHours();
             const minutes = date.getUTCMinutes();
-            let ampm = hours >= 12 ? 'PM' : 'AM';
-            let formattedTime = hours + ':' + minutes  + ' ' + ampm;
+            // Format as HH:mm (24-hour format)
+            const formattedHours = hours.toString().padStart(2, '0');
+            const formattedMinutes = minutes.toString().padStart(2, '0');
+            let formattedTime = formattedHours + ':' + formattedMinutes;
             return formattedTime
         } catch (e) {
             return { data }
@@ -1402,7 +1404,7 @@ export class AvailabilityService {
 
         // Format the resulting date and time
         const formattedDateTime = combinedDateTimeLocal.toFormat("yyyy-MM-dd'T'HH:mm:ssZZZ");
-        const formattedTime = timeUTC.setZone(localTimeZone).toFormat('h:mm a');
+        const formattedTime = timeUTC.setZone(localTimeZone).toFormat('HH:mm');
 
         return {
             date: this.convertToDateISOString(formattedDateTime).split('T')[0],

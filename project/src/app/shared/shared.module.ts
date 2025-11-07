@@ -91,6 +91,8 @@ import { ChangePasswordComponent } from '../core/components/change-password/chan
 import { AiHiringAssistantPopupComponent } from './components/ai-hiring-assistant-popup/ai-hiring-assistant-popup.component';
 import { UserCertificateComponent } from './components/user-certificate/user-certificate.component';
 import { PostJobService } from '../features/company/job-post/post-job.service';
+import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
+import { CodingTestComponent } from './components/coding-test/coding-test.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -163,7 +165,8 @@ import { PostJobService } from '../features/company/job-post/post-job.service';
     ViewAllNotificationsComponent,
     ChangePasswordComponent,
     AiHiringAssistantPopupComponent,
-    UserCertificateComponent
+    UserCertificateComponent,
+    CodingTestComponent
   ],
   imports: [
     FullCalendarModule,
@@ -183,7 +186,8 @@ import { PostJobService } from '../features/company/job-post/post-job.service';
     NgxDocViewerModule,
     NgOtpInputModule,
     AutoCompleteModule,
-    NgxMaskDirective
+    NgxMaskDirective,
+    MonacoEditorModule.forRoot()
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
@@ -273,7 +277,9 @@ import { PostJobService } from '../features/company/job-post/post-job.service';
     ViewAllNotificationsComponent,
     ChangePasswordComponent,
     AiHiringAssistantPopupComponent,
-    UserCertificateComponent
+    UserCertificateComponent,
+    CodingTestComponent,
+    MonacoEditorModule
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, PostJobService, provideNgxMask()]
 })

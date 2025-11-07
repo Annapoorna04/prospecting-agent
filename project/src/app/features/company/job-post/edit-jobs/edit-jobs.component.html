@@ -893,11 +893,58 @@
                             Please select a difficulty level.
                         </small>
                     </div>
+
+                    <div class="col-lg-3 col-md-6 d-flex flex-column justify-content-end h-100"
+                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
+                        <label for="coding-facial-tracking" style="display: block; margin-bottom: 8px;">Facial expression tracking</label>
+                        <label class="switch">
+                            <input type="checkbox" id="coding-facial-tracking" [(ngModel)]="isFacialTracking"
+                                (ngModelChange)="onFacialTrackingToggleChange()" [ngModelOptions]="{standalone: true}">
+                            <div class="slider round">
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6"
+                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
+                        <label class="form-label">Coding Interview Time (minutes)<span class="required">*</span></label>
+                        <input type="number" class="form-control"
+                            [formControl]="jobPostInterviewFormGroup.controls.codingInterviewTime"
+                            placeholder="Enter time in minutes" min="1" step="1" />
+                        <small class="block text-danger" *ngIf="jobPostInterviewFormGroup.controls.codingInterviewTime?.invalid &&
+                                jobPostInterviewFormGroup.controls.codingInterviewTime?.touched">
+                            Please enter coding interview time.
+                        </small>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6"
+                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
+                        <label class="form-label">Pass Percentage<span class="required">*</span></label>
+                        <input type="number" class="form-control"
+                            [formControl]="jobPostInterviewFormGroup.controls.codingTestPassPercentage"
+                            placeholder="Enter pass percentage" min="1" max="100" step="1" />
+                        <small class="block text-danger" *ngIf="jobPostInterviewFormGroup.controls.codingTestPassPercentage?.invalid &&
+                                jobPostInterviewFormGroup.controls.codingTestPassPercentage?.touched">
+                            Please enter pass percentage.
+                        </small>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6"
+                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
+                        <label class="form-label">Attempts<span class="required">*</span></label>
+                        <input type="number" class="form-control"
+                            [formControl]="jobPostInterviewFormGroup.controls.codingTestAttempts"
+                            placeholder="Enter number of attempts" min="1" step="1" />
+                        <small class="block text-danger" *ngIf="jobPostInterviewFormGroup.controls.codingTestAttempts?.invalid &&
+                                jobPostInterviewFormGroup.controls.codingTestAttempts?.touched">
+                            Please enter number of attempts.
+                        </small>
+                    </div>
                 </div>
 
                 @if(jobPostInterviewFormGroup.get('interviewType')?.value !== 1){
                 <div class="row py-3 mb-3" style="margin-top:10px"
-                    *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical' || jobPostInterviewFormGroup.get('interviewType')?.value === 4">
+                    *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical' && jobPostInterviewFormGroup.get('interviewType')?.value !== 4">
                     <div class="related-skill-set-label">Related Skill Set</div>
                     <label class="form-label interviewer-exp-label">Add interviewer experience for each skill <span
                             class="required">*</span></label>

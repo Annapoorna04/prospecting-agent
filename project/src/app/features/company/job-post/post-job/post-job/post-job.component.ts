@@ -2456,6 +2456,10 @@ export class PostJobComponent implements OnInit {
     if (data.interviewType === 4) {
       data.interviewingType = 'Technical';
       data.isCodeTest = true;
+      data.codingInterviewTime = this.jobPostInterviewFormGroup.get('codingInterviewTime')?.value ?? null;
+      data.codingTestPassPercentage = this.jobPostInterviewFormGroup.get('codingTestPassPercentage')?.value ?? null;
+      data.codingTestAttempts = this.jobPostInterviewFormGroup.get('codingTestAttempts')?.value ?? null;
+      data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
     } else if (data.interviewType === 2 && !data.interviewingType) {
       data.interviewingType = 'Technical';
       data.isCodeTest = this.isCodingTestEnabled;
@@ -2633,6 +2637,9 @@ export class PostJobComponent implements OnInit {
       data.difficultyLevel = difficultyMapping[this.autoLevel];
     }
     data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
+    data.codingInterviewTime = this.jobPostInterviewFormGroup.get('codingInterviewTime')?.value ?? null;
+    data.codingTestPassPercentage = this.jobPostInterviewFormGroup.get('codingTestPassPercentage')?.value ?? null;
+    data.codingTestAttempts = this.jobPostInterviewFormGroup.get('codingTestAttempts')?.value ?? null;
     data.isIdVerifiedInterviewer = this.IsVerifiedExternalInterviewer;
     data.maxCandidatesAccept = this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.value;
     data.interviewerExperence = this.jobPostInterviewFormGroup.get('interviewerExperence')?.value;
@@ -3100,6 +3107,15 @@ export class PostJobComponent implements OnInit {
     this.isAutomaticOriginalState = this.isAutomatic;
     this.byPassSkillSet = intMedia?.byPassSkillSet || false;
     this.isFacialTracking = intMedia?.isFacialTracking || false;
+    if (intMedia?.codingInterviewTime !== undefined && intMedia?.codingInterviewTime !== null) {
+      selectedFormGroup.get('codingInterviewTime')?.setValue(intMedia.codingInterviewTime);
+    }
+    if (intMedia?.codingTestPassPercentage !== undefined && intMedia?.codingTestPassPercentage !== null) {
+      selectedFormGroup.get('codingTestPassPercentage')?.setValue(intMedia.codingTestPassPercentage);
+    }
+    if (intMedia?.codingTestAttempts !== undefined && intMedia?.codingTestAttempts !== null) {
+      selectedFormGroup.get('codingTestAttempts')?.setValue(intMedia.codingTestAttempts);
+    }
     if (intMedia?.interviewType === 4) {
       this.isCodingTestEnabled = true;
       selectedFormGroup.get('isCodeTest')?.setValue(true);
@@ -6267,7 +6283,10 @@ export class PostJobComponent implements OnInit {
       technicalAbilty: 3,
       attitude: 3,
       presentation: 3,
-      appearance: 3
+      appearance: 3,
+      codingInterviewTime: null,
+      codingTestPassPercentage: null,
+      codingTestAttempts: null
     };
     switch (roundOption.interviewType) {
       case 1:
@@ -6588,6 +6607,9 @@ export class PostJobComponent implements OnInit {
           interviewerRelevantExperience: codingTestSkills.map((skill: any) => skill.intRelExp),
           Mandatory: codingTestSkills.map((skill: any) => skill.isMandatory),
           difficultyLevels: 'Intermediate',
+          codingInterviewTime: 30,
+          codingTestPassPercentage: 50,
+          codingTestAttempts: 1,
           jobPostID: 0,
           jobPostInterviewDetailID: 0,
           botInterviewLevel: null,

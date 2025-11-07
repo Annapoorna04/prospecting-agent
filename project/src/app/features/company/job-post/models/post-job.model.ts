@@ -298,10 +298,13 @@ export interface IJobPostInterviewDetails {
     interviewRoundSkills: IJobPostInterviewerSkills[],
     jobPostBotInterviewRoundSkillDetails: [],
     IsVerifiedExternalInterviewer: boolean | null,
-    internalInterviewerIds: number[] | null
+    internalInterviewerIds: number[] | null,
     hourlyRate: number | null,
     difficultyLevels?: string | null,
-    isCodeTest?: boolean | null;
+    isCodeTest?: boolean | null,
+    codingInterviewTime?: number | null,
+    codingTestPassPercentage?: number | null,
+    codingTestAttempts?: number | null;
 }
 
 export interface IJobPostInterviewDetailsControls {
@@ -337,6 +340,9 @@ export interface IJobPostInterviewDetailsControls {
     hourlyRate: FormControl<number | null>,
     difficultyLevels: FormControl<string | null>;
     isCodeTest?:FormControl<boolean | null>;
+    codingInterviewTime: FormControl<number | null>;
+    codingTestPassPercentage: FormControl<number | null>;
+    codingTestAttempts: FormControl<number | null>;
 }
 
 export interface IInterviewType {

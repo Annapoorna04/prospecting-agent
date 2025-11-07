@@ -344,15 +344,32 @@
                       <div class="interview-details-value">
                         {{ getRoundInterviewType(i) || 'N/A' }}
                       </div>
+                      <!-- For Virtual interviews: Add Actual End time below Interview type -->
+                      <div *ngIf="isVirtualInterview(i)" class="interview-details-label" style="margin-top: 8px;">Actual end time</div>
+                      <div *ngIf="isVirtualInterview(i)" class="interview-details-value">{{ getRoundActualEndTime(i) || 'N/A' }}</div>
                     </div>
-                    <div *ngIf="!isNotShortlistedRound(i)" class="interview-details-col">
-                      <div class="interview-details-label">Start time</div>
-                      <div class="interview-details-value">{{ getRoundStartTime(i) || 'N/A' }}</div>
-                    </div>
-                    <div *ngIf="!isNotShortlistedRound(i)" class="interview-details-col">
-                      <div class="interview-details-label">End time</div>
-                      <div class="interview-details-value">{{ getRoundEndTime(i) || 'N/A' }}</div>
-                    </div>
+                    <!-- For Virtual interviews: Show Schedule start time and Actual start time -->
+                    <ng-container *ngIf="isVirtualInterview(i)">
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Schedule start time</div>
+                        <div class="interview-details-value">{{ getRoundStartTime(i) || 'N/A' }}</div>
+                      </div>
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Actual start time</div>
+                        <div class="interview-details-value">{{ getRoundActualStartTime(i) || 'N/A' }}</div>
+                      </div>
+                    </ng-container>
+                    <!-- For non-Virtual interviews: Show Start time and End time -->
+                    <ng-container *ngIf="!isVirtualInterview(i)">
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Start time</div>
+                        <div class="interview-details-value">{{ getRoundStartTime(i) || 'N/A' }}</div>
+                      </div>
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">End time</div>
+                        <div class="interview-details-value">{{ getRoundEndTime(i) || 'N/A' }}</div>
+                      </div>
+                    </ng-container>
                   </div>
 
                   <div class="interview-details-row" *ngIf="!isNotShortlistedRound(i) && isBotInterview(i)">
@@ -480,9 +497,11 @@
                       (click)="viewInterviewScore()">
                       View detailed analysis
                     </button>
+                    
+                    <!-- View Existing Coding Test Results -->
                     <img class="feedback-btn coding-test-btn"
-                      *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && (getRoundInterviewType(i) === 'Coding Test' || (getRoundInterviewType(i) === 'Virtual' && allInterviewRoundDetails[i]?.codingFeedback?.length))"
-                      (click)="openCodingTestDialog()" title="View Coding Test Result" src="assets/images-v2/codingtestresult.svg"
+                      *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && allInterviewRoundDetails[i]?.codingFeedback?.length"
+                      (click)="viewCodingTestResults(i)" title="View Coding Test Results" src="assets/images-v2/codingtestresult.svg"
                       alt="Coding Test Result">
                   </div>
                            </div>
@@ -947,3 +966,6 @@
           <button pButton type="button" label="Copy/Send Link" style="background-color: #1ba80f;" (click)="copyLinkOnly()"></button>
        </ng-template>
     </p-dialog>
+
+<!-- Coding Test Component - Now navigates to full-page coding-interview route -->
+<!-- No longer needed as popup, navigation happens via router -->

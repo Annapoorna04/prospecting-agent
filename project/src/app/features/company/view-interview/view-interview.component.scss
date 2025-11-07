@@ -1322,6 +1322,18 @@
                     line-height: 24px; /* 200% */
                   }
 
+                  // Special styling for coding test start button
+                  &.coding-test-start-btn {
+                    border: 1px solid #4fc3f7;
+                    color: #4fc3f7;
+                    background: rgba(79, 195, 247, 0.05);
+                    
+                    &:hover {
+                      background: rgba(79, 195, 247, 0.15);
+                      opacity: 1;
+                    }
+                  }
+
                   &:hover {
                     opacity: 0.8;
                   }

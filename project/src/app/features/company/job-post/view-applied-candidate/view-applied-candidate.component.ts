@@ -3597,7 +3597,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       createdBY: this.loginData.email,
       startTime: utcDate.toISOString()
     };
-    this.scheduleBotInterviewManually(interviewData);
+    
+    // Check if it's a coding test and call appropriate endpoint
+    if (this.isCodingTest(this.selectedApplicantData)) {
+      this.scheduleCodingInterviewManually(interviewData);
+    } else {
+      this.scheduleBotInterviewManually(interviewData);
+    }
     this.showConfirmationDialog = false;
   }
   scheduleBotInterviewManually(interviewData: any) {
@@ -3618,6 +3624,29 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           severity: 'error',
           summary: 'Error',
           detail: 'Failed to Schedule Bot Interview'
+        });
+      }
+    });
+  }
+
+  scheduleCodingInterviewManually(interviewData: any) {
+    this.loader.showLoading();
+    this.companySerice.scheduleCodingInterview(interviewData).subscribe({
+      next: (response) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Coding Test Scheduled Successfully'
+        });
+        this.fetchAllCandidate();
+      },
+      error: (err) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to Schedule Coding Test'
         });
       }
     });
@@ -4095,6 +4124,26 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (!appliedListData?.interviewType) return false;
     const interviewTypeName = this.getInterviewTypeName(appliedListData.interviewType);
     return interviewTypeName?.toLowerCase().includes('bot');
+  }
+
+  // Method to check if an interview is a Coding Test
+  isCodingTest(appliedListData: any): boolean {
+    if (!appliedListData?.interviewType) return false;
+    const interviewTypeName = this.getInterviewTypeName(appliedListData.interviewType);
+    return interviewTypeName?.toLowerCase().includes('coding test') || appliedListData.interviewType === 4;
+  }
+
+  // Method to check if an interview is Bot or Coding Test (both behave like bot)
+  isBotOrCodingTest(appliedListData: any): boolean {
+    return this.isBotInterview(appliedListData) || this.isCodingTest(appliedListData);
+  }
+
+  // Method to get the schedule button text based on interview type
+  getScheduleButtonText(appliedListData: any): string {
+    if (this.isCodingTest(appliedListData)) {
+      return 'Schedule Coding Test';
+    }
+    return 'Schedule Interview';
   }
   candiateItems(data: any) {
     const interviewTypeName = this.getInterviewTypeName(data?.interviewType);

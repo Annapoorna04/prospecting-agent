@@ -316,14 +316,14 @@
                         <!-- Regular Interview Info -->
                         <ng-template #regularInterviewInfo>
                            <div>
-                              <div style="font-size: 11px; color: #797979;">Interview Date</div>
+                              <div style="font-size: 11px; color: #797979;">Scheduled Date & Time</div>
                               <div style="font-size: 12px;">
-                                 {{ !interviewData?.localDate ? 'N/A' : interviewData?.localDate |
-                                 date:'mediumDate' }}
+                                 {{ !interviewData?.localDate ? 'N/A' : interviewData?.localDate | date:'MMM d, yyyy' }}; {{ interviewData?.localTime || 'N/A' }}
                               </div>
                            </div>
-                           <div>
-                              <div style="font-size: 11px; color: #797979">Start Time</div>
+                           <!-- Show Actual Start Time for interviewType: 2 -->
+                           <div *ngIf="interviewData?.interviewType === 2 && interviewData?.actualStartTime">
+                              <div style="font-size: 11px; color: #797979">Actual Start Time</div>
                               <div style="font-size: 12px;">
                                  {{ convertUtcToUserTimezone24Hr(interviewData) || 'N/A' }}
                               </div>

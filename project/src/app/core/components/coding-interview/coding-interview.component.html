@@ -1,0 +1,373 @@
+<hb-spinner></hb-spinner>
+
+<!-- Terms and Conditions Screen -->
+<div class="terms-container" *ngIf="viewTermAndConditions">
+  <div class="terms-content">
+    <div class="terms-header">
+      <img src="/assets/app-images/logo.png" alt="Logo" class="logo">
+      <h2>Coding Interview - Terms & Conditions</h2>
+    </div>
+    
+    <div class="terms-body" [innerHTML]="termsContent"></div>
+    
+    <div class="terms-actions">
+      <label class="checkbox-container">
+        <input type="checkbox" [(ngModel)]="TandCChecked">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">I accept the terms and conditions</span>
+      </label>
+      
+      <button class="btn-primary" (click)="acceptTerms()" [disabled]="!TandCChecked">
+        Continue
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Camera Setup Screen -->
+<div class="setup-container" *ngIf="!viewTermAndConditions && !showInterviewModal">
+  <div class="setup-content">
+    <div class="setup-header">
+      <img src="/assets/app-images/logo.png" alt="Logo" class="logo">
+      <h2>Setup Your Camera and Screen</h2>
+    </div>
+    
+    <div class="video-preview">
+      <video #videoElement autoplay muted playsinline class="camera-preview"></video>
+      <div class="status-indicator" [ngClass]="{'active': isCameraOn && isScreenSharingActive}">
+        <i class="pi pi-circle-fill"></i>
+        <span>{{ isCameraOn && isScreenSharingActive ? 'Ready' : 'Setting up...' }}</span>
+      </div>
+    </div>
+    
+    <div class="setup-info">
+      <div class="info-item" [ngClass]="{'active': isCameraOn}">
+        <i class="pi pi-camera"></i>
+        <span>Camera {{ isCameraOn ? 'Active' : 'Inactive' }}</span>
+      </div>
+      <div class="info-item" [ngClass]="{'active': isScreenSharingActive}">
+        <i class="pi pi-desktop"></i>
+        <span>Screen {{ isScreenSharingActive ? 'Active' : 'Inactive' }}</span>
+      </div>
+    </div>
+    
+    <div class="setup-actions">
+      <button class="btn-secondary" (click)="setupCameraAndScreen()">
+        <i class="pi pi-refresh"></i>
+        Retry Setup
+      </button>
+      <button class="btn-primary" (click)="startInterview()" [disabled]="!isCameraOn || !isScreenSharingActive">
+        <i class="pi pi-play"></i>
+        Start Coding Interview
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Main Interview Screen -->
+<div class="interview-container" *ngIf="showInterviewModal && !interviewCompleted">
+  <div class="interview-header">
+    <div class="header-left">
+      <img src="/assets/app-images/logo.png" alt="Logo" class="logo-small">
+      <span class="interview-title">Coding Interview</span>
+    </div>
+    
+    <div class="header-center">
+      <div class="timer" [ngClass]="{'warning': timeLeft < 300, 'danger': timeLeft < 60}">
+        <i class="pi pi-clock"></i>
+        <span>{{ formatTime(timeLeft) }}</span>
+      </div>
+    </div>
+    
+    <div class="header-right">
+      <!-- Submit button moved to bottom -->
+    </div>
+  </div>
+  
+  <div class="interview-content">
+    <!-- Left Panel - Question -->
+    <div class="left-panel">
+      <div class="panel-content">
+        <!-- Camera Preview - Moved to Top -->
+        <div class="camera-preview-small">
+          <video #interviewVideoElement autoplay muted playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+          <div class="recording-indicator" *ngIf="isRecording">
+            <i class="pi pi-circle-fill"></i>
+            <span>Recording</span>
+          </div>
+          <div class="upload-indicator" *ngIf="isUploading">
+            <i class="pi pi-cloud-upload"></i>
+            <span>Uploading ({{ uploadProgress }})</span>
+          </div>
+          <div class="violation-counter" *ngIf="violationCount > 0">
+            <i class="pi pi-exclamation-triangle"></i>
+            <span>{{ violationCount }} Violation{{ violationCount > 1 ? 's' : '' }}</span>
+          </div>
+        </div>
+        
+        <!-- Question Section - Moved to Bottom -->
+        <div class="question-section">
+          <div class="section-header" (click)="toggleQuestionPanel()">
+            <h3>
+              <i class="pi pi-question-circle"></i>
+              Problem Description
+            </h3>
+            <i class="pi" [ngClass]="isQuestionPanelVisible ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          </div>
+          
+          <div class="section-content" *ngIf="isQuestionPanelVisible">
+            <div *ngIf="isGeneratingQuestion" class="loading-state">
+              <i class="pi pi-spin pi-spinner"></i>
+              <p>Loading question...</p>
+            </div>
+            
+            <div *ngIf="!isGeneratingQuestion && challengeText" class="question-content">
+              <h4 class="question-title">{{ challengeText.title }}</h4>
+              
+              <div class="difficulty-badge" [ngClass]="'difficulty-' + difficulty.toLowerCase()">
+                {{ difficulty }}
+              </div>
+              
+              <div class="question-description">
+                <p>{{ challengeText.description }}</p>
+              </div>
+              
+              <div class="question-tags" *ngIf="challengeText.tags && challengeText.tags.length">
+                <span class="tag" *ngFor="let tag of challengeText.tags">
+                  {{ tag }}
+                </span>
+              </div>
+              
+              <div class="test-cases-section" *ngIf="challengeText.testCases && challengeText.testCases.length">
+                <h5>
+                  <i class="pi pi-check-circle"></i>
+                  Test Cases
+                </h5>
+                <div class="test-case" *ngFor="let testCase of challengeText.testCases; let i = index">
+                  <div class="test-case-header">Test Case {{ i + 1 }}</div>
+                  <div class="test-case-content">
+                    <div class="test-input">
+                      <strong>Input:</strong> {{ testCase.input }}
+                    </div>
+                    <div class="test-output">
+                      <strong>Expected Output:</strong> {{ testCase.expectedOutput }}
+                    </div>
+                    <div class="test-explanation" *ngIf="testCase.explanation">
+                      <strong>Explanation:</strong> {{ testCase.explanation }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Build Results Section -->
+        <div class="build-results-section" *ngIf="buildResults">
+          <div class="section-header">
+            <h3>
+              <i class="pi pi-code"></i>
+              Build Results
+            </h3>
+            <button class="close-results-btn" (click)="buildResults = null; isQuestionPanelVisible = true" title="Close results">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+          
+          <div class="section-content">
+            <div class="build-score-display" [ngClass]="getBuildScoreClass()">
+              <div class="score-info">
+                <span class="score-value">{{ buildResults.score }}</span>
+                <span class="score-separator">/</span>
+                <span class="score-total">{{ buildResults.totalScore }}</span>
+              </div>
+              <div class="score-percentage">
+                {{ getBuildScorePercentage() }}%
+              </div>
+            </div>
+            
+            <div class="build-feedback" *ngIf="buildResults.feedback">
+              <p>{{ buildResults.feedback }}</p>
+            </div>
+            
+            <div class="build-test-results" *ngIf="buildResults.testCases && buildResults.testCases.length">
+              <h5>
+                <i class="pi pi-list"></i>
+                Test Results
+              </h5>
+              <div class="build-test-item" *ngFor="let testResult of buildResults.testCases">
+                <div class="build-test-header" [ngClass]="testResult.passed ? 'passed' : 'failed'">
+                  <i class="pi" [ngClass]="testResult.passed ? 'pi-check-circle' : 'pi-times-circle'"></i>
+                  <span>{{ testResult.name }}</span>
+                </div>
+                <div class="build-test-message">
+                  {{ testResult.message }}
+                </div>
+              </div>
+            </div>
+            
+            <button class="btn-clear-results" (click)="buildResults = null">
+              <i class="pi pi-times"></i>
+              Clear Results
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Right Panel - Code Editor -->
+    <div class="right-panel">
+      <div class="editor-header">
+        <div class="editor-title">
+          <i class="pi pi-code"></i>
+          <span>Code Editor</span>
+        </div>
+        <div class="editor-controls">
+          <p-dropdown 
+            [options]="languages" 
+            [(ngModel)]="selectedLanguage" 
+            (onChange)="onLanguageChange($event)"
+            optionLabel="label" 
+            optionValue="value"
+            placeholder="Select Language"
+            [style]="{'width': '180px'}">
+          </p-dropdown>
+        </div>
+      </div>
+      
+      <div class="editor-container">
+        <ngx-monaco-editor
+          [options]="editorOptions"
+          [(ngModel)]="userCode"
+          (onInit)="onEditorInit($event)"
+          class="monaco-editor">
+        </ngx-monaco-editor>
+      </div>
+      
+      <div class="editor-footer">
+        <div class="footer-info">
+          <i class="pi pi-info-circle"></i>
+          <span>Write your solution in {{ selectedLanguage }}. Click Build to test or Submit when ready.</span>
+        </div>
+        <div class="footer-actions">
+          <button class="btn-build" (click)="buildCode()" [disabled]="isBuildingCode || isSubmittingSolution">
+            <i class="pi pi-cog" [class.pi-spin]="isBuildingCode"></i>
+            {{ isBuildingCode ? 'Building...' : 'Build' }}
+          </button>
+          <button class="btn-submit" (click)="showSubmitDialog()" [disabled]="isSubmittingSolution || isBuildingCode">
+            <i class="pi pi-send"></i>
+            Submit Test
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results Screen -->
+<div class="results-container" *ngIf="interviewCompleted">
+  <div class="results-content">
+    <div class="results-header">
+      <img src="/assets/app-images/logo.png" alt="Logo" class="logo">
+      <h2>Interview Completed!</h2>
+    </div>
+    
+    <div class="score-display" [ngClass]="getScoreClass()">
+      <div class="score-circle">
+        <div class="score-value">{{ evaluationResults?.score || 0 }}</div>
+        <div class="score-total">/ {{ evaluationResults?.totalScore || 100 }}</div>
+      </div>
+      <div class="score-percentage">
+        {{ getScorePercentage() }}%
+      </div>
+    </div>
+    
+    <div class="feedback-section" *ngIf="evaluationResults?.feedback">
+      <h3>
+        <i class="pi pi-comment"></i>
+        Feedback
+      </h3>
+      <p>{{ evaluationResults.feedback }}</p>
+    </div>
+    
+    <div class="test-results" *ngIf="evaluationResults?.testCases && evaluationResults.testCases.length">
+      <h3>
+        <i class="pi pi-list"></i>
+        Test Results
+      </h3>
+      <div class="test-result-item" *ngFor="let testResult of evaluationResults.testCases">
+        <div class="test-result-header" [ngClass]="testResult.passed ? 'passed' : 'failed'">
+          <i class="pi" [ngClass]="testResult.passed ? 'pi-check-circle' : 'pi-times-circle'"></i>
+          <span>{{ testResult.name }}</span>
+        </div>
+        <div class="test-result-message">
+          {{ testResult.message }}
+        </div>
+      </div>
+    </div>
+    
+    <div class="results-actions">
+      <button class="btn-close" (click)="closeAndReturnHome()">
+        <i class="pi pi-times"></i>
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Submit Confirmation Dialog -->
+<p-dialog 
+  [(visible)]="showSubmitConfirmation" 
+  [modal]="true" 
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="submit-dialog"
+  [style]="{width: '500px'}">
+  
+  <ng-template pTemplate="header">
+    <h3>Submit Coding Test?</h3>
+  </ng-template>
+  
+  <div class="submit-dialog-content">
+    <i class="pi pi-exclamation-triangle warning-icon"></i>
+    <p>Are you sure you want to submit your coding test?</p>
+    <p class="warning-text">This action cannot be undone.</p>
+    <p *ngIf="timeLeft > 0" class="time-info">Time remaining: {{ formatTime(timeLeft) }}</p>
+  </div>
+  
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="cancelSubmit()" [disabled]="isSubmittingSolution"></button>
+    <button pButton type="button" label="Submit" class="p-button-danger" (click)="confirmSubmit()" [disabled]="isSubmittingSolution"></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Submission Overlay -->
+<div class="submission-overlay" *ngIf="isSubmittingSolution">
+  <div class="submission-card">
+    <div class="submission-animation">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <h3>Evaluating Your Code</h3>
+    <p>Hang tight while we run automated checks and upload your Code. This may take a few minutes.</p>
+  </div>
+</div>
+
+<!-- Warning Popup for Violations -->
+<div class="warning-popup-overlay" *ngIf="showWarningPopup" (click)="closeWarning()">
+  <div class="warning-popup" (click)="$event.stopPropagation()">
+    <div class="warning-icon">
+      <i class="pi pi-exclamation-triangle"></i>
+    </div>
+    <div class="warning-message">
+      {{ warningMessage }}
+    </div>
+    <button class="warning-close-btn" (click)="closeWarning()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+</div>
+
+

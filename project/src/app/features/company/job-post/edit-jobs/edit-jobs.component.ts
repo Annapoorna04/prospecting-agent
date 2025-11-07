@@ -1040,6 +1040,14 @@ export class EditJobsComponent implements OnInit {
     } else {
       data.jobPostBotInterviewRoundSkillDetails = []
     }
+    if (data.interviewType === 4) {
+      data.interviewingType = 'Technical';
+      data.isCodeTest = true;
+      data.codingInterviewTime = this.jobPostInterviewFormGroup.get('codingInterviewTime')?.value ?? null;
+      data.codingTestPassPercentage = this.jobPostInterviewFormGroup.get('codingTestPassPercentage')?.value ?? null;
+      data.codingTestAttempts = this.jobPostInterviewFormGroup.get('codingTestAttempts')?.value ?? null;
+      data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
+    }
     if (
       Number(this.jobPostInterviewFormGroup.get('interviewType')?.value) == 1
     ) {
@@ -1107,6 +1115,9 @@ export class EditJobsComponent implements OnInit {
       data.IsVerifiedExternalInterviewer = false;
       data.internalInterviewerIds = []; // E-bot doesn't support external interviewers
       data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
+      data.codingInterviewTime = this.jobPostInterviewFormGroup.get('codingInterviewTime')?.value ?? null;
+      data.codingTestPassPercentage = this.jobPostInterviewFormGroup.get('codingTestPassPercentage')?.value ?? null;
+      data.codingTestAttempts = this.jobPostInterviewFormGroup.get('codingTestAttempts')?.value ?? null;
       data.skills = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => val.skillID
       );
@@ -2131,6 +2142,27 @@ export class EditJobsComponent implements OnInit {
           disabled: false,
         },
         { nonNullable: false }
+      ),
+      codingInterviewTime: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.codingInterviewTime ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      codingTestPassPercentage: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.codingTestPassPercentage ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      codingTestAttempts: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.codingTestAttempts ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
       )
     });
   }
@@ -3062,6 +3094,9 @@ export class EditJobsComponent implements OnInit {
         difficultyLevels: val.difficultyLevels,
         isFacialTracking: val.isFacialTracking,
         isVerifiedExternalInterviewer: val.IsVerifiedExternalInterviewer,
+        codingInterviewTime: val.codingInterviewTime ?? null,
+        codingTestPassPercentage: val.codingTestPassPercentage ?? null,
+        codingTestAttempts: val.codingTestAttempts ?? null,
         jobPostBotInterviewRoundSkillDetails: [],
         jobPostInterviewRoundSkillDetails: []
       };
@@ -3958,8 +3993,14 @@ export class EditJobsComponent implements OnInit {
           difficultyLevels: selectedData.difficultyLevels
         });
       }
-      if (selectedData.interviewType === 1) {
+      if (selectedData.interviewType === 1 || selectedData.interviewType === 4) {
         this.isFacialTracking = selectedData.isFacialTracking || false;
+      }
+      if (selectedData.interviewType === 4) {
+        this.jobPostInterviewFormGroup.get('codingInterviewTime')?.setValue(selectedData.codingInterviewTime);
+        this.jobPostInterviewFormGroup.get('codingTestPassPercentage')?.setValue(selectedData.codingTestPassPercentage);
+        this.jobPostInterviewFormGroup.get('codingTestAttempts')?.setValue(selectedData.codingTestAttempts);
+        this.jobPostInterviewFormGroup.get('isFacialTracking')?.setValue(selectedData.isFacialTracking || false);
       }
     }
     if (selectedDataKey === 'InterviewDetail' && selectedData.interviewRoundSkills) {
@@ -4607,6 +4648,9 @@ export class EditJobsComponent implements OnInit {
         difficultyLevels: val.difficultyLevels,
         isFacialTracking: val.isFacialTracking,
         isVerifiedExternalInterviewer: val.IsVerifiedExternalInterviewer,
+        codingInterviewTime: val.codingInterviewTime ?? null,
+        codingTestPassPercentage: val.codingTestPassPercentage ?? null,
+        codingTestAttempts: val.codingTestAttempts ?? null,
         jobPostBotInterviewRoundSkillDetails: [],
         jobPostInterviewRoundSkillDetails: []
       };

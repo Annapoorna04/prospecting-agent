@@ -20,6 +20,7 @@ import { RedirectedSetAvailability } from './components/redirected-set-availabil
 import { SlotSelectionComponent } from './components/slot-selection/slot-selection.component';
 import { SetPassword } from './components/setPassword/set-password.component';
 import { BotInterviewComponent } from './components/bot-interview/bot-interview.component';
+import { CodingInterviewComponent } from './components/coding-interview/coding-interview.component';
 import { ScreenRecorderService } from '../shared/services/screen-recording.service';
 import { ViewRecordingComponent } from '../features/company/view-recording/view-recording.component';
 import { ProctoringIntegrationComponent } from './components/bot-interview/tracking-integration/tracking-integration.component';
@@ -48,6 +49,7 @@ import { EyetrackingComponent } from './components/bot-interview/eyetracking/eye
     SlotSelectionComponent,
     SetPassword,
     BotInterviewComponent,
+    CodingInterviewComponent,
     ProctoringIntegrationComponent,
     EyetrackingComponent,
     VoicetrackingComponent,

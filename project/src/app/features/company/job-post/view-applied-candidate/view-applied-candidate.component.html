@@ -163,6 +163,13 @@
                   <span class="schedule-bot-interview-text">Schedule e-bot Interview</span>
                 </button>
 
+                <!-- Schedule Coding Test Button - show only for Shortlisted status and Coding Test interview type -->
+                <button
+                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isCodingTest(appliedListData)"
+                  class="schedule-bot-interview-btn" (click)="openConfirmationDialog(appliedListData)">
+                  <span class="schedule-bot-interview-text">Schedule Coding Test</span>
+                </button>
+
                 <!-- Reinitiate Bot Interview Button - show only for Bot interviews with pending/noshow status -->
                 <button
                   *ngIf="isBotInterview(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
@@ -170,9 +177,9 @@
                   <span class="schedule-bot-interview-text">Reinitiate Bot Interview</span>
                 </button>
 
-                <!-- Schedule Manual Interview Button - show only for Shortlisted status and non-Bot interview types -->
+                <!-- Schedule Manual Interview Button - show only for Shortlisted status and non-Bot, non-Coding Test interview types -->
                 <button
-                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && !isBotInterview(appliedListData)"
+                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && !isBotInterview(appliedListData) && !isCodingTest(appliedListData)"
                   class="schedule-bot-interview-btn" (click)="redirectToManualScheduler(appliedListData)">
                   <span class="schedule-bot-interview-text">Schedule Interview</span>
                 </button>
@@ -506,11 +513,11 @@
   </p-dialog>
 </div>
 
-<!-- Schedule Bot Interview Dialog -->
+<!-- Schedule Bot Interview / Coding Test Dialog -->
 <div *ngIf="showConfirmationDialog" class="bot-interview-popup-overlay" (click)="closeBotInterviewPopup()">
   <div class="bot-interview-popup" (click)="$event.stopPropagation()">
     <div class="bot-interview-header">
-      <h2 class="bot-interview-title">Schedule Bot Interview</h2>
+      <h2 class="bot-interview-title">{{ isCodingTest(selectedApplicantData) ? 'Schedule Coding Test' : 'Schedule Bot Interview' }}</h2>
       <p class="bot-interview-scheduled-info">
         Interview Scheduled on : {{ scheduledDateTime | date: 'd MMM, y, HH:mm' }}
       </p>
@@ -615,8 +622,7 @@
       </div>
 
       <div class="info-message">
-        <i class="pi pi-info-circle info-icon"></i><span class="info-text">The Ebot interview link is only valid upto 72
-          hours from the scheduled time</span>
+        <i class="pi pi-info-circle info-icon"></i><span class="info-text">{{ isCodingTest(selectedApplicantData) ? 'The coding test link is only valid upto 72 hours from the scheduled time' : 'The Ebot interview link is only valid upto 72 hours from the scheduled time' }}</span>
       </div>
     </div>
 

@@ -395,6 +395,10 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getbotquestions?token=${token}`)
   }
 
+  getcodingtestquestions(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getcodingtestquestions?token=${token}`)
+  }
+
   submitanswer(payload: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/submitanswer`, payload)
   }

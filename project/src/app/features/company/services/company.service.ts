@@ -1160,6 +1160,11 @@ export class CompanyService {
     return this.http.post(url, interviewData);
   }
 
+  scheduleCodingInterview(interviewData: any) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/schedulecodinginterview`;
+    return this.http.post(url, interviewData);
+  }
+
   exportExcelForJobSeekersApplied(jobPostID: number) {
     const url = `${environment.aggBaseUrl}/Company/getappliedcandidateexcel?jobPostID=${jobPostID}`;
     return this.http.get(url, { responseType: 'blob' })
@@ -1300,6 +1305,50 @@ export class CompanyService {
 
   sendRecordingShareEmail(payload: any): Observable<any> {
     return this.http.post(`${environment.aggBaseUrl}/company/sendrecordingshareemail`, payload);
+  }
+
+  // Coding Test API Methods
+  getcodingquestions(difficulty: string, numberOfQuestions: number, programmingLanguage?: string, jobDescription?: string): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Common/getcodingquestions`;
+    const body = {
+      difficulty,
+      numberOfQuestions,
+      programmingLanguage: programmingLanguage || '',
+      jobDescription: jobDescription || ''
+    };
+    return this.http.post<any>(url, body);
+  }
+
+  getCodingTestQuestionsByToken(token: string): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getcodingtestquestions?token=${token}`;
+    return this.http.get<any>(url);
+  }
+
+  evaluatecodingquestions(payload: any): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Common/evaluatecodingquestions`;
+    const body = {
+      userCode: payload.userCode,
+      programmingLanguage: payload.programmingLanguage,
+      testCases: payload.testCases || [],
+      description: payload.description || '',
+      expectedOutput: payload.expectedOutput || ''
+    };
+    return this.http.post<any>(url, body);
+  }
+
+  getCodingTestQuestions(token: string): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getcodingtestquestions?token=${token}`;
+    return this.http.get<any>(url);
+  }
+
+  saveCodingQuestionResult(payload: any): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/savecodingquestionresultBOT`;
+    return this.http.post<any>(url, payload);
+  }
+
+  getCodingTestResults(interviewScheduleID: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/CodingTest/getcodingtestresults?interviewScheduleID=${interviewScheduleID}`;
+    return this.http.get<any>(url);
   }
 
 }

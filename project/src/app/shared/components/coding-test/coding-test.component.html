@@ -1,0 +1,204 @@
+<p-dialog 
+  [(visible)]="showCodingTestDialog" 
+  [modal]="true" 
+  [draggable]="false"
+  [resizable]="false"
+  [maximizable]="true"
+  [closeOnEscape]="false"
+  styleClass="coding-test-dialog"
+  [style]="{width: '95vw', height: '95vh'}"
+  (onShow)="onDialogShow()"
+  (onHide)="closeCodingTestDialog()">
+  
+  <ng-template pTemplate="header">
+    <div class="dialog-header-content">
+      <div class="header-left">
+        <i class="pi pi-code header-icon"></i>
+        <h2 class="dialog-title">Coding Challenge</h2>
+        <span class="difficulty-badge" [ngClass]="'difficulty-' + difficulty.toLowerCase()">
+          {{ difficulty }}
+        </span>
+      </div>
+      <div class="header-right">
+        <p-dropdown 
+          [options]="languages" 
+          [(ngModel)]="selectedLanguage" 
+          (onChange)="onLanguageChange($event)"
+          optionLabel="label" 
+          optionValue="value"
+          placeholder="Select Language"
+          [style]="{'width': '180px'}">
+        </p-dropdown>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="coding-test-container">
+    <!-- Left Panel - Question -->
+    <div class="left-panel" [ngClass]="{'collapsed': !isLeftPanelVisible}">
+      <div class="panel-toggle-btn left-toggle" (click)="toggleLeftPanel()">
+        <i class="pi" [ngClass]="isLeftPanelVisible ? 'pi-chevron-left' : 'pi-chevron-right'"></i>
+      </div>
+
+      <div class="panel-content" *ngIf="isLeftPanelVisible">
+        <!-- Question Section -->
+        <div class="question-section" [ngClass]="{'collapsed': !isQuestionPanelVisible}">
+          <div class="section-header" (click)="toggleQuestionPanel()">
+            <h3>
+              <i class="pi pi-question-circle"></i>
+              Problem Description
+            </h3>
+            <i class="pi" [ngClass]="isQuestionPanelVisible ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          </div>
+
+          <div class="section-content" *ngIf="isQuestionPanelVisible">
+            <div *ngIf="isGeneratingQuestion" class="loading-state">
+              <i class="pi pi-spin pi-spinner"></i>
+              <p>Generating question...</p>
+            </div>
+
+            <div *ngIf="!isGeneratingQuestion && challengeText" class="question-content">
+              <h4 class="question-title">{{ challengeText.title }}</h4>
+              
+              <div class="question-description">
+                <p>{{ challengeText.description }}</p>
+              </div>
+
+              <div class="question-tags" *ngIf="challengeText.tags && challengeText.tags.length">
+                <span class="tag" *ngFor="let tag of challengeText.tags">
+                  {{ tag }}
+                </span>
+              </div>
+
+              <div class="test-cases-section" *ngIf="challengeText.testCases && challengeText.testCases.length">
+                <h5>
+                  <i class="pi pi-check-circle"></i>
+                  Test Cases
+                </h5>
+                <div class="test-case" *ngFor="let testCase of challengeText.testCases; let i = index">
+                  <div class="test-case-header">Test Case {{ i + 1 }}</div>
+                  <div class="test-case-content">
+                    <div class="test-input">
+                      <strong>Input:</strong> {{ testCase.input }}
+                    </div>
+                    <div class="test-output">
+                      <strong>Expected Output:</strong> {{ testCase.expectedOutput }}
+                    </div>
+                    <div class="test-explanation" *ngIf="testCase.explanation">
+                      <strong>Explanation:</strong> {{ testCase.explanation }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-actions">
+              <button 
+                pButton 
+                type="button" 
+                label="Generate New Question" 
+                icon="pi pi-refresh"
+                class="p-button-outlined p-button-sm"
+                (click)="generateAnotherQuestion()"
+                [disabled]="isGeneratingQuestion">
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Evaluation Results Section -->
+        <div class="evaluation-section" *ngIf="evaluationResults">
+          <div class="section-header">
+            <h3>
+              <i class="pi pi-chart-bar"></i>
+              Evaluation Results
+            </h3>
+          </div>
+
+          <div class="section-content">
+            <div class="score-display" [ngClass]="getScoreClass()">
+              <div class="score-value">
+                {{ evaluationResults.score }} / {{ evaluationResults.totalScore }}
+              </div>
+              <div class="score-percentage">
+                {{ getScorePercentage() }}%
+              </div>
+            </div>
+
+            <div class="feedback-section" *ngIf="evaluationResults.feedback">
+              <h5>
+                <i class="pi pi-comment"></i>
+                Feedback
+              </h5>
+              <p class="feedback-text">{{ evaluationResults.feedback }}</p>
+            </div>
+
+            <div class="test-results" *ngIf="evaluationResults.testCases && evaluationResults.testCases.length">
+              <h5>
+                <i class="pi pi-list"></i>
+                Test Results
+              </h5>
+              <div class="test-result-item" *ngFor="let testResult of evaluationResults.testCases">
+                <div class="test-result-header" [ngClass]="testResult.passed ? 'passed' : 'failed'">
+                  <i class="pi" [ngClass]="testResult.passed ? 'pi-check-circle' : 'pi-times-circle'"></i>
+                  <span>{{ testResult.name }}</span>
+                </div>
+                <div class="test-result-message">
+                  {{ testResult.message }}
+                </div>
+                <div class="test-result-details" *ngIf="testResult.input">
+                  <div><strong>Input:</strong> {{ testResult.input }}</div>
+                  <div><strong>Expected:</strong> {{ testResult.expected }}</div>
+                  <div><strong>Actual:</strong> {{ testResult.actual }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Code Editor -->
+    <div class="right-panel">
+      <div class="editor-header">
+        <div class="editor-title">
+          <i class="pi pi-file-edit"></i>
+          <span>Code Editor</span>
+          <span class="language-indicator">{{ selectedLanguage }}</span>
+        </div>
+        <div class="editor-actions">
+          <button 
+            pButton 
+            type="button" 
+            label="Submit Solution" 
+            icon="pi pi-send"
+            class="p-button-success"
+            (click)="submitSolution()"
+            [disabled]="isSubmittingSolution || !userCode"
+            [loading]="isSubmittingSolution">
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-container">
+        <ngx-monaco-editor
+          [options]="editorOptions"
+          [(ngModel)]="userCode"
+          (onInit)="onEditorInit($event)"
+          class="monaco-editor">
+        </ngx-monaco-editor>
+      </div>
+
+      <div class="editor-footer">
+        <div class="footer-info">
+          <i class="pi pi-info-circle"></i>
+          <span>Write your solution in {{ selectedLanguage }}. Make sure to handle all test cases.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-dialog>
+
+
+
+

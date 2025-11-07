@@ -1,0 +1,1395 @@
+import { ActivatedRoute, Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild, OnDestroy, NgZone } from '@angular/core';
+import { UserService } from '../../../shared/services/user.service';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { ScreenRecorderService } from '../../../shared/services/screen-recording.service';
+import { VideoConversionService } from '../../../shared/services/video-conversion.service';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { CompanyService } from '../../../features/company/services/company.service';
+import { CommonService } from '../../../shared/services/common.service';
+import { firstValueFrom } from 'rxjs';
+
+@Component({
+  selector: 'hb-coding-interview',
+  templateUrl: './coding-interview.component.html',
+  styleUrls: ['./coding-interview.component.scss']
+})
+export class CodingInterviewComponent implements OnDestroy {
+  
+  // Video and Camera
+  @ViewChild("videoElement") public videoElement!: ElementRef; // Setup screen video
+  @ViewChild("interviewVideoElement") public interviewVideoElement!: ElementRef; // Interview screen video
+  
+  private stream: MediaStream | null = null;
+  private cameraStream: MediaStream | null = null;
+  private screenStream: MediaStream | null = null;
+  isScreenSharingActive: boolean = false; // Made public for template access
+  private recordingStartTime: number = 0;
+  
+  // Violations
+  showWarningPopup: boolean = false;
+  warningMessage: string = 'Warning! Unusual activity detected.';
+  private warningAutoHideTimer: any;
+  violations: any[] = [];
+  violationCount: number = 0;
+  
+  // UI State
+  viewTermAndConditions: boolean = true;
+  TandCChecked: boolean = false;
+  termsContent: string = '';
+  userName: string = 'User';
+  isCameraOn: boolean = false;
+  visible = false;
+  interviewCompleted: boolean = false;
+  showSubmitConfirmation: boolean = false;
+  isInFullscreenMode: boolean = false;
+  showInterviewModal: boolean = false;
+  interviewStarted: boolean = false;
+  
+  // Coding Test
+  selectedLanguage: string = 'javascript';
+  userCode: string = '';
+  editorOptions = {
+    theme: 'vs-dark',
+    language: 'javascript',
+    automaticLayout: true,
+    minimap: { enabled: false },
+    scrollBeyondLastLine: false,
+    fontSize: 14,
+    lineNumbers: 'on',
+    roundedSelection: false,
+    readOnly: false,
+    cursorStyle: 'line'
+  };
+  editorInstance: any;
+  
+  challengeText: any;
+  difficulty: string = 'Medium';
+  isGeneratingQuestion: boolean = false;
+  isSubmittingSolution: boolean = false;
+  evaluationResults: any;
+  buildResults: any; // Results from Build (doesn't end test)
+  isBuildingCode: boolean = false;
+  isLeftPanelVisible: boolean = true;
+  isQuestionPanelVisible: boolean = true;
+  
+  // Languages
+  languages: any[] = [
+    { label: 'JavaScript', value: 'javascript' },
+    { label: 'Python', value: 'python' },
+    { label: 'Java', value: 'java' },
+    { label: 'C', value: 'c' },
+    { label: 'C++', value: 'cpp' },
+    { label: 'C#', value: 'csharp' },
+    { label: 'Go', value: 'go' },
+    { label: 'Rust', value: 'rust' },
+    { label: 'TypeScript', value: 'typescript' },
+    { label: 'Ruby', value: 'ruby' },
+    { label: 'PHP', value: 'php' },
+    { label: 'Swift', value: 'swift' },
+    { label: 'Kotlin', value: 'kotlin' },
+    { label: 'Scala', value: 'scala' },
+    { label: 'Perl', value: 'perl' },
+    { label: 'Haskell', value: 'haskell' },
+    { label: 'R', value: 'r' },
+    { label: 'Shell', value: 'shell' },
+    { label: 'Dart', value: 'dart' },
+    { label: 'Elixir', value: 'elixir' }
+  ];
+  
+  // Timer
+  totalMinutes = 60; // 60 minutes for coding test
+  timeLeft!: number;
+  interval: any;
+  timerExpired: boolean = false;
+  
+  // Recording - Matches bot interview exactly
+  private mediaRecorder: MediaRecorder | null = null;;
+  private uploadId: string = '';
+  private uploadKey: string = '';
+  private chunkIndex: number = 1;
+  private uploadedParts: { PartNumber: number, ETag: string }[] = [];
+  private pendingUploads: Promise<void>[] = [];
+  isRecording: boolean = false;
+  recordingStooppedByUser: boolean = false;
+  private bufferChunks: Blob[] = [];
+  private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
+  private readonly MIN_VIDEO_SIZE_FOR_UPLOAD = 7 * 1024 * 1024; // 7MB minimum for AWS S3
+  private readonly MIN_RECORDING_TIME_SECONDS = 30; // 30 seconds minimum recording time
+  private uploadCompleted: boolean = false;
+  enableVideoConversion: boolean = true;
+  
+  // Additional UI-only properties for coding interview
+  uploadProgress: number = 0;
+  isUploading: boolean = false;
+  
+  // Interview Data
+  token!: string;
+  interviewScheduleID: number = 0;
+  candidateId: string = '';
+  sessionId: string = '';
+  jobPostID: number = 0;
+  candidateID: number = 0;
+  roundNumber: number = 0;
+  
+  // Debug mode
+  private readonly DEBUG_MODE = false;
+  
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private userService: UserService,
+    private loadingService: LoadingSpinnerService,
+    private toastService: MessageService,
+    private screenRecorderService: ScreenRecorderService,
+    private videoConversionService: VideoConversionService,
+    private companyService: CompanyService,
+    private commonService: CommonService,
+    private ngZone: NgZone,
+    @Inject(DOCUMENT) private document: Document,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    // Get route parameters - use snapshot like bot interview
+    this.token = this.route.snapshot.queryParams['token'] || '';
+    this.interviewScheduleID = parseInt(this.route.snapshot.queryParams['interviewScheduleID']) || 0;
+    this.candidateId = this.route.snapshot.queryParams['candidateId'] || this.route.snapshot.queryParams['candidateID'] || '';
+    this.jobPostID = parseInt(this.route.snapshot.queryParams['jobPostID']) || 0;
+    this.candidateID = parseInt(this.route.snapshot.queryParams['candidateID']) || parseInt(this.route.snapshot.queryParams['candidateId']) || 0;
+    this.roundNumber = parseInt(this.route.snapshot.queryParams['round']) || 1;
+    this.difficulty = this.route.snapshot.queryParams['difficulty'] || 'Medium';
+    this.selectedLanguage = this.route.snapshot.queryParams['language'] || 'javascript';
+    
+    // Generate session ID - use interviewScheduleID if available
+    this.sessionId = this.interviewScheduleID ? this.interviewScheduleID.toString() : this.generateSessionId();
+    
+    // Ensure candidateId is set - fallback to candidateID if needed
+    if (!this.candidateId && this.candidateID) {
+      this.candidateId = this.candidateID.toString();
+    }
+    
+    // Ensure we have both candidateID and candidateId
+    if (!this.candidateID && this.candidateId) {
+      this.candidateID = parseInt(this.candidateId) || 0;
+    }
+    
+    // Get user name
+    if (isPlatformBrowser(this.platformId)) {
+      const loginData = localStorage.getItem('loginData');
+      if (loginData) {
+        const parsed = JSON.parse(loginData);
+        this.userName = parsed?.user?.firstName || 'User';
+        
+        // If candidateID not set from URL, try to get from login data
+        if (!this.candidateID && parsed?.user?.userID) {
+          this.candidateID = parsed.user.userID;
+          this.candidateId = this.candidateID.toString();
+        }
+      }
+    }
+    
+    console.log('🔧 Constructor - IDs initialized:');
+    console.log('   Interview Schedule ID:', this.interviewScheduleID);
+    console.log('   Candidate ID (number):', this.candidateID);
+    console.log('   Candidate Id (string):', this.candidateId);
+    console.log('   Session ID:', this.sessionId);
+  }
+  
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadTermsAndConditions();
+      this.generateCodingQuestion();
+      
+      // Validate and ensure all IDs are properly set
+      this.validateAndSetIDs();
+      
+      console.log('🚀 Coding Interview Component Initialized');
+      console.log('📋 Interview Schedule ID:', this.interviewScheduleID);
+      console.log('📋 Candidate ID:', this.candidateID, 'or', this.candidateId);
+      console.log('📋 Session ID:', this.sessionId);
+    }
+  }
+  
+  // Validate and ensure all required IDs are set
+  validateAndSetIDs(): void {
+    // Ensure interviewScheduleID is valid
+    if (!this.interviewScheduleID || this.interviewScheduleID === 0) {
+      console.warn('⚠️ No interviewScheduleID provided - using timestamp');
+      this.interviewScheduleID = Date.now();
+    }
+    
+    // Ensure candidateId string is set
+    if (!this.candidateId || this.candidateId === '') {
+      if (this.candidateID && this.candidateID > 0) {
+        this.candidateId = this.candidateID.toString();
+        console.log('✅ Set candidateId from candidateID:', this.candidateId);
+      } else {
+        this.candidateId = 'candidate-' + Date.now();
+        console.warn('⚠️ No candidateId - using generated:', this.candidateId);
+      }
+    }
+    
+    // Ensure candidateID number is set
+    if (!this.candidateID || this.candidateID === 0) {
+      if (this.candidateId && this.candidateId !== '') {
+        this.candidateID = parseInt(this.candidateId) || 0;
+        console.log('✅ Set candidateID from candidateId:', this.candidateID);
+      }
+    }
+    
+    // Ensure sessionId is set
+    if (!this.sessionId || this.sessionId === '') {
+      this.sessionId = this.interviewScheduleID.toString();
+      console.log('✅ Set sessionId from interviewScheduleID:', this.sessionId);
+    }
+    
+    console.log('✅ All IDs validated and set');
+  }
+  
+  // Host Listeners for security
+  @HostListener('window:beforeunload', ['$event'])
+  unloadNotification($event: any): void {
+    // Use synchronous beacon upload since async operations won't complete during page unload
+    this.synchronousRecordingCapture();
+  }
+  
+  @HostListener('window:pagehide', ['$event'])
+  onPageHide($event: any): void {
+    this.synchronousRecordingCapture();
+  }
+  
+  @HostListener('window:visibilitychange', ['$event'])
+  onVisibilityChange($event: any): void {
+    if (document.hidden && this.isRecording) {
+      this.synchronousRecordingCapture();
+    }
+  }
+  
+  @HostListener('window:unload', ['$event'])
+  onUnload($event: any): void {
+    this.synchronousRecordingCapture();
+  }
+  
+  // Synchronous recording capture for page refresh/close
+  private synchronousRecordingCapture(): boolean {
+    try {
+      if (!this.isRecording || this.bufferChunks.length === 0) {
+        return false;
+      }
+      
+      const emergencyBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+      if (emergencyBlob.size === 0) {
+        return false;
+      }
+      
+      const formData = new FormData();
+      formData.append('file', emergencyBlob, `emergency-${Date.now()}.webm`);
+      formData.append('interviewScheduleID', this.interviewScheduleID.toString());
+      formData.append('candidateID', this.candidateID.toString());
+      formData.append('uploadType', 'beacon');
+      formData.append('captureType', 'synchronous');
+      formData.append('userAction', 'page_refresh_or_close');
+      formData.append('timestamp', new Date().toISOString());
+      
+      const success = navigator.sendBeacon(
+        `${this.commonService.aggBaseUrl}/ScheduleInterview/uploadrcordingtoS3`,
+        formData
+      );
+      
+      return success;
+    } catch (error) {
+      console.error('Synchronous capture error:', error);
+      return false;
+    }
+  }
+  
+  @HostListener('document:contextmenu', ['$event'])
+  onContextMenu(event: Event): void {
+    if (this.showInterviewModal && this.interviewStarted) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+  
+  @HostListener('document:keydown', ['$event'])
+  onKeyDownGlobal(event: KeyboardEvent): void {
+    if (this.showInterviewModal && this.interviewStarted) {
+      if (this.DEBUG_MODE && event.key === 'F12') {
+        return;
+      }
+      
+      if (event.key === 'F12' || event.key === 'F5' || 
+          (event.ctrlKey && event.key === 'F5') ||
+          (event.ctrlKey && event.shiftKey && (event.key === 'I' || event.key === 'C')) ||
+          (event.ctrlKey && (event.key === 'U' || event.key === 'S'))) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+  }
+  
+  // Terms and Conditions
+  loadTermsAndConditions(): void {
+    this.termsContent = `
+      <h3>Coding Interview Terms and Conditions</h3>
+      <p>By proceeding with this coding interview, you agree to the following:</p>
+      <ul>
+        <li>Your camera and screen will be recorded during the interview</li>
+        <li>You must remain in full-screen mode throughout the test</li>
+        <li>Switching tabs or windows may be flagged as a violation</li>
+        <li>Copy-pasting code from external sources is not allowed</li>
+        <li>You must complete the test within the allocated time</li>
+        <li>Your code will be evaluated automatically</li>
+      </ul>
+    `;
+  }
+  
+  acceptTerms(): void {
+    if (!this.TandCChecked) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Terms Required',
+        detail: 'Please accept the terms and conditions to continue'
+      });
+      return;
+    }
+    
+    this.viewTermAndConditions = false;
+    this.setupCameraAndScreen();
+  }
+  
+  // Camera and Screen Setup
+  async setupCameraAndScreen(): Promise<void> {
+    try {
+      this.loadingService.showLoading();
+      
+      // Request camera permission
+      this.cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 1280, height: 720 },
+        audio: true
+      });
+      
+      // Request screen permission
+      this.screenStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: false
+      } as any);
+      
+      // Combine streams
+      const videoTrack = this.screenStream.getVideoTracks()[0];
+      const audioTrack = this.cameraStream.getAudioTracks()[0];
+      const cameraVideoTrack = this.cameraStream.getVideoTracks()[0];
+      
+      this.stream = new MediaStream([videoTrack, audioTrack, cameraVideoTrack]);
+      
+      // Set video element
+      if (this.videoElement?.nativeElement) {
+        this.videoElement.nativeElement.srcObject = this.cameraStream;
+        this.videoElement.nativeElement.muted = true;
+        await this.videoElement.nativeElement.play();
+        console.log('Video playing:', this.videoElement.nativeElement.srcObject);
+      }
+      
+      this.isCameraOn = true;
+      this.isScreenSharingActive = true;
+      this.loadingService.hideLoading();
+      
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Ready',
+        detail: 'Camera and screen recording are active'
+      });
+      
+    } catch (error) {
+      console.error('Setup error:', error);
+      this.loadingService.hideLoading();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Setup Failed',
+        detail: 'Failed to setup camera or screen recording. Please check permissions.'
+      });
+    }
+  }
+  
+  // Start Interview
+  async startInterview(): Promise<void> {
+    if (!this.isCameraOn || !this.isScreenSharingActive) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Not Ready',
+        detail: 'Please ensure camera and screen recording are active'
+      });
+      return;
+    }
+    
+    try {
+      // Start timer
+      this.startTimer();
+      
+      this.showInterviewModal = true;
+      this.interviewStarted = true;
+      
+      console.log('🎬 Interview started - interviewStarted set to TRUE');
+      
+      // Small delay to ensure DOM is ready
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // Ensure interview video element gets the camera stream
+      if (this.interviewVideoElement?.nativeElement && this.cameraStream) {
+        console.log('📹 Setting camera stream on interview video element');
+        this.interviewVideoElement.nativeElement.srcObject = this.cameraStream;
+        this.interviewVideoElement.nativeElement.muted = true;
+        await this.interviewVideoElement.nativeElement.play();
+        console.log('✅ Interview video playing:', this.interviewVideoElement.nativeElement.srcObject);
+      } else {
+        console.warn('⚠️ Interview video element or camera stream not available');
+        console.warn('   interviewVideoElement:', this.interviewVideoElement);
+        console.warn('   cameraStream:', this.cameraStream);
+      }
+      
+      // Start recording
+      await this.startRecording();
+      
+      // Enter fullscreen
+      await this.enterFullscreen();
+      
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Interview Started',
+        detail: 'Good luck with your coding test!'
+      });
+      
+    } catch (error) {
+      console.error('Start interview error:', error);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to start interview'
+      });
+    }
+  }
+  
+  // Fullscreen
+  async enterFullscreen(): Promise<void> {
+    try {
+      const elem = this.document.documentElement;
+      if (elem.requestFullscreen) {
+        await elem.requestFullscreen();
+      }
+      this.isInFullscreenMode = true;
+    } catch (error) {
+      console.error('Fullscreen error:', error);
+    }
+  }
+  
+  exitFullscreen(): void {
+    if (this.document.fullscreenElement) {
+      this.document.exitFullscreen();
+    }
+    this.isInFullscreenMode = false;
+  }
+  
+  // Recording with AWS S3 Upload
+  async startRecording() {
+    if (!this.screenStream || !this.screenStream.active) {
+      console.error('No screen stream available');
+      return;
+    }
+    
+    try {
+      // Initiate multipart upload
+      const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
+      const initRes = await firstValueFrom(
+        this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
+      );
+      this.uploadId = initRes.uploadId;
+      this.uploadKey = initRes.key;
+      this.chunkIndex = 1;
+      this.uploadedParts = [];
+      this.pendingUploads = [];
+      this.bufferChunks = [];
+      this.uploadCompleted = false;
+      
+      // Setup MediaRecorder
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+          ? 'video/webm;codecs=vp8'
+          : 'video/webm';
+          
+      this.mediaRecorder = new MediaRecorder(this.screenStream, {
+        mimeType: mimeType,
+        videoBitsPerSecond: 2000000,
+        audioBitsPerSecond: 128000
+      });
+      
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          const clonedData = new Blob([event.data], { type: 'video/webm' });
+          this.bufferChunks.push(clonedData);
+          const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          
+          // Check if we have enough data and recording time for upload
+          const recordingDuration = (Date.now() - this.recordingStartTime) / 1000;
+          const canUpload = bufferedBlob.size >= this.MIN_VIDEO_SIZE_FOR_UPLOAD && 
+                           recordingDuration >= this.MIN_RECORDING_TIME_SECONDS;
+          
+          // For normal recording (not refresh), maintain the 7MB/30s threshold to prevent flickering
+          if (canUpload) {
+            this.uploadChunkToS3Async(bufferedBlob, this.chunkIndex++);
+            this.bufferChunks = [];
+          }
+        }
+      };
+      
+      this.mediaRecorder.onstop = async () => {
+        if (this.bufferChunks.length > 0) {
+          const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+          this.bufferChunks = [];
+        }
+        await this.waitForAllChunksUploaded();
+        const completeRes = await firstValueFrom(this.commonService
+          .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts));
+        this.uploadCompleted = true; // Mark upload as completed
+        if (this.recordingStooppedByUser) {
+          alert('⚠️ Please do not stop recording manually. Restarting...');
+          this.recordingStooppedByUser = false;
+          this.startRecording();
+        }
+      };
+      
+      this.mediaRecorder.start(8000); // Capture every 8 seconds
+      this.isRecording = true;
+      this.recordingStartTime = Date.now();
+      
+      console.log('Recording started with AWS S3 upload');
+      
+    } catch (error) {
+      console.error('Recording error:', error);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Recording Error',
+        detail: 'Failed to start recording. Please try again.'
+      });
+    }
+  }
+  
+  // Stop recording and complete upload (same as bot interview)
+  private async stopRecording() {
+    try {
+      this.loadingService.showLoading();
+      
+      // Stop screen stream
+      if (this.screenStream) {
+        this.screenStream.getTracks().forEach(track => {
+          track.stop();
+        });
+      }
+      
+      // Stop camera stream
+      if (this.cameraStream) {
+        this.cameraStream.getTracks().forEach(track => {
+          track.stop();
+        });
+      }
+      
+      // Wait for MediaRecorder to stop with timeout
+      if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            reject(new Error('MediaRecorder stop timeout'));
+          }, 10000);
+          
+          this.mediaRecorder!.onstop = () => {
+            clearTimeout(timeout);
+            resolve();
+          };
+          
+          this.mediaRecorder!.onerror = (event) => {
+            clearTimeout(timeout);
+            reject(new Error('MediaRecorder error'));
+          };
+          
+          this.mediaRecorder!.stop();
+        });
+      }
+      
+      // Upload any remaining buffer chunks
+      if (this.bufferChunks.length > 0) {
+        const originalConversionSetting = this.enableVideoConversion;
+        this.enableVideoConversion = false;
+        
+        try {
+          const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+          this.bufferChunks = [];
+        } finally {
+          this.enableVideoConversion = originalConversionSetting;
+        }
+      }
+      
+      // Wait for all pending uploads
+      await this.waitForAllChunksUploaded();
+      
+      // Complete multipart upload
+      if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+        const completionSuccess = await this.attemptMultipartCompletion();
+        if (completionSuccess) {
+          this.uploadCompleted = true;
+          console.log('✅ Multipart upload completed successfully');
+        } else {
+          console.warn('⚠️ Multipart upload completion failed');
+        }
+      } else {
+        console.warn('⚠️ No uploaded parts to complete');
+      }
+      
+      this.isRecording = false;
+      
+    } catch (error) {
+      console.error('Error stopping recording:', error);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Recording Error',
+        detail: 'Error stopping recording: ' + (error as Error).message
+      });
+      throw error;
+    } finally {
+      this.loadingService.hideLoading();
+      
+      // Cleanup resources
+      this.screenStream = null;
+      this.cameraStream = null;
+      this.mediaRecorder = null;
+      this.uploadId = '';
+      this.uploadKey = '';
+      this.chunkIndex = 1;
+      this.uploadedParts = [];
+      this.pendingUploads = [];
+      this.bufferChunks = [];
+      this.uploadCompleted = false;
+      this.isScreenSharingActive = false;
+      this.isCameraOn = false;
+      
+      if (this.videoElement?.nativeElement) {
+        this.videoElement.nativeElement.srcObject = null;
+      }
+      if (this.interviewVideoElement?.nativeElement) {
+        this.interviewVideoElement.nativeElement.srcObject = null;
+      }
+    }
+  }
+  
+  private uploadChunkToS3Async(chunk: Blob, partNumber: number): void {
+    const uploadPromise = this.uploadChunkToS3(chunk, partNumber);
+    this.pendingUploads.push(uploadPromise);
+    uploadPromise.catch(error => {
+      // Hide upload error messages as requested
+      console.error(`Failed to upload chunk ${partNumber}:`, error);
+    });
+  }
+  
+  private async uploadChunkToS3(chunk: Blob, partNumber: number) {
+    try {
+      if (chunk.size === 0) {
+        return;
+      }
+      
+      // Prevent uploads after multipart upload is completed
+      if (this.uploadCompleted) {
+        return;
+      }
+      
+      let mp4Chunk: Blob;
+      if (this.enableVideoConversion) {
+        try {
+          if (this.videoConversionService.isReadyForConversion()) {
+            const conversionPromise = this.videoConversionService.convertWebMToMP4(chunk);
+            const timeoutPromise = new Promise<Blob>((_, reject) =>
+              setTimeout(() => reject(new Error('Conversion timeout')), 30000)
+            );
+            mp4Chunk = await Promise.race([conversionPromise, timeoutPromise]);
+          } else {
+            mp4Chunk = chunk;
+          }
+        } catch (conversionError) {
+          mp4Chunk = chunk;
+        }
+      } else {
+        mp4Chunk = chunk;
+      }
+      const presignRes = await firstValueFrom(this.commonService
+        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber));
+      const response = await fetch(presignRes.url, {
+        method: 'PUT',
+        body: mp4Chunk,
+        headers: {
+          'Content-Type': mp4Chunk.type === 'video/mp4' ? 'video/mp4' : 'video/webm'
+        }
+      });
+      if (!response.ok) {
+        throw new Error(`Upload failed with status ${response.status}: ${response.statusText}`);
+      }
+      const etag = response.headers.get('ETag')?.replace(/"/g, '');
+      if (!etag) {
+        throw new Error('No ETag received from S3');
+      }
+      if (partNumber > 0 && etag && etag.length > 0) {
+        this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+  
+  private async waitForAllChunksUploaded() {
+    try {
+      await Promise.all(this.pendingUploads);
+      this.pendingUploads = [];
+    } catch (error) {
+      throw error;
+    }
+  }
+  
+  private validateUploadData(): { isValid: boolean; issues: string[] } {
+    const issues: string[] = [];
+    if (!this.uploadId) {
+      issues.push('Missing uploadId');
+    } else if (typeof this.uploadId !== 'string' || this.uploadId.trim() === '') {
+      issues.push('Invalid uploadId format');
+    }
+    if (!this.uploadKey) {
+      issues.push('Missing uploadKey');
+    } else if (typeof this.uploadKey !== 'string' || this.uploadKey.trim() === '') {
+      issues.push('Invalid uploadKey format');
+    }
+    if (!this.uploadedParts || !Array.isArray(this.uploadedParts)) {
+      issues.push('uploadedParts is not an array');
+    } else if (this.uploadedParts.length === 0) {
+      issues.push('No parts available for completion');
+    } else {
+      this.uploadedParts.forEach((part, index) => {
+        if (!part) {
+          issues.push(`Part at index ${index} is null/undefined`);
+        } else {
+          if (typeof part.PartNumber !== 'number' || part.PartNumber <= 0) {
+            issues.push(`Part ${index} has invalid PartNumber: ${part.PartNumber}`);
+          }
+          if (!part.ETag || typeof part.ETag !== 'string' || part.ETag.trim() === '') {
+            issues.push(`Part ${index} has invalid ETag: ${part.ETag}`);
+          }
+        }
+      });
+    }
+    return {
+      isValid: issues.length === 0,
+      issues
+    };
+  }
+  private async attemptMultipartCompletion(): Promise<boolean> {
+    try {
+      const validation = this.validateUploadData();
+      if (!validation.isValid) {
+        return false;
+      }
+      const validParts = this.uploadedParts.filter(part =>
+        part &&
+        typeof part.PartNumber === 'number' &&
+        part.PartNumber > 0 &&
+        part.ETag &&
+        typeof part.ETag === 'string' &&
+        part.ETag.length > 0
+      );
+      if (validParts.length === 0) {
+        return false;
+      }
+      if (validParts.length !== this.uploadedParts.length) {
+      }
+      validParts.sort((a, b) => a.PartNumber - b.PartNumber);
+      
+      const success = await this.tryDifferentPayloadFormats(validParts);
+      if (success) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (completeError) {
+      return false;
+    }
+  }
+  
+  private async tryDifferentPayloadFormats(validParts: any[]): Promise<boolean> {
+    const payloadFormats = [
+      {
+        name: 'Standard format',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts
+        }
+      },
+      {
+        name: 'With interviewScheduleID',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts,
+          interviewScheduleID: this.interviewScheduleID
+        }
+      },
+      {
+        name: 'With token',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts,
+          token: this.token
+        }
+      },
+      {
+        name: 'Alternative parts format (partNumber, eTag)',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts.map(part => ({
+            partNumber: part.PartNumber,
+            eTag: part.ETag
+          }))
+        }
+      },
+      {
+        name: 'Alternative parts format (PartNumber, ETag)',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts.map(part => ({
+            PartNumber: part.PartNumber,
+            ETag: part.ETag
+          }))
+        }
+      }
+    ];
+    
+    for (const format of payloadFormats) {
+      try {
+        // Add timeout to prevent hanging requests
+        const completionPromise = firstValueFrom(this.commonService
+          .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts));
+        
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Completion timeout')), 30000)
+        );
+        
+        const completeRes = await Promise.race([completionPromise, timeoutPromise]);
+        return true;
+      } catch (error) {
+        if (error && typeof error === 'object') {
+          const errorObj = error as any;
+          if (errorObj.status !== 400) {
+          }
+        }
+      }
+    }
+    return false;
+  }
+  
+  // Timer
+  startTimer(): void {
+    this.timeLeft = this.totalMinutes * 60;
+    
+    this.interval = setInterval(() => {
+      if (this.timeLeft > 0) {
+        this.timeLeft--;
+      } else {
+        this.timerExpired = true;
+        this.submitCodingTest();
+        clearInterval(this.interval);
+      }
+    }, 1000);
+  }
+  
+  formatTime(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+  
+  // Coding Question
+  generateCodingQuestion(): void {
+    this.isGeneratingQuestion = true;
+    
+    // If token is present, use the new API to fetch coding test questions (like bot interview)
+    if (this.token) {
+      console.log('🔑 Fetching coding test questions with token:', this.token.substring(0, 20) + '...');
+      this.commonService.getcodingtestquestions(this.token).subscribe({
+        next: (res: any) => {
+          if (res?.success && res?.data) {
+            // Extract data from response
+            this.difficulty = res.data.difficulty || this.difficulty;
+            const remainingTime = res.data.remainingTime;
+            const codingTestAttempts = res.data.codingTestAttempts;
+            const jobDescription = res.data.jobDescription;
+            
+            // Parse the codingQuestion JSON string
+            let codingQuestions = [];
+            try {
+              codingQuestions = JSON.parse(res.data.codingQuestion);
+            } catch (e) {
+              console.error('Error parsing coding question:', e);
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Failed to parse coding questions.'
+              });
+              this.isGeneratingQuestion = false;
+              return;
+            }
+            
+            // Set the first question as challenge text
+            if (codingQuestions && codingQuestions.length > 0) {
+              this.challengeText = codingQuestions[0];
+              
+              // Set remaining time if available
+              if (remainingTime) {
+                this.totalMinutes = remainingTime;
+                this.timeLeft = remainingTime * 60;
+              }
+              
+              // Set username if available in response
+              if (res.data.userName) {
+                this.userName = res.data.userName;
+              } else if (res.data.candidateName) {
+                this.userName = res.data.candidateName;
+              }
+              
+              // Map interviewID from response
+              if (res.data.interviewID) {
+                this.interviewScheduleID = res.data.interviewID;
+                this.sessionId = this.interviewScheduleID.toString();
+                console.log('✅ Interview ID mapped from response:', res.data.interviewID);
+              }
+              
+              // Set candidate ID if available
+              if (res.data.candidateId) {
+                this.candidateId = res.data.candidateId;
+                this.candidateID = parseInt(res.data.candidateId) || this.candidateID;
+              }
+              
+              this.setLanguageSnippet(this.selectedLanguage);
+              this.loadingService.hideLoading();
+              
+              console.log('✅ Coding test questions loaded successfully');
+              console.log('📊 Difficulty:', this.difficulty);
+              console.log('⏱️ Remaining Time:', remainingTime, 'minutes');
+              console.log('🔢 Coding Test Attempts:', codingTestAttempts);
+              console.log('🆔 Interview Schedule ID:', this.interviewScheduleID);
+              console.log('🆔 Session ID:', this.sessionId);
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'No questions available.'
+              });
+            }
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: res?.message || 'Failed to fetch questions.'
+            });
+          }
+          this.isGeneratingQuestion = false;
+        },
+        error: (err) => {
+          console.error('Error fetching questions by token:', err);
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to fetch coding test questions.'
+          });
+          this.isGeneratingQuestion = false;
+        }
+      });
+    } else {
+      // No token provided - cannot fetch questions
+      console.error('❌ No token provided for coding test');
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Invalid access. Token is required to start coding test.'
+      });
+      this.isGeneratingQuestion = false;
+    }
+  }
+  
+  setLanguageSnippet(language: string): void {
+    const snippets: any = {
+      javascript: `// JavaScript Solution\nfunction twoSum(nums, target) {\n  // Your code here\n  \n}\n`,
+      python: `# Python Solution\ndef two_sum(nums, target):\n    # Your code here\n    pass\n`,
+      java: `// Java Solution\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Your code here\n        \n    }\n}`,
+      cpp: `// C++ Solution\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Your code here\n        \n    }\n};`
+    };
+    
+    this.userCode = snippets[language] || snippets['javascript'];
+  }
+  
+  // Language Change
+  onLanguageChange(event: any): void {
+    this.selectedLanguage = event.value;
+    this.setLanguageSnippet(event.value);
+    this.editorOptions = {
+      ...this.editorOptions,
+      language: this.getMonacoLanguage(event.value)
+    };
+  }
+  
+  getMonacoLanguage(language: string): string {
+    const map: any = {
+      'cpp': 'cpp',
+      'csharp': 'csharp'
+    };
+    return map[language] || language;
+  }
+  
+  onEditorInit(editor: any): void {
+    this.editorInstance = editor;
+    editor.updateOptions({ 
+      automaticLayout: true,
+      scrollBeyondLastLine: false
+    });
+  }
+  
+  // Submit
+  showSubmitDialog(): void {
+    this.showSubmitConfirmation = true;
+  }
+  
+  cancelSubmit(): void {
+    this.showSubmitConfirmation = false;
+  }
+  
+  async confirmSubmit(): Promise<void> {
+    this.showSubmitConfirmation = false;
+    this.isSubmittingSolution = true;
+    
+    try {
+      // Stop recording and complete upload immediately
+      console.log('🛑 Stopping recording and completing upload...');
+      await this.stopRecording();
+      console.log('✅ Recording stopped and upload completed');
+      
+      // Now proceed with code evaluation
+      this.submitCodingTest();
+    } catch (error) {
+      console.error('Error stopping recording:', error);
+      this.isSubmittingSolution = false;
+      this.loadingService.hideLoading();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Error',
+        detail: 'Failed to complete video upload.'
+      });
+    }
+  }
+  
+  // Build Code (test without ending interview)
+  buildCode(): void {
+    if (!this.userCode || this.userCode.trim().length === 0) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'No Code',
+        detail: 'Please write some code before building'
+      });
+      return;
+    }
+    
+    this.isBuildingCode = true;
+    
+    const payload = {
+      userCode: this.userCode,
+      programmingLanguage: this.selectedLanguage,
+      testCases: this.challengeText?.testCases || [],
+      description: this.challengeText?.description || '',
+      expectedOutput: this.challengeText?.expectedOutput || ''
+    };
+    
+    // Call real API
+    this.companyService.evaluatecodingquestions(payload).subscribe({
+      next: (res: any) => {
+        this.buildResults = {
+          score: res.score ?? 0,
+          totalScore: 100,
+          feedback: res.feedback ?? '',
+          testCases: res.testResults || [],
+          passed: res.passed ?? false,
+          timestamp: new Date().toISOString()
+        };
+        
+        this.isBuildingCode = false;
+        
+        // Collapse question panel and show build results
+        this.isQuestionPanelVisible = false;
+        
+        this.toastService.add({
+          severity: res.passed ? 'success' : 'info',
+          summary: 'Build Complete',
+          detail: `Score: ${this.buildResults.score}/100. Check results below.`
+        });
+      },
+      error: (err) => {
+        console.error('Build error:', err);
+        this.isBuildingCode = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Build Failed',
+          detail: 'Failed to build code. Please try again.'
+        });
+      }
+    });
+  }
+  
+  submitCodingTest(): void {
+    // Show loading for evaluation phase
+    this.loadingService.showLoading();
+    
+    // Stop timer
+    if (this.interval) {
+      clearInterval(this.interval);
+    }
+    
+    // Evaluate code
+    const payload = {
+      userCode: this.userCode,
+      programmingLanguage: this.selectedLanguage,
+      testCases: this.challengeText?.testCases || [],
+      description: this.challengeText?.description || '',
+      expectedOutput: this.challengeText?.expectedOutput || ''
+    };
+    
+    // Call real API
+    this.companyService.evaluatecodingquestions(payload).subscribe({
+      next: (res: any) => {
+        this.evaluationResults = {
+          score: res.score ?? 0,
+          totalScore: 100,
+          feedback: res.feedback ?? '',
+          testCases: res.testResults || [],
+          passed: res.passed ?? false
+        };
+        
+        this.interviewCompleted = true;
+        this.isSubmittingSolution = false;
+        this.loadingService.hideLoading();
+        
+        // Exit fullscreen
+        this.exitFullscreen();
+        
+        // Save result to backend
+        this.saveTestResult();
+        
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Submitted',
+          detail: 'Your coding test has been submitted successfully!'
+        });
+      },
+      error: (err) => {
+        console.error('Submit error:', err);
+        this.isSubmittingSolution = false;
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Submission Failed',
+          detail: 'Failed to submit test. Please try again.'
+        });
+      }
+    });
+  }
+  
+  // Save test result to backend
+  saveTestResult(): void {
+    // Structure the result object (will be JSON stringified)
+    const resultObject = {
+      score: this.evaluationResults?.score || 0,
+      totalScore: this.evaluationResults?.totalScore || 100,
+      feedback: this.evaluationResults?.feedback || '',
+      testCases: this.evaluationResults?.testCases || [],
+      userCode: this.userCode,
+      title: this.challengeText?.title || '',
+      description: this.challengeText?.description || '',
+      expectedOutput: this.challengeText?.expectedOutput || '',
+      programmingLanguage: this.selectedLanguage,
+      difficulty: this.difficulty,
+      violations: this.violations || [],
+      violationCount: this.violationCount,
+      timestamp: new Date().toISOString()
+    };
+    
+    // Create payload with JSON stringified result
+    const payload = {
+      interviewScheduleID: this.interviewScheduleID,
+      result: JSON.stringify(resultObject),
+      token: this.token
+    };
+    
+    this.companyService.saveCodingQuestionResult(payload).subscribe({
+      next: (response) => {
+        console.log('Result saved successfully', response);
+      },
+      error: (error) => {
+        console.error('Error saving result:', error);
+      }
+    });
+  }
+  
+  // Panel Controls
+  toggleLeftPanel(): void {
+    this.isLeftPanelVisible = !this.isLeftPanelVisible;
+    setTimeout(() => {
+      this.editorInstance?.layout();
+    }, 300);
+  }
+  
+  toggleQuestionPanel(): void {
+    this.isQuestionPanelVisible = !this.isQuestionPanelVisible;
+  }
+  
+  // Score
+  getScoreClass(): string {
+    if (!this.evaluationResults) return 'score-default';
+    const percentage = (this.evaluationResults.score / this.evaluationResults.totalScore) * 100;
+    if (percentage >= 80) return 'score-excellent';
+    if (percentage >= 60) return 'score-good';
+    if (percentage >= 40) return 'score-average';
+    return 'score-poor';
+  }
+  
+  getScorePercentage(): number {
+    if (!this.evaluationResults) return 0;
+    return Math.round((this.evaluationResults.score / this.evaluationResults.totalScore) * 100);
+  }
+  
+  // Build Results Methods
+  getBuildScoreClass(): string {
+    if (!this.buildResults) return 'score-default';
+    const percentage = (this.buildResults.score / this.buildResults.totalScore) * 100;
+    if (percentage >= 80) return 'score-excellent';
+    if (percentage >= 60) return 'score-good';
+    if (percentage >= 40) return 'score-average';
+    return 'score-poor';
+  }
+  
+  getBuildScorePercentage(): number {
+    if (!this.buildResults) return 0;
+    return Math.round((this.buildResults.score / this.buildResults.totalScore) * 100);
+  }
+  
+  // Violation Handling
+  onViolationDetected(violation: any): void {
+    this.violations.push({
+      ...violation,
+      timestamp: new Date()
+    });
+    this.violationCount = this.violations.length;
+    
+    // Show warning popup
+    this.showWarning(violation);
+    
+    console.log('🚨 Violation detected:', violation);
+    console.log('📊 Total violations:', this.violationCount);
+  }
+  
+  showWarning(violation: any): void {
+    // Handle both violation objects and string messages
+    if (typeof violation === 'string') {
+      this.warningMessage = violation;
+    } else if (violation && violation.violationType) {
+      const messages: any = {
+        'multiple_faces': 'Warning! Multiple faces detected. Only you should be visible.',
+        'no_face': 'Warning! Face not detected. Please stay in frame.',
+        'looking_away': 'Warning! Looking away from screen detected.',
+        'tab_switch': 'Warning! Tab switching detected.',
+        'copy_paste': 'Warning! Copy-paste action detected.',
+        'external_sound': 'Warning! External sound detected.',
+        'eye_tracking': 'Warning! Eye tracking violation detected.',
+        'voice_tracking': 'Warning! Voice tracking violation detected.',
+        'keyboard_tracking': 'Warning! Keyboard tracking violation detected.'
+      };
+      
+      this.warningMessage = messages[violation.violationType] || violation.violationDescription || 'Warning! Unusual activity detected.';
+    } else {
+      this.warningMessage = 'Warning! Unusual activity detected.';
+    }
+    
+    // Always show popup (even if already showing - this refreshes it)
+    this.showWarningPopup = true;
+    
+    // Clear existing timer
+    if (this.warningAutoHideTimer) {
+      clearTimeout(this.warningAutoHideTimer);
+    }
+    
+    // Set new auto-hide timer (resets on each violation)
+    this.warningAutoHideTimer = setTimeout(() => {
+      this.showWarningPopup = false;
+      console.log('⏱️ Warning auto-hidden after 5 seconds');
+    }, 5000);
+    
+    console.log('⚠️ Warning popup displayed:', this.warningMessage);
+  }
+  
+  closeWarning(): void {
+    this.showWarningPopup = false;
+    if (this.warningAutoHideTimer) {
+      clearTimeout(this.warningAutoHideTimer);
+    }
+  }
+  
+  // Cleanup
+  ngOnDestroy(): void {
+    if (this.interval) {
+      clearInterval(this.interval);
+    }
+    
+    if (this.warningAutoHideTimer) {
+      clearTimeout(this.warningAutoHideTimer);
+    }
+    
+    if (this.isRecording) {
+      // stopRecording now handles all cleanup
+      this.stopRecording().catch(error => {
+        console.error('Error stopping recording on destroy:', error);
+      });
+    } else {
+      // Manual cleanup if not recording
+      if (this.cameraStream) {
+        this.cameraStream.getTracks().forEach(track => track.stop());
+      }
+      
+      if (this.screenStream) {
+        this.screenStream.getTracks().forEach(track => track.stop());
+      }
+    }
+    
+    this.exitFullscreen();
+  }
+  
+  // Utility
+  generateSessionId(): string {
+    return `coding-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  }
+  
+  goBackToInterview(): void {
+    this.router.navigate(['/company/view-interview'], {
+      queryParams: {
+        interviewScheduleID: this.interviewScheduleID
+      }
+    });
+  }
+
+  closeAndReturnHome(): void {
+    this.router.navigate(['/']);
+  }
+}
+

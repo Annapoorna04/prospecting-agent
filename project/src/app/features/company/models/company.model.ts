@@ -240,6 +240,8 @@ export interface InterviewSchedule {
   botRemainingTime?: string;
   activeFrom?: string;
   activeUntil?: string;
+  actualStartTime?: string;
+  actualEndTime?: string;
 }
 
 export interface CandidateDetails {

@@ -135,6 +135,9 @@ export interface IJobPostInterviewDetails {
   hourlyRate:number;
   difficultyLevel?: string | null;
   isCodeTest?:boolean;
+  codingInterviewTime?: number | null;
+  codingTestPassPercentage?: number | null;
+  codingTestAttempts?: number | null;
 }
 
 export interface IJobPostDetailView {

@@ -1692,10 +1692,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         const botDateTime = new Date(interview.botScheduledTime);
         const hours = botDateTime.getHours();
         const minutes = botDateTime.getMinutes();
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        const displayHours = hours % 12 || 12;
+        // Format as HH:mm (24-hour format)
+        const displayHours = hours.toString().padStart(2, '0');
         const displayMinutes = minutes.toString().padStart(2, '0');
-        timeValue = `${displayHours}:${displayMinutes} ${ampm}`;
+        timeValue = `${displayHours}:${displayMinutes}`;
       }
     } else {
       timeValue = interview.localTime || interview.startTime || null;
@@ -2114,6 +2114,55 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Formats actualStartTime for display in HH:mm format
+   * @param actualStartTime - ISO string or time string
+   * @returns formatted time string or 'N/A'
+   */
+  formatActualStartTime(actualStartTime: string | undefined): string {
+    if (!actualStartTime) {
+      return 'N/A';
+    }
+
+    try {
+      const date = new Date(actualStartTime);
+      if (isNaN(date.getTime())) {
+        return 'N/A';
+      }
+      
+      // Format as HH:mm (24-hour format)
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      return `${hours}:${minutes}`;
+    } catch (error) {
+      return 'N/A';
+    }
+  }
+
+  /**
+   * Formats actualEndTime for display in HH:mm format
+   * @param actualEndTime - ISO string or time string
+   * @returns formatted time string or 'N/A'
+   */
+  formatActualEndTime(actualEndTime: string | undefined): string {
+    if (!actualEndTime) {
+      return 'N/A';
+    }
+
+    try {
+      const date = new Date(actualEndTime);
+      if (isNaN(date.getTime())) {
+        return 'N/A';
+      }
+      
+      // Format as HH:mm (24-hour format)
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      return `${hours}:${minutes}`;
+    } catch (error) {
+      return 'N/A';
+    }
+  }
   private filterHistoryInterviews(interviews: any[]): any[] {
     const scheduledStatuses = [
       'InterviewScheduled',

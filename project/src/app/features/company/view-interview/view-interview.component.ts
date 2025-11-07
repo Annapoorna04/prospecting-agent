@@ -1107,19 +1107,130 @@ export class ViewInterviewComponent implements AfterViewInit {
     return feedbackArray.reduce((sum, item) => sum + (item.score || 0), 0);
   }
 
+  navigateToCodingInterview(roundIndex: number): void {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    
+    if (!roundData?.interviewDetails?.interviewScheduleID) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No interview schedule ID found for this round',
+        life: 3000
+      });
+      return;
+    }
+
+    // Generate token from interview details
+    const token = this.generateCodingTestToken(roundData);
+    
+    // Navigate to coding interview page with token
+    // The coding-interview component will call the API when it loads
+    const codingInterviewUrl = `https://dev.hiperbrains.com/coding-interview?token=${token}`;
+    window.location.href = codingInterviewUrl;
+  }
+
+  private generateCodingTestToken(roundData: any): string {
+    // Generate token based on interview details
+    // Format: base64 encoded string containing interview schedule details
+    const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID || '';
+    const candidateEmail = this.candidateDetails?.email || '';
+    const jobPostID = this.jobDetails?.jobPostID || '';
+    const companyID = this.companyID || '';
+    const currentRound = roundData?.interviewDetails?.currentRound || '';
+    const interviewType = 'CODINGINTERVIEW';
+    const currentDate = new Date().toLocaleString('en-US', { 
+      year: 'numeric', 
+      month: '2-digit', 
+      day: '2-digit', 
+      hour: '2-digit', 
+      minute: '2-digit', 
+      second: '2-digit', 
+      hour12: true 
+    });
+    
+    // Create token string in the format similar to the example
+    const tokenString = `${interviewScheduleID}|${candidateEmail}|${jobPostID}|${companyID}|${currentRound}|${interviewScheduleID}|${interviewType}|${currentDate}`;
+    
+    // Base64 encode the token
+    return btoa(tokenString);
+  }
+
   openCodingTestDialog(): void {
-    // Check if codingFeedback is empty
-    if (!this.interviewRoundDetails?.codingFeedback?.length) {
+    // Navigate to full-page coding interview (like bot interview)
+    const queryParams = {
+      interviewScheduleID: this.interviewRoundDetails?.interviewDetails?.interviewScheduleID || this.interviewId,
+      candidateId: this.candidateDetails?.userID || this.candidateID,
+      candidateID: this.candidateDetails?.userID || this.candidateID,
+      jobPostID: this.jobDetails?.jobPostID,
+      round: this.selectedStep + 1,
+      difficulty: this.difficulty || 'Medium',
+      language: this.programmingLanguage || 'javascript'
+    };
+    
+    this.router.navigate(['/coding-interview'], { queryParams });
+  }
+
+  viewCodingTestResults(roundIndex: number): void {
+    // View existing coding test results
+    const codingFeedback = this.allInterviewRoundDetails[roundIndex]?.codingFeedback;
+    
+    if (!codingFeedback || codingFeedback.length === 0) {
       this.toastService.add({ 
         summary: 'Information', 
         severity: 'info', 
-        detail: 'Coding test result is not present.' 
+        detail: 'No coding test results available.' 
       });
       return;
     }
     
-    this.CodingTestPopup = true;
+    // Set the coding feedback data for viewing
+    this.parsedCodingFeedback = codingFeedback;
     this.currentTestIndex = 0;
+    
+    // Open results popup (you may need to implement this if not already available)
+    // For now, we'll just log it
+    console.log('Viewing coding test results:', codingFeedback);
+    
+    this.toastService.add({ 
+      summary: 'Info', 
+      severity: 'info', 
+      detail: 'Coding test results viewing feature coming soon.' 
+    });
+  }
+
+  handleCodingTestResult(result: any): void {
+    console.log('Coding test result received:', result);
+    
+    // Prepare the result data with interview details
+    const enrichedResult = {
+      ...result,
+      interviewScheduleID: this.interviewRoundDetails?.interviewDetails?.interviewScheduleID,
+      candidateID: this.candidateID,
+      jobPostID: this.jobDetails?.jobPostID,
+      roundNumber: this.selectedStep + 1
+    };
+    
+    // Save the result to backend
+    this.companyService.saveCodingQuestionResult(enrichedResult).subscribe({
+      next: (response) => {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Coding test result saved successfully'
+        });
+        
+        // Optionally reload interview details to show updated results
+        // this.loadInterviewDetails();
+      },
+      error: (error) => {
+        console.error('Error saving coding test result:', error);
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to save coding test result. Please try again.'
+        });
+      }
+    });
   }
 
 
@@ -1339,6 +1450,51 @@ export class ViewInterviewComponent implements AfterViewInit {
       return localDateTime.localEndTimeStr;
     }
     return null;
+  }
+
+  getRoundActualStartTime(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.interviewDetails?.actualStartTime) {
+      try {
+        const date = new Date(roundData.interviewDetails.actualStartTime);
+        if (isNaN(date.getTime())) {
+          return null;
+        }
+        
+        // Format as HH:mm (24-hour format)
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `${hours}:${minutes}`;
+      } catch (error) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  getRoundActualEndTime(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.interviewDetails?.actualEndTime) {
+      try {
+        const date = new Date(roundData.interviewDetails.actualEndTime);
+        if (isNaN(date.getTime())) {
+          return null;
+        }
+        
+        // Format as HH:mm (24-hour format)
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `${hours}:${minutes}`;
+      } catch (error) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  isVirtualInterview(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    return roundData?.interviewDetails?.interviewType === 2;
   }
 
   getRoundInterviewID(roundIndex: number): number | null {

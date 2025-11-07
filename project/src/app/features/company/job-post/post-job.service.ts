@@ -105,7 +105,10 @@ export class PostJobService {
         },
         { nonNullable: false }
       ),
-      isCodeTest: new FormControl({ value: jobPostIntData?.isCodeTest ?? false, disabled: false }, { nonNullable: false })
+      isCodeTest: new FormControl({ value: jobPostIntData?.isCodeTest ?? false, disabled: false }, { nonNullable: false }),
+      codingInterviewTime: new FormControl({ value: jobPostIntData?.codingInterviewTime ?? null, disabled: false }, { nonNullable: false }),
+      codingTestPassPercentage: new FormControl({ value: jobPostIntData?.codingTestPassPercentage ?? null, disabled: false }, { nonNullable: false }),
+      codingTestAttempts: new FormControl({ value: jobPostIntData?.codingTestAttempts ?? null, disabled: false }, { nonNullable: false })
     });
   }
 
@@ -463,6 +466,9 @@ export class PostJobService {
         hourlyRate: j.includeExternalInterviewer ? (j.hourlyRate ?? 30) : 0,
         isCodeTest: Boolean(j.isCodeTest) || false,
         difficultyLevels: this.mapDifficultyLevels(j.difficultyLevels, j.interviewType),
+        codingInterviewTime: j.codingInterviewTime ?? null,
+        codingTestPassPercentage: j.codingTestPassPercentage ?? null,
+        codingTestAttempts: j.codingTestAttempts ?? null,
         interviewRoundSkills: (j.interviewRoundSkills || []).map(x => {
           return {
             jobPostInterviewerSkillID: 0,

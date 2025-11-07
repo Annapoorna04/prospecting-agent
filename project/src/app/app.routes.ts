@@ -18,6 +18,7 @@ import { SetPassword } from './core/components/setPassword/set-password.componen
 import { CandidateJobsComponent } from './features/candidate/candidate-jobs/candidate-jobs.component';
 import { CandidateJobDetailsComponent } from './features/candidate/candidate-job-details/candidate-job-details.component';
 import { BotInterviewComponent } from './core/components/bot-interview/bot-interview.component';
+import { CodingInterviewComponent } from './core/components/coding-interview/coding-interview.component';
 import { MultiFactorAuthenticationComponent } from './core/components/multi-factor-authentication/multi-factor-authentication.component';
 import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-authenticator.component';
 import { ViewRecordingComponent } from './features/company/view-recording/view-recording.component';
@@ -126,6 +127,9 @@ export const routes: Routes = [
   },
   {
     path: 'bot-interview', component: BotInterviewComponent,
+  },
+  {
+    path: 'coding-interview', component: CodingInterviewComponent,
   },
   {
     path: 'view-all-notifications', component: ViewAllNotificationsComponent,
