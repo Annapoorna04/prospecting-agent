@@ -881,21 +881,20 @@ export class CandidateProfileComponent implements OnInit {
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
     this.professionalDetailsFormGroup = new FormGroup({
       gender: new FormControl(
-        this.userDetails?.gender ? this.userDetails?.gender : '',
-        { nonNullable: true, validators: [Validators.required] }
+        this.userDetails?.gender ? this.userDetails?.gender : null,
+        [Validators.required]
       ),
       dateOfBirth: new FormControl(
         this.userDetails?.dateOfBirth
           ? new Date(this.userDetails?.dateOfBirth)
-          : '',
-        { nonNullable: true, validators: [Validators.required] }
+          : null,
+        [Validators.required]
       ),
       language: new FormControl(
-        this.userDetails?.language ? this.userDetails?.language : '',
-        { nonNullable: true, validators: [Validators.required] }
+        this.userDetails?.language ? this.userDetails?.language : null
       ),
       maritalStatus: new FormControl(
-        this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : ''
+        this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : null
       ),
     });
 
@@ -3731,22 +3730,58 @@ export class CandidateProfileComponent implements OnInit {
     }
   }
 
+  private personalInfoSubscription: any;
+
   openPersonalInfoModal(): void {
-    // Populate form with existing user data
+    if (this.personalInfoSubscription) {
+      this.personalInfoSubscription.unsubscribe();
+    }
+
     if (this.userDetails) {
       this.professionalDetailsFormGroup.patchValue({
         dateOfBirth: this.userDetails.dateOfBirth ? new Date(this.userDetails.dateOfBirth) : null,
-        gender: this.userDetails.gender || '',
-        language: this.userDetails.language || '',
-        maritalStatus: this.userDetails.maritalStatus || ''
-      });
+        gender: this.userDetails.gender || null,
+        language: this.userDetails.language || null,
+        maritalStatus: this.userDetails.maritalStatus || null
+      }, { emitEvent: false });
+      
+      this.professionalDetailsFormGroup.markAsUntouched();
+      this.professionalDetailsFormGroup.markAsPristine();
     }
+    
+    this.professionalDetailsFormGroup.updateValueAndValidity();
     
     this.showPersonalInfoModal = true;
   }
 
   closePersonalInfoModal(): void {
+    if (this.personalInfoSubscription) {
+      this.personalInfoSubscription.unsubscribe();
+      this.personalInfoSubscription = null;
+    }
     this.showPersonalInfoModal = false;
+  }
+
+  getFormControlKeys(formGroup: any): string[] {
+    return formGroup ? Object.keys(formGroup.controls) : [];
+  }
+
+  onDateSelect(event: any): void {
+    const dateControl = this.professionalDetailsFormGroup.get('dateOfBirth');
+    if (dateControl) {
+      dateControl.setValue(event, { emitEvent: true });
+      dateControl.markAsTouched();
+      dateControl.markAsDirty();
+      dateControl.updateValueAndValidity();
+      this.professionalDetailsFormGroup.updateValueAndValidity();
+    }
+  }
+
+  onDateInput(event: any): void {
+    const dateControl = this.professionalDetailsFormGroup.get('dateOfBirth');
+    if (dateControl) {
+      dateControl.updateValueAndValidity();
+    }
   }
 
   openProfileEditModal(): void {

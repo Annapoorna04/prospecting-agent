@@ -2438,8 +2438,19 @@
         <div class="form-row">
           <div class="form-field">
             <label for="date-of-birth">Date of Birth<span class="mandatory">*</span></label>
-            <p-calendar formControlName="dateOfBirth" [showIcon]="true" inputId="date-of-birth" 
-              [maxDate]="todayDate" [yearRange]="'1900:2030'" placeholder="Select date of birth"></p-calendar>
+            <p-calendar formControlName="dateOfBirth" 
+              [showIcon]="true" 
+              inputId="date-of-birth" 
+              [maxDate]="todayDate" 
+              [yearRange]="'1900:2030'" 
+              [yearNavigator]="true" 
+              [monthNavigator]="true"
+              dateFormat="mm/dd/yy"
+              [readonlyInput]="false"
+              [touchUI]="false"
+              placeholder="Select date of birth"
+              (onSelect)="onDateSelect($event)"
+              (onInput)="onDateInput($event)"></p-calendar>
             <small class="error-message" *ngIf="professionalDetailsFormGroup.get('dateOfBirth')?.errors?.['required'] && professionalDetailsFormGroup.get('dateOfBirth')?.touched">
               Please select date of birth.
             </small>
