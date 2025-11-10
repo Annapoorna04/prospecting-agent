@@ -69,8 +69,8 @@
       <div class="resume-upload-bar figma-style uploaded-resume-figma">
         <div class="resume-upload-left">
           <div class="resume-upload-title">Upload Your Resume</div>
-          <div class="resume-upload-desc">This will be shared with recruiters. You can review and edit before
-            submitting.</div>
+          <div class="resume-upload-desc">Let us automatically fill in your details. You can review and edit everything
+            before submission</div>
         </div>
         <div class="resume-upload-right">
           <button *ngIf="!uploadedResumeUrl" type="button" class="btn-upload" (click)="userResumeInput.click()"
@@ -193,6 +193,56 @@
       <div class="note-row blue-note mt-4">
         <div class="note">
           <b>Note :</b> A standard 30% platform fee will be deducted for every interview
+        </div>
+      </div>
+
+      <!-- Educational Details Section -->
+      <div class="education-section">
+        <div class="interview-preference-title">Educational Details</div>
+      </div>
+      <div *ngIf="educationalQualificationFormGroup" [formGroup]="educationalQualificationFormGroup"
+        class="candidate-profile-form">
+        <div formArrayName="educationalArrayData">
+          <div *ngFor="let edu of EducationalQualificationFormGroups; let i = index" [formGroupName]="i"
+            class="experience-entry education-vertical-layout">
+            <div class="education-title-section">
+              <h3 class="location-title">Education {{i + 1}}</h3>
+              <div class="delete-btn-container" *ngIf="i > 0">
+                <button type="button" class="delete-exp-btn" (click)="removEducationalQualificationData(i)">
+                  <img src="../../../assets/images-v2/delete.svg" style="height: 16px;" alt="Delete" />
+                </button>
+              </div>
+            </div>
+            <div class="form-row education-fields-row">
+              <div class="form-group">
+                <label>Institute</label>
+                <input type="text" class="input experience-field" formControlName="school"
+                  placeholder="Enter Institute" />
+              </div>
+              <div class="form-group">
+                <label>Degree</label>
+                <app-custom-dropdown [options]="degreeOptions" formControlName="degreeID" [placeholder]="'Degree'"
+                  [searchable]="true"
+                  [ngClass]="{'error-field': edu.get('degreeID')?.invalid && edu.get('degreeID')?.touched}">
+                </app-custom-dropdown>
+              </div>
+              <div class="form-group">
+                <label>Start Year</label>
+                <p-calendar formControlName="startDateYear" view="year" dateFormat="yy" placeholder="Start Year"
+                  [showIcon]="true"></p-calendar>
+              </div>
+              <div class="form-group">
+                <label>End Year</label>
+                <p-calendar formControlName="endDateYear" view="year" dateFormat="yy" placeholder="End Year"
+                  [showIcon]="true"></p-calendar>
+              </div>
+            </div>
+            <div class="experience-divider" *ngIf="i < EducationalQualificationFormGroups.length - 1"></div>
+          </div>
+          <div class="form-group full-width text-center mt-3">
+            <button type="button" class="btn btn-outline-success add-more-btn" (click)="addEducationalQualification()">+
+              Add More</button>
+          </div>
         </div>
       </div>
     </form>

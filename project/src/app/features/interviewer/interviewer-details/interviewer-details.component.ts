@@ -32,6 +32,7 @@ import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { ALLOWED_COUNTRIES } from '../../../shared/constants/shared.constants';
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
+import { CandidateService } from '../../candidate/candidate.service';
 @Component({
   selector: 'hb-interviewer-details',
   templateUrl: './interviewer-details.component.html',
@@ -82,6 +83,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   bankDetailsFromGroup: any
   interviewPreferanceFormGroup: any
   verificationFromGroup: any
+  educationalQualificationFormGroup: any
   submitted: boolean = false;
   faceProgressBar = 60
   idProgressBar = 60
@@ -258,6 +260,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     private newSkillUtilService: NewSkillUtilService,
     private jobPostService: PostJobService,
     private candidateService: CandidateSharedService,
+    private candidateEducationService: CandidateService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private toast: ToastrService,
     private sanitizer: DomSanitizer,
@@ -642,6 +645,11 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         currency: new FormControl('', Validators.required),
       });
     }
+    if (!this.educationalQualificationFormGroup) {
+      this.educationalQualificationFormGroup = new FormGroup({
+        educationalArrayData: new FormArray([ this.createEducationalQualificationArray() ])
+      });
+    }
   }
   verifyExperience(e: any, formGrading?: any, index?: any) {
     if (e.target.value.endsWith('.0')) {
@@ -680,6 +688,40 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
   get keySkillsFormArray() {
     return this.keySkillsFormGroup.get('keySkillData') as FormArray
+  }
+  get EducationalQualificationArray() {
+    return this.educationalQualificationFormGroup?.get('educationalArrayData') as FormArray;
+  }
+  get EducationalQualificationFormGroups(): FormGroup[] {
+    return this.EducationalQualificationArray?.controls as FormGroup[] || [];
+  }
+  get degreeOptions() {
+    return (this.masterData?.degrees || []).map((d: any) => ({ label: d.degreeName, value: d.degreeID }));
+  }
+  createEducationalQualificationArray() {
+    return new FormGroup({
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID || null),
+      userEducationID: new FormControl(0),
+      school: new FormControl(''),
+      degreeID: new FormControl(null),
+      fieldOfStudy: new FormControl(''),
+      startDate: new FormControl<Date | null>(null),
+      endDate: new FormControl<Date | null>(null),
+      startDateYear: new FormControl<Date | null>(null),
+      endDateYear: new FormControl<Date | null>(null),
+      startDateMonth: new FormControl<number | null>(null),
+      endDateMonth: new FormControl<number | null>(null),
+      activities: new FormControl(''),
+      grade: new FormControl(''),
+      gradingSystemID: new FormControl(1)
+    });
+  }
+  addEducationalQualification() {
+    const eduGroup = this.createEducationalQualificationArray();
+    this.EducationalQualificationArray.push(eduGroup);
+  }
+  removEducationalQualificationData(index: number) {
+    this.EducationalQualificationArray.removeAt(index);
   }
   createKeySkillFormArray() {
     return new FormGroup({
@@ -1163,9 +1205,13 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         if (!this.keySkillsFormGroup) {
           this.buildThirdPageData();
         }
+        if (!this.educationalQualificationFormGroup) {
+          this.buildFristPageData();
+        }
         this.setPageOneValuesFromParser(res);
         this.setPageTwoValuesFromParser(res);
         this.setPageThreeValuesFromParser(res);
+        this.setEducationValuesFromParser(res);
         this.hideLoadingScreen();
         this.uploadFile(file);
       },
@@ -1415,62 +1461,106 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (employments.length === 0) {
       return;
     }
+    const cityMap = new Map<string, number>();
+    const cityPartialMap = new Map<string, number>();
+    if (this.masterData?.cities) {
+      this.masterData.cities.forEach((c: any) => {
+        if (c.cityName && c.cityID) {
+          const cityNameLower = c.cityName.toLowerCase().trim();
+          cityMap.set(cityNameLower, c.cityID);
+          const words = cityNameLower.split(/\s+/);
+          words.forEach((word: string) => {
+            if (word.length > 2 && !cityPartialMap.has(word)) {
+              cityPartialMap.set(word, c.cityID);
+            }
+          });
+        }
+      });
+    }
     const experienceArray = this.experienceFormArray;
     while (experienceArray.length > 0) {
       experienceArray.removeAt(0);
     }
-    employments.forEach((emp: any, index: number) => {
-      const expGroup = this.createExperienceFormGroup();
-      let locationID: number | null = null;
-      const cityName = emp.city || emp.cityName || '';
-      if (cityName) {
-        const cityNameLower = cityName.toLowerCase().trim();
-        const city = this.masterData?.cities?.find((c: any) =>
-          c.cityName?.toLowerCase().includes(cityNameLower) ||
-          cityNameLower.includes(c.cityName?.toLowerCase())
-        );
-        if (city) {
-          locationID = city.cityID;
+    const processEmployments = (startIndex: number) => {
+      const chunkSize = 5;
+      const endIndex = Math.min(startIndex + chunkSize, employments.length);
+      for (let i = startIndex; i < endIndex; i++) {
+        const emp = employments[ i ];
+        const expGroup = this.createExperienceFormGroup();
+        let locationID: number | null = null;
+        const cityName = emp.city || emp.cityName || '';
+        if (cityName) {
+          const cityNameLower = cityName.toLowerCase().trim();
+          locationID = cityMap.get(cityNameLower) || null;
+          if (!locationID) {
+            const cityWords = cityNameLower.split(/\s+/);
+            for (const word of cityWords) {
+              if (word.length > 2) {
+                locationID = cityPartialMap.get(word) || null;
+                if (locationID) break;
+              }
+            }
+          }
+          if (!locationID) {
+            const city = this.masterData?.cities?.find((c: any) =>
+              c.cityName?.toLowerCase().includes(cityNameLower) ||
+              cityNameLower.includes(c.cityName?.toLowerCase())
+            );
+            if (city) {
+              locationID = city.cityID;
+            }
+          }
         }
-      }
-      let startDate: Date | null = null;
-      let endDate: Date | null = null;
-      if (emp.startDate) {
-        startDate = new Date(emp.startDate);
-      } else if (emp.startDateMonth && emp.startDateYear) {
-        const monthNames = [ 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ];
-        const monthIndex = monthNames.findIndex(m => m.toLowerCase() === emp.startDateMonth.toLowerCase());
-        if (monthIndex !== -1) {
-          startDate = new Date(emp.startDateYear, monthIndex, 1);
+        let startDate: Date | null = null;
+        let endDate: Date | null = null;
+        if (emp.startDate) {
+          startDate = new Date(emp.startDate);
+        } else if (emp.startDateMonth && emp.startDateYear) {
+          const monthNames = [ 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ];
+          const monthIndex = monthNames.findIndex(m => m.toLowerCase() === emp.startDateMonth.toLowerCase());
+          if (monthIndex !== -1) {
+            startDate = new Date(emp.startDateYear, monthIndex, 1);
+          }
         }
-      }
-      if (emp.endDate) {
-        endDate = new Date(emp.endDate);
-      } else if (emp.endDateMonth && emp.endDateYear) {
-        const monthNames = [ 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ];
-        const monthIndex = monthNames.findIndex(m => m.toLowerCase() === emp.endDateMonth.toLowerCase());
-        if (monthIndex !== -1) {
-          endDate = new Date(emp.endDateYear, monthIndex + 1, 0);
+        if (emp.endDate) {
+          endDate = new Date(emp.endDate);
+        } else if (emp.endDateMonth && emp.endDateYear) {
+          const monthNames = [ 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ];
+          const monthIndex = monthNames.findIndex(m => m.toLowerCase() === emp.endDateMonth.toLowerCase());
+          if (monthIndex !== -1) {
+            endDate = new Date(emp.endDateYear, monthIndex + 1, 0);
+          }
         }
+        if (emp.isWorkingCurrently || (!emp.endDate && !emp.endDateMonth && !emp.endDateYear)) {
+          expGroup.get('isWorkingCurrently')?.setValue(true);
+        }
+        const expValues = {
+          companyName: emp.companyName || '',
+          jobTitle: emp.jobTitle || emp.designation || '',
+          locationID: locationID || '',
+          startDate: startDate,
+          endDate: endDate,
+          jobDescription: emp.jobDescription || emp.description || '',
+        };
+        expGroup.patchValue(expValues);
+        experienceArray.push(expGroup);
       }
-      if (emp.isWorkingCurrently || (!emp.endDate && !emp.endDateMonth && !emp.endDateYear)) {
-        expGroup.get('isWorkingCurrently')?.setValue(true);
+      if (endIndex < employments.length) {
+        requestAnimationFrame(() => {
+          processEmployments(endIndex);
+        });
+      } else {
+        if (experienceArray.length === 0) {
+          experienceArray.push(this.createExperienceFormGroup());
+        }
+        requestAnimationFrame(() => {
+          this.cdr.detectChanges();
+        });
       }
-      const expValues = {
-        companyName: emp.companyName || '',
-        jobTitle: emp.jobTitle || emp.designation || '',
-        locationID: locationID || '',
-        startDate: startDate,
-        endDate: endDate,
-        jobDescription: emp.jobDescription || emp.description || '',
-      };
-      expGroup.patchValue(expValues);
-      experienceArray.push(expGroup);
+    };
+    requestAnimationFrame(() => {
+      processEmployments(0);
     });
-    if (experienceArray.length === 0) {
-      experienceArray.push(this.createExperienceFormGroup());
-    }
-    this.cdr.detectChanges();
   }
   setPageThreeValuesFromParser(parserDetails: any) {
     if (!this.keySkillsFormGroup || !parserDetails) {
@@ -1481,76 +1571,189 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (parsedSkills.length === 0) {
       return;
     }
+    const skillMap = new Map<string, any>();
+    const skillPartialMap = new Map<string, any>();
+    if (this.masterData?.skills) {
+      this.masterData.skills.forEach((s: any) => {
+        const skillName = (s.label || s.skillName || '').toLowerCase().trim();
+        if (skillName) {
+          skillMap.set(skillName, s);
+          const words = skillName.split(/\s+/);
+          words.forEach((word: string) => {
+            if (word.length > 2 && !skillPartialMap.has(word)) {
+              skillPartialMap.set(word, s);
+            }
+          });
+        }
+      });
+    }
     const skillsArray = this.keySkillsFormArray;
     while (skillsArray.length > 0) {
       skillsArray.removeAt(0);
     }
     this.userSkills = [];
-    parsedSkills.forEach((skillObj: any, index: number) => {
-      const skillName = (skillObj.skill || skillObj.skillName || '').trim();
-      if (!skillName) {
-        return;
-      }
-      let masterSkill = this.masterData?.skills?.find((s: any) =>
-        (s.label || s.skillName || '').toLowerCase() === skillName.toLowerCase()
-      );
-      if (!masterSkill) {
-        masterSkill = this.masterData?.skills?.find((s: any) => {
-          const masterSkillName = (s.label || s.skillName || '').toLowerCase();
-          const parsedSkillName = skillName.toLowerCase();
-          return masterSkillName.includes(parsedSkillName) || parsedSkillName.includes(masterSkillName);
+    const processSkills = (startIndex: number) => {
+      const chunkSize = 10;
+      const endIndex = Math.min(startIndex + chunkSize, parsedSkills.length);
+      for (let i = startIndex; i < endIndex; i++) {
+        const skillObj = parsedSkills[ i ];
+        const skillName = (skillObj.skill || skillObj.skillName || '').trim();
+        if (!skillName) {
+          continue;
+        }
+        const skillNameLower = skillName.toLowerCase();
+        let masterSkill = skillMap.get(skillNameLower);
+        if (!masterSkill) {
+          const skillWords = skillNameLower.split(/\s+/);
+          for (const word of skillWords) {
+            if (word.length > 2) {
+              masterSkill = skillPartialMap.get(word);
+              if (masterSkill) break;
+            }
+          }
+        }
+        if (!masterSkill) {
+          masterSkill = this.masterData?.skills?.find((s: any) => {
+            const masterSkillName = (s.label || s.skillName || '').toLowerCase();
+            return masterSkillName.includes(skillNameLower) || skillNameLower.includes(masterSkillName);
+          });
+        }
+        const skillID = masterSkill?.value || masterSkill?.skillID || null;
+        const skillLabel = masterSkill?.label || masterSkill?.skillName || skillName;
+        const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
+        const [ yPart, mPart ] = expStr.split('.');
+        const years = parseInt(yPart, 10) || 0;
+        const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
+        const skillFormGroup = this.createKeySkillFormArray();
+        if (skillID) {
+          skillFormGroup.get('skillID')?.setValue(skillID);
+        } else {
+          skillFormGroup.get('skillID')?.setValue(skillName);
+        }
+        (skillFormGroup.get('yearsOfExperience') as FormControl<number | null>)?.setValue(years || 0);
+        skillFormGroup.get('monthsOfExperience')?.setValue(months || 0);
+        skillFormGroup.get('isPrimary')?.setValue(i === 0);
+        skillsArray.push(skillFormGroup);
+        let userSkillID: any = null;
+        if (masterSkill && skillID) {
+          userSkillID = masterSkill;
+        } else if (masterSkill) {
+          userSkillID = {
+            label: skillLabel,
+            value: masterSkill.value || masterSkill.skillID || skillName
+          };
+        } else {
+          userSkillID = {
+            label: skillName,
+            value: skillName
+          };
+        }
+        this.userSkills.push({
+          skillID: userSkillID,
+          years: years,
+          months: months,
+          yearsOfExperience: years,
+          monthsOfExperience: months,
+          primary: i === 0,
         });
       }
-      const skillID = masterSkill?.value || masterSkill?.skillID || null;
-      const skillLabel = masterSkill?.label || masterSkill?.skillName || skillName;
-      const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
-      const [ yPart, mPart ] = expStr.split('.');
-      const years = parseInt(yPart, 10) || 0;
-      const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
-      const skillFormGroup = this.createKeySkillFormArray();
-      if (skillID) {
-        skillFormGroup.get('skillID')?.setValue(skillID);
+      if (endIndex < parsedSkills.length) {
+        requestAnimationFrame(() => {
+          processSkills(endIndex);
+        });
       } else {
-        skillFormGroup.get('skillID')?.setValue(skillName);
+        if (skillsArray.length === 0) {
+          skillsArray.push(this.createKeySkillFormArray());
+          this.userSkills.push({
+            skillID: null,
+            years: null,
+            months: null,
+            yearsOfExperience: 0,
+            primary: false
+          });
+        }
+        requestAnimationFrame(() => {
+          this.cdr.detectChanges();
+        });
       }
-      (skillFormGroup.get('yearsOfExperience') as FormControl<number | null>)?.setValue(years || 0);
-      skillFormGroup.get('monthsOfExperience')?.setValue(months || 0);
-      skillFormGroup.get('isPrimary')?.setValue(index === 0);
-      skillsArray.push(skillFormGroup);
-      let userSkillID: any = null;
-      if (masterSkill && skillID) {
-        userSkillID = masterSkill;
-      } else if (masterSkill) {
-        userSkillID = {
-          label: skillLabel,
-          value: masterSkill.value || masterSkill.skillID || skillName
-        };
-      } else {
-        userSkillID = {
-          label: skillName,
-          value: skillName
-        };
-      }
-      this.userSkills.push({
-        skillID: userSkillID,
-        years: years,
-        months: months,
-        yearsOfExperience: years,
-        monthsOfExperience: months,
-        primary: index === 0,
-      });
+    };
+    requestAnimationFrame(() => {
+      processSkills(0);
     });
-    if (skillsArray.length === 0) {
-      skillsArray.push(this.createKeySkillFormArray());
-      this.userSkills.push({
-        skillID: null,
-        years: null,
-        months: null,
-        yearsOfExperience: 0,
-        primary: false
-      });
+  }
+  setEducationValuesFromParser(parserDetails: any) {
+    if (!this.educationalQualificationFormGroup || !parserDetails) {
+      return;
     }
-    this.cdr.detectChanges();
+    const educationData: any[] = parserDetails?.education || [];
+    if (educationData.length === 0) {
+      return;
+    }
+    if (!this.masterData?.degrees || this.masterData.degrees.length === 0) {
+      setTimeout(() => {
+        this.setEducationValuesFromParser(parserDetails);
+      }, 1000);
+      return;
+    }
+    const degreeMap = new Map<string, any>();
+    (this.masterData?.degrees || []).forEach((d: any) => {
+      const key = (d.degreeName || '').toLowerCase().replace(/['']/g, '').trim();
+      if (key) {
+        degreeMap.set(key, d);
+      }
+    });
+    const eduArray = this.EducationalQualificationArray;
+    if (!eduArray) {
+      return;
+    }
+    while (eduArray.length > 0) {
+      eduArray.removeAt(0);
+    }
+    educationData.forEach((edu: any) => {
+      const eduForm = this.createEducationalQualificationArray();
+      const parsedDegreeName = (edu?.degree || edu?.degreeName || '').toLowerCase().trim();
+      let matchedDegree = degreeMap.get(parsedDegreeName);
+      if (!matchedDegree && parsedDegreeName) {
+        matchedDegree = this.masterData?.degrees?.find((d: any) => {
+          const degreeName = (d.degreeName || '').toLowerCase().replace(/['']/g, '').trim();
+          return degreeName.includes(parsedDegreeName) || parsedDegreeName.includes(degreeName);
+        });
+      }
+      let startYearDate: Date | null = null;
+      if (edu?.startDate) {
+        const match = String(edu.startDate).match(/\d{4}/);
+        if (match) {
+          startYearDate = new Date(parseInt(match[ 0 ]), 0, 1);
+        }
+      } else if (edu?.startDateYear) {
+        const year = parseInt(String(edu.startDateYear).match(/\d{4}/)?.[ 0 ] || String(edu.startDateYear));
+        if (year && year > 1900 && year <= new Date().getFullYear()) {
+          startYearDate = new Date(year, 0, 1);
+        }
+      }
+      let endYearDate: Date | null = null;
+      if (edu?.endDate) {
+        const match = String(edu.endDate).match(/\d{4}/);
+        if (match) {
+          endYearDate = new Date(parseInt(match[ 0 ]), 0, 1);
+        }
+      } else if (edu?.endDateYear) {
+        const year = parseInt(String(edu.endDateYear).match(/\d{4}/)?.[ 0 ] || String(edu.endDateYear));
+        if (year && year > 1900 && year <= new Date().getFullYear()) {
+          endYearDate = new Date(year, 0, 1);
+        }
+      }
+      eduForm.patchValue({
+        school: edu?.institute || edu?.school || edu?.institution || '',
+        degreeID: matchedDegree?.degreeID || null,
+        startDateYear: startYearDate,
+        endDateYear: endYearDate,
+        fieldOfStudy: edu?.fieldOfStudy || edu?.fieldofStudy || '',
+        grade: edu?.grade || '',
+        activities: edu?.activities || ''
+      });
+      eduArray.push(eduForm);
+    });
   }
   fetchUploadedResume() {
     const userId = this.loginData?.user?.userID;
@@ -2118,6 +2321,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       }
       if (this.interviewPreferanceFormGroup.valid) {
         await lastValueFrom(this.interviewerservice.interviewerPreferanceDetailsSubmit({ ...this.interviewPreferanceFormGroup.value }));
+        await this.submitEducationDetailsAsync();
       }
       const skillsArray = this.userSkills;
       const hasSkills = skillsArray.some((skill: any) => skill.skillID);
@@ -2275,10 +2479,144 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     };
     this.interviewerservice.interviewerPreferanceDetailsSubmit(payload).subscribe({
       next: (data: any) => {
+        this.submitEducationDetails();
       },
       error: (err: any) => {
       }
     });
+  }
+  submitEducationDetails() {
+    if (!this.educationalQualificationFormGroup || !this.EducationalQualificationArray) {
+      return;
+    }
+    const formObject: any = [ ...this.educationalQualificationFormGroup.value.educationalArrayData ];
+    const validEducationData = formObject
+      .filter((data: any) => data.school || data.degreeID)
+      .map((data: any) => {
+        const educationData: any = {
+          userProfileID: this.loginData?.userDetail?.userProfileID || data.userProfileID,
+          userEducationID: data.userEducationID || 0,
+          school: data.school || '',
+          degreeID: data.degreeID?.value || data.degreeID || null,
+          fieldOfStudy: data.fieldOfStudy || data.fieldofStudy || '',
+          startDate: data.startDateYear || data.startDate || null,
+          endDate: data.endDateYear || data.endDate || null,
+          startDateMonth: data.startDateMonth || null,
+          endDateMonth: data.endDateMonth || null,
+          activities: data.activities || '',
+          grade: data.grade || '',
+          gradingSystemID: data.gradingSystemID || 1
+        };
+        return educationData;
+      });
+    if (validEducationData.length === 0) {
+      return;
+    }
+    const createObject: any[] = [];
+    const updateObject: any[] = [];
+    validEducationData.forEach((data: any) => {
+      if (data.userEducationID == 0 || !data.userEducationID) {
+        createObject.push(data);
+      } else {
+        updateObject.push(data);
+      }
+    });
+    if (updateObject.length > 0) {
+      this.candidateEducationService.putInterviewerEducations(updateObject).subscribe({
+        next: (data: any) => {
+          if (createObject.length > 0) {
+            this.candidateEducationService.postInterviewerEducations(createObject).subscribe({
+              next: (createData: any) => {
+              },
+              error: (error: any) => {
+                this.toastService.add({
+                  severity: 'warn',
+                  summary: 'Education Save Warning',
+                  detail: 'Some education details could not be saved.',
+                  life: 3000
+                });
+              }
+            });
+          }
+        },
+        error: (error: any) => {
+          if (createObject.length > 0) {
+            this.candidateEducationService.postInterviewerEducations(createObject).subscribe({
+              next: (createData: any) => {
+              },
+              error: (createError: any) => {
+                this.toastService.add({
+                  severity: 'warn',
+                  summary: 'Education Save Warning',
+                  detail: 'Education details could not be saved. You can save them later.',
+                  life: 3000
+                });
+              }
+            });
+          }
+        }
+      });
+    } else if (createObject.length > 0) {
+      this.candidateEducationService.postInterviewerEducations(createObject).subscribe({
+        next: (data: any) => {
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'Education Save Warning',
+            detail: 'Education details could not be saved. You can save them later.',
+            life: 3000
+          });
+        }
+      });
+    }
+  }
+  async submitEducationDetailsAsync(): Promise<void> {
+    if (!this.educationalQualificationFormGroup || !this.EducationalQualificationArray) {
+      return;
+    }
+    const formObject: any = [ ...this.educationalQualificationFormGroup.value.educationalArrayData ];
+    const validEducationData = formObject
+      .filter((data: any) => data.school || data.degreeID)
+      .map((data: any) => {
+        const educationData: any = {
+          userProfileID: this.loginData?.userDetail?.userProfileID || data.userProfileID,
+          userEducationID: data.userEducationID || 0,
+          school: data.school || '',
+          degreeID: data.degreeID?.value || data.degreeID || null,
+          fieldOfStudy: data.fieldOfStudy || data.fieldofStudy || '',
+          startDate: data.startDateYear || data.startDate || null,
+          endDate: data.endDateYear || data.endDate || null,
+          startDateMonth: data.startDateMonth || null,
+          endDateMonth: data.endDateMonth || null,
+          activities: data.activities || '',
+          grade: data.grade || '',
+          gradingSystemID: data.gradingSystemID || 1
+        };
+        return educationData;
+      });
+    if (validEducationData.length === 0) {
+      return;
+    }
+    const createObject: any[] = [];
+    const updateObject: any[] = [];
+    validEducationData.forEach((data: any) => {
+      if (data.userEducationID == 0 || !data.userEducationID) {
+        createObject.push(data);
+      } else {
+        updateObject.push(data);
+      }
+    });
+    try {
+      if (updateObject.length > 0) {
+        await lastValueFrom(this.candidateEducationService.putInterviewerEducations(updateObject));
+      }
+      if (createObject.length > 0) {
+        await lastValueFrom(this.candidateEducationService.postInterviewerEducations(createObject));
+      }
+    } catch (error: any) {
+      console.warn('Education details could not be saved:', error);
+    }
   }
   onDOBChange() {
     if (!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)) {
@@ -3031,6 +3369,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
           userinterviewPreferenceID: 0
         }))
       ]);
+      await this.submitEducationDetailsAsync();
       if (hasSkills) {
         await lastValueFrom(this.interviewerservice.interviewerSkillsDetailsSubmit([ ...this.keySkillsFormArray.value ]));
       }
@@ -3125,10 +3464,14 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         });
         return;
       }
-      this.onNext();
-      setTimeout(() => {
-        this.submitEmployments();
-      }, 0);
+      requestAnimationFrame(() => {
+        this.onNext();
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            this.submitEmployments();
+          }, 0);
+        });
+      });
     } else if (this.activeSection === 3) {
       const hasSkills = this.userSkills && this.userSkills.some((skill: any) => skill.skillID);
       if (!hasSkills) {
