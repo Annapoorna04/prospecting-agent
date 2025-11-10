@@ -1969,17 +1969,41 @@ export class InterviewerProfileComponent implements OnInit {
   showProfilePhotoModal: boolean = false;
   showCertificateModal: boolean = false;
   calculateProfileCompletion(): number {
-    let completion = 0;
-    const totalFields = 8;
-    if (this.user?.firstName) completion++;
-    if (this.user?.lastname) completion++;
-    if (this.user?.email) completion++;
-    if (this.user?.mobile) completion++;
-    if (this.userDetails?.address) completion++;
-    if (this.userDetails?.overallExperience) completion++;
-    if (this.userSkills?.length > 0) completion++;
-    if (this.userEmployments?.length > 0) completion++;
-    return Math.round((completion / totalFields) * 100);
+    let filledSections = 0;
+    const totalSections = 8;
+    // 1. Profile photo
+    if (this.validImage && this.userImageUrl && this.userImageUrl !== this.images.dummy) {
+      filledSections++;
+    }
+    // 2. Overall experience
+    if (this.userDetails?.overallExperience !== null && this.userDetails?.overallExperience !== undefined) {
+      filledSections++;
+    }
+    // 3. Interview preference
+    if (this.userJobPreferences?.length > 0) {
+      filledSections++;
+    }
+    // 4. Resume
+    if (this.pdfUrl) {
+      filledSections++;
+    }
+    // 5. Education
+    if (this.userEducations?.length > 0) {
+      filledSections++;
+    }
+    // 6. Work experience
+    if (this.userEmployments?.length > 0) {
+      filledSections++;
+    }
+    // 7. Skills
+    if (this.userSkills?.length > 0) {
+      filledSections++;
+    }
+    // 8. Certification
+    if (this.userCertifications?.length > 0) {
+      filledSections++;
+    }
+    return Math.round((filledSections / totalSections) * 100);
   }
   scrollToSection(sectionId: string) {
     this.activeSection = sectionId;
