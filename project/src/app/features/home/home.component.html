@@ -1,21 +1,21 @@
+<div class="browser-recommendation-banner" *ngIf="showBrowserRecommendation">
+    <div class="banner-content">
+        <img src="assets/images-v2/alert-circle.svg" alt="Warning" class="alert-icon">
+        <span class="banner-text">
+            <span class="banner-title">Browser Recommendation</span><span class="banner-colon"> : </span><span class="banner-message">We recommend you to use Google Chrome for a smoother, faster, and more secure experience.</span>
+        </span>
+    </div>
+    <button class="close-button" (click)="closeBrowserRecommendation()" aria-label="Close banner">
+        <img src="assets/images-v2/x-close.svg" alt="Close" class="close-icon">
+    </button>
+</div>
+
 <div class="auth-container home-v2">
     <div class="row g-0">
         <div class="col-md-6 left-panel d-none d-md-block">
             <app-auth-left-section></app-auth-left-section>
         </div>
         <div class="col-md-6 right-side">
-            <!-- <div class="back-button" (click)="navigateBack()">
-                <img src="assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow"> Back
-            </div> -->
-            <div class="toggle-container" *ngIf="showOldToggle">
-                <label class="toggle-label" style="padding: 0; font-size: 14px; font-weight: 600;">
-                    <span class="switch" style="margin-left: 0.5rem;">
-                        <input type="checkbox" (change)="navigateToV1()" />
-                        <span class="slider round"></span>
-                    </span>
-                    Switch to classic version
-                </label>
-            </div>
             <div class="form-container">
                 <h1 class="home-title">Tell us who you are to personalize your experience.</h1>
                 <div class="role-selection">

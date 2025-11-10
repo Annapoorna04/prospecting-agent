@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, OnDestroy, PLATFORM_ID, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ICurrentUser } from '../../core/interfaces/current-user';
 import { IAppState } from '../../core/store/core.state';
@@ -39,7 +39,7 @@ const IMAGEDATA = [
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
   showOldToggle = environment.showOldHiperBrainsToggle;
   oldHiperBrainsUrl = environment.oldHiperBrainsUrl;
 
@@ -58,6 +58,9 @@ export class HomeComponent implements OnInit {
   isBrowser = false
   selectedRole: 'company' | 'jobseeker' | 'interviewer' | null = null;
   isLoggedOut = false;
+  showBrowserRecommendation = true;
+  private bannerTimeout: any;
+  private platformId = inject(PLATFORM_ID);
 
   constructor(
     private store: Store<IAppState>,
@@ -66,8 +69,7 @@ export class HomeComponent implements OnInit {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private screenRecorderService: ScreenRecorderService,
-    private commonService: CommonService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private commonService: CommonService
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.isBrowser = isPlatformBrowser(this.platformId)
@@ -145,7 +147,21 @@ export class HomeComponent implements OnInit {
     }
 
     this.loadingService?.hideLoading?.();
+
+    if (this.isBrowser && this.showBrowserRecommendation) {
+      this.bannerTimeout = setTimeout(() => {
+        this.showBrowserRecommendation = false;
+      }, 60000); 
+    }
   }
+
+  ngOnDestroy(): void {
+   
+    if (this.bannerTimeout) {
+      clearTimeout(this.bannerTimeout);
+    }
+  }
+
   private stream: MediaStream | null = null;
   isRecording = false;
 
@@ -254,6 +270,13 @@ export class HomeComponent implements OnInit {
   navigateToV1() {
     if (this.oldHiperBrainsUrl) {
       window.location.href = this.oldHiperBrainsUrl;
+    }
+  }
+
+  closeBrowserRecommendation() {
+    this.showBrowserRecommendation = false;
+    if (this.bannerTimeout) {
+      clearTimeout(this.bannerTimeout);
     }
   }
 }
