@@ -3,7 +3,8 @@ import { UserService } from '../../../../../shared/services/user.service';
 import { Router } from '@angular/router';
 import { CompanyService } from '../../../services/company.service';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
-
+import { CandidateService } from '../../../../candidate/candidate.service';
+import { CommonService } from '../../../../../shared/services/common.service';
 @Component({
   selector: 'hb-pending-profile-information',
   templateUrl: './pending-profile-information.component.html',
@@ -14,32 +15,95 @@ export class PendingProfileInformationComponent implements OnInit {
   loginData: any = null;
   isLoading: boolean = true;
   companyUsers: any[] = [];
-  searchUsers: any[] = []; // For dropdown data
-
+  searchUsers: any[] = [];
+  isInterviewer: boolean = false;
+  interviewerData: any = null;
+  userImageUrl: any;
+  validImage = false;
+  userCertifications: any[] = [];
+  images = {
+    dummy: `/assets/app-images/dummy-user.png`,
+  };
   constructor(
     private userService: UserService,
     private router: Router,
     private companyService: CompanyService,
-    private loadingService: LoadingSpinnerService
-  ) {}
-
+    private loadingService: LoadingSpinnerService,
+    private candidateService: CandidateService,
+    private commonService: CommonService
+  ) { }
   ngOnInit(): void {
-    this.loadUserProfile();
-    this.loadAllCompanyUsersForDropdown();
+    const loginData: any = this.userService.getLoginData();
+    this.loginData = loginData;
+    const currentUrl = this.router.url || window.location.pathname;
+    this.isInterviewer = currentUrl.includes('/interviewer/') ||
+      (!loginData?.companyID && loginData?.userDetail?.userProfileID);
+    if (this.isInterviewer) {
+      this.loadInterviewerProfile();
+    } else {
+      this.loadUserProfile();
+      this.loadAllCompanyUsersForDropdown();
+    }
   }
-
+  loadInterviewerProfile(): void {
+    this.isLoading = true;
+    this.candidateService.getInterviewerData().subscribe({
+      next: (interviewerDetails: any) => {
+        this.interviewerData = interviewerDetails.data;
+        this.fetchedData = interviewerDetails.data;
+        if (interviewerDetails.data.user.profilePhoto) {
+          this.commonService.getFiles(interviewerDetails.data.user.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.userImageUrl = url;
+                this.validImage = true;
+              };
+              img.onerror = () => {
+                this.validImage = false;
+                URL.revokeObjectURL(url);
+              };
+            },
+            error: (err) => {
+              this.validImage = false;
+            }
+          });
+        }
+        this.loadUserCertificates();
+        this.isLoading = false;
+      },
+      error: (error: any) => {
+        this.isLoading = false;
+        this.fetchedData = this.loginData;
+      }
+    });
+  }
+  loadUserCertificates(): void {
+    const userID = this.loginData?.user?.userID || this.loginData?.userID;
+    if (userID) {
+      this.commonService.getUserCertificates(userID).subscribe({
+        next: (response: any) => {
+          if (response.success && response.data) {
+            this.userCertifications = response.data;
+          }
+        },
+        error: () => {
+        }
+      });
+    }
+  }
   loadUserProfile(): void {
     const loginData: any = this.userService.getLoginData();
     if (loginData && loginData.userID) {
       this.isLoading = true;
-      // Fetch complete user profile data from API
       this.companyService.getCompanyUser(loginData.userID).subscribe({
         next: (data: any) => {
           this.fetchedData = data.data;
           this.isLoading = false;
         },
         error: (err: any) => {
-          // Fallback to login data if API fails
           this.fetchedData = loginData;
           this.isLoading = false;
         }
@@ -48,11 +112,9 @@ export class PendingProfileInformationComponent implements OnInit {
       this.isLoading = false;
     }
   }
-
   loadCompanyUsers(): void {
     const loginData: any = this.userService.getLoginData();
     if (loginData && loginData.companyID) {
-      // Call API with company ID and empty search
       this.companyService.getCompanyUsersInterviewersRecruiters(loginData.companyID, '')
         .subscribe({
           next: (response: any) => {
@@ -72,11 +134,9 @@ export class PendingProfileInformationComponent implements OnInit {
     } else {
     }
   }
-
   loadAllCompanyUsersForDropdown(): void {
     const loginData: any = this.userService.getLoginData();
     if (loginData && loginData.companyID) {
-      // Load all company users for dropdown with empty search
       this.companyService.getCompanyUsersInterviewersRecruiters(loginData.companyID, '')
         .subscribe({
           next: (response: any) => {
@@ -96,17 +156,55 @@ export class PendingProfileInformationComponent implements OnInit {
     } else {
     }
   }
-
-  // Profile completion percentage calculation (same as view-user-profile)
   getProfileCompletionPercentage(): number {
-    if (!this.fetchedData) {
-      return 0; // Return 0 if no data is loaded yet
+    if (this.isInterviewer) {
+      return this.calculateInterviewerProfileCompletion();
+    } else {
+      return this.calculateCompanyUserProfileCompletion();
     }
-
+  }
+  calculateInterviewerProfileCompletion(): number {
+    if (!this.interviewerData) {
+      return 0;
+    }
+    let filledSections = 0;
+    const totalSections = 8;
+    if (this.validImage && this.userImageUrl && this.userImageUrl !== this.images.dummy) {
+      filledSections++;
+    }
+    if (this.interviewerData.userDetails?.overallExperience !== null &&
+      this.interviewerData.userDetails?.overallExperience !== undefined) {
+      filledSections++;
+    }
+    if (this.interviewerData.interviewPreferences &&
+      (Array.isArray(this.interviewerData.interviewPreferences) ?
+        this.interviewerData.interviewPreferences.length > 0 :
+        Object.keys(this.interviewerData.interviewPreferences).length > 0)) {
+      filledSections++;
+    }
+    if (this.interviewerData.user?.resume) {
+      filledSections++;
+    }
+    if (this.interviewerData.userEducations?.length > 0) {
+      filledSections++;
+    }
+    if (this.interviewerData.userEmployments?.length > 0) {
+      filledSections++;
+    }
+    if (this.interviewerData.userSkills?.length > 0) {
+      filledSections++;
+    }
+    if (this.userCertifications?.length > 0) {
+      filledSections++;
+    }
+    return Math.round((filledSections / totalSections) * 100);
+  }
+  calculateCompanyUserProfileCompletion(): number {
+    if (!this.fetchedData) {
+      return 0;
+    }
     let completedFields = 0;
     let totalFields = 0;
-
-    // Basic profile fields (8 fields)
     totalFields += 8;
     if (this.fetchedData.firstName) completedFields++;
     if (this.fetchedData.lastname) completedFields++;
@@ -116,38 +214,30 @@ export class PendingProfileInformationComponent implements OnInit {
     if (this.fetchedData.departmentID) completedFields++;
     if (this.fetchedData.address) completedFields++;
     if (this.fetchedData.dateOfBirth) completedFields++;
-
-    // Skills (1 field)
     totalFields += 1;
     if (this.fetchedData?.userSkills && this.fetchedData.userSkills.length > 0) completedFields++;
-
-    // Location fields (3 fields)
     totalFields += 3;
     if (this.fetchedData?.cityID) completedFields++;
     if (this.fetchedData?.stateID) completedFields++;
     if (this.fetchedData?.countryID) completedFields++;
-
     const percentage = totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
-    
     return percentage;
   }
-
-  // Calculate stroke dasharray for SVG circle progress
   getStrokeDasharray(): string {
     const percentage = this.getProfileCompletionPercentage();
     return `${percentage}, 100`;
   }
-
-  // Get status class for styling based on completion percentage
   getCompletionStatusClass(): string {
     const percentage = this.getProfileCompletionPercentage();
     if (percentage < 30) return 'low';
     if (percentage >= 30 && percentage < 70) return 'medium';
     return 'high';
   }
-
-  // Navigate to profile completion
   onCompleteProfile(): void {
-    this.router.navigateByUrl('/company/view-user');
+    if (this.isInterviewer) {
+      this.router.navigateByUrl('/interviewer/view-profile');
+    } else {
+      this.router.navigateByUrl('/company/view-user');
+    }
   }
 }
