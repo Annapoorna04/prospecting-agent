@@ -65,7 +65,8 @@
             </div>
 
             <div class="job-card-links">
-                <a class="view-resume-link" (click)="viewResume(interview)">View Resume</a>
+                <span class="view-resume-link" (click)="viewResume(interview)" style="cursor: pointer;">View
+                    Resume</span>
                 <button *ngIf="interview.showJoinNow" class="join-now-button" (click)="joinInterview(interview)">
                     Join Now
                 </button>
@@ -127,6 +128,67 @@
             <button type="button" pButton label="Cancel" (click)="closePopup()" class="p-button-secondary"></button>
             <button type="button" pButton label="Reschedule" (click)="showLoading(true)"
                 class="p-button-primary"></button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- Resume Modal Popup -->
+<p-dialog [header]="'Resume - ' + candidateName" [(visible)]="showResumeModal" [modal]="true" [closable]="true"
+    [draggable]="false" [resizable]="true" [style]="{width: '90vw', height: '90vh'}" styleClass="resume-modal-dialog"
+    (onHide)="closeResumeModal()">
+    <div class="resume-container" style="height: calc(90vh - 120px); overflow: auto; align-content: center;">
+        <div *ngIf="hasResume(); else noResumeMessage" class="resume-viewer">
+            <div class="resume-preview" *ngIf="isResumeLoaded()">
+                <div *ngIf="resumeFileType === 'pdf'; else nonPdfViewer">
+                    <iframe [src]="getSafePdfUrl()" width="100%" height="600px" frameborder="0"
+                        style="border: none;"></iframe>
+                </div>
+                <ng-template #nonPdfViewer>
+                    <div class="non-pdf-viewer"
+                        style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center;">
+                        <div class="file-info">
+                            <i class="pi pi-file" style="font-size: 2rem; color: #577391; margin-bottom: 0.5rem;"></i>
+                            <h3>{{ resumeFileType.toUpperCase() }} Resume Available</h3>
+                            <div class="download-message" style="margin-top: 1rem; justify-items: anchor-center;">
+                                <p class="file-description" style="margin-bottom: 1rem;">This resume is in {{
+                                    resumeFileType.toUpperCase() }} format and cannot be previewed directly in the
+                                    browser.</p>
+                                <button class="btn btn-primary download-btn" (click)="downloadDocument()"
+                                    [disabled]="!isResumeLoaded()">
+                                    <i class="pi pi-download"></i> Download Resume
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </ng-template>
+            </div>
+
+            <!-- Loading state -->
+            <div class="resume-loading" *ngIf="hasResume() && !isResumeLoaded()"
+                style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center;">
+                <div class="loading-content">
+                    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #577391; margin-bottom: 1rem;"></i>
+                    <p>Loading resume...</p>
+                </div>
+            </div>
+        </div>
+
+        <ng-template #noResumeMessage>
+            <div class="no-resume-container"
+                style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center; height: 100%;">
+                <div class="no-resume-content">
+                    <i class="pi pi-file" style="font-size: 3rem; color: #577391; margin-bottom: 1rem;"></i>
+                    <h3>No Resume Available</h3>
+                </div>
+            </div>
+        </ng-template>
+    </div>
+    <ng-template pTemplate="footer">
+        <div class="dialog-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+            <!-- <button type="button" pButton label="Download" (click)="downloadDocument()" 
+                [disabled]="!isResumeLoaded()" class="p-button-primary" *ngIf="hasResume() && isResumeLoaded()"></button> -->
+            <button type="button" pButton label="Close" (click)="closeResumeModal()"
+                class="p-button-secondary"></button>
         </div>
     </ng-template>
 </p-dialog>

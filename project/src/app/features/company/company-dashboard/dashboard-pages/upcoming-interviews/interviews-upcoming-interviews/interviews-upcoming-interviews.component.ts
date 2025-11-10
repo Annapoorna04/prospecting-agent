@@ -13,6 +13,8 @@ import { InterviewerService } from '../../../../../interviewer/interviewer.servi
 import { UserService } from '../../../../../../shared/services/user.service';
 import { CommonService } from '../../../../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../../../../shared/services/loading-spinner.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { CandidateService } from '../../../../../candidate/candidate.service';
 interface ExtendedInterviewSchedule extends InterviewSchedule {
   localDateStr?: string;
   localStartTimeStr?: string;
@@ -44,6 +46,15 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
   retryCount = 0;
   maxRetries = 3;
   openMenuIndex: number = -1;
+
+  
+  showResumeModal: boolean = false;
+  pdfUrl: any = null;
+  pdf: any = null;
+  resumeBlob: Blob | null = null;
+  resumeFileType: string = '';
+  candidateName: string = '';
+
   constructor(
     private postJobService: PostJobService,
     private store: Store,
@@ -54,7 +65,9 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     private userService: UserService,
     private commonService: CommonService,
     private toastService: MessageService,
-    private loader: LoadingSpinnerService
+    private loader: LoadingSpinnerService,
+    private sanitizer: DomSanitizer,
+    private candidateService: CandidateService
   ) { }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) {
@@ -275,11 +288,130 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     }
   }
   viewResume(interview: any) {
-    if (interview?.candidateID) {
-      this.router.navigateByUrl(`company/candidate-profile/${interview.candidateID}`);
+    
+    this.openMenuIndex = -1;
+
+    
+    const candidateID = interview?.candidateID || interview?.candidateUserID || interview?.userID;
+
+    if (candidateID) {
+      this.candidateName = interview.candidateName || interview.candidate || 'Candidate';
+      this.showResumeModal = true;
+      this.loadCandidateResume(candidateID);
     } else {
-      console.warn('Invalid or missing candidateID');
+      console.warn('Invalid or missing candidateID', interview);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Invalid or missing candidate ID',
+        life: 3000
+      });
     }
+  }
+
+  loadCandidateResume(candidateID: number) {
+    this.loader.showLoading();
+    this.candidateService.getCandidateDataById(candidateID).subscribe({
+      next: (candidatePayload: any) => {
+        this.pdfUrl = candidatePayload.data?.user?.resume;
+        if (this.pdfUrl) {
+          this.loadResume();
+        } else {
+          this.loader.hideLoading();
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'No Resume',
+            detail: 'No resume available for this candidate',
+            life: 3000
+          });
+        }
+      },
+      error: (err: any) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load candidate data',
+          life: 3000
+        });
+      }
+    });
+  }
+
+  loadResume() {
+    if (!this.pdfUrl) {
+      this.loader.hideLoading();
+      return;
+    }
+
+    this.commonService.getFiles(this.pdfUrl).subscribe({
+      next: (res: Blob) => {
+        this.resumeBlob = res;
+        this.resumeFileType = this.getFileTypeFromBlob(res);
+        const url = URL.createObjectURL(res);
+        this.pdf = url;
+        this.loader.hideLoading();
+      },
+      error: (err: Error) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to load resume.',
+          life: 3000
+        });
+      }
+    });
+  }
+
+  getSafePdfUrl(): SafeResourceUrl {
+    if (this.pdf) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl(this.pdf);
+    }
+    return '';
+  }
+
+  getFileTypeFromBlob(blob: Blob): string {
+    const mimeType = blob.type;
+    if (mimeType.includes('pdf')) return 'pdf';
+    if (mimeType.includes('word') || mimeType.includes('document')) return 'doc';
+    if (mimeType.includes('sheet') || mimeType.includes('excel')) return 'xls';
+    return 'unknown';
+  }
+
+  hasResume(): boolean {
+    return !!this.pdfUrl;
+  }
+
+  isResumeLoaded(): boolean {
+    return !!this.pdf;
+  }
+
+  downloadDocument() {
+    if (typeof document !== 'undefined' && this.pdf) {
+      const link = document.createElement('a');
+      link.href = this.pdf;
+      link.download = this.getFileNameFromUrl(this.pdf);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  }
+
+  getFileNameFromUrl(url: string): string {
+    return url.split('/').pop() || 'resume.pdf';
+  }
+
+  closeResumeModal() {
+    if (this.pdf) {
+      URL.revokeObjectURL(this.pdf);
+    }
+    this.showResumeModal = false;
+    this.pdfUrl = null;
+    this.pdf = null;
+    this.resumeBlob = null;
+    this.resumeFileType = '';
+    this.candidateName = '';
   }
   onViewAll() {
     if (this.isInterviewerContext) {

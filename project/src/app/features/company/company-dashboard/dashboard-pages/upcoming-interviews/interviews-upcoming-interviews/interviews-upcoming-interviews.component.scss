@@ -176,7 +176,7 @@
   gap: 4px;
 }
 
-.job-card-links a {
+.job-card-links span {
   color: #004D73;
   text-decoration: underline !important;
   margin-bottom: 2px;
@@ -217,7 +217,7 @@
   background-color: #1a9a3f;
 }
 
-// Promotional message styles
+
 .promotional-message {
   min-width: 325px;
   max-width: 325px;
@@ -243,7 +243,7 @@
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 130%; 
+  line-height: 130%;
 }
 
 .promo-description {
@@ -282,7 +282,7 @@
   border: 2px solid #F8FCFF;
 }
 
-// Menu dropdown styles
+
 .menu-container {
   position: relative;
   display: inline-block;
@@ -310,11 +310,11 @@
   font-size: 14px;
   font-weight: 400;
   transition: background-color 0.2s ease;
-  
+
   &:hover {
     background-color: #f8f9fa;
   }
-  
+
   &:last-child {
     border-bottom: none;
   }
@@ -324,17 +324,17 @@
   font-size: 20px;
   color: #666;
   transition: color 0.2s ease;
-  
+
   &:hover {
     color: #333;
   }
 }
 
-// Dialog styles
+
 .cancel-interview-dialog {
   .cancel-interview-content {
     padding: 20px 0;
-    
+
     p {
       margin-bottom: 16px;
       color: #333;
@@ -342,7 +342,7 @@
       font-size: 14px;
       font-weight: 400;
     }
-    
+
     .reason-textarea {
       width: 100%;
       padding: 12px;
@@ -352,14 +352,14 @@
       font-size: 14px;
       resize: vertical;
       min-height: 80px;
-      
+
       &:focus {
         outline: none;
         border-color: #1976D2;
         box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
       }
     }
-    
+
     .error-message {
       color: #d32f2f;
       font-family: Poppins;
@@ -367,7 +367,7 @@
       margin-top: 8px;
     }
   }
-  
+
   .dialog-footer {
     display: flex;
     justify-content: flex-end;
@@ -379,7 +379,7 @@
 .reschedule-interview-dialog {
   .reschedule-interview-content {
     padding: 20px 0;
-    
+
     p {
       margin-bottom: 16px;
       color: #333;
@@ -387,13 +387,13 @@
       font-size: 14px;
       font-weight: 400;
     }
-    
+
     .slot-selection {
       padding: 16px;
       border: 1px solid #e0e0e0;
       border-radius: 6px;
       background-color: #f9f9f9;
-      
+
       p {
         color: #666;
         font-style: italic;
@@ -401,11 +401,30 @@
       }
     }
   }
-  
+
   .dialog-footer {
     display: flex;
     justify-content: flex-end;
     gap: 12px;
     padding-top: 16px;
+  }
+}
+
+
+.download-btn {
+  padding: 10px 20px;
+  background-color: #22BD52;
+  color: white;
+  border: none;
+  width: 196px !important;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: #1ea848;
   }
 }
