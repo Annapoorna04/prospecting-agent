@@ -30,6 +30,8 @@ interface Interviewer {
   timezone: string;
   rate: string;
   score: number;
+  rating?: number;
+  totalRatingCount?: number;
   badge?: string;
   available?: boolean;
   availableSlots: any[];
@@ -54,7 +56,8 @@ interface Interviewer {
   availabilityChecked?: boolean;
   email?: string;
   isNewlyAddedFromSearch?: boolean;
-  isHighlighted?: boolean;
+  autoSelectedFromAPI?: boolean;
+  manuallyDeselected?: boolean;
 }
 
 interface AvailabilityTimeDTO {
@@ -385,6 +388,15 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   searchResults: Interviewer[] = [];
   isSearching = false;
   noInterviewersFound = false;
+
+  selectedFreelanceInterviewers: Interviewer[] = [];
+  isLoadingSelectedFreelancers = false;
+  selectedFreelancersError = false;
+  private deselectedFreelancerIds = new Set<string>();
+
+  get hasSelectedFreelanceInterviewers(): boolean {
+    return this.selectedFreelanceInterviewers && this.selectedFreelanceInterviewers.length > 0;
+  }
 
   searchInterviewers(): void {
     if (!this.interviewerSearchQuery.trim()) {
@@ -1645,6 +1657,9 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
 
       if (this.jobPostID) {
         this.fetchJobDetails();
+        this.loadSelectedFreelanceInterviewers();
+      } else {
+        this.selectedFreelanceInterviewers = [];
       }
     });
 
@@ -1654,6 +1669,136 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     if (login?.companyID && !this.companyID) {
       this.companyID = login.companyID;
     }
+  }
+
+  private loadSelectedFreelanceInterviewers(): void {
+    if (!this.jobPostID) {
+      this.selectedFreelanceInterviewers = [];
+      return;
+    }
+
+    this.isLoadingSelectedFreelancers = true;
+    this.selectedFreelancersError = false;
+
+    const roundParam = this.currentRound || 1;
+
+    this.candidateService.getSelectedFreelanceInterviewers(this.jobPostID, roundParam).subscribe({
+      next: (response: any) => {
+        const responseData = Array.isArray(response?.data?.availableUsers)
+          ? response.data.availableUsers
+          : Array.isArray(response?.data)
+            ? response.data
+            : [];
+
+        const mappedInterviewers = responseData.map((interviewer: any) => this.mapFreelanceInterviewer(interviewer));
+        this.selectedFreelanceInterviewers = mappedInterviewers;
+        this.ensureFreelancersPreselected(this.selectedFreelanceInterviewers);
+        this.resolveSelectedFreelancerAvatars();
+        this.isLoadingSelectedFreelancers = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.isLoadingSelectedFreelancers = false;
+        this.selectedFreelancersError = true;
+        this.selectedFreelanceInterviewers = [];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private mapFreelanceInterviewer(interviewerData: any): Interviewer {
+    const zoneIana = this.resolveInterviewerIanaZone(interviewerData) || 'UTC';
+    const zoneAbbr = this.timezoneService.getTimezoneAbbreviation(zoneIana);
+    const zoneLabel = `${zoneIana} (${zoneAbbr})`;
+
+    const interviewer: Interviewer = {
+      id: interviewerData?.userProfiles?.userProfileID || interviewerData?.userID || Date.now(),
+      name: `${interviewerData?.userProfiles?.user?.firstName || ''} ${interviewerData?.userProfiles?.user?.lastname || ''}`.trim() || '',
+      avatar: '',
+      timezone: this.getInterviewerTimezone(interviewerData),
+      rate: interviewerData?.hourlyRate !== undefined && interviewerData?.hourlyRate !== null ? `$${interviewerData.hourlyRate}/hr` : '',
+      score: interviewerData?.score || 0,
+      rating: interviewerData?.rating,
+      totalRatingCount: interviewerData?.totalRatingCount,
+      badge: this.getInterviewerBadge(interviewerData),
+      availableSlots: [],
+      matchingSlots: [],
+      userAvailabilityDateTime: interviewerData?.userAvailabilityDateTime || [],
+      userAvailabilityDayTime: interviewerData?.userAvailabilityDayTime || [],
+      userProfiles: interviewerData?.userProfiles,
+      hourlyRate: interviewerData?.hourlyRate,
+      isExternalInterviewer: interviewerData?.isExternalInterviewer,
+      timeZoneName: interviewerData?.timeZoneName,
+      utcOffset: interviewerData?.utcOffset,
+      zoneLabel,
+      isAvailable: interviewerData?.isAvailable ?? true,
+      availabilityChecked: interviewerData?.availabilityChecked ?? true,
+      email: interviewerData?.userProfiles?.user?.email || interviewerData?.email,
+      isNewlyAddedFromSearch: false
+    };
+
+    const processedSlots = this.processInterviewerSlots(interviewerData) || [];
+    const matchingSlots = this.findMatchingSlots(processedSlots, interviewer) || [];
+
+    interviewer.availableSlots = processedSlots;
+    interviewer.matchingSlots = matchingSlots;
+
+    interviewer.autoSelectedFromAPI = true;
+    const uniqueId = this.getInterviewerUniqueIdentifierValue(interviewer);
+    if (uniqueId) {
+      interviewer.manuallyDeselected = this.deselectedFreelancerIds.has(uniqueId);
+    } else {
+      interviewer.manuallyDeselected = false;
+    }
+
+    return interviewer;
+  }
+
+  private ensureFreelancersPreselected(interviewers: Interviewer[]): void {
+    interviewers.forEach(interviewer => {
+      interviewer.autoSelectedFromAPI = interviewer.autoSelectedFromAPI ?? true;
+      const uniqueId = this.getInterviewerUniqueIdentifierValue(interviewer);
+      if (interviewer.manuallyDeselected || (uniqueId && this.deselectedFreelancerIds.has(uniqueId))) {
+        interviewer.manuallyDeselected = true;
+        return;
+      }
+      if (!uniqueId) {
+        return;
+      }
+      const alreadySelected = this.selectedInterviewers.some(iv =>
+        this.getInterviewerUniqueIdentifierValue(iv) === uniqueId
+      );
+      if (!alreadySelected) {
+        this.selectedInterviewers.push(interviewer);
+        this.deselectedFreelancerIds.delete(uniqueId);
+        interviewer.manuallyDeselected = false;
+      }
+    });
+  }
+
+  private resolveSelectedFreelancerAvatars(): void {
+    try {
+      this.selectedFreelanceInterviewers.forEach((interviewer, index) => {
+        const profilePath = interviewer?.userProfiles?.user?.profilePhoto;
+        if (profilePath) {
+          this.commonService.getFiles(profilePath).subscribe({
+            next: (res: Blob) => {
+              const resolvedUrl = URL.createObjectURL(res);
+              this.selectedFreelanceInterviewers[index] = {
+                ...this.selectedFreelanceInterviewers[index],
+                avatar: resolvedUrl
+              };
+              this.cdr.detectChanges();
+            },
+            error: () => { }
+          });
+        }
+      });
+    } catch { /* no-op */ }
+  }
+
+  retrySelectedFreelancers(): void {
+    this.loadSelectedFreelanceInterviewers();
   }
 
   private getInterviewerData(isLoadMore: boolean = false): void {
@@ -1775,6 +1920,8 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
         timezone: this.getInterviewerTimezone(interviewer),
         rate: interviewer.hourlyRate !== undefined && interviewer.hourlyRate !== null ? `$${interviewer.hourlyRate}/hr` : '',
         score: interviewer.score || 0,
+        rating: interviewer.rating,
+        totalRatingCount: interviewer.totalRatingCount,
         badge: this.getInterviewerBadge(interviewer),
         availableSlots: processedSlots || [],
         matchingSlots: matchingSlots || [],
@@ -2379,6 +2526,8 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       timezone: '',
       rate: '',
       score: 0,
+      rating: interviewer.rating,
+      totalRatingCount: interviewer.totalRatingCount,
       badge: '',
       available: true,
       availableSlots: [],
@@ -2414,6 +2563,8 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
             timezone: response.data.userProfiles?.userDetails?.timezone || '',
             rate: response.data.hourlyRate !== undefined && response.data.hourlyRate !== null ? `$${response.data.hourlyRate}/hr` : '',
             score: response.data.score || 0,
+            rating: response.data.rating,
+            totalRatingCount: response.data.totalRatingCount,
             badge: response.data.isExternalInterviewer ? 'Freelance Interviewer' : 'Internal Interviewer',
             available: true,
             availableSlots: [],
@@ -2548,7 +2699,9 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       userProfiles: availabilityData.userProfiles || interviewer.userProfiles,
       hourlyRate: availabilityData.hourlyRate || interviewer.hourlyRate,
       isExternalInterviewer: availabilityData.isExternalInterviewer !== undefined ? availabilityData.isExternalInterviewer : interviewer.isExternalInterviewer,
-      score: availabilityData.score || interviewer.score
+      score: availabilityData.score || interviewer.score,
+      rating: availabilityData.rating !== undefined ? availabilityData.rating : interviewer.rating,
+      totalRatingCount: availabilityData.totalRatingCount !== undefined ? availabilityData.totalRatingCount : interviewer.totalRatingCount
     };
     
     const processedSlots = this.processInterviewerSlots(tempInterviewer);
@@ -2564,7 +2717,9 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       availabilityChecked: true,
       isNewlyAddedFromSearch: true,
       availableSlots: processedSlots,
-      matchingSlots: matchingSlots
+      matchingSlots: matchingSlots,
+      rating: availabilityData.rating !== undefined ? availabilityData.rating : interviewer.rating,
+      totalRatingCount: availabilityData.totalRatingCount !== undefined ? availabilityData.totalRatingCount : interviewer.totalRatingCount
     };
     this.allInterviewers.unshift(processedInterviewer);
     this.refreshCurrentInterviewers();
@@ -2812,19 +2967,31 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     return matchingCount;
   }
   toggleInterviewerSelection(interviewer: Interviewer): void {
-    const uniqueIdentifier = interviewer.email || interviewer.userProfiles?.userID || interviewer.id;
+    const uniqueIdentifier = this.getInterviewerUniqueIdentifierValue(interviewer);
     const index = this.selectedInterviewers.findIndex(iv => 
-      (iv.email || iv.userProfiles?.userID || iv.id) === uniqueIdentifier
+      this.getInterviewerUniqueIdentifierValue(iv) === uniqueIdentifier
     );
     const userID = interviewer.userProfiles?.userID || interviewer.id;
     if (index > -1) {
       this.selectedInterviewers.splice(index, 1);
       delete this.interviewerSelections[userID];
+      if (interviewer.autoSelectedFromAPI) {
+        interviewer.manuallyDeselected = true;
+        if (uniqueIdentifier) {
+          this.deselectedFreelancerIds.add(uniqueIdentifier);
+        }
+      }
     } else {
       interviewer.isAvailable = undefined;
       interviewer.availabilityChecked = false;
       
       this.selectedInterviewers.push(interviewer);
+      if (interviewer.autoSelectedFromAPI) {
+        interviewer.manuallyDeselected = false;
+        if (uniqueIdentifier) {
+          this.deselectedFreelancerIds.delete(uniqueIdentifier);
+        }
+      }
       if (this.selectedSlot && interviewer.matchingSlots?.length > 0) {
         const matchingSlot = interviewer.matchingSlots[0];
         this.interviewerSelections[userID] = {
@@ -2843,9 +3010,9 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   }
 
   isInterviewerSelected(interviewer: Interviewer): boolean {
-    const uniqueIdentifier = interviewer.email || interviewer.userProfiles?.userID || interviewer.id;
+    const uniqueIdentifier = this.getInterviewerUniqueIdentifierValue(interviewer);
     return this.selectedInterviewers.some(iv => 
-      (iv.email || iv.userProfiles?.userID || iv.id) === uniqueIdentifier
+      this.getInterviewerUniqueIdentifierValue(iv) === uniqueIdentifier
     );
   }
 
@@ -4912,5 +5079,30 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       }
     } else {
     }
+  }
+
+  private getInterviewerUniqueIdentifierValue(interviewer: any): string {
+    if (!interviewer) {
+      return '';
+    }
+    const identifier = interviewer.email
+      || interviewer.userProfiles?.user?.email
+      || interviewer.userProfiles?.userID
+      || interviewer.userID
+      || interviewer.id;
+    return identifier !== undefined && identifier !== null ? String(identifier) : '';
+  }
+
+  isFreelancerSelected(interviewer: Interviewer): boolean {
+    if (interviewer?.manuallyDeselected) {
+      return false;
+    }
+    return this.isInterviewerSelected(interviewer);
+  }
+
+  toggleFreelancerSelection(interviewer: Interviewer): void {
+    this.toggleInterviewerSelection(interviewer);
+    // Trigger change detection for template bindings
+    this.selectedFreelanceInterviewers = [...this.selectedFreelanceInterviewers];
   }
 }

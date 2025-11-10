@@ -1195,6 +1195,16 @@ export class CandidateService {
         );
     }
 
+    getSelectedFreelanceInterviewers(jobPostID: number, round: number) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/freelanceinterviewers`;
+
+        const params = new HttpParams()
+            .set('jobPostID', jobPostID)
+            .set('round', round);
+
+        return this.http.get<any>(url, { params });
+    }
+
     postCandidateInvitation(payload: any): Observable<CandidateInvitationResponse> {
         const url = `${environment.aggBaseUrl}/Company/candidateinvitationbyuploadresume`;
         return this.http.post<CandidateInvitationResponse>(url, payload);

@@ -120,6 +120,103 @@
           </div>
         </div>
 
+        <div class="section selected-freelancers-section" *ngIf="isLoadingSelectedFreelancers || selectedFreelancersError || hasSelectedFreelanceInterviewers">
+          <div class="section-head between">
+            <h3>Selected Freelancer Interviewer(s)</h3>
+          </div>
+
+          <div class="selected-freelancers-loading" *ngIf="isLoadingSelectedFreelancers">
+            <div class="loading-spinner"></div>
+            <span>Loading selected freelancer interviewers...</span>
+          </div>
+
+          <div class="error-state" *ngIf="!isLoadingSelectedFreelancers && selectedFreelancersError">
+            <p>Failed to load selected freelancer interviewers. Please try again.</p>
+            <button class="btn retry-btn" (click)="retrySelectedFreelancers()">Retry</button>
+          </div>
+
+          <div class="selected-freelancers-empty" *ngIf="!isLoadingSelectedFreelancers && !selectedFreelancersError && !hasSelectedFreelanceInterviewers">
+            <p>No freelancer interviewers have been selected yet.</p>
+          </div>
+
+          <div class="interviewer-container selected-freelancers"
+               *ngIf="!isLoadingSelectedFreelancers && !selectedFreelancersError && hasSelectedFreelanceInterviewers">
+            <div class="interviewer-grid">
+              <div class="iv-card selected-freelancer-card"
+                   *ngFor="let iv of selectedFreelanceInterviewers; trackBy: trackByInterviewer">
+                <div class="iv-left">
+                  <div class="profile-picture" *ngIf="!iv.avatar">
+                    <div class="initials-circle" [style.background]="getInitialsColor(iv)">
+                      {{ getInitials(iv.name || 'Unknown') }}
+                    </div>
+                  </div>
+                  <img *ngIf="iv.avatar" [src]="iv.avatar" class="avatar sm">
+                  <div class="meta">
+                    <div class="name-row">
+                      <span class="name">{{iv.name || 'Unknown Name'}}</span>
+                      <span class="badge" *ngIf="iv.badge">{{iv.badge || 'No Badge'}}</span>
+                    </div>
+                    <div class="email-row" *ngIf="iv.email">
+                      <span class="email">{{iv.email}}</span>
+                    </div>
+                    <div class="sub">
+                      <img src="assets/images-v2/locate-icon.svg">
+                      <span class="location-info">
+                        <ng-container *ngIf="iv.zoneLabel || iv.tabDisplayZoneFull; else selectedFreelancerFallbackZone">{{
+                          iv.zoneLabel || iv.tabDisplayZoneFull }}</ng-container>
+                        <ng-template #selectedFreelancerFallbackZone>
+                          <ng-container *ngIf="iv.timeZoneName && iv.utcOffset">
+                            {{ iv.timeZoneName.split(' ')[0] }} ({{ iv.utcOffset }})
+                          </ng-container>
+                        </ng-template>
+                      </span>
+                      <span class="gap"></span>
+                      <img src="assets/images-v2/pay-icon.svg"> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
+                      <span class="gap"></span>
+                      <img src="assets/images-v2/Star-icon.svg"> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+                      <span class="gap"></span>
+                      <ng-container *ngIf="iv.totalRatingCount && iv.totalRatingCount > 0">
+                        <img src="assets/images-v2/Star-icon.svg"> Rating: {{iv.rating || 'N/A'}}
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="iv-right">
+                  <button class="select-btn" type="button" [class.selected]="isFreelancerSelected(iv)"
+                    (click)="toggleFreelancerSelection(iv)">
+                    <span *ngIf="!isFreelancerSelected(iv)"><img src="assets/images-v2/add-icon.svg" alt="Add interviewer"></span>
+                    <span *ngIf="isFreelancerSelected(iv)"><img src="assets/images-v2/selected-icon.svg" alt="Selected interviewer"></span>
+                  </button>
+                </div>
+
+                <div class="slots" *ngIf="(iv.matchingSlots?.length || 0) > 0 || (iv.availableSlots?.length || 0) > 0">
+                  <div class="slots-title" [class.matching-slots]="getInterviewerSlotsTitle(iv) === 'Matching Slots'">
+                    {{ getInterviewerSlotsTitle(iv) }}
+                  </div>
+                  <div class="slot-row">
+                    <span class="pill"
+                          *ngFor="let s of getVisibleSlots(iv)"
+                          [class.matching]="getInterviewerSlotsTitle(iv) === 'Matching Slots' && isSlotMatching(iv, s)"
+                          [class.past]="s.isPast">
+                      {{s.label}}
+                    </span>
+
+                    <button class="pill slot-expand-btn-inline" *ngIf="hasMoreSlots(iv)" (click)="toggleSlotExpansion(iv)">
+                      <span *ngIf="!isInterviewerExpanded(iv)">
+                        ...{{ getRemainingSlotsCount(iv) }} more
+                      </span>
+                      <span *ngIf="isInterviewerExpanded(iv)">
+                        ...less
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="section mt-2">
           <div style="display: flex; justify-content: space-between;">
             <div class="section-head between">
@@ -329,21 +426,26 @@
                       <img src="assets/images-v2/pay-icon.svg"> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
                       <span class="gap"></span>
                       <img src="assets/images-v2/Star-icon.svg"> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+                      <span class="gap"></span>
+                      <ng-container *ngIf="iv.totalRatingCount && iv.totalRatingCount > 0">
+                        <img src="assets/images-v2/Star-icon.svg"> Rating: {{iv.rating || 'N/A'}}
+                        <span class="rating-count">({{iv.totalRatingCount}})</span>
+                      </ng-container>
                     </div>
                   </div>
                 </div>
 
                 <div class="iv-right">
-                  <button class="select-btn" [class.selected]="isInterviewerSelected(iv)"
-                    (click)="toggleInterviewerSelection(iv)">
-                    <span *ngIf="!isInterviewerSelected(iv)"><img src="assets/images-v2/add-icon.svg"></span>
-                    <span *ngIf="isInterviewerSelected(iv)"><img src="assets/images-v2/selected-icon.svg"></span>
+                  <button class="select-btn" type="button" [class.selected]="isFreelancerSelected(iv)"
+                    (click)="toggleFreelancerSelection(iv)">
+                    <span *ngIf="!isFreelancerSelected(iv)"><img src="assets/images-v2/add-icon.svg" alt="Add interviewer"></span>
+                    <span *ngIf="isFreelancerSelected(iv)"><img src="assets/images-v2/selected-icon.svg" alt="Selected interviewer"></span>
                   </button>
                 </div>
 
                 <!-- No Matching Slots Message -->
                 <div class="no-matching-slots-message"
-                  *ngIf="selectedSlot && isInterviewerSelected(iv) && !hasMatchingSlots(iv)">
+                  *ngIf="selectedSlot && isFreelancerSelected(iv) && !hasMatchingSlots(iv)">
                   No matching time slot found, but you can still add this interviewer and they'll be notified
                 </div>
 
@@ -355,7 +457,7 @@
                   <div class="slot-row">
                     <span class="pill" *ngFor="let s of getVisibleSlots(iv)"
                       [class.matching]="getInterviewerSlotsTitle(iv) === 'Matching Slots' && isSlotMatching(iv, s)"
-                      [class.dimmed]="isInterviewerSelected(iv) && !hasMatchingSlots(iv)"
+                      [class.dimmed]="isFreelancerSelected(iv) && !hasMatchingSlots(iv)"
                       [class.selected]="isInterviewerSlotSelected(iv, s)" [class.past]="s.isPast">
                       <!-- (click)="selectInterviewerAvailability(iv, {date: selectedDateQuick.toISOString().split('T')[0]}, s)"> -->
                       {{s.label}}
@@ -493,6 +595,9 @@
                       <div class="result-details">
                         <span class="badge" *ngIf="interviewer.badge">{{interviewer.badge || 'No Badge'}}</span>
                         <span class="score">Score: {{interviewer.score !== undefined && interviewer.score !== null ? interviewer.score : 'N/A'}}</span>
+                        <span class="score" *ngIf="interviewer.totalRatingCount && interviewer.totalRatingCount > 0">
+                          <img src="assets/images-v2/Star-icon.svg"> Rating: {{interviewer.rating || 'N/A'}} ({{interviewer.totalRatingCount}})
+                        </span>
                         <span class="location-info">
                           <ng-container *ngIf="interviewer.timeZoneName && interviewer.utcOffset">
                             {{ interviewer.timeZoneName.split(' ')[0] }} ({{ interviewer.utcOffset }})
@@ -834,6 +939,10 @@
                   <span class="score">
                     <img src="assets/images-v2/Star-icon.svg">
                     Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+                  </span>
+                  <span class="score" *ngIf="iv.totalRatingCount && iv.totalRatingCount > 0">
+                    <img src="assets/images-v2/Star-icon.svg">
+                    Rating: {{iv.rating || 'N/A'}} ({{iv.totalRatingCount}})
                   </span>
                   <span class="rate">
                     <img src="assets/images-v2/pay-icon.svg">

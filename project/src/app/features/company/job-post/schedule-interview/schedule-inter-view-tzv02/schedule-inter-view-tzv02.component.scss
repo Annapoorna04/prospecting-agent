@@ -1,4 +1,3 @@
-
 :host ::ng-deep .p-toast {
   z-index: 100000 !important;
 }
@@ -2842,13 +2841,20 @@
           transform: translateX(2px);
         }
 
+        .avatar.xs {
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          object-fit: cover;
+          // border: 2px solid #e5e7eb;
+        }
+
         .result-email {
           flex: 1;
           min-width: 0;
           display: flex;
           flex-direction: column;
           gap: 2px;
-          text-align: left;
 
           .email-text {
             font-weight: 500;
@@ -2857,7 +2863,6 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            text-align: left;
           }
 
           .email-subtext {
@@ -2867,7 +2872,6 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            text-align: left;
           }
         }
 
@@ -3489,4 +3493,50 @@
 ::ng-deep svg.p-dropdown-filter-icon.p-icon{
     width: 28px;
     height: 14px;
+}
+
+.selected-freelancers-section {
+  margin-top: 24px;
+}
+
+.selected-freelancers-loading,
+.selected-freelancers-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  color: #616161;
+  font-size: 13px;
+}
+
+.selected-freelancers-empty {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.selected-freelancers {
+  .interviewer-grid {
+    margin-top: 16px;
+  }
+}
+
+.selected-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #0F8A5F;
+  font-weight: 500;
+
+  img {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.rating-count {
+  font-size: 11px;
+  color: #616161;
+  margin-left: 2px;
 }
