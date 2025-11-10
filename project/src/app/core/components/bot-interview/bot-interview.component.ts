@@ -2025,39 +2025,84 @@ export class BotInterviewComponent implements OnDestroy {
     this.forceCleanupAndNavigateHome();
   }
   onTrackingViolation(violation: any): void {
-    if (violation && violation.type) {
-      switch (violation.type) {
-        case 'face_not_visible':
+    if (violation && (violation.type || violation.violationType)) {
+      const violationType = (violation.type || violation.violationType).toUpperCase();
+      
+      switch (violationType) {
+        // Eye Tracking
+        case 'FACE_NOT_VISIBLE':
+        case 'NO_FACE':
           this.warningMessage = 'Warning! Your face is not visible. Please ensure your face is clearly visible in the camera.';
           break;
-        case 'multiple_faces':
+        case 'MULTIPLE_FACES':
           this.warningMessage = 'Warning! Multiple faces detected. Please ensure only you are visible in the camera.';
           break;
-        case 'looking_away':
+        case 'LOOKING_AWAY':
+        case 'LOOKING_LEFT':
+        case 'LOOKING_RIGHT':
+        case 'LOOKING_UP':
+        case 'LOOKING_DOWN':
           this.warningMessage = 'Warning! Please look at the screen during the assessment.';
           break;
-        case 'tab_switch':
-          this.warningMessage = 'Warning! Tab switching detected. Please stay on the interview page.';
+        case 'EYE_TRACKING':
+          this.warningMessage = 'Warning! Eye tracking violation detected. Please focus on the screen.';
           break;
-        case 'copy_paste':
-          this.warningMessage = 'Warning! Copy-paste activity detected. This is not allowed during the interview.';
+          
+        // Voice Tracking
+        case 'VOICE_DETECTED':
+          this.warningMessage = 'Warning! Voice detected. Please remain silent during the exam.';
           break;
-        case 'keyboard_activity':
-          this.warningMessage = 'Warning! Unusual keyboard activity detected. Please avoid using external keyboards or shortcuts.';
+        case 'MULTIPLE_VOICE_DETECTED':
+          this.warningMessage = 'Warning! Multiple voices detected. Only one person should be present.';
           break;
-        case 'audio_violation':
+        case 'AUDIO_VIOLATION':
           this.warningMessage = 'Warning! Audio violation detected. Please ensure only your voice is audible.';
           break;
+        case 'VOICE_TRACKING':
+          this.warningMessage = 'Warning! Voice activity detected. Please remain silent.';
+          break;
+          
+        // Keyboard Tracking
+        case 'TAB_SWITCH':
+        case 'TAB_SWITCHING':
+          this.warningMessage = 'Warning! Tab switching detected. Please stay on the interview page.';
+          break;
+        case 'COPY_PASTE':
+        case 'COPYING_ATTEMPT':
+          this.warningMessage = 'Warning! Copy-paste activity detected. This is not allowed during the interview.';
+          break;
+        case 'KEYBOARD_ACTIVITY':
+        case 'KEYBOARD_TRACKING':
+          this.warningMessage = 'Warning! Unusual keyboard activity detected. Please avoid using external keyboards or shortcuts.';
+          break;
+        case 'SCREENSHOT_ATTEMPT':
+          this.warningMessage = 'Warning! Screenshot attempt detected. Screen capture is not allowed.';
+          break;
+        case 'DEVTOOLS_OPENED':
+          this.warningMessage = 'Warning! Developer tools detected. Please close them immediately.';
+          break;
+        case 'FULLSCREEN_EXIT':
+          this.warningMessage = 'Warning! Fullscreen mode exited. Please return to fullscreen.';
+          break;
+          
         default:
-          this.warningMessage = 'Warning! Unusual activity detected. Please follow the interview guidelines.';
+          // Use violation description if available
+          if (violation.violationDescription) {
+            this.warningMessage = `Warning! ${violation.violationDescription}`;
+          } else {
+            this.warningMessage = violation.message || 'Warning! Please follow the interview guidelines.';
+          }
       }
     } else {
-      this.warningMessage = 'Warning! A violation has been detected. Please follow the interview guidelines.';
+      this.warningMessage = 'Warning! Please follow the interview guidelines.';
     }
+    
     this.triggerWarningBanner(this.warningMessage);
   }
   onTrackingWarning(warning: string): void {
-    this.triggerWarningBanner(warning || 'Warning! Unusual activity detected. Please follow the interview guidelines.');
+    if (warning && warning.trim()) {
+      this.triggerWarningBanner(warning);
+    }
   }
   onTrackingStatusChanged(status: any): void {
   }
@@ -2536,6 +2581,11 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   checkForOverlappingElements() {
+    // Check if running in browser context
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    
     const answerOptions = document.querySelectorAll('.choiceTab');
     answerOptions.forEach((option, index) => {
       const rect = option.getBoundingClientRect();

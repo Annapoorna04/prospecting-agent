@@ -99,6 +99,19 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
   handleKeyDown(event: KeyboardEvent): void {
     if (!this.isActive || !this.isEnabled) return;
 
+    // PRIORITY: Prevent refresh attempts FIRST (before other checks)
+    // Check for all refresh combinations and prevent immediately
+    const isRefreshAttempt = this.isRefreshAttempt(event);
+    if (isRefreshAttempt) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      
+      const refreshKey = this.getRefreshKeyCombination(event);
+      this.handleViolation('FORBIDDEN_KEY', refreshKey, true, event);
+      return; // Exit early after handling refresh
+    }
+
     let violationType: KeyboardViolationEvent['type'] | null = null;
     let keyCombination = '';
     let shouldPrevent = true;
@@ -217,7 +230,8 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     // Enhanced screenshot detection: Add blur/focus and clipboard listeners
     this.setupEnhancedScreenshotDetection();
     
-    console.log('✅ Keyboard tracking activated with enhanced screenshot detection');
+    // Add beforeunload protection to prevent page refresh
+    this.setupBeforeUnloadProtection();
   }
 
   public deactivate(): void {
@@ -230,8 +244,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     
     // Remove enhanced screenshot detection listeners
     this.removeEnhancedScreenshotDetection();
-    
-    console.log('🛑 Keyboard tracking deactivated');
   }
 
   private setupKeyboardListeners(): void {
@@ -312,6 +324,74 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     }
     
     return event.key.toUpperCase();
+  }
+
+  /**
+   * Check if the event is a page refresh attempt
+   */
+  private isRefreshAttempt(event: KeyboardEvent): boolean {
+    const key = event.key.toLowerCase();
+    
+    // F5 (with or without modifiers)
+    if (key === 'f5') {
+      return true;
+    }
+    
+    // Ctrl+R or Cmd+R
+    if ((event.ctrlKey || event.metaKey) && key === 'r') {
+      return true;
+    }
+    
+    // Check for browser-specific refresh keys
+    if (event.keyCode === 116) { // F5 keycode
+      return true;
+    }
+    
+    return false;
+  }
+
+  /**
+   * Get descriptive key combination for refresh attempt
+   */
+  private getRefreshKeyCombination(event: KeyboardEvent): string {
+    const key = event.key.toLowerCase();
+    
+    if (key === 'f5') {
+      if (event.ctrlKey || event.metaKey) {
+        if (event.shiftKey) {
+          return 'Ctrl+Shift+F5 (Hard Refresh)';
+        }
+        return 'Ctrl+F5 (Hard Refresh)';
+      }
+      return 'F5 (Refresh)';
+    }
+    
+    if (key === 'r') {
+      if (event.shiftKey) {
+        return event.metaKey ? 'Cmd+Shift+R (Hard Refresh)' : 'Ctrl+Shift+R (Hard Refresh)';
+      }
+      return event.metaKey ? 'Cmd+R (Refresh)' : 'Ctrl+R (Refresh)';
+    }
+    
+    return 'Refresh Attempt';
+  }
+
+  /**
+   * Setup beforeunload event to prevent page refresh/close
+   */
+  private setupBeforeUnloadProtection(): void {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!this.isActive || !this.isEnabled) return;
+      
+      // Modern browsers require returnValue to be set
+      event.preventDefault();
+      event.returnValue = 'Your exam is in progress. Leaving this page will end your session and your progress may be lost.';
+      
+      return event.returnValue;
+    };
+    
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    this.listeners.push(() => window.removeEventListener('beforeunload', handleBeforeUnload));
   }
 
   private handleViolation(
@@ -572,33 +652,38 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
 
     let warningMessage = '';
     
-    switch (violation.type) {
-      case 'TAB_SWITCHING':
-        warningMessage = 'Tab switching is not allowed during the exam.';
-        break;
-      case 'COPYING_ATTEMPT':
-        warningMessage = 'Copying content is not allowed during the exam.';
-        break;
-      case 'PASTE_ATTEMPT':
-        warningMessage = 'Pasting content is not allowed during the exam.';
-        break;
-      case 'DEVELOPER_TOOLS':
-        warningMessage = 'Developer tools access is not allowed during the exam.';
-        break;
-      case 'SCREENSHOT_ATTEMPT':
-        warningMessage = 'Screenshot attempts are not allowed during the exam.';
-        break;
-      case 'SAVE_ATTEMPT':
-        warningMessage = 'Saving content is not allowed during the exam.';
-        break;
-      case 'PRINT_ATTEMPT':
-        warningMessage = 'Printing is not allowed during the exam.';
-        break;
-      case 'FORBIDDEN_KEY':
-        warningMessage = 'This key combination is not allowed during the exam.';
-        break;
-      default:
-        warningMessage = 'Unauthorized keyboard activity detected.';
+    // Check if it's a refresh attempt
+    if (violation.keyCombination.includes('Refresh') || violation.keyCombination.includes('F5')) {
+      warningMessage = 'Refreshing the page is not allowed during the exam. Your progress will be lost.';
+    } else {
+      switch (violation.type) {
+        case 'TAB_SWITCHING':
+          warningMessage = 'Tab switching is not allowed during the exam.';
+          break;
+        case 'COPYING_ATTEMPT':
+          warningMessage = 'Copying content is not allowed during the exam.';
+          break;
+        case 'PASTE_ATTEMPT':
+          warningMessage = 'Pasting content is not allowed during the exam.';
+          break;
+        case 'DEVELOPER_TOOLS':
+          warningMessage = 'Developer tools access is not allowed during the exam.';
+          break;
+        case 'SCREENSHOT_ATTEMPT':
+          warningMessage = 'Screenshot attempts are not allowed during the exam.';
+          break;
+        case 'SAVE_ATTEMPT':
+          warningMessage = 'Saving content is not allowed during the exam.';
+          break;
+        case 'PRINT_ATTEMPT':
+          warningMessage = 'Printing is not allowed during the exam.';
+          break;
+        case 'FORBIDDEN_KEY':
+          warningMessage = 'This key combination is not allowed during the exam.';
+          break;
+        default:
+          warningMessage = 'Unauthorized keyboard activity detected.';
+      }
     }
 
     this.currentWarning = warningMessage;
@@ -728,8 +813,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
    * 3. Visibility API (detects when page is hidden)
    */
   private setupEnhancedScreenshotDetection(): void {
-    console.log('🔍 Setting up enhanced screenshot detection...');
-
     // Method 1: Clipboard image detection (MOST RELIABLE)
     // Detects when screenshot is pasted or copied to clipboard
     const handlePaste = (event: ClipboardEvent) => {
@@ -779,8 +862,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     };
     document.addEventListener('keydown', handleKeyDownEnhanced);
     this.listeners.push(() => document.removeEventListener('keydown', handleKeyDownEnhanced));
-
-    console.log('✅ Enhanced screenshot detection setup complete');
   }
 
   /**
@@ -792,7 +873,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     this.lastBlurTime = 0;
     this.blurCount = 0;
     this.clipboardImageDetected = false;
-    console.log('🗑️ Enhanced screenshot detection listeners removed');
   }
 
   /**
@@ -811,18 +891,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
       // Check if clipboard item is an image
       if (item.type.indexOf('image') !== -1) {
         hasImage = true;
-        console.log('🚨 SCREENSHOT DETECTED: Image found in clipboard paste');
-        
-        // Get image details
-        const blob = item.getAsFile();
-        if (blob) {
-          console.log('📸 Screenshot details:', {
-            type: blob.type,
-            size: blob.size,
-            timestamp: new Date().toISOString()
-          });
-        }
-        
         break;
       }
     }
@@ -846,8 +914,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     const timeSinceBlur = Date.now() - this.lastBlurTime;
     
     if (timeSinceBlur < this.BLUR_SCREENSHOT_THRESHOLD) {
-      console.log('🚨 SCREENSHOT DETECTED: Copy event shortly after window blur (likely screenshot tool)');
-      
       this.captureScreenshotViolation(
         'SCREENSHOT_ATTEMPT',
         'Copy After Blur',
@@ -875,8 +941,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
 
     // Detect suspicious patterns
     if (this.blurCount >= this.MAX_BLUR_COUNT) {
-      console.log('🚨 SCREENSHOT DETECTED: Multiple rapid window blurs detected (likely screenshot tool activation)');
-      
       this.captureScreenshotViolation(
         'SCREENSHOT_ATTEMPT',
         'Multiple Window Blurs',
@@ -884,9 +948,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
       );
       
       this.blurCount = 0; // Reset counter after violation
-    } else if (this.blurCount === 1) {
-      // Single blur - log for forensic analysis but don't trigger violation yet
-      console.log('⚠️ Window blur detected - monitoring for screenshot activity...');
     }
   }
 
@@ -898,14 +959,10 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       if (!this.clipboardImageDetected) {
         // No clipboard image detected, was likely legitimate blur
-        if (this.blurCount > 0) {
-          console.log('✅ Window focus restored - no screenshot detected');
-        }
         // Decay blur count slowly instead of resetting completely
         this.blurCount = Math.max(0, this.blurCount - 1);
       } else {
         // Clipboard image was detected, keep blur count for correlation
-        console.log('🔴 Window focus restored - clipboard screenshot was detected during blur');
         this.clipboardImageDetected = false;
       }
     }, 1000);
@@ -919,18 +976,96 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     const now = Date.now();
     const timeSinceBlur = now - this.lastBlurTime;
 
-    // If visibility hidden happens shortly after blur, high probability of screenshot
-    if (timeSinceBlur < this.BLUR_SCREENSHOT_THRESHOLD) {
-      console.log('🚨 SCREENSHOT DETECTED: Page hidden shortly after blur - likely screenshot tool');
-      
+    // Only treat as screenshot if:
+    // 1. Recent blur (< 500ms) AND
+    // 2. Clipboard image was detected (most reliable indicator) OR
+    // 3. Multiple rapid blur events (screenshot tool pattern)
+    const isLikelyScreenshot = 
+      timeSinceBlur < this.BLUR_SCREENSHOT_THRESHOLD && 
+      (this.clipboardImageDetected || this.blurCount >= this.MAX_BLUR_COUNT);
+
+    if (isLikelyScreenshot) {
       this.captureScreenshotViolation(
         'SCREENSHOT_ATTEMPT',
         'Visibility Hidden',
         'Page visibility hidden after window blur - screenshot tool pattern detected'
       );
     } else {
-      console.log('⚠️ Page visibility hidden - monitoring...');
+      // Normal tab switch or window switch (including fullscreen tab switching)
+      this.captureTabSwitchingViolation();
     }
+  }
+  
+  /**
+   * Capture tab switching violation when user switches tabs or windows
+   */
+  private captureTabSwitchingViolation(): void {
+    const now = Date.now();
+    const lastTabSwitchTime = this.lastViolationTimes.get('TAB_SWITCHING') || 0;
+    
+    // Check cooldown to avoid spam
+    if (now - lastTabSwitchTime < this.VIOLATION_COOLDOWN) {
+      return;
+    }
+    
+    const violation: KeyboardViolationEvent = {
+      type: 'TAB_SWITCHING',
+      keyCombination: 'Visibility Change',
+      timestamp: new Date(),
+      prevented: false
+    };
+    
+    // Add to violations list
+    this.violations.push(violation);
+    this.violations$.next([...this.violations]);
+    
+    // Update counters
+    this.totalViolations++;
+    const currentCount = this.violationsByType.get('TAB_SWITCHING') || 0;
+    this.violationsByType.set('TAB_SWITCHING', currentCount + 1);
+    
+    // Update last violation time
+    this.lastViolationTimes.set('TAB_SWITCHING', now);
+    
+    // Create payload for backend
+    const violationPayload = {
+      userID: this.getCurrentUserID(),
+      candidateId: this.getCurrentUserID(),
+      interviewScheduleID: this.getInterviewScheduleID(),
+      trackingSystem: 'KEYBOARD_TRACKING',
+      violationType: 'TAB_SWITCHING',
+      violationDescription: 'Tab or window switching detected via visibility change',
+      severityLevel: 'HIGH',
+      detectedAt: violation.timestamp,
+      violationData: {
+        keyCombination: 'Visibility Change',
+        prevented: false,
+        detectionMethod: 'Visibility API',
+        attemptCount: currentCount + 1,
+        timestamp: violation.timestamp.toISOString(),
+        windowTitle: this.getCurrentWindowTitle(),
+        applicationName: this.getCurrentApplication(),
+        userAgent: navigator.userAgent,
+        screenResolution: `${screen.width}x${screen.height}`
+      }
+    };
+    
+    // Send to backend
+    this.sendViolationToBackend(violationPayload);
+    
+    // Emit violation event
+    this.violationDetected.emit(violation);
+    
+    // Show warning to user
+    const warningMessage = 'Tab switching detected. Please stay on the interview page.';
+    this.currentWarning = warningMessage;
+    this.showWarning = true;
+    this.warningTriggered.emit(warningMessage);
+    this.lastWarningTime = now;
+    
+    setTimeout(() => {
+      this.closeWarning();
+    }, 5000);
   }
 
   /**
@@ -944,19 +1079,16 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     if (event.key === 'PrintScreen' || event.key === 'Print') {
       isScreenshotKey = true;
       keyCombination = 'Print Screen';
-      console.log('🚨 SCREENSHOT DETECTED: Print Screen key detected (rare success!)');
     }
     // Detect Win+Shift+S (Snipping Tool)
     else if (event.metaKey && event.shiftKey && (event.key === 'S' || event.key === 's')) {
       isScreenshotKey = true;
       keyCombination = 'Win+Shift+S';
-      console.log('🚨 SCREENSHOT DETECTED: Snipping Tool shortcut (Win+Shift+S)');
     }
     // Detect Ctrl+Shift+S (some screenshot tools)
     else if (event.ctrlKey && event.shiftKey && (event.key === 'S' || event.key === 's')) {
       isScreenshotKey = true;
       keyCombination = 'Ctrl+Shift+S';
-      console.log('🚨 SCREENSHOT DETECTED: Screenshot tool shortcut (Ctrl+Shift+S)');
     }
 
     if (isScreenshotKey) {
@@ -985,7 +1117,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     const lastScreenshotTime = this.lastViolationTimes.get('SCREENSHOT_ATTEMPT') || 0;
     
     if (now - lastScreenshotTime < this.VIOLATION_COOLDOWN) {
-      console.log('⏸️ Screenshot violation cooldown active, skipping duplicate detection');
       return;
     }
 
@@ -1007,16 +1138,6 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
 
     // Update last violation time
     this.lastViolationTimes.set('SCREENSHOT_ATTEMPT', now);
-
-    // Log detailed information
-    console.log('📸 SCREENSHOT VIOLATION CAPTURED:', {
-      method,
-      description,
-      timestamp: violation.timestamp,
-      totalScreenshots: currentCount + 1,
-      recentBlurs: this.blurCount,
-      timeSinceLastBlur: now - this.lastBlurTime
-    });
 
     // Create payload for backend
     const violationPayload = {

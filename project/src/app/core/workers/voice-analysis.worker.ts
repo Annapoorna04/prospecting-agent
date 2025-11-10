@@ -183,7 +183,7 @@ function detectMultipleVoices(
   avgAudioLevel: number
 ): boolean {
   // First, filter out background noise - require higher minimum audio level
-  const MIN_AUDIO_LEVEL_FOR_MULTIPLE_VOICE = config.voiceThreshold * 0.85; // 85% of voice threshold
+  const MIN_AUDIO_LEVEL_FOR_MULTIPLE_VOICE = config.voiceThreshold * 0.85;
   if (avgAudioLevel < MIN_AUDIO_LEVEL_FOR_MULTIPLE_VOICE) {
     return false;
   }

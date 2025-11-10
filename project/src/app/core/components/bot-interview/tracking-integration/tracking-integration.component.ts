@@ -1,6 +1,15 @@
 import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild, AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { BotViolationTrackingService } from '../../../../shared/services/bot-violationtracking.service';
+import { AdaptivePerformanceService } from '../../../../shared/services/adaptive-performance.service';
+import { PerformanceProfile } from '../../../config/performance.config';
+import {
+  PerformanceMonitor,
+  FrameSkipper,
+  MemoryManager,
+  BatchProcessor,
+  CircularBuffer
+} from '../../../../shared/helpers/tracking-optimizer.helper';
 
 export interface ProctoringSystemStatus {
   isEnabled: boolean;
@@ -65,8 +74,33 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
 
   private subscriptions = new Subscription();
 
+  // Performance optimization tools
+  private performanceMonitor = new PerformanceMonitor(60);
+  private frameSkipper!: FrameSkipper;
+  private memoryManager = new MemoryManager();
+  private violationBatchProcessor!: BatchProcessor<ProctoringViolationEvent>;
+  private violationHistory = new CircularBuffer<ProctoringViolationEvent>(100);
+  
+  // Current performance profile
+  public currentProfile: PerformanceProfile | null = null;
+  public showPerformanceStats = false; // Set to true during development/testing
+  
+  // Performance stats for display
+  public performanceStats = {
+    fps: 0,
+    avgProcessing: 0,
+    memory: 0,
+    profile: 'MEDIUM'
+  };
+  
+  // Tracking intervals (adjusted by performance profile)
+  private processingInterval = 66; // Default to MEDIUM profile
+  private violationCheckInterval = 1000;
+  private statsUpdateHandle: any;
+
   constructor(
-    private botViolationTrackingService: BotViolationTrackingService
+    private botViolationTrackingService: BotViolationTrackingService,
+    private adaptivePerf: AdaptivePerformanceService
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -74,37 +108,47 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
       const currentValue = changes['isFacialTracking'].currentValue;
       const previousValue = changes['isFacialTracking'].previousValue;
       
-      console.log(`🔄 Facial tracking changed: ${previousValue} → ${currentValue}`);
-      
       if (this.eyeTrackingComponent && this.voiceTrackingComponent && this.keyboardTrackingComponent) {
         if (currentValue) {
+          // Enable all tracking components
           this.enableTrackingComponents();
         } else {
+          // Disable only eye and voice tracking, keep keyboard tracking
           this.disableAllTracking();
+          // Ensure keyboard tracking remains active
+          if (this.keyboardTrackingComponent) {
+            this.keyboardTrackingComponent.isEnabled = true;
+            this.keyboardTrackingComponent.activate();
+          }
         }
       }
     }
   }
 
   ngOnInit(): void {
-    // Only initialize tracking if facial tracking is enabled
+    // Initialize performance optimization first
+    this.initializePerformanceOptimization();
+    
+    // Initialize session for all tracking (keyboard works even without facial tracking)
+    if (this.candidateId && this.sessionId && this.interviewScheduleID) {
+      this.botViolationTrackingService.initializeSession(
+        Number(this.interviewScheduleID),
+        Number(this.userID || this.candidateId),
+        Number(this.candidateId),
+        Number(this.sessionId)
+      );
+    }
+    
+    // Initialize full proctoring if facial tracking is enabled
     if (this.isFacialTracking && this.candidateId && this.sessionId) {
       this.initializeProctoringSystem();
-      if (this.candidateId && this.sessionId && this.interviewScheduleID) {
-        this.botViolationTrackingService.initializeSession(
-          Number(this.interviewScheduleID),
-          Number(this.userID || this.candidateId),
-          Number(this.candidateId),
-          Number(this.sessionId)
-        );
-      }
-    } else {
-      // If facial tracking is disabled, disable all tracking components
-      this.disableAllTracking();
     }
   }
 
   ngOnDestroy(): void {
+    // Cleanup performance resources
+    this.cleanupPerformanceResources();
+    
     this.subscriptions.unsubscribe();
     this.terminateProctoringSession();
     if (this.botViolationTrackingService.isSessionActive()) {
@@ -114,12 +158,9 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
 
   ngAfterViewInit(): void {
     setTimeout(() => {
-      // Only start tracking if facial tracking is enabled
-      if (this.isFacialTracking && this.candidateId && this.sessionId) {
+      // Start tracking (keyboard tracking works even without facial tracking)
+      if (this.candidateId && this.sessionId) {
         this.startAllTracking();
-      } else {
-        // If facial tracking is disabled, ensure all components are disabled
-        this.disableAllTracking();
       }
     }, 100);
   }
@@ -167,109 +208,70 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   private attemptStartWithAvailableComponents(): void {
     this.enableTrackingComponents();
     
-    if (this.eyeTrackingComponent) {
-      try {
-        this.eyeTrackingComponent.isEnabled = true;
-        
-        // Try multiple ways to find video element
-        let videoElement: HTMLVideoElement | null = null;
-        
-        // Method 1: Try to find by ID first
-        videoElement = document.querySelector('#videoElement') as HTMLVideoElement;
-        
-        // Method 2: Try to find any video element with srcObject (active stream)
-        if (!videoElement) {
-          const videos = document.querySelectorAll('video');
-          for (let i = 0; i < videos.length; i++) {
-            const video = videos[i] as HTMLVideoElement;
-            if (video.srcObject && video.videoWidth > 0 && video.videoHeight > 0) {
-              videoElement = video;
-              console.log('Found video element with active stream:', video);
-              break;
-            }
-          }
-        }
-        
-        // Method 3: Try first video element
-        if (!videoElement) {
-          videoElement = document.querySelector('video') as HTMLVideoElement;
-        }
+    this.startEyeTracking();
+    this.startVoiceTracking();
+    this.startKeyboardTracking();
+  }
+
+  private startEyeTracking(): void {
+    if (!this.eyeTrackingComponent) return;
+    
+    try {
+      this.eyeTrackingComponent.isEnabled = true;
+      const videoElement = this.findVideoElement();
         
         if (videoElement) {
-          console.log('Starting eye tracking with video element:', {
-            width: videoElement.videoWidth,
-            height: videoElement.videoHeight,
-            readyState: videoElement.readyState
-          });
           this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
         } else {
-          console.warn('Video element not found. Retrying...');
-          setTimeout(() => {
-            this.attemptStartWithAvailableComponents();
-          }, 2000);
+        setTimeout(() => this.attemptStartWithAvailableComponents(), 2000);
         }
       } catch (error) {
-        console.error('Error starting eye tracking:', error);
+      // Error starting eye tracking
       }
     }
     
-    if (this.voiceTrackingComponent) {
+  private startVoiceTracking(): void {
+    if (!this.voiceTrackingComponent) return;
+    
       try {
         this.voiceTrackingComponent.isEnabled = true;
         this.voiceTrackingComponent.startVoiceDetection();
       } catch (error) {
-        console.error('Error starting voice tracking:', error);
+      // Error starting voice tracking
       }
     }
     
-    if (this.keyboardTrackingComponent) {
+  private startKeyboardTracking(): void {
+    if (!this.keyboardTrackingComponent) return;
+    
       try {
         this.keyboardTrackingComponent.isEnabled = true;
         this.keyboardTrackingComponent.activate();
       } catch (error) {
-        console.error('Error starting keyboard tracking:', error);
-      }
+      // Error starting keyboard tracking
     }
   }
 
+  private findVideoElement(): HTMLVideoElement | null {
+    // Method 1: Try to find by ID
+    let videoElement = document.querySelector('#videoElement') as HTMLVideoElement;
+    if (videoElement) return videoElement;
+    
+    // Method 2: Find video with active stream
+    const videos = document.querySelectorAll('video');
+    for (let i = 0; i < videos.length; i++) {
+      const video = videos[i] as HTMLVideoElement;
+      if (video.srcObject && video.videoWidth > 0 && video.videoHeight > 0) {
+        return video;
+      }
+    }
+    
+    // Method 3: Return first video element
+    return document.querySelector('video') as HTMLVideoElement;
+  }
+
   public manuallyStartIndividualComponents(): void {
-    this.enableTrackingComponents();
-    
-    if (this.eyeTrackingComponent) {
-      try {
-        this.eyeTrackingComponent.isEnabled = true;
-        
-        const videoElement = document.querySelector('video') as HTMLVideoElement;
-        if (videoElement) {
-          this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
-        } else {
-          const botInterviewVideo = document.querySelector('#videoElement') as HTMLVideoElement;
-          if (botInterviewVideo) {
-            this.eyeTrackingComponent.startTrackingWithRetry(botInterviewVideo, 3);
-          }
-        }
-      } catch (error) {
-        // Error manually starting eye tracking
-      }
-    }
-    
-    if (this.voiceTrackingComponent) {
-      try {
-        this.voiceTrackingComponent.isEnabled = true;
-        this.voiceTrackingComponent.startVoiceDetection();
-      } catch (error) {
-        // Error manually starting voice tracking
-      }
-    }
-    
-    if (this.keyboardTrackingComponent) {
-      try {
-        this.keyboardTrackingComponent.isEnabled = true;
-        this.keyboardTrackingComponent.activate();
-      } catch (error) {
-        // Error manually starting keyboard tracking
-      }
-    }
+    this.attemptStartWithAvailableComponents();
   }
 
   private waitForComponentsAndStart(): void {
@@ -279,7 +281,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
     const checkComponents = () => {
       attempts++;
       
-      if (this.eyeTrackingComponent && this.voiceTrackingComponent && this.keyboardTrackingComponent) {
+      if (this.areAllComponentsAvailable()) {
         this.startAllTracking();
       } else if (attempts < maxAttempts) {
         setTimeout(checkComponents, 500);
@@ -334,43 +336,26 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   }
 
   public checkComponentInitialization(): void {
-    if (!this.eyeTrackingComponent) {
-      // console.warn(' Eye tracking component is not available');
-    } else {
-      // console.log(' Eye tracking component is available');
-    }
-    
-    if (!this.voiceTrackingComponent) {
-      // console.warn(' Voice tracking component is not available');
-    } else {
-      // console.log(' Voice tracking component is available');
-    }
-    
-    if (!this.keyboardTrackingComponent) {
-      // console.warn(' Keyboard tracking component is not available');
-    } else {
-      // console.log(' Keyboard tracking component is available');
-    }
+    const components = this.getTrackingComponents();
+    components.forEach(({ name, component }) => {
+      // Check component availability
+    });
   }
 
   public checkTrackingComponentStatus(): void {
-    if (!this.eyeTrackingComponent) {
-      // console.warn(' Eye tracking component is not available');
-    } else {
-      // console.log(' Eye tracking component is available');
-    }
-    
-    if (!this.voiceTrackingComponent) {
-      // console.warn(' Voice tracking component is not available');
-    } else {
-      // console.log(' Voice tracking component is available');
-    }
-    
-    if (!this.keyboardTrackingComponent) {
-      // console.warn(' Keyboard tracking component is not available');
-    } else {
-      // console.log(' Keyboard tracking component is available');
-    }
+    this.checkComponentInitialization();
+  }
+
+  private getTrackingComponents() {
+    return [
+      { name: 'Eye', component: this.eyeTrackingComponent },
+      { name: 'Voice', component: this.voiceTrackingComponent },
+      { name: 'Keyboard', component: this.keyboardTrackingComponent }
+    ];
+  }
+
+  private areAllComponentsAvailable(): boolean {
+    return !!(this.eyeTrackingComponent && this.voiceTrackingComponent && this.keyboardTrackingComponent);
   }
 
   public checkTrackingComponentActivity(): void {
@@ -411,7 +396,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
 
     const videoElements = document.querySelectorAll('video');
     
-    const videoStatus = [];
+    const videoStatus: any[] = [];
     for (let i = 0; i < videoElements.length; i++) {
       const video = videoElements[i];
       const status = {
@@ -600,39 +585,21 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   }
 
   public startAllTracking(): void {
-    if (!this.isFacialTracking) {
-      console.warn('Facial tracking not enabled');
+    if (!this.validateFacialTracking()) {
+      // Even if facial tracking is disabled, still start keyboard tracking
+      if (this.keyboardTrackingComponent) {
+        this.startKeyboardTracking();
+        this.updateTrackingStatus({
+          eyeTracking: false,
+          voiceTracking: false,
+          keyboardTracking: true
+        });
+        this.trackingStatusChanged.emit(this.trackingStatus.value);
+      }
       return;
     }
-
-    console.log('Starting all tracking components...');
-    console.log('ViewChild components:', {
-      eyeTracking: !!this.eyeTrackingComponent,
-      voiceTracking: !!this.voiceTrackingComponent,
-      keyboardTracking: !!this.keyboardTrackingComponent
-    });
-
-    // Check if all components are available
-    if (!this.eyeTrackingComponent || !this.voiceTrackingComponent || !this.keyboardTrackingComponent) {
-      console.error('Some tracking components are not available');
-      console.log('Eye tracking:', !!this.eyeTrackingComponent);
-      console.log('Voice tracking:', !!this.voiceTrackingComponent);
-      console.log('Keyboard tracking:', !!this.keyboardTrackingComponent);
-      
-      // Try to wait for components and retry
-      console.log('Waiting for components to be available...');
-      setTimeout(() => {
-        if (this.eyeTrackingComponent && this.voiceTrackingComponent && this.keyboardTrackingComponent) {
-          console.log('Components now available, retrying startAllTracking...');
-          this.startAllTracking();
-        } else {
-          console.error('Components still not available after retry');
-        }
-      }, 500);
-      return;
-    }
-
-    console.log('All components available, starting tracking...');
+    
+    if (!this.validateComponents()) return;
 
     this.updateTrackingStatus({
       eyeTracking: true,
@@ -640,127 +607,81 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
       keyboardTracking: true
     });
 
-    // Start Eye Tracking - Find video element more reliably
-    if (this.eyeTrackingComponent) {
+    this.startEyeTrackingWithVideo();
+    this.startVoiceTracking();
+    this.startKeyboardTracking();
+    this.trackingStatusChanged.emit(this.trackingStatus.value);
+  }
+
+  private validateFacialTracking(): boolean {
+    if (!this.isFacialTracking) {
+      return false;
+    }
+    return true;
+  }
+
+  private validateComponents(): boolean {
+    if (!this.areAllComponentsAvailable()) {
+      setTimeout(() => {
+        if (this.areAllComponentsAvailable()) {
+          this.startAllTracking();
+        }
+      }, 500);
+      return false;
+    }
+    return true;
+  }
+
+  private startEyeTrackingWithVideo(): void {
+    if (!this.eyeTrackingComponent) return;
+
       try {
         this.eyeTrackingComponent.isEnabled = true;
         
-        // Pass preloaded MediaPipe if available
         if (this.preloadedMediaPipe) {
           this.eyeTrackingComponent.setPreloadedMediaPipe(this.preloadedMediaPipe);
         }
         
-        // Try multiple ways to find video element
-        let videoElement: HTMLVideoElement | null = null;
-        
-        // Method 1: Try to find by ID first
-        videoElement = document.querySelector('#videoElement') as HTMLVideoElement;
-        
-        // Method 2: Try to find any video element with srcObject (active stream)
+      const videoElement = this.findVideoElement();
         if (!videoElement) {
-          const videos = document.querySelectorAll('video');
-          for (let i = 0; i < videos.length; i++) {
-            const video = videos[i] as HTMLVideoElement;
-            if (video.srcObject && video.videoWidth > 0 && video.videoHeight > 0) {
-              videoElement = video;
-              console.log('Found video element with active stream:', video);
-              break;
-            }
-          }
-        }
-        
-        // Method 3: Try first video element
-        if (!videoElement) {
-          videoElement = document.querySelector('video') as HTMLVideoElement;
-        }
-        
-        if (videoElement) {
-          console.log('Starting eye tracking with video element:', {
-            width: videoElement.videoWidth,
-            height: videoElement.videoHeight,
-            readyState: videoElement.readyState,
-            hasSrcObject: !!videoElement.srcObject
-          });
-          
-          // Wait for video to be ready if needed
-          const isVideoReady = videoElement.videoWidth > 0 && 
-                               videoElement.videoHeight > 0 && 
-                               videoElement.readyState >= 2 &&
-                               !!videoElement.srcObject;
-          
-          if (!isVideoReady) {
-            console.log('Video element not ready, waiting for stream and metadata...');
-            this.waitForVideoStreamReady(videoElement).then(() => {
-              console.log('✅ Video stream ready, starting tracking...');
-              this.eyeTrackingComponent.startTrackingWithRetry(videoElement!, 3);
-            }).catch((error) => {
-              console.error('❌ Timeout waiting for video stream:', error);
-              // Try anyway as fallback
-              this.eyeTrackingComponent.startTrackingWithRetry(videoElement!, 3);
-            });
-          } else {
-            this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
-          }
-        } else {
-          console.warn('Video element not found for eye tracking. Will retry...');
-          // Retry after a delay
-          setTimeout(() => {
-            this.startAllTracking();
-          }, 2000);
-        }
-      } catch (error) {
-        console.error('Error starting eye tracking:', error);
+        setTimeout(() => this.startAllTracking(), 2000);
+        return;
       }
-    } else {
-      console.warn('Eye tracking component not available');
-    }
-    
-    // Start Voice Tracking
-    if (this.voiceTrackingComponent) {
-      try {
-        this.voiceTrackingComponent.isEnabled = true;
-        console.log('Starting voice tracking...');
-        this.voiceTrackingComponent.startVoiceDetection();
-      } catch (error) {
-        console.error('Error starting voice tracking:', error);
-      }
-    } else {
-      console.warn('Voice tracking component not available');
-    }
-    
-    // Start Keyboard Tracking
-    if (this.keyboardTrackingComponent) {
-      try {
-        this.keyboardTrackingComponent.isEnabled = true;
-        console.log('Starting keyboard tracking...');
-        this.keyboardTrackingComponent.activate();
-      } catch (error) {
-        console.error('Error starting keyboard tracking:', error);
-      }
-    } else {
-      console.warn('Keyboard tracking component not available');
-    }
 
-    this.trackingStatusChanged.emit(this.trackingStatus.value);
+      this.initializeEyeTracking(videoElement);
+      } catch (error) {
+      // Error starting eye tracking
+    }
+  }
+
+  private initializeEyeTracking(videoElement: HTMLVideoElement): void {
+    if (this.isVideoReady(videoElement)) {
+      this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
+    } else {
+      this.waitForVideoStreamReady(videoElement)
+        .then(() => {
+          this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
+        })
+        .catch((error) => {
+          this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
+        });
+    }
+  }
+
+  private isVideoReady(videoElement: HTMLVideoElement): boolean {
+    return videoElement.videoWidth > 0 && 
+           videoElement.videoHeight > 0 && 
+           videoElement.readyState >= 2 &&
+           !!videoElement.srcObject;
   }
 
   public enableTrackingComponents(): void {
-    // console.log('Enabling tracking components...');
-    
-    if (this.eyeTrackingComponent) {
-      this.eyeTrackingComponent.isEnabled = true;
-      // console.log('Eye tracking component enabled');
-    }
-    
-    if (this.voiceTrackingComponent) {
-      this.voiceTrackingComponent.isEnabled = true;
-      // console.log('Voice tracking component enabled');
-    }
-    
-    if (this.keyboardTrackingComponent) {
-      this.keyboardTrackingComponent.isEnabled = true;
-      // console.log('Keyboard tracking component enabled');
-    }
+    const components = this.getTrackingComponents();
+    components.forEach(({ name, component }) => {
+      if (component) {
+        component.isEnabled = true;
+      }
+    });
   }
 
   public stopAllTracking(): void {
@@ -770,18 +691,29 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
       keyboardTracking: false
     });
 
+    this.stopEyeTracking();
+    this.stopVoiceTracking();
+    this.stopKeyboardTracking();
 
+    this.trackingStatusChanged.emit(this.trackingStatus.value);
+  }
+
+  private stopEyeTracking(): void {
     if (this.eyeTrackingComponent) {
       this.eyeTrackingComponent.stopTracking();
     }
+  }
+
+  private stopVoiceTracking(): void {
     if (this.voiceTrackingComponent) {
       this.voiceTrackingComponent.stopVoiceDetection();
     }
+  }
+
+  private stopKeyboardTracking(): void {
     if (this.keyboardTrackingComponent) {
       this.keyboardTrackingComponent.deactivate();
     }
-
-    this.trackingStatusChanged.emit(this.trackingStatus.value);
   }
 
   public onEyeTrackingViolation(violation: any): void {
@@ -809,6 +741,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   }
 
   private handleComponentViolation(trackingSystem: 'eye' | 'voice' | 'keyboard', violation: any): void {
+    const startTime = performance.now();
 
     const serviceTrackingSystem = trackingSystem === 'eye' ? 'EYE_TRACKING' : 
                                  trackingSystem === 'voice' ? 'VOICE_TRACKING' : 'KEYBOARD_TRACKING';
@@ -823,18 +756,25 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
       type: violation.type || violation.violationType || 'UNKNOWN' // Add type field for bot-interview component
     };
 
+    // Store in memory manager (efficient circular buffer)
+    this.memoryManager.addViolation(violationEvent);
+    this.violationHistory.push(violationEvent);
 
-    this.violations.push(violationEvent);
+    // Add to batch processor for efficient backend submission
+    this.violationBatchProcessor.add(violationEvent);
+    
+    // Update counters
     this.updateViolationCount(violationEvent.violationType);
-    this.updateTrackingStatus({ totalViolations: this.violations.length });
+    this.updateTrackingStatus({ totalViolations: this.violationHistory.length });
 
-
+    // Emit to parent
     this.violationDetected.emit(violationEvent);
 
+    // Record processing time
+    const processingTime = performance.now() - startTime;
+    this.performanceMonitor.recordProcessingTime(processingTime);
 
-    this.captureViolationInBackend(violationEvent, serviceTrackingSystem);
-
-
+    // Show warning for high severity
     if (violationEvent.severityLevel === 'high' || violationEvent.severityLevel === 'critical') {
       this.showWarningPopup(violationEvent.violationDescription, violationEvent.severityLevel);
     }
@@ -847,12 +787,6 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
 
   private captureViolationInBackend(violationEvent: ProctoringViolationEvent, serviceTrackingSystem: 'EYE_TRACKING' | 'VOICE_TRACKING' | 'KEYBOARD_TRACKING'): void {
     if (!this.candidateId || !this.sessionId) return;
-
-    console.log('📤 Tracking integration capturing violation in backend:', {
-      violationType: violationEvent.violationType,
-      trackingSystem: serviceTrackingSystem,
-      severity: violationEvent.severityLevel
-    });
 
     // Create violation object based on tracking system
     let violation: any;
@@ -873,10 +807,10 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
         // Call the unified violation tracking service
         this.botViolationTrackingService.recordEyeTrackingViolation(violation).subscribe({
           next: (response: any) => {
-            console.log('✅ Eye tracking violation recorded successfully:', response);
+            // Eye tracking violation recorded
           },
           error: (error: any) => {
-            console.error('❌ Failed to record eye tracking violation:', error);
+            // Failed to record eye tracking violation
           }
         });
         break;
@@ -893,10 +827,10 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
         
         this.botViolationTrackingService.recordVoiceTrackingViolation(violation).subscribe({
           next: (response: any) => {
-            console.log('✅ Voice tracking violation recorded successfully:', response);
+            // Voice tracking violation recorded
           },
           error: (error: any) => {
-            console.error('❌ Failed to record voice tracking violation:', error);
+            // Failed to record voice tracking violation
           }
         });
         break;
@@ -913,10 +847,10 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
         
         this.botViolationTrackingService.recordKeyboardTrackingViolation(violation).subscribe({
           next: (response: any) => {
-            console.log('✅ Keyboard tracking violation recorded successfully:', response);
+            // Keyboard tracking violation recorded
           },
           error: (error: any) => {
-            console.error('❌ Failed to record keyboard tracking violation:', error);
+            // Failed to record keyboard tracking violation
           }
         });
         break;
@@ -960,13 +894,11 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   }
 
   public endSession(): void {
-    console.log('🔄 Ending tracking session...');
     this.stopAllTracking();
     this.terminateProctoringSession();
     
     // Ensure the violation tracking session is ended
     if (this.botViolationTrackingService.isSessionActive()) {
-      console.log('📊 Ending violation tracking session...');
       this.botViolationTrackingService.endSession('INTERVIEW_COMPLETED');
     }
   }
@@ -1027,46 +959,39 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   private terminateProctoringSession(): void {
     if (!this.candidateId || !this.sessionId) return;
 
-    console.log('🔄 Terminating tracking session and sending final violation data...');
-
     try {
       // End the violation tracking session and send final data to backend
       if (this.botViolationTrackingService.isSessionActive()) {
-        console.log('📊 Sending final session summary to backend...');
-        
         // Send final violation data to backend
         this.botViolationTrackingService.sendUnifiedViolationData('INTERVIEW_COMPLETED').subscribe({
           next: (response: any) => {
-            console.log('✅ Final violation data sent successfully:', response);
+            // Final violation data sent
           },
           error: (error: any) => {
-            console.error('❌ Failed to send final violation data:', error);
+            // Failed to send final violation data
           }
         });
 
         // End the session
         this.botViolationTrackingService.endSession('INTERVIEW_COMPLETED');
-        console.log('✅ Tracking session ended successfully');
-      } else {
-        console.log('ℹ️ No active tracking session to end');
       }
 
       // Also send audit history data
       try {
         this.botViolationTrackingService.sendDetailedAuditHistoryData().subscribe({
           next: (response: any) => {
-            console.log('✅ Audit history data sent successfully:', response);
+            // Audit history data sent
           },
           error: (error: any) => {
-            console.error('❌ Failed to send audit history data:', error);
+            // Failed to send audit history data
           }
         });
       } catch (error) {
-        console.error('❌ Error sending audit history data:', error);
+        // Error sending audit history data
       }
 
     } catch (error) {
-      console.error('❌ Error terminating tracking session:', error);
+      // Error terminating tracking session
     }
   }
 
@@ -1085,7 +1010,6 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
    * Public method to update facial tracking flag dynamically
    */
   public updateFacialTracking(enabled: boolean): void {
-    console.log(`🔄 Updating facial tracking: ${enabled ? 'ENABLED' : 'DISABLED'}`);
     this.isFacialTracking = enabled;
     // The ngOnChanges will handle the actual enabling/disabling
   }
@@ -1103,22 +1027,12 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
         const hasDimensions = videoElement.videoWidth > 0 && videoElement.videoHeight > 0;
         const isReady = videoElement.readyState >= 2; // HAVE_CURRENT_DATA or higher
         
-        console.log('🔍 Checking video ready state:', {
-          hasStream,
-          hasDimensions,
-          readyState: videoElement.readyState,
-          videoWidth: videoElement.videoWidth,
-          videoHeight: videoElement.videoHeight
-        });
-        
         if (hasStream && hasDimensions && isReady) {
-          console.log('✅ Video is ready!');
           resolve();
           return true;
         }
         
         if (Date.now() - startTime > maxWaitTime) {
-          console.warn('⚠️ Video ready timeout after', maxWaitTime, 'ms');
           reject(new Error('Video ready timeout'));
           return true;
         }
@@ -1134,21 +1048,18 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
         metadataListenerAdded = true;
         
         const onMetadata = () => {
-          console.log('📹 loadedmetadata event fired');
           if (checkVideoReady()) {
             cleanup();
           }
         };
         
         const onCanPlay = () => {
-          console.log('📹 canplay event fired');
           if (checkVideoReady()) {
             cleanup();
           }
         };
         
         const onLoadedData = () => {
-          console.log('📹 loadeddata event fired');
           if (checkVideoReady()) {
             cleanup();
           }
@@ -1181,36 +1092,219 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
 
   /**
    * Disable all tracking components when facial tracking is turned off
+   * Note: Keyboard tracking remains active for monitoring tab switches, copy/paste, etc.
    */
   private disableAllTracking(): void {
-    console.log('🔄 Disabling all tracking components - facial tracking is disabled');
-    
-    // Update tracking status
     this.updateTrackingStatus({
       eyeTracking: false,
       voiceTracking: false,
-      keyboardTracking: false
+      keyboardTracking: true // Keep keyboard tracking enabled
     });
 
-    // Stop eye tracking
+    // Disable only eye and voice tracking (facial tracking components)
     if (this.eyeTrackingComponent) {
       this.eyeTrackingComponent.isEnabled = false;
-      this.eyeTrackingComponent.stopTracking();
     }
-
-    // Stop voice tracking
     if (this.voiceTrackingComponent) {
       this.voiceTrackingComponent.isEnabled = false;
-      this.voiceTrackingComponent.stopVoiceDetection();
     }
+    // Keyboard tracking stays enabled
 
-    // Stop keyboard tracking
-    if (this.keyboardTrackingComponent) {
-      this.keyboardTrackingComponent.isEnabled = false;
-      this.keyboardTrackingComponent.deactivate();
-    }
+    this.stopEyeTracking();
+    this.stopVoiceTracking();
+    // Don't stop keyboard tracking - it works independently
 
-    // Emit status change
     this.trackingStatusChanged.emit(this.trackingStatus.value);
+  }
+
+  // ============================================
+  // PERFORMANCE OPTIMIZATION METHODS
+  // ============================================
+
+  /**
+   * Initialize performance optimization
+   */
+  private initializePerformanceOptimization(): void {
+    // Subscribe to performance profile changes
+    this.subscriptions.add(
+      this.adaptivePerf.getCurrentProfile().subscribe(profile => {
+        this.currentProfile = profile;
+        this.applyPerformanceProfile(profile);
+      })
+    );
+
+    // Initialize batch processor for violations
+    this.violationBatchProcessor = new BatchProcessor<ProctoringViolationEvent>(
+      (violations) => this.sendViolationBatch(violations),
+      10,  // Batch size - send when 10 violations accumulated
+      2000 // Max wait time - or after 2 seconds, whichever comes first
+    );
+
+    // Start stats update
+    this.statsUpdateHandle = setInterval(() => {
+      this.updatePerformanceStats();
+    }, 1000);
+  }
+
+  /**
+   * Apply performance profile settings to tracking components
+   */
+  private applyPerformanceProfile(profile: PerformanceProfile): void {
+    // Update frame skipper
+    this.frameSkipper = new FrameSkipper(profile.skipEveryNFrames);
+
+    // Update processing interval
+    this.processingInterval = profile.processingInterval;
+
+    // Update violation check interval
+    this.violationCheckInterval = profile.violationCheckInterval;
+
+    // Update stats
+    this.performanceStats.profile = profile.name;
+
+    // Apply to eye tracking component if available
+    if (this.eyeTrackingComponent && typeof this.eyeTrackingComponent.setProcessingInterval === 'function') {
+      this.eyeTrackingComponent.setProcessingInterval(profile.processingInterval);
+    }
+
+    // Apply to voice tracking component if available
+    if (this.voiceTrackingComponent && typeof this.voiceTrackingComponent.setViolationCheckInterval === 'function') {
+      this.voiceTrackingComponent.setViolationCheckInterval(profile.violationCheckInterval);
+    }
+  }
+
+  /**
+   * Update performance stats for display
+   */
+  private updatePerformanceStats(): void {
+    const metrics = this.performanceMonitor.getMetrics();
+    const memory = this.memoryManager.getMemoryUsage();
+
+    this.performanceStats = {
+      fps: Math.round(metrics.fps),
+      avgProcessing: Math.round(metrics.avgProcessingTime),
+      memory: memory.estimatedSizeKB,
+      profile: this.currentProfile?.name || 'MEDIUM'
+    };
+
+    // Update adaptive performance metrics
+    this.adaptivePerf.updateMetrics({
+      fps: metrics.fps,
+      averageProcessingTime: metrics.avgProcessingTime,
+      droppedFrames: 0, // Can be calculated if needed
+      memoryUsage: memory.estimatedSizeKB,
+      activeTrackers: this.getActiveTrackerCount()
+    });
+  }
+
+  /**
+   * Get count of active trackers
+   */
+  private getActiveTrackerCount(): number {
+    let count = 0;
+    if (this.eyeTrackingComponent?.isEnabled) count++;
+    if (this.voiceTrackingComponent?.isEnabled) count++;
+    if (this.keyboardTrackingComponent?.isEnabled) count++;
+    return count;
+  }
+
+  /**
+   * Send violation batch to backend (called by BatchProcessor)
+   */
+  private sendViolationBatch(violations: ProctoringViolationEvent[]): void {
+    if (violations.length === 0) return;
+
+    // Process each violation
+    violations.forEach(violationEvent => {
+      const serviceTrackingSystem = violationEvent.trackingSystem === 'eye' ? 'EYE_TRACKING' : 
+                                   violationEvent.trackingSystem === 'voice' ? 'VOICE_TRACKING' : 'KEYBOARD_TRACKING';
+      
+      // Send to backend using existing method
+      this.captureViolationInBackend(violationEvent, serviceTrackingSystem);
+    });
+  }
+
+  /**
+   * Cleanup performance resources
+   */
+  private cleanupPerformanceResources(): void {
+    // Clear intervals
+    if (this.statsUpdateHandle) {
+      clearInterval(this.statsUpdateHandle);
+    }
+
+    // Flush remaining violations
+    if (this.violationBatchProcessor) {
+      this.violationBatchProcessor.flush();
+      this.violationBatchProcessor.clear();
+    }
+
+    // Clear memory
+    this.memoryManager.clear();
+    this.violationHistory.clear();
+    this.performanceMonitor.reset();
+
+    // Hint garbage collection
+    this.adaptivePerf.hintGarbageCollection();
+  }
+
+  /**
+   * Get comprehensive performance and tracking stats
+   */
+  public getPerformanceStats(): any {
+    const perfMetrics = this.performanceMonitor.getMetrics();
+    const memoryUsage = this.memoryManager.getMemoryUsage();
+    const resourceStats = this.adaptivePerf.getResourceStats();
+
+    return {
+      performance: {
+        fps: perfMetrics.fps.toFixed(1),
+        avgProcessing: perfMetrics.avgProcessingTime.toFixed(2) + 'ms',
+        minProcessing: perfMetrics.minProcessingTime.toFixed(2) + 'ms',
+        maxProcessing: perfMetrics.maxProcessingTime.toFixed(2) + 'ms'
+      },
+      memory: {
+        violations: memoryUsage.violationCount,
+        metrics: memoryUsage.metricsCount,
+        estimated: memoryUsage.estimatedSizeKB + 'KB',
+        actual: resourceStats.memoryUsageMB.toFixed(2) + 'MB'
+      },
+      profile: {
+        current: resourceStats.currentProfile,
+        recommendation: this.adaptivePerf.getPerformanceRecommendation()
+      },
+      violations: {
+        total: this.violationHistory.length,
+        recent: this.memoryManager.getRecentViolations(5).map((v: any) => v.violationType),
+        byType: Object.fromEntries(this.violationCounts)
+      },
+      tracking: {
+        isSessionActive: this.trackingStatus.value.isSessionActive,
+        eyeTracking: this.trackingStatus.value.eyeTracking,
+        voiceTracking: this.trackingStatus.value.voiceTracking,
+        keyboardTracking: this.trackingStatus.value.keyboardTracking
+      }
+    };
+  }
+
+  /**
+   * Get recent violations (useful for analysis)
+   */
+  public getRecentViolations(count: number = 10): ProctoringViolationEvent[] {
+    return this.memoryManager.getRecentViolations(count);
+  }
+
+  /**
+   * Manually adjust performance profile (for testing)
+   */
+  public setPerformanceProfile(profileKey: 'HIGH' | 'MEDIUM' | 'LOW' | 'BATTERY_SAVER'): void {
+    this.adaptivePerf.setProfile(profileKey);
+  }
+
+  /**
+   * Enable/disable adaptive mode
+   */
+  public setAdaptiveMode(enabled: boolean): void {
+    this.adaptivePerf.setAdaptiveAdjustment(enabled);
   }
 } 

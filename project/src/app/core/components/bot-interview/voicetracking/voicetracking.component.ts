@@ -139,18 +139,15 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
 
   async startVoiceDetection(): Promise<void> {
     if (!this.isEnabled) {
-      console.warn('Voice detection not started: isEnabled is false');
       return;
     }
 
     // Check if already detecting
     if (this.isDetecting.value) {
-      console.log('Voice detection already active');
       return;
     }
 
     try {
-      console.log('Starting voice detection with worker service...');
       
       // Initialize voice processing service
       await this.voiceProcessingService.initialize();
@@ -178,19 +175,17 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
       // Subscribe to worker ready state
       this.subscriptions.push(
         this.voiceProcessingService.workerReady$.subscribe(ready => {
-          console.log('Worker ready state:', ready);
+          // Worker ready state tracking
         })
       );
       
       this.isDetecting.next(true);
-      console.log('✅ Voice detection started successfully with worker service');
       
       if (this.candidateId && this.sessionId) {
         // Session already initialized in ngOnInit
       }
       
     } catch (error: any) {
-      console.error('Failed to start voice detection:', error);
       const errorMessage = error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError'
         ? 'Microphone permission denied. Please allow microphone access.'
         : error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError'
@@ -233,8 +228,6 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
   }
 
   stopVoiceDetection(): void {
-    console.log('Stopping voice detection...');
-    
     // Stop processing service (handles all cleanup including worker)
     this.voiceProcessingService.stopProcessing();
     
@@ -243,7 +236,6 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
     this.subscriptions = [];
     
     this.isDetecting.next(false);
-    console.log('Voice detection stopped');
     
     if (this.candidateId && this.sessionId) {
       // Session cleanup handled in ngOnDestroy
@@ -561,28 +553,18 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
   }
 
   private initializeVoiceTracking(): void {
-    console.log('🔧 initializeVoiceTracking called', {
-      isEnabled: this.isEnabled,
-      isDetecting: this.isDetecting.value
-    });
-    
     // Initialize voice tracking and start detection if enabled
     if (this.isEnabled) {
       if (this.isDetecting.value) {
-        console.log('ℹ️ Voice detection already active, skipping initialization');
         return;
       }
       
-      console.log('🚀 Starting voice detection initialization (500ms delay)...');
       // Start voice detection asynchronously to avoid blocking
       setTimeout(() => {
-        console.log('⏰ Initialization timeout triggered, starting detection...');
         this.startVoiceDetection().catch((error) => {
-          console.error('❌ Failed to start voice detection in initializeVoiceTracking:', error);
+          // Error starting voice detection
         });
       }, 500); // Small delay to ensure component is fully initialized
-    } else {
-      console.warn('⚠️ initializeVoiceTracking called but isEnabled is false');
     }
   }
 
