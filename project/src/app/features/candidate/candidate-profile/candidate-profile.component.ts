@@ -571,6 +571,26 @@ export class CandidateProfileComponent implements OnInit {
     });
   }
 
+  private profileEditRequiredControls: string[] = [
+    'firstName',
+    'lastName',
+    'mobile',
+    'overallExperience',
+    'locationID'
+  ];
+
+  isProfileEditUpdateDisabled(): boolean {
+    if (!this.candidateFormGroup) {
+      return true;
+    }
+
+    const hasInvalidCandidateControl = this.profileEditRequiredControls.some(
+      controlName => this.candidateFormGroup?.get(controlName)?.invalid
+    );
+
+    return hasInvalidCandidateControl || !this.isPhoneValid;
+  }
+
   onScroll(event: any) {
     const scrollTop = event.target.scrollTop;
     const sections = [
@@ -864,6 +884,11 @@ export class CandidateProfileComponent implements OnInit {
 
     mobileisd = this.user.mobile.split('-')[0];
     this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd });
+
+    // Pre-populate phone validity when a stored mobile number exists
+    const existingMobileNumber = this.candidateFormGroup.get('mobile')?.value;
+    this.isPhoneValid = !!existingMobileNumber;
+
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
@@ -2379,7 +2404,7 @@ export class CandidateProfileComponent implements OnInit {
 
   showBasicUpdateData = false;
 
-  updateBasicDetails() {
+  updateBasicDetails(skipProfessionalDetails: boolean = false) {
     if (this.isVerified === 'notverified') {
       this.toastService.add({
         severity: 'error',
@@ -2468,7 +2493,7 @@ export class CandidateProfileComponent implements OnInit {
     const { locationID: _, ...candidateFormData } = this.candidateFormGroup.value;
                                     
     // Transform cityIDs to extract numeric values
-    const transformedCityIDs = candidateFormData.cityIDs 
+    const transformedCityIDs = candidateFormData.cityIDs && candidateFormData.cityIDs.length
       ? candidateFormData.cityIDs.map((cityId: any) => {
           const cityIdStr = String(cityId);
           if (cityIdStr.includes('-')) {
@@ -2476,16 +2501,56 @@ export class CandidateProfileComponent implements OnInit {
           }
           return typeof cityId === 'number' ? cityId : parseInt(cityId);
         })
-      : [];
+      : (
+          this.userLocationPreferences?.map(pref => pref.cityID) ??
+          (cityID ? [cityID] : [])
+        );
+
+    const professionalFormValue = !skipProfessionalDetails ? this.professionalDetailsFormGroup.value : {};
+    const resolvedGender = skipProfessionalDetails
+      ? this.userDetails?.gender ?? null
+      : professionalFormValue.gender ?? this.userDetails?.gender ?? null;
+    const resolvedDateOfBirth = skipProfessionalDetails
+      ? this.userDetails?.dateOfBirth ?? null
+      : professionalFormValue.dateOfBirth
+      ? (professionalFormValue.dateOfBirth instanceof Date
+          ? professionalFormValue.dateOfBirth.toISOString()
+          : professionalFormValue.dateOfBirth)
+      : this.userDetails?.dateOfBirth ?? null;
+    const resolvedLanguage = skipProfessionalDetails
+      ? this.userDetails?.language ?? ''
+      : professionalFormValue.language ?? this.userDetails?.language ?? '';
+    const resolvedMaritalStatus = skipProfessionalDetails
+      ? this.userDetails?.maritalStatus ?? null
+      : professionalFormValue.maritalStatus ?? this.userDetails?.maritalStatus ?? null;
     
     const summaryFromForm = this.candidateFormGroup.get('professionalSummary')?.value;
     const finalSummary = summaryFromForm || this.summaryValue || this.userDetails?.professionalSummary || '';
     
+    const mobileCountryCode = this.selectedCountry || (
+      this.user?.mobile?.startsWith('+')
+        ? this.user.mobile.split('-')[0].replace('+', '')
+        : (this.user?.mobile?.split('-')[0] || '')
+    );
+    const mobileNumberFromForm = this.candidateFormGroup.value.mobile || '';
+    const existingMobileNumber = this.user?.mobile?.includes('-')
+      ? this.user.mobile.split('-')[1]
+      : this.user?.mobile || '';
+    const resolvedMobileNumber = mobileNumberFromForm || existingMobileNumber || '';
+
+    if (!userLocationPreferences.length && this.userLocationPreferences?.length) {
+      userLocationPreferences = [...this.userLocationPreferences];
+    }
+
     const formObject = {
       ...candidateFormData,
-      ...this.professionalDetailsFormGroup.value,
-      mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
-      language: this.professionalDetailsFormGroup.value.language || '',
+      gender: resolvedGender,
+      dateOfBirth: resolvedDateOfBirth,
+      language: resolvedLanguage,
+      maritalStatus: resolvedMaritalStatus,
+      mobile: mobileCountryCode
+        ? `+${mobileCountryCode}-${resolvedMobileNumber}`
+        : this.user?.mobile || '',
       address: '',
       cityID: cityID,
       stateID: stateID,
@@ -3869,10 +3934,17 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   updateProfile(): void {
-    if (this.candidateFormGroup.valid) {
-      // Update profile logic here
-      this.updateBasicDetails();
+    if (this.isProfileEditUpdateDisabled()) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Incomplete information',
+        detail: 'Please make sure the visible profile fields are filled correctly.',
+        life: 2500,
+      });
+      return;
     }
+
+    this.updateBasicDetails(true);
   }
 
   closeCertificateModal(): void {

@@ -2641,7 +2641,7 @@
       </button>
       <button type="button" 
               class="update-button"
-              [disabled]="candidateFormGroup?.invalid"
+              [disabled]="isProfileEditUpdateDisabled()"
               (click)="updateProfile()">
         Update
       </button>
