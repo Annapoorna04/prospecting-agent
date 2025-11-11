@@ -11,14 +11,15 @@ import { FinanceComponent } from './finance/finance.component';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 import { ViewAllInterviewerFeedbacksComponent } from './view-all-interviewer-feedbacks/view-all-interviewer-feedbacks.component';
+import { ViewEditFeedbackComponent } from './interviewer-feedback/view-edit-feedback/view-edit-feedback.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: InterviewerDashboardComponent },
   {
-    path: 'registration/:id',  
+    path: 'registration/:id',
     component: InterviewerDetailsComponent,
   },
-  { path: 'set-availability', component: InterviewerAvailabilityComponent, canDeactivate: [unsavedChangesGuard] },
+  { path: 'set-availability', component: InterviewerAvailabilityComponent, canDeactivate: [ unsavedChangesGuard ] },
   { path: 'view-profile', component: InterviewerProfileComponent },
   { path: 'reschedule-set-availability', component: InterviewerAvailabilityComponent },
   { path: 'interviews', component: InterviewsTabComponent },
@@ -30,13 +31,17 @@ const routes: Routes = [
     path: 'view-interviewer-feedback/:id',
     component: InterviewerViewFeedComponent,
   },
+  {
+    path: 'view-edit-feedback/:id',
+    component: ViewEditFeedbackComponent,
+  },
   { path: 'view-interview/:id', component: ViewInterviewComponent },
   { path: 'finance', component: FinanceComponent },
   { path: 'view-all-feedbacks', component: ViewAllInterviewerFeedbacksComponent }
 ];
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+  imports: [ RouterModule.forChild(routes) ],
+  exports: [ RouterModule ],
 })
-export class InterviewerRoutingModule {}
+export class InterviewerRoutingModule { }

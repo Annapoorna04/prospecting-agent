@@ -10,7 +10,8 @@
   </div>
 
   <!-- Main Content Container -->
-  <div class="main-content-container" [class.single-column-mode]="isFromJobseekersApplied() && !isAppliedListDataLoaded">
+  <div class="main-content-container"
+    [class.single-column-mode]="isFromJobseekersApplied() && !isAppliedListDataLoaded">
     <!-- Left Column - Job Details and Jobseeker Information (30% width) -->
     <!-- Show this when navigated from default sources (Interviews, Scheduled Interviews, etc.) -->
     <div class="left-column-container" *ngIf="isFromDefaultSource()">
@@ -52,9 +53,9 @@
 
         <div class="job-description-section">
           <div class="section-title">Job Description</div>
-          <div class="job-description-text" #jobDescriptionText 
-               [innerHTML]="getDescriptionExpanded() ? jobDetails.description : getTruncatedDescription()" 
-               [class.expanded]="getDescriptionExpanded()">
+          <div class="job-description-text" #jobDescriptionText
+            [innerHTML]="getDescriptionExpanded() ? jobDetails.description : getTruncatedDescription()"
+            [class.expanded]="getDescriptionExpanded()">
           </div>
           <button *ngIf="shouldShowViewMore()" class="view-more-btn" (click)="viewMoreDescription()">
             {{ getDescriptionExpanded() ? 'View less' : 'View more' }}
@@ -87,7 +88,8 @@
           <div class="profile-picture">
             <ng-container
               *ngIf="!isDummyPhoto(candidateDetails.profilePhoto) && candidateDetails.profilePhoto && !profileImageError; else initialsAvatar">
-              <img [src]="candidateDetails.profilePhoto" alt="profile" class="profile-image" (error)="onImageError($event)" />
+              <img [src]="candidateDetails.profilePhoto" alt="profile" class="profile-image"
+                (error)="onImageError($event)" />
             </ng-container>
             <ng-template #initialsAvatar>
               <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(candidateDetails)}">
@@ -158,7 +160,8 @@
         <div class="skills-section">
           <div class="section-title">Skills</div>
           <div class="skills-container">
-            <ng-container *ngIf="candidateDetails?.userSkills && candidateDetails?.userSkills?.length! > 0; else noSkills">
+            <ng-container
+              *ngIf="candidateDetails?.userSkills && candidateDetails?.userSkills?.length! > 0; else noSkills">
               <div *ngFor="let skill of candidateDetails?.userSkills" class="skill-chip">
                 <span class="skill-name">{{ getSkillNameForAppliedData(skill) }}</span>
                 <span class="skill-exp" *ngIf="skill.yearsOfExperience">{{
@@ -178,15 +181,14 @@
     <div class="job-seeker-info-container" *ngIf="isFromJobseekersApplied() && appliedListData">
       <!-- Section Heading -->
       <div class="section-heading">Jobseeker Information</div>
-      
+
       <div class="candidate-header">
         <!-- Profile Picture -->
         <div class="profile-picture">
-          <ng-container *ngIf="!isDummyPhoto(appliedListData?.profilePhoto) && appliedListData?.profilePhoto && !profileImageError; else appliedInitialsAvatar">
-            <img [src]="appliedListData?.profilePhoto" 
-                 alt="profile" 
-                 class="profile-image"
-                 (error)="onImageError($event)" />
+          <ng-container
+            *ngIf="!isDummyPhoto(appliedListData?.profilePhoto) && appliedListData?.profilePhoto && !profileImageError; else appliedInitialsAvatar">
+            <img [src]="appliedListData?.profilePhoto" alt="profile" class="profile-image"
+              (error)="onImageError($event)" />
           </ng-container>
           <ng-template #appliedInitialsAvatar>
             <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
@@ -197,7 +199,8 @@
 
         <!-- Contact Information -->
         <div class="contact-info">
-          <div class="candidate-name">{{ appliedListData?.name }} <span class="id-text">(ID: {{ appliedListData?.userID }})</span></div>
+          <div class="candidate-name">{{ appliedListData?.name }} <span class="id-text">(ID: {{ appliedListData?.userID
+              }})</span></div>
           <div class="candidate-email">
             <img src="assets/images-v2/mail-01.svg" alt="Mail" class="user-icon" />
             {{ appliedListData?.email }}
@@ -224,22 +227,22 @@
       <div class="candidate-details">
         <!-- Separator line above Experience section -->
         <div class="separator-line"></div>
-        
+
         <div class="detail-row">
           <div class="detail-label">Experience</div>
           <div class="detail-value">{{ appliedListData?.experience }} years</div>
         </div>
-        
+
         <div class="detail-row">
           <div class="detail-label">Current Company</div>
           <div class="detail-value">{{ appliedListData?.currentCompany }}</div>
         </div>
-        
+
         <div class="detail-row">
           <div class="detail-label">Current Designation</div>
           <div class="detail-value">{{ appliedListData?.currentDesignation }}</div>
         </div>
-        
+
         <div class="detail-row">
           <div class="detail-label">Current Location</div>
           <div class="detail-value">
@@ -247,7 +250,8 @@
               {{ appliedListData.cityID | idToNamePipe : 'cityID' | async }}{{ appliedListData?.stateID ? ', ' : '' }}
             </ng-container>
             <ng-container *ngIf="appliedListData?.stateID">
-              {{ appliedListData.stateID | idToNamePipe : 'stateID' | async }}{{ appliedListData?.countryID ? ', ' : '' }}
+              {{ appliedListData.stateID | idToNamePipe : 'stateID' | async }}{{ appliedListData?.countryID ? ', ' : ''
+              }}
             </ng-container>
             <ng-container *ngIf="appliedListData?.countryID">
               {{ appliedListData.countryID | idToNamePipe : 'countryID' | async }}
@@ -257,17 +261,17 @@
             </ng-container>
           </div>
         </div>
-        
+
         <div class="detail-row">
           <div class="detail-label">Current CTC</div>
           <div class="detail-value">{{ appliedListData?.currentCTC }}</div>
         </div>
-        
+
         <div class="detail-row">
           <div class="detail-label">Highest Education</div>
           <div class="detail-value">{{ getHighestEducationName(appliedListData?.highestEducation) }}</div>
         </div>
-        
+
         <div class="detail-row">
           <div class="detail-label">Preferred Locations</div>
           <div class="detail-value">{{ appliedListData?.preferredLocations }}</div>
@@ -278,7 +282,8 @@
       <div class="skills-section">
         <div class="section-title">Skills</div>
         <div class="skills-container">
-          <ng-container *ngIf="appliedListData?.userSkills && appliedListData?.userSkills?.length > 0; else noAppliedSkills">
+          <ng-container
+            *ngIf="appliedListData?.userSkills && appliedListData?.userSkills?.length > 0; else noAppliedSkills">
             <div *ngFor="let skill of appliedListData?.userSkills" class="skill-chip">
               <span class="skill-name">{{ getSkillNameForAppliedData(skill) }}</span>
               <span class="skill-exp" *ngIf="skill.yearsOfExperience">{{
@@ -333,20 +338,22 @@
                 <div class="interview-details-vertical">
 
                   <div class="interview-details-row">
-                     <div *ngIf="isNotShortlistedRound(i)" class="interview-details-col full-width">
-                       <div class="interview-details-label">Reason of Not shortlisted</div>
-                       <div class="interview-details-value">
-                         {{ getNotShortlistedReason(i) }}
-                       </div>
-                     </div>
+                    <div *ngIf="isNotShortlistedRound(i)" class="interview-details-col full-width">
+                      <div class="interview-details-label">Reason of Not shortlisted</div>
+                      <div class="interview-details-value">
+                        {{ getNotShortlistedReason(i) }}
+                      </div>
+                    </div>
                     <div *ngIf="!isNotShortlistedRound(i)" class="interview-details-col">
                       <div class="interview-details-label">Interview type</div>
                       <div class="interview-details-value">
                         {{ getRoundInterviewType(i) || 'N/A' }}
                       </div>
                       <!-- For Virtual interviews: Add Actual End time below Interview type -->
-                      <div *ngIf="isVirtualInterview(i)" class="interview-details-label" style="margin-top: 8px;">Actual end time</div>
-                      <div *ngIf="isVirtualInterview(i)" class="interview-details-value">{{ getRoundActualEndTime(i) || 'N/A' }}</div>
+                      <div *ngIf="isVirtualInterview(i)" class="interview-details-label" style="margin-top: 8px;">Actual
+                        end time</div>
+                      <div *ngIf="isVirtualInterview(i)" class="interview-details-value">{{ getRoundActualEndTime(i) ||
+                        'N/A' }}</div>
                     </div>
                     <!-- For Virtual interviews: Show Schedule start time and Actual start time -->
                     <ng-container *ngIf="isVirtualInterview(i)">
@@ -387,7 +394,8 @@
                     </div>
                   </div>
 
-                  <div class="interview-details-row" *ngIf="!isNotShortlistedRound(i) && !isBotInterview(i) && getRoundInterviewerDetails(i) && getRoundInterviewerDetails(i)!.length > 0">
+                  <div class="interview-details-row"
+                    *ngIf="!isNotShortlistedRound(i) && !isBotInterview(i) && getRoundInterviewerDetails(i) && getRoundInterviewerDetails(i)!.length > 0">
                     <div class="interview-details-col">
                       <div class="interview-details-label">Interviewer name</div>
                       <div class="interview-details-value">
@@ -457,28 +465,30 @@
                 </div>
 
                 <!-- <div class="interview-details-row"> -->
-                  <!-- <div class="interview-details-col" *ngIf="!isBotInterview(i) && (!getRoundInterviewerDetails(i) || getRoundInterviewerDetails(i)!.length === 0)">
+                <!-- <div class="interview-details-col" *ngIf="!isBotInterview(i) && (!getRoundInterviewerDetails(i) || getRoundInterviewerDetails(i)!.length === 0)">
                     <div class="interview-details-label">Interviewer name</div>
                     <div class="interview-details-value">{{ getRoundInterviewerName(i) || 'N/A' }}</div>
                   </div> -->
-                
-                  <!-- <div class="interview-details-col">
+
+                <!-- <div class="interview-details-col">
                     <div class="interview-details-label">Interview ID</div>
                     <div class="interview-details-value">{{ getRoundInterviewID(i) || 'N/A' }}</div>
                   </div> -->
                 <!-- </div> -->
 
                 <div class="video-feedback-section" *ngIf="!isNotShortlistedRound(i)">
-                  <div class="video-thumbnail" *ngIf="shouldShowVideoThumbnail(i) && userType !== 'CANDIDATE'" (click)="viewVideo(i)">
+                  <div class="video-thumbnail" *ngIf="shouldShowVideoThumbnail(i) && userType !== 'CANDIDATE'"
+                    (click)="viewVideo(i)">
                     <img src="assets/images-v2/Rectangle 34624251.svg" alt="Video Thumbnail" class="video-preview">
                     <div class="video-overlay">
                       <div class="icons-container">
                         <div class="icon-with-label">
-                      <img src="assets/images-v2/Polygon 2.svg" alt="Play" class="play-icon">
+                          <img src="assets/images-v2/Polygon 2.svg" alt="Play" class="play-icon">
                           <span class="icon-label">Play</span>
                         </div>
                         <div class="icon-with-label">
-                          <img src="assets/images-v2/Share_Recording.svg" alt="Share recording" class="share-icon" (click)="confirmBeforeShare($event)" title="Share recording">
+                          <img src="assets/images-v2/Share_Recording.svg" alt="Share recording" class="share-icon"
+                            (click)="confirmBeforeShare($event)" title="Share recording">
                           <span class="icon-label">Share</span>
                         </div>
                       </div>
@@ -491,23 +501,25 @@
                       (click)="viewInterviewerFeedback(i)" title="View interviewer(s) feedback"
                       src="assets/images-v2/interviewerfeedback.svg" alt="Interviewer Feedback">
                     <img class="feedback-btn jobseeker-feedback-btn"
-                      *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)" (click)="viewJobseekerFeedback(i)"
-                      title="View jobseeker feedback" src="assets/images-v2/jobseekerfeeback.svg" alt="Jobseeker Feedback">
-                    <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE'"
+                      *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)"
+                      (click)="viewJobseekerFeedback(i)" title="View jobseeker feedback"
+                      src="assets/images-v2/jobseekerfeeback.svg" alt="Jobseeker Feedback">
+                    <button class="feedback-btn"
+                      *ngIf="isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE'"
                       (click)="viewInterviewScore()">
                       View detailed analysis
                     </button>
-                    
+
                     <!-- View Existing Coding Test Results -->
                     <img class="feedback-btn coding-test-btn"
                       *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && allInterviewRoundDetails[i]?.codingFeedback?.length"
-                      (click)="viewCodingTestResults(i)" title="View Coding Test Results" src="assets/images-v2/codingtestresult.svg"
-                      alt="Coding Test Result">
+                      (click)="viewCodingTestResults(i)" title="View Coding Test Results"
+                      src="assets/images-v2/codingtestresult.svg" alt="Coding Test Result">
                   </div>
-                           </div>
-                        </div>
-                        </div>
-                     </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div *ngIf="!items || items.length === 0" class="no-interviews-container">
             <div class="no-interviews-message">
@@ -545,82 +557,79 @@
 
     <!-- Video Content -->
     <div class="video-content">
-      <div class="video-layout-container" 
-           [ngClass]="{'single-video': videoLinks && videoLinks.length === 1, 'multiple-videos': videoLinks && videoLinks.length > 1}">
+      <div class="video-layout-container"
+        [ngClass]="{'single-video': videoLinks && videoLinks.length === 1, 'multiple-videos': videoLinks && videoLinks.length > 1}">
         <!-- Main Video Section (Left) -->
-      <div class="main-video-section">
-        <div class="video-player-container">
+        <div class="main-video-section">
+          <div class="video-player-container">
             <!-- Show placeholder video area while video loads -->
             <div *ngIf="!videoLinks || videoLinks.length === 0" class="video-placeholder">
               <div class="placeholder-content">
                 <div class="placeholder-icon">
                   <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M8 5V19L19 12L8 5Z" fill="#22BD52"/>
+                    <path d="M8 5V19L19 12L8 5Z" fill="#22BD52" />
                   </svg>
                 </div>
                 <p>Preparing video player...</p>
+              </div>
             </div>
-          </div>
 
-          <!-- Show video player only when we have video links -->
-          <video *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" #interviewVideo class="main-video" controls
-            [src]="videoLink()" (loadedmetadata)="onLoadedMetadata()" (timeupdate)="onTimeUpdate()" (play)="onPlay()"
-            (pause)="onPause()" (error)="onVideoError($event)">
-            Your browser does not support the video tag.
-          </video>
+            <!-- Show video player only when we have video links -->
+            <video *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" #interviewVideo class="main-video"
+              controls [src]="videoLink()" (loadedmetadata)="onLoadedMetadata()" (timeupdate)="onTimeUpdate()"
+              (play)="onPlay()" (pause)="onPause()" (error)="onVideoError($event)">
+              Your browser does not support the video tag.
+            </video>
 
-          <!-- Custom Speed Control -->
-          <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" class="custom-speed-control">
-            <span class="speed-text">{{ playbackRate }}x</span>
-          </div>
-
-          <!-- Video Control Overlays -->
-          <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink() && isVideoPaused"
-            class="video-control-overlays">
-            <!-- 10s Back Button -->
-            <button class="video-control-btn back-10s-btn" (click)="skipBackward()" title="Skip 10 seconds backward">
-              <svg xmlns="http://www.w3.org/2000/svg" width="65" height="69" viewBox="0 0 65 69" fill="none">
-                <path
-                  d="M25.6314 14.9166C30.3847 13.3252 35.5139 13.2433 40.3156 14.6822C45.1173 16.1211 49.3562 19.0103 52.451 22.9535C55.5458 26.8967 57.3449 31.7008 57.6016 36.7069C57.8582 41.7129 56.5598 46.6758 53.8844 50.9148C51.2091 55.1538 47.2878 58.4613 42.6584 60.3836C38.0291 62.306 32.9183 62.749 28.0272 61.652C23.1361 60.555 18.7041 57.9717 15.3392 54.2563C11.9742 50.541 9.84113 45.8756 9.23243 40.9L12.7749 40.4666C13.2942 44.7111 15.1139 48.6911 17.9844 51.8605C20.855 55.03 24.6358 57.2338 28.8082 58.1696C33.9807 59.1054 37.3406 58.7275 41.2898 57.0876C45.2389 55.4477 48.5841 52.6262 50.8664 49.01C53.1486 45.3938 54.2563 41.1601 54.0373 36.8896C53.8184 32.619 52.2837 28.5208 49.6436 25.1569C47.0035 21.7931 43.3873 19.3284 39.2912 18.1009C35.195 16.8734 30.8194 16.9433 26.7644 18.3008L25.6314 14.9166Z"
-                  fill="white" />
-                <path d="M33.9974 5.1296L24.0976 17.2931L37.5757 24.8899" stroke="white" stroke-width="3"
-                  stroke-linecap="round" />
-              </svg>
-              <span class="skip-text">10</span>
-            </button>
-
-            <!-- Pause Button (Center) -->
-            <button class="video-control-btn pause-btn" (click)="togglePlayPause()" title="Play/Pause">
-              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="38" viewBox="0 0 26 38" fill="none">
-                <rect x="0.210938" y="0.404785" width="7.62801" height="37.5952" rx="1.85159" fill="white" />
-                <rect x="17.6484" y="0.404785" width="7.62801" height="37.5952" rx="1.85159" fill="white" />
-              </svg>
-            </button>
-
-            <!-- 10s Forward Button -->
-            <button class="video-control-btn forward-10s-btn" (click)="skipForward()" title="Skip 10 seconds forward">
-              <svg xmlns="http://www.w3.org/2000/svg" width="65" height="69" viewBox="0 0 65 69" fill="none">
-                <path
-                  d="M38.9545 14.8802C34.2012 13.2888 29.072 13.2069 24.2703 14.6458C19.4686 16.0847 15.2297 18.9739 12.1349 22.9171C9.04009 26.8603 7.24099 31.6644 6.98437 36.6705C6.72774 41.6766 8.02614 46.6394 10.7015 50.8784C13.3769 55.1174 17.2981 58.4249 21.9275 60.3473C26.5569 62.2696 31.6676 62.7127 36.5587 61.6156C41.4499 60.5186 45.8818 57.9353 49.2468 54.2199C52.6117 50.5046 54.7448 45.8392 55.3535 40.8636L51.811 40.4303C51.2917 44.6748 49.472 48.6547 46.6015 51.8242C43.731 54.9936 39.9502 57.1974 35.7777 58.1332C31.6052 59.0691 27.2454 58.6911 23.2962 57.0512C19.347 55.4113 16.0019 52.5898 13.7196 48.9736C11.4373 45.3574 10.3297 41.1237 10.5486 36.8532C10.7675 32.5826 12.3023 28.4844 14.9424 25.1206C17.5825 21.7567 21.1986 19.292 25.2948 18.0645C29.391 16.8371 33.7666 16.9069 37.8215 18.2645L38.9545 14.8802Z"
-                  fill="white" />
-                <path d="M30.5885 5.09298L40.4883 17.2565L27.0102 24.8533" stroke="white" stroke-width="3"
-                  stroke-linecap="round" />
-              </svg>
-              <span class="skip-text">10</span>
-            </button>
-          </div>
-
+            <!-- Custom Speed Control -->
+            <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" class="custom-speed-control">
+              <span class="speed-text">{{ playbackRate }}x</span>
             </div>
-                  </div>
+
+            <!-- Video Control Overlays -->
+            <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink() && isVideoPaused"
+              class="video-control-overlays">
+              <!-- 10s Back Button -->
+              <button class="video-control-btn back-10s-btn" (click)="skipBackward()" title="Skip 10 seconds backward">
+                <svg xmlns="http://www.w3.org/2000/svg" width="65" height="69" viewBox="0 0 65 69" fill="none">
+                  <path
+                    d="M25.6314 14.9166C30.3847 13.3252 35.5139 13.2433 40.3156 14.6822C45.1173 16.1211 49.3562 19.0103 52.451 22.9535C55.5458 26.8967 57.3449 31.7008 57.6016 36.7069C57.8582 41.7129 56.5598 46.6758 53.8844 50.9148C51.2091 55.1538 47.2878 58.4613 42.6584 60.3836C38.0291 62.306 32.9183 62.749 28.0272 61.652C23.1361 60.555 18.7041 57.9717 15.3392 54.2563C11.9742 50.541 9.84113 45.8756 9.23243 40.9L12.7749 40.4666C13.2942 44.7111 15.1139 48.6911 17.9844 51.8605C20.855 55.03 24.6358 57.2338 28.8082 58.1696C33.9807 59.1054 37.3406 58.7275 41.2898 57.0876C45.2389 55.4477 48.5841 52.6262 50.8664 49.01C53.1486 45.3938 54.2563 41.1601 54.0373 36.8896C53.8184 32.619 52.2837 28.5208 49.6436 25.1569C47.0035 21.7931 43.3873 19.3284 39.2912 18.1009C35.195 16.8734 30.8194 16.9433 26.7644 18.3008L25.6314 14.9166Z"
+                    fill="white" />
+                  <path d="M33.9974 5.1296L24.0976 17.2931L37.5757 24.8899" stroke="white" stroke-width="3"
+                    stroke-linecap="round" />
+                </svg>
+                <span class="skip-text">10</span>
+              </button>
+
+              <!-- Pause Button (Center) -->
+              <button class="video-control-btn pause-btn" (click)="togglePlayPause()" title="Play/Pause">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="38" viewBox="0 0 26 38" fill="none">
+                  <rect x="0.210938" y="0.404785" width="7.62801" height="37.5952" rx="1.85159" fill="white" />
+                  <rect x="17.6484" y="0.404785" width="7.62801" height="37.5952" rx="1.85159" fill="white" />
+                </svg>
+              </button>
+
+              <!-- 10s Forward Button -->
+              <button class="video-control-btn forward-10s-btn" (click)="skipForward()" title="Skip 10 seconds forward">
+                <svg xmlns="http://www.w3.org/2000/svg" width="65" height="69" viewBox="0 0 65 69" fill="none">
+                  <path
+                    d="M38.9545 14.8802C34.2012 13.2888 29.072 13.2069 24.2703 14.6458C19.4686 16.0847 15.2297 18.9739 12.1349 22.9171C9.04009 26.8603 7.24099 31.6644 6.98437 36.6705C6.72774 41.6766 8.02614 46.6394 10.7015 50.8784C13.3769 55.1174 17.2981 58.4249 21.9275 60.3473C26.5569 62.2696 31.6676 62.7127 36.5587 61.6156C41.4499 60.5186 45.8818 57.9353 49.2468 54.2199C52.6117 50.5046 54.7448 45.8392 55.3535 40.8636L51.811 40.4303C51.2917 44.6748 49.472 48.6547 46.6015 51.8242C43.731 54.9936 39.9502 57.1974 35.7777 58.1332C31.6052 59.0691 27.2454 58.6911 23.2962 57.0512C19.347 55.4113 16.0019 52.5898 13.7196 48.9736C11.4373 45.3574 10.3297 41.1237 10.5486 36.8532C10.7675 32.5826 12.3023 28.4844 14.9424 25.1206C17.5825 21.7567 21.1986 19.292 25.2948 18.0645C29.391 16.8371 33.7666 16.9069 37.8215 18.2645L38.9545 14.8802Z"
+                    fill="white" />
+                  <path d="M30.5885 5.09298L40.4883 17.2565L27.0102 24.8533" stroke="white" stroke-width="3"
+                    stroke-linecap="round" />
+                </svg>
+                <span class="skip-text">10</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
 
         <!-- Recordings Cards (Right) -->
-        <div class="recordings-container" 
-             [ngClass]="{'show-scrollbar': videoLinks && videoLinks.length > 2}"
-             *ngIf="videoLinks && videoLinks.length > 1">
-          <div *ngFor="let video of videoLinks; let i = index" 
-               class="recording-card"
-               [ngClass]="{'active': selectedVideoOption === i}"
-               (click)="onClickVideo(video, i)">
+        <div class="recordings-container" [ngClass]="{'show-scrollbar': videoLinks && videoLinks.length > 2}"
+          *ngIf="videoLinks && videoLinks.length > 1">
+          <div *ngFor="let video of videoLinks; let i = index" class="recording-card"
+            [ngClass]="{'active': selectedVideoOption === i}" (click)="onClickVideo(video, i)">
             <div class="recording-thumbnail">
               <video class="thumbnail-video" [src]="video" muted preload="metadata">
                 Your browser does not support the video tag.
@@ -638,7 +647,7 @@
                 <!-- Green Play Icon for Others -->
                 <div class="play-icon" *ngIf="selectedVideoOption !== i">
                   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none">
-                    <path d="M8 5v14l11-7z" fill="#22BD52"/>
+                    <path d="M8 5v14l11-7z" fill="#22BD52" />
                   </svg>
                 </div>
               </div>
@@ -658,7 +667,9 @@
 <!-- Bot Interview Result Dialog -->
 @if(botResultPopup){
 <div class="bot-result-overlay" (click)="botResultPopup = false">
-  <div class="bot-result-container" [ngClass]="{'single-column': !botResultData?.botViolationTracking || botResultData?.botViolationTracking.length === 0 || !botResultData?.botViolationResult}" (click)="$event.stopPropagation()">
+  <div class="bot-result-container"
+    [ngClass]="{'single-column': !botResultData?.botViolationTracking || botResultData?.botViolationTracking.length === 0 || !botResultData?.botViolationResult}"
+    (click)="$event.stopPropagation()">
     <div class="bot-result-header">
       <h2 class="bot-result-title">Ebot result analysis</h2>
       <button class="close-btn" (click)="botResultPopup = false">
@@ -666,89 +677,94 @@
       </button>
     </div>
 
-    <div class="two-column-layout" [ngClass]="{'single-column': !botResultData?.botViolationTracking || botResultData?.botViolationTracking.length === 0 || !botResultData?.botViolationResult}">
+    <div class="two-column-layout"
+      [ngClass]="{'single-column': !botResultData?.botViolationTracking || botResultData?.botViolationTracking.length === 0 || !botResultData?.botViolationResult}">
       <div class="left-column">
         <div class="overall-summary">
-          <div class="summary-card result-card" [ngClass]="botResultData?.overallStatus === 'Passed' ? 'passed' : 'failed'">
-                    <div class="card-content">
-          <div class="result-header">
-            <div class="card-label">Overall Final Result</div>
-            <div class="card-value">{{ botResultData?.overallStatus || 'N/A' }}</div>
-          </div>
-          <div class="card-description">Final results are calculated using both question performance and any detected facial violations.</div>
-        </div>
-            
-        <div class="robot-icon" *ngIf="botResultData?.overallStatus === 'Failed'">
-          <img src="assets/images-v2/FailedRobot.svg" alt="Failed" />
-        </div>
-        
-        <div class="celebration-image" *ngIf="botResultData?.overallStatus === 'Passed'">
-          <img src="assets/images-v2/trophy.svg" alt="Celebration" />
-        </div>
+          <div class="summary-card result-card"
+            [ngClass]="botResultData?.overallStatus === 'Passed' ? 'passed' : 'failed'">
+            <div class="card-content">
+              <div class="result-header">
+                <div class="card-label">Overall Final Result</div>
+                <div class="card-value">{{ botResultData?.overallStatus || 'N/A' }}</div>
+              </div>
+              <div class="card-description">Final results are calculated using both question performance and any
+                detected facial violations.</div>
+            </div>
+
+            <div class="robot-icon" *ngIf="botResultData?.overallStatus === 'Failed'">
+              <img src="assets/images-v2/FailedRobot.svg" alt="Failed" />
+            </div>
+
+            <div class="celebration-image" *ngIf="botResultData?.overallStatus === 'Passed'">
+              <img src="assets/images-v2/trophy.svg" alt="Celebration" />
+            </div>
           </div>
         </div>
 
 
         <div class="mcq-results-card">
-        <div class="mcq-header">
-          <div class="mcq-title">
-            <div class="mcq-icon">
-              <img src="assets/images-v2/MCQ.svg" alt="MCQ" />
+          <div class="mcq-header">
+            <div class="mcq-title">
+              <div class="mcq-icon">
+                <img src="assets/images-v2/MCQ.svg" alt="MCQ" />
+              </div>
+              <h2 class="mcq-heading">Test Score</h2>
+              <div class="mcq-status-badge" [ngClass]="botResultData?.isPassed ? 'passed' : 'failed'">
+                {{ botResultData?.isPassed ? 'Passed' : 'Failed' }}
+              </div>
             </div>
-            <h2 class="mcq-heading">Test Score</h2>
-            <div class="mcq-status-badge" [ngClass]="botResultData?.isPassed ? 'passed' : 'failed'">
-              {{ botResultData?.isPassed ? 'Passed' : 'Failed' }}
+            <div class="mcq-score">
+              <span class="score-label">Score Achieved :</span>
+              <span class="score-percentage">{{ (botResultData?.percentage || 0) | number:'1.0-1' }}%</span>
             </div>
           </div>
-          <div class="mcq-score">
-            <span class="score-label">Score Achieved :</span>
-            <span class="score-percentage">{{ (botResultData?.percentage || 0) | number:'1.0-1' }}%</span>
-          </div>
-        </div>
 
 
-        <div class="test-stats">
-          <div class="stats-card total-questions-card">
-            <div class="stat-item">
-              <div class="stat-label">Total Questions</div>
-              <div class="stat-value">{{ botResultData?.totalQuestions || 0 }}</div>
+          <div class="test-stats">
+            <div class="stats-card total-questions-card">
+              <div class="stat-item">
+                <div class="stat-label">Total Questions</div>
+                <div class="stat-value">{{ botResultData?.totalQuestions || 0 }}</div>
+              </div>
+            </div>
+            <div class="stats-card questions-attempted-card">
+              <div class="stat-item">
+                <div class="stat-label">Questions Attempted</div>
+                <div class="stat-value">{{ botResultData?.questionAttempted || 0 }}</div>
+              </div>
+            </div>
+            <div class="stats-card correct-answers-card">
+              <div class="stat-item">
+                <div class="stat-label">Correct Answers</div>
+                <div class="stat-value">{{ botResultData?.totalCorrectAnswers || 0 }}</div>
+              </div>
             </div>
           </div>
-          <div class="stats-card questions-attempted-card">
-            <div class="stat-item">
-              <div class="stat-label">Questions Attempted</div>
-              <div class="stat-value">{{ botResultData?.questionAttempted || 0 }}</div>
-            </div>
-          </div>
-          <div class="stats-card correct-answers-card">
-            <div class="stat-item">
-              <div class="stat-label">Correct Answers</div>
-              <div class="stat-value">{{ botResultData?.totalCorrectAnswers || 0 }}</div>
-            </div>
-          </div>
-        </div>
 
- 
-        <div class="score-per-skill">
-          <h3 class="section-title">Skill-wise Accuracy (Correct Answers / Total Questions)</h3>
-          <div class="skill-scores">
-            <div *ngFor="let skill of botResultData?.botInterviewResult" class="skill-score-item">
-              <div class="skill-item">
-                <div class="skill-name">{{ skill.skillID | idToNamePipe:'skillID' | async }}</div>
-                <div class="skill-score">
-                  <span class="score-value" [ngClass]="getSkillScoreClass(skill.score, skill.totalScore)">{{ skill.totalCorrectAnswer }}</span>
-                  <span class="score-separator">/</span>
-                  <span class="score-total">{{ skill.totalQuestion }}</span>
+
+          <div class="score-per-skill">
+            <h3 class="section-title">Skill-wise Accuracy (Correct Answers / Total Questions)</h3>
+            <div class="skill-scores">
+              <div *ngFor="let skill of botResultData?.botInterviewResult" class="skill-score-item">
+                <div class="skill-item">
+                  <div class="skill-name">{{ skill.skillID | idToNamePipe:'skillID' | async }}</div>
+                  <div class="skill-score">
+                    <span class="score-value" [ngClass]="getSkillScoreClass(skill.score, skill.totalScore)">{{
+                      skill.totalCorrectAnswer }}</span>
+                    <span class="score-separator">/</span>
+                    <span class="score-total">{{ skill.totalQuestion }}</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
 
-      @if(botResultData?.botViolationTracking && botResultData?.botViolationTracking.length > 0 && botResultData?.botViolationResult){
+      @if(botResultData?.botViolationTracking && botResultData?.botViolationTracking.length > 0 &&
+      botResultData?.botViolationResult){
       <div class="violation-sections-container">
 
         <div class="main-tracking-card">
@@ -759,11 +775,12 @@
               </div>
               <h2 class="main-section-title">Facial expression tracking</h2>
             </div>
-            <div class="overall-status" [ngClass]="botResultData?.botViolationResult === 'Failed' ? 'failed' : 'passed'">
+            <div class="overall-status"
+              [ngClass]="botResultData?.botViolationResult === 'Failed' ? 'failed' : 'passed'">
               {{ botResultData?.botViolationResult || 'N/A' }}
             </div>
           </div>
-          
+
           @if(hasViolations() && getFacialViolations().length > 0){
           <div class="facial-tracking">
             <div class="violation-card">
@@ -773,20 +790,20 @@
                   <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
                   <div class="violation-progress">
                     <div class="progress-bar">
-                      <div class="progress-fill" 
-                           [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
-                           [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                      <div class="progress-fill" [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                        [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
                       </div>
                     </div>
                     <div class="violation-score">
-                      <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{ violation.value }}</span>
+                      <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{
+                        violation.value }}</span>
                       <span class="violation-separator">/</span>
                       <span class="violation-threshold">{{ violation.threshold }}</span>
                     </div>
                   </div>
                 </div>
               </div>
-             </div>
+            </div>
           </div>
           }
 
@@ -802,13 +819,13 @@
                     <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
                     <div class="violation-progress">
                       <div class="progress-bar">
-                        <div class="progress-fill" 
-                             [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
-                             [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                        <div class="progress-fill" [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                          [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
                         </div>
                       </div>
                       <div class="violation-score">
-                        <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{ violation.value }}</span>
+                        <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{
+                          violation.value }}</span>
                         <span class="violation-separator">/</span>
                         <span class="violation-threshold">{{ violation.threshold }}</span>
                       </div>
@@ -829,13 +846,13 @@
                     <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
                     <div class="violation-progress">
                       <div class="progress-bar">
-                        <div class="progress-fill" 
-                             [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
-                             [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                        <div class="progress-fill" [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                          [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
                         </div>
                       </div>
                       <div class="violation-score">
-                        <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{ violation.value }}</span>
+                        <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{
+                          violation.value }}</span>
                         <span class="violation-separator">/</span>
                         <span class="violation-threshold">{{ violation.threshold }}</span>
                       </div>
@@ -851,26 +868,29 @@
       }
     </div>
   </div>
-   </div>
+</div>
 }
 
 @if (CodingTestPopup) {
 <p-dialog [(visible)]="CodingTestPopup" [modal]="true" [resizable]="true" [draggable]="true" [closable]="false"
   [style]="{ width: '50vw', minHeight: '55vh' }" [contentStyle]="{ 'overflow': 'auto' }">
 
-  <div class="text-center mb-3 position-relative" style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 15px;">
+  <div class="text-center mb-3 position-relative"
+    style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 15px;">
     <span *ngIf="parsedCodingFeedback.length > 1">Coding Test {{ currentTestIndex + 1 }}</span>
     <span *ngIf="parsedCodingFeedback.length === 1">Coding Test Result</span>
-    <div class="position-absolute" style="right: 15px; top: 50%; transform: translateY(-50%); display: flex; gap: 8px; align-items: center;">
-      <img src="assets/images-v2/Download_Resume.svg" alt="Download" style="cursor: pointer; width: 16px; height: 16px;" 
-           (click)="downloadCodingTestReportPDF()" title="Download Coding Test Report">
+    <div class="position-absolute"
+      style="right: 15px; top: 50%; transform: translateY(-50%); display: flex; gap: 8px; align-items: center;">
+      <img src="assets/images-v2/Download_Resume.svg" alt="Download" style="cursor: pointer; width: 16px; height: 16px;"
+        (click)="downloadCodingTestReportPDF()" title="Download Coding Test Report">
       <i class="pi pi-times" style="cursor: pointer; padding: 5px; font-size: 16px;"
-         (click)="CodingTestPopup = false"></i>
+        (click)="CodingTestPopup = false"></i>
     </div>
   </div>
 
   <div class="d-flex justify-content-end mb-3">
-    <div class="badge text-primary bg-light rounded-pill px-3 py-1" style="font-family: 'Poppins', sans-serif; font-size: 14px;">
+    <div class="badge text-primary bg-light rounded-pill px-3 py-1"
+      style="font-family: 'Poppins', sans-serif; font-size: 14px;">
       Score: {{ parsedCodingFeedback[currentTestIndex]?.score }}/{{
       parsedCodingFeedback[currentTestIndex]?.totalScore }}
       <span *ngIf="parsedCodingFeedback[currentTestIndex]?.score === parsedCodingFeedback[currentTestIndex]?.totalScore"
@@ -880,7 +900,8 @@
 
   <div class="mb-4">
     <span style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px;">Feedback:</span>
-    <div style="font-family: 'Poppins', sans-serif; font-size: 12px;">{{ parsedCodingFeedback[currentTestIndex]?.feedback }}</div>
+    <div style="font-family: 'Poppins', sans-serif; font-size: 12px;">{{
+      parsedCodingFeedback[currentTestIndex]?.feedback }}</div>
   </div>
 
   <div class="mb-2">
@@ -889,7 +910,8 @@
 
   <div style="max-height: 351px; overflow: auto;">
     <div *ngFor="let test of parsedCodingFeedback[currentTestIndex]?.testCases" class="mb-3">
-      <div class="mb-1 d-flex align-items-center" [ngClass]="test.passed ? 'text-success' : 'text-danger'" style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 12px;">
+      <div class="mb-1 d-flex align-items-center" [ngClass]="test.passed ? 'text-success' : 'text-danger'"
+        style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 12px;">
         {{ test.passed ? 'Passed' : 'Failed' }}
         <i class="pi ms-2" [ngClass]="test.passed ? 'pi-check-circle' : 'pi-times'" style="font-size: 1rem;"></i>
       </div>
@@ -900,15 +922,16 @@
 
       <div class="border rounded p-3" [ngClass]="test.passed
         ? 'bg-success bg-opacity-10 text-success border-success'
-        : 'bg-danger bg-opacity-10 text-danger border-danger'" style="font-family: 'Poppins', sans-serif; font-size: 12px;">
+        : 'bg-danger bg-opacity-10 text-danger border-danger'"
+        style="font-family: 'Poppins', sans-serif; font-size: 12px;">
         {{ test.message }}
       </div>
     </div>
   </div>
 
   <div *ngIf="parsedCodingFeedback.length > 1" class="d-flex justify-content-between align-items-center mt-3">
-    <button pButton type="button" label="Previous" class="coding-test-nav-btn" (click)="currentTestIndex = Math.max(currentTestIndex - 1, 0)"
-      [disabled]="currentTestIndex === 0">
+    <button pButton type="button" label="Previous" class="coding-test-nav-btn"
+      (click)="currentTestIndex = Math.max(currentTestIndex - 1, 0)" [disabled]="currentTestIndex === 0">
     </button>
 
     <button pButton type="button" label="Next" class="coding-test-nav-btn"
@@ -918,54 +941,53 @@
   </div>
 </p-dialog>
 }
-<p-dialog header="Share Recording Link" [(visible)]="showShareDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
-       [style]="{ width: '400px' }" [contentStyle]="{ 'padding': '1.5rem' }" [baseZIndex]="10000">
- 
-       <p style="font-size: 14px; margin-bottom: 1rem;">
-          Enter the recipient's email to generate and send a secure link.
-       </p>
- 
-      <div class="search">
-        <span class="material-symbols-outlined">search</span>
-        <input type="text" placeholder="Search by name or email" [(ngModel)]="searchText"
-               (ngModelChange)="onSearchTextChange()" (blur)="onSearchInputBlur()" style="width: 100%; margin-bottom: 0.rem;">
+<p-dialog header="Share Recording Link" [(visible)]="showShareDialog" [modal]="true" [closable]="true"
+  [draggable]="false" [resizable]="false" [style]="{ width: '400px' }" [contentStyle]="{ 'padding': '1.5rem' }"
+  [baseZIndex]="10000">
 
-        <div class="search-dropdown" *ngIf="showSearchDropdown && (searchResults.length > 0 || isSearching || noInterviewersFound)">
-          <div class="search-results">
-            <div *ngIf="isSearching" class="search-loading">
-              <span class="material-symbols-outlined rotating">refresh</span>
-              Searching...
-            </div>
+  <p style="font-size: 14px; margin-bottom: 1rem;">
+    Enter the recipient's email to generate and send a secure link.
+  </p>
 
-            <div *ngIf="!isSearching && noInterviewersFound && searchText.trim()" class="no-results">
-              No interviewers found. Search with email or name.
-            </div>
+  <div class="search">
+    <span class="material-symbols-outlined">search</span>
+    <input type="text" placeholder="Search by name or email" [(ngModel)]="searchText"
+      (ngModelChange)="onSearchTextChange()" (blur)="onSearchInputBlur()" style="width: 100%; margin-bottom: 0.rem;">
 
-            <div *ngIf="!isSearching && !noInterviewersFound && searchResults.length === 0 && searchText.trim()" class="no-results">
-              No interviewers found for "{{ searchText }}"
-            </div>
+    <div class="search-dropdown"
+      *ngIf="showSearchDropdown && (searchResults.length > 0 || isSearching || noInterviewersFound)">
+      <div class="search-results">
+        <div *ngIf="isSearching" class="search-loading">
+          <span class="material-symbols-outlined rotating">refresh</span>
+          Searching...
+        </div>
 
-            <div *ngFor="let interviewer of searchResults" class="search-result-item"
-                 (click)="onSearchResultSelect(interviewer)"
-                 (mousedown)="$event.preventDefault()">
-              <div class="result-email">
-                <span class="email-text">{{ interviewer.name }}</span>
-                <span class="email-subtext">{{ interviewer.email }}</span>
-              </div>
-              <div class="result-action">
-                <span class="material-symbols-outlined add-icon">add</span>
-              </div>
-            </div>
+        <div *ngIf="!isSearching && noInterviewersFound && searchText.trim()" class="no-results">
+          No interviewers found. Search with email or name.
+        </div>
+
+        <div *ngIf="!isSearching && !noInterviewersFound && searchResults.length === 0 && searchText.trim()"
+          class="no-results">
+          No interviewers found for "{{ searchText }}"
+        </div>
+
+        <div *ngFor="let interviewer of searchResults" class="search-result-item"
+          (click)="onSearchResultSelect(interviewer)" (mousedown)="$event.preventDefault()">
+          <div class="result-email">
+            <span class="email-text">{{ interviewer.name }}</span>
+            <span class="email-subtext">{{ interviewer.email }}</span>
+          </div>
+          <div class="result-action">
+            <span class="material-symbols-outlined add-icon">add</span>
           </div>
         </div>
       </div>
- 
-       <ng-template pTemplate="footer">
-          <button pButton type="button" label="Cancel" class="p-button-secondary"
-             (click)="showShareDialog = false"></button>
-          <button pButton type="button" label="Copy/Send Link" style="background-color: #1ba80f;" (click)="copyLinkOnly()"></button>
-       </ng-template>
-    </p-dialog>
+    </div>
+  </div>
 
-<!-- Coding Test Component - Now navigates to full-page coding-interview route -->
-<!-- No longer needed as popup, navigation happens via router -->
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="showShareDialog = false"></button>
+    <button pButton type="button" label="Copy/Send Link" style="background-color: #1ba80f;"
+      (click)="copyLinkOnly()"></button>
+  </ng-template>
+</p-dialog>
