@@ -670,7 +670,7 @@ export class InterviewsInterviewerComponent implements OnInit, OnChanges {
   }
   onAddFeedback(data: any) {
     localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
-    this.router.navigateByUrl(`interviewer/interviewer-feedback/${data.interviewScheduleID}`)
+      this.router.navigateByUrl(`interviewer/view-edit-feedback/${data.interviewScheduleID}?mode=edit&userType=interviewer`)
   }
   onViewFeedBack(data: any) {
     localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
