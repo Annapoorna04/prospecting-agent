@@ -15,6 +15,7 @@ import { CommonService } from '../../../../../../shared/services/common.service'
 import { LoadingSpinnerService } from '../../../../../../shared/services/loading-spinner.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CandidateService } from '../../../../../candidate/candidate.service';
+import { AvailabilityService } from '../../../../../../shared/components/weekly-hours/weekly-hour.service';
 interface ExtendedInterviewSchedule extends InterviewSchedule {
   localDateStr?: string;
   localStartTimeStr?: string;
@@ -46,15 +47,12 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
   retryCount = 0;
   maxRetries = 3;
   openMenuIndex: number = -1;
-
-  
   showResumeModal: boolean = false;
   pdfUrl: any = null;
   pdf: any = null;
   resumeBlob: Blob | null = null;
   resumeFileType: string = '';
   candidateName: string = '';
-
   constructor(
     private postJobService: PostJobService,
     private store: Store,
@@ -67,7 +65,8 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     private toastService: MessageService,
     private loader: LoadingSpinnerService,
     private sanitizer: DomSanitizer,
-    private candidateService: CandidateService
+    private candidateService: CandidateService,
+    private availabilityService: AvailabilityService
   ) { }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) {
@@ -240,6 +239,8 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
       const processedInterviews = sortedInterviews.slice(0, 10).map((interview: any) => {
         const status = this.getInterviewStatus(interview);
         const localDateTime = this.convertToLocalDateTime(interview.inteviewDate, interview.startTime, interview.endTime);
+        let utcTime = this.availabilityService.convertToUtc({ date: interview.inteviewDate, time: interview.startTime });
+        let formattedTime = utcTime?.time || this.convertTo24HourFormat(interview.startTime);
         return {
           ...interview,
           ...status,
@@ -252,7 +253,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
           roundText: this.getRoundText(interview.currentRound),
           interviewerName: interview.interviewer || 'N/A',
           formattedDate: this.formatDate(interview.inteviewDate),
-          formattedTime: this.formatTime(interview.startTime)
+          formattedTime: formattedTime
         };
       });
       this.interviewData = processedInterviews.sort((a: any, b: any) => {
@@ -288,12 +289,8 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     }
   }
   viewResume(interview: any) {
-    
     this.openMenuIndex = -1;
-
-    
     const candidateID = interview?.candidateID || interview?.candidateUserID || interview?.userID;
-
     if (candidateID) {
       this.candidateName = interview.candidateName || interview.candidate || 'Candidate';
       this.showResumeModal = true;
@@ -308,7 +305,6 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
       });
     }
   }
-
   loadCandidateResume(candidateID: number) {
     this.loader.showLoading();
     this.candidateService.getCandidateDataById(candidateID).subscribe({
@@ -337,13 +333,11 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
       }
     });
   }
-
   loadResume() {
     if (!this.pdfUrl) {
       this.loader.hideLoading();
       return;
     }
-
     this.commonService.getFiles(this.pdfUrl).subscribe({
       next: (res: Blob) => {
         this.resumeBlob = res;
@@ -363,14 +357,12 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
       }
     });
   }
-
   getSafePdfUrl(): SafeResourceUrl {
     if (this.pdf) {
       return this.sanitizer.bypassSecurityTrustResourceUrl(this.pdf);
     }
     return '';
   }
-
   getFileTypeFromBlob(blob: Blob): string {
     const mimeType = blob.type;
     if (mimeType.includes('pdf')) return 'pdf';
@@ -378,15 +370,12 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     if (mimeType.includes('sheet') || mimeType.includes('excel')) return 'xls';
     return 'unknown';
   }
-
   hasResume(): boolean {
     return !!this.pdfUrl;
   }
-
   isResumeLoaded(): boolean {
     return !!this.pdf;
   }
-
   downloadDocument() {
     if (typeof document !== 'undefined' && this.pdf) {
       const link = document.createElement('a');
@@ -397,11 +386,9 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
       document.body.removeChild(link);
     }
   }
-
   getFileNameFromUrl(url: string): string {
     return url.split('/').pop() || 'resume.pdf';
   }
-
   closeResumeModal() {
     if (this.pdf) {
       URL.revokeObjectURL(this.pdf);
@@ -438,6 +425,25 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
       if (hour > 12) hour -= 12;
       if (hour === 0) hour = 12;
       return `${hour}:${minute.toString().padStart(2, '0')} ${period}`;
+    }
+    return timeString;
+  }
+  convertTo24HourFormat(timeString: string): string {
+    if (!timeString) return '';
+    const match24 = timeString.match(/^(\d{1,2}):(\d{2})$/);
+    if (match24 && !timeString.includes('AM') && !timeString.includes('PM')) {
+      const hour = parseInt(match24[ 1 ], 10);
+      const minute = match24[ 2 ];
+      return `${hour.toString().padStart(2, '0')}:${minute}`;
+    }
+    const match12 = timeString.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (match12) {
+      let hour = parseInt(match12[ 1 ], 10);
+      const minute = match12[ 2 ];
+      const period = match12[ 3 ].toUpperCase();
+      if (period === 'PM' && hour !== 12) hour += 12;
+      if (period === 'AM' && hour === 12) hour = 0;
+      return `${hour.toString().padStart(2, '0')}:${minute}`;
     }
     return timeString;
   }
@@ -706,7 +712,6 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
       this.loader.hideLoading();
     }
   }
-
   joinInterview(interview: ExtendedInterviewSchedule): void {
     if (interview.joinLink && isPlatformBrowser(this.platformId)) {
       window.open(interview.joinLink, '_blank', 'noopener,noreferrer');
