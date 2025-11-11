@@ -2087,36 +2087,49 @@
   }
 }
 
-// Timeline Education Edit Button Styles
+// Timeline Action Button Styles
 .timeline-content {
   .timeline-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     width: 100%;
 
     .timeline-info {
       flex: 1;
     }
 
-    .edit-education-btn {
-      background: none;
-      border: none;
-      padding: 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
+    .timeline-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       margin-left: 12px;
       flex-shrink: 0;
 
-      &:hover {
-        background-color: #f3f4f6;
-      }
+      .edit-education-btn,
+      .edit-employment-btn,
+      .delete-education-btn,
+      .delete-employment-btn {
+        background: none;
+        border: none;
+        padding: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
 
-      .edit-icon {
-        width: 16px;
-        height: 16px;
-        filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+        &:hover {
+          background-color: #f3f4f6;
+        }
+
+        img {
+          width: 16px;
+          height: 16px;
+        }
+
+        .edit-icon,
+        .delete-icon {
+          filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+        }
       }
     }
   }
@@ -2199,7 +2212,7 @@
     margin: 0;
   }
 
-  .delete-work-permit-btn {
+  .close-work-permit-btn {
     background: none;
     border: none;
     padding: 6px;
@@ -2208,13 +2221,13 @@
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: #fef2f2;
+      background-color: #f3f4f6;
     }
 
-    .delete-icon {
+    .close-icon {
       width: 18px;
       height: 18px;
-      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+      filter: brightness(0) saturate(100%) invert(26%) sepia(12%) saturate(642%) hue-rotate(172deg) brightness(95%) contrast(90%);
     }
   }
 }
@@ -2314,24 +2327,35 @@
   align-items: center;
   width: 100%;
 
-  .edit-work-permit-btn {
-    background: none;
-    border: none;
-    padding: 8px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  .work-permit-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-left: 12px;
     flex-shrink: 0;
 
-    &:hover {
-      background-color: #f3f4f6;
-    }
+    .edit-work-permit-btn,
+    .delete-work-permit-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
 
-    .edit-icon {
-      width: 16px;
-      height: 16px;
-      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+      &:hover {
+        background-color: #f3f4f6;
+      }
+
+      img {
+        width: 16px;
+        height: 16px;
+      }
+
+      .edit-icon,
+      .delete-icon {
+        filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+      }
     }
   }
 }
@@ -2413,7 +2437,7 @@
     margin: 0;
   }
 
-  .delete-employment-btn {
+  .close-employment-btn {
     background: none;
     border: none;
     padding: 6px;
@@ -2422,13 +2446,13 @@
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: #fef2f2;
+      background-color: #f3f4f6;
     }
 
-    .delete-icon {
+    .close-icon {
       width: 18px;
       height: 18px;
-      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+      filter: brightness(0) saturate(100%) invert(26%) sepia(12%) saturate(642%) hue-rotate(172deg) brightness(95%) contrast(90%);
     }
   }
 }
@@ -2657,7 +2681,7 @@
     margin: 0;
   }
 
-  .delete-education-btn {
+  .close-education-btn {
     background: none;
     border: none;
     padding: 8px;
@@ -2666,13 +2690,13 @@
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: #fef2f2;
+      background-color: #f3f4f6;
     }
 
-    .delete-icon {
+    .close-icon {
       width: 20px;
       height: 20px;
-      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+      filter: brightness(0) saturate(100%) invert(26%) sepia(12%) saturate(642%) hue-rotate(172deg) brightness(95%) contrast(90%);
     }
   }
 }

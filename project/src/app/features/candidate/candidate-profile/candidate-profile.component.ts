@@ -133,6 +133,7 @@ export class CandidateProfileComponent implements OnInit {
   languages: any[] = [];
   industry: any[] = [];
   formattedCity: any[] = [];
+  currentLocationSelection: string | null = null;
   filteredFormatedCity: any[] = [];
   filteredFormatedCityForCareerBreak: any[] = [];
   filteredFormatedCityForJobPreferance: any[] = [];
@@ -524,7 +525,8 @@ export class CandidateProfileComponent implements OnInit {
         this.userEducations = candidatePayload.data.userEducations;
         this.userWorkPermits = candidatePayload.data.userWorkPermits;
         this.userLocationPreferences = candidatePayload.data.userLocationPreferences;
-         this.userQualifications = candidatePayload.data.userQualifications;
+        this.currentLocationSelection = null;
+        this.userQualifications = candidatePayload.data.userQualifications;
          
          // Add jobTitle and headline to userDetails for display
          // Always update jobTitle with the most recent employment data
@@ -808,7 +810,7 @@ export class CandidateProfileComponent implements OnInit {
         { nonNullable: true }
       ),
       locationID: new FormControl<string | null>(
-        this.constructLocationID(this.userDetails?.cityID, this.userDetails?.stateID, this.userDetails?.countryID)
+        this.resolveLocationId()
       ),
       postalCode: new FormControl(
         this.userDetails?.postalCode ? this.userDetails?.postalCode : '',
@@ -1026,11 +1028,87 @@ export class CandidateProfileComponent implements OnInit {
     ///////////////////////////////////////////// Work Permit Modal Form Groups  //////////////////////////////////////////////////////////
   }
 
-  constructLocationID(cityID: number, stateID: number, countryID: number): string | null {
-    if (cityID && stateID && countryID) {
-      return `${cityID}-${stateID}-${countryID}`;
+  constructLocationID(cityID?: number | null, stateID?: number | null, countryID?: number | null): string | null {
+    let resolvedCity = cityID ?? null;
+    let resolvedState = stateID ?? null;
+    let resolvedCountry = countryID ?? null;
+
+    if (resolvedCity && (!resolvedState || !resolvedCountry) && this.masterData?.cities?.length) {
+      const cityData = this.masterData.cities.find((city: any) => city.cityID === resolvedCity);
+      if (cityData) {
+        resolvedState = resolvedState ?? cityData.stateID;
+        if (!resolvedCountry && this.masterData?.states?.length) {
+          const stateData = this.masterData.states.find((state: any) => state.stateID === (resolvedState ?? cityData.stateID));
+          if (stateData) {
+            resolvedCountry = stateData.countryID;
+          }
+        }
+      }
     }
+
+    if (resolvedState && !resolvedCountry && this.masterData?.states?.length) {
+      const stateData = this.masterData.states.find((state: any) => state.stateID === resolvedState);
+      if (stateData) {
+        resolvedCountry = stateData.countryID;
+      }
+    }
+
+    if (resolvedCity && resolvedState && resolvedCountry) {
+      return `${resolvedCity}-${resolvedState}-${resolvedCountry}`;
+    }
+
     return null;
+  }
+
+  private resolveLocationId(): string | null {
+    if (this.currentLocationSelection) {
+      return this.currentLocationSelection;
+    }
+
+    const detailsLocationId = this.constructLocationID(
+      this.userDetails?.cityID,
+      this.userDetails?.stateID,
+      this.userDetails?.countryID
+    );
+
+    if (detailsLocationId) {
+      this.currentLocationSelection = detailsLocationId;
+      return detailsLocationId;
+    }
+
+    if (this.userLocationPreferences?.length) {
+      const primaryPreference = this.userLocationPreferences[0];
+      const locationFromPreference = this.getLocationIdFromCity(primaryPreference?.cityID);
+      if (locationFromPreference) {
+        this.currentLocationSelection = locationFromPreference;
+        return locationFromPreference;
+      }
+    }
+
+    return null;
+  }
+
+  private getLocationIdFromCity(cityID?: number): string | null {
+    if (!cityID || !this.masterData?.cities?.length) {
+      return null;
+    }
+
+    const cityData = this.masterData.cities.find((city: any) => city.cityID === cityID);
+    if (!cityData) {
+      return null;
+    }
+
+    const stateID = cityData.stateID;
+    if (!stateID || !this.masterData?.states?.length) {
+      return null;
+    }
+
+    const stateData = this.masterData.states.find((state: any) => state.stateID === stateID);
+    if (!stateData?.countryID) {
+      return null;
+    }
+
+    return this.constructLocationID(cityData.cityID, stateID, stateData.countryID);
   }
 
   onLocationFocus(event: Event): void {
@@ -1103,6 +1181,9 @@ export class CandidateProfileComponent implements OnInit {
   onLocationChange(selectedOption: any): void {
     // Extract the locationID from the selected option
     const locationID = selectedOption?.id || selectedOption;
+    if (locationID) {
+      this.currentLocationSelection = locationID;
+    }
     
     if (locationID && typeof locationID === 'string' && locationID.includes('-')) {
       const locationParts = locationID.split('-');
@@ -2611,11 +2692,30 @@ export class CandidateProfileComponent implements OnInit {
         }
         this.userDetails.jobTitle = this.extractJobTitleFromEmployment();
         this.userDetails.headline = this.generateHeadlineFromSkills();
-        if (formObject.overallExperience) {
+        if (formObject.cityID !== undefined && formObject.cityID !== null && !Number.isNaN(formObject.cityID)) {
+          this.userDetails.cityID = formObject.cityID;
+        }
+        if (formObject.stateID !== undefined && formObject.stateID !== null && !Number.isNaN(formObject.stateID)) {
+          this.userDetails.stateID = formObject.stateID;
+        }
+        if (formObject.countryID !== undefined && formObject.countryID !== null && !Number.isNaN(formObject.countryID)) {
+          this.userDetails.countryID = formObject.countryID;
+        }
+        if (formObject.overallExperience !== undefined && formObject.overallExperience !== null) {
           this.userDetails.overallExperience = formObject.overallExperience;
         }
         if (formObject.userLocationPreferences && formObject.userLocationPreferences.length > 0) {
           this.userLocationPreferences = formObject.userLocationPreferences;
+        }
+
+        const updatedLocationId = this.constructLocationID(
+          formObject.cityID,
+          formObject.stateID,
+          formObject.countryID
+        );
+        if (updatedLocationId) {
+          this.currentLocationSelection = updatedLocationId;
+          this.candidateFormGroup.get('locationID')?.setValue(updatedLocationId);
         }
         
         // Close all modals
@@ -3388,16 +3488,23 @@ export class CandidateProfileComponent implements OnInit {
     }
   }
 
-  deleteEducation(): void {
-    if (this.selectedEducation) {
-      this.candidateService.deleteCandidateEducations(this.selectedEducation.userEducationID).subscribe({
+  deleteEducation(education?: any): void {
+    const educationToDelete = education || this.selectedEducation;
+    if (educationToDelete) {
+      this.selectedEducation = educationToDelete;
+      const shouldCloseModal = this.showEducationEditModal;
+      this.candidateService.deleteCandidateEducations(educationToDelete.userEducationID).subscribe({
         next: (response: any) => {
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
             detail: 'Education deleted successfully'
           });
-          this.closeEducationEditModal();
+          if (shouldCloseModal) {
+            this.closeEducationEditModal();
+          } else {
+            this.selectedEducation = null;
+          }
           this.ngOnInit(); // Reload user data
         },
         error: (error: any) => {
@@ -3539,16 +3646,23 @@ export class CandidateProfileComponent implements OnInit {
     }
   }
 
-  deleteEmployment(): void {
-    if (this.selectedEmployment) {
-      this.candidateService.deleteCandidateEmployment(this.selectedEmployment.userEmploymentID).subscribe({
+  deleteEmployment(employment?: any): void {
+    const employmentToDelete = employment || this.selectedEmployment;
+    if (employmentToDelete) {
+      this.selectedEmployment = employmentToDelete;
+      const shouldCloseModal = this.showEmploymentEditModal;
+      this.candidateService.deleteCandidateEmployment(employmentToDelete.userEmploymentID).subscribe({
         next: (response: any) => {
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
             detail: 'Employment deleted successfully'
           });
-          this.closeEmploymentEditModal();
+          if (shouldCloseModal) {
+            this.closeEmploymentEditModal();
+          } else {
+            this.selectedEmployment = null;
+          }
           this.ngOnInit(); // Reload user data
         },
         error: (error: any) => {
@@ -3662,16 +3776,23 @@ export class CandidateProfileComponent implements OnInit {
     }
   }
 
-  deleteWorkPermit(): void {
-    if (this.selectedWorkPermit) {
-      this.candidateService.deleteCandidateWorkpermits(this.selectedWorkPermit.userWorkPermitID).subscribe({
+  deleteWorkPermit(workPermit?: any): void {
+    const workPermitToDelete = workPermit || this.selectedWorkPermit;
+    if (workPermitToDelete) {
+      this.selectedWorkPermit = workPermitToDelete;
+      const shouldCloseModal = this.showWorkPermitEditModal;
+      this.candidateService.deleteCandidateWorkpermits(workPermitToDelete.userWorkPermitID).subscribe({
         next: (response: any) => {
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
             detail: 'Work permit deleted successfully'
           });
-          this.closeWorkPermitEditModal();
+          if (shouldCloseModal) {
+            this.closeWorkPermitEditModal();
+          } else {
+            this.selectedWorkPermit = null;
+          }
           this.ngOnInit(); // Reload user data
         },
         error: (error: any) => {
@@ -3868,6 +3989,11 @@ export class CandidateProfileComponent implements OnInit {
       overallExperience: this.userDetails?.overallExperience || 0,
       cityIDs: this.userLocationPreferences?.map(pref => pref.cityID) || []
     });
+
+    const resolvedLocationId = this.resolveLocationId();
+    if (resolvedLocationId) {
+      this.candidateFormGroup.get('locationID')?.setValue(resolvedLocationId);
+    }
     
     // Check individual field validity
     Object.keys(this.candidateFormGroup.controls).forEach(key => {

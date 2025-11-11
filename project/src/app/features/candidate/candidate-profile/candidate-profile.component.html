@@ -236,7 +236,7 @@
                       <span class="material-symbols-outlined">download</span>
                     </button>
                       <button class="delete-btn" (click)="deleteResume()" title="Delete Resume">
-                        <img src="assets/images-v2/x-image.svg" alt="Delete" class="delete-icon">
+                        <img src="assets/images-v2/delete.svg" alt="Delete" class="delete-icon">
                     </button>
                   </div>
                 </div>
@@ -365,15 +365,25 @@
                         <div class="timeline-title">{{ currentCompany.companyName | customtitlecase }}</div>
                         <div class="timeline-subtitle">{{ currentCompany.jobTitle | customtitlecase }}</div>
                           </div>
-                          <button 
-                            pButton 
-                            type="button"
-                            class="p-button-text p-button-rounded edit-employment-btn"
-                            (click)="openEmploymentEditModal(currentCompany)"
-                            pTooltip="Edit Employment"
-                            tooltipPosition="top">
-                            <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
-                          </button>
+                          <div class="timeline-actions">
+                            <button 
+                              pButton 
+                              type="button"
+                              class="p-button-text p-button-rounded edit-employment-btn"
+                              (click)="openEmploymentEditModal(currentCompany)"
+                              pTooltip="Edit Employment"
+                              tooltipPosition="top">
+                              <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                            </button>
+                            <button 
+                              type="button"
+                              class="p-button-text p-button-rounded delete-employment-btn"
+                              (click)="deleteEmployment(currentCompany)"
+                              pTooltip="Delete Employment"
+                              tooltipPosition="top">
+                              <img src="assets/images-v2/delete.svg" alt="Delete" class="delete-icon" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                       </div>
@@ -406,15 +416,25 @@
                         <div class="timeline-title">{{ userEducation.school | customtitlecase }}</div>
                         <div class="timeline-subtitle">{{ userEducation.degreeID | idToNamePipe : "degreeID" | async }}{{ userEducation.fieldofStudy ? ', ' + (userEducation.fieldofStudy | customtitlecase) : '' }}</div>
                           </div>
-                          <button 
-                            pButton 
-                            type="button"
-                            class="p-button-text p-button-rounded edit-education-btn"
-                            (click)="openEducationEditModal(userEducation)"
-                            pTooltip="Edit Education"
-                            tooltipPosition="top">
-                            <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
-                          </button>
+                          <div class="timeline-actions">
+                            <button 
+                              pButton 
+                              type="button"
+                              class="p-button-text p-button-rounded edit-education-btn"
+                              (click)="openEducationEditModal(userEducation)"
+                              pTooltip="Edit Education"
+                              tooltipPosition="top">
+                              <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                            </button>
+                            <button 
+                              type="button"
+                              class="p-button-text p-button-rounded delete-education-btn"
+                              (click)="deleteEducation(userEducation)"
+                              pTooltip="Delete Education"
+                              tooltipPosition="top">
+                              <img src="assets/images-v2/delete.svg" alt="Delete" class="delete-icon" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                       </div>
@@ -478,7 +498,7 @@
                           class="delete-certificate-btn"
                           (click)="deleteCertificate(certificate.userCertificateID || certificate.certificateID)"
                           pTooltip="Delete Certificate" tooltipPosition="top">
-                          <img src="assets/images-v2/x-image.svg" alt="Delete" />
+                          <img src="assets/images-v2/delete.svg" alt="Delete" />
                         </button>
                       </div>
                     </div>
@@ -567,14 +587,24 @@
                 <div class="section-content" *ngFor="let workPermit of userWorkPermits; let i = index">
                   <div class="work-permit-title">
                     <span>Work Permit {{ i + 1 }}</span>
-                    <button 
-                      type="button" 
-                      class="edit-work-permit-btn"
-                      (click)="openWorkPermitEditModal(workPermit)"
-                      pTooltip="Edit Work Permit"
-                      tooltipPosition="top">
-                      <img src="assets/images-v2/editIcon.svg" alt="Edit" class="edit-icon" />
-                    </button>
+                    <div class="work-permit-actions">
+                      <button 
+                        type="button" 
+                        class="edit-work-permit-btn"
+                        (click)="openWorkPermitEditModal(workPermit)"
+                        pTooltip="Edit Work Permit"
+                        tooltipPosition="top">
+                        <img src="assets/images-v2/editIcon.svg" alt="Edit" class="edit-icon" />
+                      </button>
+                      <button 
+                        type="button" 
+                        class="delete-work-permit-btn"
+                        (click)="deleteWorkPermit(workPermit)"
+                        pTooltip="Delete Work Permit"
+                        tooltipPosition="top">
+                        <img src="assets/images-v2/delete.svg" alt="Delete" class="delete-icon" />
+                      </button>
+                    </div>
                   </div>
                   <div class="work-permit-grid">
                     <div class="work-permit-item">
@@ -2663,7 +2693,7 @@
   header="Edit Education" 
   [(visible)]="showEducationEditModal" 
   [modal]="true" 
-  [closable]="true" 
+  [closable]="false" 
   [draggable]="false" 
   [resizable]="false"
   [style]="{width: 'min(90vw, 600px)', maxHeight: '98vh'}"
@@ -2676,11 +2706,11 @@
       <h4 class="education-title">Education {{ getEducationIndex() + 1 }}</h4>
       <button 
         type="button" 
-        class="delete-education-btn"
-        (click)="deleteEducation()"
-        pTooltip="Delete Education"
+        class="close-education-btn"
+        (click)="closeEducationEditModal()"
+        pTooltip="Close"
         tooltipPosition="top">
-        <img src="assets/images-v2/x-image.svg" alt="Delete" class="delete-icon" />
+        <img src="assets/images-v2/x-image.svg" alt="Close" class="close-icon" />
       </button>
     </div>
 
@@ -2804,7 +2834,7 @@
   header="Add Education" 
   [(visible)]="showEducationAddModal" 
   [modal]="true" 
-  [closable]="true" 
+  [closable]="false" 
   [draggable]="false" 
   [resizable]="false"
   [style]="{width: 'min(90vw, 600px)', maxHeight: '90vh'}"
@@ -2932,7 +2962,7 @@
   header="Edit Experience" 
   [(visible)]="showEmploymentEditModal" 
   [modal]="true" 
-  [closable]="true" 
+  [closable]="false" 
   [draggable]="false" 
   [resizable]="false"
   [style]="{width: 'min(90vw, 700px)', maxHeight: '98vh'}"
@@ -2945,11 +2975,11 @@
       <h4 class="employment-title">Experience {{ getEmploymentIndex() + 1 }}</h4>
       <button 
         type="button" 
-        class="delete-employment-btn"
-        (click)="deleteEmployment()"
-        pTooltip="Delete Employment"
+        class="close-employment-btn"
+        (click)="closeEmploymentEditModal()"
+        pTooltip="Close"
         tooltipPosition="top">
-        <img src="assets/images-v2/x-image.svg" alt="Delete" class="delete-icon" />
+        <img src="assets/images-v2/x-image.svg" alt="Close" class="close-icon" />
       </button>
     </div>
 
@@ -3362,11 +3392,11 @@
       <h4 class="work-permit-title">Work Permit {{ getWorkPermitIndex() + 1 }}</h4>
       <button 
         type="button" 
-        class="delete-work-permit-btn"
-        (click)="deleteWorkPermit()"
-        pTooltip="Delete Work Permit"
+        class="close-work-permit-btn"
+        (click)="closeWorkPermitEditModal()"
+        pTooltip="Close"
         tooltipPosition="top">
-        <img src="assets/images-v2/x-image.svg" alt="Delete" class="delete-icon" />
+        <img src="assets/images-v2/x-image.svg" alt="Close" class="close-icon" />
       </button>
     </div>
 
