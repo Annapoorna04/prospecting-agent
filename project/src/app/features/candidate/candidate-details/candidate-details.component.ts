@@ -103,6 +103,7 @@ export class CandidateDetailsComponent implements OnInit {
   experienceFormGroup: any
   educationalQualificationFormGroup: any;
   verificationFromGroup: any
+  userProfileIDResponse: number = 0;
   faceProgressBar = 60
   idProgressBar = 60
   isMobileValid = false
@@ -354,6 +355,7 @@ export class CandidateDetailsComponent implements OnInit {
         this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName });
       });
       this.countries = this.getCountries();
+      this.applyDefaultEmploymentTypeToExperiences();
       const loginCountryID = this.loginData?.user?.countryID;
       const countryList = this.masterData.countries || [];
       const userCountry = countryList.find(
@@ -381,7 +383,7 @@ export class CandidateDetailsComponent implements OnInit {
         this.setStates(formCountryID);
         const stateID = this.candidateFormGroup?.get('stateID')?.value;
         if (stateID) {
-          this.setCities(stateID);
+      this.setCities(stateID);
         }
       }
     });
@@ -970,6 +972,7 @@ export class CandidateDetailsComponent implements OnInit {
     if (firstExp) {
       firstExp.get('isWorkingCurrently')?.setValue(true);
       firstExp.get('endDate')?.disable();
+      this.setDefaultEmploymentTypeForExperience(firstExp);
     }
     this._secondPageDataBuilt = true;
   }
@@ -1036,7 +1039,7 @@ export class CandidateDetailsComponent implements OnInit {
     };
   }
   createxperienceFormArray(includeNoticePeriod: boolean = true) {
-    const userProfileID = this.loginData?.userDetail?.userProfileID || 0;
+    const userProfileID = this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse;
     const group = new FormGroup({
       userProfileID: new FormControl(userProfileID),
       userEmploymentID: new FormControl(0),
@@ -1051,12 +1054,12 @@ export class CandidateDetailsComponent implements OnInit {
       startDateYear: new FormControl(''),
       endDateMonth: new FormControl(''),
       endDateYear: new FormControl(''),
-      endDate: new FormControl({ value: '', disabled: true }),
+      endDate: new FormControl<Date | null>({ value: null, disabled: true }),
       jobTitle: new FormControl('', Validators.required),
       employmentType: new FormControl(''),
-      startDate: new FormControl('', Validators.required),
+      startDate: new FormControl<Date | null>(null, Validators.required),
       isWorkingCurrently: new FormControl(true),
-      noticePeriod: new FormControl(0, [Validators.pattern('^[0-9]+$'), Validators.max(200)]),
+      noticePeriod: new FormControl(15, [Validators.pattern('^[0-9]+$'), Validators.max(200)]),
       noticeType: new FormControl('days'),
       media: new FormControl(''),
       userProjects: new FormArray([])
@@ -1073,6 +1076,8 @@ export class CandidateDetailsComponent implements OnInit {
   addexperience() {
     this.experienceFormArray.push(this.createAdditionalExperienceFormArray())
     this.experienceFormArray.controls[this.experienceFormArray.value.length - 1].get('endDate')?.enable()
+    const newExp = this.experienceFormArray.at(this.experienceFormArray.length - 1) as FormGroup;
+    this.setDefaultEmploymentTypeForExperience(newExp);
   }
   onExperienceWorkingToggled(index: number) {
     const exp = this.experienceFormArray.at(index);
@@ -1239,6 +1244,134 @@ export class CandidateDetailsComponent implements OnInit {
       return cleaned;
     }
     return obj;
+  }
+
+  private getDefaultEmploymentTypeValue(): string | number | null {
+    const jobTypes = this.masterData?.jobTypes || [];
+    if (!jobTypes.length) {
+      return null;
+    }
+    const fullTimeType = jobTypes.find(
+      (type: any) => typeof type?.jobTypeName === 'string' && type.jobTypeName.toLowerCase().includes('full')
+    );
+    const selectedType = fullTimeType || jobTypes[0];
+    if (!selectedType) {
+      return null;
+    }
+    if (selectedType.jobTypeID !== undefined && selectedType.jobTypeID !== null) {
+      return selectedType.jobTypeID;
+    }
+    return selectedType.jobTypeName ?? null;
+  }
+
+  private setDefaultEmploymentTypeForExperience(expGroup: AbstractControl | FormGroup): void {
+    if (!(expGroup instanceof FormGroup)) {
+      return;
+    }
+    const employmentControl = expGroup.get('employmentType');
+    if (!employmentControl) {
+      return;
+    }
+    const currentValue: any = employmentControl.value;
+    const hasPrimitiveValue =
+      (typeof currentValue === 'string' && currentValue.trim() !== '') ||
+      (typeof currentValue === 'number' && !isNaN(currentValue));
+    const hasObjectValue =
+      typeof currentValue === 'object' &&
+      currentValue !== null &&
+      (
+        (Object.prototype.hasOwnProperty.call(currentValue, 'value') &&
+          currentValue.value !== null &&
+          currentValue.value !== undefined &&
+          `${currentValue.value}` !== '') ||
+        (Object.prototype.hasOwnProperty.call(currentValue, 'jobTypeID') &&
+          currentValue.jobTypeID !== null &&
+          currentValue.jobTypeID !== undefined)
+      );
+    if (hasPrimitiveValue || hasObjectValue) {
+      return;
+    }
+    const defaultValue = this.getDefaultEmploymentTypeValue();
+    if (defaultValue !== null && defaultValue !== undefined) {
+      employmentControl.setValue(defaultValue);
+    }
+  }
+
+  private parseDateToDate(dateValue: any): Date | null {
+    if (!dateValue) {
+      return null;
+    }
+    if (dateValue instanceof Date) {
+      return isNaN(dateValue.getTime()) ? null : dateValue;
+    }
+    const parsedDate = new Date(dateValue);
+    if (isNaN(parsedDate.getTime())) {
+      return null;
+    }
+    return parsedDate;
+  }
+
+  private getMonthNumberFromValue(monthValue: any): number | null {
+    if (monthValue === null || monthValue === undefined || monthValue === '') {
+      return null;
+    }
+    if (typeof monthValue === 'number') {
+      return monthValue >= 1 && monthValue <= 12 ? monthValue : null;
+    }
+    const monthString = String(monthValue).trim();
+    if (monthString === '') {
+      return null;
+    }
+    const numericMonth = Number(monthString);
+    if (!isNaN(numericMonth) && numericMonth >= 1 && numericMonth <= 12) {
+      return numericMonth;
+    }
+    const normalizedMonth = monthString.toLowerCase();
+    const matchedMonth = this.months.find(
+      (month: any) =>
+        (month?.name && month.name.toLowerCase() === normalizedMonth) ||
+        (month?.value && String(month.value).toLowerCase() === normalizedMonth)
+    );
+    if (matchedMonth?.number) {
+      return matchedMonth.number;
+    }
+    const fallbackDate = new Date(`${monthString} 1, 2000`);
+    if (!isNaN(fallbackDate.getTime())) {
+      return fallbackDate.getMonth() + 1;
+    }
+    return null;
+  }
+
+  private buildDateFromMonthYear(monthValue: any, yearValue: any): Date | null {
+    const monthNumber = this.getMonthNumberFromValue(monthValue);
+    const yearNumber = Number(yearValue);
+    if (!monthNumber || isNaN(yearNumber) || yearNumber < 1900) {
+      return null;
+    }
+    const constructedDate = new Date(yearNumber, monthNumber - 1, 1);
+    if (isNaN(constructedDate.getTime())) {
+      return null;
+    }
+    return constructedDate;
+  }
+
+  private normalizeExperienceDateValue(dateValue: any, monthValue: any, yearValue: any): Date | null {
+    return this.parseDateToDate(dateValue) ?? this.buildDateFromMonthYear(monthValue, yearValue);
+  }
+
+  private applyDefaultEmploymentTypeToExperiences(): void {
+    if (!this.experienceFormGroup) {
+      return;
+    }
+    const defaultValue = this.getDefaultEmploymentTypeValue();
+    if (defaultValue === null || defaultValue === undefined) {
+      return;
+    }
+    this.experienceFormArray?.controls.forEach((control: AbstractControl) => {
+      if (control instanceof FormGroup) {
+        this.setDefaultEmploymentTypeForExperience(control as FormGroup);
+      }
+    });
   }
   cleanEducationPayload(obj: any): any {
     if (Array.isArray(obj)) {
@@ -1815,7 +1948,6 @@ export class CandidateDetailsComponent implements OnInit {
       next: (res: any) => {
         this.parserDetails = res;
         this.loginData.userDetail = this.loginData.userDetail || {};
-        this.loginData.userDetail.userProfileID = 0;
         this.buildSecondPageData();
         this.buildThirdPageData();
         this.setPageOneValuesFromParser(this.parserDetails);
@@ -2018,6 +2150,102 @@ export class CandidateDetailsComponent implements OnInit {
     }
     let stateID: any;
     let cityID: any;
+    const normalizeValue = (value: string) =>
+      value ? value.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+    const parsedCityName = basic.cityName?.trim();
+    const parsedStateName = basic.stateName?.trim();
+    const availableStates = this.masterData?.states || [];
+    const availableCities = this.masterData?.cities || [];
+    const statesById = new Map<number, any>();
+    availableStates.forEach((state: any) => {
+      if (state && state.stateID) {
+        statesById.set(state.stateID, state);
+      }
+    });
+    const citiesForCountry = countryID
+      ? availableCities.filter((city: any) => {
+          const state = statesById.get(city.stateID);
+          return state ? state.countryID === Number(countryID) : true;
+        })
+      : availableCities;
+    if (parsedCityName && citiesForCountry.length) {
+      const normalizedCity = normalizeValue(parsedCityName);
+      const matchedCity =
+        citiesForCountry.find(
+          (city: any) => normalizeValue(city.cityName) === normalizedCity
+        ) ||
+        citiesForCountry.find((city: any) =>
+          normalizeValue(city.cityName).includes(normalizedCity)
+        ) ||
+        citiesForCountry.find((city: any) =>
+          normalizedCity.includes(normalizeValue(city.cityName))
+        ) ||
+        citiesForCountry.find(
+          (city: any) =>
+            this.getStringSimilarityScore(
+              normalizeValue(city.cityName),
+              normalizedCity
+            ) >= 0.7
+        );
+      if (matchedCity) {
+        cityID = matchedCity.cityID;
+        stateID = matchedCity.stateID;
+      }
+    }
+    if (!stateID && parsedStateName && availableStates.length) {
+      const normalizedState = normalizeValue(parsedStateName);
+      const statesForCountry = countryID
+        ? availableStates.filter(
+            (state: any) => state.countryID === Number(countryID)
+          )
+        : availableStates;
+      const matchedState =
+        statesForCountry.find(
+          (state: any) => normalizeValue(state.stateName) === normalizedState
+        ) ||
+        statesForCountry.find((state: any) =>
+          normalizeValue(state.stateName).includes(normalizedState)
+        ) ||
+        statesForCountry.find((state: any) =>
+          normalizedState.includes(normalizeValue(state.stateName))
+        ) ||
+        statesForCountry.find(
+          (state: any) =>
+            this.getStringSimilarityScore(
+              normalizeValue(state.stateName),
+              normalizedState
+            ) >= 0.7
+        );
+      if (matchedState) {
+        stateID = matchedState.stateID;
+      }
+    }
+    if (!cityID && parsedCityName && stateID && availableCities.length) {
+      const normalizedCity = normalizeValue(parsedCityName);
+      const citiesForState = citiesForCountry.filter(
+        (city: any) => city.stateID === stateID
+      );
+      const matchedCityInState =
+        citiesForState.find(
+          (city: any) => normalizeValue(city.cityName) === normalizedCity
+        ) ||
+        citiesForState.find((city: any) =>
+          normalizeValue(city.cityName).includes(normalizedCity)
+        ) ||
+        citiesForState.find((city: any) =>
+          normalizedCity.includes(normalizeValue(city.cityName))
+        ) ||
+        citiesForState.find(
+          (city: any) =>
+            this.getStringSimilarityScore(
+              normalizeValue(city.cityName),
+              normalizedCity
+            ) >= 0.7
+        );
+      if (matchedCityInState) {
+        cityID = matchedCityInState.cityID;
+      }
+    }
     let overallExp = '';
     if (typeof basic.overallExperience === 'string') {
       const match = basic.overallExperience.match(/(\d+)(\.\d+)?/);
@@ -2031,10 +2259,26 @@ export class CandidateDetailsComponent implements OnInit {
       overallExperience: overallExp,
       isFresher: basic.isFresher ?? false,
       address: basic.streetAddress ?? '',
-      postalCode: basic.postalCode ?? '',
-      stateID: stateID ? String(stateID) : null,
-      cityID: cityID ? String(cityID) : null
+      postalCode: basic.postalCode ?? ''
     });
+    const stateControl = this.candidateFormGroup.get('stateID');
+    const cityControl = this.candidateFormGroup.get('cityID');
+    if (stateControl) {
+      if (stateID) {
+        stateControl.setValue(stateID);
+        this.setCities(stateID);
+      } else {
+        stateControl.setValue('');
+        cityControl?.setValue('');
+      }
+    }
+    if (cityControl) {
+      if (cityID) {
+        cityControl.setValue(cityID);
+      } else {
+        cityControl.setValue('');
+      }
+    }
     this.selectedCountryID = countryID;
     if (stateID) {
       this.candidateFormGroup.get('stateID')?.markAsTouched();
@@ -2135,6 +2379,7 @@ export class CandidateDetailsComponent implements OnInit {
     if (experienceData.length === 0) {
       const emptyExpForm = this.createxperienceFormArray(true);
       expArray.push(emptyExpForm);
+      this.setDefaultEmploymentTypeForExperience(emptyExpForm);
     } else {
       for (const [i, exp] of experienceData.entries()) {
         const expForm = i === 0 ? this.createxperienceFormArray(true) : this.createAdditionalExperienceFormArray();
@@ -2155,25 +2400,51 @@ export class CandidateDetailsComponent implements OnInit {
             noticeType: type?.toLowerCase() || ''
           });
         }
-        let startDateMonth = '';
-        let startDateYear = '';
-        let endDateMonth = '';
-        let endDateYear = '';
-        if (exp?.startDate) {
-          const start = new Date(exp.startDate);
-          startDateMonth = (start.getMonth() + 1).toString();
-          startDateYear = start.getFullYear().toString();
-        }
-        if (exp?.endDate) {
-          const end = new Date(exp.endDate);
-          endDateMonth = (end.getMonth() + 1).toString();
-          endDateYear = end.getFullYear().toString();
-        }
-        let validStartDate = '';
-        if (exp?.startDate) {
-          const startDate = new Date(exp.startDate);
-          if (!isNaN(startDate.getTime()) && startDate.getTime() > 0) {
-            validStartDate = startDate.toISOString().split('T')[0];
+        const normalizedStartDate = this.normalizeExperienceDateValue(
+          exp?.startDate,
+          exp?.startDateMonth,
+          exp?.startDateYear
+        );
+        const normalizedEndDate = this.normalizeExperienceDateValue(
+          exp?.endDate,
+          exp?.endDateMonth,
+          exp?.endDateYear
+        );
+        const derivedStartMonth =
+          exp?.startDateMonth ??
+          (normalizedStartDate
+            ? this.months.find(
+                (month: any) =>
+                  month.number === (normalizedStartDate as Date).getMonth() + 1
+              )?.name ?? ''
+            : '');
+        const derivedStartYear =
+          exp?.startDateYear ??
+          (normalizedStartDate ? (normalizedStartDate as Date).getFullYear().toString() : '');
+        const derivedEndMonth =
+          exp?.endDateMonth ??
+          (normalizedEndDate
+            ? this.months.find(
+                (month: any) =>
+                  month.number === (normalizedEndDate as Date).getMonth() + 1
+              )?.name ?? ''
+            : '');
+        const derivedEndYear =
+          exp?.endDateYear ??
+          (normalizedEndDate ? (normalizedEndDate as Date).getFullYear().toString() : '');
+        let resolvedLocationId = '';
+        if (cityID) {
+          const matchedLocation = this.formattedCity.find(
+            (loc: any) => String(loc.id) === String(cityID)
+          );
+          resolvedLocationId = matchedLocation ? String(matchedLocation.id) : String(cityID);
+        } else if (exp?.city) {
+          const normalizedCityName = String(exp.city).toLowerCase();
+          const matchedByName = this.formattedCity.find(
+            (loc: any) => String(loc.city || '').toLowerCase() === normalizedCityName
+          );
+          if (matchedByName) {
+            resolvedLocationId = String(matchedByName.id);
           }
         }
         expForm.patchValue({
@@ -2182,22 +2453,30 @@ export class CandidateDetailsComponent implements OnInit {
           jobTitle: exp?.jobTitle ?? '',
           isWorkingCurrently: exp?.isWorkingCurrently ?? false,
           cityID: cityID ? String(cityID) : null,
-          startDate: validStartDate,
-          endDate: exp?.endDate && !isNaN(Date.parse(exp.endDate)) ? new Date(exp.endDate).toISOString().split('T')[0] : '',
+          locationID: resolvedLocationId,
+          startDate: normalizedStartDate,
+          endDate: normalizedEndDate ?? null,
           employmentType: exp?.employmentType ?? '',
           industryID: typeof industryID === 'number' ? String(industryID) : '',
-          startDateMonth,
-          startDateYear,
-          endDateMonth,
-          endDateYear,
+          startDateMonth: derivedStartMonth,
+          startDateYear: derivedStartYear,
+          endDateMonth: derivedEndMonth,
+          endDateYear: derivedEndYear,
         });
-        if (expForm.get('isWorkingCurrently')?.value) {
+        const isWorkingCurrently = expForm.get('isWorkingCurrently')?.value;
+        if (isWorkingCurrently) {
+          expForm.get('endDate')?.setValue(null);
           expForm.get('endDate')?.disable();
         } else {
           expForm.get('endDate')?.enable();
         }
-        if (i > 0) {
+        if (i > 0 && !isWorkingCurrently) {
           expForm.get('endDate')?.enable();
+        }
+        const startDateValue = expForm.get('startDate')?.value as Date | null;
+        const endDateValue = expForm.get('endDate')?.value as Date | null;
+        if (startDateValue && endDateValue && endDateValue < startDateValue) {
+          expForm.get('endDate')?.setValue(null);
         }
         const projArray = expForm.get('userProjects') as FormArray;
         projArray.clear();
@@ -2209,6 +2488,7 @@ export class CandidateDetailsComponent implements OnInit {
             skills = proj.skills.split(',').map((s: string) => s.trim()).filter((s: string) => !!s);
           }
         }
+        this.setDefaultEmploymentTypeForExperience(expForm);
         expArray.push(expForm);
       }
     }
@@ -2233,24 +2513,46 @@ export class CandidateDetailsComponent implements OnInit {
       const parsedDegreeName = (edu?.degree || '').toLowerCase().trim();
       const matchedDegree = degreeMap.get(parsedDegreeName);
       let startYearDate: Date | null = null;
-      if (edu?.startDate) {
-        const match = String(edu.startDate).match(/\d{4}/);
-        if (match) {
-          startYearDate = new Date(parseInt(match[0]), 0, 1);
-        }
-      }
       let endYearDate: Date | null = null;
-      if (edu?.endDate) {
-        const match = String(edu.endDate).match(/\d{4}/);
-        if (match) {
-          endYearDate = new Date(parseInt(match[0]), 0, 1);
+      const sanitizeYear = (value: any) => {
+        if (value === null || value === undefined) {
+          return null;
         }
-      }
+        const str = String(value).trim();
+        const match = str.match(/\d{4}/);
+        if (!match) {
+          return null;
+        }
+        const year = parseInt(match[0], 10);
+        if (isNaN(year) || year < 1900 || year > 2500) {
+          return null;
+        }
+        return new Date(year, 0, 1);
+      };
+      startYearDate = sanitizeYear(edu?.startDate) || sanitizeYear(edu?.startDateYear);
+      endYearDate = sanitizeYear(edu?.endDate) || sanitizeYear(edu?.endDateYear);
+      const normalizeMonth = (value: any) => {
+        if (value === null || value === undefined || value === '') {
+          return null;
+        }
+        const num = Number(value);
+        if (isNaN(num) || num < 1 || num > 12) {
+          return null;
+        }
+        return num;
+      };
+      const startMonth = normalizeMonth(edu?.startDateMonth);
+      const endMonth = normalizeMonth(edu?.endDateMonth);
       eduForm.patchValue({
         school: edu?.institute ?? edu?.school ?? '',
         degreeID: matchedDegree?.degreeID ?? null,
         startDateYear: startYearDate,
         endDateYear: endYearDate,
+        startDateMonth: !isNaN(startMonth as number) && startMonth ? startMonth : null,
+        endDateMonth: !isNaN(endMonth as number) && endMonth ? endMonth : null,
+        grade: edu?.grade ?? '',
+        fieldOfStudy: edu?.fieldOfStudy ?? '',
+        activities: edu?.activities ?? ''
       });
       eduArray.push(eduForm);
     }
@@ -2560,6 +2862,7 @@ export class CandidateDetailsComponent implements OnInit {
             if (res?.data?.userProfileID) {
               this.loginData.userDetail = this.loginData.userDetail || {};
               this.loginData.userDetail.userProfileID = res.data.userProfileID;
+              this.userProfileIDResponse = res.data.userProfileID;  
               localStorage.setItem('loginData', JSON.stringify(this.loginData));
             }
             this.showBasicDetailsSuccess = true;
@@ -2742,7 +3045,7 @@ export class CandidateDetailsComponent implements OnInit {
             endDate: cleanedExp.endDate || null,
             noticePeriod: noticePeriodNum,
             noticeType: 'days',
-            userProfileID: this.loginData?.userDetail?.userProfileID || 0
+            userProfileID: this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse 
           };
         })
         .filter((exp: any) => exp.companyName && exp.jobTitle);
@@ -2755,7 +3058,7 @@ export class CandidateDetailsComponent implements OnInit {
         userEmployments: cleanedEmployments,
         userProjects: [],
         userJobPreferences: null,
-        userProfileID: this.loginData?.userDetail?.userProfileID || 0,
+        userProfileID: this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse,
         userWorkPermits: null
       };
       if (userEmploymentPayload.userEmployments.length > 0) {
@@ -3572,10 +3875,17 @@ export class CandidateDetailsComponent implements OnInit {
     const experienceFormValue = this.experienceFormGroup.value;
     const cleanedExperiencePayload = this.cleanPayload(experienceFormValue.experienceData);
     const userID = Number(this.loginData?.user?.userID);
+    const currentUserProfileID =
+      this.loginData?.userDetail?.userProfileID ||
+      this.userProfileIDResponse ||
+      this.candidateFormGroup?.get('userProfileID')?.value ||
+      0;
     cleanedExperiencePayload.forEach((employment: any) => {
-      if (employment) {
-        employment.userID = userID;
+      if (!employment) {
+        return;
       }
+      employment.userID = userID;
+      employment.userProfileID = currentUserProfileID;
     });
     const finalPayload = {
       userSkills: [],
@@ -4431,6 +4741,43 @@ export class CandidateDetailsComponent implements OnInit {
       return !!found;
     }
     return /^[a-zA-Z\s]{2,30}$/.test(name);
+  }
+  private getStringSimilarityScore(source: string, target: string): number {
+    if (!source || !target) {
+      return 0;
+    }
+    const a = source.toLowerCase();
+    const b = target.toLowerCase();
+    const lenA = a.length;
+    const lenB = b.length;
+    if (lenA === 0 || lenB === 0) {
+      return 0;
+    }
+    const dp: number[][] = Array.from({ length: lenA + 1 }, () =>
+      Array(lenB + 1).fill(0)
+    );
+    for (let i = 0; i <= lenA; i++) {
+      dp[i][0] = i;
+    }
+    for (let j = 0; j <= lenB; j++) {
+      dp[0][j] = j;
+    }
+    for (let i = 1; i <= lenA; i++) {
+      for (let j = 1; j <= lenB; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + cost
+        );
+      }
+    }
+    const maxLen = Math.max(lenA, lenB);
+    if (maxLen === 0) {
+      return 0;
+    }
+    const distance = dp[lenA][lenB];
+    return (maxLen - distance) / maxLen;
   }
   private updatePhonePickerWithCountryCode(countryCode: string, phoneNumber: string, preferredCountry?: string) {
     this.candidateFormGroup.get('phoneNumber')?.setValue('');

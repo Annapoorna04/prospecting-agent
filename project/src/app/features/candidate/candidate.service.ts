@@ -58,8 +58,13 @@ export class CandidateService {
     }
     getCandidateData(companyID: number | null = null): Observable<CandidatePayload> {
         this.loginData = this.userService.getLoginData()
+        const userID = this.loginData?.user?.userID;
 
-        const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData?.user?.userID}`;
+        if (!userID) {
+            return throwError(() => new Error('Missing user ID while fetching candidate profile.'));
+        }
+
+        const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${userID}`;
         return this.http.get<CandidatePayload>(url);
     }
     retrieveIDVerificationStatus(payload: { userID: number }) {
@@ -69,8 +74,13 @@ export class CandidateService {
     }
     getInterviewerData(companyID: number | null = null): Observable<CandidatePayload> {
         this.loginData = this.userService.getLoginData()
+        const userID = this.loginData?.user?.userID;
 
-        const url = `${environment.aggBaseUrl}/Interviewer/getprofile?userID=${this.loginData?.user?.userID}`;
+        if (!userID) {
+            return throwError(() => new Error('Missing user ID while fetching interviewer profile.'));
+        }
+
+        const url = `${environment.aggBaseUrl}/Interviewer/getprofile?userID=${userID}`;
         return this.http.get<CandidatePayload>(url);
     }
 
