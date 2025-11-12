@@ -291,29 +291,45 @@
                                     <div class="section-title">
                                         <h2>Education</h2>
                                     </div>
-                                    <button class="edit-button" (click)="openEducationModal()" pTooltip="Edit"
+                                    <!-- <button class="edit-button" (click)="openEducationModal()" pTooltip="Edit"
                                         tooltipPosition="bottom">
                                         <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
-                                    </button>
+                                    </button> -->
                                 </div>
                                 <div class="section-content">
                                     <div class="timeline-container">
                                         <div class="timeline-item"
                                             *ngFor="let education of userEducations; let i = index">
                                             <div class="timeline-dot"></div>
-                                            <div class="timeline-date-row">
-                                                <div class="timeline-date">{{ education.startDate | date:'MMM d, yyyy'
-                                                    }} -
-                                                    {{ education.endDate | date:'MMM d, yyyy' }}</div>
-                                                <button class="timeline-edit-btn" (click)="editEducation(education)">
-                                                    <img class="edit-icon" src="assets/images-v2/editIcon.svg"
-                                                        alt="Edit" />
-                                                </button>
-                                            </div>
                                             <div class="timeline-content">
-                                                <div class="timeline-title">{{ education.school }}</div>
-                                                <div class="timeline-subtitle">{{ education.degreeID | idToNamePipe :
-                                                    "degreeID" | async }}, {{ education.fieldofStudy }}</div>
+                                                <div class="timeline-header">
+                                                    <div class="timeline-info">
+                                                        <div class="timeline-date">{{ education.startDate | date:'MMM d,
+                                                            yyyy'
+                                                            }} - {{ education.endDate | date:'MMM d, yyyy' }}</div>
+                                                        <div class="timeline-title">{{ education.school }}</div>
+                                                        <div class="timeline-subtitle">{{ education.degreeID |
+                                                            idToNamePipe :
+                                                            "degreeID" | async }}{{ education.fieldofStudy ? ', ' +
+                                                            education.fieldofStudy : '' }}</div>
+                                                    </div>
+                                                    <div class="timeline-actions">
+                                                        <button pButton type="button"
+                                                            class="p-button-text p-button-rounded edit-education-btn"
+                                                            (click)="editEducation(education)" pTooltip="Edit Education"
+                                                            tooltipPosition="top">
+                                                            <img class="edit-icon" src="assets/images-v2/editIcon.svg"
+                                                                alt="Edit" />
+                                                        </button>
+                                                        <button type="button"
+                                                            class="p-button-text p-button-rounded delete-education-btn"
+                                                            (click)="deleteEducation(education)"
+                                                            pTooltip="Delete Education" tooltipPosition="top">
+                                                            <img src="assets/images-v2/delete.svg" alt="Delete"
+                                                                class="delete-icon" />
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -329,32 +345,43 @@
                                     <div class="section-title">
                                         <h2>Work Experience</h2>
                                     </div>
-                                    <button class="edit-button" (click)="openWorkExperienceModal()" pTooltip="Edit"
+                                    <!-- <button class="edit-button" (click)="openWorkExperienceModal()" pTooltip="Edit"
                                         tooltipPosition="bottom">
                                         <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
-                                    </button>
+                                    </button> -->
                                 </div>
                                 <div class="section-content">
                                     <div class="timeline-container">
                                         <div class="timeline-item"
                                             *ngFor="let experience of userEmployments; let i = index">
                                             <div class="timeline-dot"></div>
-                                            <div class="timeline-date-row">
-                                                <div class="timeline-date">{{ experience.startDate | date:'MMM d, yyyy'
-                                                    }} -
-                                                    {{ (experience.endDate ? (experience.endDate | date:'MMM d, yyyy') :
-                                                    'Present') }}
-                                                </div>
-                                                <button class="timeline-edit-btn"
-                                                    (click)="editWorkExperience(experience)">
-                                                    <img class="edit-icon" src="assets/images-v2/editIcon.svg"
-                                                        alt="Edit" />
-                                                </button>
-                                            </div>
                                             <div class="timeline-content">
-                                                <div class="timeline-title">{{ experience.companyName }}</div>
-                                                <div class="timeline-subtitle">{{ experience.jobTitle }}</div>
-
+                                                <div class="timeline-header">
+                                                    <div class="timeline-info">
+                                                        <div class="timeline-date">{{ experience.startDate | date:'MMM
+                                                            d, yyyy'
+                                                            }} - {{ experience.endDate ? (experience.endDate | date:'MMM
+                                                            d, yyyy') : 'Present' }}</div>
+                                                        <div class="timeline-title">{{ experience.companyName }}</div>
+                                                        <div class="timeline-subtitle">{{ experience.jobTitle }}</div>
+                                                    </div>
+                                                    <div class="timeline-actions">
+                                                        <button pButton type="button"
+                                                            class="p-button-text p-button-rounded edit-employment-btn"
+                                                            (click)="editWorkExperience(experience)"
+                                                            pTooltip="Edit Employment" tooltipPosition="top">
+                                                            <img class="edit-icon" src="assets/images-v2/editIcon.svg"
+                                                                alt="Edit" />
+                                                        </button>
+                                                        <button type="button"
+                                                            class="p-button-text p-button-rounded delete-employment-btn"
+                                                            (click)="deleteEmployment(experience)"
+                                                            pTooltip="Delete Employment" tooltipPosition="top">
+                                                            <img src="assets/images-v2/delete.svg" alt="Delete"
+                                                                class="delete-icon" />
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -408,10 +435,10 @@
                                     <div class="section-title">
                                         <h2>Certifications</h2>
                                     </div>
-                                    <button class="edit-button" (click)="openCertificationsModal()" pTooltip="Edit"
+                                    <!-- <button class="edit-button" (click)="openCertificationsModal()" pTooltip="Edit"
                                         tooltipPosition="bottom">
                                         <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
-                                    </button>
+                                    </button> -->
                                 </div>
                                 <div class="section-content">
                                     <div *ngIf="userCertifications && userCertifications.length > 0; else noInterviewerCertificates"

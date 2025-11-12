@@ -1394,6 +1394,54 @@
   margin-left: 0;
 }
 
+
+.timeline-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.timeline-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+  flex-shrink: 0;
+
+  .edit-education-btn,
+  .edit-employment-btn,
+  .delete-education-btn,
+  .delete-employment-btn {
+    background: none;
+    border: none;
+    padding: 8px;
+    padding-top: 0px !important;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #f3f4f6;
+    }
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+
+    .edit-icon,
+    .delete-icon {
+      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+    }
+  }
+}
+
 // Skills specific styles
 .skilllist {
   list-style: none;
@@ -1982,4 +2030,10 @@
       cursor: not-allowed;
     }
   }
+}
+
+.no-data-text {
+  font-size: 14px;
+  font-family: 'Poppins' !important;
+  text-align: center;
 }

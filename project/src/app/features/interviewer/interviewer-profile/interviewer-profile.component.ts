@@ -1488,6 +1488,63 @@ export class InterviewerProfileComponent implements OnInit {
       })
     }
   }
+
+  deleteEducation(education?: any): void {
+    const educationToDelete = education;
+    if (educationToDelete) {
+      this.spinnerService.showLoading();
+      this.candidateService.deleteCandidateEducations(educationToDelete.userEducationID).subscribe({
+        next: (response: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Education deleted successfully',
+            life: 2500
+          });
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error.error?.message || 'Failed to delete education',
+            life: 2500
+          });
+        }
+      });
+    }
+  }
+
+  deleteEmployment(employment?: any): void {
+    const employmentToDelete = employment;
+    if (employmentToDelete) {
+      this.spinnerService.showLoading();
+      this.candidateService.deleteInterviewerEmployment(employmentToDelete.userEmploymentID).subscribe({
+        next: (response: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Employment deleted successfully',
+            life: 2500
+          });
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error.error?.message || 'Failed to delete employment',
+            life: 2500
+          });
+        }
+      });
+    }
+  }
+
   updateMenuItems() {
     this.items = [
       {
