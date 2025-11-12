@@ -4581,6 +4581,26 @@ export class CandidateProfileComponent implements OnInit {
     return control as FormControl;
   }
 
+  getSkillTooltip(index: number): string {
+    const control = this.keySkillsFormArray?.at(index);
+    if (!control) {
+      return '';
+    }
+
+    const skillId = control.get('skillID')?.value;
+    if (!skillId) {
+      return '';
+    }
+
+    const masterSkill = this.masterData?.skills?.find((skill: ISkill) => skill.skillID === skillId);
+    if (masterSkill?.skillName) {
+      return masterSkill.skillName;
+    }
+
+    const userSkill = this.userSkills?.find((skill: any) => skill?.skillID === skillId);
+    return userSkill?.skillName ?? '';
+  }
+
   // Helper method to get display experience for skills
   getDisplayExperience(skill: any): string {
     const years = skill.yearsOfExperience || 0;

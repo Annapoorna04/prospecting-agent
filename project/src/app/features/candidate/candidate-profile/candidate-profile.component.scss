@@ -363,6 +363,141 @@
   }
 }
 
+:host ::ng-deep .skills-modal .skill-dropdown {
+  width: 100%;
+}
+
+:host ::ng-deep .skills-modal .skill-dropdown .p-dropdown-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .skills-modal .skill-dropdown .p-dropdown-items-wrapper {
+  max-height: 240px;
+}
+
+:host ::ng-deep .skills-modal .skill-dropdown .p-dropdown-trigger {
+  flex-shrink: 0;
+}
+
+.inline-skill-dropdown-container {
+  width: 100%;
+  max-width: 100%;
+  flex: 0 0 100%;
+}
+
+:host ::ng-deep .inline-skill-dropdown {
+  width: 100% !important;
+}
+
+:host ::ng-deep .inline-skill-dropdown .p-dropdown-label {
+  width: 100%;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .inline-skill-dropdown .p-dropdown-items-wrapper {
+  max-height: 240px;
+}
+
+:host ::ng-deep .inline-skill-dropdown .p-dropdown-trigger {
+  flex-shrink: 0;
+}
+
+.key-skills-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+:host ::ng-deep .inline-skill-dropdown .p-dropdown-trigger {
+  flex-shrink: 0;
+}
+
+.key-skills-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.key-skills-table .key-skill-header {
+  padding: 10px;
+  vertical-align: middle;
+}
+
+.key-skills-table .key-skill-header--center {
+  text-align: center;
+}
+
+.key-skills-table .key-skill-cell {
+  padding: 10px;
+  vertical-align: middle;
+}
+
+.key-skills-table th:first-child,
+.key-skills-table td:first-child {
+  width: 220px;
+  max-width: 220px;
+}
+
+:host ::ng-deep .key-skills-table .skill-select-cell {
+  padding: 10px;
+  width: 220px;
+  max-width: 220px;
+  min-width: 220px;
+  overflow: hidden;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.key-skill-cell--center {
+  text-align: center;
+}
+
+.key-skill-cell__center-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 40px;
+}
+
+.key-skill-delete-icon {
+  cursor: pointer;
+}
+
+.key-skill-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .key-skills-table {
+    table-layout: auto;
+  }
+
+  .key-skills-table th:first-child,
+  .key-skills-table td:first-child {
+    width: 100%;
+    max-width: none;
+  }
+
+  :host ::ng-deep .key-skills-table .skill-select-cell {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .inline-skill-dropdown-container,
+  :host ::ng-deep .inline-skill-dropdown {
+    width: 100% !important;
+    max-width: none;
+    flex: 1 1 auto;
+  }
+}
+
 // :host ::ng-deep .p-dialog-header{
 // display: none;
 // }
@@ -4089,6 +4224,13 @@
             display: flex;
             align-items: center;
 
+            &:first-child {
+              flex: 0 0 220px !important;
+              max-width: 220px;
+              width: 220px;
+              overflow: hidden;
+            }
+
             &.checkbox-field {
               justify-content: flex-start;
 
@@ -4267,6 +4409,25 @@
 
       &:focus {
         box-shadow: 0 0 0 3px rgba(25, 176, 12, 0.1);
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .skills-list {
+      .skill-row {
+        flex-direction: column;
+        align-items: stretch;
+
+        .skill-field {
+          width: 100%;
+
+          &:first-child {
+            flex: 1 1 auto !important;
+            max-width: none;
+            width: 100%;
+          }
+        }
       }
     }
   }
