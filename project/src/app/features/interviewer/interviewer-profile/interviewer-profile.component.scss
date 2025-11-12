@@ -2032,8 +2032,35 @@
   }
 }
 
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
 .no-data-text {
   font-size: 14px;
   font-family: 'Poppins' !important;
   text-align: center;
+}
+
+.confirmation-content {
+  h2 {
+    color: #333 !important;
+    font-family: Poppins !important;
+    font-size: 20px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    margin-bottom: 0.5rem !important;
+  }
+}
+
+.confirmation-content {
+  p {
+    color: #717171 !important;
+    font-family: Poppins !important;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+  }
 }

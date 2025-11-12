@@ -1935,7 +1935,6 @@ export class InterviewerProfileComponent implements OnInit {
           this.confirmationService.confirm({
             message: 'Are you sure you want to verify?',
             header: 'ID Verification',
-            icon: 'pi pi-info-circle',
             accept: () => {
               this.goToPayment()
             },
@@ -2285,7 +2284,6 @@ export class InterviewerProfileComponent implements OnInit {
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this certificate?',
       header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.spinnerService.showLoading();
         const userId = this.loginData?.user?.userID || this.loginData?.userID;
@@ -2370,7 +2368,6 @@ export class InterviewerProfileComponent implements OnInit {
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this resume?',
       header: 'Delete Resume',
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.isUploading = false;
         this.pdfUrl = null;
