@@ -525,19 +525,12 @@
                         <div class="row mb-2" style="align-items: center;">
                             <div class="col-lg-4">
                                 <label for="skill">Skill Name<span class="mandatory">*</span></label>
-                                <p-dropdown [appendTo]="'body'" [options]="getFilteredSkills(pointIndex)"
-                                    [ngClass]="{ 'ng-dirty ng-invalid': keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched }"
-                                    formControlName="skillID" [optionLabel]="'skillName'" [optionValue]="'skillID'"
-                                    [placeholder]="'Skill'" [showClear]="true" [resetFilterOnHide]="true"
-                                    [filter]="filter" (onShow)="onDropdownOpen(pointIndex)"
-                                    (onHide)="onDropdownClose(pointIndex)">
-                                    <ng-template pTemplate="selectedItem" let-selectedOption>
-                                        <div *ngIf="selectedOption">{{ selectedOption.skillName }}</div>
-                                    </ng-template>
-                                    <ng-template pTemplate="item" let-skill>
-                                        <div>{{ skill.skillName }}</div>
-                                    </ng-template>
-                                </p-dropdown>
+                                <app-custom-dropdown class="skill-dropdown" [options]="getFilteredSkills(pointIndex)"
+                                    [searchable]="true" [placeholder]="'Skill'" [optionLabel]="'skillName'"
+                                    [optionValue]="'skillID'" [allowAddNew]="true" formControlName="skillID"
+                                    [ngClass]="{ 'error': keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched }"
+                                    (selectionChange)="onSkillChange($event, pointIndex)">
+                                </app-custom-dropdown>
                                 <ng-container>
                                     <small class="block text-danger"
                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">Please

@@ -786,6 +786,22 @@ export class InterviewerProfileComponent implements OnInit {
         });
     }
   }
+  onSkillChange(event: any, index: number): void {
+    if (event && event.isNew) {
+      const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+      this.newSkillUtilService.addNewSkill(event.label, index, formArray, this.loginData)
+        .then(() => {
+        })
+        .catch(() => {
+        });
+    } else if (event) {
+      const skillControl = this.keySkillsFormArray.at(index)?.get('skillID');
+      if (skillControl) {
+        const skillID = event?.skillID !== undefined ? event.skillID : event;
+        skillControl.setValue(skillID, { emitEvent: false });
+      }
+    }
+  }
   get experienceFormArray() {
     return this.experienceFormGroup.get('experienceData') as FormArray
   }
@@ -1488,7 +1504,6 @@ export class InterviewerProfileComponent implements OnInit {
       })
     }
   }
-
   deleteEducation(education?: any): void {
     const educationToDelete = education;
     if (educationToDelete) {
@@ -1502,7 +1517,7 @@ export class InterviewerProfileComponent implements OnInit {
             detail: 'Education deleted successfully',
             life: 2500
           });
-          this.ngOnInit(); // Reload user data
+          this.ngOnInit();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();
@@ -1516,7 +1531,6 @@ export class InterviewerProfileComponent implements OnInit {
       });
     }
   }
-
   deleteEmployment(employment?: any): void {
     const employmentToDelete = employment;
     if (employmentToDelete) {
@@ -1530,7 +1544,7 @@ export class InterviewerProfileComponent implements OnInit {
             detail: 'Employment deleted successfully',
             life: 2500
           });
-          this.ngOnInit(); // Reload user data
+          this.ngOnInit();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();
@@ -1544,7 +1558,6 @@ export class InterviewerProfileComponent implements OnInit {
       });
     }
   }
-
   updateMenuItems() {
     this.items = [
       {
@@ -2028,35 +2041,27 @@ export class InterviewerProfileComponent implements OnInit {
   calculateProfileCompletion(): number {
     let filledSections = 0;
     const totalSections = 8;
-    // 1. Profile photo
     if (this.validImage && this.userImageUrl && this.userImageUrl !== this.images.dummy) {
       filledSections++;
     }
-    // 2. Overall experience
     if (this.userDetails?.overallExperience !== null && this.userDetails?.overallExperience !== undefined) {
       filledSections++;
     }
-    // 3. Interview preference
     if (this.userJobPreferences?.length > 0) {
       filledSections++;
     }
-    // 4. Resume
     if (this.pdfUrl) {
       filledSections++;
     }
-    // 5. Education
     if (this.userEducations?.length > 0) {
       filledSections++;
     }
-    // 6. Work experience
     if (this.userEmployments?.length > 0) {
       filledSections++;
     }
-    // 7. Skills
     if (this.userSkills?.length > 0) {
       filledSections++;
     }
-    // 8. Certification
     if (this.userCertifications?.length > 0) {
       filledSections++;
     }
