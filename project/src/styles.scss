@@ -2641,6 +2641,14 @@ description-group {
   box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15) !important;
 }
 
+.p-dialog .p-calendar input:focus,
+.p-dialog .p-calendar .p-inputtext:focus {
+  box-shadow: none !important;
+  border-right: none !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
 .p-dialog .otp-input-group {
   display: flex;
   justify-content: center;

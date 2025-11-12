@@ -896,7 +896,8 @@
 
                     <div class="col-lg-3 col-md-6 d-flex flex-column justify-content-end h-100"
                         *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
-                        <label for="coding-facial-tracking" style="display: block; margin-bottom: 8px;">Facial expression tracking</label>
+                        <label for="coding-facial-tracking" style="display: block; margin-bottom: 8px;">Facial
+                            expression tracking</label>
                         <label class="switch">
                             <input type="checkbox" id="coding-facial-tracking" [(ngModel)]="isFacialTracking"
                                 (ngModelChange)="onFacialTrackingToggleChange()" [ngModelOptions]="{standalone: true}">
@@ -905,8 +906,7 @@
                         </label>
                     </div>
 
-                    <div class="col-lg-3 col-md-6"
-                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
+                    <div class="col-lg-3 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
                         <label class="form-label">Coding Interview Time (minutes)<span class="required">*</span></label>
                         <input type="number" class="form-control"
                             [formControl]="jobPostInterviewFormGroup.controls.codingInterviewTime"
@@ -917,8 +917,7 @@
                         </small>
                     </div>
 
-                    <div class="col-lg-3 col-md-6"
-                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
+                    <div class="col-lg-3 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
                         <label class="form-label">Pass Percentage<span class="required">*</span></label>
                         <input type="number" class="form-control"
                             [formControl]="jobPostInterviewFormGroup.controls.codingTestPassPercentage"
@@ -929,8 +928,7 @@
                         </small>
                     </div>
 
-                    <div class="col-lg-3 col-md-6"
-                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
+                    <div class="col-lg-3 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 4">
                         <label class="form-label">Attempts<span class="required">*</span></label>
                         <input type="number" class="form-control"
                             [formControl]="jobPostInterviewFormGroup.controls.codingTestAttempts"
@@ -1036,10 +1034,12 @@
                                 <label for="include-external-interviewer">Include Freelancer Interviewer</label>
                             </div>
                             <div class="d-flex align-items-center">
-                                <span class="auto-schedule-hint-text">Turn it on for automatic scheduling of all the interviews for this round</span>
+                                <span class="auto-schedule-hint-text">Turn it on for automatic scheduling of all the
+                                    interviews for this round</span>
                                 <label class="switch">
-                                    <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
-                                        (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
+                                    <input type="checkbox" id="togBtn" [required]="true"
+                                        [(ngModel)]="ExternalInterviewer" (ngModelChange)="addExternalInterviewer()"
+                                        [ngModelOptions]="{standalone: true}">
                                     <div class="slider round">
                                     </div>
                                 </label>
@@ -1059,13 +1059,11 @@
                             <div class="selected-interviewers-content">
                                 <div class="avatar-list">
                                     <div *ngFor="let interviewer of selectedInterviewers; let i = index"
-                                        class="avatar-item"
-                                        [title]="interviewer.name">
-                                        <ng-container *ngIf="interviewer.profilePictureUrl && !interviewer.imageLoadError; else initialsAvatar">
-                                            <img [src]="interviewer.profilePictureUrl" 
-                                                [alt]="interviewer.name"
-                                                class="avatar-image"
-                                                (error)="onImageError(interviewer)" />
+                                        class="avatar-item" [title]="interviewer.name">
+                                        <ng-container
+                                            *ngIf="interviewer.profilePictureUrl && !interviewer.imageLoadError; else initialsAvatar">
+                                            <img [src]="interviewer.profilePictureUrl" [alt]="interviewer.name"
+                                                class="avatar-image" (error)="onImageError(interviewer)" />
                                         </ng-container>
                                         <ng-template #initialsAvatar>
                                             <div class="avatar-initials"
@@ -1075,7 +1073,8 @@
                                         </ng-template>
                                     </div>
                                 </div>
-                                <button type="button" class="edit-interviewers-btn" (click)="editExternalInterviewers()">
+                                <button type="button" class="edit-interviewers-btn"
+                                    (click)="editExternalInterviewers()">
                                     Edit
                                 </button>
                             </div>
@@ -1397,13 +1396,14 @@
 </p-dialog>
 
 <!-- External Interviewers Selection Dialog -->
-<p-dialog [(visible)]="showExternalInterviewersDialog" [modal]="true" [closable]="false" 
+<p-dialog [(visible)]="showExternalInterviewersDialog" [modal]="true" [closable]="false"
     [style]="{width: '1215px', height: '687px'}" styleClass="external-interviewers-dialog"
     [contentStyle]="{'overflow':'auto', 'padding': '24px'}" [baseZIndex]="11000">
     <div class="external-interviewers-container">
         <!-- Header Section -->
         <div class="dialog-header-section">
-            <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="closeExternalInterviewersDialog()" />
+            <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon"
+                (click)="closeExternalInterviewersDialog()" />
             <div class="header-content">
                 <h2 class="dialog-title">Select Freelancer Interviewers</h2>
                 <p class="dialog-subtitle">Select up to 3 interviewers from the given list of interviewers.</p>
@@ -1414,29 +1414,27 @@
         <div class="filter-section">
             <div class="filter-row">
                 <span class="filter-by-label">Filter by</span>
-                <input type="text" class="form-control interviewer-search-input" 
-                    placeholder="Search by Interviewer Name"
-                    [(ngModel)]="interviewerNameSearchTerm" 
+                <input type="text" class="form-control interviewer-search-input"
+                    placeholder="Search by Interviewer Name" [(ngModel)]="interviewerNameSearchTerm"
                     (input)="filterInterviewers()" />
-                <app-custom-dropdown [options]="formattedCity" [selectedOption]="null" 
-                    [placeholder]="'Location'" [optionLabel]="'name'" [optionValue]="'id'" 
-                    [searchable]="true" (selectionChange)="onLocationFilterChange($event)"
-                    [clearOnSelect]="true" styleClass="filter-dropdown">
+                <app-custom-dropdown [options]="formattedCity" [selectedOption]="null" [placeholder]="'Location'"
+                    [optionLabel]="'name'" [optionValue]="'id'" [searchable]="true"
+                    (selectionChange)="onLocationFilterChange($event)" [clearOnSelect]="true"
+                    styleClass="filter-dropdown">
                 </app-custom-dropdown>
-                <app-custom-dropdown [options]="skillOptions" [selectedOption]="null" 
-                    [placeholder]="'Skills'" [optionLabel]="'skillName'" [optionValue]="'skillID'" 
-                    [searchable]="true" (selectionChange)="onSkillFilterChange($event)"
-                    [clearOnSelect]="true" styleClass="filter-dropdown">
+                <app-custom-dropdown [options]="skillOptions" [selectedOption]="null" [placeholder]="'Skills'"
+                    [optionLabel]="'skillName'" [optionValue]="'skillID'" [searchable]="true"
+                    (selectionChange)="onSkillFilterChange($event)" [clearOnSelect]="true" styleClass="filter-dropdown">
                 </app-custom-dropdown>
-                <app-custom-dropdown [options]="ratingFilters" [selectedOption]="null" 
-                    [placeholder]="'4 star and above'" [optionLabel]="'label'" [optionValue]="'value'" 
-                    (selectionChange)="onRatingFilterChange($event)"
-                    [clearOnSelect]="true" styleClass="filter-dropdown">
+                <app-custom-dropdown [options]="ratingFilters" [selectedOption]="null"
+                    [placeholder]="'4 star and above'" [optionLabel]="'label'" [optionValue]="'value'"
+                    (selectionChange)="onRatingFilterChange($event)" [clearOnSelect]="true"
+                    styleClass="filter-dropdown">
                 </app-custom-dropdown>
-                <app-custom-dropdown [options]="experienceFilters" [selectedOption]="null" 
-                    [placeholder]="'Work experience'" [optionLabel]="'label'" [optionValue]="'value'" 
-                    (selectionChange)="onExperienceFilterChange($event)"
-                    [clearOnSelect]="true" styleClass="filter-dropdown">
+                <app-custom-dropdown [options]="experienceFilters" [selectedOption]="null"
+                    [placeholder]="'Work experience'" [optionLabel]="'label'" [optionValue]="'value'"
+                    (selectionChange)="onExperienceFilterChange($event)" [clearOnSelect]="true"
+                    styleClass="filter-dropdown">
                 </app-custom-dropdown>
                 <div class="id-verified-toggle">
                     <label for="id-verified-toggle" class="toggle-label">ID verified Interviewers</label>
@@ -1452,12 +1450,12 @@
             <div class="selected-filters" *ngIf="selectedLocationFilters.length > 0 || selectedSkillFilters.length > 0">
                 <span *ngFor="let location of selectedLocationFilters" class="filter-capsule location-capsule">
                     {{ location.name }}
-                    <img src="../../../assets/images-v2/x-circle2.svg" alt="Remove" 
+                    <img src="../../../assets/images-v2/x-circle2.svg" alt="Remove"
                         (click)="removeLocationFilter(location)" />
                 </span>
                 <span *ngFor="let skill of selectedSkillFilters" class="filter-capsule skill-capsule">
                     {{ skill.skillName }}
-                    <img src="../../../assets/images-v2/x-circle2.svg" alt="Remove" 
+                    <img src="../../../assets/images-v2/x-circle2.svg" alt="Remove"
                         (click)="removeSkillFilter(skill)" />
                 </span>
             </div>
@@ -1469,13 +1467,13 @@
                 <!-- Top Row: Profile + Name/Role -->
                 <div class="top-row">
                     <div class="profile-section">
-                        <div *ngIf="interviewer.profilePictureUrl && !interviewer.imageLoadError" class="profile-picture">
-                            <img [src]="interviewer.profilePictureUrl" 
-                                [alt]="interviewer.name"
+                        <div *ngIf="interviewer.profilePictureUrl && !interviewer.imageLoadError"
+                            class="profile-picture">
+                            <img [src]="interviewer.profilePictureUrl" [alt]="interviewer.name"
                                 (error)="onImageError(interviewer)" />
                         </div>
-                        <div *ngIf="!interviewer.profilePictureUrl || interviewer.imageLoadError" class="initials-circle" 
-                            [style.background]="getAvatarColor(interviewer)">
+                        <div *ngIf="!interviewer.profilePictureUrl || interviewer.imageLoadError"
+                            class="initials-circle" [style.background]="getAvatarColor(interviewer)">
                             {{ getInitials(interviewer.name) }}
                         </div>
                     </div>
@@ -1510,31 +1508,26 @@
                 </div>
 
                 <!-- Bottom Right: Selection Button -->
-                <button type="button" class="selection-btn" 
-                    (click)="toggleInterviewerSelection(interviewer)"
+                <button type="button" class="selection-btn" (click)="toggleInterviewerSelection(interviewer)"
                     [disabled]="!isInterviewerSelected(interviewer) && selectedInterviewers.length >= 3">
-                    <img *ngIf="isInterviewerSelected(interviewer)" 
-                        src="../../../assets/images-v2/CheckedIcon.svg" alt="Selected" class="selection-icon" />
-                    <img *ngIf="!isInterviewerSelected(interviewer)" 
-                        src="../../../assets/images-v2/Plus+.svg" alt="Add" class="selection-icon" />
+                    <img *ngIf="isInterviewerSelected(interviewer)" src="../../../assets/images-v2/CheckedIcon.svg"
+                        alt="Selected" class="selection-icon" />
+                    <img *ngIf="!isInterviewerSelected(interviewer)" src="../../../assets/images-v2/Plus+.svg" alt="Add"
+                        class="selection-icon" />
                 </button>
             </div>
         </div>
 
         <!-- Footer Section with Pagination -->
         <div class="dialog-footer-section">
-            <span class="selected-count">{{ selectedInterviewers.length }} Interviewer{{ selectedInterviewers.length !== 1 ? 's' : '' }} selected</span>
-            
-            <app-custom-pagination 
-                *ngIf="totalPages > 1"
-                [currentPage]="currentPage"
-                [totalPages]="totalPages" 
-                (pageChange)="onPageChange($event)"
-                class="footer-pagination">
+            <span class="selected-count">{{ selectedInterviewers.length }} Interviewer{{ selectedInterviewers.length !==
+                1 ? 's' : '' }} selected</span>
+
+            <app-custom-pagination *ngIf="totalPages > 1" [currentPage]="currentPage" [totalPages]="totalPages"
+                (pageChange)="onPageChange($event)" class="footer-pagination">
             </app-custom-pagination>
-            
-            <button type="button" class="btn btn-success proceed-btn" 
-                (click)="proceedWithSelectedInterviewers()"
+
+            <button type="button" class="btn btn-success proceed-btn" (click)="proceedWithSelectedInterviewers()"
                 [disabled]="selectedInterviewers.length === 0">
                 Proceed
             </button>

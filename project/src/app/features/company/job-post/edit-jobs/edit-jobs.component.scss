@@ -2,7 +2,7 @@
 .popup-dialog {
   .error-message-container {
     padding: 1rem;
-    
+
     .d-flex {
       .close-btn {
         background: none;
@@ -17,11 +17,11 @@
         align-items: center;
         justify-content: center;
         margin-left: 1rem;
-        
+
         &:hover {
           background-color: var(--Gray-100, #F2F4F7);
         }
-        
+
         img {
           width: 16px;
           height: 16px;
@@ -1822,11 +1822,11 @@ input:checked+.slider .off {
   font-size: 14px;
   font-weight: 400;
   color: #333;
-  
+
   &::placeholder {
     color: #999;
   }
-  
+
   &:focus {
     outline: none;
     border-color: #4CAF50;
@@ -1839,11 +1839,11 @@ input:checked+.slider .off {
     border-radius: 24px !important;
     width: 229px;
   }
-  
+
   .selected-option {
     border-radius: 24px !important;
   }
-  
+
   .dropdown-list,
   .dropdown-panel {
     border-radius: 24px !important;

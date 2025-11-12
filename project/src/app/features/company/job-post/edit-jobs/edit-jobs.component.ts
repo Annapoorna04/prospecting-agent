@@ -236,7 +236,6 @@ export class EditJobsComponent implements OnInit {
   ExternalInterviewer: boolean = false;
   states?: IState[] = [];
   cities?: ICity[] = [];
-  // External Interviewers Dialog
   showExternalInterviewersDialog: boolean = false;
   allExternalInterviewers: any[] = [];
   filteredInterviewers: any[] = [];
@@ -246,7 +245,6 @@ export class EditJobsComponent implements OnInit {
   selectedRatingFilter: number | null = null;
   selectedExperienceFilter: string | null = null;
   interviewerNameSearchTerm: string = '';
-  // Pagination
   currentPage: number = 1;
   pageSize: number = 10;
   totalInterviewers: number = 0;
@@ -471,10 +469,7 @@ export class EditJobsComponent implements OnInit {
                 this.jobPostData?.jobPostInterviewDetails || [];
               this.jobInterviewRounds =
                 this.jobPostData?.jobPostInterviewDetails || [];
-              
-              // Load external interviewer details for edited jobs
               this.loadExternalInterviewersForRounds();
-              
               if (this.jobPostData?.jobPostSkills?.length) {
                 let skillSet = this.jobPostData?.jobPostSkills.map(
                   (skill: any) => {
@@ -1113,7 +1108,7 @@ export class EditJobsComponent implements OnInit {
         beginerMarks + expertmarks + intermediateMarks;
       data.includeExternalInterviewer = false;
       data.IsVerifiedExternalInterviewer = false;
-      data.internalInterviewerIds = []; // E-bot doesn't support external interviewers
+      data.internalInterviewerIds = [];
       data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
       data.codingInterviewTime = this.jobPostInterviewFormGroup.get('codingInterviewTime')?.value ?? null;
       data.codingTestPassPercentage = this.jobPostInterviewFormGroup.get('codingTestPassPercentage')?.value ?? null;
@@ -1154,12 +1149,10 @@ export class EditJobsComponent implements OnInit {
           detail: 'Job Interview Details has been added successfully.',
         });
       } else {
-        // Preserve selectedExternalInterviewers from the existing round before replacing
-        const existingRound = this.jobInterviewRounds[this.selectedDataIndexWhileEditing];
+        const existingRound = this.jobInterviewRounds[ this.selectedDataIndexWhileEditing ];
         if (existingRound && (existingRound as any).selectedExternalInterviewers) {
           (data as any).selectedExternalInterviewers = (existingRound as any).selectedExternalInterviewers;
         }
-        
         this.jobInterviewRounds[ this.selectedDataIndexWhileEditing ] = data;
         let setIndexCloneUPdateOneForPayloadToo =
           this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails.findIndex(
@@ -1170,7 +1163,6 @@ export class EditJobsComponent implements OnInit {
           );
         if (setIndexCloneUPdateOneForPayloadToo !== -1) {
           const updatedData = { ...data, isDeleted: false, isActive: true };
-          // Preserve selectedExternalInterviewers in clone as well
           if ((data as any).selectedExternalInterviewers) {
             (updatedData as any).selectedExternalInterviewers = (data as any).selectedExternalInterviewers;
           }
@@ -1184,7 +1176,6 @@ export class EditJobsComponent implements OnInit {
           detail: 'Job Interview Details has been edited successfully.',
         });
       }
-      // Don't reset the toggle if external interviewers are selected
       if (!data.includeExternalInterviewer || !(data as any).selectedExternalInterviewers?.length) {
         this.ExternalInterviewer = false;
         data.includeExternalInterviewer = false;
@@ -1201,20 +1192,16 @@ export class EditJobsComponent implements OnInit {
       );
       data.includeExternalInterviewer = this.ExternalInterviewer;
       data.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
-      
-      // Add external interviewer IDs if external interviewers are included for Technical/Coding rounds
-      // Backend expects this in 'internalInterviewerIds' field (naming issue from backend)
       if (data.includeExternalInterviewer && (data.interviewType === 2 || data.interviewType === 4)) {
-      const currentRound = this.jobPostInterviewModel[this.interviewIndexSetForEditing];
-      if (currentRound && (currentRound as any).selectedExternalInterviewers) {
-        data.internalInterviewerIds = (currentRound as any).selectedExternalInterviewers.map((interviewer: any) => interviewer.id || interviewer.userID);
+        const currentRound = this.jobPostInterviewModel[ this.interviewIndexSetForEditing ];
+        if (currentRound && (currentRound as any).selectedExternalInterviewers) {
+          data.internalInterviewerIds = (currentRound as any).selectedExternalInterviewers.map((interviewer: any) => interviewer.id || interviewer.userID);
         } else {
           data.internalInterviewerIds = [];
         }
       } else {
         data.internalInterviewerIds = [];
       }
-      
       data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
     }
     if (
@@ -1347,14 +1334,10 @@ export class EditJobsComponent implements OnInit {
     if (this.ExternalInterviewer) {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
       this.jobPostInterviewFormGroup.get('hourlyRate')?.addValidators([ Validators.required, this.hourlyRateValidator.bind(this) ])
-      
-      // Check if there are already selected interviewers for this round
-      const currentRound = this.jobPostInterviewModel[this.interviewIndexSetForEditing];
+      const currentRound = this.jobPostInterviewModel[ this.interviewIndexSetForEditing ];
       if (currentRound && (currentRound as any).selectedExternalInterviewers) {
-        this.selectedInterviewers = [...(currentRound as any).selectedExternalInterviewers];
+        this.selectedInterviewers = [ ...(currentRound as any).selectedExternalInterviewers ];
       }
-      
-      // Open external interviewers selection dialog
       setTimeout(() => {
         this.openExternalInterviewersDialog();
       }, 100);
@@ -1362,73 +1345,55 @@ export class EditJobsComponent implements OnInit {
     else {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.clearValidators();
       this.jobPostInterviewFormGroup.get('hourlyRate')?.updateValueAndValidity();
-      // Close dialog if toggle is turned off
       this.showExternalInterviewersDialog = false;
       this.selectedInterviewers = [];
     }
   }
-
-  // External Interviewers Dialog Methods
   openExternalInterviewersDialog() {
-    // Only reset selections if there are no existing selections (for fresh open, not edit)
     if (this.selectedInterviewers.length === 0) {
-      const currentRound = this.jobPostInterviewModel[this.interviewIndexSetForEditing];
+      const currentRound = this.jobPostInterviewModel[ this.interviewIndexSetForEditing ];
       if (currentRound && (currentRound as any).selectedExternalInterviewers) {
-        this.selectedInterviewers = [...(currentRound as any).selectedExternalInterviewers];
+        this.selectedInterviewers = [ ...(currentRound as any).selectedExternalInterviewers ];
       }
     }
-    
-    // Reset filters
     this.selectedLocationFilters = [];
     this.selectedSkillFilters = [];
     this.selectedRatingFilter = null;
     this.selectedExperienceFilter = null;
     this.interviewerNameSearchTerm = '';
     this.showExternalInterviewersDialog = true;
-    
     if (!this.allExternalInterviewers.length) {
       this.fetchExternalInterviewers();
     } else {
-      // Re-filter interviewers when dialog is opened
       this.filterInterviewers();
     }
   }
-
   closeExternalInterviewersDialog(turnOffToggle: boolean = true) {
     this.showExternalInterviewersDialog = false;
-    
-    // Check if there are existing selected interviewers in the round (from cloned/edited job)
-    const currentRound = this.jobPostInterviewModel[this.interviewIndexSetForEditing];
-    const hasExistingInterviewers = currentRound && 
-      (currentRound as any).selectedExternalInterviewers && 
+    const currentRound = this.jobPostInterviewModel[ this.interviewIndexSetForEditing ];
+    const hasExistingInterviewers = currentRound &&
+      (currentRound as any).selectedExternalInterviewers &&
       Array.isArray((currentRound as any).selectedExternalInterviewers) &&
       (currentRound as any).selectedExternalInterviewers.length > 0;
-    
-    // Turn off the toggle only when back button is clicked AND there are no existing interviewers
     if (turnOffToggle && !hasExistingInterviewers) {
       this.ExternalInterviewer = false;
       this.jobPostInterviewFormGroup.patchValue({
         includeExternalInterviewer: false,
       });
-      // Clear validators and selected interviewers
       this.jobPostInterviewFormGroup.get('hourlyRate')?.clearValidators();
       this.jobPostInterviewFormGroup.get('hourlyRate')?.updateValueAndValidity();
       this.selectedInterviewers = [];
     } else if (hasExistingInterviewers) {
-      // Preserve existing interviewers and keep toggle ON
       this.ExternalInterviewer = true;
       this.jobPostInterviewFormGroup.patchValue({
         includeExternalInterviewer: true,
       });
-      // Restore selectedInterviewers from the round
-      this.selectedInterviewers = [...(currentRound as any).selectedExternalInterviewers];
+      this.selectedInterviewers = [ ...(currentRound as any).selectedExternalInterviewers ];
     }
   }
-
   fetchExternalInterviewers() {
     this.loadingService.showLoading();
     const companyID = this.loginData?.companyID || this.companyyID;
-    
     if (!companyID) {
       this.loadingService.hideLoading();
       this.toastService.add({
@@ -1438,31 +1403,25 @@ export class EditJobsComponent implements OnInit {
       });
       return;
     }
-
-    // Prepare request payload for POST request with all required fields
     const requestPayload = {
       searchParameter: this.interviewerNameSearchTerm || '',
       minExp: 0,
       maxExp: 100,
-      interviewerStatus: 'external', // Filter for external interviewers only
+      interviewerStatus: 'external',
       minDate: null,
       maxDate: null,
       pageOffSet: 1,
-      pageSize: 1000, // Get all, we'll handle pagination client-side
+      pageSize: 1000,
       sortBy: '',
       companyID: companyID
     };
-
-    // Use the existing service from post-job.service
     this.PostJobService.getAllInterviewers(requestPayload).subscribe({
       next: (response: any) => {
         this.loadingService.hideLoading();
         if (response && response.data && response.data.searchInterviewersDTO && response.data.searchInterviewersDTO.length > 0) {
-          // Filter to show only external interviewers from the response
-          const externalInterviewers = response.data.searchInterviewersDTO.filter((interviewer: any) => 
+          const externalInterviewers = response.data.searchInterviewersDTO.filter((interviewer: any) =>
             interviewer.type && interviewer.type.toLowerCase() === 'external'
           );
-          
           this.allExternalInterviewers = externalInterviewers.map((interviewer: any) => ({
             id: interviewer.id || interviewer.userID,
             name: interviewer.name || 'Unknown',
@@ -1478,17 +1437,13 @@ export class EditJobsComponent implements OnInit {
             email: interviewer.email,
             profilePicture: interviewer.profilePhoto || null,
             skills: interviewer.skills || [],
-            // Use isIDVerified directly from the API response
             isIdVerified: interviewer.isIDVerified || false,
             type: interviewer.type,
             userID: interviewer.id || interviewer.userID,
             rawData: interviewer
           }));
-          
           this.totalInterviewers = this.allExternalInterviewers.length;
           this.filterInterviewers();
-          
-          // Load profile pictures for interviewers
           this.loadProfilePictures();
         } else {
           this.allExternalInterviewers = [];
@@ -1512,31 +1467,21 @@ export class EditJobsComponent implements OnInit {
       }
     });
   }
-
-  // Load external interviewer details for cloned/edited jobs
   loadExternalInterviewersForRounds() {
-    // Check if any round has external interviewers
-    const roundsWithExternalInterviewers = this.jobPostInterviewModel.filter((round: any) => 
-      round.includeExternalInterviewer && 
-      round.internalInterviewerIds && 
+    const roundsWithExternalInterviewers = this.jobPostInterviewModel.filter((round: any) =>
+      round.includeExternalInterviewer &&
+      round.internalInterviewerIds &&
       Array.isArray(round.internalInterviewerIds) &&
       round.internalInterviewerIds.length > 0
     );
-
     if (roundsWithExternalInterviewers.length === 0) {
-      return; // No rounds with external interviewers
-    }
-
-    // Fetch all external interviewers
-    const companyID = this.loginData?.companyID || this.companyyID;
-    
-    if (!companyID) {
-      // Company ID not available yet, skip for now
       return;
     }
-    
+    const companyID = this.loginData?.companyID || this.companyyID;
+    if (!companyID) {
+      return;
+    }
     this.loadingService.showLoading();
-
     const requestPayload = {
       searchParameter: '',
       minExp: 0,
@@ -1549,15 +1494,13 @@ export class EditJobsComponent implements OnInit {
       sortBy: '',
       companyID: companyID
     };
-
     this.PostJobService.getAllInterviewers(requestPayload).subscribe({
       next: (response: any) => {
         this.loadingService.hideLoading();
         if (response && response.data && response.data.searchInterviewersDTO && response.data.searchInterviewersDTO.length > 0) {
-          const externalInterviewers = response.data.searchInterviewersDTO.filter((interviewer: any) => 
+          const externalInterviewers = response.data.searchInterviewersDTO.filter((interviewer: any) =>
             interviewer.type && interviewer.type.toLowerCase() === 'external'
           );
-
           const mappedInterviewers = externalInterviewers.map((interviewer: any) => ({
             id: interviewer.id || interviewer.userID,
             name: interviewer.name || 'Unknown',
@@ -1578,24 +1521,18 @@ export class EditJobsComponent implements OnInit {
             userID: interviewer.id || interviewer.userID,
             rawData: interviewer
           }));
-
-          // Now populate selectedExternalInterviewers for each round
           roundsWithExternalInterviewers.forEach((round: any) => {
             const selectedInterviewers = round.internalInterviewerIds
               .map((id: number) => {
-                // Convert to number for comparison (handle both string and number IDs)
                 const numericId = typeof id === 'string' ? parseInt(id, 10) : id;
-                return mappedInterviewers.find((interviewer: any) => 
-                  interviewer.id === numericId || interviewer.id === id || 
+                return mappedInterviewers.find((interviewer: any) =>
+                  interviewer.id === numericId || interviewer.id === id ||
                   interviewer.userID === numericId || interviewer.userID === id
                 );
               })
               .filter((interviewer: any) => interviewer !== undefined);
-
             round.selectedExternalInterviewers = selectedInterviewers;
           });
-
-          // Profile pictures will be loaded when the dialog is opened
         }
       },
       error: (err: any) => {
@@ -1604,7 +1541,6 @@ export class EditJobsComponent implements OnInit {
       }
     });
   }
-
   filterInterviewers() {
     if (!this.allExternalInterviewers || this.allExternalInterviewers.length === 0) {
       this.filteredInterviewers = [];
@@ -1612,61 +1548,44 @@ export class EditJobsComponent implements OnInit {
       this.totalInterviewers = 0;
       return;
     }
-
-    let filtered = [...this.allExternalInterviewers];
-
-    // Filter by name search
+    let filtered = [ ...this.allExternalInterviewers ];
     if (this.interviewerNameSearchTerm && this.interviewerNameSearchTerm.trim()) {
       const searchTerm = this.interviewerNameSearchTerm.toLowerCase().trim();
-      filtered = filtered.filter(i => 
+      filtered = filtered.filter(i =>
         i.name && i.name.toLowerCase().includes(searchTerm)
       );
     }
-
-    // Filter by ID verified if toggle is on
     if (this.IsVerifiedExternalInterviewer) {
       filtered = filtered.filter(i => i.isIdVerified);
     }
-
-    // Filter by location - compare by cityID instead of string
     if (this.selectedLocationFilters.length) {
-      filtered = filtered.filter(i => 
+      filtered = filtered.filter(i =>
         this.selectedLocationFilters.some(loc => loc.id === i.cityID)
       );
     }
-
-    // Filter by skills
     if (this.selectedSkillFilters.length) {
-      filtered = filtered.filter(i => 
-        i.skills && i.skills.some((skill: any) => 
+      filtered = filtered.filter(i =>
+        i.skills && i.skills.some((skill: any) =>
           this.selectedSkillFilters.some(sf => sf.skillID === skill.skillID)
         )
       );
     }
-
-    // Filter by rating
     if (this.selectedRatingFilter !== null && this.selectedRatingFilter !== undefined) {
       const selectedRating = this.selectedRatingFilter;
       filtered = filtered.filter(i => {
-        // Only filter if interviewer has a rating (totalRatingCount > 0)
         if (i.rating !== null && i.totalRatingCount > 0) {
-          // For "5 star", show only exact 5 rating
           if (selectedRating === 5) {
             return i.rating >= 5;
           }
-          // For others, show >= selected rating
           return i.rating >= selectedRating;
         }
-        return false; // Exclude interviewers without ratings
+        return false;
       });
     }
-
-    // Filter by experience
     if (this.selectedExperienceFilter !== null) {
       filtered = filtered.filter(i => {
         const exp = i.experience || 0;
         const filter = this.selectedExperienceFilter;
-        
         if (filter === '0-2') {
           return exp >= 0 && exp <= 2;
         } else if (filter === '3-5') {
@@ -1683,42 +1602,32 @@ export class EditJobsComponent implements OnInit {
         return true;
       });
     }
-
     this.filteredInterviewers = filtered;
     this.totalInterviewers = filtered.length;
-    
-    // Reset to page 1 when filters change
     this.currentPage = 1;
     this.updatePaginatedInterviewers();
   }
-
   updatePaginatedInterviewers() {
     const startIndex = (this.currentPage - 1) * this.pageSize;
     const endIndex = startIndex + this.pageSize;
     this.paginatedInterviewers = this.filteredInterviewers.slice(startIndex, endIndex);
   }
-
   onPageChange(page: number) {
     this.currentPage = page;
     this.updatePaginatedInterviewers();
   }
-
   get totalPages(): number {
     return Math.ceil(this.totalInterviewers / this.pageSize);
   }
-
-
   onIdVerifiedToggle() {
     this.filterInterviewers();
   }
-
   onLocationFilterChange(location: any) {
     if (location && !this.selectedLocationFilters.find(l => l.id === location.id)) {
       this.selectedLocationFilters.push(location);
       this.filterInterviewers();
     }
   }
-
   onSkillFilterChange(skill: any) {
     if (skill) {
       const skillToAdd = typeof skill === 'object' ? skill : this.skillOptions.find((s: any) => s.skillID === skill);
@@ -1728,38 +1637,30 @@ export class EditJobsComponent implements OnInit {
       }
     }
   }
-
   onRatingFilterChange(rating: any) {
     this.selectedRatingFilter = rating ? rating.value : null;
     this.filterInterviewers();
   }
-
   onExperienceFilterChange(experience: any) {
     this.selectedExperienceFilter = experience ? experience.value : null;
     this.filterInterviewers();
   }
-
   removeLocationFilter(location: any) {
     this.selectedLocationFilters = this.selectedLocationFilters.filter(l => l.id !== location.id);
     this.filterInterviewers();
   }
-
   removeSkillFilter(skill: any) {
     this.selectedSkillFilters = this.selectedSkillFilters.filter(s => s.skillID !== skill.skillID);
     this.filterInterviewers();
   }
-
   toggleInterviewerSelection(interviewer: any) {
     if (!interviewer || !interviewer.id) {
       return;
     }
-    
     const index = this.selectedInterviewers.findIndex(i => i.id === interviewer.id);
     if (index > -1) {
-      // Remove from selection
       this.selectedInterviewers.splice(index, 1);
     } else {
-      // Add to selection (max 3)
       if (this.selectedInterviewers.length < 3) {
         this.selectedInterviewers.push(interviewer);
       } else {
@@ -1771,28 +1672,19 @@ export class EditJobsComponent implements OnInit {
       }
     }
   }
-
   isInterviewerSelected(interviewer: any): boolean {
     if (!interviewer || !interviewer.id) {
       return false;
     }
     return this.selectedInterviewers.some(i => i && i.id && i.id === interviewer.id);
   }
-
   proceedWithSelectedInterviewers() {
-    // Store selected interviewers (using any to avoid type issues)
-    const currentRound = this.jobPostInterviewModel[this.interviewIndexSetForEditing];
+    const currentRound = this.jobPostInterviewModel[ this.interviewIndexSetForEditing ];
     if (currentRound) {
-      // Create a deep copy to ensure reactivity
-      (currentRound as any).selectedExternalInterviewers = [...this.selectedInterviewers];
-      
-      // Populate internalInterviewerIds for backend (naming issue from backend)
+      (currentRound as any).selectedExternalInterviewers = [ ...this.selectedInterviewers ];
       (currentRound as any).internalInterviewerIds = this.selectedInterviewers.map((interviewer: any) => interviewer.id || interviewer.userID);
-      
-      // Ensure the toggle stays on
       currentRound.includeExternalInterviewer = true;
     }
-    // Close dialog but keep toggle ON (pass false to not turn off toggle)
     this.closeExternalInterviewersDialog(false);
     this.toastService.add({
       severity: 'success',
@@ -1800,127 +1692,98 @@ export class EditJobsComponent implements OnInit {
       detail: `${this.selectedInterviewers.length} interviewer(s) selected successfully`
     });
   }
-
   editExternalInterviewers() {
-    // Reopen dialog with already selected interviewers
     this.showExternalInterviewersDialog = true;
-    
-    // Don't reset selectedInterviewers - keep the current selection
-    // Reset filters but not selections
     this.selectedLocationFilters = [];
     this.selectedSkillFilters = [];
     this.selectedRatingFilter = null;
     this.selectedExperienceFilter = null;
     this.interviewerNameSearchTerm = '';
-    
     if (!this.allExternalInterviewers.length) {
       this.fetchExternalInterviewers();
     } else {
       this.filterInterviewers();
     }
   }
-
   getInitialsForSelected(name: string): string {
     if (!name) return '?';
     const names = name.trim().split(' ');
     if (names.length >= 2) {
-      return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
+      return (names[ 0 ].charAt(0) + names[ names.length - 1 ].charAt(0)).toUpperCase();
     }
-    return names[0].charAt(0).toUpperCase();
+    return names[ 0 ].charAt(0).toUpperCase();
   }
-
   getAvatarColorForSelected(interviewer: any): string {
-    const colors = ['#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', '#8E44AD', '#E67E22', '#E74C3C', '#3498DB'];
+    const colors = [ '#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', '#8E44AD', '#E67E22', '#E74C3C', '#3498DB' ];
     const index = interviewer.id ? interviewer.id % colors.length : 0;
-    return colors[index];
+    return colors[ index ];
   }
-
   getInitials(name: string): string {
     if (!name) return '';
     const parts = name.trim().split(' ');
-    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+    if (parts.length === 1) return parts[ 0 ].charAt(0).toUpperCase();
+    return (parts[ 0 ].charAt(0) + parts[ 1 ].charAt(0)).toUpperCase();
   }
-
   getAvatarColor(data: any): string {
-    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52'];
+    const colors = [ '#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52' ];
     let str = data?.name || data?.id || '';
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
-    return colors[Math.abs(hash) % colors.length];
+    return colors[ Math.abs(hash) % colors.length ];
   }
-
   formatLocation(cityID: number, stateID: number, countryID: number): string {
     const parts: string[] = [];
-    
-    // Get city name from masterData
     if (cityID && this.masterData?.cities) {
       const city = this.masterData.cities.find((c: any) => c.cityID === cityID);
       if (city) {
         parts.push(city.cityName);
       }
     }
-    
-    // Get state name from masterData
     if (stateID && this.masterData?.states) {
       const state = this.masterData.states.find((s: any) => s.stateID === stateID);
       if (state) {
         parts.push(state.stateName);
       }
     }
-    
-    // Get country name from masterData
     if (countryID && this.masterData?.countries) {
       const country = this.masterData.countries.find((c: any) => c.countryID === countryID);
       if (country) {
         parts.push(country.countryName);
       }
     }
-    
     return parts.length > 0 ? parts.join(', ') : 'N/A';
   }
-
   loadProfilePictures() {
     let loadedCount = 0;
     const totalToLoad = this.allExternalInterviewers.filter((i: any) => i.profilePicture).length;
-    
     this.allExternalInterviewers.forEach((interviewer: any, index: number) => {
       if (interviewer.profilePicture) {
-        // Initialize imageLoadError flag
-        this.allExternalInterviewers[index].imageLoadError = false;
-        
+        this.allExternalInterviewers[ index ].imageLoadError = false;
         this.commonService.getFiles(interviewer.profilePicture).subscribe({
           next: (res: Blob) => {
             try {
-              // Verify it's actually an image blob
               if (res && res.type && res.type.startsWith('image/')) {
                 const url = URL.createObjectURL(res);
-                this.allExternalInterviewers[index].profilePictureUrl = url;
-                this.allExternalInterviewers[index].imageLoadError = false;
+                this.allExternalInterviewers[ index ].profilePictureUrl = url;
+                this.allExternalInterviewers[ index ].imageLoadError = false;
               } else {
-                // Not an image, mark as error
-                this.allExternalInterviewers[index].imageLoadError = true;
-                this.allExternalInterviewers[index].profilePictureUrl = null;
+                this.allExternalInterviewers[ index ].imageLoadError = true;
+                this.allExternalInterviewers[ index ].profilePictureUrl = null;
               }
             } catch (err) {
-              // Error creating object URL
-              this.allExternalInterviewers[index].imageLoadError = true;
-              this.allExternalInterviewers[index].profilePictureUrl = null;
+              this.allExternalInterviewers[ index ].imageLoadError = true;
+              this.allExternalInterviewers[ index ].profilePictureUrl = null;
             }
-            
             loadedCount++;
-            // Update pagination only after all images are processed or every 10 images
             if (loadedCount === totalToLoad || loadedCount % 10 === 0) {
               this.updatePaginatedInterviewers();
             }
           },
           error: (err: any) => {
-            // If API call fails, mark as error to show initials
-            this.allExternalInterviewers[index].imageLoadError = true;
-            this.allExternalInterviewers[index].profilePictureUrl = null;
-            
+            this.allExternalInterviewers[ index ].imageLoadError = true;
+            this.allExternalInterviewers[ index ].profilePictureUrl = null;
             loadedCount++;
             if (loadedCount === totalToLoad || loadedCount % 10 === 0) {
               this.updatePaginatedInterviewers();
@@ -1930,25 +1793,19 @@ export class EditJobsComponent implements OnInit {
       }
     });
   }
-
   onImageError(interviewer: any) {
-    // Handle image load error - fall back to initials
     if (interviewer) {
       interviewer.imageLoadError = true;
-      // Clean up the object URL if it exists
       if (interviewer.profilePictureUrl) {
         try {
           URL.revokeObjectURL(interviewer.profilePictureUrl);
         } catch (e) {
-          // Ignore errors when revoking URL
         }
         interviewer.profilePictureUrl = null;
       }
-      // Trigger change detection
       this.updatePaginatedInterviewers();
     }
   }
-
   getJobPostInterviewDetailsFormGroup(
     jobPostIntData: IJobPostInterviewDetails | null = null
   ): FormGroup<IJobPostInterviewDetailsControls> {
@@ -2660,9 +2517,8 @@ export class EditJobsComponent implements OnInit {
           const watcherData = this.companyUsers.find((user: any) => user.userID === userID);
           return watcherData;
         }) || [];
-        this.jobPostFormGroup.patchValue({
-          expiryDate: this.jobPostData.expiryDate,
-        });
+        const expiryDateValue = this.jobPostFormGroup.controls.expiryDate.value;
+        this.jobPostData.expiryDate = expiryDateValue ? new Date(expiryDateValue).toISOString() : null;
         this.jobPostData.IsVerifiedCandidate = this.jobPostFormGroup.controls.IsVerifiedCandidate.value;
         const {
           jobPostID,
@@ -4030,18 +3886,15 @@ export class EditJobsComponent implements OnInit {
           selectedData.includeExternalInterviewer ? selectedData.includeExternalInterviewer : false;
         this.IsVerifiedExternalInterviewer =
           selectedData.IsVerifiedExternalInterviewer ? selectedData.IsVerifiedExternalInterviewer : false;
-        
-        // Load external interviewers if they exist
         if (selectedData.includeExternalInterviewer) {
           if ((selectedData as any).selectedExternalInterviewers) {
-            this.selectedInterviewers = [...(selectedData as any).selectedExternalInterviewers];
+            this.selectedInterviewers = [ ...(selectedData as any).selectedExternalInterviewers ];
           } else {
             this.selectedInterviewers = [];
           }
         } else {
           this.selectedInterviewers = [];
         }
-        
         this.isAutomatic = selectedData.isAutomatic;
         this.byPassSkillSet = selectedData.byPassSkillSet;
         this.editCount = this.jobPostInterviewModel[ index ]?.round;
@@ -4320,7 +4173,6 @@ export class EditJobsComponent implements OnInit {
       .filter((c: any) => ALLOWED_COUNTRIES.includes(c.countryName))
       .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName));
   }
-
   get interviewRoundFromArray() {
     return this.jobPostInterviewFormGroup.get(
       'interviewRoundSkills'
