@@ -58,7 +58,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   isBrowser = false
   selectedRole: 'company' | 'jobseeker' | 'interviewer' | null = null;
   isLoggedOut = false;
-  showBrowserRecommendation = true;
+  showBrowserRecommendation = false;
   private bannerTimeout: any;
   private platformId = inject(PLATFORM_ID);
 
@@ -122,6 +122,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
 
     if (this.isBrowser && !this.isLoggedOut) {
+      this.showBrowserRecommendation = !this.isChromeBrowser();
+
       if (sessionStorage.getItem('status')) {
         setTimeout(() => {
           this.toastService.add({
@@ -278,5 +280,16 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (this.bannerTimeout) {
       clearTimeout(this.bannerTimeout);
     }
+  }
+
+  private isChromeBrowser(): boolean {
+    if (!this.isBrowser) {
+      return false;
+    }
+    const userAgent = navigator.userAgent;
+    const isEdge = userAgent.includes('Edg');
+    const isOpera = userAgent.includes('OPR') || userAgent.includes('Opera');
+    const isChromium = userAgent.includes('Chrome') || userAgent.includes('CriOS');
+    return isChromium && !isEdge && !isOpera;
   }
 }
