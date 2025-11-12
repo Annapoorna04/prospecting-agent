@@ -497,11 +497,11 @@
 
                   <div class="feedback-buttons-container">
                     <img class="feedback-btn interviewer-feedback-btn"
-                      *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i) && userType !== 'CANDIDATE'"
+                      *ngIf="!isBotInterview(i) && !isCodingTestInterview(i) && shouldShowInterviewerJobseekerFeedback(i) && userType !== 'CANDIDATE'"
                       (click)="viewInterviewerFeedback(i)" title="View interviewer(s) feedback"
                       src="assets/images-v2/interviewerfeedback.svg" alt="Interviewer Feedback">
                     <img class="feedback-btn jobseeker-feedback-btn"
-                      *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)"
+                      *ngIf="!isBotInterview(i) && !isCodingTestInterview(i) && shouldShowInterviewerJobseekerFeedback(i)"
                       (click)="viewJobseekerFeedback(i)" title="View jobseeker feedback"
                       src="assets/images-v2/jobseekerfeeback.svg" alt="Jobseeker Feedback">
                     <button class="feedback-btn"

@@ -324,6 +324,7 @@ export class ViewInterviewComponent implements AfterViewInit {
                 return null;
               }
             })
+            .filter((entry: any) => entry);
         }
         this.candidateID = this.candidateDetails?.userID ?? null;
         this.interviewerID = this.interviewRoundDetails?.interviewerDetails?.[ 0 ]?.userID ?? null;
@@ -955,14 +956,28 @@ export class ViewInterviewComponent implements AfterViewInit {
       });
       return;
     }
-    this.parsedCodingFeedback = codingFeedback;
+    this.parsedCodingFeedback = codingFeedback
+      .map((entry: any) => {
+        if (typeof entry === 'string') {
+          try {
+            return JSON.parse(entry);
+          } catch {
+            return null;
+          }
+        }
+        return entry;
+      })
+      .filter((entry: any) => entry);
+    if (!this.parsedCodingFeedback.length) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Failed to parse coding test results.'
+      });
+      return;
+    }
     this.currentTestIndex = 0;
-    console.log('Viewing coding test results:', codingFeedback);
-    this.toastService.add({
-      summary: 'Info',
-      severity: 'info',
-      detail: 'Coding test results viewing feature coming soon.'
-    });
+    this.CodingTestPopup = true;
   }
   handleCodingTestResult(result: any): void {
     console.log('Coding test result received:', result);
@@ -1093,6 +1108,18 @@ export class ViewInterviewComponent implements AfterViewInit {
       const interviewTypeName = this.getInterviewTypeName(roundData.interviewDetails.interviewType);
       const isBot = interviewTypeName.toLowerCase().includes('bot');
       return isBot;
+    }
+    return false;
+  }
+  isCodingTestInterview(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
+    if (roundData?.interviewDetails?.interviewType) {
+      const interviewTypeId = roundData.interviewDetails.interviewType;
+      if (interviewTypeId === 4) {
+        return true;
+      }
+      const interviewTypeName = this.getInterviewTypeName(interviewTypeId);
+      return interviewTypeName.toLowerCase().includes('coding');
     }
     return false;
   }
