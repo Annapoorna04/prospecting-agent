@@ -90,7 +90,7 @@ export const ADAPTIVE_THRESHOLDS: AdaptiveThresholds = {
 /**
  * Detect device capability and return appropriate performance profile
  */
-export function detectDeviceCapability(): string {
+export async function detectDeviceCapability(): Promise<string> {
   // Check hardware concurrency (CPU cores)
   const cores = navigator.hardwareConcurrency || 2;
   
@@ -101,7 +101,21 @@ export function detectDeviceCapability(): string {
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
   
   // Check if battery saver mode (if available)
-  const isBatterySaver = (navigator as any).getBattery?.()?.then((battery: any) => battery.charging === false && battery.level < 0.2);
+  let isBatterySaver = false;
+  try {
+    if ((navigator as any).getBattery) {
+      const battery = await (navigator as any).getBattery();
+      isBatterySaver = battery.charging === false && battery.level < 0.2;
+    }
+  } catch (error) {
+    // Battery API not available or failed, continue without it
+    console.debug('Battery API not available:', error);
+  }
+  
+  // If in battery saver mode, return lowest profile
+  if (isBatterySaver) {
+    return 'BATTERY_SAVER';
+  }
   
   if (isMobile && memory <= 2) {
     return 'LOW';

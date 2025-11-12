@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, ReplaySubject } from 'rxjs';
 import { 
   PERFORMANCE_PROFILES, 
   RESOURCE_LIMITS, 
@@ -22,7 +22,8 @@ interface PerformanceMetrics {
   providedIn: 'root'
 })
 export class AdaptivePerformanceService {
-  private currentProfile$ = new BehaviorSubject<PerformanceProfile>(PERFORMANCE_PROFILES['MEDIUM']);
+  private currentProfile$ = new ReplaySubject<PerformanceProfile>(1);
+  private currentProfile: PerformanceProfile | null = null;
   private performanceMetrics$ = new BehaviorSubject<PerformanceMetrics>({
     fps: 0,
     averageProcessingTime: 0,
@@ -38,19 +39,33 @@ export class AdaptivePerformanceService {
   private readonly ADJUSTMENT_COOLDOWN = 5000; // Don't adjust more than once per 5s
   private monitoringInterval: any;
 
+  private initializationPromise: Promise<void>;
+
   constructor() {
-    this.initializeProfile();
+    this.initializationPromise = this.initializeProfile();
     this.startPerformanceMonitoring();
   }
 
   /**
    * Initialize with device-appropriate profile
    */
-  private initializeProfile(): void {
-    const deviceCapability = detectDeviceCapability();
-    const profile = PERFORMANCE_PROFILES[deviceCapability] || PERFORMANCE_PROFILES['MEDIUM'];
-    this.currentProfile$.next(profile);
-    console.log('🎯 Initialized performance profile:', profile.name);
+  private async initializeProfile(): Promise<void> {
+    try {
+      const deviceCapability = await detectDeviceCapability();
+      const profile = PERFORMANCE_PROFILES[deviceCapability] || PERFORMANCE_PROFILES['MEDIUM'];
+      this.setCurrentProfile(profile);
+      console.log('🎯 Initialized performance profile:', profile.name);
+    } catch (error) {
+      console.warn('Failed to detect device capability, using MEDIUM profile:', error);
+      this.setCurrentProfile(PERFORMANCE_PROFILES['MEDIUM']);
+    }
+  }
+
+  /**
+   * Expose initialization lifecycle
+   */
+  public whenReady(): Promise<void> {
+    return this.initializationPromise;
   }
 
   /**
@@ -64,7 +79,7 @@ export class AdaptivePerformanceService {
    * Get current profile value
    */
   public getCurrentProfileValue(): PerformanceProfile {
-    return this.currentProfile$.value;
+    return this.currentProfile ?? PERFORMANCE_PROFILES['MEDIUM'];
   }
 
   /**
@@ -103,7 +118,7 @@ export class AdaptivePerformanceService {
       droppedFrames: metrics.droppedFrames
     });
 
-    const currentProfileKey = this.getProfileKey(this.currentProfile$.value);
+    const currentProfileKey = this.getProfileKey(this.getCurrentProfileValue());
     if (optimalProfile !== currentProfileKey) {
       console.log(`🔄 Adjusting performance profile: ${currentProfileKey} → ${optimalProfile}`);
       this.setProfile(optimalProfile);
@@ -129,7 +144,7 @@ export class AdaptivePerformanceService {
   public setProfile(profileKey: string): void {
     const profile = PERFORMANCE_PROFILES[profileKey];
     if (profile) {
-      this.currentProfile$.next(profile);
+      this.setCurrentProfile(profile);
       console.log('✅ Performance profile set to:', profile.name);
     }
   }
@@ -163,7 +178,7 @@ export class AdaptivePerformanceService {
       if (usedMemory > 0.9) {
         console.warn('⚠️ High memory usage detected:', (usedMemory * 100).toFixed(1) + '%');
         // Downgrade profile if memory is high
-        const currentKey = this.getProfileKey(this.currentProfile$.value);
+        const currentKey = this.getProfileKey(this.getCurrentProfileValue());
         if (currentKey === 'HIGH') {
           this.setProfile('MEDIUM');
         } else if (currentKey === 'MEDIUM') {
@@ -224,7 +239,7 @@ export class AdaptivePerformanceService {
    */
   public getPerformanceRecommendation(): string {
     const metrics = this.performanceMetrics$.value;
-    const profile = this.currentProfile$.value;
+    const profile = this.getCurrentProfileValue();
 
     if (metrics.averageProcessingTime > 100) {
       return 'Consider reducing video quality or disabling unnecessary features';
@@ -282,8 +297,13 @@ export class AdaptivePerformanceService {
     return {
       memoryUsageMB,
       metricsHistorySize: this.metricsHistory.length,
-      currentProfile: this.currentProfile$.value.name
+      currentProfile: this.getCurrentProfileValue().name
     };
+  }
+
+  private setCurrentProfile(profile: PerformanceProfile): void {
+    this.currentProfile = profile;
+    this.currentProfile$.next(profile);
   }
 }
 
