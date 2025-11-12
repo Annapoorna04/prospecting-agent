@@ -1232,14 +1232,17 @@ export class CandidateService {
 
     // Certificate API methods
     submitCertificate(certificateData: any): Observable<any> {
-        const url = `${environment.aggBaseUrl}/Candidate/submitcertificate`;
+        const url = `${environment.aggBaseUrl}/Common/UserCreateCertificate`;
         return this.http.post<any>(url, certificateData);
     }
 
-   
+    updateCertificate(certificateData: any): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Common/UserUpdateCertificate`;
+        return this.http.put<any>(url, certificateData);
+    }
 
-    deleteCertificate(certificateId: number): Observable<any> {
-        const url = `${environment.aggBaseUrl}/Candidate/deletecertificate?certificateID=${certificateId}`;
+    deleteCertificate(certificateId: number, userId: number): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Common/UserDeleteCertificate?certificateID=${certificateId}&userID=${userId}`;
         return this.http.delete<any>(url);
     }
       

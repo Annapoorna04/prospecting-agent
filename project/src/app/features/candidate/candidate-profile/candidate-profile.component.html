@@ -196,13 +196,13 @@
             </button>
           </div>
                 <div class="section-content">
-                  <div class="detail-row" *ngIf="userDetails.jobTitle">
+                  <div class="detail-row">
                     <span class="detail-label">Job Title</span>
                     <span class="detail-value">{{ userDetails.jobTitle }}</span>
                 </div>
-                  <div class="detail-row" *ngIf="userDetails.headline">
+                  <div class="detail-row">
                     <span class="detail-label">Headline</span>
-                    <span class="detail-value">{{ userDetails.headline }}</span>
+                    <span class="detail-value">{{ userDetails.headline || 'Not added yet' }}</span>
               </div>
                   <div class="detail-row">
                     <span class="detail-label">Summary</span>
@@ -317,7 +317,7 @@
                     </button>
                     <button pButton type="button"
                       class="p-button-success p-button-rounded add-button"
-                      (click)="openSkillsAddModal()" pInputText pTooltip="Add Skills"
+                      (click)="openSkillsEditModal()" pInputText pTooltip="Add Skills"
                       tooltipPosition="bottom">
                       + Add New Skills
                     </button>
@@ -449,11 +449,11 @@
                     <h2>Certificates</h2>
                   </div>
                   <div class="section-actions">
-                  <button pButton type="button"
+                  <!-- <button pButton type="button"
                     class="p-button-primary p-button-rounded edit-button"
                       (click)="openCertificateModal()" pInputText pTooltip="Edit Certificates" tooltipPosition="bottom">
                       <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
-                    </button>
+                    </button> -->
                     <button pButton type="button"
                       class="p-button-success p-button-rounded add-button"
                     (click)="openCertificateModal()" pInputText pTooltip="Add Certificate" tooltipPosition="bottom">
@@ -485,6 +485,13 @@
                         <p class="issue-date">{{ formatIssueDate(certificate.issueDate) }}</p>
                       </div>
                       <div class="certificate-actions">
+                        <!-- <button 
+                          type="button" 
+                          class="edit-certificate-btn"
+                          (click)="editCertificate(certificate)"
+                          pTooltip="Edit Certificate" tooltipPosition="top">
+                          <img src="assets/images-v2/editIcon.svg" alt="Edit" />
+                        </button> -->
                         <button 
                           type="button" 
                           class="download-certificate-btn"
@@ -2365,11 +2372,8 @@
 </p-dialog>
 
 <p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
-  <ng-template pTemplate="message">
-    <span class="ms-3">
-      If your ID is verified, you will be added to the preferred list of all companies and receive priority
-      consideration.<br>To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?
-    </span>
+  <ng-template let-message pTemplate="message">
+    <span class="ms-3" [innerHTML]="message?.message || ''"></span>
   </ng-template>
   <ng-template pTemplate="footer">
     <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
@@ -2398,35 +2402,37 @@
         <div class="form-row">
           <div class="form-field">
             <label for="job-title">
-              Job Title 
-              <span style="font-size: 11px; color: #6B7280; font-weight: normal;">(Auto-populated from Employment)</span>
+                Job Title
             </label>
             <input id="job-title" type="text" pInputText 
-              placeholder="Add your employment history to see job title" 
-              formControlName="jobTitle" 
-              [disabled]="true"
-              [style.background-color]="'#F9FAFB'"
-              [style.cursor]="'not-allowed'"
-              [style.color]="candidateFormGroup.get('jobTitle')?.value ? '#374151' : '#9CA3AF'" />
+                placeholder="Add your current job title" 
+                formControlName="jobTitle"
+                [(ngModel)]="jobTitleValue"
+                ngModelOptions="{standalone: true}"
+                (input)="onJobTitleInput($event)" />
             <small style="font-size: 11px; color: #6B7280; margin-top: 4px; display: block;">
-              This is automatically set from your most recent employment record.
+                This title is shown on your profile and shared with employers.
             </small>
           </div>
 
           <div class="form-field">
             <label for="headline">
-              Headline 
-              <span style="font-size: 11px; color: #6B7280; font-weight: normal;">(Auto-generated from Skills)</span>
+                Headline
             </label>
-            <input id="headline" type="text" pInputText 
-              placeholder="Add skills to generate headline" 
-              formControlName="headline" 
-              [disabled]="true"
-              [style.background-color]="'#F9FAFB'"
-              [style.cursor]="'not-allowed'"
-              [style.color]="candidateFormGroup.get('headline')?.value ? '#374151' : '#9CA3AF'" />
+              <textarea 
+                id="headline" 
+                pInputTextarea
+                rows="3"
+                placeholder="Add your professional headline" 
+                formControlName="headline"
+                [(ngModel)]="headlineValue"
+                ngModelOptions="{standalone: true}"
+                (input)="onHeadlineInput($event)"
+                class="headline-textarea"
+                style="resize: vertical; min-height: 60px;">
+              </textarea>
             <small style="font-size: 11px; color: #6B7280; margin-top: 4px; display: block;">
-              This is automatically generated from your skills (e.g., "Angular | TypeScript | Node.js").
+                Your headline will be displayed on your profile and in search results.
             </small>
           </div>
         </div>
@@ -2436,6 +2442,8 @@
             <label for="summary">Summary<span class="mandatory">*</span></label>
             <textarea id="summary" rows="4" placeholder="Enter your professional summary"
               formControlName="professionalSummary" 
+                [(ngModel)]="summaryValue"
+                ngModelOptions="{standalone: true}"
               (input)="onSummaryInput($event)"
               class="p-inputtextarea p-inputtext p-component p-element"
               style="width: 100%; resize: vertical;"></textarea>
@@ -2684,6 +2692,7 @@
   [visible]="showCertificateModal"
   [profileId]="loginData?.userDetail?.userProfileID || ''"
   [userId]="loginData?.user?.userID || ''"
+  [certificateToEdit]="selectedCertificate"
   (visibleChange)="showCertificateModal = $event"
   (certificateSubmitted)="onCertificateSubmitted($event)">
 </hb-user-certificate>

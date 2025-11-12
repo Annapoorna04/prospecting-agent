@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, Output, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, OnChanges, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 
 export interface CertificateData {
+  certificateId?: number;
   name: string;
   issuingOrganization: string;
   issueDate?: string;
@@ -11,6 +12,7 @@ export interface CertificateData {
   credentialId?: string;
   credentialUrl?: string;
   media?: File;
+  mediaURL?: string;
   profileId: string;
   userId: string;
 }
@@ -20,15 +22,17 @@ export interface CertificateData {
   templateUrl: './user-certificate.component.html',
   styleUrls: ['./user-certificate.component.scss']
 })
-export class UserCertificateComponent implements OnInit {
+export class UserCertificateComponent implements OnInit, OnChanges {
   @Input() visible: boolean = false;
   @Input() profileId: string = '';
   @Input() userId: string = '';
+  @Input() certificateToEdit: any = null;
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() certificateSubmitted = new EventEmitter<CertificateData>();
 
   certificateForm: FormGroup;
   selectedFile: File | null = null;
+  isEditMode: boolean = false;
 
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
@@ -49,6 +53,36 @@ export class UserCertificateComponent implements OnInit {
 
   ngOnInit(): void {
     // Component initialization
+  }
+
+  ngOnChanges(): void {
+    if (this.certificateToEdit) {
+      this.isEditMode = true;
+      this.populateForm();
+    } else {
+      this.isEditMode = false;
+      this.resetForm();
+    }
+  }
+
+  populateForm(): void {
+    if (this.certificateToEdit) {
+      this.certificateForm.patchValue({
+        name: this.certificateToEdit.certificateName || this.certificateToEdit.name,
+        issuingOrganization: this.certificateToEdit.issuingOrganization,
+        issueDate: this.certificateToEdit.issueDate ? this.formatDateForInput(this.certificateToEdit.issueDate) : '',
+        expirationDate: this.certificateToEdit.expirationDate ? this.formatDateForInput(this.certificateToEdit.expirationDate) : '',
+        credentialId: this.certificateToEdit.credentialID || this.certificateToEdit.credentialId || '',
+        credentialUrl: this.certificateToEdit.credentialURL || this.certificateToEdit.credentialUrl || ''
+      });
+    }
+  }
+
+  formatDateForInput(dateString: string): string {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return '';
+    return date.toISOString().split('T')[0];
   }
 
   onFileSelected(event: any): void {
@@ -90,6 +124,8 @@ export class UserCertificateComponent implements OnInit {
     this.visible = false;
     this.visibleChange.emit(false);
     this.resetForm();
+    this.certificateToEdit = null;
+    this.isEditMode = false;
   }
 
   resetForm(): void {
@@ -119,6 +155,12 @@ export class UserCertificateComponent implements OnInit {
         profileId: this.profileId,
         userId: this.userId
       };
+
+      // Add certificate ID if in edit mode
+      if (this.isEditMode && this.certificateToEdit) {
+        certificateData.certificateId = this.certificateToEdit.userCertificateID || this.certificateToEdit.certificateID;
+        certificateData.mediaURL = this.certificateToEdit.mediaURL;
+      }
 
       this.certificateSubmitted.emit(certificateData);
       this.closeModal();

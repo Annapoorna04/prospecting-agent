@@ -2226,7 +2226,13 @@ export class InterviewerProfileComponent implements OnInit {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.spinnerService.showLoading();
-        this.candidateService.deleteCertificate(certificateId).subscribe({
+        const userId = this.loginData?.user?.userID || this.loginData?.userID;
+        if (!userId) {
+          this.spinnerService.hideLoading();
+          this.toastService.add({ severity: 'error', summary: 'Error', detail: 'User information is missing. Please re-login and try again.' });
+          return;
+        }
+        this.candidateService.deleteCertificate(certificateId, userId).subscribe({
           next: () => {
             this.spinnerService.hideLoading();
             this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Certificate deleted successfully!' });

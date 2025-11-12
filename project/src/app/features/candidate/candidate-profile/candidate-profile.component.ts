@@ -128,6 +128,7 @@ export class CandidateProfileComponent implements OnInit {
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showCertificateModal = false;
+  selectedCertificate: any = null;
   private isAddingSkill = false;
   loginData: any;
   languages: any[] = [];
@@ -528,11 +529,13 @@ export class CandidateProfileComponent implements OnInit {
         this.currentLocationSelection = null;
         this.userQualifications = candidatePayload.data.userQualifications;
          
-         // Add jobTitle and headline to userDetails for display
-         // Always update jobTitle with the most recent employment data
-           this.userDetails.jobTitle = this.extractJobTitleFromEmployment();
-         if (!this.userDetails.headline) {
-           this.userDetails.headline = this.generateHeadlineFromSkills();
+        // Persist API-provided job title and headline values
+        this.jobTitleValue = this.userDetails.jobTitle || '';
+         this.headlineValue = this.userDetails.headline || '';
+         this.summaryValue = this.userDetails.professionalSummary || '';
+         // Set headline from executiveSummary only if headline doesn't exist
+         if (!this.userDetails.headline && this.userDetails.executiveSummary) {
+           this.userDetails.headline = this.userDetails.executiveSummary;
          }
          
          this.initializeDialogueFormGroups();
@@ -827,10 +830,10 @@ export class CandidateProfileComponent implements OnInit {
         this.userDetails?.professionalSummary || ''
       ),
       jobTitle: new FormControl(
-        this.userDetails?.jobTitle || this.extractJobTitleFromEmployment()
+        this.userDetails?.jobTitle || ''
       ),
       headline: new FormControl(
-        this.userDetails?.headline || this.generateHeadlineFromSkills()
+        this.userDetails?.headline || ''
       ),
       firstName: new FormControl(
         this.user?.firstName || '',
@@ -2623,6 +2626,9 @@ export class CandidateProfileComponent implements OnInit {
       userLocationPreferences = [...this.userLocationPreferences];
     }
 
+    const headlineValue = this.candidateFormGroup.get('headline')?.value;
+    const titleValue = this.candidateFormGroup.get('jobTitle')?.value;
+    
     const formObject = {
       ...candidateFormData,
       gender: resolvedGender,
@@ -2638,11 +2644,12 @@ export class CandidateProfileComponent implements OnInit {
       countryID: countryID,
       cityIDs: transformedCityIDs,
       userLocationPreferences: userLocationPreferences,
-      summary: finalSummary
+      summary: finalSummary,
+      jobTitle: titleValue || this.userDetails?.jobTitle || '',
+      executiveSummary: headlineValue || this.userDetails?.executiveSummary || ''
     };
 
     delete formObject.professionalSummary;
-    delete formObject.jobTitle;
     delete formObject.headline;
 
     if (this.imageData) {
@@ -2690,18 +2697,14 @@ export class CandidateProfileComponent implements OnInit {
         if (formObject.summary) {
           this.userDetails.professionalSummary = formObject.summary;
         }
-        this.userDetails.jobTitle = this.extractJobTitleFromEmployment();
-        this.userDetails.headline = this.generateHeadlineFromSkills();
-        if (formObject.cityID !== undefined && formObject.cityID !== null && !Number.isNaN(formObject.cityID)) {
-          this.userDetails.cityID = formObject.cityID;
+        if (formObject.jobTitle) {
+          this.userDetails.jobTitle = formObject.jobTitle;
         }
-        if (formObject.stateID !== undefined && formObject.stateID !== null && !Number.isNaN(formObject.stateID)) {
-          this.userDetails.stateID = formObject.stateID;
+        if (formObject.executiveSummary) {
+          this.userDetails.executiveSummary = formObject.executiveSummary;
+          this.userDetails.headline = formObject.executiveSummary;
         }
-        if (formObject.countryID !== undefined && formObject.countryID !== null && !Number.isNaN(formObject.countryID)) {
-          this.userDetails.countryID = formObject.countryID;
-        }
-        if (formObject.overallExperience !== undefined && formObject.overallExperience !== null) {
+        if (formObject.overallExperience) {
           this.userDetails.overallExperience = formObject.overallExperience;
         }
         if (formObject.userLocationPreferences && formObject.userLocationPreferences.length > 0) {
@@ -3221,7 +3224,7 @@ export class CandidateProfileComponent implements OnInit {
         this.spinnerService.hideLoading();
         if (!data.data.allowForIDVerification) {
           this.confirmationService.confirm({
-            message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration. To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
+            message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration.<br><br>To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
             header: 'ID Verification',
             icon: 'pi pi-info-circle',
             accept: () => {
@@ -3358,6 +3361,12 @@ export class CandidateProfileComponent implements OnInit {
 
   // Certificate methods
   openCertificateModal(): void {
+    this.selectedCertificate = null;
+    this.showCertificateModal = true;
+  }
+
+  editCertificate(certificate: any): void {
+    this.selectedCertificate = certificate;
     this.showCertificateModal = true;
   }
 
@@ -3859,8 +3868,8 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   openBasicDetailsModal(): void {
-    const currentJobTitle = this.userDetails?.jobTitle || this.extractJobTitleFromEmployment();
-    const currentHeadline = this.userDetails?.headline || this.generateHeadlineFromSkills();
+    const currentJobTitle = this.userDetails?.jobTitle || '';
+    const currentHeadline = this.userDetails?.headline || '';
     const currentSummary = this.userDetails?.professionalSummary || '';
     
     console.log('Opening modal with values:', { currentJobTitle, currentHeadline, currentSummary });
@@ -3872,12 +3881,12 @@ export class CandidateProfileComponent implements OnInit {
     this.candidateFormGroup.get('headline')?.setValue(currentHeadline);
     this.candidateFormGroup.get('professionalSummary')?.setValue(currentSummary);
     
-    this.candidateFormGroup.get('jobTitle')?.disable();
-    this.candidateFormGroup.get('headline')?.disable();
-    
     this.candidateFormGroup.get('professionalSummary')?.setValidators([Validators.required]);
     this.candidateFormGroup.get('professionalSummary')?.updateValueAndValidity();
     this.showBasicDetailsModal = true;
+    this.jobTitleValue = currentJobTitle;
+    this.headlineValue = currentHeadline;
+    this.summaryValue = currentSummary;
   }
 
   closeBasicDetailsModal(): void {
@@ -4086,6 +4095,11 @@ export class CandidateProfileComponent implements OnInit {
     formData.append('UserProfileID', certificateData.profileId);
     formData.append('UserID', certificateData.userId);
     
+    // If editing, add certificate ID
+    if (certificateData.certificateId) {
+      formData.append('CertificateID', certificateData.certificateId.toString());
+    }
+
     if (certificateData.issueDate) {
       formData.append('IssueDate', certificateData.issueDate);
     }
@@ -4102,22 +4116,32 @@ export class CandidateProfileComponent implements OnInit {
       formData.append('Media', certificateData.media);
     }
 
-    this.commonService.getUserCreateCertificate(formData).subscribe({
+    // Use update or create based on whether we have a certificateId
+    const serviceCall = certificateData.certificateId
+      ? this.candidateService.updateCertificate(formData)
+      : this.commonService.getUserCreateCertificate(formData);
+
+    serviceCall.subscribe({
       next: (response: any) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'Certificate added successfully!'
+          detail: certificateData.certificateId 
+            ? 'Certificate updated successfully!' 
+            : 'Certificate added successfully!'
         });
         this.loadUserCertificates();
+        this.selectedCertificate = null;
       },
       error: (error: any) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to add certificate. Please try again.'
+          detail: certificateData.certificateId
+            ? 'Failed to update certificate. Please try again.'
+            : 'Failed to add certificate. Please try again.'
         });
       }
     });
@@ -4145,7 +4169,8 @@ export class CandidateProfileComponent implements OnInit {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.spinnerService.showLoading();
-        this.candidateService.deleteCertificate(certificateId).subscribe({
+        const userId = this.loginData?.user?.userID;
+        this.candidateService.deleteCertificate(certificateId, userId).subscribe({
           next: (response) => {
             this.spinnerService.hideLoading();
             this.toastService.add({

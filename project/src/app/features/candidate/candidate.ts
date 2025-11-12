@@ -212,6 +212,7 @@ export interface UserDetails {
     stateID: number;
     cityID: number;
     postalCode: string;
+    jobTitle?: string;
     professionalSummary: string;
     executiveSummary: string;
     createdBy: string;

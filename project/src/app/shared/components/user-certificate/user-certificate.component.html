@@ -7,7 +7,7 @@
 
     <!-- Modal Header -->
     <div class="modal-header">
-      <h2 class="modal-title">Add Certificate</h2>
+      <h2 class="modal-title">{{ isEditMode ? 'Edit Certificate' : 'Add Certificate' }}</h2>
     </div>
 
     <!-- Modal Content -->
@@ -108,7 +108,7 @@
         <!-- Submit Button -->
         <div class="form-actions">
           <button type="submit" class="upload-btn" [disabled]="!certificateForm.valid">
-            Upload
+            {{ isEditMode ? 'Update' : 'Upload' }}
           </button>
         </div>
       </form>

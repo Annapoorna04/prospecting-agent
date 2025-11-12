@@ -225,7 +225,7 @@ export class WelcomeSectionComponent implements OnInit {
         this.spinnerService.hideLoading();
         if (!data.data.allowForIDVerification) {
           this.confirmationService.confirm({
-            message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration. To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
+            message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration.<br><br>To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
             header: 'ID Verification',
             icon: 'pi pi-info-circle',
             accept: () => {
@@ -321,15 +321,16 @@ export class WelcomeSectionComponent implements OnInit {
         if (!this.userDetails.jobTitle && this.userEmployments && this.userEmployments.length > 0) {
             this.userDetails.jobTitle = this.extractJobTitleFromEmployment();
         }
-        if (!this.userDetails.headline) {
-            this.userDetails.headline = this.generateHeadlineFromSkills();
+        // Set headline from executiveSummary only if headline doesn't exist
+        if (!this.userDetails.headline && this.userDetails.executiveSummary) {
+            this.userDetails.headline = this.userDetails.executiveSummary;
         }
         
         // Set initial OpenToWork status
         this.isOpenToWork = this.userDetails.openToWork || false;
         
-        // Use headline from userDetails or generate from skills
-        this.displayHeadline = this.userDetails.headline || this.generateHeadlineFromSkills();
+        // Use headline from userDetails
+        this.displayHeadline = this.userDetails.headline || '';
         
         // Calculate profile completion percentage - use cached value from profile page
         this.profileCompletionPercentage = this.getProfileCompletionFromCache();
