@@ -1,17 +1,31 @@
-import { Component, ViewChild, ElementRef, Output, EventEmitter, Input } from '@angular/core';
+import { Component, ViewChild, ElementRef, Output, EventEmitter, Input, OnInit, OnDestroy } from '@angular/core';
 import { MessageService } from 'primeng/api';
+import { VideoConversionService } from '../../services/video-conversion.service';
+
+interface CodingTestRecordingAttachment {
+  file: File;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  converted: boolean;
+  originalMimeType: string;
+}
 
 @Component({
   selector: 'hb-coding-test',
   templateUrl: './coding-test.component.html',
   styleUrls: ['./coding-test.component.scss']
 })
-export class CodingTestComponent {
+export class CodingTestComponent implements OnInit, OnDestroy {
   
   // Dialog Control
   @Input() showCodingTestDialog: boolean = false;
+  @Input() recordingData: Blob | Blob[] | null = null;
+  @Input() recordingFileName?: string;
+  @Input() enableVideoConversion: boolean = true;
   @Output() showCodingTestDialogChange = new EventEmitter<boolean>();
   @Output() onSaveResult = new EventEmitter<any>();
+  @Output() recordingReady = new EventEmitter<CodingTestRecordingAttachment>();
   
   isFullScreen: boolean = true;
   
@@ -195,10 +209,23 @@ Hello.greet("World")`
   };
   
   constructor(
-    private messageService: MessageService
+    private messageService: MessageService,
+    private videoConversionService: VideoConversionService,
     // Inject your service here for API calls
     // private companyService: CompanyService
   ) {}
+  
+  ngOnInit(): void {
+    this.videoConversionService.preInitializeFFmpeg().catch(() => {
+      // Ignore preload errors, conversion will fallback if needed
+    });
+  }
+  
+  ngOnDestroy(): void {
+    this.videoConversionService.cleanup().catch(() => {
+      // Ignore cleanup errors
+    });
+  }
   
   // Dialog Methods
   openCodingTestDialog() {
@@ -364,7 +391,35 @@ Hello.greet("World")`
   
   // Save coding test result
   saveResult() {
-    const resultData = {
+    this.prepareRecordingAttachment()
+      .then((recordingAttachment) => {
+        this.emitResult(recordingAttachment);
+      })
+      .catch(() => {
+        this.emitResult();
+      });
+  }
+  
+  private emitResult(recordingAttachment?: CodingTestRecordingAttachment | null) {
+    const resultData = this.buildResultPayload(recordingAttachment);
+    
+    this.onSaveResult.emit(resultData);
+    
+    if (recordingAttachment) {
+      this.recordingReady.emit(recordingAttachment);
+    }
+    
+    // Optionally save to backend
+    // this.companyService.saveCodingQuestionResult(resultData).subscribe({
+    //   next: () => {
+    //   },
+    //   error: (err) => {
+    //   }
+    // });
+  }
+  
+  private buildResultPayload(recordingAttachment?: CodingTestRecordingAttachment | null) {
+    const payload: any = {
       challengeTitle: this.challengeText?.title,
       difficulty: this.difficulty,
       language: this.selectedLanguage,
@@ -376,18 +431,117 @@ Hello.greet("World")`
       timestamp: new Date().toISOString()
     };
     
-    // Emit to parent component
-    this.onSaveResult.emit(resultData);
+    if (recordingAttachment) {
+      payload.recordingAttachment = {
+        file: recordingAttachment.file,
+        fileName: recordingAttachment.fileName,
+        mimeType: recordingAttachment.mimeType,
+        size: recordingAttachment.size,
+        converted: recordingAttachment.converted,
+        originalMimeType: recordingAttachment.originalMimeType
+      };
+    }
     
-    // Optionally save to backend
-    // this.companyService.saveCodingQuestionResult(resultData).subscribe({
-    //   next: (res) => {
-    //     console.log('Result saved successfully', res);
-    //   },
-    //   error: (err) => {
-    //     console.error('Error saving result:', err);
-    //   }
-    // });
+    return payload;
+  }
+  
+  private async prepareRecordingAttachment(): Promise<CodingTestRecordingAttachment | null> {
+    const sourceBlob = this.getRecordingSourceBlob();
+    if (!sourceBlob) {
+      return null;
+    }
+    
+    const originalMimeType = this.normalizeMimeType(sourceBlob.type);
+    let finalBlob = sourceBlob;
+    let finalMimeType = originalMimeType;
+    let converted = false;
+    
+    if (this.enableVideoConversion) {
+      try {
+        if (this.videoConversionService.isReadyForConversion()) {
+          const conversionPromise = this.videoConversionService.convertWebMToMP4(sourceBlob);
+          const timeoutPromise = new Promise<Blob>((_, reject) =>
+            setTimeout(() => reject(new Error('Conversion timeout')), 30000)
+          );
+          finalBlob = await Promise.race([conversionPromise, timeoutPromise]);
+          finalMimeType = 'video/mp4';
+          converted = true;
+        }
+      } catch (conversionError) {
+        finalBlob = sourceBlob;
+        finalMimeType = originalMimeType;
+        converted = false;
+      }
+    }
+    
+    const extension = this.resolveExtension(finalMimeType);
+    const fileName = this.composeRecordingFileName(extension);
+    const file = new File([finalBlob], fileName, { type: finalMimeType });
+    
+    return {
+      file,
+      fileName,
+      mimeType: finalMimeType,
+      size: file.size,
+      converted,
+      originalMimeType
+    };
+  }
+  
+  private getRecordingSourceBlob(): Blob | null {
+    if (!this.recordingData) {
+      return null;
+    }
+    
+    if (Array.isArray(this.recordingData)) {
+      const validChunks = (this.recordingData as Blob[]).filter((chunk) => !!chunk);
+      if (!validChunks.length) {
+        return null;
+      }
+      const referenceChunk = validChunks.find((chunk) => !!chunk.type && chunk.type.trim().length > 0);
+      const combinedType = this.normalizeMimeType(referenceChunk?.type);
+      return new Blob(validChunks, { type: combinedType });
+    }
+    
+    return this.recordingData;
+  }
+  
+  private normalizeMimeType(mimeType?: string): string {
+    if (!mimeType || mimeType.trim().length === 0) {
+      return 'video/webm';
+    }
+    return mimeType;
+  }
+  
+  private resolveExtension(mimeType: string): string {
+    if (!mimeType) {
+      return 'webm';
+    }
+    const lower = mimeType.toLowerCase();
+    if (lower.includes('mp4')) {
+      return 'mp4';
+    }
+    if (lower.includes('webm')) {
+      return 'webm';
+    }
+    const slashIndex = lower.indexOf('/');
+    if (slashIndex > -1) {
+      return lower.substring(slashIndex + 1);
+    }
+    return 'webm';
+  }
+  
+  private composeRecordingFileName(extension: string): string {
+    const baseName = this.recordingFileName && this.recordingFileName.trim().length
+      ? this.recordingFileName.trim()
+      : `coding-test-recording-${new Date().toISOString()}`;
+    
+    const sanitizedBase = baseName.replace(/[^a-zA-Z0-9-_]+/g, '_');
+    const sanitizedExtension = extension.toLowerCase();
+    if (sanitizedBase.toLowerCase().endsWith(`.${sanitizedExtension}`)) {
+      return sanitizedBase;
+    }
+    return `${sanitizedBase}.${sanitizedExtension}`;
   }
   
   // Language Validation
