@@ -159,6 +159,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
             console.log('Job postings response:', res);
             if (res && res.success && res.data && Array.isArray(res.data.companySearchJobDatas)) {
               let jobData = JSON.parse(JSON.stringify(res.data.companySearchJobDatas));
+              jobData = jobData.filter((job: any) => String(job.status).toUpperCase() !== 'CLOSED');
               console.log('Job data found:', jobData.length, 'jobs');
               
               
