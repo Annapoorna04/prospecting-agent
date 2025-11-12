@@ -43,9 +43,7 @@ export class InterviewerProfileComponent implements OnInit {
   checkboxValue: any
   interviewRounds: any[] = []
   Math = Math;
-
   activeTab: string = 'details';
-
   overallRating: number = 0;
   totalReviews: number = 0;
   feedbackMessage: string = '';
@@ -73,7 +71,6 @@ export class InterviewerProfileComponent implements OnInit {
     { stars: 2, count: 0 },
     { stars: 1, count: 0 },
   ];
-
   feedbacks: any[] = [];
   currentFeedbackPage: number = 1;
   totalFeedbackPages: number = 1;
@@ -83,10 +80,8 @@ export class InterviewerProfileComponent implements OnInit {
     { name: 'Descending by date', value: 'desc' },
   ];
   selectedFeedbackSortBy: string = 'desc';
-
   userCertifications: any[] = [];
   serviceCharge: number = 0;
-
   userImageUrl: any;
   validImage = false;
   images = {
@@ -118,7 +113,6 @@ export class InterviewerProfileComponent implements OnInit {
     { label: 'Final Review', value: 'FinalReview' },
     { label: 'No Show', value: 'NoShow' },
   ]
-
   private validateDropdownArrays(): void {
     if (!this.interviewStatusList || this.interviewStatusList.length === 0) {
       this.interviewStatusList = [
@@ -158,7 +152,6 @@ export class InterviewerProfileComponent implements OnInit {
         { label: 'Descending by date', value: false }
       ];
     }
-
     this.interviewStatusList = this.interviewStatusList.filter((item: any) => item && item.label && item.value !== undefined);
     this.interviewRounds = this.interviewRounds.filter((item: any) => item && item.label && item.value !== undefined);
     this.interviewTypeList = this.interviewTypeList.filter((item: any) => item && item.label && item.value !== undefined);
@@ -188,10 +181,8 @@ export class InterviewerProfileComponent implements OnInit {
   checkExpiringSoon(idExpirationDate: any) {
     const expirationDate: any = new Date(idExpirationDate);
     const today: any = new Date();
-
     const timeDifference = expirationDate - today;
     const daysUntilExpiration = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
-
     const isExpiringSoon = daysUntilExpiration <= 7;
     return {
       isExpiringSoon,
@@ -207,7 +198,6 @@ export class InterviewerProfileComponent implements OnInit {
       { label: 'Phone', value: 3 },
       { label: 'Coding Test', value: 4 }
     ]
-
     this.loginData = this.userService.getLoginData();
     this.route.paramMap.subscribe((e: any) => {
       if (e.params) {
@@ -218,7 +208,6 @@ export class InterviewerProfileComponent implements OnInit {
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
-
         if (this.user && this.user.isIDVerified === undefined) {
           this.user.isIDVerified = false;
         }
@@ -247,21 +236,13 @@ export class InterviewerProfileComponent implements OnInit {
         } else {
           this.validImage = false;
         }
-
         this.userEmployments = this.candidatePayload.data.userEmployments || [];
-
-
-
         const candidateData = this.candidatePayload.data as any;
         const interviewPrefs = candidateData?.interviewPreferences || candidateData?.userJobPreferences;
         this.userJobPreferences = interviewPrefs ? (Array.isArray(interviewPrefs) ? interviewPrefs : [ interviewPrefs ]) : [];
         this.userEducations = this.candidatePayload.data.userEducations || [];
-
-
         this.userSkills = this.candidatePayload.data.userSkills;
-
         this.user.regDate = this.user.createdDate;
-
         this.user.timezone = this.timezoneService.getTimezoneOffsetByCountryId(this.user.countryID);
         this.fetchAllInterviews();
         this.loadInterviewerRating();
@@ -281,12 +262,9 @@ export class InterviewerProfileComponent implements OnInit {
     this.setupBasicDetailsForm();
     this.buildForm();
     this.loadServiceCharge();
-
-
     this.filterForm.patchValue({
       interviewSearch: this.filterForm.get('searchParameter')?.value || ''
     });
-
     this.searchParameterControl.valueChanges.pipe(
       debounceTime(250),
       distinctUntilChanged()
@@ -299,12 +277,8 @@ export class InterviewerProfileComponent implements OnInit {
       this.fetchAllInterviews();
     });
     this.interviewRounds = this.generateArray()
-
     this.validateDropdownArrays();
-
     this.store.select(selectMasterData).subscribe(masterData => {
-
-
       this.interviewTypeList = [
         { label: 'All', value: 'all' },
         { label: 'Bot', value: 1 },
@@ -321,7 +295,6 @@ export class InterviewerProfileComponent implements OnInit {
           }))
         ];
       } else {
-
         this.interviewTypeList = [
           { label: 'All', value: 'all' },
           { label: 'Bot', value: 1 },
@@ -330,8 +303,6 @@ export class InterviewerProfileComponent implements OnInit {
           { label: 'Coding Test', value: 4 }
         ];
       }
-
-
       this.validateDropdownArrays();
     });
   }
@@ -348,7 +319,6 @@ export class InterviewerProfileComponent implements OnInit {
     ];
     return array;
   }
-
   buildForm() {
     this.filterForm = this.fb.group({
       pageOffSet: [ 1 ],
@@ -391,12 +361,6 @@ export class InterviewerProfileComponent implements OnInit {
       if (controls) {
         const controlValue1 = controls.get('phone')!.value;
         const controlValue2 = controls.get('dateOfBirth')!.value;
-
-
-
-
-
-
       }
       return null;
     }
@@ -421,14 +385,11 @@ export class InterviewerProfileComponent implements OnInit {
     { label: 'Ascending by date', value: true },
     { label: 'Descending by date', value: false }
   ]
-
   get currentSortOption(): any {
     return this.sortByList.find(o => o.value === this.sortBy) || this.sortByList[ 0 ];
   }
-
   getInterviewTypeDisplayName(interviewTypeId: number | null | undefined): string {
     if (!interviewTypeId) return 'N/A';
-
     switch (interviewTypeId) {
       case 1:
         return 'Bot';
@@ -442,24 +403,18 @@ export class InterviewerProfileComponent implements OnInit {
         return 'N/A';
     }
   }
-
   getRoundDisplayName(currentRound: number | null | undefined, isSpecialRound?: boolean): string {
     if (currentRound === null || currentRound === undefined) return 'N/A';
-
-
     if (isSpecialRound) {
       return 'Special Round';
     }
-
     if (currentRound === 0) {
       return 'Applied';
     }
     return currentRound.toString();
   }
-
   formatStatusDisplayName(status: string | null | undefined): string {
     if (!status) return 'N/A';
-
     const statusMap: { [ key: string ]: string } = {
       'NoShow': 'No Show',
       'CancelledByCompany': 'Cancelled By Company',
@@ -480,11 +435,9 @@ export class InterviewerProfileComponent implements OnInit {
       'Pending': 'Pending',
       'Rescheduled': 'Rescheduled'
     };
-
     if (statusMap[ status ]) {
       return statusMap[ status ];
     }
-
     return status.replace(/([A-Z])/g, ' $1').trim();
   }
   paginateList(i: any) {
@@ -493,24 +446,19 @@ export class InterviewerProfileComponent implements OnInit {
   }
   fetchAllInterviews() {
     this.spinnerService.showLoading()
-
     this.ensureFormValidity();
     let formObject = { ...this.filterForm.value }
-
     formObject.interviewType = this.cleanFilterArray(formObject.interviewType);
     formObject.interviewRound = this.cleanFilterArray(formObject.interviewRound);
     formObject.interviewStatus = this.cleanFilterArray(formObject.interviewStatus);
     formObject.userID = this.receivedUserId
-
     const currentInterviewSearch = this.filterForm.get('interviewSearch')?.value;
     const searchParameter = this.filterForm.value.searchParameter || '';
     const interviewSearch = (currentInterviewSearch !== null && currentInterviewSearch !== undefined) ? currentInterviewSearch : (searchParameter || '');
     formObject.interviewSearch = interviewSearch;
-
     if (this.loginData && this.loginData.companyID) {
       formObject.companyID = this.loginData.companyID
     }
-
     if (typeof formObject.sortBy === 'object' && formObject.sortBy !== null) {
       formObject.sortBy = formObject.sortBy.value !== undefined ? formObject.sortBy.value : false;
     }
@@ -518,7 +466,6 @@ export class InterviewerProfileComponent implements OnInit {
       next: (data: any) => {
         this.paginationArray = []
         let allInterviews = data.data.interviewSearchData;
-
         this.interviewsList = allInterviews.map((interviewData: any) => {
           let formData = { ...interviewData }
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
@@ -526,7 +473,6 @@ export class InterviewerProfileComponent implements OnInit {
           formData.localTime = utcTime.time
           return formData
         });
-
         this.totalRecords = data.data.totalRecords || 0;
         this.paginationArray = [];
         const totalPages = data.data.totalPages || 1;
@@ -580,7 +526,6 @@ export class InterviewerProfileComponent implements OnInit {
   back() {
     window.history.back()
   }
-
   isDummyPhoto(photoUrl: string): boolean {
     return photoUrl === this.images.dummy || !photoUrl || photoUrl === 'null' || photoUrl === 'undefined';
   }
@@ -589,7 +534,6 @@ export class InterviewerProfileComponent implements OnInit {
     const index = data?.userID ? data.userID % colors.length : 0;
     return colors[ index ];
   }
-
   applyMonthsToYearAndMonths(months: number): string {
     if (months === null || months === undefined) {
       return '';
@@ -599,7 +543,6 @@ export class InterviewerProfileComponent implements OnInit {
     const decimal = +(years + remainingMonths / 12).toFixed(1);
     return `${decimal} yrs`;
   }
-
   getStatusClass(status: string): string {
     switch (status?.toLowerCase()) {
       case 'shortlisted':
@@ -627,11 +570,9 @@ export class InterviewerProfileComponent implements OnInit {
   getStatusDisplayName(status: string): string {
     return status || 'N/A';
   }
-
   onStatusChange(selected: any): void {
     const v = this.extractValue(selected);
     const interviewStatus = v === 'all' ? [] : [ v ];
-
     if (this.isValidFilterValue(v)) {
       this.filterForm.patchValue({
         interviewStatus: interviewStatus,
@@ -655,15 +596,12 @@ export class InterviewerProfileComponent implements OnInit {
       interviewRound = [];
       IsSpecialRound = false;
     } else if (v === 99) {
-
       interviewRound = [];
       IsSpecialRound = true;
     } else {
-
       interviewRound = [ v ];
       IsSpecialRound = false;
     }
-
     if (this.isValidFilterValue(v)) {
       this.filterForm.patchValue({
         interviewRound: interviewRound,
@@ -683,7 +621,6 @@ export class InterviewerProfileComponent implements OnInit {
   onInterviewTypeChange(selected: any): void {
     const v = this.extractValue(selected);
     const interviewType = v === 'all' ? [] : [ v ];
-
     if (this.isValidFilterValue(v)) {
       this.filterForm.patchValue({
         interviewType: interviewType,
@@ -701,7 +638,6 @@ export class InterviewerProfileComponent implements OnInit {
   }
   onSortByChange(selected: any): void {
     const v = this.extractValue(selected);
-
     if (this.isValidFilterValue(v)) {
       this.filterForm.patchValue({
         sortBy: v,
@@ -717,60 +653,45 @@ export class InterviewerProfileComponent implements OnInit {
       });
     }
   }
-
   private extractValue(sel: any) {
-
     if (sel && typeof sel === 'object') {
-
       if (sel.value !== undefined) {
-
         if (sel.value && typeof sel.value === 'object' && sel.value.value !== undefined) {
           return sel.value.value;
         }
-
         return sel.value;
       }
-
       if (sel.target && sel.target.value !== undefined) {
         return sel.target.value;
       }
-
       if (sel.label && sel.value !== undefined) {
         return sel.value;
       }
     }
-
     return sel;
   }
   private isValidFilterValue(value: any): boolean {
-
     if (value === null || value === undefined) {
       return false;
     }
-
     if (value === 'all') {
       return true;
     }
-
     if (typeof value === 'number') {
       return true;
     }
-
     if (typeof value === 'string') {
       return value.trim() !== '';
     }
-
     if (typeof value === 'boolean') {
       return true;
     }
-
     if (value === 99) {
       return true;
     }
     return false;
   }
   private ensureFormValidity(): void {
-
     const currentInterviewSearch = this.filterForm.get('interviewSearch')?.value;
     if (currentInterviewSearch === null || currentInterviewSearch === undefined) {
       const fallbackValue = this.filterForm.get('searchParameter')?.value || '';
@@ -783,41 +704,33 @@ export class InterviewerProfileComponent implements OnInit {
     if (!value || value === '' || value === null) {
       return [];
     }
-
     if (Array.isArray(value)) {
       return value
         .filter((item: any) => item !== null && item !== undefined && item !== '')
         .map((item: any) => this.extractPrimitiveValue(item))
         .filter((item: any) => item !== null);
     }
-
     const cleanedValue = this.extractPrimitiveValue(value);
     return cleanedValue !== null ? [ cleanedValue ] : [];
   }
   private extractPrimitiveValue(item: any): any {
-
     if (item && typeof item === 'object' && item.value !== undefined) {
       return item.value;
     }
-
     if (item === null || item === undefined || typeof item !== 'object') {
       return item;
     }
-
     return null;
   }
-
   getFormattedTimezone(timezoneOffset: string | undefined | null): string {
     return this.timezoneService.formatTimezoneForDisplay(timezoneOffset);
   }
-
   get searchParameterControl(): FormControl {
     return this.filterForm.get('searchParameter') as FormControl;
   }
   onBack() {
     window.history.back();
   }
-
   setActiveTab(tab: string) {
     this.activeTab = tab;
     if (tab === 'feedbacks') {
@@ -826,7 +739,6 @@ export class InterviewerProfileComponent implements OnInit {
       this.fetchAllInterviews();
     }
   }
-
   loadInterviewerRating(): void {
     if (!this.receivedUserId) {
       return;
@@ -844,14 +756,12 @@ export class InterviewerProfileComponent implements OnInit {
           this.overallRating = data.averageRating || 0;
           this.totalReviews = data.totalCount || 0;
           this.updateFeedbackMessage();
-
           if (data.ratingsBreakdown && Array.isArray(data.ratingsBreakdown)) {
             this.ratingsBreakdown = data.ratingsBreakdown.map((item: any) => ({
               stars: item.stars || item.rating,
               count: item.count || item.total || 0
             }));
           } else {
-
             this.ratingsBreakdown = [
               { stars: 5, count: 0 },
               { stars: 4, count: 0 },
@@ -908,11 +818,9 @@ export class InterviewerProfileComponent implements OnInit {
   }
   processFeedbackData(data: any): void {
     let feedbacksArray: any[] = [];
-
     if (data.ratings && Array.isArray(data.ratings)) {
       feedbacksArray = data.ratings;
     }
-
     else if (Array.isArray(data)) {
       feedbacksArray = data;
     }
@@ -925,7 +833,6 @@ export class InterviewerProfileComponent implements OnInit {
     else if (data.interviewRatings && Array.isArray(data.interviewRatings)) {
       feedbacksArray = data.interviewRatings;
     }
-
     this.feedbacks = feedbacksArray.map((feedback: any) => {
       const rawDate = feedback.createdDate || feedback.date || feedback.modifiedDate;
       return {
@@ -937,25 +844,17 @@ export class InterviewerProfileComponent implements OnInit {
         content: feedback.feedbackDescription || feedback.content || feedback.personalityFeedback || feedback.feedback || 'No feedback provided.'
       };
     });
-
     this.totalFeedbackPages = data.totalPages || Math.ceil((data.totalCount || data.totalRecords || this.feedbacks.length) / this.pageSize) || 1;
-
-
     if (data.averageRating !== undefined && data.averageRating !== null) {
       this.overallRating = data.averageRating;
     }
-
-
     this.totalReviews = data.totalCount || data.totalRecords || this.feedbacks.length;
-
-
     if (data.ratingsBreakdown && Array.isArray(data.ratingsBreakdown)) {
       this.ratingsBreakdown = data.ratingsBreakdown.map((item: any) => ({
         stars: item.stars || item.rating,
         count: item.count || item.total || 0
       }));
     } else if (feedbacksArray.length > 0) {
-
       this.calculateRatingsBreakdown();
     }
   }
@@ -970,7 +869,6 @@ export class InterviewerProfileComponent implements OnInit {
     }
   }
   calculateRatingsBreakdown(): void {
-
     this.ratingsBreakdown = [
       { stars: 5, count: 0 },
       { stars: 4, count: 0 },
@@ -978,7 +876,6 @@ export class InterviewerProfileComponent implements OnInit {
       { stars: 2, count: 0 },
       { stars: 1, count: 0 },
     ];
-
     this.feedbacks.forEach(feedback => {
       const rating = Math.round(feedback.rating || 0);
       if (rating >= 1 && rating <= 5) {
@@ -1002,30 +899,25 @@ export class InterviewerProfileComponent implements OnInit {
   onViewAllFeedbacks(): void {
     this.setActiveTab('feedbacks');
   }
-
   showFeedbackModal = false;
   feedbackRating = 0;
   hoverRating = 0;
   feedbackDescription = '';
-
   openFeedbackModal(): void {
     this.feedbackRating = 0;
     this.hoverRating = 0;
     this.feedbackDescription = '';
     this.showFeedbackModal = true;
   }
-
   closeFeedbackModal(): void {
     this.showFeedbackModal = false;
     this.feedbackRating = 0;
     this.hoverRating = 0;
     this.feedbackDescription = '';
   }
-
   setRating(rating: number): void {
     this.feedbackRating = rating;
   }
-
   submitFeedback(): void {
     if (this.feedbackRating === 0) {
       this.spinnerService.showLoading();
@@ -1034,7 +926,6 @@ export class InterviewerProfileComponent implements OnInit {
       }, 100);
       return;
     }
-
     const payload = {
       interviewerRatingID: 0,
       interviewerID: this.receivedUserId,
@@ -1044,13 +935,11 @@ export class InterviewerProfileComponent implements OnInit {
       createdDate: new Date().toISOString(),
       modifiedDate: new Date().toISOString()
     };
-
     this.spinnerService.showLoading();
     this.commonService.setInterviewerRating(payload).subscribe({
       next: (response: any) => {
         this.spinnerService.hideLoading();
         this.closeFeedbackModal();
-
         this.loadInterviewerRating();
         this.loadAllFeedbacks();
         this.toastService.add({
@@ -1071,13 +960,6 @@ export class InterviewerProfileComponent implements OnInit {
       }
     });
   }
-
-
-
-
-
-
-
   calculateProfileCompletion(): number {
     let completion = 0;
     const totalFields = 8;
@@ -1091,7 +973,6 @@ export class InterviewerProfileComponent implements OnInit {
     if (this.userEmployments?.length > 0) completion++;
     return Math.round((completion / totalFields) * 100);
   }
-
   activeSection: string = 'interview-preference';
   onScroll(event: any) {
     const scrollTop = event.target.scrollTop;
@@ -1107,7 +988,6 @@ export class InterviewerProfileComponent implements OnInit {
       }
     }
   }
-
   getResumeFileName(): string {
     if (this.resumeFileName) {
       return this.resumeFileName;
@@ -1161,7 +1041,6 @@ export class InterviewerProfileComponent implements OnInit {
       }
     })
   }
-
   loadUserCertificates(): void {
     if (this.receivedUserId) {
       this.commonService.getUserCertificates(this.receivedUserId).subscribe({
@@ -1241,7 +1120,6 @@ export class InterviewerProfileComponent implements OnInit {
       }
     });
   }
-
   getCurrencyDisplayName(currencyValue: any): string {
     if (!currencyValue) return '';
     const currencyList: any[] = [
@@ -1250,25 +1128,27 @@ export class InterviewerProfileComponent implements OnInit {
     let curr: any = currencyList?.find((e: any) => e.value == currencyValue || e.value == String(currencyValue));
     return curr?.name || '';
   }
-
   formatSkillExperienceDecimal(skill: any): string {
     if (!skill) {
       return '0.0 yrs';
     }
     let years = 0;
     let months = 0;
-    if (typeof skill?.yearsOfExperience === 'number' || typeof skill?.monthsOfExperience === 'number') {
+    if (skill?.monthsOfExperience !== undefined && skill?.monthsOfExperience !== null) {
       years = Number(skill?.yearsOfExperience || 0);
       months = Number(skill?.monthsOfExperience || 0);
     } else if (typeof skill?.totalMonths === 'number') {
       years = Math.floor(skill.totalMonths / 12);
       months = skill.totalMonths % 12;
+    } else if (typeof skill?.yearsOfExperience === 'number') {
+      const totalMonths = Number(skill.yearsOfExperience || 0);
+      years = Math.floor(totalMonths / 12);
+      months = totalMonths % 12;
     }
     const decimal = years + months / 12;
     const rounded = (Math.round(decimal * 10) / 10).toFixed(1);
     return `${rounded} yrs`;
   }
-
   getInitials(name: string): string {
     if (!name) return '';
     const names = name.split(' ');
@@ -1277,7 +1157,6 @@ export class InterviewerProfileComponent implements OnInit {
     }
     return name.charAt(0).toUpperCase();
   }
-
   loadServiceCharge(): void {
     this.commonService.getservicechargeforinterview().subscribe({
       next: (res: any) => {
