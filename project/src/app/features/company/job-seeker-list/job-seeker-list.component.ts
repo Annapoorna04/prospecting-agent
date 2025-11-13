@@ -29,6 +29,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   totalPages: number = 1
 
   pageSize: any = 10
+  private readonly maxFetchPageSize = 10000;
   pageSizeList = [
     { value: 10 },
     { value: 20 },
@@ -94,6 +95,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   public routerSubscription: Subscription | undefined;
   private searchSubscription: Subscription | undefined;
   private filterSubscriptions: Subscription[] = [];
+  private baseCandidateList: any[] = [];
+  private filteredCandidateList: any[] = [];
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -171,7 +174,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       });
 
     // Real-time filtering for other form fields
-    const filterFields = ['minExp', 'maxExp', 'minSal', 'maxSal', 'currentDesignation', 'currentCompany'];
+    const filterFields = ['minExp', 'maxExp', 'minSal', 'maxSal'];
     filterFields.forEach(fieldName => {
       const subscription = this.filterForm.get(fieldName)?.valueChanges
         .pipe(
@@ -186,6 +189,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         this.filterSubscriptions.push(subscription);
       }
     });
+    this.setupInlineFilterListeners();
+    this.setupPaginationListeners();
   }
 
   buildForm() {
@@ -193,9 +198,9 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       searchParameter: [''],
       location: [[]],
       skills: [[]],
-      minExp: [0],
+      minExp: [null],
       maxExp: [null],
-      minSal: [0],
+      minSal: [null],
       maxSal: [null],
       currentCompany: [null],
       currentDesignation: [null],
@@ -218,14 +223,11 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   }
 
   paginateList(page: number) {
-    console.log('PaginateList called with page:', page, 'Total pages:', this.totalPages);
-    if (page >= 1 && page <= this.totalPages) {
-      this.loader.showLoading();
-      this.filterForm.get('pageOffSet')?.setValue(page);
-      this.fetchAllCandidate();
-    } else {
-      console.warn('Invalid page number:', page, 'Total pages:', this.totalPages);
+    if (page < 1 || page > this.totalPages) {
+      return;
     }
+    this.filterForm.get('pageOffSet')?.setValue(page, { emitEvent: false });
+    this.applyInlineFilters();
   }
 
   locationTemp: any
@@ -259,78 +261,15 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       localStorage.setItem("job-seeker-filter", JSON.stringify(this.filterForm.value));
     }
 
-    const backendPayload = { ...this.filterForm.value };
+    const rawPayload = { ...this.filterForm.value };
+    const requestPayload = this.buildJobSeekerPayload(rawPayload, {
+      pageOffSet: 1,
+      pageSize: this.maxFetchPageSize
+    });
 
-    if (!backendPayload.industry || !Array.isArray(backendPayload.industry)) {
-      backendPayload.industry = [];
-    }
+    console.log('Job seeker request payload:', requestPayload);
 
-    if (!backendPayload.location || !Array.isArray(backendPayload.location)) {
-      backendPayload.location = [];
-    }
-
-    if (!backendPayload.departmentAndRole || !Array.isArray(backendPayload.departmentAndRole)) {
-      backendPayload.departmentAndRole = [];
-    }
-
-    if (!backendPayload.skills || !Array.isArray(backendPayload.skills)) {
-      backendPayload.skills = [];
-    }
-
-    if (!backendPayload.searchParameter) {
-      backendPayload.searchParameter = '';
-    }
-
-    if (!backendPayload.currentCompany) {
-      backendPayload.currentCompany = '';
-    }
-
-    if (!backendPayload.currentDesignation) {
-      backendPayload.currentDesignation = '';
-    }
-
-    if (!backendPayload.minExp && backendPayload.minExp !== 0) {
-      backendPayload.minExp = null;
-    }
-
-    if (!backendPayload.maxExp && backendPayload.maxExp !== 0) {
-      backendPayload.maxExp = null;
-    }
-
-    if (!backendPayload.minSal && backendPayload.minSal !== 0) {
-      backendPayload.minSal = null;
-    }
-
-    if (!backendPayload.maxSal && backendPayload.maxSal !== 0) {
-      backendPayload.maxSal = null;
-    }
-
-    if (backendPayload.sortBy && typeof backendPayload.sortBy === 'object' && backendPayload.sortBy.value) {
-      backendPayload.sortBy = backendPayload.sortBy.value;
-    } else if (!backendPayload.sortBy) {
-      backendPayload.sortBy = 'Experience_Asc';
-    }
-
-    const alternativePayload = {
-      searchParameter: backendPayload.searchParameter || '',
-      location: backendPayload.location || [],
-      skills: backendPayload.skills || [],
-      minExp: backendPayload.minExp,
-      maxExp: backendPayload.maxExp,
-      minSal: backendPayload.minSal,
-      maxSal: backendPayload.maxSal,
-      currentCompany: backendPayload.currentCompany || '',
-      currentDesignation: backendPayload.currentDesignation || '',
-      departmentAndRole: backendPayload.departmentAndRole || [],
-      industry: backendPayload.industry || [],
-      pageOffSet: backendPayload.pageOffSet || 1,
-      pageSize: backendPayload.pageSize || 10,
-      sortBy: backendPayload.sortBy || 'Experience_Asc'
-    };
-
-    console.log('Alternative payload format:', alternativePayload);
-
-    this.service.getJobSeeker(alternativePayload).subscribe({
+    this.service.getJobSeeker(requestPayload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
@@ -340,46 +279,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
 
         let allCandidates = data.data.searchCandidatesDTO
 
-        this.totalRecords = data.data.totalRecords || data.data.totalCount || allCandidates.length;
-
-        if (data.data.totalPages) {
-          this.totalPages = data.data.totalPages;
-        } else {
-          this.totalPages = Math.ceil(this.totalRecords / this.filterForm.value.pageSize);
-        }
-
-        this.candidateList = allCandidates.map((e: any) => {
-          let formObject = { ...e }
-
-          if (this.isValidImagePath(formObject?.profilePhoto)) {
-
-            this.commonService.getFiles(formObject.profilePhoto).subscribe({
-              next: (res: Blob) => {
-                const url = URL.createObjectURL(res);
-                const img = new Image();
-                img.src = url;
-                img.onload = () => {
-                  formObject['profilePhoto'] = url;
-                  formObject['imageError'] = false;
-                }
-                img.onerror = () => {
-                  URL.revokeObjectURL(url);
-                  formObject['profilePhoto'] = this.images.dummy;
-                  formObject['imageError'] = true;
-                }
-              },
-              error: (err) => {
-                formObject['profilePhoto'] = this.images.dummy;
-                formObject['imageError'] = true;
-              }
-            })
-          } else {
-            formObject['profilePhoto'] = this.images.dummy;
-            formObject['imageError'] = true;
-          }
-          return formObject
-        })
-
+        const mappedCandidates = this.mapCandidates(allCandidates);
+        this.setCandidateList(mappedCandidates, true);
         this.loader.hideLoading()
       },
       error: (err: any) => {
@@ -399,7 +300,11 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
 
         if (err.status === 400) {
           console.log('Trying with original payload format...');
-          this.service.getJobSeeker(backendPayload).subscribe({
+          const fallbackPayload = this.buildJobSeekerPayload(rawPayload, {
+            pageOffSet: 1,
+            pageSize: this.maxFetchPageSize
+          });
+          this.service.getJobSeeker(fallbackPayload).subscribe({
             next: (data: any) => {
               Object.keys(data.data).forEach((key: any) => {
                 if (Array.isArray(data.data[key])) {
@@ -409,46 +314,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
 
               let allCandidates = data.data.searchCandidatesDTO
 
-              this.totalRecords = data.data.totalRecords || data.data.totalCount || allCandidates.length;
-
-              if (data.data.totalPages) {
-                this.totalPages = data.data.totalPages;
-              } else {
-                this.totalPages = Math.ceil(this.totalRecords / this.filterForm.value.pageSize);
-              }
-
-              this.candidateList = allCandidates.map((e: any) => {
-                let formObject = { ...e }
-
-                if (this.isValidImagePath(formObject?.profilePhoto)) {
-
-                  this.commonService.getFiles(formObject.profilePhoto).subscribe({
-                    next: (res: Blob) => {
-                      const url = URL.createObjectURL(res);
-                      const img = new Image();
-                      img.src = url;
-                      img.onload = () => {
-                        formObject['profilePhoto'] = url;
-                        formObject['imageError'] = false;
-                      }
-                      img.onerror = () => {
-                        URL.revokeObjectURL(url);
-                        formObject['profilePhoto'] = this.images.dummy;
-                        formObject['imageError'] = true;
-                      }
-                    },
-                    error: (err) => {
-                      formObject['profilePhoto'] = this.images.dummy;
-                      formObject['imageError'] = true;
-                    }
-                  })
-                } else {
-                  formObject['profilePhoto'] = this.images.dummy;
-                  formObject['imageError'] = true;
-                }
-                return formObject
-              })
-
+              const mappedCandidates = this.mapCandidates(allCandidates);
+              this.setCandidateList(mappedCandidates, true);
               this.loader.hideLoading()
             },
             error: (fallbackErr: any) => {
@@ -796,13 +663,25 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   rows: number = 10;
 
   onPageChange(event: any) {
-    console.log(event)
-    if (event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
-      this.filterForm.value.pageOffSet = event.page + 1;
-      this.filterForm.value.pageSize = event.rows;
-      this.fetchAllCandidate()
+    const nextPage = (event?.page ?? 0) + 1;
+    const nextPageSize = event?.rows ?? (this.filterForm.get('pageSize')?.value || 10);
+    let shouldRecalculate = false;
+
+    const pageControl = this.filterForm.get('pageOffSet');
+    if (pageControl && pageControl.value !== nextPage) {
+      pageControl.setValue(nextPage, { emitEvent: false });
+      shouldRecalculate = true;
     }
 
+    const pageSizeControl = this.filterForm.get('pageSize');
+    if (pageSizeControl && pageSizeControl.value !== nextPageSize) {
+      pageSizeControl.setValue(nextPageSize, { emitEvent: false });
+      shouldRecalculate = true;
+    }
+
+    if (shouldRecalculate) {
+      this.applyInlineFilters();
+    }
   }
 
   onCall(number: any) {
@@ -854,16 +733,18 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   exportExcel() {
     this.loader.showLoading();
 
-    const exportPayload = {
-      ...this.filterForm.value,
-      pageOffSet: 1,
-      pageSize: 10000
-    };
+    const exportPayload = this.buildJobSeekerPayload(
+      { ...this.filterForm.value },
+      {
+        pageOffSet: 1,
+        pageSize: 10000
+      }
+    );
 
     this.service.getJobSeeker(exportPayload).subscribe(
       (data: any) => {
         if (data?.data?.searchCandidatesDTO) {
-          const candidates = data.data.searchCandidatesDTO;
+          const candidates = this.filterCandidatesByInlineCriteria(data.data.searchCandidatesDTO);
 
           // Create Excel data
           const excelData = candidates.map((candidate: any) => ({
@@ -902,6 +783,253 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         });
       }
     );
+  }
+
+  private buildJobSeekerPayload(formValue: any, overrides: Partial<any> = {}) {
+    const payload = { ...formValue, ...overrides };
+
+    const toArray = (value: any) => (Array.isArray(value) ? value : []);
+    const normalizeText = (value: any) =>
+      typeof value === 'string' ? value.trim() : (value || '');
+    const normalizeNumber = (value: any) =>
+      value === 0 || value ? value : null;
+
+    const filterCriteria = {
+      searchParameter: normalizeText(payload.searchParameter),
+      location: toArray(payload.location),
+      skills: toArray(payload.skills),
+      minExp: normalizeNumber(payload.minExp),
+      maxExp: normalizeNumber(payload.maxExp),
+      minSal: normalizeNumber(payload.minSal),
+      maxSal: normalizeNumber(payload.maxSal),
+      currentCompany: normalizeText(payload.currentCompany),
+      currentDesignation: normalizeText(payload.currentDesignation),
+      departmentAndRole: toArray(payload.departmentAndRole),
+      industry: toArray(payload.industry),
+    };
+
+    const pageOffSet = payload.pageOffSet && payload.pageOffSet > 0 ? payload.pageOffSet : 1;
+    const pageSize = payload.pageSize && payload.pageSize > 0 ? payload.pageSize : 10;
+    const sortBy = this.getSortByValue(payload.sortBy);
+
+    return {
+      ...filterCriteria,
+      pageOffSet,
+      pageSize,
+      sortBy,
+      companyUserFilter: {
+        ...filterCriteria
+      }
+    };
+  }
+
+  private getSortByValue(sortBy: any): string {
+    if (typeof sortBy === 'string' && sortBy.trim()) {
+      return sortBy.trim();
+    }
+    if (sortBy && typeof sortBy === 'object' && sortBy.value) {
+      return sortBy.value;
+    }
+    return 'Experience_Asc';
+  }
+
+  private setupInlineFilterListeners(): void {
+    const inlineFields = ['currentCompany', 'currentDesignation'];
+    inlineFields.forEach(fieldName => {
+      const control = this.filterForm.get(fieldName);
+      if (control) {
+        const subscription = control.valueChanges
+          ?.pipe(debounceTime(300), distinctUntilChanged())
+          .subscribe(() => {
+            this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+            this.applyInlineFilters();
+          });
+        if (subscription) {
+          this.filterSubscriptions.push(subscription);
+        }
+      }
+    });
+  }
+
+  private setupPaginationListeners(): void {
+    const pageSizeControl = this.filterForm.get('pageSize');
+    if (pageSizeControl) {
+      const subscription = pageSizeControl.valueChanges
+        ?.pipe(distinctUntilChanged())
+        .subscribe(() => {
+          this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+          this.applyInlineFilters();
+        });
+      if (subscription) {
+        this.filterSubscriptions.push(subscription);
+      }
+    }
+  }
+
+  private mapCandidates(allCandidates: any[]): any[] {
+    return allCandidates.map((candidate: any) => {
+      const formObject = { ...candidate };
+
+      if (this.isValidImagePath(formObject?.profilePhoto)) {
+        this.commonService.getFiles(formObject.profilePhoto).subscribe({
+          next: (res: Blob) => {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              formObject['profilePhoto'] = url;
+              formObject['imageError'] = false;
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              formObject['profilePhoto'] = this.images.dummy;
+              formObject['imageError'] = true;
+            };
+          },
+          error: () => {
+            formObject['profilePhoto'] = this.images.dummy;
+            formObject['imageError'] = true;
+          }
+        });
+      } else {
+        formObject['profilePhoto'] = this.images.dummy;
+        formObject['imageError'] = true;
+      }
+
+      return formObject;
+    });
+  }
+
+  private setCandidateList(candidates: any[], resetPage: boolean = false): void {
+    this.baseCandidateList = candidates;
+    if (resetPage) {
+      this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+    }
+    this.applyInlineFilters();
+  }
+
+  private applyInlineFilters(): void {
+    if (!this.baseCandidateList) {
+      return;
+    }
+
+    this.filteredCandidateList = this.filterCandidatesByInlineCriteria(this.baseCandidateList);
+
+    const pageSize = this.filterForm.get('pageSize')?.value || 10;
+    const totalRecords = this.filteredCandidateList.length;
+    const totalPages = totalRecords > 0 ? Math.ceil(totalRecords / pageSize) : 1;
+    this.totalRecords = totalRecords;
+    this.totalPages = totalPages;
+
+    let currentPage = this.filterForm.get('pageOffSet')?.value || 1;
+    if (currentPage > this.totalPages) {
+      currentPage = this.totalPages;
+      this.filterForm.get('pageOffSet')?.setValue(currentPage, { emitEvent: false });
+    }
+
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    this.candidateList = this.filteredCandidateList.slice(startIndex, endIndex);
+  }
+
+  private filterCandidatesByInlineCriteria(candidates: any[]): any[] {
+    if (!Array.isArray(candidates)) {
+      return [];
+    }
+
+    const designationFilter = (this.filterForm.get('currentDesignation')?.value || '').toLowerCase().trim();
+    const companyFilter = (this.filterForm.get('currentCompany')?.value || '').toLowerCase().trim();
+
+    const minExpFilter = this.getNumericControlValue('minExp');
+    const maxExpFilter = this.getNumericControlValue('maxExp');
+    const minSalFilter = this.getNumericControlValue('minSal');
+    const maxSalFilter = this.getNumericControlValue('maxSal');
+
+    const hasDesignationFilter = !!designationFilter;
+    const hasCompanyFilter = !!companyFilter;
+    const hasExperienceFilter = minExpFilter !== null || maxExpFilter !== null;
+    const hasSalaryFilter = minSalFilter !== null || maxSalFilter !== null;
+
+    if (!hasDesignationFilter && !hasCompanyFilter && !hasExperienceFilter && !hasSalaryFilter) {
+      return [...candidates];
+    }
+
+    return candidates.filter((candidate: any) => {
+      const employments = Array.isArray(candidate?.employments) ? candidate.employments : [];
+
+      const matchesDesignation = !hasDesignationFilter || employments.some((employment: any) => {
+        const jobTitle = (employment?.jobTitle || '').toLowerCase().trim();
+        return jobTitle.includes(designationFilter);
+      });
+
+      const matchesCompany = !hasCompanyFilter || employments.some((employment: any) => {
+        const companyName = (employment?.companyName || '').toLowerCase().trim();
+        return companyName.includes(companyFilter);
+      });
+
+      const candidateExperience = this.toNumber(candidate?.experience ?? candidate?.totalExperience ?? candidate?.totalExperienceYears);
+      const candidateSalary = this.toNumber(
+        candidate?.expectedSalary ??
+        candidate?.currentSalary ??
+        candidate?.currentCTC ??
+        candidate?.salary
+      );
+
+      const matchesExperience = !hasExperienceFilter ||
+        (
+          candidateExperience !== null &&
+          (minExpFilter === null || candidateExperience >= minExpFilter) &&
+          (maxExpFilter === null || candidateExperience <= maxExpFilter)
+        );
+
+      const matchesSalary = !hasSalaryFilter ||
+        (
+          candidateSalary !== null &&
+          (minSalFilter === null || candidateSalary >= minSalFilter) &&
+          (maxSalFilter === null || candidateSalary <= maxSalFilter)
+        );
+
+      return matchesDesignation && matchesCompany && matchesExperience && matchesSalary;
+    });
+  }
+
+  private getNumericControlValue(controlName: string): number | null {
+    const control = this.filterForm.get(controlName);
+    if (!control) {
+      return null;
+    }
+
+    const value = control.value;
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  private toNumber(value: any): number | null {
+    if (value === null || value === undefined) {
+      return null;
+    }
+
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : null;
+    }
+
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) {
+        return null;
+      }
+      const parsed = Number(trimmed);
+      if (Number.isFinite(parsed)) {
+        return parsed;
+      }
+    }
+
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
   }
 
   private getCityName(cityID: number): string {
