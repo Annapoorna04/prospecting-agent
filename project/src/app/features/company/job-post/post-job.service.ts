@@ -766,7 +766,11 @@ export class PostJobService {
     mappedData.requirement = copilotResponse.requirement || 1;
 
     // Map industry
-    mappedData.industry = this.findIndustryByIdOrName(copilotResponse.industryID, masterData);
+    mappedData.industry = this.findIndustryByIdOrName(
+      copilotResponse.industryID,
+      copilotResponse.industry,
+      masterData
+    );
 
     // Map department
     mappedData.departmentID = this.findDepartmentByIdOrName(copilotResponse.departmentID, masterData);
@@ -848,15 +852,60 @@ export class PostJobService {
   /**
    * Finds industry by ID or name from master data
    */
-  private findIndustryByIdOrName(industryId: number, masterData: any): number {
-    if (!masterData?.industries) return 0;
-    
-    const industry = masterData.industries.find((ind: any) => 
-      ind.industryID === industryId || 
-      ind.industryName?.toLowerCase().includes('information technology')
-    );
-    
-    return industry ? industry.industryID : 0;
+  private findIndustryByIdOrName(
+    industryId: number | string | null | undefined,
+    industryName: string | null | undefined,
+    masterData: any
+  ): number {
+    const industries = masterData?.industries;
+    if (!Array.isArray(industries) || industries.length === 0) {
+      return 0;
+    }
+
+    const numericIndustryId = Number(industryId);
+    if (!Number.isNaN(numericIndustryId) && numericIndustryId > 0) {
+      const industryById = industries.find((ind: any) => ind.industryID === numericIndustryId);
+      if (industryById) {
+        return industryById.industryID;
+      }
+    }
+
+    const normalizedName = industryName?.trim().toLowerCase() ?? '';
+    if (normalizedName) {
+      const exactMatch = industries.find(
+        (ind: any) => ind.industryName?.trim().toLowerCase() === normalizedName
+      );
+      if (exactMatch) {
+        return exactMatch.industryID;
+      }
+
+      const partialMatch = industries.find(
+        (ind: any) => ind.industryName?.toLowerCase().includes(normalizedName)
+      );
+      if (partialMatch) {
+        return partialMatch.industryID;
+      }
+
+      let bestSimilarity = 0;
+      let bestMatchId = 0;
+      industries.forEach((ind: any) => {
+        if (ind.industryName) {
+          const similarity = this.calculateSimilarity(
+            normalizedName,
+            ind.industryName.toLowerCase()
+          );
+          if (similarity >= 0.5 && similarity > bestSimilarity) {
+            bestSimilarity = similarity;
+            bestMatchId = ind.industryID;
+          }
+        }
+      });
+      if (bestMatchId) {
+        return bestMatchId;
+      }
+    }
+
+    return 0;
   }
 
   /**
