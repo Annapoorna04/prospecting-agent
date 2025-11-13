@@ -1184,6 +1184,11 @@ export class CompanyService {
     return this.http.post(url, interviewData);
   }
 
+  getoutlookavailability(interviewData: any): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getoutlookavailibility`;
+    return this.http.post<any>(url, interviewData);
+  }
+
   exportExcelForJobSeekersApplied(jobPostID: number) {
     const url = `${environment.aggBaseUrl}/Company/getappliedcandidateexcel?jobPostID=${jobPostID}`;
     return this.http.get(url, { responseType: 'blob' })
