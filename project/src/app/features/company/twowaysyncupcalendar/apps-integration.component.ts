@@ -205,7 +205,7 @@ export class CompanyAppsIntegrationComponent {
       emails,
       start: now.toISOString(),
       end: weekFromNow.toISOString(),
-      timeZone: 'Central Standard Time',
+      timeZone: '',
       intervalMinutes: 30
     };
 

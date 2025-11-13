@@ -161,7 +161,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
       emails,
       start: startRange.toISOString(),
       end: endRange.toISOString(),
-      timeZone: "Indian Standard Time",
+      timeZone: "",
       intervalMinutes: 30
     };
 

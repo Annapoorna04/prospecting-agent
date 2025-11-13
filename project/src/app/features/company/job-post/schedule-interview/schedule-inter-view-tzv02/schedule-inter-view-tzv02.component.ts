@@ -5146,7 +5146,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     endOfDay.setHours(22, 0, 0, 0);
 
     // Get timezone from interviewer or use default
-    const timeZone = interviewer.timeZoneName || interviewer.timezone || 'Indian Standard Time';
+    const timeZone = interviewer.timeZoneName || interviewer.timezone || "";
 
     const payload = {
       emails: [email],
