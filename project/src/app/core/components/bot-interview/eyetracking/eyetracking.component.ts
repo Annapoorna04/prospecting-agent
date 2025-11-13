@@ -71,6 +71,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   @Input() sessionId: string = '';
   @Input() isEnabled: boolean = false;
   @Input() examDurationMinutes: number = 30;
+  @Input() allowKeyboardGlance: boolean = false;
+  @Input() keyboardActive: boolean = false;
   
   @Output() violationDetected = new EventEmitter<any>();
   @Output() warningTriggered = new EventEmitter<string>();
@@ -1574,6 +1576,19 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.consecutiveFramesLookingDown = 0;
     }
 
+    if (this.allowKeyboardGlance && this.keyboardActive) {
+      const downwardGaze =
+        currentViolation === 'down' &&
+        y >= 0 &&
+        y <= (this.VERTICAL_GAZE_THRESHOLD * 2.2) &&
+        Math.abs(x) <= (this.HORIZONTAL_GAZE_THRESHOLD * 2.2);
+
+      if (downwardGaze) {
+        currentViolation = 'none';
+        this.consecutiveFramesLookingDown = 0;
+      }
+    }
+
     // Update tracking data smoothly
     const currentData = this.eyeTrackingData.value;
     const newData: EyeTrackingData = {
@@ -1663,6 +1678,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.consecutiveFramesLookingLeft = 0;
       this.consecutiveFramesLookingRight = 0;
       return;
+    }
+
+    if (this.allowKeyboardGlance && this.keyboardActive) {
+      const gazeDirection = this.eyeTrackingData.value.gazeDirection ?? { x: 0, y: 0 };
+      const horizontalOffset = Math.abs(gazeDirection.x - this.calibrationCenter.x);
+      const verticalOffset = gazeDirection.y - this.calibrationCenter.y;
+      const downwardPitch = headPose.pitch > 0;
+
+      const keyboardGlance =
+        downwardPitch &&
+        headPose.pitch <= (this.HEAD_PITCH_VIOLATION_DEG_ENTER + 6) &&
+        horizontalOffset <= (this.HORIZONTAL_GAZE_THRESHOLD * 2.2) &&
+        verticalOffset >= 0 &&
+        verticalOffset <= (this.VERTICAL_GAZE_THRESHOLD * 2.2);
+
+      if (keyboardGlance) {
+        this.consecutiveFramesLookingDown = 0;
+        return;
+      }
     }
 
     // Determine current head direction violation based on yaw/pitch

@@ -66,6 +66,13 @@
 
 <!-- Main Interview Screen -->
 <div class="interview-container" *ngIf="showInterviewModal && !interviewCompleted">
+  <div *ngIf="showWarningPopup" class="warning-top-banner">
+    <span class="material-symbols-outlined warning-icon">warning</span>
+    <span class="warning-text">{{ warningMessage }}</span>
+    <button type="button" class="warning-dismiss-btn" (click)="closeWarning()">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
   <div class="interview-header">
     <div class="header-left">
       <img src="/assets/app-images/logo.png" alt="Logo" class="logo-small">
@@ -261,7 +268,22 @@
         </div>
       </div>
     </div>
-  </div>
+</div>
+
+  <hb-tracking-integration
+    #trackingIntegration
+    style="display: none;"
+    [userID]="currentUserId"
+    [candidateId]="candidateId"
+    [interviewScheduleID]="interviewScheduleID?.toString() || ''"
+    [sessionId]="sessionId"
+    [isFacialTracking]="isFacialTracking"
+    [allowKeyboardGlance]="true"
+    [examDurationMinutes]="totalMinutes"
+    (violationDetected)="onViolationDetected($event)"
+    (warningTriggered)="onTrackingWarning($event)"
+    (trackingStatusChanged)="onTrackingStatusChanged($event)">
+  </hb-tracking-integration>
 </div>
 
 <!-- Results Screen -->
@@ -342,6 +364,33 @@
   </ng-template>
 </p-dialog>
 
+<p-dialog
+  [(visible)]="showFullscreenWarning"
+  header="Fullscreen Required"
+  [style]="{ width: '35vw' }"
+  [modal]="true"
+  [closable]="false"
+  [dismissableMask]="false"
+  [contentStyle]="{'text-align': 'center'}">
+  <div class="fullscreen-warning-dialog">
+    <div class="warning-icon-container">
+      <span class="material-symbols-outlined warning-icon-large">fullscreen_exit</span>
+    </div>
+    <h3 class="warning-title">Fullscreen Mode Required</h3>
+    <p class="warning-message">
+      You must stay in fullscreen mode during the test.
+      Please return to fullscreen to continue.
+    </p>
+    <div class="warning-actions">
+      <button pButton type="button"
+              label="Return to Fullscreen"
+              class="return-fullscreen-btn"
+              (click)="returnToFullscreen()">
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
 <!-- Submission Overlay -->
 <div class="submission-overlay" *ngIf="isSubmittingSolution">
   <div class="submission-card">
@@ -352,21 +401,6 @@
     </div>
     <h3>Evaluating Your Code</h3>
     <p>Hang tight while we run automated checks and upload your Code. This may take a few minutes.</p>
-  </div>
-</div>
-
-<!-- Warning Popup for Violations -->
-<div class="warning-popup-overlay" *ngIf="showWarningPopup" (click)="closeWarning()">
-  <div class="warning-popup" (click)="$event.stopPropagation()">
-    <div class="warning-icon">
-      <i class="pi pi-exclamation-triangle"></i>
-    </div>
-    <div class="warning-message">
-      {{ warningMessage }}
-    </div>
-    <button class="warning-close-btn" (click)="closeWarning()">
-      <i class="pi pi-times"></i>
-    </button>
   </div>
 </div>
 

@@ -8,6 +8,8 @@
     [interviewScheduleID]="interviewScheduleID"
     [sessionId]="sessionId"
     [isEnabled]="isFacialTracking"
+    [allowKeyboardGlance]="allowKeyboardGlance"
+    [keyboardActive]="recentKeyboardActivity"
     [examDurationMinutes]="examDurationMinutes"
     (violationDetected)="onEyeTrackingViolation($event)"
     (warningTriggered)="onEyeTrackingWarning($event)">
@@ -34,7 +36,8 @@
     [sessionId]="sessionId"
     [isEnabled]="isFacialTracking"
     (violationDetected)="onKeyboardTrackingViolation($event)"
-    (warningTriggered)="onKeyboardTrackingWarning($event)">
+    (warningTriggered)="onKeyboardTrackingWarning($event)"
+    (activityDetected)="onKeyboardActivity()">
   </hb-keyboardtracking>
 </div>
 

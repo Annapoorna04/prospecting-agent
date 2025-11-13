@@ -9,6 +9,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { CompanyService } from '../../../features/company/services/company.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { firstValueFrom } from 'rxjs';
+import { ProctoringIntegrationComponent, ProctoringSystemStatus } from '../bot-interview/tracking-integration/tracking-integration.component';
 
 @Component({
   selector: 'hb-coding-interview',
@@ -20,6 +21,7 @@ export class CodingInterviewComponent implements OnDestroy {
   // Video and Camera
   @ViewChild("videoElement") public videoElement!: ElementRef; // Setup screen video
   @ViewChild("interviewVideoElement") public interviewVideoElement!: ElementRef; // Interview screen video
+  @ViewChild("trackingIntegration") trackingIntegration?: ProctoringIntegrationComponent;
   
   private stream: MediaStream | null = null;
   private cameraStream: MediaStream | null = null;
@@ -33,6 +35,10 @@ export class CodingInterviewComponent implements OnDestroy {
   private warningAutoHideTimer: any;
   violations: any[] = [];
   violationCount: number = 0;
+  private preventFullscreenExit: boolean = false;
+  showFullscreenWarning: boolean = false;
+  private isFullscreen: boolean = false;
+  currentUserId: string = '';
   
   // UI State
   viewTermAndConditions: boolean = true;
@@ -132,9 +138,23 @@ export class CodingInterviewComponent implements OnDestroy {
   jobPostID: number = 0;
   candidateID: number = 0;
   roundNumber: number = 0;
+  isFacialTracking: boolean = true;
   
   // Debug mode
   private readonly DEBUG_MODE = false;
+  private fullscreenReenableKeyHandler: ((event: KeyboardEvent) => void) | null = null;
+  private fullscreenClickHandler = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    this.removeFullscreenClickHandlers();
+    this.enterFullscreen().catch(() => {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Fullscreen Notice',
+        detail: 'Please press F11 to enter fullscreen mode for the best experience.'
+      });
+    });
+  };
   
   constructor(
     private router: Router,
@@ -150,6 +170,8 @@ export class CodingInterviewComponent implements OnDestroy {
     @Inject(DOCUMENT) private document: Document,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
+    this.currentUserId = this.userService?.loggedInUser?.userID?.toString() || '';
+
     // Get route parameters - use snapshot like bot interview
     this.token = this.route.snapshot.queryParams['token'] || '';
     this.interviewScheduleID = parseInt(this.route.snapshot.queryParams['interviewScheduleID']) || 0;
@@ -179,6 +201,9 @@ export class CodingInterviewComponent implements OnDestroy {
       if (loginData) {
         const parsed = JSON.parse(loginData);
         this.userName = parsed?.user?.firstName || 'User';
+        if (!this.currentUserId && parsed?.user?.userID) {
+          this.currentUserId = parsed.user.userID.toString();
+        }
         
         // If candidateID not set from URL, try to get from login data
         if (!this.candidateID && parsed?.user?.userID) {
@@ -186,6 +211,10 @@ export class CodingInterviewComponent implements OnDestroy {
           this.candidateId = this.candidateID.toString();
         }
       }
+    }
+    
+    if (!this.currentUserId && this.candidateId) {
+      this.currentUserId = this.candidateId;
     }
     
     console.log('🔧 Constructor - IDs initialized:');
@@ -202,6 +231,11 @@ export class CodingInterviewComponent implements OnDestroy {
       
       // Validate and ensure all IDs are properly set
       this.validateAndSetIDs();
+
+      this.document.addEventListener('fullscreenchange', this.handleFullscreenChange);
+      (this.document as any).addEventListener?.('webkitfullscreenchange', this.handleFullscreenChange);
+      (this.document as any).addEventListener?.('mozfullscreenchange', this.handleFullscreenChange);
+      (this.document as any).addEventListener?.('MSFullscreenChange', this.handleFullscreenChange);
       
       console.log('🚀 Coding Interview Component Initialized');
       console.log('📋 Interview Schedule ID:', this.interviewScheduleID);
@@ -314,6 +348,22 @@ export class CodingInterviewComponent implements OnDestroy {
   @HostListener('document:keydown', ['$event'])
   onKeyDownGlobal(event: KeyboardEvent): void {
     if (this.showInterviewModal && this.interviewStarted) {
+      if (event.key === 'F11') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.preventFullscreenExit) {
+          if (!this.isInFullscreen()) {
+            this.enterFullscreen().catch(() => this.setupFullscreenClickHandlers());
+          }
+        } else {
+          if (this.isInFullscreen()) {
+            this.exitFullscreen();
+          } else {
+            this.enterFullscreen().catch(() => this.setupFullscreenClickHandlers());
+          }
+        }
+        return;
+      }
       if (this.DEBUG_MODE && event.key === 'F12') {
         return;
       }
@@ -428,6 +478,9 @@ export class CodingInterviewComponent implements OnDestroy {
       
       this.showInterviewModal = true;
       this.interviewStarted = true;
+      this.preventFullscreenExit = true;
+      this.showFullscreenWarning = false;
+      this.applyInteractionRestrictions();
       
       console.log('🎬 Interview started - interviewStarted set to TRUE');
       
@@ -449,6 +502,12 @@ export class CodingInterviewComponent implements OnDestroy {
       
       // Start recording
       await this.startRecording();
+      
+      this.startProctoringSystem();
+      setTimeout(() => {
+        this.startProctoringSystem();
+        this.trackingIntegration?.forceStartTracking();
+      }, 500);
       
       // Enter fullscreen
       await this.enterFullscreen();
@@ -472,21 +531,53 @@ export class CodingInterviewComponent implements OnDestroy {
   // Fullscreen
   async enterFullscreen(): Promise<void> {
     try {
-      const elem = this.document.documentElement;
+      const elem: any = this.document.documentElement;
       if (elem.requestFullscreen) {
         await elem.requestFullscreen();
+      } else if (elem.webkitRequestFullscreen) {
+        await elem.webkitRequestFullscreen();
+      } else if (elem.mozRequestFullScreen) {
+        await elem.mozRequestFullScreen();
+      } else if (elem.msRequestFullscreen) {
+        await elem.msRequestFullscreen();
       }
       this.isInFullscreenMode = true;
-    } catch (error) {
+      this.isFullscreen = true;
+      this.showFullscreenWarning = false;
+      this.removeFullscreenClickHandlers();
+    } catch (error: any) {
       console.error('Fullscreen error:', error);
+      if (error?.message?.includes?.('gesture')) {
+        this.toastService.add({
+          severity: 'info',
+          summary: 'Fullscreen Required',
+          detail: 'Please click anywhere on the page to enter fullscreen mode.',
+          life: 5000
+        });
+        this.setupFullscreenClickHandlers();
+      } else {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Fullscreen Notice',
+          detail: 'Please press F11 to enter fullscreen mode for the best experience.'
+        });
+      }
     }
   }
   
   exitFullscreen(): void {
-    if (this.document.fullscreenElement) {
-      this.document.exitFullscreen();
+    const doc: any = this.document;
+    if (doc.fullscreenElement) {
+      doc.exitFullscreen?.();
+    } else if (doc.webkitFullscreenElement) {
+      doc.webkitExitFullscreen?.();
+    } else if (doc.mozFullScreenElement) {
+      doc.mozCancelFullScreen?.();
+    } else if (doc.msFullscreenElement) {
+      doc.msExitFullscreen?.();
     }
     this.isInFullscreenMode = false;
+    this.isFullscreen = false;
   }
   
   // Recording with AWS S3 Upload
@@ -671,6 +762,10 @@ export class CodingInterviewComponent implements OnDestroy {
       this.uploadCompleted = false;
       this.isScreenSharingActive = false;
       this.isCameraOn = false;
+      this.preventFullscreenExit = false;
+      this.showFullscreenWarning = false;
+      this.clearInteractionRestrictions();
+      this.stopProctoringSystem();
       
       if (this.videoElement?.nativeElement) {
         this.videoElement.nativeElement.srcObject = null;
@@ -950,6 +1045,13 @@ export class CodingInterviewComponent implements OnDestroy {
             if (codingQuestions && codingQuestions.length > 0) {
               this.challengeText = codingQuestions[0];
               
+              if (typeof res.data.isFacialTracking === 'boolean') {
+                this.isFacialTracking = res.data.isFacialTracking;
+                if (this.trackingIntegration) {
+                  this.trackingIntegration.updateFacialTracking(this.isFacialTracking);
+                }
+              }
+              
               // Set remaining time if available
               if (remainingTime) {
                 this.totalMinutes = remainingTime;
@@ -1152,6 +1254,10 @@ export class CodingInterviewComponent implements OnDestroy {
   submitCodingTest(): void {
     // Show loading for evaluation phase
     this.loadingService.showLoading();
+    this.stopProctoringSystem();
+    this.preventFullscreenExit = false;
+    this.showFullscreenWarning = false;
+    this.clearInteractionRestrictions();
     
     // Stop timer
     if (this.interval) {
@@ -1286,57 +1392,83 @@ export class CodingInterviewComponent implements OnDestroy {
   }
   
   // Violation Handling
-  onViolationDetected(violation: any): void {
-    this.violations.push({
-      ...violation,
-      timestamp: new Date()
+  onViolationDetected(event: any): void {
+    this.ngZone.run(() => {
+      const violationRecord = {
+        ...event,
+        timestamp: new Date()
+      };
+      this.violations.push(violationRecord);
+      this.violationCount = this.violations.length;
+      
+      this.showWarning(event);
+      
+      console.log('🚨 Violation detected:', violationRecord);
+      console.log('📊 Total violations:', this.violationCount);
     });
-    this.violationCount = this.violations.length;
-    
-    // Show warning popup
-    this.showWarning(violation);
-    
-    console.log('🚨 Violation detected:', violation);
-    console.log('📊 Total violations:', this.violationCount);
   }
   
   showWarning(violation: any): void {
-    // Handle both violation objects and string messages
+    let message = 'Warning! Unusual activity detected.';
+    
     if (typeof violation === 'string') {
-      this.warningMessage = violation;
-    } else if (violation && violation.violationType) {
-      const messages: any = {
-        'multiple_faces': 'Warning! Multiple faces detected. Only you should be visible.',
-        'no_face': 'Warning! Face not detected. Please stay in frame.',
-        'looking_away': 'Warning! Looking away from screen detected.',
-        'tab_switch': 'Warning! Tab switching detected.',
-        'copy_paste': 'Warning! Copy-paste action detected.',
-        'external_sound': 'Warning! External sound detected.',
-        'eye_tracking': 'Warning! Eye tracking violation detected.',
-        'voice_tracking': 'Warning! Voice tracking violation detected.',
-        'keyboard_tracking': 'Warning! Keyboard tracking violation detected.'
-      };
+      message = violation;
+    } else if (violation) {
+      const violationType = (violation.violationType || violation.type || '').toString().toLowerCase();
+      const trackingSystem = (violation.trackingSystem || '').toString().toLowerCase();
+      const description = violation.violationDescription || violation.message || violation.warningMessage;
       
-      this.warningMessage = messages[violation.violationType] || violation.violationDescription || 'Warning! Unusual activity detected.';
-    } else {
-      this.warningMessage = 'Warning! Unusual activity detected.';
+      const mappedMessage = this.mapViolationMessage(violationType, trackingSystem);
+      message = description || mappedMessage || message;
     }
     
-    // Always show popup (even if already showing - this refreshes it)
+    this.warningMessage = message;
     this.showWarningPopup = true;
     
-    // Clear existing timer
     if (this.warningAutoHideTimer) {
       clearTimeout(this.warningAutoHideTimer);
     }
     
-    // Set new auto-hide timer (resets on each violation)
     this.warningAutoHideTimer = setTimeout(() => {
       this.showWarningPopup = false;
       console.log('⏱️ Warning auto-hidden after 5 seconds');
     }, 5000);
     
     console.log('⚠️ Warning popup displayed:', this.warningMessage);
+  }
+  
+  private mapViolationMessage(type: string, system: string): string | undefined {
+    const key = type || system;
+    const messages: Record<string, string> = {
+      'multiple_faces': 'Warning! Multiple faces detected. Only you should be visible.',
+      'no_face': 'Warning! Face not detected. Please stay in frame.',
+      'face_not_visible': 'Warning! Your face is not visible. Please stay in frame.',
+      'looking_away': 'Warning! Please keep your eyes on the screen.',
+      'looking_up': 'Warning! Looking up detected. Please focus on the screen.',
+      'looking_down': 'Warning! Looking down detected. Please focus on the screen.',
+      'looking_left': 'Warning! Looking away detected. Please focus on the screen.',
+      'looking_right': 'Warning! Looking away detected. Please focus on the screen.',
+      'eye_tracking': 'Warning! Eye tracking violation detected.',
+      'voice_tracking': 'Warning! Voice activity detected. Please remain silent.',
+      'voice_detected': 'Warning! Voice detected. Please remain silent.',
+      'multiple_voice_detected': 'Warning! Multiple voices detected.',
+      'keyboard_tracking': 'Warning! Restricted keyboard shortcut detected.',
+      'tab_switch': 'Warning! Tab switching detected.',
+      'tab_switching': 'Warning! Tab switching detected.',
+      'copy_paste': 'Warning! Copy-paste activity detected.',
+      'copying_attempt': 'Warning! Copy/paste attempt detected.',
+      'forbidden_key': 'Warning! Restricted keyboard shortcut detected.',
+      'paste_attempt': 'Warning! Pasting content is not allowed.',
+      'screenshot_attempt': 'Warning! Screenshot attempt detected.',
+      'devtools_opened': 'Warning! Developer tools usage detected.',
+      'fullscreen_exit': 'Warning! Please return to fullscreen mode.',
+      'external_sound': 'Warning! External sound detected.',
+      'voice': 'Warning! Voice tracking violation detected.',
+      'eye': 'Warning! Eye tracking violation detected.',
+      'keyboard': 'Warning! Keyboard tracking violation detected.'
+    };
+    
+    return messages[key] || messages[type] || messages[system];
   }
   
   closeWarning(): void {
@@ -1346,8 +1478,143 @@ export class CodingInterviewComponent implements OnDestroy {
     }
   }
   
+  onTrackingWarning(warning: string): void {
+    if (!warning) {
+      return;
+    }
+    this.ngZone.run(() => this.showWarning(warning));
+  }
+  
+  onTrackingStatusChanged(status: ProctoringSystemStatus): void {
+    console.log('🔍 Proctoring status updated:', status);
+  }
+  
+  private startProctoringSystem(): void {
+    const integration = this.trackingIntegration;
+    if (!integration) {
+      return;
+    }
+    try {
+      integration.updateFacialTracking(this.isFacialTracking);
+      integration.startTracking();
+    } catch (error) {
+      console.error('Error starting proctoring system:', error);
+    }
+  }
+
+  private stopProctoringSystem(): void {
+    if (!this.trackingIntegration) {
+      return;
+    }
+    try {
+      this.trackingIntegration.stopTracking();
+      this.trackingIntegration.endSession();
+    } catch (error) {
+      console.error('Error stopping proctoring system:', error);
+    }
+  }
+
+  private handleFullscreenChange = (_event: Event) => {
+    const isCurrentlyFullscreen = this.isInFullscreen();
+    this.isFullscreen = isCurrentlyFullscreen;
+    this.isInFullscreenMode = isCurrentlyFullscreen;
+
+    if (!isCurrentlyFullscreen && this.preventFullscreenExit && this.interviewStarted) {
+      this.showFullscreenWarning = true;
+      setTimeout(() => {
+        this.enterFullscreen().catch(() => this.setupFullscreenClickHandlers());
+      }, 1000);
+    } else if (isCurrentlyFullscreen) {
+      this.showFullscreenWarning = false;
+    }
+  };
+
+  private setupFullscreenClickHandlers(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    this.removeFullscreenClickHandlers();
+    this.document.addEventListener('click', this.fullscreenClickHandler, { once: true });
+    this.document.addEventListener('touchstart', this.fullscreenClickHandler, { once: true });
+    this.fullscreenReenableKeyHandler = (event: KeyboardEvent) => {
+      this.document.removeEventListener('keydown', this.fullscreenReenableKeyHandler!);
+      this.fullscreenReenableKeyHandler = null;
+      this.enterFullscreen().catch(() => {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Fullscreen Notice',
+          detail: 'Please press F11 to enter fullscreen mode for the best experience.'
+        });
+      });
+    };
+    this.document.addEventListener('keydown', this.fullscreenReenableKeyHandler, { once: true });
+  }
+
+  private removeFullscreenClickHandlers(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    this.document.removeEventListener('click', this.fullscreenClickHandler);
+    this.document.removeEventListener('touchstart', this.fullscreenClickHandler);
+    if (this.fullscreenReenableKeyHandler) {
+      this.document.removeEventListener('keydown', this.fullscreenReenableKeyHandler);
+      this.fullscreenReenableKeyHandler = null;
+    }
+  }
+
+  private applyInteractionRestrictions(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    const body = this.document.body;
+    body.style.userSelect = 'none';
+    (body.style as any).webkitUserSelect = 'none';
+    (body.style as any).MozUserSelect = 'none';
+    (body.style as any).msUserSelect = 'none';
+    body.oncontextmenu = (event: Event) => {
+      event.preventDefault();
+      return false;
+    };
+  }
+
+  private clearInteractionRestrictions(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    const body = this.document.body;
+    body.style.userSelect = 'auto';
+    (body.style as any).webkitUserSelect = 'auto';
+    (body.style as any).MozUserSelect = 'auto';
+    (body.style as any).msUserSelect = 'auto';
+    body.oncontextmenu = null;
+  }
+
+  private isInFullscreen(): boolean {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+    const doc: any = this.document;
+    return !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+  }
+
+  returnToFullscreen(): void {
+    this.showFullscreenWarning = false;
+    this.enterFullscreen().catch(() => this.setupFullscreenClickHandlers());
+  }
+  
   // Cleanup
   ngOnDestroy(): void {
+    this.stopProctoringSystem();
+    this.preventFullscreenExit = false;
+    this.showFullscreenWarning = false;
+    this.clearInteractionRestrictions();
+    this.removeFullscreenClickHandlers();
+    if (isPlatformBrowser(this.platformId)) {
+      this.document.removeEventListener('fullscreenchange', this.handleFullscreenChange);
+      (this.document as any).removeEventListener?.('webkitfullscreenchange', this.handleFullscreenChange);
+      (this.document as any).removeEventListener?.('mozfullscreenchange', this.handleFullscreenChange);
+      (this.document as any).removeEventListener?.('MSFullscreenChange', this.handleFullscreenChange);
+    }
     if (this.interval) {
       clearInterval(this.interval);
     }

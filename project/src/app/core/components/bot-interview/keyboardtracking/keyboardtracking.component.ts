@@ -42,6 +42,7 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
   
   @Output() violationDetected = new EventEmitter<KeyboardViolationEvent>();
   @Output() warningTriggered = new EventEmitter<string>();
+  @Output() activityDetected = new EventEmitter<void>();
   
   private isActive = false;
   public violations: KeyboardViolationEvent[] = [];
@@ -70,6 +71,8 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
   private readonly BLUR_SCREENSHOT_THRESHOLD = 500;
   private readonly MAX_BLUR_COUNT = 3; 
   private clipboardImageDetected = false;
+  private lastActivityEmit = 0;
+  private readonly ACTIVITY_EMIT_COOLDOWN = 200; // ms
 
   constructor(private botViolationTrackingService: BotViolationTrackingService) {}
 
@@ -98,6 +101,7 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
   @HostListener('window:keydown', ['$event'])
   handleKeyDown(event: KeyboardEvent): void {
     if (!this.isActive || !this.isEnabled) return;
+    this.emitActivitySignal();
 
     // PRIORITY: Prevent refresh attempts FIRST (before other checks)
     // Check for all refresh combinations and prevent immediately
@@ -436,6 +440,14 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     this.captureViolation(violation);
     
     this.triggerWarning(violation);
+  }
+
+  private emitActivitySignal(): void {
+    const now = Date.now();
+    if (now - this.lastActivityEmit >= this.ACTIVITY_EMIT_COOLDOWN) {
+      this.lastActivityEmit = now;
+      this.activityDetected.emit();
+    }
   }
 
   private logViolation(violation: KeyboardViolationEvent): void {

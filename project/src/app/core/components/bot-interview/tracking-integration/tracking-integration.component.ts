@@ -44,6 +44,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   @Input() isFacialTracking: boolean = false;
   @Input() examDurationMinutes: number = 30;
   @Input() preloadedMediaPipe: any = null;
+  @Input() allowKeyboardGlance: boolean = false;
   
   @Output() violationDetected = new EventEmitter<ProctoringViolationEvent>();
   @Output() warningTriggered = new EventEmitter<string>();
@@ -84,6 +85,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   // Current performance profile
   public currentProfile: PerformanceProfile | null = null;
   public showPerformanceStats = false; // Set to true during development/testing
+  public recentKeyboardActivity = false;
   
   // Performance stats for display
   public performanceStats = {
@@ -97,6 +99,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   private processingInterval = 66; // Default to MEDIUM profile
   private violationCheckInterval = 1000;
   private statsUpdateHandle: any;
+  private keyboardActivityTimeout: any;
 
   constructor(
     private botViolationTrackingService: BotViolationTrackingService,
@@ -153,6 +156,10 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
     this.terminateProctoringSession();
     if (this.botViolationTrackingService.isSessionActive()) {
       this.botViolationTrackingService.endSession('PANEL_CLOSED');
+    }
+    if (this.keyboardActivityTimeout) {
+      clearTimeout(this.keyboardActivityTimeout);
+      this.keyboardActivityTimeout = null;
     }
   }
 
@@ -1306,5 +1313,15 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
    */
   public setAdaptiveMode(enabled: boolean): void {
     this.adaptivePerf.setAdaptiveAdjustment(enabled);
+  }
+
+  onKeyboardActivity(): void {
+    this.recentKeyboardActivity = true;
+    if (this.keyboardActivityTimeout) {
+      clearTimeout(this.keyboardActivityTimeout);
+    }
+    this.keyboardActivityTimeout = setTimeout(() => {
+      this.recentKeyboardActivity = false;
+    }, 5000);
   }
 } 
