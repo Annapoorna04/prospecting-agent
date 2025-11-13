@@ -156,18 +156,11 @@
                 </button>
 
 
-                <!-- Schedule Bot Interview Manually Button - show only for Shortlisted status and Bot interview type -->
+                <!-- Schedule Bot/Coding Test Button - show only for Shortlisted status and Bot/Coding Test interview types -->
                 <button
-                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotInterview(appliedListData)"
+                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotOrCodingTest(appliedListData)"
                   class="schedule-bot-interview-btn" (click)="openConfirmationDialog(appliedListData)">
-                  <span class="schedule-bot-interview-text">Schedule e-bot Interview</span>
-                </button>
-
-                <!-- Schedule Coding Test Button - show only for Shortlisted status and Coding Test interview type -->
-                <button
-                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isCodingTest(appliedListData)"
-                  class="schedule-bot-interview-btn" (click)="openConfirmationDialog(appliedListData)">
-                  <span class="schedule-bot-interview-text">Schedule Coding Test</span>
+                  <span class="schedule-bot-interview-text">{{ getScheduleButtonText(appliedListData) }}</span>
                 </button>
 
                 <!-- Reinitiate Bot Interview Button - show only for Bot interviews with pending/noshow status -->

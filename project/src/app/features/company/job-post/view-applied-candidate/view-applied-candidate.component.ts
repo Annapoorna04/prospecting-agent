@@ -2150,8 +2150,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           const selectedInterviewType = this.masterData.interviewTypes.find(
             type => type.interviewTypeID === e.currentRound
           );
-          if (selectedInterviewType && ["Virtual", "Coding Test"].includes(selectedInterviewType.interviewTypeName)) {
+          if (
+            selectedInterviewType &&
+            ["Virtual", "Coding Test"].includes(selectedInterviewType.interviewTypeName) &&
+            !e.interviewType
+          ) {
             e.interviewType = selectedInterviewType.interviewTypeID;
+          }
+          if (!e.interviewTypeName && selectedInterviewType) {
             e.interviewTypeName = selectedInterviewType.interviewTypeName;
           }
           let formObject = { ...e }
@@ -4140,6 +4146,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   // Method to get the schedule button text based on interview type
   getScheduleButtonText(appliedListData: any): string {
+    if (this.isBotInterview(appliedListData)) {
+      return 'Schedule e-bot Interview';
+    }
     if (this.isCodingTest(appliedListData)) {
       return 'Schedule Coding Test';
     }
