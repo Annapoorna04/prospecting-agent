@@ -185,7 +185,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       maxSalary: [null],
       jobPostedTime: ['6months'],
       sortBy: ['postedDate'], // default for applied header UX
-      sortOrder: ['asc'],
+      sortOrder: ['desc'],
       pageOffSet: [1],
       pageSize: [this.pageSize],
       searchParam: ['']
