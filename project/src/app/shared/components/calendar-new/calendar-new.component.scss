@@ -1,3 +1,15 @@
+:host ::ng-deep .fc-event.outlook-busy-event,
+:host ::ng-deep .fc-bg-event.outlook-busy-event,
+:host ::ng-deep .fc-daygrid-event.outlook-busy-event {
+  background: rgba(193, 107, 71, 0.25) !important;
+  border: 1px solid rgba(193, 107, 71, 0.45) !important;
+  pointer-events: none;
+}
+
+:host ::ng-deep .fc-event.outlook-busy-event .fc-event-title,
+:host ::ng-deep .fc-daygrid-event.outlook-busy-event .fc-event-title {
+  display: none;
+}
 // CSS Custom Properties for Blue and Green Color Schemesfc-daygrid-event
 :host {
   --Blue-50: #EBF9FF;
@@ -1728,7 +1740,7 @@
 
     // Existing Availability Section
     .existing-availability {
-      padding: 0 20px 20px 20px;
+      padding: 10px 20px 20px 20px;
 
       .availability-header {
         display: flex;
@@ -2031,8 +2043,8 @@
       display: flex;
       align-items: center;
       gap: 16px;
-      border-radius: 8px;
-      border: 0.6px solid var(--Primary-Green, #22BD52);
+      flex-wrap: wrap;
+      justify-content: flex-end;
 
       @media (max-width: 768px) {
         flex-direction: column;
@@ -2040,12 +2052,44 @@
         align-items: stretch;
       }
 
+      .calendar-status-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        height: 34px;
+        border-radius: 24px;
+        border: 1px solid rgba(198, 198, 198, 0);
+        background: #FFE7DD;
+
+        &__dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #C16B47;
+          flex-shrink: 0;
+        }
+
+        &__text {
+          font-family: 'Poppins', sans-serif;
+          font-size: 10px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: 34px;
+          color: var(--Text-Paragraph, #444);
+        }
+      }
+
+      .view-toggle-wrapper {
+        display: flex;
+        border-radius: 8px;
+        border: 0.6px solid var(--Primary-Green, #22BD52);
+        background: #f8f9fa;
+        padding: 2px;
+      }
+
       .view-toggle {
         display: flex;
-        background: #f8f9fa;
-        border-radius: 8px;
-        padding: 2px;
-        
 
         .toggle-btn {
           background: transparent;

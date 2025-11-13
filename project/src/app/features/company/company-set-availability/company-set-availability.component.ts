@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { UserService } from '../../../shared/services/user.service';
 import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
@@ -9,14 +9,26 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
 import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.guard';
 import { Location } from '@angular/common';
+import { MsalService } from '@azure/msal-angular';
+import { EventMessage, EventType } from '@azure/msal-browser';
+import { CalendarHeaderBadge } from '../../../shared/components/calendar-new/calendar-new.component';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
+import { EventInput } from '@fullcalendar/core';
 // Removed WeeklyHoursComponent import since we're only using calendar now
+
+type AvailabilitySlot = {
+  email: string;
+  availabilityView?: string;
+  busy?: Array<{ start?: string; end?: string; subject?: string }>;
+};
 
 @Component({
   selector: 'hb-company-set-availability',
   templateUrl: './company-set-availability.component.html',
   styleUrl: './company-set-availability.component.scss'
 })
-export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeactivate {
+export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   // Removed WeeklyHoursComponent reference since we're only using calendar now
   companyUsers: any;
   timeZone = [{
@@ -46,6 +58,13 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
   fetchedData: any;
   isRescheduled: boolean = false;
   loginData: any;
+  isOutlookConnected = false;
+  headerStatusBadge: CalendarHeaderBadge | null = null;
+  private msalCallbackId: string | null = null;
+  colleagueEmails = '';
+  outlookBusyEvents: EventInput[] = [];
+  private calendarRangeStart?: string;
+  private calendarRangeEnd?: string;
   
   // Store UTC offset from availability service for time conversion
   utcOffset: string = '+00:00';
@@ -60,15 +79,144 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
     private router: Router, private activatedRoute: ActivatedRoute,
     private toastService: MessageService,
     private commonService: CommonService,
-    private location: Location) { }
+    private location: Location,
+    private msalService: MsalService,
+    private http: HttpClient) { }
 
 
   ngOnInit(): void {
     this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability';
     this.loginData = this.userService.getLoginData();
+    this.updateOutlookConnectionStatus();
+    this.registerMsalEvents();
     if (typeof this.loginData === 'object') {
       this.fetchAvailability('calendar') // Default to calendar view
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.msalCallbackId) {
+      this.msalService.instance.removeEventCallback(this.msalCallbackId);
+      this.msalCallbackId = null;
+    }
+  }
+
+  private updateOutlookConnectionStatus(): void {
+    this.isOutlookConnected = !!this.msalService.instance.getActiveAccount();
+    this.syncHeaderStatusBadge();
+    if (!this.isOutlookConnected) {
+      this.outlookBusyEvents = [];
+    }
+  }
+
+  private registerMsalEvents(): void {
+    this.msalCallbackId = this.msalService.instance.addEventCallback((event: EventMessage) => {
+      if (event.eventType === EventType.LOGIN_SUCCESS || event.eventType === EventType.ACQUIRE_TOKEN_SUCCESS) {
+        this.updateOutlookConnectionStatus();
+      }
+
+      if (event.eventType === EventType.LOGOUT_SUCCESS) {
+        this.isOutlookConnected = false;
+        this.syncHeaderStatusBadge();
+        this.outlookBusyEvents = [];
+      }
+    });
+  }
+
+  private syncHeaderStatusBadge(): void {
+    this.headerStatusBadge = this.isOutlookConnected
+      ? {
+        text: 'Connected Outlook',
+        dotColor: '#C16B47',
+        backgroundColor: '#FFE7DD',
+        textColor: 'var(--Text-Paragraph, #444)'
+      }
+      : null;
+  }
+
+  loadOutlookAvailability(): void {
+    const emails = this.colleagueEmails
+      .split(',')
+      .map(email => email.trim())
+      .filter(Boolean);
+
+    if (!emails.length) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Missing emails',
+        detail: 'Enter at least one colleague email to continue.'
+      });
+      return;
+    }
+
+    if (!this.isOutlookConnected) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Sign in required',
+        detail: 'Connect Microsoft Outlook to load availability.'
+      });
+      return;
+    }
+
+    const startRange = this.createRangeBoundary(this.calendarRangeStart, 10);
+    const endRange = this.createRangeBoundary(this.calendarRangeEnd ?? this.calendarRangeStart, 22);
+
+    const payload = {
+      emails,
+      start: startRange.toISOString(),
+      end: endRange.toISOString(),
+      timeZone: "",
+      intervalMinutes: 30
+    };
+
+    this.http
+      .post<AvailabilitySlot[]>(`${environment.aggBaseUrl}/ScheduleInterview/getoutlookavailibility`, payload)
+      .subscribe({
+        next: response => {
+          this.outlookBusyEvents = this.transformOutlookBusySlots(response ?? []);
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Availability ready',
+            detail: 'Outlook busy slots added to your calendar.'
+          });
+        },
+        error: () => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Availability failed',
+            detail: 'Unable to retrieve colleague availability.'
+          });
+        }
+      });
+  }
+
+  private transformOutlookBusySlots(slots: AvailabilitySlot[]): EventInput[] {
+    const events: EventInput[] = [];
+
+    slots.forEach(slot => {
+      slot.busy?.forEach(busy => {
+        if (!busy.start || !busy.end) {
+          return;
+        }
+
+        events.push({
+          id: `outlook-${slot.email}-${busy.start}-${busy.end}`,
+          title: slot.email,
+          start: busy.start,
+          end: busy.end,
+          allDay: false,
+          display: 'background'
+        });
+      });
+    });
+
+    return events;
+  }
+
+  private createRangeBoundary(rawValue: string | undefined, hour: number): Date {
+    const base = rawValue ? new Date(rawValue) : new Date();
+    base.setHours(hour, 0, 0, 0);
+    return base;
   }
 
   fetchAvailability(mode?: any) {
@@ -122,6 +270,8 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
   setActiveData(e: any) {
     this.currentActiveMonth = e.month
     this.currentActiveYear = e.year
+    this.calendarRangeStart = e.start;
+    this.calendarRangeEnd = e.end;
   }
 
   // Removed onTabChange since we no longer have tabs
@@ -389,5 +539,4 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
 
     return convertedData;
   }
-
 }

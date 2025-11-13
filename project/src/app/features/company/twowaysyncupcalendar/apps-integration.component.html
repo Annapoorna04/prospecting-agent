@@ -1,0 +1,30 @@
+<div class="apps-integration">
+  <div class="integration-header">
+    <div class="title">
+      <h2>Interview Schedule</h2>
+      <p>Select an integration to manage interview calendar sync and availability sharing for your team.</p>
+    </div>
+
+    <div *ngIf="loggedIn" class="status-pill">
+      <span class="status-indicator"></span>
+      Connected to Microsoft Outlook
+    </div>
+  </div>
+
+  <div class="app-launchers">
+    <button
+      type="button"
+      class="app-card"
+      (click)="login()"
+      [attr.aria-label]="loggedIn ? 'Manage Microsoft Outlook connection' : 'Connect Microsoft Outlook'"
+    >
+      <img src="assets/images-v2/outlook.svg" alt="Microsoft Outlook" />
+      <span class="app-name">Microsoft Outlook</span>
+      <span *ngIf="loggedIn" class="app-status">Connected</span>
+    </button>
+  </div>
+
+  <ng-container *ngIf="loggedIn">
+  </ng-container>
+</div>
+

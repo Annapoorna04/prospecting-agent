@@ -21,5 +21,17 @@ export const environment = {
     scope: 'r_basicprofile openid profile email'
   },
   showOldHiperBrainsToggle: false,
-  oldHiperBrainsUrl: 'https://qa.hiperbrains.com'
+  oldHiperBrainsUrl: 'https://qa.hiperbrains.com',
+  featureFlags: {
+    twowaysyncupcalendar: true
+  },
+  microsoftAuth: {
+    clientId: 'b86a6136-fdff-4e22-b8ff-4fc914e8f23a',
+    authority: 'https://login.microsoftonline.com/d88524c5-2999-4aac-a82a-115ca2a19ad5',
+    redirectUri: 'https://qa.hiperbrains.com',
+    scopes: ['User.Read', 'Calendars.ReadWrite']
+  },
+  calendarApi: {
+    baseUrl: 'https://hbaggregator.hiperbraindemo.com/api/calendar'
+  }
 };

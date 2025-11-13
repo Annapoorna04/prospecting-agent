@@ -21,5 +21,17 @@ export const environment = {
   },
   videocallingBaseUrl: 'https://videocalling.hiperbrains.com',
   showOldHiperBrainsToggle: false,
-  oldHiperBrainsUrl: 'https://portal.hiperbrains.com'
+  oldHiperBrainsUrl: 'https://portal.hiperbrains.com',
+  featureFlags: {
+    twowaysyncupcalendar: true
+  },
+  microsoftAuth: {
+    clientId: 'b86a6136-fdff-4e22-b8ff-4fc914e8f23a',
+    authority: 'https://login.microsoftonline.com/d88524c5-2999-4aac-a82a-115ca2a19ad5',
+    redirectUri: 'https://portal.hiperbrains.com',
+    scopes: ['User.Read', 'Calendars.ReadWrite']
+  },
+  calendarApi: {
+    baseUrl: 'https://aggregator.hiperbrains.com/api/calendar'
+  }
 };

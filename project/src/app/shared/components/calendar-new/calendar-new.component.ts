@@ -56,6 +56,13 @@ interface CustomRRuleOptions {
   until: string;
 }
 
+export interface CalendarHeaderBadge {
+  text: string;
+  dotColor?: string;
+  backgroundColor?: string;
+  textColor?: string;
+}
+
 
 @Component({
   selector: 'hb-calendar-new',
@@ -75,6 +82,21 @@ export class CalendarNewComponent implements OnInit {
   @Input() fromRedirection: boolean = false
   @Input() token: any = null
   @Input() isCandidate: boolean = false
+  @Input() headerStatusBadge: CalendarHeaderBadge | null = null
+  private externalBusyEventsInternal: EventInput[] = []
+
+  @Input()
+  set externalBusyEvents(value: EventInput[] | null) {
+    this.externalBusyEventsInternal = value ?? [];
+    this.calendarOptions.update(options => ({
+      ...options,
+      events: this.convertAvailabilityToEvents(this.renderType === 'dayGridMonth' ? 'fetchWeekend' : undefined)
+    }));
+  }
+
+  get externalBusyEvents(): EventInput[] {
+    return this.externalBusyEventsInternal;
+  }
   showDateAvailability = false
   showWeekAvailability = false
   
@@ -679,6 +701,14 @@ export class CalendarNewComponent implements OnInit {
       }
     });
     
+    if (this.externalBusyEventsInternal?.length) {
+      const busyEvents = this.externalBusyEventsInternal.map(event => ({
+        ...event,
+        classNames: [...(event.classNames ?? []), 'outlook-busy-event']
+      }));
+      return [...events, ...busyEvents];
+    }
+
     return events;
   }
 
@@ -1524,7 +1554,14 @@ export class CalendarNewComponent implements OnInit {
     innerFo.weeklyReset = true
     formObject.userAvailabilityDateTime.push(innerFo)
     formObject.dataChangedToUtc = true
-    this.currentStatus.emit({ month: this.currentActiveMonth, year: this.currentActiveYear })
+    const rangeStart = this.selectedStartDate instanceof Date ? this.selectedStartDate.toISOString() : this.selectedStartDate;
+    const rangeEnd = this.selectedEndDate instanceof Date ? this.selectedEndDate.toISOString() : this.selectedEndDate;
+    this.currentStatus.emit({
+      month: this.currentActiveMonth,
+      year: this.currentActiveYear,
+      start: rangeStart,
+      end: rangeEnd
+    })
     this.payload.emit(formObject);
   }
 
@@ -2857,7 +2894,14 @@ export class CalendarNewComponent implements OnInit {
     
 
 
-    this.currentStatus.emit({ month: this.currentActiveMonth, year: this.currentActiveYear })
+    const rangeStart = this.selectedStartDate instanceof Date ? this.selectedStartDate.toISOString() : this.selectedStartDate;
+    const rangeEnd = this.selectedEndDate instanceof Date ? this.selectedEndDate.toISOString() : this.selectedEndDate;
+    this.currentStatus.emit({
+      month: this.currentActiveMonth,
+      year: this.currentActiveYear,
+      start: rangeStart,
+      end: rangeEnd
+    })
     if (this.isDateEmpty && formObject.userAvailabilityDateTime.length == 0 && formObject.userAvailabilityDayTime.length == 0) {
       let fo = {
         date: this.convertToDateISOString(this.selectedCalendarDate),

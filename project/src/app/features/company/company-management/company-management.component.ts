@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CompanyService } from '../services/company.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'hb-company-management',
@@ -14,6 +15,7 @@ export class CompanyManagementComponent implements OnInit {
   hasAccessRoleManagement: boolean = false;
   hasAccessUserManagement: boolean = false;
   hasAccessCompanyProfile: boolean = false;
+  hasAccessAppsIntegration: boolean = false;
 
   constructor(public companyService: CompanyService) {}
 
@@ -23,6 +25,7 @@ export class CompanyManagementComponent implements OnInit {
     this.hasAccessRoleManagement = this.companyService.getRoleManagementPrivilege(3, 'Update');
     this.hasAccessUserManagement = !this.companyService.getRoleManagementPrivilege(3, 'No Access');
     this.hasAccessCompanyProfile = !this.companyService.getRoleManagementPrivilege(7, 'No Access');
+    this.hasAccessAppsIntegration = !!environment.featureFlags?.twowaysyncupcalendar && this.companyService.isCompanyAdminUser();
     
     this.setDefaultActiveTab();
   }
@@ -49,6 +52,8 @@ export class CompanyManagementComponent implements OnInit {
         return this.canAccessUserManagement();
       case 'company-profile':
         return this.canAccessCompanyProfile();
+      case 'apps-integration':
+        return this.canAccessAppsIntegration();
       default:
         return false;
     }
@@ -64,6 +69,8 @@ export class CompanyManagementComponent implements OnInit {
       this.activeTab = 'user-management';
     } else if (this.canAccessRoleManagement()) {
       this.activeTab = 'role-management';
+    } else if (this.canAccessAppsIntegration()) {
+      this.activeTab = 'apps-integration';
     }
   }
 
@@ -84,11 +91,16 @@ export class CompanyManagementComponent implements OnInit {
     return this.hasAccessCompanyProfile;
   }
 
+  canAccessAppsIntegration(): boolean {
+    return this.hasAccessAppsIntegration;
+  }
+
   // Check if user has access to any tab
   hasAnyAccess(): boolean {
     return this.canAccessBilling() || 
            this.canAccessRoleManagement() || 
            this.canAccessUserManagement() || 
-           this.canAccessCompanyProfile();
+           this.canAccessCompanyProfile() ||
+           this.canAccessAppsIntegration();
   }
 }

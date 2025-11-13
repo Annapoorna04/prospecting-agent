@@ -68,6 +68,7 @@ import { MessageService } from 'primeng/api';
 import { PendingActionComponent } from './company-dashboard/dashboard-pages/pending-action/pending-action.component';
 import { InterviewsUpcomingInterviewsComponent } from './company-dashboard/dashboard-pages/upcoming-interviews/interviews-upcoming-interviews/interviews-upcoming-interviews.component';
 import { InterviewerService } from '../interviewer/interviewer.service';
+import { CompanyAppsIntegrationComponent } from './twowaysyncupcalendar/apps-integration.component';
 
 
 @NgModule({
@@ -131,9 +132,18 @@ import { InterviewerService } from '../interviewer/interviewer.service';
     ScheduleInterViewTZV02Component,
     PerformanceStatisticsComponent,
     PendingActionComponent,
-    InterviewsUpcomingInterviewsComponent
+    InterviewsUpcomingInterviewsComponent,
+    CompanyAppsIntegrationComponent
   ],
-  imports: [ SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule, FormsModule ],
+  imports: [
+    SharedModule,
+    CompanyRoutingModule,
+    FullCalendarModule,
+    NgxEchartsDirective,
+    MaterialModule,
+    OverlayPanelModule,
+    FormsModule
+  ],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,
@@ -151,6 +161,11 @@ import { InterviewerService } from '../interviewer/interviewer.service';
     PendingActionComponent,
     PendingProfileInformationComponent
   ],
-  providers: [ CompanyService, CountryService, MessageService, InterviewerService ],
+  providers: [
+    CompanyService,
+    CountryService,
+    MessageService,
+    InterviewerService
+  ],
 })
 export class CompanyModule { }

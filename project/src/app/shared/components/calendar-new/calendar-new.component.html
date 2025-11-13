@@ -21,6 +21,8 @@
         Add Availability
       </button>
       
+      <ng-content select="[assistant-block]"></ng-content>
+      
       <!-- Existing Availability Section -->
       <div class="existing-availability">
         <div class="availability-header">
@@ -77,13 +79,34 @@
       </div>
       
       <div class="header-right-section">
-        <div class="view-toggle">
-          <button class="toggle-btn" [class.active]="currentView === 'week'" (click)="switchToWeekView()">
-            Week
-          </button>
-          <button class="toggle-btn" [class.active]="currentView === 'month'" (click)="switchToMonthView()">
-            Month
-          </button>
+        <ng-container *ngIf="headerStatusBadge as badge">
+          <div
+            class="calendar-status-badge"
+            [ngStyle]="{
+              background: badge.backgroundColor || '#FFE7DD'
+            }"
+          >
+            <span
+              class="calendar-status-badge__dot"
+              [ngStyle]="{ background: badge.dotColor || '#C16B47' }"
+            ></span>
+            <span
+              class="calendar-status-badge__text"
+              [ngStyle]="{ color: badge.textColor || 'var(--Text-Paragraph, #444)' }"
+            >
+              {{ badge.text }}
+            </span>
+          </div>
+        </ng-container>
+        <div class="view-toggle-wrapper">
+          <div class="view-toggle">
+            <button class="toggle-btn" [class.active]="currentView === 'week'" (click)="switchToWeekView()">
+              Week
+            </button>
+            <button class="toggle-btn" [class.active]="currentView === 'month'" (click)="switchToMonthView()">
+              Month
+            </button>
+          </div>
         </div>
       </div>
     </div>

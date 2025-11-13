@@ -1,4 +1,4 @@
-import { ApplicationConfig, importProvidersFrom } from '@angular/core';
+import { ApplicationConfig, APP_INITIALIZER, importProvidersFrom } from '@angular/core';
 import { DefaultUrlSerializer, InMemoryScrollingFeature, InMemoryScrollingOptions, UrlSerializer, UrlTree, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 import { BrowserModule, provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
@@ -18,6 +18,8 @@ import { demoInterceptor } from './core/helpers/auth.interceptor';
 import { MessageService } from 'primeng/api';
 import { domainUrlInterceptor } from './core/helpers/domain-url.interceptor';
 import {provideEnvironmentNgxMask} from 'ngx-mask'
+import { MsalModule, MSAL_INSTANCE } from '@azure/msal-angular';
+import { InteractionType, IPublicClientApplication, PublicClientApplication } from '@azure/msal-browser';
 
 export default class CustomUrlSerializer implements UrlSerializer {
   private _defaultUrlSerializer: DefaultUrlSerializer = new DefaultUrlSerializer();
@@ -42,6 +44,29 @@ const scrollConfig: InMemoryScrollingOptions = {
 const inMemoryScrollingFeature: InMemoryScrollingFeature =
   withInMemoryScrolling(scrollConfig);
 
+export function msalInstanceFactory(): IPublicClientApplication {
+  const authConfig = environment.microsoftAuth ?? {};
+  const redirectUri =
+    authConfig.redirectUri ?? (typeof window !== 'undefined' ? window.location.origin : '/');
+
+  return new PublicClientApplication({
+    auth: {
+      clientId: authConfig.clientId ?? '',
+      authority: authConfig.authority ?? 'https://login.microsoftonline.com/common',
+      redirectUri,
+      navigateToLoginRequestUrl: false
+    },
+    cache: {
+      cacheLocation: 'localStorage',
+      storeAuthStateInCookie: false
+    }
+  });
+}
+
+export function initializeMsal(instance: IPublicClientApplication) {
+  return () => instance.initialize();
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideToastr(),
@@ -56,10 +81,33 @@ export const appConfig: ApplicationConfig = {
       logOnly: environment.production
     }),
     MessageService,
-    importProvidersFrom(BrowserAnimationsModule, BrowserModule, HttpClientModule),
+    importProvidersFrom(
+      BrowserAnimationsModule,
+      BrowserModule,
+      HttpClientModule,
+      MsalModule.forRoot(
+        msalInstanceFactory(),
+        {
+          interactionType: InteractionType.Popup,
+          authRequest: {
+            scopes: environment.microsoftAuth?.scopes ?? ['User.Read', 'Calendars.ReadWrite']
+          }
+        },
+        {
+          interactionType: InteractionType.Popup,
+          protectedResourceMap: new Map()
+        }
+      )
+    ),
     { provide: UrlSerializer, useClass: CustomUrlSerializer },
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
     provideMessaging(() => getMessaging()),
     provideFirestore(() => getFirestore()),
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeMsal,
+      deps: [MSAL_INSTANCE],
+      multi: true
+    }
   ]
 };

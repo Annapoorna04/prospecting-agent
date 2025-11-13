@@ -60,6 +60,25 @@ export class CompanyService {
 
   }
 
+  isCompanyAdminUser(): boolean {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+
+    const rawLoginData = localStorage.getItem('loginData');
+    if (!rawLoginData) {
+      return false;
+    }
+
+    try {
+      const parsedData = JSON.parse(rawLoginData);
+      const userType = parsedData?.userType?.[0];
+      return typeof userType === 'string' && userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN';
+    } catch {
+      return false;
+    }
+  }
+
   getRoleManagementPrivilege(featureId: any, featurename?: any, checkmail?: any): boolean {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData');

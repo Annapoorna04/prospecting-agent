@@ -42,6 +42,12 @@
               *ngIf="canAccessCompanyProfile()">
         Company profile
       </button>
+      <button class="tab-button"
+              [class.active]="isActiveTab('apps-integration')"
+              (click)="setActiveTab('apps-integration')"
+              *ngIf="canAccessAppsIntegration()">
+        Apps Integration
+      </button>
     </div>
   </div>
 
@@ -67,6 +73,11 @@
       <div class="content-placeholder">
         <hb-view-company-profile></hb-view-company-profile>
       </div>
+    </div>
+
+    <!-- Apps Integration Tab -->
+    <div *ngIf="isActiveTab('apps-integration') && canAccessAppsIntegration()" class="tab-panel">
+      <hb-company-apps-integration></hb-company-apps-integration>
     </div>
   </div>
 </div>
