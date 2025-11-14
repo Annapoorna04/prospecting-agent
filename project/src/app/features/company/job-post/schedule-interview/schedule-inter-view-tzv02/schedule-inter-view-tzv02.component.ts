@@ -36,6 +36,7 @@ interface Interviewer {
   available?: boolean;
   availableSlots: any[];
   matchingSlots: any[];
+  outlookSlots?: any[];
   userAvailabilityDateTime?: any[];
   userAvailabilityDayTime?: any[];
   userProfiles?: any;
@@ -524,6 +525,9 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   isLoadingInterviewers = false;
   interviewerLoadError = false;
   highlightedInterviewerEmail: string | null = null;
+  isRefreshingOutlookSlots = false;
+  outlookBusySlots: Record<string, string[]> = {};
+  refreshingOutlookForEmails: Set<string> = new Set();
   
   // Infinite scroll pagination properties
   currentPage = 1;
@@ -5104,5 +5108,205 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     this.toggleInterviewerSelection(interviewer);
     // Trigger change detection for template bindings
     this.selectedFreelanceInterviewers = [...this.selectedFreelanceInterviewers];
+  }
+
+  isRefreshingOutlookSlotsForInterviewer(email: string | undefined): boolean {
+    return email ? this.refreshingOutlookForEmails.has(email) : false;
+  }
+
+  refreshOutlookSlotsForInterviewer(
+    interviewer: Interviewer,
+    options: { showToast?: boolean; onComplete?: () => void } = {}
+  ): void {
+    const { showToast = true, onComplete } = options;
+
+    if (!interviewer.email) {
+      if (showToast) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Email required',
+          detail: 'Interviewer email is required to refresh Outlook availability.'
+        });
+      }
+      onComplete?.();
+      return;
+    }
+
+    const email = interviewer.email;
+    if (!this.refreshingOutlookForEmails.has(email)) {
+      this.refreshingOutlookForEmails.add(email);
+      this.cdr.detectChanges();
+    }
+
+    // Get the selected date or use today
+    const selectedDate = this.selectedDateQuick || new Date();
+    const startOfDay = new Date(selectedDate);
+    startOfDay.setHours(10, 0, 0, 0);
+    const endOfDay = new Date(selectedDate);
+    endOfDay.setHours(22, 0, 0, 0);
+
+    // Get timezone from interviewer or use default
+    const timeZone = interviewer.timeZoneName || interviewer.timezone || "";
+
+    const payload = {
+      emails: [email],
+      start: startOfDay.toISOString(),
+      end: endOfDay.toISOString(),
+      timeZone: timeZone,
+      intervalMinutes: 30
+    };
+
+    const finalize = () => {
+      this.refreshingOutlookForEmails.delete(email);
+      this.cdr.detectChanges();
+      onComplete?.();
+    };
+
+    this.companyService.getoutlookavailability(payload).subscribe({
+      next: (response: any[]) => {
+        // Calculate non-busy slots from busy slots
+        const outlookSlots = this.calculateNonBusySlots(response, selectedDate, startOfDay, endOfDay);
+        
+        // Update the interviewer's outlook slots
+        const interviewerIndex = this.allInterviewers.findIndex(iv => iv.email === email);
+        if (interviewerIndex !== -1) {
+          this.allInterviewers[interviewerIndex].outlookSlots = outlookSlots;
+        }
+
+        // Also update in selected freelancers if present
+        const selectedIndex = this.selectedFreelanceInterviewers.findIndex(iv => iv.email === email);
+        if (selectedIndex !== -1) {
+          this.selectedFreelanceInterviewers[selectedIndex].outlookSlots = outlookSlots;
+        }
+
+        finalize();
+
+        if (showToast) {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Outlook availability refreshed',
+            detail: `Outlook availability updated for ${interviewer.name || email}`
+          });
+        }
+      },
+      error: () => {
+        finalize();
+
+        if (showToast) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Refresh failed',
+            detail: 'Unable to refresh Outlook availability. Please try again.'
+          });
+        }
+      }
+    });
+  }
+
+  refreshOutlookSlots(): void {
+    if (this.isRefreshingOutlookSlots) {
+      return;
+    }
+
+    const interviewersWithEmail = this.allInterviewers.filter(iv => iv.email);
+
+    if (!interviewersWithEmail.length) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'No interviewers found',
+        detail: 'No interviewer emails available to refresh Outlook availability.'
+      });
+      return;
+    }
+
+    this.isRefreshingOutlookSlots = true;
+    this.cdr.detectChanges();
+
+    let remaining = interviewersWithEmail.length;
+    const onComplete = () => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        this.isRefreshingOutlookSlots = false;
+        this.cdr.detectChanges();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Outlook availability refreshed',
+          detail: 'Outlook availability updated for available interviewers.'
+        });
+      }
+    };
+
+    interviewersWithEmail.forEach(iv => {
+      this.refreshOutlookSlotsForInterviewer(iv, {
+        showToast: false,
+        onComplete
+      });
+    });
+  }
+
+  private calculateNonBusySlots(
+    busySlotsResponse: any[],
+    selectedDate: Date,
+    startOfDay: Date,
+    endOfDay: Date
+  ): any[] {
+    // Extract all busy time ranges from the response
+    const busyRanges: { start: Date; end: Date }[] = [];
+    
+    busySlotsResponse.forEach(slot => {
+      slot.busy?.forEach((busy: any) => {
+        if (busy.start && busy.end) {
+          busyRanges.push({
+            start: new Date(busy.start),
+            end: new Date(busy.end)
+          });
+        }
+      });
+    });
+
+    // Sort busy ranges by start time
+    busyRanges.sort((a, b) => a.start.getTime() - b.start.getTime());
+
+    // Generate 30-minute slots from 10:00 to 22:00
+    const allSlots: { start: Date; end: Date; label: string }[] = [];
+    const currentSlot = new Date(startOfDay);
+    
+    while (currentSlot < endOfDay) {
+      const slotEnd = new Date(currentSlot);
+      slotEnd.setMinutes(slotEnd.getMinutes() + 30);
+      
+      if (slotEnd <= endOfDay) {
+        const startTime = this.formatTimeFromDate(currentSlot);
+        const endTime = this.formatTimeFromDate(slotEnd);
+        allSlots.push({
+          start: new Date(currentSlot),
+          end: slotEnd,
+          label: `${startTime}-${endTime}`
+        });
+      }
+      
+      currentSlot.setMinutes(currentSlot.getMinutes() + 30);
+    }
+
+    // Filter out busy slots to get available slots
+    const availableSlots = allSlots.filter(slot => {
+      // Check if this slot overlaps with any busy range
+      return !busyRanges.some(busy => {
+        return (slot.start < busy.end && slot.end > busy.start);
+      });
+    });
+
+    // Check if slots are in the past
+    const now = new Date();
+    return availableSlots.map(slot => ({
+      ...slot,
+      isPast: slot.end <= now
+    }));
+  }
+
+  private formatTimeFromDate(date: Date): string {
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
   }
 }

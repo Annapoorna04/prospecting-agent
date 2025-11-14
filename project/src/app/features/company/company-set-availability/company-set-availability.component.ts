@@ -12,10 +12,7 @@ import { Location } from '@angular/common';
 import { MsalService } from '@azure/msal-angular';
 import { EventMessage, EventType } from '@azure/msal-browser';
 import { CalendarHeaderBadge } from '../../../shared/components/calendar-new/calendar-new.component';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
 import { EventInput } from '@fullcalendar/core';
-// Removed WeeklyHoursComponent import since we're only using calendar now
 
 type AvailabilitySlot = {
   email: string;
@@ -80,8 +77,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
     private toastService: MessageService,
     private commonService: CommonService,
     private location: Location,
-    private msalService: MsalService,
-    private http: HttpClient) { }
+    private msalService: MsalService) { }
 
 
   ngOnInit(): void {
@@ -169,8 +165,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
       intervalMinutes: 30
     };
 
-    this.http
-      .post<AvailabilitySlot[]>(`${environment.aggBaseUrl}/ScheduleInterview/getoutlookavailibility`, payload)
+    this.companyService.getoutlookavailability(payload)
       .subscribe({
         next: response => {
           this.outlookBusyEvents = this.transformOutlookBusySlots(response ?? []);

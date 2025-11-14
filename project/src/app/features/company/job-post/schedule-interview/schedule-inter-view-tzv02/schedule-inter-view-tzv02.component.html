@@ -436,6 +436,13 @@
                 </div>
 
                 <div class="iv-right">
+                  <button class="refresh-btn" type="button" 
+                    (click)="refreshOutlookSlotsForInterviewer(iv)"
+                    [disabled]="isRefreshingOutlookSlotsForInterviewer(iv.email)"
+                    [title]="'Refresh Outlook availability'">
+                    <span class="material-symbols-outlined" 
+                      [class.spin]="isRefreshingOutlookSlotsForInterviewer(iv.email)">refresh</span>
+                  </button>
                   <button class="select-btn" type="button" [class.selected]="isFreelancerSelected(iv)"
                     (click)="toggleFreelancerSelection(iv)">
                     <span *ngIf="!isFreelancerSelected(iv)"><img src="assets/images-v2/add-icon.svg" alt="Add interviewer"></span>
@@ -471,6 +478,18 @@
                         ...less
                       </span>
                     </button>
+                  </div>
+                </div>
+
+                <!-- Outlook Slots Section -->
+                <div class="slots" *ngIf="(iv.outlookSlots?.length || 0) > 0">
+                  <div class="slots-title">Outlook Available Slots</div>
+                  <div class="slot-row">
+                    <span class="pill"
+                          *ngFor="let s of iv.outlookSlots"
+                          [class.past]="s.isPast">
+                      {{s.label}}
+                    </span>
                   </div>
                 </div>
               </div>
