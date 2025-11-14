@@ -22,7 +22,7 @@
                         <span class="details-label">Round :
                             <span class="details-value">{{ interview.currentRound }}</span></span>
                     </div>
-                    <div class="details-row interviewer-list-container">
+                    <div class="details-row interviewer-list-container" *ngIf="shouldShowInterviewerSection(interview.interviewType)">
                         <span class="details-label  interviewer-list">Interviewer:</span>
                         <div class="details-value">
                             <ng-container *ngIf="(interview.interviewerDetails?.length || 0) > 0; else noInterviewer">
@@ -81,7 +81,12 @@
                         <span class="icon">
                             <img src="assets/images-v2/Clock_dash.svg" alt="Clock Icon" width="16" height="16" />
                         </span>
-                        <span>{{ interview.localStartTimeStr }} – {{ interview.localEndTimeStr }}</span>
+                        <ng-container *ngIf="isBotOrCodingTest(interview.interviewType); else timeRange">
+                            <span>{{ interview.timeLeftInHoursText || 'Time left: N/A' }}</span>
+                        </ng-container>
+                        <ng-template #timeRange>
+                            <span>{{ interview.localStartTimeStr }} – {{ interview.localEndTimeStr }}</span>
+                        </ng-template>
                     </div>
                     <div class="details-row">
                         <a *ngIf="interview.showJoinNow" class="view-all-btn" [href]="interview.joinLink" target="_blank" rel="noopener">Join Now</a>

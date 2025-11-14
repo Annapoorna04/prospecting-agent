@@ -11,6 +11,7 @@ interface ExtendedInterviewSchedule extends InterviewSchedule {
   showJoinNow?: boolean;
   showReminder?: boolean;
   reminderText?: string;
+  timeLeftInHoursText?: string;
 }
 
 @Component({
@@ -254,7 +255,9 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
   }
   
 
-    return { showJoinNow, showReminder, reminderText };
+    const timeLeftInHoursText = this.calculateTimeLeftLabel(interview, startLocal, nowLocal);
+
+    return { showJoinNow, showReminder, reminderText, timeLeftInHoursText };
   }
 
   convertToLocalDateTime(dateStr: string, startTimeStr: string, endTimeStr: string) {
@@ -503,5 +506,211 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
       case 4: return 'Coding Test';
       default: return '';
     }
+  }
+
+  shouldShowInterviewerSection = (interviewType: number | null | undefined): boolean => {
+    return interviewType !== 1 && interviewType !== 4;
+  };
+
+  isBotOrCodingTest = (interviewType: number | null | undefined): boolean => {
+    return interviewType === 1 || interviewType === 4;
+  };
+
+  private calculateTimeLeftLabel(
+    interview: any,
+    startLocal: Date | null,
+    nowLocal: Date
+  ): string | undefined {
+    if (!this.isBotOrCodingTest(interview?.interviewType)) {
+      return undefined;
+    }
+
+    if (interview?.interviewType === 1) {
+      const botTimeLeft = this.calculateBotTimeLeft(interview, startLocal, nowLocal);
+      return botTimeLeft ?? 'Time left: N/A';
+    }
+
+    if (interview?.interviewType === 4) {
+      const codingTestTimeLeft = this.calculateCodingTestTimeLeft(interview, startLocal, nowLocal);
+      return codingTestTimeLeft ?? 'Time left: N/A';
+    }
+
+    return undefined;
+  }
+
+  private calculateBotTimeLeft(
+    interview: any,
+    startLocal: Date | null,
+    nowLocal: Date
+  ): string | undefined {
+    let millisecondsLeft: number | null = null;
+
+    const activeUntilLocal = this.getDateInIST(interview?.activeUntil);
+    if (activeUntilLocal) {
+      millisecondsLeft = activeUntilLocal.getTime() - nowLocal.getTime();
+    } else if (interview?.botRemainingTime) {
+      millisecondsLeft = this.parseTimeSpanToMilliseconds(interview.botRemainingTime);
+    } else if (startLocal && !isNaN(startLocal.getTime())) {
+      millisecondsLeft = startLocal.getTime() - nowLocal.getTime();
+    }
+
+    if (millisecondsLeft === null) {
+      return undefined;
+    }
+
+    return this.formatTimeLeftDescription(millisecondsLeft);
+  }
+
+  private calculateCodingTestTimeLeft(
+    interview: any,
+    startLocal: Date | null,
+    nowLocal: Date
+  ): string | undefined {
+    let codingStartLocal: Date | null = null;
+
+    if (startLocal && !isNaN(startLocal.getTime())) {
+      codingStartLocal = startLocal;
+    } else {
+      codingStartLocal = this.getCodingTestStartDate(interview);
+    }
+
+    if (!codingStartLocal) {
+      return undefined;
+    }
+
+    const linkActiveDurationMs = 72 * 60 * 60 * 1000;
+    const codingExpiry = new Date(codingStartLocal.getTime() + linkActiveDurationMs);
+    const millisecondsLeft = codingExpiry.getTime() - nowLocal.getTime();
+
+    return this.formatTimeLeftDescription(millisecondsLeft);
+  }
+
+  private getCodingTestStartDate(interview: any): Date | null {
+    const interviewDate = interview?.inteviewDate ? new Date(interview.inteviewDate) : null;
+    if (!interviewDate || isNaN(interviewDate.getTime())) {
+      return null;
+    }
+
+    const parsedTime = this.parseTimeString(interview?.startTime);
+    if (!parsedTime) {
+      return this.getDateInIST(interviewDate);
+    }
+
+    const utcDate = new Date(interviewDate);
+    utcDate.setUTCHours(parsedTime.hour, parsedTime.minute, 0, 0);
+    return this.getDateInIST(utcDate);
+  }
+
+  private parseTimeString(timeStr: string | null | undefined): { hour: number; minute: number } | null {
+    if (!timeStr) {
+      return null;
+    }
+
+    const twelveHourMatch = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (twelveHourMatch) {
+      let hour = parseInt(twelveHourMatch[1], 10);
+      const minute = parseInt(twelveHourMatch[2], 10);
+      const period = twelveHourMatch[3];
+
+      if (period.toUpperCase() === 'PM' && hour !== 12) {
+        hour += 12;
+      }
+      if (period.toUpperCase() === 'AM' && hour === 12) {
+        hour = 0;
+      }
+
+      return { hour, minute };
+    }
+
+    const twentyFourHourMatch = timeStr.match(/(\d+):(\d+)/);
+    if (twentyFourHourMatch) {
+      return {
+        hour: parseInt(twentyFourHourMatch[1], 10),
+        minute: parseInt(twentyFourHourMatch[2], 10)
+      };
+    }
+
+    return null;
+  }
+
+  private parseTimeSpanToMilliseconds(timeSpan: string): number | null {
+    if (!timeSpan) {
+      return null;
+    }
+
+    let days = 0;
+    let timePortion = timeSpan;
+
+    if (timeSpan.includes('.')) {
+      const parts = timeSpan.split('.');
+      if (parts.length === 2) {
+        days = parseInt(parts[0], 10) || 0;
+        timePortion = parts[1];
+      }
+    }
+
+    const timeParts = timePortion.split(':').map(part => parseInt(part, 10));
+    if (timeParts.some(part => isNaN(part))) {
+      return null;
+    }
+
+    let hours = 0;
+    let minutes = 0;
+    let seconds = 0;
+
+    if (timeParts.length === 3) {
+      [hours, minutes, seconds] = timeParts;
+    } else if (timeParts.length === 2) {
+      [hours, minutes] = timeParts;
+    } else if (timeParts.length === 1) {
+      [hours] = timeParts;
+    } else {
+      return null;
+    }
+
+    const totalHours = (days * 24) + hours;
+    const totalMinutes = (totalHours * 60) + minutes;
+    return (totalMinutes * 60 + seconds) * 1000;
+  }
+
+  private formatTimeLeftDescription(millisecondsLeft: number): string {
+    if (isNaN(millisecondsLeft)) {
+      return 'Time left: N/A';
+    }
+
+    if (millisecondsLeft <= 0) {
+      return 'Link expired';
+    }
+
+    const hourInMs = 60 * 60 * 1000;
+
+    if (millisecondsLeft < hourInMs) {
+      return 'Time left: < 1 hour';
+    }
+
+    const hours = Math.ceil(millisecondsLeft / hourInMs);
+
+    if (hours > 48) {
+      const days = Math.ceil(hours / 24);
+      return `Time left: ${days} day${days !== 1 ? 's' : ''}`;
+    }
+
+    return `Time left: ${hours} hour${hours !== 1 ? 's' : ''}`;
+  }
+
+  private getDateInIST(dateInput: string | Date | null | undefined): Date | null {
+    if (!dateInput) {
+      return null;
+    }
+
+    const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+    if (!(date instanceof Date) || isNaN(date.getTime())) {
+      return null;
+    }
+
+    const formatted = date.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+    const parsed = new Date(formatted);
+
+    return isNaN(parsed.getTime()) ? null : parsed;
   }
 }
