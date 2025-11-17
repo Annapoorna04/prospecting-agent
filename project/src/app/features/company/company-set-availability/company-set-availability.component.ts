@@ -106,31 +106,66 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
   }
 
   private updateOutlookConnectionStatus(): void {
-    this.isOutlookConnected = !!this.msalService.instance.getActiveAccount();
-    this.syncHeaderStatusBadge();
-    if (!this.isOutlookConnected) {
-      this.outlookBusyEvents = [];
-      this.outlookAvailabilityEvents = [];
-      this.showOutlookAvailabilityOnly = false;
-    } else {
-      // Auto-load Outlook availability when connected
-      // Wait a bit for calendar to initialize, then load availability
-      setTimeout(() => {
-        this.loadOutlookAvailability();
-      }, 800);
+    const companyID = this.loginData?.companyID;
+
+    if (!companyID) {
+      this.isOutlookConnected = false;
+      this.syncHeaderStatusBadge();
+      return;
     }
+
+    this.commonService.getAppIntegration(companyID).subscribe({
+      next: (response: any) => {
+        const integrationData = response?.data || response;
+        const outlookIntegration = Array.isArray(integrationData)
+          ? integrationData.find((item: any) => (item?.appName || item?.AppName)?.toLowerCase() === 'outlook')
+          : integrationData;
+
+        const isActive = outlookIntegration?.isActive ?? outlookIntegration?.IsActive ?? false;
+        // Enable Outlook if integration is active (for both company admin and company users)
+        this.isOutlookConnected = isActive === true;
+        this.syncHeaderStatusBadge();
+
+        if (!this.isOutlookConnected) {
+          this.outlookBusyEvents = [];
+          this.outlookAvailabilityEvents = [];
+          this.showOutlookAvailabilityOnly = false;
+        } else {
+          setTimeout(() => {
+            this.loadOutlookAvailability();
+          }, 800);
+        }
+      },
+      error: () => {
+        this.isOutlookConnected = false;
+        this.syncHeaderStatusBadge();
+        this.outlookBusyEvents = [];
+        this.outlookAvailabilityEvents = [];
+        this.showOutlookAvailabilityOnly = false;
+      }
+    });
   }
 
   private registerMsalEvents(): void {
     this.msalCallbackId = this.msalService.instance.addEventCallback((event: EventMessage) => {
       if (event.eventType === EventType.LOGIN_SUCCESS || event.eventType === EventType.ACQUIRE_TOKEN_SUCCESS) {
+        // Re-check integration status when MSAL login succeeds
         this.updateOutlookConnectionStatus();
       }
 
       if (event.eventType === EventType.LOGOUT_SUCCESS) {
-        this.isOutlookConnected = false;
-        this.syncHeaderStatusBadge();
-        this.outlookBusyEvents = [];
+        // Only update status if there's an active MSAL account being logged out
+        // For company users without MSAL, this won't affect them
+        const msalAccount = this.msalService.instance.getActiveAccount();
+        if (!msalAccount) {
+          // Re-check integration status from API (company users don't need MSAL)
+          this.updateOutlookConnectionStatus();
+        } else {
+          // MSAL account exists, so disable Outlook on logout
+          this.isOutlookConnected = false;
+          this.syncHeaderStatusBadge();
+          this.outlookBusyEvents = [];
+        }
       }
     });
   }

@@ -596,8 +596,13 @@ export class CommonService {
     IsActive: boolean;
     CredentialToken: string;
   }): Observable<any> {
-    const url = `${this.aggBaseUrl}/Company/saveAppIntegration`;
+    const url = `${this.aggBaseUrl}/Common/saveappsintegration`;
     return this.http.post<any>(url, payload);
+  }
+
+  getAppIntegration(clientID: number): Observable<any> {
+    const url = `${this.aggBaseUrl}/Common/getappsintegration?ClientID=${clientID}`;
+    return this.http.get<any>(url);
   }
 }
 

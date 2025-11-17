@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
@@ -23,7 +23,7 @@ type AvailabilitySlot = {
   templateUrl: './apps-integration.component.html',
   styleUrls: ['./apps-integration.component.scss']
 })
-export class CompanyAppsIntegrationComponent {
+export class CompanyAppsIntegrationComponent implements OnInit {
   loggedIn = false;
 
   candidateName = '';
@@ -70,9 +70,10 @@ export class CompanyAppsIntegrationComponent {
     private readonly messageService: MessageService,
     private readonly userService: UserService,
     private readonly commonService: CommonService
-  ) {
-    const account = this.msalService.instance.getActiveAccount();
-    this.loggedIn = !!account;
+  ) {}
+
+  ngOnInit(): void {
+    this.checkIntegrationStatus();
   }
 
   login(): void {
@@ -83,13 +84,16 @@ export class CompanyAppsIntegrationComponent {
       .subscribe({
         next: (result: AuthenticationResult) => {
           this.msalService.instance.setActiveAccount(result.account);
-          this.loggedIn = true;
           this.saveAppIntegration(true, result.accessToken);
           this.messageService.add({
             severity: 'success',
             summary: 'Connected',
             detail: 'Microsoft Outlook account connected successfully.'
           });
+          // Check integration status after saving to ensure UI is updated
+          setTimeout(() => {
+            this.checkIntegrationStatus();
+          }, 500);
         },
         error: (error: unknown) => {
           console.error('Outlook login failed', error);
@@ -107,12 +111,15 @@ export class CompanyAppsIntegrationComponent {
       next: token => {
         this.saveAppIntegration(false, token.accessToken);
         this.msalService.instance.setActiveAccount(null);
-        this.loggedIn = false;
         this.messageService.add({
           severity: 'success',
           summary: 'Disconnected',
           detail: 'Microsoft Outlook account disconnected successfully.'
         });
+        // Check integration status after logout
+        setTimeout(() => {
+          this.checkIntegrationStatus();
+        }, 500);
       },
       error: () => {
         const loginData = this.userService.getLoginData() as any;
@@ -121,12 +128,15 @@ export class CompanyAppsIntegrationComponent {
           this.saveAppIntegration(false, '');
         }
         this.msalService.instance.setActiveAccount(null);
-        this.loggedIn = false;
         this.messageService.add({
           severity: 'success',
           summary: 'Disconnected',
           detail: 'Microsoft Outlook account disconnected successfully.'
         });
+        // Check integration status after logout
+        setTimeout(() => {
+          this.checkIntegrationStatus();
+        }, 500);
       }
     });
   }
@@ -399,6 +409,34 @@ export class CompanyAppsIntegrationComponent {
     };
   }
 
+  private checkIntegrationStatus(): void {
+    const loginData = this.userService.getLoginData() as any;
+    const companyID = loginData?.companyID;
+
+    if (!companyID) {
+      this.loggedIn = false;
+      return;
+    }
+
+    this.commonService.getAppIntegration(companyID).subscribe({
+      next: (response: any) => {
+        const integrationData = response?.data || response;
+        const outlookIntegration = Array.isArray(integrationData)
+          ? integrationData.find((item: any) => (item?.appName || item?.AppName)?.toLowerCase() === 'outlook')
+          : integrationData;
+
+        const isActive = outlookIntegration?.isActive ?? outlookIntegration?.IsActive ?? false;
+        // Show connected if integration is active in the backend
+        this.loggedIn = isActive === true;
+      },
+      error: () => {
+        // On error, check MSAL account as fallback
+        const account = this.msalService.instance.getActiveAccount();
+        this.loggedIn = !!account;
+      }
+    });
+  }
+
   private saveAppIntegration(isActive: boolean, accessToken: string): void {
     const loginData = this.userService.getLoginData() as any;
     const companyID = loginData?.companyID;
@@ -425,6 +463,8 @@ export class CompanyAppsIntegrationComponent {
 
     this.commonService.saveAppIntegration(payload).subscribe({
       next: () => {
+        // Update loggedIn status after saving
+        this.loggedIn = isActive;
       },
       error: (error: unknown) => {
         console.error('Save app integration failed', error);
@@ -433,6 +473,8 @@ export class CompanyAppsIntegrationComponent {
           summary: 'Integration status failed',
           detail: 'Unable to save integration status.'
         });
+        // Re-check integration status on error
+        this.checkIntegrationStatus();
       }
     });
   }

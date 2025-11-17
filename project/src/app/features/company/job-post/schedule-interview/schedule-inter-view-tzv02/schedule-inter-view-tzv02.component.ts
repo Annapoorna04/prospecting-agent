@@ -528,6 +528,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   isRefreshingOutlookSlots = false;
   outlookBusySlots: Record<string, string[]> = {};
   refreshingOutlookForEmails: Set<string> = new Set();
+  isOutlookIntegrationActive = false;
   
   // Infinite scroll pagination properties
   currentPage = 1;
@@ -1426,6 +1427,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
           this.companyAdminEmail = admin.email;
       });
     }
+    this.checkOutlookIntegrationStatus();
     this.getCurrentDesignation();
     this.getCandidateAvailability();
     this.getInterviewerData();
@@ -5110,6 +5112,29 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     this.selectedFreelanceInterviewers = [...this.selectedFreelanceInterviewers];
   }
 
+  private checkOutlookIntegrationStatus(): void {
+    const companyID = this.loginData?.companyID || this.companyID;
+    if (!companyID) {
+      this.isOutlookIntegrationActive = false;
+      return;
+    }
+
+    this.commonService.getAppIntegration(companyID).subscribe({
+      next: (response: any) => {
+        const integrationData = response?.data || response;
+        const outlookIntegration = Array.isArray(integrationData)
+          ? integrationData.find((item: any) => (item?.appName || item?.AppName)?.toLowerCase() === 'outlook')
+          : integrationData;
+
+        const isActive = outlookIntegration?.isActive ?? outlookIntegration?.IsActive ?? false;
+        this.isOutlookIntegrationActive = isActive === true;
+      },
+      error: () => {
+        this.isOutlookIntegrationActive = false;
+      }
+    });
+  }
+
   isRefreshingOutlookSlotsForInterviewer(email: string | undefined): boolean {
     return email ? this.refreshingOutlookForEmails.has(email) : false;
   }
@@ -5172,6 +5197,18 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       onComplete?.();
     };
 
+    if (!this.isOutlookIntegrationActive) {
+      if (showToast) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Outlook not enabled',
+          detail: 'Outlook integration is not active for this company.'
+        });
+      }
+      finalize();
+      return;
+    }
+
     this.companyService.getoutlookavailability(payload).subscribe({
       next: (response: any[]) => {
         // Calculate non-busy slots from busy slots
@@ -5221,6 +5258,15 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
 
   refreshOutlookSlots(): void {
     if (this.isRefreshingOutlookSlots) {
+      return;
+    }
+
+    if (!this.isOutlookIntegrationActive) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Outlook not enabled',
+        detail: 'Outlook integration is not active for this company.'
+      });
       return;
     }
 
