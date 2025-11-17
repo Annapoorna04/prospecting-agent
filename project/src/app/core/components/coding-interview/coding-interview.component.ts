@@ -1337,9 +1337,29 @@ export class CodingInterviewComponent implements OnDestroy {
   }
   
   submitCodingTest(): void {
+      // Stop facial tracking immediately
+      this.stopProctoringSystem();
     // Show loading for evaluation phase
     this.loadingService.showLoading();
-    this.stopProctoringSystem();
+    // Stop recording and screen sharing if active
+    if (this.isRecording) {
+      this.stopRecording().catch(error => {
+        console.error('Error stopping recording during submit:', error);
+      });
+    } else {
+      // If not recording, still stop screen sharing and camera streams
+      if (this.screenStream) {
+        this.screenStream.getTracks().forEach(track => track.stop());
+        this.screenStream = null;
+        this.isScreenSharingActive = false;
+      }
+      if (this.cameraStream) {
+        this.cameraStream.getTracks().forEach(track => track.stop());
+        this.cameraStream = null;
+        this.isCameraOn = false;
+      }
+    }
+    
     this.preventFullscreenExit = false;
     this.showFullscreenWarning = false;
     this.clearInteractionRestrictions();

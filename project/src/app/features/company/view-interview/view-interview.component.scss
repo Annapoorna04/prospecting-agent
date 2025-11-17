@@ -3189,3 +3189,275 @@
   height: 28px !important;
   border-radius: 16px !important;
 }
+
+// Coding Test Analysis Dialog Styles
+.coding-test-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+  box-sizing: border-box;
+}
+
+.coding-test-container {
+  background: #FCFCFC;
+  border-radius: 24px;
+  padding: 20px;
+  max-width: 1200px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  z-index: 10000;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  margin: auto;
+}
+
+.coding-test-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  position: sticky;
+  top: 0;
+  background: #FCFCFC;
+  z-index: 10001;
+  padding-bottom: 8px;
+
+  .coding-test-title {
+    color: #222;
+    font-family: Poppins;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  .coding-test-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .download-icon {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+      }
+
+      img {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+}
+
+.coding-test-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Coding Results Card
+.coding-results-card {
+  background: white;
+  border-radius: 24px;
+  border: 1px solid #E5E7EB;
+  padding: 16px;
+  margin-bottom: 0;
+  width: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+
+  .coding-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 11px;
+
+    .coding-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .coding-icon {
+        width: 15px;
+        height: 15px;
+        background: var(--Blue-100, #DFF1FA);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        img {
+          width: 15px;
+          height: 15px;
+        }
+      }
+
+      .coding-heading {
+        color: #222;
+        font-family: Poppins;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 500;
+        margin: 0;
+      }
+
+      .coding-status-badge {
+        padding: 3px 24px;
+        border-radius: 16px;
+        text-align: center;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 400;
+        margin-left: 12px;
+
+        &.passed {
+          background: var(--Success-Background, #DDFFDA);
+          color: var(--Success-Dark, #0F7F06);
+        }
+
+        &.failed {
+          background: var(--Error-Background, #FFE9EA);
+          color: var(--Error-Dark, #9C080A);
+        }
+      }
+    }
+
+    .coding-score {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .score-label {
+        color: var(--Blue-500, #004D73);
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 400;
+      }
+
+      .score-percentage {
+        color: var(--Blue-600, #1E40AF);
+        font-family: Poppins;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// Detailed Results Section
+.detailed-results-section {
+  background: white;
+  border-radius: 24px;
+  border: 1px solid #E5E7EB;
+  padding: 16px;
+  margin-top: 16px;
+
+  .test-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #E5E7EB;
+
+    .test-counter {
+      font-family: Poppins;
+      font-size: 14px;
+      font-weight: 500;
+      color: #444;
+    }
+  }
+
+  .detailed-feedback-section {
+    padding-top: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .coding-test-overlay {
+    padding: 20px 10px;
+    align-items: center;
+  }
+
+  .coding-test-container {
+    padding: 16px;
+    margin: 0;
+    max-width: 95vw;
+    max-height: 95vh;
+  }
+
+  .test-stats {
+    gap: 8px;
+    justify-content: flex-start;
+
+    .stats-card {
+      flex: 0 0 auto;
+      min-width: 140px;
+      padding: 8px 16px;
+
+      .stat-item {
+        gap: 8px;
+      }
+
+      .stat-value {
+        font-size: 16px;
+      }
+
+      .stat-label {
+        font-size: 11px;
+      }
+    }
+  }
+
+  .skill-scores {
+    gap: 8px;
+
+    .skill-score-item {
+      min-width: 140px;
+      padding: 8px 16px;
+
+      .skill-item {
+        gap: 8px;
+      }
+
+      .skill-score {
+        font-size: 16px;
+      }
+
+      .skill-name {
+        font-size: 11px;
+      }
+    }
+  }
+}
