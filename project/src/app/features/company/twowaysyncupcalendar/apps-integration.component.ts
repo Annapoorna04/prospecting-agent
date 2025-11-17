@@ -9,6 +9,8 @@ import { MsalService } from '@azure/msal-angular';
 import { environment } from '../../../../environments/environment';
 import { AuthenticationResult, SilentRequest } from '@azure/msal-browser';
 import { Observable, catchError, throwError } from 'rxjs';
+import { UserService } from '../../../shared/services/user.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 type AvailabilitySlot = {
   email: string;
@@ -65,7 +67,9 @@ export class CompanyAppsIntegrationComponent {
   constructor(
     private readonly msalService: MsalService,
     private readonly http: HttpClient,
-    private readonly messageService: MessageService
+    private readonly messageService: MessageService,
+    private readonly userService: UserService,
+    private readonly commonService: CommonService
   ) {
     const account = this.msalService.instance.getActiveAccount();
     this.loggedIn = !!account;
@@ -80,6 +84,7 @@ export class CompanyAppsIntegrationComponent {
         next: (result: AuthenticationResult) => {
           this.msalService.instance.setActiveAccount(result.account);
           this.loggedIn = true;
+          this.saveAppIntegration(true, result.accessToken);
           this.messageService.add({
             severity: 'success',
             summary: 'Connected',
@@ -95,6 +100,35 @@ export class CompanyAppsIntegrationComponent {
           });
         }
       });
+  }
+
+  logout(): void {
+    this.acquireToken().subscribe({
+      next: token => {
+        this.saveAppIntegration(false, token.accessToken);
+        this.msalService.instance.setActiveAccount(null);
+        this.loggedIn = false;
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Disconnected',
+          detail: 'Microsoft Outlook account disconnected successfully.'
+        });
+      },
+      error: () => {
+        const loginData = this.userService.getLoginData() as any;
+        const companyID = loginData?.companyID;
+        if (companyID) {
+          this.saveAppIntegration(false, '');
+        }
+        this.msalService.instance.setActiveAccount(null);
+        this.loggedIn = false;
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Disconnected',
+          detail: 'Microsoft Outlook account disconnected successfully.'
+        });
+      }
+    });
   }
 
   createEvent(): void {
@@ -363,6 +397,44 @@ export class CompanyAppsIntegrationComponent {
       ...this.calendarOptions,
       events: [...this.myEvents, ...this.overlayEvents]
     };
+  }
+
+  private saveAppIntegration(isActive: boolean, accessToken: string): void {
+    const loginData = this.userService.getLoginData() as any;
+    const companyID = loginData?.companyID;
+
+    if (!companyID) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Company ID missing',
+        detail: 'Unable to save integration status. Please sign in again.'
+      });
+      return;
+    }
+
+    const credentialToken = accessToken
+      ? JSON.stringify({ accessToken: accessToken })
+      : '';
+
+    const payload = {
+      ClientID: companyID,
+      AppName: 'outlook',
+      IsActive: isActive,
+      CredentialToken: credentialToken
+    };
+
+    this.commonService.saveAppIntegration(payload).subscribe({
+      next: () => {
+      },
+      error: (error: unknown) => {
+        console.error('Save app integration failed', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Integration status failed',
+          detail: 'Unable to save integration status.'
+        });
+      }
+    });
   }
 }
 

@@ -589,6 +589,16 @@ export class CommonService {
     const url = `${environment.apiUrl}/Common/setinterviewerrating`;
     return this.http.post<any>(url, requestPayload);
   }
+
+  saveAppIntegration(payload: {
+    ClientID: number;
+    AppName: string;
+    IsActive: boolean;
+    CredentialToken: string;
+  }): Observable<any> {
+    const url = `${this.aggBaseUrl}/Company/saveAppIntegration`;
+    return this.http.post<any>(url, payload);
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

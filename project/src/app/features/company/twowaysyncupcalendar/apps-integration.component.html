@@ -7,7 +7,7 @@
 
     <div *ngIf="loggedIn" class="status-pill">
       <span class="status-indicator"></span>
-      Connected to Microsoft Outlook
+      Connected to the Application
     </div>
   </div>
 
@@ -15,16 +15,14 @@
     <button
       type="button"
       class="app-card"
-      (click)="login()"
-      [attr.aria-label]="loggedIn ? 'Manage Microsoft Outlook connection' : 'Connect Microsoft Outlook'"
+      (click)="loggedIn ? logout() : login()"
+      [attr.aria-label]="loggedIn ? 'Disconnect Microsoft Outlook' : 'Connect Microsoft Outlook'"
     >
       <img src="assets/images-v2/outlook.svg" alt="Microsoft Outlook" />
       <span class="app-name">Microsoft Outlook</span>
       <span *ngIf="loggedIn" class="app-status">Connected</span>
+      <span *ngIf="loggedIn" (click)="logout(); $event.stopPropagation()" class="disconnect-link">Click here to disconnect</span>
     </button>
   </div>
-
-  <ng-container *ngIf="loggedIn">
-  </ng-container>
 </div>
 
