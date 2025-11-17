@@ -133,24 +133,10 @@
                            </div>
                         </div>
                      </div>
-                     <div>
-                        <!-- Hide Interviewer section for bot rounds -->
-                        <ng-container *ngIf="interviewData?.interviewType !== 1">
-                           <div style="font-size: 12px; font-weight: 400; color: #797979; margin-left: -64px;">
-                              Interviewer:
-                              <ng-container
-                                 *ngIf="(interviewData?.interviewerDetails?.length || 0) > 0; else noInterviewer">
-                                 <span *ngFor="let interviewer of interviewData.interviewerDetails; let last = last">
-                                    <span style="color: #004D73; text-decoration: underline; cursor: pointer; "
-                                       (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
-                                       {{ interviewer.name || 'N/A' | customtitlecase }}
-                                       <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
-                                    </span>{{ last ? '' : ', ' }}
-                                 </span>
-                              </ng-container>
-                              <ng-template #noInterviewer><span>N/A</span></ng-template>
-                           </div>
-                        </ng-container>
+                     <div class="company-name">
+                        <span>
+                           {{ interviewData?.companyName | customtitlecase }}
+                        </span>
                      </div>
                   </div>
                </div>
