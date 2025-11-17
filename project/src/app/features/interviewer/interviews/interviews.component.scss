@@ -1958,6 +1958,20 @@ th {
   line-height: 20px;
 }
 
+// Company Name Styles
+.company-name {
+  margin-left: -64px;
+  
+  span {
+    color: #004D73;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+}
+
 // Responsive Design for Filter
 @media screen and (max-width: 768px) {
   .filter-content {
