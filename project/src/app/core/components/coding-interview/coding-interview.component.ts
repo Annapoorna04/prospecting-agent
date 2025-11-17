@@ -52,6 +52,9 @@ export class CodingInterviewComponent implements OnDestroy {
   isInFullscreenMode: boolean = false;
   showInterviewModal: boolean = false;
   interviewStarted: boolean = false;
+  showScreenPermissionModal: boolean = false;
+  screenPermissionMessage: string = "Please select 'Entire Screen' and allow system audio to continue.";
+  isFirstScreenShareAttempt: boolean = true;
   
   // Coding Test
   selectedLanguage: string = 'javascript';
@@ -408,56 +411,138 @@ export class CodingInterviewComponent implements OnDestroy {
     this.setupCameraAndScreen();
   }
   
-  // Camera and Screen Setup
-  async setupCameraAndScreen(): Promise<void> {
+  // Camera and Screen Setup - Shows modal first
+  setupCameraAndScreen(): void {
+    this.isFirstScreenShareAttempt = true;
+    this.screenPermissionMessage = "Please select **'Entire Screen'** and enable **'Also share system audio'** when the screen sharing dialog appears.";
+    this.showScreenPermissionModal = true;
+  }
+
+  // Attempt screen share - Called when user clicks "Try Again" or first time
+  async attemptScreenShare(): Promise<void> {
     try {
       this.loadingService.showLoading();
+      this.showScreenPermissionModal = false; // Hide modal while attempting
+      this.isFirstScreenShareAttempt = false; // Mark that we've attempted
       
-      // Request camera permission
+      // Request camera permission with audio
       this.cameraStream = await navigator.mediaDevices.getUserMedia({
         video: { width: 1280, height: 720 },
         audio: true
       });
       
-      // Request screen permission
-      this.screenStream = await navigator.mediaDevices.getDisplayMedia({
-        video: true,
-        audio: false
-      } as any);
+      // Request screen permission with audio enabled
+      const constraints = {
+        video: {
+          displaySurface: 'monitor',
+          logicalSurface: true,
+          cursor: 'always',
+          frameRate: { ideal: 30, max: 30 }
+        },
+        audio: true
+      };
+      const displayStream = await navigator.mediaDevices.getDisplayMedia(constraints);
       
-      // Combine streams
-      const videoTrack = this.screenStream.getVideoTracks()[0];
-      const audioTrack = this.cameraStream.getAudioTracks()[0];
-      const cameraVideoTrack = this.cameraStream.getVideoTracks()[0];
+      // Validate entire screen selection
+      const videoTrack = displayStream.getVideoTracks()[0];
+      const surface = videoTrack.getSettings().displaySurface;
+      const isEntireScreen = surface === 'monitor';
       
-      this.stream = new MediaStream([videoTrack, audioTrack, cameraVideoTrack]);
+      // Get audio tracks
+      const displayAudioTrack = displayStream.getAudioTracks()[0];
+      const micAudioTrack = this.cameraStream.getAudioTracks()[0];
+      const hasDisplayAudio = displayAudioTrack && displayAudioTrack.enabled && displayAudioTrack.readyState === 'live';
+      const hasMicAudio = micAudioTrack && micAudioTrack.enabled && micAudioTrack.readyState === 'live';
       
-      // Set video element
-      if (this.videoElement?.nativeElement) {
-        this.videoElement.nativeElement.srcObject = this.cameraStream;
-        this.videoElement.nativeElement.muted = true;
-        await this.videoElement.nativeElement.play();
-        console.log('Video playing:', this.videoElement.nativeElement.srcObject);
+      // Only proceed if entire screen is selected AND system audio is enabled
+      if (isEntireScreen && hasDisplayAudio && hasMicAudio) {
+        // Combine audio tracks using AudioContext (like bot-interview)
+        const context = new AudioContext();
+        const destination = context.createMediaStreamDestination();
+        const systemSource = context.createMediaStreamSource(displayStream);
+        const micSource = context.createMediaStreamSource(this.cameraStream);
+        systemSource.connect(destination);
+        micSource.connect(destination);
+        const combinedAudioStream = destination.stream;
+        
+        // Create combined stream with video and combined audio
+        const cameraVideoTrack = this.cameraStream.getVideoTracks()[0];
+        const combinedAudioTracks = combinedAudioStream.getAudioTracks();
+        
+        // Create the screen stream with combined audio for recording
+        this.screenStream = new MediaStream([
+          videoTrack,
+          ...combinedAudioTracks
+        ]);
+        
+        // Create stream for preview (camera video + audio)
+        this.stream = new MediaStream([
+          cameraVideoTrack,
+          ...combinedAudioTracks
+        ]);
+        
+        // Set video element
+        if (this.videoElement?.nativeElement) {
+          this.videoElement.nativeElement.srcObject = this.cameraStream;
+          this.videoElement.nativeElement.muted = true;
+          await this.videoElement.nativeElement.play();
+          console.log('Video playing:', this.videoElement.nativeElement.srcObject);
+        }
+        
+        // Handle screen sharing stop
+        this.screenStream.getTracks().forEach(track => {
+          track.onended = async () => {
+            this.recordingStooppedByUser = true;
+            this.isScreenSharingActive = false;
+            
+            if (this.interviewStarted && !this.interviewCompleted) {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Screen Sharing Stopped',
+                detail: 'Screen sharing was interrupted. Please refresh the page to continue.',
+                sticky: true
+              });
+            }
+          };
+        });
+        
+        this.isCameraOn = true;
+        this.isScreenSharingActive = true;
+        this.showScreenPermissionModal = false;
+        this.loadingService.hideLoading();
+        
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Ready',
+          detail: 'Camera and screen recording are active'
+        });
+        
+        return; // Success - exit
       }
       
-      this.isCameraOn = true;
-      this.isScreenSharingActive = true;
-      this.loadingService.hideLoading();
+      // Validation failed - stop tracks and show error
+      [...displayStream.getTracks(), ...this.cameraStream.getTracks()].forEach(track => track.stop());
+      this.screenStream = null;
+      this.cameraStream = null;
       
-      this.toastService.add({
-        severity: 'success',
-        summary: 'Ready',
-        detail: 'Camera and screen recording are active'
-      });
+      if (!isEntireScreen) {
+        this.screenPermissionMessage = "⚠️ Please select **'Entire Screen'** (not window or tab).";
+      } else if (!hasDisplayAudio) {
+        this.screenPermissionMessage = "⚠️ Please enable **'Also share system audio'** when selecting your screen.";
+      } else if (!hasMicAudio) {
+        this.screenPermissionMessage = "⚠️ Please allow **microphone access**.";
+      }
+      
+      this.showScreenPermissionModal = true;
+      this.loadingService.hideLoading();
       
     } catch (error) {
       console.error('Setup error:', error);
       this.loadingService.hideLoading();
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Setup Failed',
-        detail: 'Failed to setup camera or screen recording. Please check permissions.'
-      });
+      this.screenPermissionMessage = "⚠️ You must allow **screen and microphone access** to proceed.";
+      this.showScreenPermissionModal = true;
+      this.screenStream = null;
+      this.cameraStream = null;
     }
   }
   
@@ -1657,6 +1742,32 @@ export class CodingInterviewComponent implements OnDestroy {
 
   closeAndReturnHome(): void {
     this.router.navigate(['/']);
+  }
+
+  closeScreenPermissionModal(): void {
+    // Prevent closing modal during active interview without screen sharing
+    if (this.interviewStarted && !this.interviewCompleted && !this.isScreenSharingActive) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Screen Sharing Required',
+        detail: 'You must restart screen sharing to continue the interview. Please click "Try Again".',
+        life: 5000
+      });
+      return; // Don't close the modal
+    }
+    
+    this.showScreenPermissionModal = false;
+    this.screenPermissionMessage = '';
+  }
+
+  retryScreenSharing(): void {
+    // Trigger the actual screen share attempt
+    this.attemptScreenShare();
+  }
+
+  // Start screen share from modal - for first time
+  startScreenShare(): void {
+    this.attemptScreenShare();
   }
 }
 

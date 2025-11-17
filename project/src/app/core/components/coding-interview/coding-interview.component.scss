@@ -1453,6 +1453,9 @@
 .results-actions {
   display: flex;
   justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 20px;
 }
 
 .btn-close {
@@ -1463,12 +1466,14 @@
   color: #ffffff;
   font-size: 16px;
   font-weight: 600;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 12px 30px rgba(30, 43, 54, 0.25);
+  margin: 0 auto;
 
   &:hover {
     background: #253540;
@@ -1588,6 +1593,78 @@
 
   .right-panel {
     height: 60%;
+  }
+}
+
+// Screen Permission Modal Styles
+.screen-permission-dialog {
+  text-align: center;
+  padding: 20px;
+
+  .permission-icon-container {
+    margin-bottom: 20px;
+
+    .permission-icon-large {
+      font-size: 64px;
+      color: #3b82f6;
+    }
+  }
+
+  .permission-title {
+    color: #1f2937;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .permission-message {
+    color: #6b7280;
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    
+    strong {
+      color: #1f2937;
+      font-weight: 600;
+    }
+  }
+
+  .permission-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+
+    .retry-btn {
+      background: #3b82f6;
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background: #2563eb;
+      }
+    }
+
+    .cancel-btn {
+      background: #6b7280;
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background: #4b5563;
+      }
+    }
   }
 }
 
