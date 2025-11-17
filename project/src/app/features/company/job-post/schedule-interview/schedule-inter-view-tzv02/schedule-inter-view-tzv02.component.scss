@@ -823,6 +823,20 @@
     padding: 3px 8px;
   }
 
+  &.outlook-slot {
+    border-color: #c8f5dc;
+    background: #f0fdf4;
+    color: #036440;
+    font-weight: 500;
+
+    &.upcoming {
+      border-color: #34d399;
+      background: #dcfce7;
+      color: #065f46;
+      box-shadow: 0 1px 3px rgba(52, 211, 153, 0.3);
+    }
+  }
+
   &.past {
     background: #f9fafb;
     color: #9ca3af;

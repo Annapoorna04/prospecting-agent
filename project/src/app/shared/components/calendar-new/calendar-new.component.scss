@@ -1,14 +1,71 @@
 :host ::ng-deep .fc-event.outlook-busy-event,
 :host ::ng-deep .fc-bg-event.outlook-busy-event,
 :host ::ng-deep .fc-daygrid-event.outlook-busy-event {
-  background: rgba(193, 107, 71, 0.25) !important;
-  border: 1px solid rgba(193, 107, 71, 0.45) !important;
-  pointer-events: none;
+  background: rgba(193, 107, 71, 0.55) !important;
+  border: 1px solid #C16B47 !important;
+  pointer-events: auto;
+  cursor: help;
 }
 
 :host ::ng-deep .fc-event.outlook-busy-event .fc-event-title,
 :host ::ng-deep .fc-daygrid-event.outlook-busy-event .fc-event-title {
   display: none;
+}
+
+:host ::ng-deep .outlook-busy-chip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 110px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #FFF2EE;
+  border: 1px solid #F2C2B2;
+  box-shadow: none;
+  font-family: 'Poppins', sans-serif;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+:host ::ng-deep .outlook-busy-chip .busy-subject {
+  font-weight: 600;
+  font-size: 11px;
+  color: #A0442A;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.2;
+}
+
+:host ::ng-deep .outlook-busy-chip .busy-time {
+  font-size: 10px;
+  color: #C16B47;
+  line-height: 1.2;
+}
+
+:host ::ng-deep .fc-event.outlook-available-event,
+:host ::ng-deep .fc-daygrid-event.outlook-available-event {
+  background: rgba(25, 176, 12, 0.15) !important;
+  border: 1px solid rgba(25, 176, 12, 0.35) !important;
+  color: #0F6C05 !important;
+  font-weight: 500;
+}
+
+:host ::ng-deep .fc-event.outlook-available-event .fc-event-time {
+  color: #0F6C05 !important;
+}
+
+:host ::ng-deep .fc-event.outlook-available-slot .blue-slot,
+:host ::ng-deep .fc-event.outlook-available-slot .slot-text,
+:host ::ng-deep .fc-event.outlook-available-slot .week-event-content.blue-content {
+  background: #EDF4FF !important;
+  border-color: #C2D9FF !important;
+  border-left: 4px solid #0A6CF4 !important;
+  color: #0A3061 !important;
+}
+
+:host ::ng-deep .fc-event.outlook-available-slot .blue-text,
+:host ::ng-deep .fc-event.outlook-available-slot .time-range-text {
+  color: #0A3061 !important;
 }
 // CSS Custom Properties for Blue and Green Color Schemesfc-daygrid-event
 :host {

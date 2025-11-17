@@ -5138,12 +5138,22 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       this.cdr.detectChanges();
     }
 
-    // Get the selected date or use today
-    const selectedDate = this.selectedDateQuick || new Date();
-    const startOfDay = new Date(selectedDate);
-    startOfDay.setHours(10, 0, 0, 0);
-    const endOfDay = new Date(selectedDate);
-    endOfDay.setHours(22, 0, 0, 0);
+    // Get the selected date (fallback to today)
+    const selectedDate = this.getCurrentActiveDate() || new Date();
+    // Create start time: selected date at 00:00:00 UTC
+    const startOfDay = new Date(Date.UTC(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth(),
+      selectedDate.getDate(),
+      0, 0, 0, 0
+    ));
+    // Create end time: next day at 10:00:00 UTC
+    const endOfDay = new Date(Date.UTC(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth(),
+      selectedDate.getDate() + 1,
+      10, 0, 0, 0
+    ));
 
     // Get timezone from interviewer or use default
     const timeZone = interviewer.timeZoneName || interviewer.timezone || "";
@@ -5153,7 +5163,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       start: startOfDay.toISOString(),
       end: endOfDay.toISOString(),
       timeZone: timeZone,
-      intervalMinutes: 30
+      intervalMinutes: 60
     };
 
     const finalize = () => {
@@ -5165,7 +5175,13 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     this.companyService.getoutlookavailability(payload).subscribe({
       next: (response: any[]) => {
         // Calculate non-busy slots from busy slots
-        const outlookSlots = this.calculateNonBusySlots(response, selectedDate, startOfDay, endOfDay);
+        const outlookSlots = this.calculateNonBusySlots(
+          response,
+          email,
+          selectedDate,
+          timeZone,
+          interviewer.utcOffset
+        );
         
         // Update the interviewer's outlook slots
         const interviewerIndex = this.allInterviewers.findIndex(iv => iv.email === email);
@@ -5246,62 +5262,164 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
 
   private calculateNonBusySlots(
     busySlotsResponse: any[],
+    email: string,
     selectedDate: Date,
-    startOfDay: Date,
-    endOfDay: Date
+    timeZone?: string,
+    utcOffset?: string
   ): any[] {
-    // Extract all busy time ranges from the response
-    const busyRanges: { start: Date; end: Date }[] = [];
-    
-    busySlotsResponse.forEach(slot => {
-      slot.busy?.forEach((busy: any) => {
-        if (busy.start && busy.end) {
-          busyRanges.push({
-            start: new Date(busy.start),
-            end: new Date(busy.end)
-          });
-        }
-      });
-    });
-
-    // Sort busy ranges by start time
-    busyRanges.sort((a, b) => a.start.getTime() - b.start.getTime());
-
-    // Generate 30-minute slots from 10:00 to 22:00
-    const allSlots: { start: Date; end: Date; label: string }[] = [];
-    const currentSlot = new Date(startOfDay);
-    
-    while (currentSlot < endOfDay) {
-      const slotEnd = new Date(currentSlot);
-      slotEnd.setMinutes(slotEnd.getMinutes() + 30);
-      
-      if (slotEnd <= endOfDay) {
-        const startTime = this.formatTimeFromDate(currentSlot);
-        const endTime = this.formatTimeFromDate(slotEnd);
-        allSlots.push({
-          start: new Date(currentSlot),
-          end: slotEnd,
-          label: `${startTime}-${endTime}`
-        });
-      }
-      
-      currentSlot.setMinutes(currentSlot.getMinutes() + 30);
+    if (!Array.isArray(busySlotsResponse) || !email) {
+      return [];
     }
 
-    // Filter out busy slots to get available slots
-    const availableSlots = allSlots.filter(slot => {
-      // Check if this slot overlaps with any busy range
-      return !busyRanges.some(busy => {
-        return (slot.start < busy.end && slot.end > busy.start);
-      });
-    });
+    const targetEmailEntry = busySlotsResponse.find(entry => entry?.email === email);
+    const busyEntries = Array.isArray(targetEmailEntry?.busy) ? targetEmailEntry.busy : [];
 
-    // Check if slots are in the past
-    const now = new Date();
-    return availableSlots.map(slot => ({
-      ...slot,
-      isPast: slot.end <= now
-    }));
+    // Use utcOffset to create a fixed offset zone, or fallback to resolvedZone
+    let displayZone: string;
+    let offsetHours: number = 0;
+    let offsetMinutes: number = 0;
+    
+    if (utcOffset) {
+      // Parse utcOffset like "+05:30" or "-05:00"
+      const offsetMatch = utcOffset.match(/([+-])(\d{2}):(\d{2})/);
+      if (offsetMatch) {
+        const sign = offsetMatch[1] === '+' ? 1 : -1;
+        offsetHours = sign * parseInt(offsetMatch[2], 10);
+        offsetMinutes = sign * parseInt(offsetMatch[3], 10);
+        // Create fixed offset zone in Luxon format (e.g., "UTC+5:30" or "UTC-5:0")
+        const absHours = Math.abs(offsetHours);
+        const absMinutes = Math.abs(offsetMinutes);
+        const offsetSign = offsetHours >= 0 ? '+' : '-';
+        displayZone = `UTC${offsetSign}${absHours}:${absMinutes.toString().padStart(2, '0')}`;
+      } else {
+        // Fallback to resolvedZone if utcOffset format is invalid
+        displayZone = (timeZone ? this.timezoneService.resolveToIana(timeZone) : null) || 'UTC';
+      }
+    } else {
+      // Fallback to resolvedZone if no utcOffset
+      displayZone = (timeZone ? this.timezoneService.resolveToIana(timeZone) : null) || 'UTC';
+    }
+
+    // Create day start and end in the interviewer's timezone (using utcOffset)
+    const dayStart = DateTime.fromObject(
+      {
+        year: selectedDate.getFullYear(),
+        month: selectedDate.getMonth() + 1,
+        day: selectedDate.getDate(),
+        hour: 0,
+        minute: 0,
+        second: 0
+      },
+      { zone: displayZone }
+    );
+    const dayEnd = dayStart.plus({ days: 1 });
+
+    // Parse busy slots - they are in UTC format, convert to interviewer's timezone using utcOffset
+    // Format: "2025-11-17T06:30:00" (UTC time, needs conversion based on utcOffset)
+    const busyIntervals: { start: DateTime; end: DateTime }[] = busyEntries
+      .map((busy: any) => {
+        // Parse busy slots as UTC first (even if no 'Z' suffix)
+        const startStr = String(busy.start);
+        const endStr = String(busy.end);
+        
+        // Parse as UTC first
+        let startUTC: DateTime;
+        let endUTC: DateTime;
+        
+        if (startStr.endsWith('Z')) {
+          startUTC = DateTime.fromISO(startStr, { zone: 'UTC' });
+        } else {
+          // No timezone indicator, treat as UTC and parse explicitly
+          startUTC = DateTime.fromISO(startStr + 'Z', { zone: 'UTC' });
+        }
+        
+        if (endStr.endsWith('Z')) {
+          endUTC = DateTime.fromISO(endStr, { zone: 'UTC' });
+        } else {
+          // No timezone indicator, treat as UTC and parse explicitly
+          endUTC = DateTime.fromISO(endStr + 'Z', { zone: 'UTC' });
+        }
+        
+        // Convert from UTC to interviewer's local timezone using utcOffset
+        let start: DateTime;
+        let end: DateTime;
+        
+        if (utcOffset && (offsetHours !== 0 || offsetMinutes !== 0)) {
+          // Manually add the offset: UTC time + offset = local time
+          // Example: 06:30 UTC + 05:30 = 12:00 IST
+          // Create new DateTime in displayZone with the adjusted time
+          const startLocal = startUTC.plus({ hours: offsetHours, minutes: offsetMinutes });
+          const endLocal = endUTC.plus({ hours: offsetHours, minutes: offsetMinutes });
+          
+          // Create DateTime in the displayZone with the local time values
+          start = DateTime.fromObject({
+            year: startLocal.year,
+            month: startLocal.month,
+            day: startLocal.day,
+            hour: startLocal.hour,
+            minute: startLocal.minute,
+            second: startLocal.second
+          }, { zone: displayZone });
+          
+          end = DateTime.fromObject({
+            year: endLocal.year,
+            month: endLocal.month,
+            day: endLocal.day,
+            hour: endLocal.hour,
+            minute: endLocal.minute,
+            second: endLocal.second
+          }, { zone: displayZone });
+        } else if (displayZone !== 'UTC') {
+          // Fallback to setZone if no utcOffset but we have a timezone
+          start = startUTC.setZone(displayZone);
+          end = endUTC.setZone(displayZone);
+        } else {
+          start = startUTC;
+          end = endUTC;
+        }
+        
+        if (!start.isValid || !end.isValid) {
+          return null;
+        }
+        return { start, end };
+      })
+      .filter(
+        (interval: { start: DateTime; end: DateTime } | null): interval is { start: DateTime; end: DateTime } =>
+          !!interval
+      );
+
+    const nowInZone = DateTime.now().setZone(displayZone);
+    const availableSlots: { label: string; isPast: boolean }[] = [];
+
+    // Generate hourly slots from 00:00 to 23:00 in the interviewer's timezone
+    for (let hour = 0; hour < 24; hour++) {
+      const slotStart = dayStart.plus({ hours: hour });
+      const slotEnd = slotStart.plus({ hours: 1 });
+
+      if (slotEnd > dayEnd) {
+        break;
+      }
+
+      // Check if this hourly slot overlaps with any busy interval
+      const overlapsBusy = busyIntervals.some((interval: { start: DateTime; end: DateTime }) => {
+        return interval.start < slotEnd && interval.end > slotStart;
+      });
+
+      // Only include slots that are not busy and not past
+      if (!overlapsBusy) {
+        const isPast = slotEnd <= nowInZone;
+        // Filter out past slots - only show available future slots
+        if (!isPast) {
+          const label = `${slotStart.toFormat('HH:mm')}-${slotEnd.toFormat('HH:mm')}`;
+          availableSlots.push({
+            label,
+            isPast: false
+          });
+        }
+      }
+    }
+
+    return availableSlots;
   }
 
   private formatTimeFromDate(date: Date): string {

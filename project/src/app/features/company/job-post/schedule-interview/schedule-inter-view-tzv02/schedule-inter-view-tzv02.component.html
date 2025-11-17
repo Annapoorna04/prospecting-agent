@@ -485,9 +485,10 @@
                 <div class="slots" *ngIf="(iv.outlookSlots?.length || 0) > 0">
                   <div class="slots-title">Outlook Available Slots</div>
                   <div class="slot-row">
-                    <span class="pill"
+                    <span class="pill outlook-slot"
                           *ngFor="let s of iv.outlookSlots"
-                          [class.past]="s.isPast">
+                          [class.past]="s.isPast"
+                          [class.upcoming]="!s.isPast">
                       {{s.label}}
                     </span>
                   </div>

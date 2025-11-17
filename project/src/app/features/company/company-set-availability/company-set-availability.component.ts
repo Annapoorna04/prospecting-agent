@@ -13,11 +13,16 @@ import { MsalService } from '@azure/msal-angular';
 import { EventMessage, EventType } from '@azure/msal-browser';
 import { CalendarHeaderBadge } from '../../../shared/components/calendar-new/calendar-new.component';
 import { EventInput } from '@fullcalendar/core';
+import moment from 'moment-timezone';
 
 type AvailabilitySlot = {
   email: string;
   availabilityView?: string;
   busy?: Array<{ start?: string; end?: string; subject?: string }>;
+  databaseAvailability?: {
+    availableSlots?: Array<{ start?: string; end?: string; isInterviewScheduled?: boolean }>;
+  };
+  availableSlots?: Array<{ start?: string; end?: string; isInterviewScheduled?: boolean }>;
 };
 
 @Component({
@@ -58,10 +63,12 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
   isOutlookConnected = false;
   headerStatusBadge: CalendarHeaderBadge | null = null;
   private msalCallbackId: string | null = null;
-  colleagueEmails = '';
   outlookBusyEvents: EventInput[] = [];
+  outlookAvailabilityEvents: EventInput[] = [];
+  showOutlookAvailabilityOnly = false;
   private calendarRangeStart?: string;
   private calendarRangeEnd?: string;
+  private readonly outlookDisplayTimezone = 'Asia/Kolkata';
   
   // Store UTC offset from availability service for time conversion
   utcOffset: string = '+00:00';
@@ -77,12 +84,13 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
     private toastService: MessageService,
     private commonService: CommonService,
     private location: Location,
-    private msalService: MsalService) { }
+    private msalService: MsalService) {
+    this.loginData = this.userService.getLoginData();
+  }
 
 
   ngOnInit(): void {
     this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability';
-    this.loginData = this.userService.getLoginData();
     this.updateOutlookConnectionStatus();
     this.registerMsalEvents();
     if (typeof this.loginData === 'object') {
@@ -102,6 +110,14 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
     this.syncHeaderStatusBadge();
     if (!this.isOutlookConnected) {
       this.outlookBusyEvents = [];
+      this.outlookAvailabilityEvents = [];
+      this.showOutlookAvailabilityOnly = false;
+    } else {
+      // Auto-load Outlook availability when connected
+      // Wait a bit for calendar to initialize, then load availability
+      setTimeout(() => {
+        this.loadOutlookAvailability();
+      }, 800);
     }
   }
 
@@ -131,36 +147,43 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
   }
 
   loadOutlookAvailability(): void {
-    const emails = this.colleagueEmails
-      .split(',')
-      .map(email => email.trim())
-      .filter(Boolean);
-
-    if (!emails.length) {
-      this.toastService.add({
-        severity: 'warn',
-        summary: 'Missing emails',
-        detail: 'Enter at least one colleague email to continue.'
-      });
-      return;
-    }
-
     if (!this.isOutlookConnected) {
-      this.toastService.add({
-        severity: 'warn',
-        summary: 'Sign in required',
-        detail: 'Connect Microsoft Outlook to load availability.'
-      });
+      this.outlookAvailabilityEvents = [];
+      this.outlookBusyEvents = [];
+      this.showOutlookAvailabilityOnly = false;
       return;
     }
 
-    const startRange = this.createRangeBoundary(this.calendarRangeStart, 10);
-    const endRange = this.createRangeBoundary(this.calendarRangeEnd ?? this.calendarRangeStart, 22);
+    const userEmail = this.userService.getLoginUser();
+    if (!userEmail) {
+      this.outlookAvailabilityEvents = [];
+      this.outlookBusyEvents = [];
+      this.showOutlookAvailabilityOnly = false;
+      return;
+    }
+
+    // Use calendar range if available, otherwise default to current month
+    let startDate: Date;
+    let endDate: Date;
+
+    if (this.calendarRangeStart && this.calendarRangeEnd) {
+      startDate = new Date(this.calendarRangeStart);
+      endDate = new Date(this.calendarRangeEnd);
+    } else {
+      // Default to current month if range is not set
+      const now = new Date();
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    }
+
+    // Set time boundaries for the day
+    startDate.setHours(0, 0, 0, 0);
+    endDate.setHours(23, 59, 59, 999);
 
     const payload = {
-      emails,
-      start: startRange.toISOString(),
-      end: endRange.toISOString(),
+      emails: [userEmail],
+      start: startDate.toISOString(),
+      end: endDate.toISOString(),
       timeZone: "",
       intervalMinutes: 30
     };
@@ -168,19 +191,28 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
     this.companyService.getoutlookavailability(payload)
       .subscribe({
         next: response => {
+          // Transform and set Outlook busy slots
           this.outlookBusyEvents = this.transformOutlookBusySlots(response ?? []);
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Availability ready',
-            detail: 'Outlook busy slots added to your calendar.'
-          });
+          this.outlookAvailabilityEvents = this.transformOutlookAvailableSlots(response ?? []);
+          
+          // Show Outlook slots only when data is received, but don't hide database availability
+          const hasExternalData = (this.outlookAvailabilityEvents.length + this.outlookBusyEvents.length) > 0;
+          
+          // Set to false to ensure database availability is always shown (normal flow)
+          this.showOutlookAvailabilityOnly = false;
+          
+          // Force change detection to update the calendar
+          // Note: Outlook slots are read-only and don't interfere with database availability
+          if (hasExternalData) {
+            // Trigger change detection by updating the arrays
+            this.outlookBusyEvents = [...this.outlookBusyEvents];
+            this.outlookAvailabilityEvents = [...this.outlookAvailabilityEvents];
+          }
         },
-        error: () => {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Availability failed',
-            detail: 'Unable to retrieve colleague availability.'
-          });
+        error: (error) => {
+          this.outlookAvailabilityEvents = [];
+          this.outlookBusyEvents = [];
+          this.showOutlookAvailabilityOnly = false;
         }
       });
   }
@@ -194,19 +226,213 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
           return;
         }
 
+        const startIso = this.normalizeOutlookDateTime(busy.start);
+        const endIso = this.normalizeOutlookDateTime(busy.end);
+
+        if (!startIso || !endIso) {
+          return;
+        }
+
+        const displayRange = this.formatOutlookDisplayRange(startIso, endIso);
+
         events.push({
-          id: `outlook-${slot.email}-${busy.start}-${busy.end}`,
-          title: slot.email,
-          start: busy.start,
-          end: busy.end,
+          id: `outlook-busy-${slot.email}-${busy.start}-${busy.end}`,
+          title: 'Busy',
+          start: startIso,
+          end: endIso,
           allDay: false,
-          display: 'background'
+          classNames: ['outlook-busy-slot'],
+          editable: false, // Make read-only - cannot be edited or deleted
+          startEditable: false, // Cannot drag to change start time
+          durationEditable: false, // Cannot resize duration
+          resourceEditable: false, // Cannot change resource
+          extendedProps: {
+            subject: 'Busy',
+            displayRange,
+            isExternalBusy: true,
+            isReadOnly: true // Mark as read-only to prevent interference with database availability
+          }
         });
       });
     });
 
     return events;
   }
+
+  private transformOutlookAvailableSlots(slots: AvailabilitySlot[]): EventInput[] {
+    // Don't show Outlook available slots - only show busy slots as read-only display
+    // This prevents interference with database availability flow
+    // Database availability is handled separately by the calendar component
+    return [];
+  }
+
+  private buildOutlookAvailabilityEvent(params: {
+    slot: AvailabilitySlot;
+    available: { start?: string; end?: string; isInterviewScheduled?: boolean };
+    index: number;
+    source: 'database' | 'outlook';
+  }): EventInput | null {
+    const { slot, available, index, source } = params;
+
+    if (!available?.start || !available?.end) {
+      return null;
+    }
+
+    const timeRange = this.formatOutlookSlotRange(available.start, available.end);
+    const title = timeRange ? `Avail: ${timeRange}` : 'Avail: Slot';
+
+    return {
+      id: `outlook-${source}-${slot.email}-${index}-${available.start}-${available.end}`,
+      title,
+      start: available.start,
+      end: available.end,
+      allDay: false,
+      classNames: source === 'database'
+        ? ['outlook-database-availability']
+        : ['outlook-available-slot'],
+      extendedProps: {
+        isExternalAvailability: true,
+        source,
+        originalEmail: slot.email
+      }
+    };
+  }
+
+  private formatOutlookSlotRange(startIso: string, endIso: string): string {
+    const start = this.convertIsoToTimezoneTime(startIso);
+    const end = this.convertIsoToTimezoneTime(endIso);
+
+    if (!start && !end) {
+      return '';
+    }
+
+    return `${start || ''}${start && end ? '-' : ''}${end || ''}`.trim();
+  }
+
+  private convertIsoToTimezoneTime(iso: string): string {
+    if (!iso) {
+      return '';
+    }
+
+    try {
+      const offsetMinutes = this.getTimezoneOffsetMinutes();
+      const date = moment.utc(iso);
+      if (!date.isValid()) {
+        return '';
+      }
+      const targetTimezone = this.determineOutlookDisplayTimezone();
+      if (targetTimezone) {
+        date.tz(targetTimezone);
+      } else if (!isNaN(offsetMinutes)) {
+        date.utcOffset(offsetMinutes);
+      }
+
+      return date.format('HH:mm');
+    } catch {
+      const fallback = new Date(iso);
+      if (isNaN(fallback.getTime())) {
+        return '';
+      }
+      return `${fallback.getUTCHours().toString().padStart(2, '0')}:${fallback
+        .getUTCMinutes()
+        .toString()
+        .padStart(2, '0')}`;
+    }
+  }
+
+  private formatOutlookDisplayRange(startIso: string, endIso: string): string {
+    try {
+      const timezone = this.determineOutlookDisplayTimezone() ?? 'Asia/Kolkata';
+      const start = moment.utc(startIso).tz(timezone);
+      const end = moment.utc(endIso).tz(timezone);
+
+      if (!start.isValid() || !end.isValid()) {
+        return '';
+      }
+
+      return `${start.format('HH:mm')} - ${end.format('HH:mm')} IST`;
+    } catch {
+      return '';
+    }
+  }
+
+  private normalizeOutlookDateTime(value: string): string | null {
+    if (!value) {
+      return null;
+    }
+
+    try {
+      const normalizedInput = value.endsWith('Z') ? value : `${value}Z`;
+      const date = moment.utc(normalizedInput);
+      if (!date.isValid()) {
+        return null;
+      }
+      return date.toISOString();
+    } catch {
+      return null;
+    }
+  }
+
+  private determineOutlookDisplayTimezone(): string | null {
+    if (this.outlookDisplayTimezone) {
+      return this.outlookDisplayTimezone;
+    }
+
+    if (this.apiTimezoneData?.timeZoneName?.toUpperCase().includes('IST')) {
+      return 'Asia/Kolkata';
+    }
+
+    if ((this.apiTimezoneData?.utcOffset || this.utcOffset) === '+05:30') {
+      return 'Asia/Kolkata';
+    }
+
+    return null;
+  }
+
+  private getTimezoneOffsetMinutes(): number {
+    if (typeof this.apiTimezoneData?.utcOffset !== 'undefined') {
+      return this.parseUtcOffsetToMinutes(this.apiTimezoneData.utcOffset);
+    }
+
+    if (typeof this.utcOffset !== 'undefined') {
+      return this.parseUtcOffsetToMinutes(this.utcOffset);
+    }
+
+    return 0;
+  }
+
+  private parseUtcOffsetToMinutes(offset: string | number | undefined): number {
+    if (typeof offset === 'number') {
+      return offset;
+    }
+
+    if (!offset) {
+      return 0;
+    }
+
+    const trimmed = offset.trim();
+    const match = trimmed.match(/^([+-])(\d{1,2}):(\d{2})$/);
+
+    if (match) {
+      const [, sign, hours, minutes] = match;
+      let minutesTotal = parseInt(hours, 10) * 60 + parseInt(minutes, 10);
+      if (sign === '-') {
+        minutesTotal = -minutesTotal;
+      }
+      return minutesTotal;
+    }
+
+    const compactMatch = trimmed.match(/^([+-])?(\d{1,2})(\d{2})?$/);
+    if (compactMatch) {
+      const sign = compactMatch[1] === '-' ? -1 : 1;
+      const hours = parseInt(compactMatch[2] || '0', 10);
+      const minutes = parseInt(compactMatch[3] || '0', 10);
+      return sign * (hours * 60 + minutes);
+    }
+
+    return 0;
+  }
+
 
   private createRangeBoundary(rawValue: string | undefined, hour: number): Date {
     const base = rawValue ? new Date(rawValue) : new Date();
@@ -251,6 +477,14 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
           queryParamsHandling: 'merge'
         });
         this.loaderService.hideLoading();
+        
+        // Auto-load Outlook availability after database availability is loaded
+        if (this.isOutlookConnected) {
+          setTimeout(() => {
+            // Load Outlook availability even if range is not set yet (will use default range)
+            this.loadOutlookAvailability();
+          }, 500);
+        }
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
@@ -267,6 +501,14 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
     this.currentActiveYear = e.year
     this.calendarRangeStart = e.start;
     this.calendarRangeEnd = e.end;
+    
+    // Auto-load Outlook availability when calendar range changes
+    if (this.isOutlookConnected) {
+      // Small delay to ensure calendar is ready
+      setTimeout(() => {
+        this.loadOutlookAvailability();
+      }, 100);
+    }
   }
 
   // Removed onTabChange since we no longer have tabs

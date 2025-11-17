@@ -137,8 +137,16 @@
                 </span>
               </div>
               
+              <!-- Outlook busy slot -->
+              <div *ngIf="arg?.event?.extendedProps?.isExternalBusy" class="slots-container">
+                <div class="outlook-busy-chip">
+                  <span class="busy-subject">{{ arg?.event?.extendedProps?.subject || 'Busy' }}</span>
+                  <span class="busy-time">{{ arg?.event?.extendedProps?.displayRange || 'Busy slot' }}</span>
+                </div>
+              </div>
+
               <!-- Regular Slots Container -->
-              <div *ngIf="!arg?.event?.extendedProps?.isViewMoreButton" class="slots-container">
+              <div *ngIf="!arg?.event?.extendedProps?.isExternalBusy && !arg?.event?.extendedProps?.isViewMoreButton" class="slots-container">
                 <span *ngIf="arg?.index == 0" class="flex justify-end edit-dots-container">
                   <span class="material-symbols-outlined edit-dots" (click)="showEditOptions($event, arg)">
                     more_horiz

@@ -1,6 +1,6 @@
 import { Component, signal, ChangeDetectorRef, OnInit, PLATFORM_ID, Inject, ViewChild, Input, SimpleChanges, Renderer2, NgZone, ElementRef, EventEmitter, Output, QueryList, ViewChildren, HostListener } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { CalendarOptions, DateSelectArg, EventApi, EventClickArg, EventInput } from '@fullcalendar/core';
+import { CalendarOptions, DateSelectArg, EventApi, EventClickArg, EventInput, EventMountArg } from '@fullcalendar/core';
 import interactionPlugin from '@fullcalendar/interaction';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -84,18 +84,44 @@ export class CalendarNewComponent implements OnInit {
   @Input() isCandidate: boolean = false
   @Input() headerStatusBadge: CalendarHeaderBadge | null = null
   private externalBusyEventsInternal: EventInput[] = []
+  private externalAvailabilityEventsInternal: EventInput[] = []
+  private showExternalAvailabilityOnlyInternal = false;
 
   @Input()
   set externalBusyEvents(value: EventInput[] | null) {
     this.externalBusyEventsInternal = value ?? [];
-    this.calendarOptions.update(options => ({
-      ...options,
-      events: this.convertAvailabilityToEvents(this.renderType === 'dayGridMonth' ? 'fetchWeekend' : undefined)
-    }));
+    this.updateCalendarEventsWithExternalData();
   }
 
   get externalBusyEvents(): EventInput[] {
     return this.externalBusyEventsInternal;
+  }
+
+  @Input()
+  set externalAvailabilityEvents(value: EventInput[] | null) {
+    this.externalAvailabilityEventsInternal = value ?? [];
+    this.updateCalendarEventsWithExternalData();
+  }
+
+  get externalAvailabilityEvents(): EventInput[] {
+    return this.externalAvailabilityEventsInternal;
+  }
+
+  @Input()
+  set showExternalAvailabilityOnly(value: boolean) {
+    this.showExternalAvailabilityOnlyInternal = value;
+    this.updateCalendarEventsWithExternalData();
+  }
+
+  get showExternalAvailabilityOnly(): boolean {
+    return this.showExternalAvailabilityOnlyInternal;
+  }
+
+  private updateCalendarEventsWithExternalData(): void {
+    this.calendarOptions.update(options => ({
+      ...options,
+      events: this.convertAvailabilityToEvents(this.renderType === 'dayGridMonth' ? 'fetchWeekend' : undefined)
+    }));
   }
   showDateAvailability = false
   showWeekAvailability = false
@@ -260,6 +286,7 @@ export class CalendarNewComponent implements OnInit {
     select: this.handleDateSelect.bind(this),
     eventClick: this.handleEventClick.bind(this),
     eventsSet: this.handleEvents.bind(this),
+    eventDidMount: this.handleEventMount.bind(this),
     datesSet: this.handleDatesSet.bind(this),
     buttonText: {
       today: 'Today',
@@ -530,7 +557,6 @@ export class CalendarNewComponent implements OnInit {
   convertAvailabilityToEvents(val?: any): EventInput[] {
     const events: EventInput[] = [];
 
-    
     // Process events regardless of timezone data (data is already processed)
 
     // Always process weekly/recurring availability (like "Every Thursday")
@@ -586,9 +612,6 @@ export class CalendarNewComponent implements OnInit {
       });
     }
 
-
-
-
     // For date-specific availability
     this.userAvailabilityDateTime?.forEach((dateAvailability: any) => {
       const date = new Date(dateAvailability.date);
@@ -618,11 +641,9 @@ export class CalendarNewComponent implements OnInit {
       if (shouldIncludeEvent) {
         const totalSlots = dateAvailability.availabilityTimeDTO.length;
 
-        
         // In week view, show all slots; in month view, limit to first 3 slots
         const maxSlotsToShow = 3;
         const slotsToShow = this.currentView === 'week' ? totalSlots : (totalSlots > maxSlotsToShow ? maxSlotsToShow : totalSlots);
-        
         
         // Create events for visible slots
         for (let index = 0; index < slotsToShow; index++) {
@@ -701,15 +722,42 @@ export class CalendarNewComponent implements OnInit {
       }
     });
     
+    const hasExternalData = (this.externalAvailabilityEventsInternal.length + this.externalBusyEventsInternal.length) > 0;
+    let combinedEvents: EventInput[] = this.showExternalAvailabilityOnlyInternal && hasExternalData
+      ? []
+      : events;
+
+    if (this.externalAvailabilityEventsInternal.length) {
+      const availabilityEvents = this.externalAvailabilityEventsInternal.map(event => ({
+        ...event,
+        classNames: [...(event.classNames ?? []), 'outlook-available-event']
+      }));
+
+      combinedEvents = this.showExternalAvailabilityOnlyInternal
+        ? availabilityEvents
+        : [...combinedEvents, ...availabilityEvents];
+    }
+
     if (this.externalBusyEventsInternal?.length) {
       const busyEvents = this.externalBusyEventsInternal.map(event => ({
         ...event,
         classNames: [...(event.classNames ?? []), 'outlook-busy-event']
       }));
-      return [...events, ...busyEvents];
+      combinedEvents = this.showExternalAvailabilityOnlyInternal
+        ? [...busyEvents, ...combinedEvents]
+        : [...combinedEvents, ...busyEvents];
     }
 
-    return events;
+    return combinedEvents;
+  }
+
+  handleEventMount(arg: EventMountArg): void {
+    const subject = arg.event.extendedProps?.['subject'];
+    const range = arg.event.extendedProps?.['displayRange'];
+    if (range || subject) {
+      const tooltip = `${subject || arg.event.title}${range ? ` | ${range}` : ''}`;
+      arg.el.setAttribute('title', tooltip);
+    }
   }
 
   convertTo24Hour(time12h: string): string {

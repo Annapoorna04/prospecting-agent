@@ -157,7 +157,8 @@
       color: #202124;
     }
 
-    .assistant-check-btn {
+      .assistant-check-btn,
+      .assistant-reset-btn {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -184,6 +185,18 @@
         transform: translateY(1px);
       }
     }
+
+      .assistant-reset-btn {
+        background: #FFFFFF;
+        color: #202124;
+        border-color: #D0D5DD;
+        box-shadow: none;
+
+        &:hover {
+          background: #F4F4F4;
+          color: #000;
+        }
+      }
   }
 
   .assistant-field {

@@ -17,26 +17,10 @@
                 <div class="availability-content">
                     <hb-calendar-new [render]="true" (currentStatus)="setActiveData($event)" 
                         (payload)="setAvailability($event,'calendar')" [inputData]="fetchedData" 
-                        [apiTimezoneData]="apiTimezoneData" [headerStatusBadge]="headerStatusBadge">
-                        <div *ngIf="isOutlookConnected" assistant-block class="assistant-block">
-                            <div class="assistant-header">
-                                <h3 class="assistant-title">Load Availability from Outlook</h3>
-                                <button class="assistant-check-btn" type="button" (click)="loadOutlookAvailability()">
-                                    Check Availability
-                                </button>
-                            </div>
-
-                            <div class="assistant-field">
-                                <label for="assistantEmails">Colleague emails</label>
-                                <input
-                                    id="assistantEmails"
-                                    type="text"
-                                    placeholder="alice@scadea.com, bob@scadea.com"
-                                    [(ngModel)]="colleagueEmails"
-                                    [ngModelOptions]="{ standalone: true }"
-                                />
-                            </div>
-                        </div>
+                        [apiTimezoneData]="apiTimezoneData" [headerStatusBadge]="headerStatusBadge"
+                        [externalBusyEvents]="outlookBusyEvents"
+                        [externalAvailabilityEvents]="outlookAvailabilityEvents"
+                        [showExternalAvailabilityOnly]="showOutlookAvailabilityOnly">
                     </hb-calendar-new>
                 </div>
             </div>
