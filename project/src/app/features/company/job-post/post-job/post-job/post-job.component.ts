@@ -137,6 +137,7 @@ export class PostJobComponent implements OnInit {
   allExternalInterviewers: any[] = [];
   filteredInterviewers: any[] = [];
   selectedInterviewers: any[] = [];
+  selectedInternalInterviewers: ICompanyUser[] = [];
   selectedLocationFilters: any[] = [];
   selectedSkillFilters: any[] = [];
   selectedRatingFilter: number | null = null;
@@ -1689,6 +1690,7 @@ export class PostJobComponent implements OnInit {
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
+        this.mapInternalInterviewerIdsToUsers();
         this.reorderedCompanyUsers = res.data;
       },
       error: (err) => {
@@ -2450,7 +2452,51 @@ export class PostJobComponent implements OnInit {
         (val: any) => val.isMandatory
       );
     }
-    if (data.includeExternalInterviewer && (data.interviewType === 2 || data.interviewType === 4)) {
+    // Handle internalInterviewerIds based on round type
+    // For Virtual Technical interviews (interviewType 2 + interviewingType 'Technical') with external interviewers: use external interviewer IDs
+    // For Virtual Non-Technical interviews: use internal interviewers
+    // For interviewType 4 (Coding Test) with external interviewers: use external interviewer IDs
+    if (data.interviewType === 2 && data.interviewingType === 'Technical' && data.includeExternalInterviewer) {
+      // Virtual Technical interview with external interviewers: set internalInterviewerIds to external interviewer IDs
+      const currentRound = this.jobInterviewRounds[ this.selectedDataIndexWhileEditing ];
+      if (currentRound && (currentRound as any).selectedExternalInterviewers) {
+        data.internalInterviewerIds = (currentRound as any).selectedExternalInterviewers.map((interviewer: any) => interviewer.id || interviewer.userID);
+      } else {
+        data.internalInterviewerIds = [];
+      }
+    } else if (data.interviewType === 2) {
+      // For Virtual Non-Technical rounds (interviewType 2 + interviewingType !== 'Technical'): use internal interviewers
+      const formValue = this.jobPostInterviewFormGroup.controls.internalInterviewerIds ? this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value : null;
+      // Normalize internalInterviewerIds to always be an array of IDs
+      if (formValue === null || formValue === undefined) {
+        data.internalInterviewerIds = [];
+      } else if (Array.isArray(formValue)) {
+        data.internalInterviewerIds = formValue.map((id: any) => {
+          if (typeof id === 'object' && id !== null && id.userID !== undefined) {
+            return id.userID;
+          }
+          return typeof id === 'number' ? id : (typeof id === 'string' ? parseInt(id, 10) : id);
+        }).filter((id: any) => !isNaN(id) && id !== null && id !== undefined);
+      } else if (typeof formValue === 'object' && formValue !== null) {
+        // If it's an object, extract the userID and convert to array
+        const formValueObj = formValue as { userID?: number };
+        const userId = formValueObj.userID;
+        data.internalInterviewerIds = userId !== undefined && userId !== null ? [userId] : [];
+      } else {
+        // If it's a single value, convert to array
+        const userId = typeof formValue === 'number' 
+          ? formValue 
+          : (typeof formValue === 'string' ? parseInt(formValue, 10) : null);
+        data.internalInterviewerIds = userId !== null && !isNaN(userId) ? [userId] : [];
+      }
+      // Also use selectedInternalInterviewers if available (takes precedence)
+      if (this.selectedInternalInterviewers && this.selectedInternalInterviewers.length > 0) {
+        data.internalInterviewerIds = this.selectedInternalInterviewers
+          .map((user: ICompanyUser) => user.userID)
+          .filter((id: number | undefined): id is number => id !== undefined && id !== null && !isNaN(id));
+      }
+    } else if (data.includeExternalInterviewer && data.interviewType === 4) {
+      // Coding Test with external interviewers: set internalInterviewerIds to external interviewer IDs
       const currentRound = this.jobInterviewRounds[ this.selectedDataIndexWhileEditing ];
       if (currentRound && (currentRound as any).selectedExternalInterviewers) {
         data.internalInterviewerIds = (currentRound as any).selectedExternalInterviewers.map((interviewer: any) => interviewer.id || interviewer.userID);
@@ -2458,8 +2504,43 @@ export class PostJobComponent implements OnInit {
         data.internalInterviewerIds = [];
       }
     } else {
-      data.internalInterviewerIds = this.jobPostInterviewFormGroup.controls.internalInterviewerIds ? this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value : []
+      // For other cases (Bot rounds, etc.): use internal interviewers
+      const formValue = this.jobPostInterviewFormGroup.controls.internalInterviewerIds ? this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value : null;
+      // Normalize internalInterviewerIds to always be an array of IDs
+      if (formValue === null || formValue === undefined) {
+        data.internalInterviewerIds = [];
+      } else if (Array.isArray(formValue)) {
+        data.internalInterviewerIds = formValue.map((id: any) => {
+          if (typeof id === 'object' && id !== null && id.userID !== undefined) {
+            return id.userID;
+          }
+          return typeof id === 'number' ? id : (typeof id === 'string' ? parseInt(id, 10) : id);
+        }).filter((id: any) => !isNaN(id) && id !== null && id !== undefined);
+      } else if (typeof formValue === 'object' && formValue !== null) {
+        // If it's an object, extract the userID and convert to array
+        const formValueObj = formValue as { userID?: number };
+        const userId = formValueObj.userID;
+        data.internalInterviewerIds = userId !== undefined && userId !== null ? [userId] : [];
+      } else {
+        // If it's a single value, convert to array
+        const userId = typeof formValue === 'number' 
+          ? formValue 
+          : (typeof formValue === 'string' ? parseInt(formValue, 10) : null);
+        data.internalInterviewerIds = userId !== null && !isNaN(userId) ? [userId] : [];
+      }
+      // Also use selectedInternalInterviewers if available (takes precedence)
+      if (this.selectedInternalInterviewers && this.selectedInternalInterviewers.length > 0) {
+        data.internalInterviewerIds = this.selectedInternalInterviewers
+          .map((user: ICompanyUser) => user.userID)
+          .filter((id: number | undefined): id is number => id !== undefined && id !== null && !isNaN(id));
+      }
     }
+      // Store selectedInternalInterviewers in the round data
+      if (this.selectedInternalInterviewers && this.selectedInternalInterviewers.length > 0) {
+        (data as any).selectedInternalInterviewers = [ ...this.selectedInternalInterviewers ];
+      } else {
+        (data as any).selectedInternalInterviewers = [];
+      }
     data.includeExternalInterviewer = this.ExternalInterviewer;
     data.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
     data.botQuestionMode = this.botQuestionMode;
@@ -2511,6 +2592,12 @@ export class PostJobComponent implements OnInit {
     if (!this.isEditing) {
       let count = this.countRound + 1;
       data.round = count;
+      // Store selectedInternalInterviewers in the round data for new rounds
+      if (this.selectedInternalInterviewers && this.selectedInternalInterviewers.length > 0) {
+        (data as any).selectedInternalInterviewers = [ ...this.selectedInternalInterviewers ];
+      } else {
+        (data as any).selectedInternalInterviewers = [];
+      }
       this.jobInterviewRounds.push(data);
       this.countRound = this.jobInterviewRounds.length;
       this.interviewRoundsLength = this.jobInterviewRounds.length;
@@ -2524,6 +2611,15 @@ export class PostJobComponent implements OnInit {
       const existingRound = this.jobInterviewRounds[ this.selectedDataIndexWhileEditing ];
       if (existingRound && (existingRound as any).selectedExternalInterviewers) {
         (data as any).selectedExternalInterviewers = (existingRound as any).selectedExternalInterviewers;
+      }
+      // Store selectedInternalInterviewers in the round data
+      // Use current selectedInternalInterviewers if available, otherwise preserve existing ones
+      if (this.selectedInternalInterviewers && this.selectedInternalInterviewers.length > 0) {
+        (data as any).selectedInternalInterviewers = [ ...this.selectedInternalInterviewers ];
+      } else if (existingRound && (existingRound as any).selectedInternalInterviewers) {
+        (data as any).selectedInternalInterviewers = [ ...(existingRound as any).selectedInternalInterviewers ];
+      } else {
+        (data as any).selectedInternalInterviewers = [];
       }
       this.jobInterviewRounds[ this.selectedDataIndexWhileEditing ] = data;
       this.toastService.add({
@@ -2755,6 +2851,41 @@ export class PostJobComponent implements OnInit {
                   this.cdr.detectChanges();
                 }, 100);
               }
+            }
+            // Restore selectedInternalInterviewers
+            // First check if selectedInternalInterviewers exists in round data
+            if ((existingRound as any).selectedInternalInterviewers && Array.isArray((existingRound as any).selectedInternalInterviewers) && (existingRound as any).selectedInternalInterviewers.length > 0) {
+              this.selectedInternalInterviewers = [ ...(existingRound as any).selectedInternalInterviewers ];
+              // Also set the form control with the IDs
+              const ids = this.selectedInternalInterviewers.map((user: ICompanyUser) => user.userID);
+              selectedFormGroup.get('internalInterviewerIds')?.setValue(ids);
+              // Reorder company users to show selected interviewers first
+              if (this.companyUsers && this.companyUsers.length > 0) {
+                this.reorderOptions();
+              }
+            } else if (existingRound.internalInterviewerIds && Array.isArray(existingRound.internalInterviewerIds) && existingRound.internalInterviewerIds.length > 0) {
+              const normalizedIds = existingRound.internalInterviewerIds.map((id: any) => {
+                if (typeof id === 'object' && id !== null && id.userID !== undefined) {
+                  return id.userID;
+                }
+                return typeof id === 'number' ? id : (typeof id === 'string' ? parseInt(id, 10) : id);
+              }).filter((id: any) => !isNaN(id) && id !== null && id !== undefined);
+              selectedFormGroup.get('internalInterviewerIds')?.setValue(normalizedIds);
+              // Map IDs to full user objects for selectedInternalInterviewers
+              if (normalizedIds.length > 0 && this.companyUsers && this.companyUsers.length > 0) {
+                this.selectedInternalInterviewers = normalizedIds
+                  .map((id: number) => this.companyUsers.find((user: ICompanyUser) => user.userID === id))
+                  .filter((user: ICompanyUser | undefined): user is ICompanyUser => user !== undefined);
+              } else {
+                this.selectedInternalInterviewers = [];
+              }
+              // Reorder company users to show selected interviewers first
+              if (this.companyUsers && this.companyUsers.length > 0) {
+                this.reorderOptions();
+              }
+            } else {
+              this.selectedInternalInterviewers = [];
+              selectedFormGroup.get('internalInterviewerIds')?.setValue([]);
             }
             this.cdr.detectChanges();
             setTimeout(() => {
@@ -4281,6 +4412,49 @@ export class PostJobComponent implements OnInit {
           }
         });
       }
+      // Normalize internalInterviewerIds to always be an array of IDs
+      if (round.internalInterviewerIds !== undefined && round.internalInterviewerIds !== null) {
+        if (Array.isArray(round.internalInterviewerIds)) {
+          // Ensure all values are numbers (IDs)
+          round.internalInterviewerIds = round.internalInterviewerIds.map((id: any) => {
+            if (typeof id === 'object' && id !== null && id.userID !== undefined) {
+              return id.userID;
+            }
+            return typeof id === 'number' ? id : (typeof id === 'string' ? parseInt(id, 10) : id);
+          }).filter((id: any) => !isNaN(id) && id !== null && id !== undefined);
+        } else if (typeof round.internalInterviewerIds === 'object' && round.internalInterviewerIds !== null) {
+          // If it's an object, extract the userID and convert to array
+          const userId = round.internalInterviewerIds.userID;
+          if (userId !== undefined && userId !== null) {
+            round.internalInterviewerIds = [userId];
+          } else {
+            round.internalInterviewerIds = [];
+          }
+        } else {
+          // If it's a single value, convert to array
+          const userId = typeof round.internalInterviewerIds === 'number' 
+            ? round.internalInterviewerIds 
+            : (typeof round.internalInterviewerIds === 'string' ? parseInt(round.internalInterviewerIds, 10) : null);
+          round.internalInterviewerIds = userId !== null && !isNaN(userId) ? [userId] : [];
+        }
+      } else {
+        round.internalInterviewerIds = [];
+      }
+    });
+  }
+  mapInternalInterviewerIdsToUsers(): void {
+    if (!this.companyUsers || this.companyUsers.length === 0) {
+      return;
+    }
+    this.jobInterviewRounds.forEach((round: any) => {
+      if (round.internalInterviewerIds && Array.isArray(round.internalInterviewerIds) && round.internalInterviewerIds.length > 0) {
+        const selectedUsers = round.internalInterviewerIds
+          .map((id: number) => this.companyUsers.find((user: ICompanyUser) => user.userID === id))
+          .filter((user: ICompanyUser | undefined): user is ICompanyUser => user !== undefined);
+        (round as any).selectedInternalInterviewers = selectedUsers;
+      } else {
+        (round as any).selectedInternalInterviewers = [];
+      }
     });
   }
   onCancel() {
@@ -4801,11 +4975,54 @@ export class PostJobComponent implements OnInit {
     });
   }
   reorderOptions() {
-    const selectedIds = this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value || [];
+    const formValue = this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value;
+    // Ensure selectedIds is always an array
+    let selectedIds: any[] = [];
+    if (formValue === null || formValue === undefined) {
+      selectedIds = [];
+    } else if (Array.isArray(formValue)) {
+      selectedIds = formValue;
+    } else if (typeof formValue === 'object' && formValue !== null && (formValue as any).userID !== undefined) {
+      selectedIds = [(formValue as any).userID];
+    } else {
+      const numericId = typeof formValue === 'number' ? formValue : (typeof formValue === 'string' ? parseInt(formValue, 10) : null);
+      selectedIds = numericId !== null && !isNaN(numericId) ? [numericId] : [];
+    }
+    
     this.reorderedCompanyUsers = [
-      ...this.companyUsers.filter(user => selectedIds.includes(user.userID ? user.userID : 0)),
-      ...this.companyUsers.filter(user => !selectedIds.includes(user.userID ? user.userID : 0))
+      ...this.companyUsers.filter((user: ICompanyUser) => selectedIds.includes(user.userID ? user.userID : 0)),
+      ...this.companyUsers.filter((user: ICompanyUser) => !selectedIds.includes(user.userID ? user.userID : 0))
     ];
+    // Update selectedInternalInterviewers based on selected IDs
+    if (selectedIds && Array.isArray(selectedIds) && selectedIds.length > 0 && this.companyUsers && this.companyUsers.length > 0) {
+      this.selectedInternalInterviewers = selectedIds
+        .map((id: any) => {
+          const numericId = typeof id === 'number' ? id : (typeof id === 'string' ? parseInt(id, 10) : id);
+          return this.companyUsers.find((user: ICompanyUser) => user.userID === numericId);
+        })
+        .filter((user: ICompanyUser | undefined): user is ICompanyUser => user !== undefined);
+    } else {
+      this.selectedInternalInterviewers = [];
+    }
+  }
+  onInternalInterviewersChange(event: any): void {
+    // The multiselect will automatically update the form control
+    // Update selectedInternalInterviewers based on selected IDs
+    this.reorderOptions();
+  }
+  removeInternalInterviewer(userID: number | undefined): void {
+    if (!userID || userID === 0) {
+      return;
+    }
+    const currentIds = this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value || [];
+    const updatedIds = Array.isArray(currentIds) 
+      ? currentIds.filter((id: any) => {
+          const numericId = typeof id === 'number' ? id : (typeof id === 'string' ? parseInt(id, 10) : id);
+          return numericId !== userID;
+        })
+      : [];
+    this.jobPostInterviewFormGroup.controls.internalInterviewerIds.setValue(updatedIds);
+    this.reorderOptions();
   }
   checkForValue(event: any) {
     const value = event.target.value;

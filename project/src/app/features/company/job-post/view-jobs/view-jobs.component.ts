@@ -1183,7 +1183,12 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     if (round.interviewType === 1) {
       return 'Bot Interview';
     } else if (round.interviewType === 2) {
-      return 'Virtual Technical Interview';
+      if (round.interviewingType === 'Non-Technical') {
+        return 'Virtual Non-technical Interview';
+      } else if (round.interviewingType === 'Technical') {
+        return 'Virtual Technical Interview';
+      }
+      return 'Virtual Interview';
     } else if (round.interviewType === 3) {
       return 'Virtual Non-technical Interview';
     } else if (round.interviewType === 4) {

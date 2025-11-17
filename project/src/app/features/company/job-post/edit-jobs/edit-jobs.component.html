@@ -822,11 +822,17 @@
                     @if(jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical'){
                     <div class="col-lg-3 col-md-6">
                         <label class="form-label">Internal Interviewer<span class="required">*</span></label>
-                        <app-custom-dropdown [options]="reorderedCompanyUsers"
-                            [selectedOption]="jobPostInterviewFormGroup.controls.internalInterviewerIds.value"
-                            (selectionChange)="jobPostInterviewFormGroup.controls.internalInterviewerIds.setValue($event); reorderOptions()"
-                            [optionLabel]="'poc'" [optionValue]="'userID'"
-                            placeholder="Select internal interviewers"></app-custom-dropdown>
+                        <p-multiSelect 
+                          [options]="reorderedCompanyUsers" 
+                          formControlName="internalInterviewerIds"
+                          [placeholder]="'Select internal interviewers'" 
+                          optionLabel="poc"
+                          optionValue="userID"
+                          [filter]="true"
+                          filterPlaceHolder="Search interviewers"
+                          [showHeader]="false"
+                          (onChange)="onInternalInterviewersChange($event)">
+                        </p-multiSelect>
                         <ng-container errorMessages>
                             <small class="block text-danger"
                                 *ngIf="jobPostInterviewFormGroup.controls.internalInterviewerIds?.errors?.['required']">
