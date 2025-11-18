@@ -20,6 +20,7 @@ import {
   payScalePeriod,
   skills,
   workPlace,
+  CurrencyCode,
 } from './enum/job-masters-enum';
 import {
   ICompanyBenefit,
@@ -57,6 +58,7 @@ export class JobPostService {
   getJobPostFormGroup(
     jobPostData: IJobPostDetailView | null = null
   ): FormGroup<IJobPostFormGroup> {
+    const defaultCurrency = this.normalizeCurrencyValue(jobPostData?.currency) ?? CurrencyCode.USD;
     return new FormGroup<IJobPostFormGroup>({
       industry: new FormControl(
         { value: jobPostData ? jobPostData.industryID : null, disabled: false },
@@ -77,7 +79,7 @@ export class JobPostService {
         { nonNullable: true }
       ),
       currency: new FormControl(
-        { value: jobPostData ? jobPostData.currency || '1' : '1', disabled: false },
+        { value: defaultCurrency, disabled: false },
         { nonNullable: true }
       ),
       interviewRound: new FormControl(
@@ -204,7 +206,7 @@ export class JobPostService {
             params.formGroup.controls.joiningPeriod.value ?? 0
           ),
           maxPay: Number(params.formGroup.controls.compensation.value),
-          currency: params.formGroup.controls.currency.value || '1',
+          currency: this.normalizeCurrencyValue(params.formGroup.controls.currency.value) ?? CurrencyCode.USD,
           minPay: 0,
           modeOfWork: Number(params.formGroup.controls.workPlace.value),
           modifiedBy: createdBy,
@@ -222,6 +224,26 @@ export class JobPostService {
         return data;
       })
     );
+  }
+
+  private normalizeCurrencyValue(currency: string | null | undefined): CurrencyCode | null {
+    if (!currency) {
+      return null;
+    }
+    const normalized = currency.toString().toUpperCase();
+    switch (normalized) {
+      case '1':
+      case CurrencyCode.USD:
+        return CurrencyCode.USD;
+      case '2':
+      case CurrencyCode.INR:
+        return CurrencyCode.INR;
+      case '3':
+      case CurrencyCode.AED:
+        return CurrencyCode.AED;
+      default:
+        return null;
+    }
   }
 
   getUpdateJobPostPayload(params: IUpdateJobPostParams) {

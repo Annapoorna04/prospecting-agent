@@ -37,3 +37,9 @@ export enum catagories {
     'Hard' = 4,
     'Very Hard' = 5
 }
+
+export enum CurrencyCode {
+    USD = 'USD',
+    INR = 'INR',
+    AED = 'AED'
+}

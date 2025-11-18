@@ -50,3 +50,9 @@ export enum interviewingRole {
 	HrJuniorManager = 5,
 	Manager = 6
 }
+
+export enum CurrencyCode {
+    USD = 'USD',
+    INR = 'INR',
+    AED = 'AED'
+}

@@ -14,6 +14,7 @@ import { CommonService } from '../../../shared/services/common.service';
 import { CompanyService } from '../../company/services/company.service';
 import { UserService } from '../../../shared/services/user.service';
 import { TimezoneService } from '../../../shared/services/timezone.service';
+import { CurrencyCode } from '../../company/job-post/enums/job-masters-enum';
 
 @Component({
   selector: 'hb-candidate-job-details',
@@ -37,6 +38,18 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
   requiredSkills: any[] = [];
   desiredSkills: any[] = [];
   companyBenefits: any[] = [];
+  currencyCodeMap: Record<string, CurrencyCode> = {
+    [CurrencyCode.USD]: CurrencyCode.USD,
+    [CurrencyCode.INR]: CurrencyCode.INR,
+    [CurrencyCode.AED]: CurrencyCode.AED,
+    '1': CurrencyCode.USD,
+    '2': CurrencyCode.INR,
+    '3': CurrencyCode.AED,
+    usd: CurrencyCode.USD,
+    inr: CurrencyCode.INR,
+    aed: CurrencyCode.AED,
+  };
+  readonly CurrencyCode = CurrencyCode;
   activeTab: string = 'details';
   companyName: string = '';
   jobPostedOn: string = '';
@@ -279,9 +292,10 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
   }
 
   getCurrency(currencyCode?: string): string {
-    // Default to USD if not specified
-    if (!currencyCode) return 'USD';
-    return currencyCode === '1' ? 'USD' : 'INR';
+    if (!currencyCode) {
+      return CurrencyCode.USD;
+    }
+    return this.currencyCodeMap[currencyCode] || CurrencyCode.USD;
   }
 
   getLocationNames(): string {

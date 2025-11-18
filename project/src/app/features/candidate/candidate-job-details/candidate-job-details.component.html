@@ -85,7 +85,7 @@
               <div class="info-content">
                 <span class="info-label">Salary Range</span>
                 <span class="info-value" *ngIf="jobPostData?.minPay || jobPostData?.maxPay">
-                  {{ jobPostData.minPay | currency: 'USD':'symbol':'1.0-0' }}<span *ngIf="jobPostData.maxPay">-{{ jobPostData.maxPay | currency: 'USD':'symbol':'1.0-0' }}</span>
+                  {{ jobPostData.minPay | currency:(getCurrency(jobPostData?.currency)):'symbol':'1.0-0' }}<span *ngIf="jobPostData.maxPay">-{{ jobPostData.maxPay | currency:(getCurrency(jobPostData?.currency)):'symbol':'1.0-0' }}</span>
                 </span>
                 <span class="info-value" *ngIf="!jobPostData?.minPay && !jobPostData?.maxPay">Not Specified</span>
               </div>

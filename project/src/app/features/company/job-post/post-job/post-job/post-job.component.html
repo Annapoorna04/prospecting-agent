@@ -47,7 +47,7 @@
                       [selectedOption]="jobPostFormGroup.controls.currency.value" [placeholder]="'Select'"
                       [optionLabel]="'name'" [optionValue]="'value'"
                       [ngClass]="{'error-border': validationErrors['currency']}"
-                      (selectionChange)="jobPostFormGroup.controls.currency.setValue($event); clearFieldError('currency')">
+                      (selectionChange)="onCurrencySelection($event)">
                     </app-custom-dropdown>
                     <div *ngIf="validationErrors['currency']" class="error-message">
                       {{ fieldErrorMessages['currency'] }}

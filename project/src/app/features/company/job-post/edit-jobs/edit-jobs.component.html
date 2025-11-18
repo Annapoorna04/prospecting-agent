@@ -51,14 +51,11 @@
                         <div class="job-label">Compensation</div>
                         <div class="job-text">
                             <span *ngIf="jobPostData?.minPay && jobPostData?.maxPay">
-                                {{ jobPostData?.minPay | currency:jobPostData?.currency === '1' ? 'USD' :
-                                'INR':'symbol':'1.0-0' }} -
-                                {{ jobPostData?.maxPay | currency:jobPostData?.currency === '1' ? 'USD' :
-                                'INR':'symbol':'1.0-0' }}
+                                {{ jobPostData?.minPay | currency:(currencyCodeMap[jobPostData?.currency || ''] || CurrencyCode.INR):'symbol':'1.0-0' }} -
+                                {{ jobPostData?.maxPay | currency:(currencyCodeMap[jobPostData?.currency || ''] || CurrencyCode.INR):'symbol':'1.0-0' }}
                             </span>
                             <span *ngIf="!jobPostData?.minPay && !jobPostData?.maxPay">
-                                {{ jobPostData?.compensation | currency:jobPostData?.currency === '1' ? 'USD' :
-                                'INR':'symbol':'1.0-0' }}
+                                {{ jobPostData?.compensation | currency:(currencyCodeMap[jobPostData?.currency || ''] || CurrencyCode.INR):'symbol':'1.0-0' }}
                             </span>
                         </div>
                     </div>

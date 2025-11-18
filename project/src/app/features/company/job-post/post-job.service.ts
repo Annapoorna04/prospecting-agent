@@ -4,7 +4,7 @@ import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { filter, take, Observable, map, of } from 'rxjs';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
-import { interviewType, interviewingRole, interviewingType, joiningPeriod, payScalePeriod, skills, workPlace } from './enums/job-masters-enum';
+import { CurrencyCode, interviewType, interviewingRole, interviewingType, joiningPeriod, payScalePeriod, skills, workPlace } from './enums/job-masters-enum';
 import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { ICountry, IQualification } from '../../../shared/models/master-data.model';
@@ -32,10 +32,11 @@ export class PostJobService {
       return defaultDate;
     };
 
+    const defaultCurrency = this.normalizeCurrencyValue(jobPostData?.currency) ?? CurrencyCode.USD;
     return new FormGroup<IJobPostFormGroup>({
       jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
-      currency: new FormControl({ value: jobPostData ? jobPostData.currency || '1' : "1", disabled: false }, { nonNullable: true, validators: [Validators.required] }),
+      currency: new FormControl({ value: defaultCurrency, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       compensationMin: new FormControl({ value: jobPostData ? jobPostData.minPay || 0 : 0, disabled: false }, { nonNullable: false, validators: [Validators.required, Validators.min(0)] }),
       compensationMax: new FormControl({ value: jobPostData ? jobPostData.maxPay || 0 : 0, disabled: false }, { nonNullable: false, validators: [Validators.required, Validators.min(0)] }),
       payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
@@ -188,7 +189,7 @@ export class PostJobService {
           rounds: Number(params.formGroup.controls.interviewRound.value) || null,
 
           departmentID: Number(params.formGroup.controls.departmentID?.value) || null,
-          currency: params.formGroup.controls.currency?.value || '1',
+          currency: this.normalizeCurrencyValue(params.formGroup.controls.currency?.value) ?? CurrencyCode.USD,
           expiryDate: params.formGroup.controls.expiryDate.value,
           isDraftJob: Boolean(params.formGroup.controls.isDraftJob.value),
           // isAutomatic: Boolean(params.formGroup.controls.isAutomatic.value),
@@ -216,6 +217,26 @@ export class PostJobService {
         return data;
       })
     )
+  }
+
+  private normalizeCurrencyValue(currency: string | null | undefined): CurrencyCode | null {
+    if (!currency) {
+      return null;
+    }
+    const normalized = currency.toString().toUpperCase();
+    switch (normalized) {
+      case '1':
+      case CurrencyCode.USD:
+        return CurrencyCode.USD;
+      case '2':
+      case CurrencyCode.INR:
+        return CurrencyCode.INR;
+      case '3':
+      case CurrencyCode.AED:
+        return CurrencyCode.AED;
+      default:
+        return null;
+    }
   }
 
   getUpdateJobPostPayload(params: IUpdateJobPostParams) {

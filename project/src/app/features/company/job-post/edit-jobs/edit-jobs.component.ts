@@ -61,6 +61,7 @@ import { CommonService } from '../../../../shared/services/common.service';
 import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
 import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
 import { IClientConfiguration } from '../../models/company.model';
+import { CurrencyCode } from '../enums/job-masters-enum';
 import { ALLOWED_COUNTRIES, COUNTRY_NAME_TO_ID_MAP } from '../../../../shared/constants/shared.constants';
 @Component({
   selector: 'hb-edit-jobs',
@@ -279,6 +280,18 @@ export class EditJobsComponent implements OnInit {
   });
   jobPostInterviewModel: IJobPostInterviewDetails[] = [];
   interviewRoundsLength: number = this.jobPostInterviewModel.length;
+  currencyCodeMap: Record<string, CurrencyCode> = {
+    [CurrencyCode.USD]: CurrencyCode.USD,
+    [CurrencyCode.INR]: CurrencyCode.INR,
+    [CurrencyCode.AED]: CurrencyCode.AED,
+    '1': CurrencyCode.USD,
+    '2': CurrencyCode.INR,
+    '3': CurrencyCode.AED,
+    usd: CurrencyCode.USD,
+    inr: CurrencyCode.INR,
+    aed: CurrencyCode.AED,
+  };
+  readonly CurrencyCode = CurrencyCode;
   locationDisplay: boolean = false;
   selectedDataIndexWhileEditing: number = 0;
   selectedCompanyBenefits: ICompanyBenefit[] = [];

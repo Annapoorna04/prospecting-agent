@@ -29,6 +29,7 @@ import { JobStatus } from '../../../candidate/candidate';
 import { CandidateService } from '../../../candidate/candidate.service';
 import { isPlatformBrowser } from '@angular/common';
 import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
+import { CurrencyCode } from '../enums/job-masters-enum';
 
 @Component({
   selector: 'hb-view-jobs',
@@ -76,6 +77,18 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData: any = null;
+  currencyCodeMap: Record<string, CurrencyCode> = {
+    [CurrencyCode.USD]: CurrencyCode.USD,
+    [CurrencyCode.INR]: CurrencyCode.INR,
+    [CurrencyCode.AED]: CurrencyCode.AED,
+    '1': CurrencyCode.USD,
+    '2': CurrencyCode.INR,
+    '3': CurrencyCode.AED,
+    usd: CurrencyCode.USD,
+    inr: CurrencyCode.INR,
+    aed: CurrencyCode.AED,
+  };
+  readonly CurrencyCode = CurrencyCode;
   searchParameter!: string;
   masterMapData: any = {
     qualifications: {},
@@ -360,6 +373,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
           }).pipe(
             map((resp) => {
               this.jobPostData = resp.jobPosts.data;
+              this.jobPostData.currency = this.normalizeCurrencyValue(this.jobPostData?.currency) ?? CurrencyCode.INR;
               this.jobPostData.jobPostInterviewDetails = this.jobPostData.jobPostInterviewDetails.map((detail: any) => {
                 const isCodingTestRound = detail.interviewType === 4 && detail.isCodeTest === true || (detail.interviewType === 2 && detail.isCodeTest === true);
 
@@ -510,6 +524,26 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         this.loadingService.hideLoading();
       }
 
+    }
+  }
+
+  private normalizeCurrencyValue(currency: string | number | null | undefined): CurrencyCode | null {
+    if (currency === null || currency === undefined) {
+      return null;
+    }
+    const normalized = currency.toString().trim().toUpperCase();
+    switch (normalized) {
+      case '1':
+      case CurrencyCode.USD:
+        return CurrencyCode.USD;
+      case '2':
+      case CurrencyCode.INR:
+        return CurrencyCode.INR;
+      case '3':
+      case CurrencyCode.AED:
+        return CurrencyCode.AED;
+      default:
+        return null;
     }
   }
 

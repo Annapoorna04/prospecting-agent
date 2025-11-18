@@ -43,6 +43,7 @@ import { ICompanyUser, IClientConfiguration } from '../../../models/company.mode
 import { ALLOWED_COUNTRIES, COUNTRY_NAME_TO_ID_MAP } from '../../../../../shared/constants/shared.constants';
 import { loadMasterDataAction } from '../../../../../core/store/master-data/master-data.actions';
 import { CommonService } from '../../../../../shared/services/common.service';
+import { CurrencyCode } from '../../enums/job-masters-enum';
 type SkillRow = {
   skillID: number | null | { skillID: number; skillName: string };
   years: { label: string, value: number } | null;
@@ -210,9 +211,10 @@ export class PostJobComponent implements OnInit {
       ],
     },
   };
-  currencyList: any[] = [
-    { name: '$ Dollar', symbol: '$', value: "1" },
-    { name: '₹ Rupee', symbol: '₹', value: "2" },
+  currencyList: { name: string; symbol: string; value: CurrencyCode }[] = [
+    { name: 'US Dollar (USD)', symbol: '$', value: CurrencyCode.USD },
+    { name: 'Indian Rupee (INR)', symbol: '₹', value: CurrencyCode.INR },
+    { name: 'UAE Dirham (AED)', symbol: 'د.إ', value: CurrencyCode.AED },
   ];
   currencyFilter = true;
   htmlText: any;
@@ -616,7 +618,6 @@ export class PostJobComponent implements OnInit {
           );
           this.jobPostInterviewModel = data?.jobPostInterviewDetails || [];
           this.populateJobPostForm(data);
-          this.setDefaultCurrencyBasedOnCountry();
           this.jobPostFormGroup.controls.expiryDate.markAsTouched()
           const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
           this.pocIdPayload = selectedPOCIDs;
@@ -1733,35 +1734,76 @@ export class PostJobComponent implements OnInit {
     });
   }
   private setDefaultCurrencyBasedOnCountry(): void {
-    if (!this.currentCompany?.countryID) {
+    if (!this.currentCompany?.countryID || !this.jobPostFormGroup) {
       return;
     }
     const countryID = Number(this.currentCompany.countryID);
-    let defaultCurrencyValue: string | null = null;
+    let defaultCurrencyValue: CurrencyCode | null = null;
     switch (countryID) {
       case 39:
       case 233:
+        defaultCurrencyValue = CurrencyCode.USD;
+        break;
       case 231:
-        defaultCurrencyValue = "1";
+        defaultCurrencyValue = CurrencyCode.AED;
         break;
       case 101:
-        defaultCurrencyValue = "2";
+        defaultCurrencyValue = CurrencyCode.INR;
         break;
       default:
         return;
     }
-    const currentCurrency = this.jobPostFormGroup.get('currency')?.value;
-    if (defaultCurrencyValue) {
-      this.jobPostFormGroup.patchValue({
-        currency: defaultCurrencyValue
-      });
-    } else {
+    const currentCurrency = this.normalizeCurrencyValue(this.jobPostFormGroup.get('currency')?.value);
+    // Only set default currency if currency is not already explicitly set
+    // This prevents overriding currency set by AI data or clone job data
+    if (currentCurrency !== null) {
+      return;
     }
+    this.jobPostFormGroup.patchValue({
+      currency: defaultCurrencyValue
+    });
+  }
+
+  private normalizeCurrencyValue(currency: string | null | undefined): CurrencyCode | null {
+    if (!currency) {
+      return null;
+    }
+    const normalized = currency.toString().toUpperCase();
+    switch (normalized) {
+      case '1':
+      case CurrencyCode.USD:
+        return CurrencyCode.USD;
+      case '2':
+      case CurrencyCode.INR:
+        return CurrencyCode.INR;
+      case '3':
+      case CurrencyCode.AED:
+        return CurrencyCode.AED;
+      default:
+        return null;
+    }
+  }
+  onCurrencySelection(selection: any): void {
+    const rawValue = this.extractCurrencyValue(selection);
+    const normalizedCurrency = this.normalizeCurrencyValue(rawValue ?? '');
+    this.jobPostFormGroup.controls.currency.setValue((normalizedCurrency ?? rawValue ?? null) as any);
+    this.clearFieldError('currency');
+  }
+  private extractCurrencyValue(selection: any): string | null {
+    if (selection === null || selection === undefined) {
+      return null;
+    }
+    if (typeof selection === 'object' && selection !== null && 'value' in selection) {
+      return selection.value ?? null;
+    }
+    return selection.toString();
   }
   private populateJobPostForm(data: any): void {
     if (!data) {
       return;
     }
+    const normalizedCurrency = this.normalizeCurrencyValue(data.currency);
+    const fallbackCurrency = this.normalizeCurrencyValue(this.jobPostFormGroup?.get('currency')?.value) ?? CurrencyCode.USD;
     const formValues = {
       aboutCompany: this.aboutCompanyy,
       jobTitle: data.title || data.jobTitle,
@@ -1769,7 +1811,7 @@ export class PostJobComponent implements OnInit {
       requirement: data.requirement,
       compensationMin: data.compensationMin || data.minPay || 0,
       compensationMax: data.compensationMax || data.maxPay || data.compensation || 0,
-      currency: data.currency,
+      currency: normalizedCurrency ?? fallbackCurrency,
       joiningPeriod: data.joiningPeriod,
       payScalePeriod: data.payScalePeriod,
       workPlace: data.modeOfWork || data.workPlace,
@@ -1791,7 +1833,7 @@ export class PostJobComponent implements OnInit {
     this.selectedPOCIDs = this.jobPostFormGroup?.controls?.POCIDs?.value || [];
     this.selectedWatcherIDs = this.jobPostFormGroup?.controls?.watcherIDs?.value || [];
     this.selectedJobBenefitIDs = this.jobPostFormGroup?.controls?.jobBenefits?.value || [];
-    if (!data.currency) {
+    if (!normalizedCurrency) {
       this.setDefaultCurrencyBasedOnCountry();
     }
     if (!data.jobTypeID && this.jobPostFormGroup.get('jobType')) {
@@ -3313,6 +3355,13 @@ export class PostJobComponent implements OnInit {
           this.jobPostFormGroup.patchValue({
             compensationMin: jobData.compensationMin || 0,
             compensationMax: jobData.compensationMax || jobData.compensation || 0
+          });
+        }
+        if (jobData.currency) {
+          const normalizedCurrency = this.normalizeCurrencyValue(jobData.currency);
+          const fallbackCurrency = this.normalizeCurrencyValue(this.jobPostFormGroup?.get('currency')?.value) ?? CurrencyCode.USD;
+          this.jobPostFormGroup.patchValue({
+            currency: normalizedCurrency ?? fallbackCurrency
           });
         }
         if (jobData.payScalePeriod) {
