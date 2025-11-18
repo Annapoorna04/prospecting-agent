@@ -25,7 +25,7 @@ export class CompanyManagementComponent implements OnInit {
     this.hasAccessRoleManagement = this.companyService.getRoleManagementPrivilege(3, 'Update');
     this.hasAccessUserManagement = !this.companyService.getRoleManagementPrivilege(3, 'No Access');
     this.hasAccessCompanyProfile = !this.companyService.getRoleManagementPrivilege(7, 'No Access');
-    this.hasAccessAppsIntegration = !!environment.featureFlags?.twowaysyncupcalendar && this.companyService.isCompanyAdminUser();
+    this.hasAccessAppsIntegration = !!environment.featureFlags?.twowaysyncupcalendar && this.companyService.hasUserManagementUpdateAndActivateDeactivate();
     
     this.setDefaultActiveTab();
   }

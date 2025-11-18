@@ -73,10 +73,56 @@ export class CompanyService {
     try {
       const parsedData = JSON.parse(rawLoginData);
       const userType = parsedData?.userType?.[0];
-      return typeof userType === 'string' && userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN';
+      return typeof userType === 'string' && userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY ADMIN';
     } catch {
       return false;
     }
+  }
+
+  hasUserManagementUpdateAndActivateDeactivate(): boolean {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+
+    const rawLoginData = localStorage.getItem('loginData');
+    if (!rawLoginData) {
+      return false;
+    }
+
+    try {
+      const parsedData = JSON.parse(rawLoginData);
+      const userType = parsedData?.userType?.[0];
+      
+      // Check for COMPANY_ADMIN with either underscore or space
+      const isCompanyAdmin = userType && (
+        userType.toUpperCase() === 'COMPANY_ADMIN' || 
+        userType.toUpperCase() === 'COMPANY ADMIN' ||
+        userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN'
+      );
+      
+      // Company Admin has access by default
+      if (isCompanyAdmin) {
+        return true;
+      }
+
+      // Check if user has both Update and Activate/Deactivate permissions for User Management (feature ID 3)
+      const roleTemp = parsedData?.userFeatureActivityDTOs;
+      if (roleTemp && Array.isArray(roleTemp)) {
+        const userManagementFeatures = roleTemp.filter((e: any) => e.featureID == 3);
+        if (userManagementFeatures.length === 0) {
+          return false;
+        }
+        
+        const hasUpdate = userManagementFeatures.some((e: any) => e.activityName === 'Update');
+        const hasActivateDeactivate = userManagementFeatures.some((e: any) => e.activityName === 'Activate/Deactivate');
+        
+        return hasUpdate && hasActivateDeactivate;
+      }
+    } catch {
+      return false;
+    }
+    
+    return false;
   }
 
   getRoleManagementPrivilege(featureId: any, featurename?: any, checkmail?: any): boolean {
