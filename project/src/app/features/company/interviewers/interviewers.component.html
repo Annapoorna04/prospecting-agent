@@ -126,7 +126,7 @@
                                         <div *ngIf="appliedListData?.skills && appliedListData?.skills?.length > 0" 
                                             class="skills-container d-flex flex-wrap gap-2">
                                             <ng-container *ngFor="let skill of appliedListData?.skills?.slice(0, 8)">
-                                                <span class="skill-tag" *ngIf="getSkillName(skill)">{{ getSkillName(skill) }}</span>
+                                                <span class="skill-tag" *ngIf="skill?.skillName">{{ skill.skillName }}</span>
                                             </ng-container>
                                             <span *ngIf="appliedListData?.skills?.length > 8" class="skill-tag more-skills">
                                                 {{ appliedListData?.skills?.length - 8 }} more..
