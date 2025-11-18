@@ -743,7 +743,7 @@
           </div>
         </label>
       </div>
-      @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
+      <!-- @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
       @if(jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical'){
       <div class="col-lg-3 col-md-6">
         <label class="form-label">Internal Interviewer<span class="required">*</span></label>
@@ -775,7 +775,7 @@
       }@else{
 
       }
-      }
+      } -->
 
       <div class="col-lg-3 col-md-6 d-flex flex-column justify-content-end h-100"
         *ngIf="(jobPostInterviewFormGroup.get('interviewType')?.value == 1 || jobPostInterviewFormGroup.get('interviewType')?.value == 2) && showByPass(jobPostInterviewFormGroup)">
@@ -786,6 +786,79 @@
           <div class="slider round">
           </div>
         </label>
+      </div>
+      <!-- Relevant skills and interview experience for the round section -->
+      <div class="col-12" 
+        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2 && jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical'">
+        <label class="relevant-skills-label">
+          Relevant skills and interview experience for the round <span class="mandatory-asterisk">*</span>
+        </label>
+        <!-- Selected skills capsules display -->
+        <div class="relevant-skills-capsules" *ngIf="getSelectedRelevantSkills().length > 0">
+          <div 
+            class="skill-capsule-item" 
+            *ngFor="let skill of getSelectedRelevantSkills()">
+            {{ skill.skillName }} ({{ skill.requiredExperience }} yrs)
+          </div>
+        </div>
+        <div class="relevant-skills-table-container" [formGroup]="jobPostInterviewFormGroup">
+          <table class="relevant-skills-table">
+            <colgroup>
+              <col class="skill-column">
+              <col class="experience-column">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="table-header-cell">Skill</th>
+                <th class="table-header-cell">Required minimum interviewer experience (in years)</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="relevantSkillsForRound">
+              <tr class="relevant-skills-table-row" 
+                *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index" 
+                [formGroupName]="i">
+                <td class="table-cell">
+                  <app-custom-dropdown 
+                    [options]="getFilteredRelevantSkills(i)"
+                    [selectedOption]="skillRow.get('skillID')?.value"
+                    (selectionChange)="onRelevantSkillChange($event, i)"
+                    [optionValue]="'skillID'" 
+                    [optionLabel]="'skillName'"
+                    [searchable]="true"
+                    placeholder="Select Skill"
+                    [ngClass]="{'error-border': hasDuplicateRelevantSkill(i)}"
+                    class="skill-dropdown-custom"></app-custom-dropdown>
+                  <small class="block text-danger" *ngIf="hasDuplicateRelevantSkill(i)">
+                    This skill is already selected.
+                  </small>
+                </td>
+                <td class="table-cell">
+                  <div class="experience-input-wrapper">
+                    <input 
+                      type="number" 
+                      class="experience-input"
+                      formControlName="requiredExperience"
+                      placeholder="Enter experience"
+                      min="1"
+                      step="1" />
+                    <button 
+                      *ngIf="relevantSkillsForRoundArray.length > 1" 
+                      type="button" 
+                      class="delete-benefit-btn1"
+                      (click)="removeRelevantSkillRow(i)">
+                      <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <button 
+            type="button" 
+            class="btn btn-outline-primary btn-sm mt-2 add-skill-btn" 
+            (click)="addRelevantSkillRow()"
+            [disabled]="hasEmptyRelevantSkillRow()">+ Add Skill</button>
+        </div>
       </div>
       <div class="col-lg-3 col-md-6 d-flex flex-column justify-content-end h-100"
         *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1">

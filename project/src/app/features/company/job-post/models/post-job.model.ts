@@ -304,7 +304,8 @@ export interface IJobPostInterviewDetails {
     isCodeTest?: boolean | null,
     codingInterviewTime?: number | null,
     codingTestPassPercentage?: number | null,
-    codingTestAttempts?: number | null;
+    codingTestAttempts?: number | null,
+    relevantSkillsForRound?: Array<{ skillID: number | null, requiredExperience: number | null }> | null;
 }
 
 export interface IJobPostInterviewDetailsControls {
@@ -343,6 +344,7 @@ export interface IJobPostInterviewDetailsControls {
     codingInterviewTime: FormControl<number | null>;
     codingTestPassPercentage: FormControl<number | null>;
     codingTestAttempts: FormControl<number | null>;
+    relevantSkillsForRound?: any;
 }
 
 export interface IInterviewType {

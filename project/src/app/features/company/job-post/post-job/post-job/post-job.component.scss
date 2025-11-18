@@ -2408,3 +2408,240 @@ input:checked+.slider:before {
     }
   }
 }
+
+// Relevant skills and interview experience for the round styles
+.relevant-skills-label {
+  color: var(--Gray-700, #344054);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  display: block;
+  margin-bottom: 8px !important;
+
+  .mandatory-asterisk {
+    color: #FF0004;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+}
+
+.relevant-skills-capsules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+
+  .skill-capsule-item {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 6px 12px;
+    border-radius: 24px;
+    border: 1px solid #004D73;
+    background: var(--Blue-25, #F5FCFF);
+    color: var(--Gray-700, #344054);
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 20px;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+}
+
+.relevant-skills-table-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  .add-skill-btn {
+    border-color: #22BD52 !important;
+    color: #22BD52 !important;
+
+    &:hover:not(:disabled) {
+      background-color: #22BD52 !important;
+      color: #fff !important;
+      border-color: #22BD52 !important;
+    }
+
+    &:focus {
+      border-color: #22BD52 !important;
+      box-shadow: 0 0 0 0.2rem rgba(34, 189, 82, 0.25) !important;
+    }
+
+    &:disabled {
+      border-color: #6c757d !important;
+      color: #6c757d !important;
+      opacity: 0.65;
+    }
+  }
+}
+
+.relevant-skills-table {
+  width: 60%;
+  height: 102px;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 8px;
+  table-layout: fixed;
+  display: table;
+  border: 1px solid var(--Gray-200, #EAECF0);
+  background: var(--Base-White, #FFF);
+  box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.10), 0 1px 2px 0 rgba(16, 24, 40, 0.06);
+
+  colgroup {
+    .skill-column {
+      width: 30%;
+    }
+
+    .experience-column {
+      width: 70%;
+    }
+  }
+
+  thead {
+    display: table-header-group;
+    width: 100%;
+
+    tr {
+      display: table-row;
+      width: 100%;
+
+      .table-header-cell {
+        display: table-cell;
+        font-weight: 500;
+        color: var(--Gray-700, #344054);
+        font-family: Poppins;
+        font-size: 12px;
+        text-align: left;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--Gray-200, #E4E7EC);
+        background: var(--Gray-50, #F9FAFB);
+        box-sizing: border-box;
+
+        &:first-child {
+          width: 30%;
+          min-width: 30%;
+          max-width: 30%;
+        }
+
+        &:last-child {
+          width: 70%;
+          min-width: 70%;
+          max-width: 70%;
+        }
+      }
+    }
+  }
+
+  tbody {
+    display: table-header-group;
+    width: 100%;
+    max-height: calc(102px - 40px);
+    overflow-y: auto;
+
+    .relevant-skills-table-row {
+      width: 100%;
+      table-layout: fixed;
+
+      .table-cell {
+        display: table-cell;
+        vertical-align: middle;
+        padding: 8px 12px;
+        box-sizing: border-box;
+
+        &:first-child {
+          width: 30%;
+          min-width: 30%;
+          max-width: 30%;
+        }
+
+        &:last-child {
+          width: 70%;
+          min-width: 70%;
+          max-width: 70%;
+        }
+
+        .skill-dropdown-custom {
+          width: 100%;
+        }
+
+        ::ng-deep .skill-dropdown-custom .custom-dropdown {
+          height: 32px;
+          min-height: 32px;
+          width: 100%;
+        }
+
+        ::ng-deep .skill-dropdown-custom .custom-dropdown .selected-option {
+          min-height: 32px;
+          height: 32px;
+          padding: 8px 12px 8px 14px;
+        }
+
+        ::ng-deep .skill-dropdown-custom.error-border .custom-dropdown {
+          border-color: #FF0004;
+        }
+
+        small.text-danger {
+          display: block;
+          margin-top: 4px;
+          font-size: 12px;
+          font-family: Poppins;
+        }
+
+        .experience-input-wrapper {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+
+          .experience-input {
+            flex: 0.5;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--Gray-300, #D0D5DD);
+            background: var(--Base-White, #FFF);
+            box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+            padding: 8px 12px;
+            font-family: Poppins;
+            font-size: 14px;
+            box-sizing: border-box;
+
+            &:focus {
+              outline: none;
+              border-color: var(--Gray-400, #98A2B3);
+            }
+          }
+
+          ::ng-deep .delete-benefit-btn1 {
+            flex-shrink: 0;
+            margin-top: 0px !important;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            img {
+              width: 20px;
+              height: 20px;
+              margin-top: 0px !important;
+            }
+
+            &:hover {
+              opacity: 0.7;
+            }
+          }
+        }
+      }
+    }
+  }
+}

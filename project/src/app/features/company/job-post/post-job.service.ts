@@ -490,6 +490,7 @@ export class PostJobService {
         codingInterviewTime: j.codingInterviewTime ?? null,
         codingTestPassPercentage: j.codingTestPassPercentage ?? null,
         codingTestAttempts: j.codingTestAttempts ?? null,
+        relevantSkillsForRound: j.relevantSkillsForRound || [],
         interviewRoundSkills: (j.interviewRoundSkills || []).map(x => {
           return {
             jobPostInterviewerSkillID: 0,

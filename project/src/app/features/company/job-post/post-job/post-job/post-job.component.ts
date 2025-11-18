@@ -370,6 +370,14 @@ export class PostJobComponent implements OnInit {
     this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
     this.jobPostInterviewFormGroup =
       this.jobPostService.getJobPostInterviewDetailsFormGroup();
+    // Initialize relevantSkillsForRound FormArray
+    if (!this.jobPostInterviewFormGroup.get('relevantSkillsForRound')) {
+      (this.jobPostInterviewFormGroup as any).addControl('relevantSkillsForRound', new FormArray([]));
+    }
+    // Add initial empty row
+    if (this.relevantSkillsForRoundArray.length === 0) {
+      this.addRelevantSkillRow();
+    }
     this.bindMasterData();
     this.setValidators();
     this.checkForAIModeAndLoadData();
@@ -1991,6 +1999,85 @@ export class PostJobComponent implements OnInit {
       'jobPostBotInterviewRoundSkillDetails'
     ) as FormArray;
   }
+  get relevantSkillsForRoundArray(): FormArray {
+    const control = this.jobPostInterviewFormGroup.get('relevantSkillsForRound');
+    return control ? (control as FormArray<any>) : new FormArray<any>([]);
+  }
+  createRelevantSkillRow(data?: any) {
+    return new FormGroup({
+      skillID: new FormControl(data?.skillID ?? null),
+      requiredExperience: new FormControl(data?.requiredExperience ?? null)
+    });
+  }
+  addRelevantSkillRow() {
+    // Check if there's any empty row (empty skillID or empty requiredExperience)
+    const hasEmptyRow = this.relevantSkillsForRoundArray.controls.some(control => {
+      const skillID = control.get('skillID')?.value;
+      const requiredExperience = control.get('requiredExperience')?.value;
+      return !skillID || !requiredExperience;
+    });
+
+    if (hasEmptyRow) {
+      return; // Don't add new row if there's an empty one
+    }
+
+    this.relevantSkillsForRoundArray.push(this.createRelevantSkillRow());
+  }
+  hasEmptyRelevantSkillRow(): boolean {
+    return this.relevantSkillsForRoundArray.controls.some(control => {
+      const skillID = control.get('skillID')?.value;
+      const requiredExperience = control.get('requiredExperience')?.value;
+      return !skillID || !requiredExperience;
+    });
+  }
+  removeRelevantSkillRow(index: number) {
+    this.relevantSkillsForRoundArray.removeAt(index);
+  }
+  getFilteredRelevantSkills(currentIndex: number) {
+    const selectedSkillIds = this.relevantSkillsForRoundArray.controls
+      .map((control, index) => index !== currentIndex ? control.get('skillID')?.value : null)
+      .filter(id => id !== null && id !== undefined);
+    return this.masterData.skills?.filter((skill: any) => 
+      !selectedSkillIds.includes(skill.skillID)
+    ) || [];
+  }
+  hasDuplicateRelevantSkill(index: number): boolean {
+    const currentSkillId = this.relevantSkillsForRoundArray.controls[index]?.get('skillID')?.value;
+    if (!currentSkillId) return false;
+    const duplicateCount = this.relevantSkillsForRoundArray.controls
+      .map(control => control.get('skillID')?.value)
+      .filter(skillId => skillId === currentSkillId).length;
+    return duplicateCount > 1;
+  }
+  onRelevantSkillChange(event: any, index: number) {
+    const skillId = event?.skillID;
+    if (skillId) {
+      // Check if this skill is already selected in another row
+      const isDuplicate = this.relevantSkillsForRoundArray.controls.some((control, i) => 
+        i !== index && control.get('skillID')?.value === skillId
+      );
+      if (!isDuplicate) {
+        this.relevantSkillsForRoundArray.controls[index].get('skillID')?.setValue(skillId);
+      }
+    }
+  }
+  getSelectedRelevantSkills(): Array<{ skillName: string, requiredExperience: number }> {
+    const selectedSkills: Array<{ skillName: string, requiredExperience: number }> = [];
+    this.relevantSkillsForRoundArray.controls.forEach(control => {
+      const skillID = control.get('skillID')?.value;
+      const requiredExperience = control.get('requiredExperience')?.value;
+      if (skillID && requiredExperience) {
+        const skill = this.masterData.skills?.find((s: any) => s.skillID === skillID);
+        if (skill) {
+          selectedSkills.push({
+            skillName: skill.skillName,
+            requiredExperience: requiredExperience
+          });
+        }
+      }
+    });
+    return selectedSkills;
+  }
   addInterviewRoundArray(data: any, isRequired: any) {
     this.interviewRoundFromArray.push(
       this.createinterviewRoundFromArray(data, isRequired)
@@ -2493,6 +2580,14 @@ export class PostJobComponent implements OnInit {
       data.Mandatory = data.interviewRoundSkills.map(
         (val: any) => val.isMandatory
       );
+      
+      // Add relevantSkillsForRound data for Virtual Non-Technical Interviews
+      if (data.interviewType === 2 && data.interviewingType === 'Non-Technical') {
+        const relevantSkillsData = JSON.parse(
+          JSON.stringify(this.relevantSkillsForRoundArray.value)
+        );
+        data['relevantSkillsForRound'] = relevantSkillsData || [];
+      }
     }
     // Handle internalInterviewerIds based on round type
     // For Virtual Technical interviews (interviewType 2 + interviewingType 'Technical') with external interviewers: use external interviewer IDs
