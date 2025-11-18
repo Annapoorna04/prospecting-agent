@@ -11,11 +11,12 @@ import { AuthenticationResult, SilentRequest } from '@azure/msal-browser';
 import { Observable, catchError, throwError } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { CompanyService } from '../services/company.service';
 
 type AvailabilitySlot = {
   email: string;
   availabilityView?: string;
-  busy?: Array<{ start?: string; end?: string; subject?: string }>;
+  busy?: Array<{ start?: string; end?: string; subject?: string; id?: string }>;
 };
 
 @Component({
@@ -58,8 +59,11 @@ export class CompanyAppsIntegrationComponent implements OnInit {
     },
     events: [],
     eventClick: info => {
-      if (info.event.id && info.event.display !== 'background') {
-        this.cancelEvent(info.event.id);
+      if (info.event.display !== 'background') {
+        const eventId = info.event.id;
+        if (eventId) {
+          this.cancelEvent(eventId);
+        }
       }
     }
   };
@@ -69,7 +73,8 @@ export class CompanyAppsIntegrationComponent implements OnInit {
     private readonly http: HttpClient,
     private readonly messageService: MessageService,
     private readonly userService: UserService,
-    private readonly commonService: CommonService
+    private readonly commonService: CommonService,
+    private readonly companyService: CompanyService
   ) {}
 
   ngOnInit(): void {
@@ -282,30 +287,59 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       return;
     }
 
-    this.acquireToken().subscribe({
-      next: token => {
-        const headers = new HttpHeaders({ Authorization: `Bearer ${token.accessToken}` });
-        this.http.delete(`${this.calendarBaseUrl}/${eventId}`, { headers }).subscribe({
-          next: () => {
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Event cancelled',
-              detail: 'The Outlook event has been removed.'
-            });
-            this.loadMyEvents();
-          },
-          error: (error: unknown) => {
-            console.error('Cancel event failed', error);
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Cancellation failed',
-              detail: 'Unable to cancel the selected event.'
-            });
-          }
+    // Check both myEvents and overlayEvents
+    const event = this.myEvents.find(e => e.id === eventId) || 
+                  this.overlayEvents.find(e => e.id === eventId);
+    
+    if (!event) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Invalid event',
+        detail: 'This event cannot be cancelled.'
+      });
+      return;
+    }
+
+    const eventTitle = event.title || 'this event';
+    if (!confirm(`Cancel this event: ${eventTitle}?`)) {
+      return;
+    }
+
+    // For busy slots, use the original event ID if available, otherwise use the generated ID
+    const extendedProps = event.extendedProps as any;
+    const originalId = extendedProps?.originalId;
+    const idToCancel = originalId || eventId;
+    
+    // For busy slots without original ID, pass email and time info
+    const email = extendedProps?.email;
+    
+    // Convert start and end times to UTC ISO strings
+    const startTime = event.start 
+      ? (event.start instanceof Date ? event.start.toISOString() : new Date(event.start as string).toISOString())
+      : undefined;
+    const endTime = event.end 
+      ? (event.end instanceof Date ? event.end.toISOString() : new Date(event.end as string).toISOString())
+      : undefined;
+
+    this.companyService.cancelOutlookEvent(idToCancel, email, startTime, endTime).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Event cancelled',
+          detail: 'The Outlook event has been removed.'
         });
+        // Reload both events and availability
+        this.loadMyEvents();
+        if (this.colleagueEmails) {
+          this.loadAvailability();
+        }
       },
-      error: () => {
-        // Token errors are handled inside acquireToken()
+      error: (error: unknown) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Cancellation failed',
+          detail: 'Unable to cancel the selected event.'
+        });
       }
     });
   }
@@ -370,14 +404,23 @@ export class CompanyAppsIntegrationComponent implements OnInit {
           return;
         }
 
+        // Use event ID if available, otherwise generate a unique identifier
+        const eventId = busyBlock.id || `busy-${slot.email}-${busyBlock.start}-${busyBlock.end}`;
+
         overlays.push({
+          id: eventId,
           start: busyBlock.start,
           end: busyBlock.end,
           title: this.formatSlotLabel(slot.email, busyBlock.start, busyBlock.end),
           display: 'block',
           classNames: ['blue-slot'],
           overlap: true,
-          extendedProps: { email: slot.email }
+          extendedProps: { 
+            email: slot.email,
+            isBusySlot: true,
+            subject: 'Busy',
+            originalId: busyBlock.id
+          }
         });
       });
     });

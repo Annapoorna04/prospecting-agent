@@ -1235,6 +1235,15 @@ export class CompanyService {
     return this.http.post<any>(url, interviewData);
   }
 
+  cancelOutlookEvent(eventId: string, email?: string, startTime?: string, endTime?: string): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/canceloutlookevent`;
+    const body: any = { eventId };
+    if (email) body.email = email;
+    if (startTime) body.startTime = startTime;
+    if (endTime) body.endTime = endTime;
+    return this.http.post<any>(url, body);
+  }
+
   exportExcelForJobSeekersApplied(jobPostID: number) {
     const url = `${environment.aggBaseUrl}/Company/getappliedcandidateexcel?jobPostID=${jobPostID}`;
     return this.http.get(url, { responseType: 'blob' })

@@ -83,9 +83,14 @@ export class CalendarNewComponent implements OnInit {
   @Input() token: any = null
   @Input() isCandidate: boolean = false
   @Input() headerStatusBadge: CalendarHeaderBadge | null = null
+  @Output() outlookEventCancelled: EventEmitter<void> = new EventEmitter<void>();
   private externalBusyEventsInternal: EventInput[] = []
   private externalAvailabilityEventsInternal: EventInput[] = []
   private showExternalAvailabilityOnlyInternal = false;
+  
+  // Outlook cancel confirmation modal
+  showCancelOutlookModal = false;
+  cancelOutlookEventData: { eventId?: string; email?: string; startTime?: string; endTime?: string; displayRange?: string } | null = null;
 
   @Input()
   set externalBusyEvents(value: EventInput[] | null) {
@@ -1129,9 +1134,99 @@ export class CalendarNewComponent implements OnInit {
   }
 
   handleEventClick(clickInfo: EventClickArg) {
-    // if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
-    //   clickInfo.event.remove();
-    // }
+    // Prevent default browser behavior
+    clickInfo.jsEvent.preventDefault();
+    clickInfo.jsEvent.stopPropagation();
+    
+    const extendedProps = clickInfo.event.extendedProps || {};
+    const isExternalBusy = extendedProps['isExternalBusy'] === true;
+    
+    // Handle Outlook busy slot cancellation
+    if (isExternalBusy) {
+      // Prevent any browser default dialogs
+      clickInfo.jsEvent.stopImmediatePropagation();
+      this.cancelOutlookBusyEvent(clickInfo.event);
+      return;
+    }
+    
+    // Handle regular availability events (existing logic can be added here if needed)
+    // Regular events don't need confirmation for now
+  }
+
+  private cancelOutlookBusyEvent(event: any): void {
+    const extendedProps = event.extendedProps || {};
+    const eventId = event.id;
+    const start = event.start;
+    const end = event.end;
+    
+    // Extract email from event ID or extended props
+    const emailMatch = eventId?.match(/outlook-busy-(.+?)-/);
+    const email = emailMatch ? emailMatch[1] : extendedProps['email'];
+    
+    if (!eventId || !start || !end) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Invalid event',
+        detail: 'This busy slot cannot be cancelled.'
+      });
+      return;
+    }
+
+    const displayRange = extendedProps['displayRange'] || '';
+    
+    // Extract original event ID if available, otherwise use the generated ID
+    const originalEventId = extendedProps['originalEventId'] || eventId;
+    
+    // Convert start and end times to UTC ISO strings
+    const startTime = start ? (start instanceof Date ? start.toISOString() : new Date(start).toISOString()) : undefined;
+    const endTime = end ? (end instanceof Date ? end.toISOString() : new Date(end).toISOString()) : undefined;
+
+    // Store event data and show modal
+    this.cancelOutlookEventData = {
+      eventId: originalEventId,
+      email: email,
+      startTime: startTime,
+      endTime: endTime,
+      displayRange: displayRange
+    };
+    this.showCancelOutlookModal = true;
+  }
+
+  confirmCancelOutlookEvent(): void {
+    if (!this.cancelOutlookEventData) {
+      return;
+    }
+
+    const { eventId, email, startTime, endTime } = this.cancelOutlookEventData;
+
+    this.companySerice.cancelOutlookEvent(eventId || '', email, startTime, endTime).subscribe({
+      next: () => {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Event cancelled',
+          detail: 'The Outlook event has been removed.'
+        });
+        this.closeCancelOutlookModal();
+        // Emit event to parent component to refresh Outlook busy events
+        this.emitOutlookEventCancelled();
+      },
+      error: (error: unknown) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Cancellation failed',
+          detail: 'Unable to cancel the selected Outlook event.'
+        });
+      }
+    });
+  }
+
+  closeCancelOutlookModal(): void {
+    this.showCancelOutlookModal = false;
+    this.cancelOutlookEventData = null;
+  }
+
+  private emitOutlookEventCancelled(): void {
+    this.outlookEventCancelled.emit();
   }
 
   // Show edit options context menu

@@ -20,7 +20,8 @@
                         [apiTimezoneData]="apiTimezoneData" [headerStatusBadge]="headerStatusBadge"
                         [externalBusyEvents]="outlookBusyEvents"
                         [externalAvailabilityEvents]="outlookAvailabilityEvents"
-                        [showExternalAvailabilityOnly]="showOutlookAvailabilityOnly">
+                        [showExternalAvailabilityOnly]="showOutlookAvailabilityOnly"
+                        (outlookEventCancelled)="onOutlookEventCancelled()">
                     </hb-calendar-new>
                 </div>
             </div>

@@ -553,3 +553,20 @@
             (click)="showAllSlotsDialogVisible = false"></button>
   </ng-template>
 </p-dialog>
+
+<!-- Cancel Outlook Event Confirmation Modal -->
+<p-dialog header="Cancel Outlook Event" [(visible)]="showCancelOutlookModal" [modal]="true" 
+    [style]="{width: '400px'}" [closable]="true" (onHide)="closeCancelOutlookModal()">
+    <div class="cancel-outlook-modal-content">
+        <p class="confirmation-message">Are you sure you want to cancel this Outlook event?</p>
+        <div class="event-details" *ngIf="cancelOutlookEventData?.displayRange">
+            <span class="event-time">{{ cancelOutlookEventData?.displayRange }}</span>
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <div class="modal-footer-buttons">
+            <button type="button" class="btn-cancel" (click)="closeCancelOutlookModal()">Cancel</button>
+            <button type="button" class="btn-confirm" (click)="confirmCancelOutlookEvent()">Confirm</button>
+        </div>
+    </ng-template>
+</p-dialog>

@@ -18,7 +18,7 @@ import moment from 'moment-timezone';
 type AvailabilitySlot = {
   email: string;
   availabilityView?: string;
-  busy?: Array<{ start?: string; end?: string; subject?: string }>;
+  busy?: Array<{ start?: string; end?: string; subject?: string; id?: string }>;
   databaseAvailability?: {
     availableSlots?: Array<{ start?: string; end?: string; isInterviewScheduled?: boolean }>;
   };
@@ -270,8 +270,12 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
 
         const displayRange = this.formatOutlookDisplayRange(startIso, endIso);
 
+        // Use original event ID if available, otherwise generate one
+        const originalEventId = busy.id;
+        const generatedId = `outlook-busy-${slot.email}-${busy.start}-${busy.end}`;
+        
         events.push({
-          id: `outlook-busy-${slot.email}-${busy.start}-${busy.end}`,
+          id: generatedId,
           title: 'Busy',
           start: startIso,
           end: endIso,
@@ -281,11 +285,14 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
           startEditable: false, // Cannot drag to change start time
           durationEditable: false, // Cannot resize duration
           resourceEditable: false, // Cannot change resource
+          display: 'block', // Ensure event is visible and clickable
           extendedProps: {
             subject: 'Busy',
             displayRange,
             isExternalBusy: true,
-            isReadOnly: true // Mark as read-only to prevent interference with database availability
+            isReadOnly: true, // Mark as read-only to prevent interference with database availability
+            originalEventId: originalEventId, // Store original Outlook event ID for cancellation
+            email: slot.email // Store email for cancellation
           }
         });
       });
@@ -629,6 +636,13 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
   canDeactivate(): boolean {
     // Since we only have calendar now, always allow deactivation
     return true
+  }
+
+  onOutlookEventCancelled(): void {
+    // Refresh Outlook busy events after cancellation
+    if (this.isOutlookConnected) {
+      this.loadOutlookAvailability();
+    }
   }
 
   /**
