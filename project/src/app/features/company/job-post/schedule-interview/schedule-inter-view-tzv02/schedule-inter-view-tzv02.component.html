@@ -437,6 +437,7 @@
 
                 <div class="iv-right">
                   <button class="refresh-btn" type="button" 
+                    *ngIf="isOutlookIntegrationActive"
                     (click)="refreshOutlookSlotsForInterviewer(iv)"
                     [disabled]="isRefreshingOutlookSlotsForInterviewer(iv.email)"
                     [title]="'Refresh Outlook availability'">

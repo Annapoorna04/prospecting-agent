@@ -92,7 +92,7 @@ export class SkillVerificationDashboardComponent implements OnInit {
       return;
     }
     
-    this.candidateService.getSkillVerification(this.currentUserId).subscribe({
+    this.commonService.getSkillVerification(this.currentUserId).subscribe({
       next: (response: any) => {
         if (response && response.success && response.data) {
           this.verifiedSkills = response.data;
@@ -256,7 +256,7 @@ export class SkillVerificationDashboardComponent implements OnInit {
         skillTestDate: this.quizStartDate
       };
       
-      this.candidateService.setSkillVerification(payload).subscribe({
+      this.commonService.setSkillVerification(payload).subscribe({
         next: (response: any) => {
           this.onQuizCompleted({
             skill: this.selectedSkill!,

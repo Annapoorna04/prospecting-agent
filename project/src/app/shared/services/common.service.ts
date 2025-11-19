@@ -585,6 +585,18 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/Candidate/jobsuggestions?searchParam=${searchParam}`);
   }
 
+   // Get skill verification results
+   getSkillVerification(userID: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Common/getskillverification?userID=${userID}`;
+    return this.http.get<any>(url);
+  }
+
+// Set skill verification results
+  setSkillVerification(payload: { userID: number, skillName: string, skillScore: number, skillTestDate: string }): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Common/setskillverification`;
+    return this.http.post<any>(url, payload);
+  }
+
   setInterviewerRating(requestPayload: any): Observable<any> {
     const url = `${environment.apiUrl}/Common/setinterviewerrating`;
     return this.http.post<any>(url, requestPayload);
