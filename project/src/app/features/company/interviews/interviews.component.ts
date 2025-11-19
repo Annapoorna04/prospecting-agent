@@ -239,6 +239,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       utcOffset: ''
     };
   activeTab: string = 'today';
+  previousTab: string = '';
   interviewTabs = [
     { label: "Today's Interview", value: "today" },
     { label: "Scheduled Interviews", value: "scheduled" },
@@ -301,6 +302,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.clearCorruptedFilterData();
     this.resetPaginationState();
+    this.previousTab = this.activeTab;
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.interviewTypesList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
@@ -663,7 +665,8 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     const searchTerm = this.filterForm.value.searchParameter?.trim();
     const needsClientSideFiltering = searchTerm && searchTerm.length > 0;
     const sortByValue = this.filterForm.get('sortBy')?.value;
-    const needsGlobalSorting = sortByValue === true;
+    // Apply sorting for both ascending (true) and descending (false) when sortBy is explicitly set
+    const needsGlobalSorting = sortByValue !== undefined && sortByValue !== null;
     const needsAllData = needsClientSideFiltering || needsGlobalSorting;
     const shouldApplySorting = needsGlobalSorting;
     let apiPayload: any;
@@ -675,11 +678,21 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       apiPayload = { ...this.filterForm.value };
     }
-    if (apiPayload.minDate && apiPayload.maxDate) {
+    if (apiPayload.minDate) {
       const startDate = new Date(apiPayload.minDate);
+      const year = startDate.getFullYear();
+      const month = startDate.getMonth();
+      const day = startDate.getDate();
+      const utcStartDate = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
+      apiPayload.minDate = utcStartDate;
+    }
+    if (apiPayload.maxDate) {
       const endDate = new Date(apiPayload.maxDate);
-      endDate.setHours(23, 59, 59, 999);
-      apiPayload.maxDate = endDate;
+      const year = endDate.getFullYear();
+      const month = endDate.getMonth();
+      const day = endDate.getDate();
+      const utcEndDate = new Date(Date.UTC(year, month, day, 23, 59, 59, 999));
+      apiPayload.maxDate = utcEndDate;
     }
     if (apiPayload.sortBy !== true) {
       apiPayload.sortBy = false;
@@ -1596,21 +1609,26 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
   }
   private applyGlobalSorting(allInterviews: any[]): void {
     const sortByValue = this.filterForm.get('sortBy')?.value;
+    // sortByValue: false = descending, true = ascending
+    const isAscending = sortByValue === true;
+    
     allInterviews.sort((a: any, b: any) => {
       const dateA = this.getPrimaryDate(a);
       const dateB = this.getPrimaryDate(b);
       const dateComparison = this.compareDates(dateA, dateB);
       if (dateComparison !== 0) {
-        const result = -dateComparison;
+        // Negate for descending, keep as-is for ascending
+        const result = isAscending ? dateComparison : -dateComparison;
         return result;
-      }
+      }   
       const timeA = this.getTimeForSorting(a);
       const timeB = this.getTimeForSorting(b);
-      const timeComparison = this.compareTimes(timeA, timeB);
+      const timeComparison = this.compareTimes(timeA, timeB);     
       if (timeComparison !== 0) {
-        const result = -timeComparison;
+        // Negate for descending, keep as-is for ascending
+        const result = isAscending ? timeComparison : -timeComparison;
         return result;
-      }
+      }    
       const typeComparison = this.compareInterviewTypes(a, b);
       return typeComparison;
     });
@@ -1774,6 +1792,15 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     this.fetchAllInterviews();
   }
   onInterviewTabClick(tab: string): void {
+    // Clear date filters when switching to Interview History tab initially
+    if (tab === 'history' && this.previousTab !== 'history') {
+      this.filterForm.patchValue({
+        minDate: null,
+        maxDate: null
+      });
+      this.selectDate = '';
+    }
+    this.previousTab = this.activeTab;
     this.activeTab = tab;
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllInterviews();
@@ -2152,6 +2179,13 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     }).length;
   }
   private applyTabBasedFiltering(): void {
+    if (this.activeTab !== 'history') {
+      this.filterForm.patchValue({ interviewStatus: [] });
+    }
+    // Get current date filter values before applying tab-based filtering
+    const currentMinDate = this.filterForm.get('minDate')?.value;
+    const currentMaxDate = this.filterForm.get('maxDate')?.value;
+    const hasUserDateFilter = currentMinDate || currentMaxDate;
     if (this.activeTab === 'today') {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -2162,21 +2196,26 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
         maxDate: new Date(tomorrow.getTime() - 1)
       }, { emitEvent: false });
     } else if (this.activeTab === 'scheduled') {
-      const today = new Date();
-      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      const startOfTomorrow = new Date(startOfToday);
-      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-      this.filterForm.patchValue({
-        minDate: startOfTomorrow,
-        maxDate: null
-      }, { emitEvent: false });
-    } else {
-      const today = new Date();
-      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      this.filterForm.patchValue({
-        minDate: null,
-        maxDate: new Date(startOfToday.getTime() - 1)
-      }, { emitEvent: false });
+      // Only apply default scheduled filter if user hasn't manually set a date range
+      if (!hasUserDateFilter) {
+        const today = new Date();
+        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const startOfTomorrow = new Date(startOfToday);
+        startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+        this.filterForm.patchValue({
+          minDate: startOfTomorrow,
+          maxDate: null
+        }, { emitEvent: false });
+      }
+    } else if (this.activeTab === 'history') {
+      if (!hasUserDateFilter) {
+        const today = new Date();
+        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        this.filterForm.patchValue({
+          minDate: null,
+          maxDate: new Date(startOfToday.getTime() - 1)
+        }, { emitEvent: false });
+      }
     }
   }
   private filterInterviewsByTab(interviews: any[]): any[] {
