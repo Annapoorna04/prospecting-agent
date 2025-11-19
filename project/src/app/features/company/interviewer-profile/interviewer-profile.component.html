@@ -330,9 +330,7 @@
                                                 <ul class="skilllist m-0">
                                                     <span *ngFor="let userSkill of userSkills; let i = index">
                                                         <li>
-                                                            <strong>{{ userSkill.skillID | idToNamePipe : 'skillID' |
-                                                                async
-                                                                }}</strong>
+                                                            <strong>{{ userSkill.skillName || 'N/A' }}</strong>
                                                             <span class="exp">{{ formatSkillExperienceDecimal(userSkill)
                                                                 }}</span>
                                                         </li>

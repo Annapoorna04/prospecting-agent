@@ -16,32 +16,26 @@ import { isPlatformBrowser } from '@angular/common';
 import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
-
 @Component({
   selector: 'hb-job-seeker-list',
   templateUrl: './job-seeker-list.component.html',
   styleUrl: './job-seeker-list.component.scss'
 })
 export class JobSeekerListComponent implements OnInit, OnDestroy {
-
   candidateList: any = []
   paginationArray: any[] = []
   totalPages: number = 1
-
   pageSize: any = 10
-  private readonly maxFetchPageSize = 10000;
   pageSizeList = [
     { value: 10 },
     { value: 20 },
     { value: 30 },
     { value: 40 }
   ]
-
   dummyDropdown = [
     { name: "some Filter name", value: 1, count: 1 },
     { name: "Some filter name 2", value: 1, count: 2 },
   ]
-
   sortBy: any = 10
   sortByList = [
     { name: 'Total experience asc', value: 'Experience_Asc' },
@@ -49,7 +43,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     { name: 'Registration date asc', value: 'Registration_Asc' },
     { name: 'Registration date desc', value: 'Registration_Dsc' }
   ]
-
   jobStatus = [
     { name: 'Applied', value: 'Applied' },
     { name: 'Shortlisted', value: 'AppShortlisted' },
@@ -61,7 +54,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   ]
   selectedStatus: any
   checkboxValue: any
-
   items = [
     {
       label: 'Send a job',
@@ -71,9 +63,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       label: 'Send email',
       command: (data: any) => { },
     },
-
   ];
-
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
   locationFilterList: any = []
@@ -84,10 +74,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   skillsFilterListMaster: any = []
   numberModal = false
   seletedNumber: any
-
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
-
   images = {
     dummy: `/assets/app-images/dummy-user.png`
   };
@@ -107,9 +95,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     private companyService: CompanyService,
     private toastService: MessageService) {
   }
-
   ngOnInit(): void {
-
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
@@ -119,7 +105,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
-
       this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
       this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
         let temp = { ...industry }
@@ -127,7 +112,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
-
       this.locationFilterList = []
       this.locationFilterListMaster = JSON.parse(JSON.stringify(this.masterData.cities))
       this.locationFilterListMaster = this.locationFilterListMaster.map((city: any) => {
@@ -136,7 +120,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
-
       this.skillsFilterList = []
       this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.masterData.skills))
       this.skillsFilterListMaster = this.skillsFilterListMaster.map((skill: any) => {
@@ -145,9 +128,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         temp.display = true
         return temp
       })
-
     })
-
     this.buildForm()
     if (isPlatformBrowser(this.platformId)) {
       const filterForm = localStorage.getItem("job-seeker-filter");
@@ -156,13 +137,11 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       }
     }
     this.fetchAllCandidate()
-
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.handleNavigation(event.url);
       }
     });
-
     this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
       .pipe(
         debounceTime(500),
@@ -172,9 +151,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
         this.fetchAllCandidate();
       });
-
-    // Real-time filtering for other form fields
-    const filterFields = ['minExp', 'maxExp', 'minSal', 'maxSal'];
+    const filterFields = [ 'minExp', 'maxExp', 'minSal', 'maxSal' ];
     filterFields.forEach(fieldName => {
       const subscription = this.filterForm.get(fieldName)?.valueChanges
         .pipe(
@@ -192,95 +169,81 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     this.setupInlineFilterListeners();
     this.setupPaginationListeners();
   }
-
   buildForm() {
     this.filterForm = this.fb.group({
-      searchParameter: [''],
-      location: [[]],
-      skills: [[]],
-      minExp: [null],
-      maxExp: [null],
-      minSal: [null],
-      maxSal: [null],
-      currentCompany: [null],
-      currentDesignation: [null],
-      departmentAndRole: [[]],
-      industry: [[]],
-      pageOffSet: [1],
-      pageSize: [10],
-      sortBy: [{ name: 'Registration date desc', value: 'Registration_Dsc' }]
+      searchParameter: [ '' ],
+      location: [ [] ],
+      skills: [ [] ],
+      minExp: [ null ],
+      maxExp: [ null ],
+      minSal: [ null ],
+      maxSal: [ null ],
+      currentCompany: [ null ],
+      currentDesignation: [ null ],
+      departmentAndRole: [ [] ],
+      industry: [ [] ],
+      pageOffSet: [ 1 ],
+      pageSize: [ 10 ],
+      sortBy: [ { name: 'Registration date desc', value: 'Registration_Dsc' } ]
     })
   }
-
   onSortByChange(selectedOption: any) {
     this.fetchAllCandidate();
   }
-
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
     this.fetchAllCandidate()
   }
-
   paginateList(page: number) {
     if (page < 1 || page > this.totalPages) {
       return;
     }
     this.filterForm.get('pageOffSet')?.setValue(page, { emitEvent: false });
-    this.applyInlineFilters();
+    this.fetchAllCandidate();
   }
-
   locationTemp: any
   skillsTemp: any
   departmentTemp: any
   industryTemp: any
-
   onClearFilterClick() {
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
-
     this.locationTemp = ''
     this.skillsTemp = ''
     this.departmentTemp = ''
     this.industryTemp = ''
-
     this.locationFilterList = []
     this.skillsFilterList = []
-
     this.departmentFilterList = JSON.parse(JSON.stringify(this.departmentFilterListMaster))
     this.IndustryFilterList = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
-
     this.showExtraIndustry = false
-
     this.fetchAllCandidate()
   }
-
   fetchAllCandidate() {
     this.loader.showLoading()
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seeker-filter", JSON.stringify(this.filterForm.value));
     }
-
     const rawPayload = { ...this.filterForm.value };
+    const currentPageSize = this.filterForm.get('pageSize')?.value || 10;
     const requestPayload = this.buildJobSeekerPayload(rawPayload, {
-      pageOffSet: 1,
-      pageSize: this.maxFetchPageSize
+      pageOffSet: this.filterForm.get('pageOffSet')?.value || 1,
+      pageSize: currentPageSize
     });
-
     console.log('Job seeker request payload:', requestPayload);
-
     this.service.getJobSeeker(requestPayload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
-          if (Array.isArray(data.data[key])) {
-            this.setValueCount(data.data[key])
+          if (Array.isArray(data.data[ key ])) {
+            this.setValueCount(data.data[ key ])
           }
         })
-
         let allCandidates = data.data.searchCandidatesDTO
-
+        const totalRecords = data.data.totalRecords || 0;
+        const totalPages = data.data.totalPages || 1;
         const mappedCandidates = this.mapCandidates(allCandidates);
-        this.setCandidateList(mappedCandidates, true);
+        this.setCandidateList(mappedCandidates, false, totalRecords, totalPages);
         this.loader.hideLoading()
       },
       error: (err: any) => {
@@ -289,7 +252,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         console.error('Error Message:', err.message);
         console.error('Error Response:', err.error);
         console.error('Full Error Object:', JSON.stringify(err, null, 2));
-
         if (err.error) {
           console.error('Error Response Details:');
           console.error('Error Message:', err.error.message);
@@ -297,39 +259,36 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
           console.error('Error Validation Errors:', err.error.validationErrors);
           console.error('Error Type:', err.error.type);
         }
-
         if (err.status === 400) {
           console.log('Trying with original payload format...');
           const fallbackPayload = this.buildJobSeekerPayload(rawPayload, {
-            pageOffSet: 1,
-            pageSize: this.maxFetchPageSize
+            pageOffSet: this.filterForm.get('pageOffSet')?.value || 1,
+            pageSize: currentPageSize
           });
           this.service.getJobSeeker(fallbackPayload).subscribe({
             next: (data: any) => {
               Object.keys(data.data).forEach((key: any) => {
-                if (Array.isArray(data.data[key])) {
-                  this.setValueCount(data.data[key])
+                if (Array.isArray(data.data[ key ])) {
+                  this.setValueCount(data.data[ key ])
                 }
               })
-
               let allCandidates = data.data.searchCandidatesDTO
-
+              const totalRecords = data.data.totalRecords || 0;
+              const totalPages = data.data.totalPages || 1;
               const mappedCandidates = this.mapCandidates(allCandidates);
-              this.setCandidateList(mappedCandidates, true);
+              this.setCandidateList(mappedCandidates, false, totalRecords, totalPages);
               this.loader.hideLoading()
             },
             error: (fallbackErr: any) => {
               console.error('Fallback API Error:', fallbackErr);
               console.error('Fallback Error Status:', fallbackErr.status);
               console.error('Fallback Error Response:', fallbackErr.error);
-
               this.toastService.add({
                 severity: 'error',
                 summary: 'Filter Error',
                 detail: 'There was an issue with the filter parameters. Please check your selections and try again.',
                 life: 5000
               });
-
               this.loader.hideLoading()
             }
           });
@@ -340,61 +299,54 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
             detail: 'Failed to load candidates. Please try again.',
             life: 5000
           });
-
           this.loader.hideLoading()
         }
       }
     })
   }
-
   setValueCount(data: any) {
     if (data.length == 0) return
-    let temp = Object.keys(data[0])[0]
+    let temp = Object.keys(data[ 0 ])[ 0 ]
     if (temp.startsWith('department')) {
       data.forEach((element: any) => {
         let indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.departmentFilterList))
-          formObject[indexTemp].count = element.count
-          formObject[indexTemp].display = true
+          formObject[ indexTemp ].count = element.count
+          formObject[ indexTemp ].display = true
           this.departmentFilterList = formObject
           this.departmentFilterListMaster = JSON.parse(JSON.stringify(this.departmentFilterList))
         }
       });
     }
-
     if (temp.startsWith('industry')) {
       data.forEach((element: any) => {
         let indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
-          formObject[indexTemp].count = element.count
-          formObject[indexTemp].display = true
+          formObject[ indexTemp ].count = element.count
+          formObject[ indexTemp ].display = true
           this.IndustryFilterList = formObject
           this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
         }
       });
     }
-
     if (temp.startsWith('location')) {
       data.forEach((element: any) => {
         let indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
-          formObject[indexTemp].count = element.count
-          formObject[indexTemp].display = true
+          formObject[ indexTemp ].count = element.count
+          formObject[ indexTemp ].display = true
           this.locationFilterList = formObject
           this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
         }
       });
     }
-
     this.departmentFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.locationFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.IndustryFilterList.sort((a: any, b: any) => b?.count - a?.count);
-
   }
-
   getLocationCount() {
     let count = 0
     if (this.locationFilterList.length > 0) {
@@ -406,7 +358,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return count
   }
-
   getCheckedLocation(id: any) {
     let temp = this.filterForm.value.location || []
     let ind = 0
@@ -416,15 +367,12 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return false
   }
-
   locationClicked(data: any) {
     console.log('Location clicked:', data);
     let temp: any = this.filterForm.value.location || []
     const isSelected = this.getCheckedLocation(data.cityID)
-
     console.log('Current location filter value:', temp);
     console.log('Is location selected:', isSelected);
-
     if (!isSelected) {
       temp.push(data.cityID)
       this.filterForm.get('location')?.setValue(temp)
@@ -435,13 +383,10 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         this.filterForm.get('location')?.setValue(temp)
       }
     }
-
     console.log('Updated location filter value:', this.filterForm.value.location);
-
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllCandidate();
   }
-
   searchLocation(e: any) {
     const searchValue = e?.target?.value?.toLowerCase() || '';
     if (searchValue.length >= 1) {
@@ -456,7 +401,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       this.locationFilterList = [];
     }
   }
-
   getDepartmentCount() {
     let count = 0
     if (this.departmentFilterList.length > 0) {
@@ -468,7 +412,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return count
   }
-
   getCheckedDepartment(id: any) {
     let temp = this.filterForm.value.departmentAndRole || []
     let ind = 0
@@ -478,15 +421,12 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return false
   }
-
   DepartmentClicked(data: any) {
     console.log('Department clicked:', data);
     let temp: any = this.filterForm.value.departmentAndRole || []
     const isSelected = this.getCheckedDepartment(data.departmentID)
-
     console.log('Current department filter value:', temp);
     console.log('Is department selected:', isSelected);
-
     if (!isSelected) {
       temp.push(data.departmentName)
       this.filterForm.get('departmentAndRole')?.setValue(temp)
@@ -497,13 +437,10 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         this.filterForm.get('departmentAndRole')?.setValue(temp)
       }
     }
-
     console.log('Updated department filter value:', this.filterForm.value.departmentAndRole);
-
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllCandidate();
   }
-
   searchDepartment(e: any) {
     let temp = JSON.parse(JSON.stringify(this.departmentFilterListMaster))
     if (e?.target?.value.length >= 1) {
@@ -519,7 +456,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       this.departmentFilterList = this.departmentFilterListMaster
     }
   }
-
   getIndustryCount() {
     let count = 0
     if (this.IndustryFilterList.length > 0) {
@@ -531,7 +467,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return count
   }
-
   getCheckedIndustry(id: any) {
     let temp = this.filterForm.value.industry
     let ind = 0
@@ -541,15 +476,12 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return false
   }
-
   IndustryClicked(data: any) {
     console.log('Industry clicked:', data);
     let temp: any = this.filterForm.value.industry || []
     const isSelected = this.getCheckedIndustry(data.industryID)
-
     console.log('Current industry filter value:', temp);
     console.log('Is industry selected:', isSelected);
-
     if (!isSelected) {
       temp.push(data.industryID)
       this.filterForm.get('industry')?.setValue(temp)
@@ -560,13 +492,10 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         this.filterForm.get('industry')?.setValue(temp)
       }
     }
-
     console.log('Updated industry filter value:', this.filterForm.value.industry);
-
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllCandidate();
   }
-
   searchIndustry(e: any) {
     let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
     if (e?.target?.value.length >= 1) {
@@ -582,17 +511,12 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       this.IndustryFilterList = this.IndustryFilterListMaster
     }
   }
-
-
-
   SkillsClicked(data: any) {
     console.log('Skill clicked:', data);
     let temp: any = this.filterForm.value.skills || []
     const isSelected = this.getCheckedSkills(data.skillID)
-
     console.log('Current skills filter value:', temp);
     console.log('Is skill selected:', isSelected);
-
     if (!isSelected) {
       temp.push(data.skillID)
       this.filterForm.get('skills')?.setValue(temp)
@@ -603,13 +527,10 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         this.filterForm.get('skills')?.setValue(temp)
       }
     }
-
     console.log('Updated skills filter value:', this.filterForm.value.skills);
-
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllCandidate();
   }
-
   searchSkills(e: any) {
     const searchValue = e?.target?.value?.toLowerCase() || '';
     if (searchValue.length >= 1) {
@@ -624,7 +545,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       this.skillsFilterList = [];
     }
   }
-
   getCheckedSkills(id: any) {
     let temp = this.filterForm.value.skills || []
     let ind = 0
@@ -634,7 +554,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return false
   }
-
   isImageValid(imageUrl: string): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
       const img = new Image();
@@ -647,77 +566,63 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       img.src = imageUrl;
     });
   }
-
   redirectTo(data: any) {
     this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`)
   }
-
   showExtraLocation = false
   showExtraSkills = false
   showExtraDepartment = false
   showExtraInductry = false
   expandedSkillsCandidates: Set<any> = new Set();
   showExtraIndustry = false;
-
   first: number = 1;
   rows: number = 10;
-
   onPageChange(event: any) {
     const nextPage = (event?.page ?? 0) + 1;
     const nextPageSize = event?.rows ?? (this.filterForm.get('pageSize')?.value || 10);
-    let shouldRecalculate = false;
-
+    let shouldFetch = false;
     const pageControl = this.filterForm.get('pageOffSet');
     if (pageControl && pageControl.value !== nextPage) {
       pageControl.setValue(nextPage, { emitEvent: false });
-      shouldRecalculate = true;
+      shouldFetch = true;
     }
-
     const pageSizeControl = this.filterForm.get('pageSize');
     if (pageSizeControl && pageSizeControl.value !== nextPageSize) {
       pageSizeControl.setValue(nextPageSize, { emitEvent: false });
-      shouldRecalculate = true;
+      shouldFetch = true;
     }
-
-    if (shouldRecalculate) {
-      this.applyInlineFilters();
+    if (shouldFetch) {
+      this.fetchAllCandidate();
     }
   }
-
   onCall(number: any) {
     if (number) {
       window.location.href = `tel:${number}`;
     }
   }
-
   whatsApp(number: any) {
     if (number) {
       let formattedNumber = number.replace(/[+,-]/g, '');
       window.open(`https://wa.me/${formattedNumber}`, '_blank');
     }
   }
-
   mailTo(email: string) {
     if (email) {
       window.location.href = `mailto:${email}`;
     }
   }
-
   handleNavigation(targetUrl: string): void {
     const allowedRoutes = [
       '/company/job-seeker',
       '/company/job-seeker-profile',
     ];
-
     const isAllowed = allowedRoutes.some((route) =>
       targetUrl.startsWith(route)
     );
-
     if (!isAllowed) {
       localStorage.removeItem('job-seeker-filter');
     }
   }
-
   ngOnDestroy(): void {
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
@@ -729,10 +634,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       subscription.unsubscribe();
     });
   }
-
   exportExcel() {
     this.loader.showLoading();
-
     const exportPayload = this.buildJobSeekerPayload(
       { ...this.filterForm.value },
       {
@@ -740,27 +643,23 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         pageSize: 10000
       }
     );
-
     this.service.getJobSeeker(exportPayload).subscribe(
       (data: any) => {
         if (data?.data?.searchCandidatesDTO) {
           const candidates = this.filterCandidatesByInlineCriteria(data.data.searchCandidatesDTO);
-
-          // Create Excel data
           const excelData = candidates.map((candidate: any) => ({
             'Name': candidate.name || 'N/A',
             'Email': candidate.email || 'N/A',
             'Phone': candidate.number || 'N/A',
             'Experience': candidate.experience ? `${candidate.experience} year${candidate.experience > 1 ? 's' : ''}` : 'N/A',
-            'Current Company': candidate.employments?.[0]?.companyName || 'N/A',
-            'Current Designation': candidate.employments?.[0]?.jobTitle || 'N/A',
+            'Current Company': candidate.employments?.[ 0 ]?.companyName || 'N/A',
+            'Current Designation': candidate.employments?.[ 0 ]?.jobTitle || 'N/A',
             'Current Location': this.getCityName(candidate.currentLocationCityID),
             'Preferred Location': this.getCityName(candidate.preferedLocationCityID),
             'Current CTC': candidate.expectedSalary ? this.formatSalary(candidate.expectedSalary) : 'N/A',
-            'Education': candidate.educations?.[0] ? `${this.getDegreeName(candidate.educations[0].degreeID)} - ${candidate.educations[0].school || 'N/A'}` : 'N/A',
+            'Education': candidate.educations?.[ 0 ] ? `${this.getDegreeName(candidate.educations[ 0 ].degreeID)} - ${candidate.educations[ 0 ].school || 'N/A'}` : 'N/A',
             'Skills': candidate.skills?.map((s: any) => s.skillName).join(', ') || 'N/A'
           }));
-
           this.downloadCSV(excelData, 'job_seekers_list.csv');
         } else {
           this.toastService.add({
@@ -784,16 +683,13 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       }
     );
   }
-
   private buildJobSeekerPayload(formValue: any, overrides: Partial<any> = {}) {
     const payload = { ...formValue, ...overrides };
-
     const toArray = (value: any) => (Array.isArray(value) ? value : []);
     const normalizeText = (value: any) =>
       typeof value === 'string' ? value.trim() : (value || '');
     const normalizeNumber = (value: any) =>
       value === 0 || value ? value : null;
-
     const filterCriteria = {
       searchParameter: normalizeText(payload.searchParameter),
       location: toArray(payload.location),
@@ -807,11 +703,9 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       departmentAndRole: toArray(payload.departmentAndRole),
       industry: toArray(payload.industry),
     };
-
     const pageOffSet = payload.pageOffSet && payload.pageOffSet > 0 ? payload.pageOffSet : 1;
     const pageSize = payload.pageSize && payload.pageSize > 0 ? payload.pageSize : 10;
     const sortBy = this.getSortByValue(payload.sortBy);
-
     return {
       ...filterCriteria,
       pageOffSet,
@@ -822,7 +716,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       }
     };
   }
-
   private getSortByValue(sortBy: any): string {
     if (typeof sortBy === 'string' && sortBy.trim()) {
       return sortBy.trim();
@@ -832,9 +725,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return 'Experience_Asc';
   }
-
   private setupInlineFilterListeners(): void {
-    const inlineFields = ['currentCompany', 'currentDesignation'];
+    const inlineFields = [ 'currentCompany', 'currentDesignation' ];
     inlineFields.forEach(fieldName => {
       const control = this.filterForm.get(fieldName);
       if (control) {
@@ -842,7 +734,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
           ?.pipe(debounceTime(300), distinctUntilChanged())
           .subscribe(() => {
             this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
-            this.applyInlineFilters();
+            this.fetchAllCandidate();
           });
         if (subscription) {
           this.filterSubscriptions.push(subscription);
@@ -850,7 +742,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       }
     });
   }
-
   private setupPaginationListeners(): void {
     const pageSizeControl = this.filterForm.get('pageSize');
     if (pageSizeControl) {
@@ -858,18 +749,16 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         ?.pipe(distinctUntilChanged())
         .subscribe(() => {
           this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
-          this.applyInlineFilters();
+          this.fetchAllCandidate();
         });
       if (subscription) {
         this.filterSubscriptions.push(subscription);
       }
     }
   }
-
   private mapCandidates(allCandidates: any[]): any[] {
     return allCandidates.map((candidate: any) => {
       const formObject = { ...candidate };
-
       if (this.isValidImagePath(formObject?.profilePhoto)) {
         this.commonService.getFiles(formObject.profilePhoto).subscribe({
           next: (res: Blob) => {
@@ -877,96 +766,78 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
             const img = new Image();
             img.src = url;
             img.onload = () => {
-              formObject['profilePhoto'] = url;
-              formObject['imageError'] = false;
+              formObject[ 'profilePhoto' ] = url;
+              formObject[ 'imageError' ] = false;
             };
             img.onerror = () => {
               URL.revokeObjectURL(url);
-              formObject['profilePhoto'] = this.images.dummy;
-              formObject['imageError'] = true;
+              formObject[ 'profilePhoto' ] = this.images.dummy;
+              formObject[ 'imageError' ] = true;
             };
           },
           error: () => {
-            formObject['profilePhoto'] = this.images.dummy;
-            formObject['imageError'] = true;
+            formObject[ 'profilePhoto' ] = this.images.dummy;
+            formObject[ 'imageError' ] = true;
           }
         });
       } else {
-        formObject['profilePhoto'] = this.images.dummy;
-        formObject['imageError'] = true;
+        formObject[ 'profilePhoto' ] = this.images.dummy;
+        formObject[ 'imageError' ] = true;
       }
-
       return formObject;
     });
   }
-
-  private setCandidateList(candidates: any[], resetPage: boolean = false): void {
+  private setCandidateList(candidates: any[], resetPage: boolean = false, totalRecords?: number, totalPages?: number): void {
     this.baseCandidateList = candidates;
     if (resetPage) {
       this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
     }
-    this.applyInlineFilters();
+    this.applyInlineFilters(totalRecords, totalPages);
   }
-
-  private applyInlineFilters(): void {
+  private applyInlineFilters(totalRecords?: number, totalPages?: number): void {
     if (!this.baseCandidateList) {
       return;
     }
-
     this.filteredCandidateList = this.filterCandidatesByInlineCriteria(this.baseCandidateList);
-
-    const pageSize = this.filterForm.get('pageSize')?.value || 10;
-    const totalRecords = this.filteredCandidateList.length;
-    const totalPages = totalRecords > 0 ? Math.ceil(totalRecords / pageSize) : 1;
-    this.totalRecords = totalRecords;
-    this.totalPages = totalPages;
-
-    let currentPage = this.filterForm.get('pageOffSet')?.value || 1;
-    if (currentPage > this.totalPages) {
-      currentPage = this.totalPages;
-      this.filterForm.get('pageOffSet')?.setValue(currentPage, { emitEvent: false });
+    this.candidateList = this.filteredCandidateList;
+    if (totalRecords !== undefined && totalPages !== undefined) {
+      this.totalRecords = totalRecords;
+      this.totalPages = totalPages;
+    } else {
+      const pageSize = this.filterForm.get('pageSize')?.value || 10;
+      const calculatedTotalRecords = this.filteredCandidateList.length;
+      const calculatedTotalPages = calculatedTotalRecords > 0 ? Math.ceil(calculatedTotalRecords / pageSize) : 1;
+      this.totalRecords = calculatedTotalRecords;
+      this.totalPages = calculatedTotalPages;
     }
-
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    this.candidateList = this.filteredCandidateList.slice(startIndex, endIndex);
   }
-
   private filterCandidatesByInlineCriteria(candidates: any[]): any[] {
     if (!Array.isArray(candidates)) {
       return [];
     }
-
     const designationFilter = (this.filterForm.get('currentDesignation')?.value || '').toLowerCase().trim();
     const companyFilter = (this.filterForm.get('currentCompany')?.value || '').toLowerCase().trim();
-
     const minExpFilter = this.getNumericControlValue('minExp');
     const maxExpFilter = this.getNumericControlValue('maxExp');
     const minSalFilter = this.getNumericControlValue('minSal');
     const maxSalFilter = this.getNumericControlValue('maxSal');
-
     const hasDesignationFilter = !!designationFilter;
     const hasCompanyFilter = !!companyFilter;
     const hasExperienceFilter = minExpFilter !== null || maxExpFilter !== null;
     const hasSalaryFilter = minSalFilter !== null || maxSalFilter !== null;
-
     if (!hasDesignationFilter && !hasCompanyFilter && !hasExperienceFilter && !hasSalaryFilter) {
-      return [...candidates];
+      return [ ...candidates ];
     }
-
     return candidates.filter((candidate: any) => {
       const employments = Array.isArray(candidate?.employments) ? candidate.employments : [];
-
       const matchesDesignation = !hasDesignationFilter || employments.some((employment: any) => {
         const jobTitle = (employment?.jobTitle || '').toLowerCase().trim();
         return jobTitle.includes(designationFilter);
       });
-
       const matchesCompany = !hasCompanyFilter || employments.some((employment: any) => {
         const companyName = (employment?.companyName || '').toLowerCase().trim();
         return companyName.includes(companyFilter);
       });
-
       const candidateExperience = this.toNumber(candidate?.experience ?? candidate?.totalExperience ?? candidate?.totalExperienceYears);
       const candidateSalary = this.toNumber(
         candidate?.expectedSalary ??
@@ -974,49 +845,40 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         candidate?.currentCTC ??
         candidate?.salary
       );
-
       const matchesExperience = !hasExperienceFilter ||
         (
           candidateExperience !== null &&
           (minExpFilter === null || candidateExperience >= minExpFilter) &&
           (maxExpFilter === null || candidateExperience <= maxExpFilter)
         );
-
       const matchesSalary = !hasSalaryFilter ||
         (
           candidateSalary !== null &&
           (minSalFilter === null || candidateSalary >= minSalFilter) &&
           (maxSalFilter === null || candidateSalary <= maxSalFilter)
         );
-
       return matchesDesignation && matchesCompany && matchesExperience && matchesSalary;
     });
   }
-
   private getNumericControlValue(controlName: string): number | null {
     const control = this.filterForm.get(controlName);
     if (!control) {
       return null;
     }
-
     const value = control.value;
     if (value === null || value === undefined || value === '') {
       return null;
     }
-
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   }
-
   private toNumber(value: any): number | null {
     if (value === null || value === undefined) {
       return null;
     }
-
     if (typeof value === 'number') {
       return Number.isFinite(value) ? value : null;
     }
-
     if (typeof value === 'string') {
       const trimmed = value.trim();
       if (!trimmed) {
@@ -1027,23 +889,19 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         return parsed;
       }
     }
-
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   }
-
   private getCityName(cityID: number): string {
     if (!cityID) return 'N/A';
     const city = this.masterData.cities?.find((c: any) => c.cityID === cityID);
     return city?.cityName || 'N/A';
   }
-
   private getDegreeName(degreeID: number): string {
     if (!degreeID) return 'N/A';
     const degree = this.masterData.qualifications?.find((q: any) => q.qualificationID === degreeID);
     return degree?.qualificationName || 'N/A';
   }
-
   private formatSalary(salary: number): string {
     if (!salary) return 'N/A';
     return new Intl.NumberFormat('en-IN', {
@@ -1053,7 +911,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       maximumFractionDigits: 0
     }).format(salary);
   }
-
   private downloadCSV(data: any[], filename: string): void {
     if (!data || data.length === 0) {
       this.toastService.add({
@@ -1064,19 +921,17 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       });
       return;
     }
-
-    const headers = Object.keys(data[0]);
+    const headers = Object.keys(data[ 0 ]);
     const csvContent = [
       headers.join(','),
       ...data.map(row =>
         headers.map(header => {
-          const value = row[header] || '';
+          const value = row[ header ] || '';
           return `"${String(value).replace(/"/g, '""')}"`;
         }).join(',')
       )
     ].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([ csvContent ], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
@@ -1086,23 +941,18 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     link.click();
     document.body.removeChild(link);
   }
-
   isDummyPhoto(photoUrl: string): boolean {
     return photoUrl === this.images.dummy || !photoUrl || photoUrl === 'null' || photoUrl === 'undefined';
   }
-
   onImageError(appliedListData: any): void {
     appliedListData.imageError = true;
     appliedListData.profilePhoto = this.images.dummy;
   }
-
   private isValidImagePath(imagePath: string): boolean {
     if (!imagePath || typeof imagePath !== 'string') {
       return false;
     }
-
     const trimmedPath = imagePath.trim();
-
     if (trimmedPath === '' ||
       trimmedPath === 'null' ||
       trimmedPath === 'undefined' ||
@@ -1110,7 +960,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       trimmedPath === 'undefined') {
       return false;
     }
-
     if (trimmedPath.includes('//') ||
       trimmedPath.startsWith('http') ||
       trimmedPath.startsWith('data:') ||
@@ -1118,41 +967,34 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       trimmedPath.includes('\\')) {
       return false;
     }
-
     return true;
   }
-
   getInitials(name: string): string {
     if (!name) return '';
     const names = name.split(' ');
     if (names.length >= 2) {
-      return (names[0].charAt(0) + names[1].charAt(0)).toUpperCase();
+      return (names[ 0 ].charAt(0) + names[ 1 ].charAt(0)).toUpperCase();
     }
     return name.charAt(0).toUpperCase();
   }
-
   getAvatarColor(data: any): string {
-    const colors = ['#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
+    const colors = [ '#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8' ];
     const index = data?.userID ? data.userID % colors.length : 0;
-    return colors[index];
+    return colors[ index ];
   }
-
   getFirstSkills(appliedListData: any): string {
     if (!appliedListData?.skills || appliedListData.skills.length === 0) return '';
     const firstSkills = appliedListData.skills.slice(0, 7);
     return firstSkills.map((skill: any) => skill.skillName).join(', ');
   }
-
   getExtraSkills(appliedListData: any): string {
     if (!appliedListData?.skills || appliedListData.skills.length <= 7) return '';
     const extraSkills = appliedListData.skills.slice(7);
     return extraSkills.map((skill: any) => skill.skillName).join(', ');
   }
-
   isSkillsExpanded(appliedListData: any): boolean {
     return this.expandedSkillsCandidates.has(appliedListData.userID);
   }
-
   toggleSkillsExpand(appliedListData: any): void {
     if (this.expandedSkillsCandidates.has(appliedListData.userID)) {
       this.expandedSkillsCandidates.delete(appliedListData.userID);
@@ -1160,7 +1002,6 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       this.expandedSkillsCandidates.add(appliedListData.userID);
     }
   }
-
   toggleIndustryExpand(): void {
     this.showExtraIndustry = !this.showExtraIndustry;
   }
