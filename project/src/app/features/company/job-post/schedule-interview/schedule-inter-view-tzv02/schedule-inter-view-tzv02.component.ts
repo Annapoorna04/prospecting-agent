@@ -5522,4 +5522,132 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     const minutes = date.getMinutes().toString().padStart(2, '0');
     return `${hours}:${minutes}`;
   }
+
+  onOutlookSlotClick(interviewer: Interviewer, slot: any): void {
+    // Only allow clicks when Outlook refresh is enabled, interviewer is selected, and slot is not past
+    if (!this.isOutlookIntegrationActive || !this.isFreelancerSelected(interviewer) || slot.isPast) {
+      return;
+    }
+
+    // Parse the slot label to extract start and end times
+    // Format: "13:00-14:00" or "13:00–14:00"
+    const slotLabel = slot.label || '';
+    const hasEnDash = slotLabel.includes('–');
+    const hasHyphen = slotLabel.includes('-');
+    const separator = hasEnDash ? '–' : (hasHyphen ? '-' : '–');
+    const timeParts = slotLabel.split(separator).map((p: string) => p.trim());
+    
+    if (timeParts.length !== 2) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Invalid slot format',
+        detail: 'Unable to parse time slot. Please try another slot.',
+        life: 2500
+      });
+      return;
+    }
+
+    const startTime = timeParts[0];
+    const endTime = timeParts[1];
+
+    // Ensure the interviewer is in selectedInterviewers
+    const uniqueIdentifier = this.getInterviewerUniqueIdentifierValue(interviewer);
+    const isAlreadySelected = this.selectedInterviewers.some(
+      iv => this.getInterviewerUniqueIdentifierValue(iv) === uniqueIdentifier
+    );
+
+    if (!isAlreadySelected) {
+      // Add interviewer to selectedInterviewers
+      interviewer.isAvailable = undefined;
+      interviewer.availabilityChecked = false;
+      this.selectedInterviewers.push(interviewer);
+      this.cdr.detectChanges();
+    }
+
+    // Get interviewer's timezone
+    const interviewerTimezone = interviewer.timeZoneName || interviewer.timezone || '';
+    
+    // Find the timezone option that matches the interviewer's timezone
+    let selectedTimezoneOption = null;
+    if (interviewerTimezone) {
+      selectedTimezoneOption = this.timezoneOptions.find(
+        opt => opt.value === interviewerTimezone || 
+        opt.data?.timeZoneName === interviewerTimezone
+      );
+    }
+
+    // Set modal type to 'add-time-slot'
+    this.modalType = 'add-time-slot';
+
+    // Initialize time options if not already done
+    if (this.startTimeOptions.length === 0 || this.endTimeOptions.length === 0) {
+      this.initializeStartEndTimeOptions();
+    }
+
+    // Find matching start and end time options
+    const startTimeOption = this.startTimeOptions.find(opt => opt.value === startTime);
+    const endTimeOption = this.endTimeOptions.find(opt => opt.value === endTime);
+
+    if (!startTimeOption || !endTimeOption) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Time slot not available',
+        detail: 'The selected time slot is not available in the time options.',
+        life: 2500
+      });
+      return;
+    }
+
+    // Set the selected start and end times
+    this.selectedStartTimeValue = startTimeOption.value;
+    this.selectedStartTimeOption = startTimeOption;
+    this.selectedEndTimeValue = endTimeOption.value;
+    this.selectedEndTimeOption = endTimeOption;
+
+    // Update end time options based on selected start time
+    this.updateEndTimeOptions();
+
+    // Set the timezone (auto-picked from interviewer, but user can change)
+    if (selectedTimezoneOption) {
+      this.selectedTimezoneSecondaryValue = selectedTimezoneOption.value;
+      this.selectedTimezoneSecondaryOption = selectedTimezoneOption;
+      this.selectedTzSecondary = selectedTimezoneOption.value;
+    } else if (interviewerTimezone) {
+      // Fallback: try to find by timezone name
+      const fallbackOption = this.timezoneOptions.find(
+        opt => opt.value.toLowerCase().includes(interviewerTimezone.toLowerCase()) ||
+        opt.data?.timeZoneName?.toLowerCase() === interviewerTimezone.toLowerCase()
+      );
+      if (fallbackOption) {
+        this.selectedTimezoneSecondaryValue = fallbackOption.value;
+        this.selectedTimezoneSecondaryOption = fallbackOption;
+        this.selectedTzSecondary = fallbackOption.value;
+      }
+    }
+
+    // Update the time slot option from start/end times
+    this.updateSelectedTimeSlotFromStartEnd();
+
+    // Reset availability status for selected interviewers
+    this.selectedInterviewers.forEach(iv => {
+      iv.isAvailable = undefined;
+      iv.availabilityChecked = false;
+    });
+
+    // Open the modal
+    this.showModal = true;
+    this.lockBodyScroll();
+    this.closeClientInterviewerForm();
+
+    // Update modal times and check availability
+    this.updateModalTimes();
+    
+    if (this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary) {
+      this.checkModalInterviewerAvailability();
+    }
+
+    setTimeout(() => {
+      this.cdr.detectChanges();
+    }, 0);
+  }
 }

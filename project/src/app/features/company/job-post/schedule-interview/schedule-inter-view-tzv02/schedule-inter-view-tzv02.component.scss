@@ -835,6 +835,24 @@
       color: #065f46;
       box-shadow: 0 1px 3px rgba(52, 211, 153, 0.3);
     }
+
+    &.clickable {
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        background: #bbf7d0;
+        border-color: #22BD52;
+        color: #22BD52;
+       
+        transform: translateY(-1px);
+      }
+
+      &:active {
+        transform: translateY(0);
+        box-shadow: 0 1px 3px rgba(52, 211, 153, 0.3);
+      }
+    }
   }
 
   &.past {

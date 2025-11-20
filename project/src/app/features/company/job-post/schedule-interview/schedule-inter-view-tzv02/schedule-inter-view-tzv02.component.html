@@ -489,7 +489,10 @@
                     <span class="pill outlook-slot"
                           *ngFor="let s of iv.outlookSlots"
                           [class.past]="s.isPast"
-                          [class.upcoming]="!s.isPast">
+                          [class.upcoming]="!s.isPast"
+                          [class.clickable]="isOutlookIntegrationActive && isFreelancerSelected(iv) && !s.isPast"
+                          (click)="onOutlookSlotClick(iv, s)"
+                          [title]="isOutlookIntegrationActive && isFreelancerSelected(iv) && !s.isPast ? 'Click to schedule with this slot' : ''">
                       {{s.label}}
                     </span>
                   </div>

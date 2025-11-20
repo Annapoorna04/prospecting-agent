@@ -87,10 +87,13 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
 
     if (companyID) {
       const today = new Date();
-      const defaultStartDate = new Date(today);
-      defaultStartDate.setDate(today.getDate() - 30); 
-      const defaultEndDate = new Date(today);
-      defaultEndDate.setDate(today.getDate() + 30); 
+      const minDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
+      const minDateString = minDate.toISOString();
+      const maxDate = new Date(today);
+      maxDate.setMonth(today.getMonth() + 1);
+      maxDate.setDate(maxDate.getDate() - 1);
+      maxDate.setHours(23, 59, 59, 999);
+      const maxDateString = maxDate.toISOString();
 
       const payload = {
         IsSpecialRound: false,
@@ -98,17 +101,17 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
         candidateId: null,
         companyID: companyID,
         interviewRound: [],
-        interviewStatus: [], 
+        interviewStatus: ['InterviewScheduled'],
         interviewType: [],
         isJobSeekerProfileTab: false,
         isNoAccess: false,
         jobPostID: null,
         minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) 
           ? this.dateFilterParams.startDate 
-          : defaultStartDate.toISOString(), 
+          : minDateString, 
         maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) 
           ? this.dateFilterParams.endDate 
-          : defaultEndDate.toISOString(), 
+          : maxDateString, 
         pageOffSet: this.currentPage,
         pageSize: this.pageSize, 
         searchParameter: '',
@@ -160,10 +163,15 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
               }
             });
             
+            // Sort interviews in ascending order by date and time
+            const sortedInterviews = this.sortInterviewsByDateTime(processedInterviews);
+            
             if (this.currentPage === 1) {
-              this.interviews = processedInterviews;
+              this.interviews = sortedInterviews;
             } else {
-              this.interviews = [...this.interviews, ...processedInterviews];
+              // Merge and sort all interviews when loading more
+              const mergedInterviews = [...this.interviews, ...sortedInterviews];
+              this.interviews = this.sortInterviewsByDateTime(mergedInterviews);
             }
           } else {
             console.log('No interview data found or unsuccessful response');
@@ -712,5 +720,40 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     const parsed = new Date(formatted);
 
     return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  private parseInterviewDateTimeForSort(interview: any): Date {
+    const dateStr = interview.inteviewDate;
+    const timeStr = interview.startTime;
+    let hour = 0, minute = 0;
+    
+    if (timeStr && (timeStr.includes('AM') || timeStr.includes('PM'))) {
+      const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+      if (match) {
+        hour = parseInt(match[1], 10);
+        const period = match[3].toUpperCase();
+        minute = parseInt(match[2], 10);
+        if (period === 'PM' && hour !== 12) hour += 12;
+        if (period === 'AM' && hour === 12) hour = 0;
+      }
+    } else if (timeStr) {
+      const match = timeStr.match(/(\d+):(\d+)/);
+      if (match) {
+        hour = parseInt(match[1], 10);
+        minute = parseInt(match[2], 10);
+      }
+    }
+    
+    const date = new Date(dateStr);
+    date.setHours(hour, minute, 0, 0);
+    return date;
+  }
+
+  private sortInterviewsByDateTime(interviews: any[]): any[] {
+    return interviews.sort((a: any, b: any) => {
+      const dateA = this.parseInterviewDateTimeForSort(a);
+      const dateB = this.parseInterviewDateTimeForSort(b);
+      return dateA.getTime() - dateB.getTime();
+    });
   }
 }
