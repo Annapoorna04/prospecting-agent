@@ -138,13 +138,12 @@ export class ViewSuperAdminCompanyComponent {
       this.companyID = params['companyID'] || null;
       if (this.companyID) {
         this.getcompany(this.companyID);
+        this.getStatistic(this.companyID);
+        this.getAccountDeatails(this.companyID);
       } else {
         console.error('Company ID is missing in query parameters.');
       }
     });
-    console.log('hello', typeof (this.companyID))
-    this.getStatistic(this.companyID);
-    this.getAccountDeatails(this.companyID)
   }
   getcompany(companyID: string): void {
     this.loadingService.showLoading()
@@ -192,20 +191,33 @@ export class ViewSuperAdminCompanyComponent {
     let temp = [...this.currentCompany.companyLocations];
     this.locations = temp.filter((e: any) => !e?.isDeleted);
   }
-  getStatistic(companyId: string | undefined): void {
+  getStatistic(companyId: string | undefined | null): void {
+    if (!companyId) {
+      console.warn('Company ID is missing. Cannot fetch statistics.');
+      return;
+    }
     this.superAdminServiceService.getStatisticsData(companyId).subscribe({
       next: (response: any) => {
         this.statistics = response.data
+      },
+      error: (error: any) => {
+        console.error('Error fetching statistics:', error);
       }
     })
   }
-  getAccountDeatails(companyId:string | undefined):void{
-    this.superAdminServiceService.getAccountDetails(companyId).subscribe({next:(response:any) =>{
-      this.accountDetails = response.data
-    }})
-  
-  
-  
+  getAccountDeatails(companyId: string | undefined | null): void {
+    if (!companyId) {
+      console.warn('Company ID is missing. Cannot fetch account details.');
+      return;
+    }
+    this.superAdminServiceService.getAccountDetails(companyId).subscribe({
+      next: (response: any) => {
+        this.accountDetails = response.data
+      },
+      error: (error: any) => {
+        console.error('Error fetching account details:', error);
+      }
+    })
   }
 
   loadCompanyData(companyID: string): void {

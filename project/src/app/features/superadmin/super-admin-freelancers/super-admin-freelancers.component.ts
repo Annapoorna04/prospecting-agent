@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService } from '../../company/services/payment.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { isPlatformBrowser } from '@angular/common';
 import moment from "moment";
 
 interface IFreelancerCardData {
@@ -35,7 +36,7 @@ export class SuperAdminFreelancersComponent {
 
   user: any
   deactivationConfirmed: boolean = false;
-  isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
+  isScreenSizeGreaterThan500: boolean = false;
   selectedDate: { label: string}[] = [
     { label: 'Last 7 days' },
     { label: 'Last 30 days' },
@@ -179,10 +180,14 @@ export class SuperAdminFreelancersComponent {
     private commonService: CommonService,
     private activatedRoute: ActivatedRoute,
     private availabilityService: AvailabilityService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: Object
   ){
     this.user = {
       isVerified : true
+    }
+    if (isPlatformBrowser(this.platformId)) {
+      this.isScreenSizeGreaterThan500 = window.innerWidth > 500;
     }
   }
 

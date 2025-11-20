@@ -18,6 +18,7 @@ import { FreelancerPaymentHistoryComponent } from './super-admin-freelancers/fre
 import { CandidateProfileViewComponent } from '../company/candidate-profile/candidate-profile.component';
 import { InterviewerProfileComponent } from '../company/interviewer-profile/interviewer-profile.component';
 import { JobSeekerTabComponent } from '../company/job-seeker-tab/job-seeker-tab.component';
+import { ViewInterviewComponent } from '../company/view-interview/view-interview.component';
 import { EnterpricePlanSetupComponent } from './enterprice-plan-setup/enterprice-plan-setup.component';
 import { AddEnterpricePlanComponent } from './enterprice-plan-setup/add-enterprice-plan/add-enterprice-plan.component';
 import { InterviewsComponent } from '../company/interviews/interviews.component';
@@ -52,6 +53,7 @@ export const routes: Routes = [
       { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent },
       { path: 'enterprise-plansetup/edit-enterprise/:id', component: AddEnterpricePlanComponent },
       { path: 'interviews', component:InterviewsComponent},
+      { path: 'view-interview/:id', component: ViewInterviewComponent },
       { path: 'chat', component:SuperAdminChatComponent}
     ],
   },

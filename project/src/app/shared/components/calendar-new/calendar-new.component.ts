@@ -2709,6 +2709,9 @@ export class CalendarNewComponent implements OnInit {
 
 
   calculateTooltipPosition(element: HTMLElement): string {
+    if (!isPlatformBrowser(this.platformId)) {
+      return 'bottom'; // Default position for SSR
+    }
     const rect = element.getBoundingClientRect();
     const viewWidth = window.innerWidth;
     const viewHeight = window.innerHeight;

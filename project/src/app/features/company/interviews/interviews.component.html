@@ -26,6 +26,21 @@
                <div *ngIf="showSubTabs" class="d-flex justify-content-end align-items-center flex-wrap"
                   style="gap: 20px;">
                   <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                     <!-- Company Filter - Only for SuperAdmin -->
+                     <div *ngIf="isSuperAdmin" class="d-flex align-items-center" style="gap: 10px;">
+                        <span style="white-space: nowrap;">Company:</span>
+                        <app-custom-dropdown 
+                           [options]="companyList" 
+                           [placeholder]="'Select Company'"
+                           [searchable]="true" 
+                           [showCheckmark]="true" 
+                           [optionLabel]="'companyName'" 
+                           [optionValue]="'companyID'"
+                           [value]="getCompanyFilterValue()"
+                           (selectionChange)="onCompanyFilterChange($event)" 
+                           style="width: 200px;">
+                        </app-custom-dropdown>
+                     </div>
                      <span style="white-space: nowrap;">Sort by:</span>
                      <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl" [placeholder]="'Select'"
                         [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'" [optionValue]="'value'"
@@ -57,6 +72,21 @@
                   </div>
                   <!-- Sort dropdown and special round toggle on the right -->
                   <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                     <!-- Company Filter - Only for SuperAdmin -->
+                     <div *ngIf="isSuperAdmin" class="d-flex align-items-center" style="gap: 10px;">
+                        <span style="white-space: nowrap;">Company:</span>
+                        <app-custom-dropdown 
+                           [options]="companyList" 
+                           [placeholder]="'Select Company'"
+                           [searchable]="true" 
+                           [showCheckmark]="true" 
+                           [optionLabel]="'companyName'" 
+                           [optionValue]="'companyID'"
+                           [value]="getCompanyFilterValue()"
+                           (selectionChange)="onCompanyFilterChange($event)" 
+                           style="width: 200px;">
+                        </app-custom-dropdown>
+                     </div>
                      <span style="white-space: nowrap;">Sort by:</span>
                      <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl" [placeholder]="'Select'"
                         [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'" [optionValue]="'value'"
@@ -79,7 +109,9 @@
                </div>
 
                <div *ngFor="let interviewData of interviewList"
-                  class="tile1 tab-tile d-flex flex-row w-full gap-3 align-items-start">
+                  class="tile1 tab-tile d-flex flex-row w-full gap-3 align-items-start"
+                  [style.cursor]="'pointer'"
+                  (click)="onViewInterview(interviewData)">
 
                   <div class="d-flex flex-row gap-3 w-100">
 
@@ -95,7 +127,7 @@
                         <div class="d-flex justify-content-between align-items-start flex-wrap">
                            <div class="d-flex flex-row align-items-center gap-2 flex-wrap">
                               <div style="font-size: 14px; font-weight: 500;">
-                                 <span style="cursor: pointer;" (click)="redirectToCandidate(interviewData)">
+                                 <span style="cursor: pointer;" (click)="$event.stopPropagation(); redirectToCandidate(interviewData)">
                                     {{ interviewData?.candidate || 'N/A' | customtitlecase }}
                                  </span>
                               </div>
@@ -111,6 +143,7 @@
                            <div *ngIf="shouldShowJoinNowButton(interviewData)"
                               style="display: flex; flex-direction: row; align-items: center; gap: 16px; justify-content: flex-end; flex: 1;">
                               <a [href]="interviewData?.joinLink" target="_blank"
+                                 (click)="$event.stopPropagation()"
                                  style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: #22BD52; color: white; font-size: 12px; margin-right: 10px; height: 28px; display: flex; align-items: center;">
                                  Join now
                               </a>
@@ -121,7 +154,7 @@
                            <button
                               *ngIf="(loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Cancel')) && !(interviewData.interviewType == 1 || interviewData.interviewType == 4 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending' || interviewData?.status == 'FinalReview' || interviewData?.status == 'OnHold')"
                               pTooltip="Cancel Interview" tooltipPosition="top"
-                              (click)="onCancelInterview(interviewData)"
+                              (click)="$event.stopPropagation(); onCancelInterview(interviewData)"
                               [ngStyle]="{'border-radius': '24px', 'border': '1px solid #FF0004', 'box-shadow': '0 1px 2px 0 rgba(16, 24, 40, 0.05)', 'display': 'flex', 'height': '28px', 'padding': '10px 5px', 'justify-content': 'center', 'align-items': 'center', 'gap': '8px', 'background': 'white', 'cursor': 'pointer'}"
                               style="border: none;">
 
@@ -133,7 +166,7 @@
                            <button
                               *ngIf="(loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Reshedule')) && !(interviewData.interviewType == 1 || interviewData.interviewType == 4 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status == 'FinalReview' || interviewData?.status == 'OnHold')"
                               pTooltip="Reschedule Interview" tooltipPosition="left"
-                              (click)="rescheduleInterviewSlotSelection(interviewData)"
+                              (click)="$event.stopPropagation(); rescheduleInterviewSlotSelection(interviewData)"
                               [ngStyle]="{'border-radius': '24px', 'border': '1px solid #22BD52', 'box-shadow': '0 1px 2px 0 rgba(16, 24, 40, 0.05)', 'display': 'flex', 'width': '28px', 'height': '28px', 'padding': '10px 4px', 'justify-content': 'center', 'align-items': 'center', 'gap': '8px', 'flex-shrink': '0', 'background': 'white', 'cursor': 'pointer'}"
                               style="border: none;">
 
@@ -144,7 +177,7 @@
 
                               <button
                                  *ngIf="interviewData?.status === 'FeedbackPending' && interviewData?.interviewerFeedbackID === 0 && interviewData?.interviewType !== 1 && isCurrentUserInInterviewerDetails(interviewData?.interviewerDetails)"
-                                 (click)="onAddFeedback(interviewData)"
+                                 (click)="$event.stopPropagation(); onAddFeedback(interviewData)"
                                  style="border-radius: 24px; background: #22BD52; box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05); display: flex; height: 28px; padding: 10px 18px; justify-content: center; align-items: center; gap: 8px; flex-shrink: 0; color: white; font-size: 12px; border: none;">
 
                                  Add feedback
@@ -152,8 +185,8 @@
                               </button>
 
                               <button
-                                 *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'View')"
-                                 (click)="onViewInterview(interviewData)"
+                                 *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'View') || isSuperAdmin"
+                                 (click)="$event.stopPropagation(); onViewInterview(interviewData)"
                                  style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: white; color: #22BD52; font-size: 12px; height: 28px; display: flex; align-items: center;">
 
                                  View details
@@ -377,7 +410,7 @@
                                     <span *ngFor="let interviewer of interviewData.interviewerDetails; let last = last">
 
                                        <span style="color: #004D73; text-decoration: underline; cursor: pointer; "
-                                          (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
+                                          (click)="$event.stopPropagation(); interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
 
                                           {{ interviewer.name || 'N/A' | customtitlecase }}
 
