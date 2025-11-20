@@ -4,14 +4,17 @@ FROM node:20 AS build
 # Set the working directory inside the container
 WORKDIR /app
 
-# Step 1: Install Node 20.x
-RUN npm install -g npm@latest-7
+# Step 1: Update npm to latest
+RUN npm install -g npm@latest
 
 # Step 2: Install Angular CLI 17
 RUN npm install -g @angular/cli@17
 
 # Copy package.json and package-lock.json to the working directory
 COPY package*.json ./
+
+# Copy @mobiscroll directory (required for local file dependency)
+COPY @mobiscroll ./@mobiscroll
 
 # Install dependencies
 RUN npm install --force
