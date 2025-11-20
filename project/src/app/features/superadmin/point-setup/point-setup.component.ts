@@ -109,7 +109,8 @@ export class PointSetupComponent {
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
-            detail: this.userService.getErrorMassage()
+            detail: this.userService.getErrorMassage(),
+            life: 5000
           });
         }
       }
@@ -140,7 +141,8 @@ export class PointSetupComponent {
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
-          detail: res.message
+          detail: res.message,
+          life: 5000
         });
         this.dialogVisible = false;
       }, error: (err: Error) => {
@@ -148,7 +150,8 @@ export class PointSetupComponent {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       }
     })
@@ -161,21 +164,24 @@ export class PointSetupComponent {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Please select currency'
+        detail: 'Please select currency',
+        life: 5000
       })
       return;
     } else if (this.addCurrencyPayload.amount == 0) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Please enter amount'
+        detail: 'Please enter amount',
+        life: 5000
       })
       return;
     } else if (this.addCurrencyPayload.points == 0) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Please enter points'
+        detail: 'Please enter points',
+        life: 5000
       })
       return;
     }
@@ -205,7 +211,8 @@ export class PointSetupComponent {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         })
       }
     })
@@ -227,7 +234,8 @@ export class PointSetupComponent {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         })
       }
     })
@@ -301,6 +309,24 @@ export class PointSetupComponent {
         this.filterPayload.searchParameter = searchParameter
         this.getPointsData();
       });
+  }
+
+  getCurrentPage(): number {
+    return Math.floor(this.first / this.rows) + 1;
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalRecords / this.rows);
+  }
+
+  onPageChange(page: number) {
+    this.first = (page - 1) * this.rows;
+    this.filterPayload = {
+      searchParameter: this.filterPayload.searchParameter || '',
+      pageNumber: page,
+      pageSize: this.rows
+    };
+    this.getPointsData();
   }
 
   pageChange(event: any) {

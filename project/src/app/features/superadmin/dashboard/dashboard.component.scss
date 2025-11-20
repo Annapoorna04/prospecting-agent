@@ -1,73 +1,311 @@
-.dashboard {
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+.dashboard-container {
+  height: 100%;
+  width: 100%;
+  background-color: #FCFCFC;
+  min-height: 100vh;
+}
+
+.page-content {
+  overflow: unset;
+}
+
+.dashboard-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.dashboard-header {
+  margin-bottom: 32px;
   
-    .tile {
-      width: 100%;
-      cursor: pointer;
+  .dashboard-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: #222;
+    margin: 0 0 8px 0;
+  }
   
-      .title {
-        font-size: 18px;
-        font-weight: 500;
+  .dashboard-subtitle {
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: #627E9A;
+    margin: 0;
+  }
+}
+
+// Main Statistics Grid - 4 columns in first row
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+// Stat Card Styles
+.stat-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0px 0px 14px #bdd6f1;
+  border: 1px solid #E5E7EB;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  min-height: 160px;
+
+  &:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    transform: translateY(-4px);
+    
+    .stat-card-arrow {
+      transform: translateX(4px);
+      opacity: 1;
+    }
+  }
+
+  .stat-card-icon {
+    margin-bottom: 16px;
+    
+    .icon-img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+  }
+
+  .stat-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .stat-card-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: #627E9A;
+    margin: 0 0 12px 0;
+    line-height: 1.4;
+  }
+
+  .stat-card-count {
+    font-family: 'Poppins', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .stat-card-arrow {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    color: #627E9A;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+    
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+  }
+}
+
+// Color variants for stat cards
+.stat-count-green {
+  color: #34C759;
+}
+
+.stat-count-orange {
+  color: #FF9500;
+}
+
+.stat-count-purple {
+  color: #AF52DE;
+}
+
+.stat-count-blue {
+  color: #0465CB;
+}
+
+// Verification Cards Grid - 2 big cards in second row
+.verification-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.verification-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0px 0px 14px #bdd6f1;
+  border: 1px solid #E5E7EB;
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .verification-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #E5E7EB;
+
+    .verification-icon {
+      .icon-img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
       }
-  
-      .count {
-        font-size: 25px;
-        font-weight: 600;
-      }
     }
-    .lower-info{
-      display: flex;
-      gap: 5px;
-     
+
+    .verification-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: #222;
+      margin: 0;
     }
-    .tile {
-      display: flex;
-      flex-direction: column;
-      padding: 18px 22px;
-      gap: 14px;
-      align-items: flex-start;
-      flex: 1 0 0;
-      // height: 135px;
+  }
+
+  .verification-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .verification-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #F5F6FA;
     }
-    .divider {
-      width: 1px;
-      height: 50px;
-      background-color: #ddd;
-      margin: 0 1rem;
+
+    .verification-label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #627E9A;
     }
-    .text-verification{
+
+    .verification-count {
+      font-family: 'Poppins', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .verification-count-green {
+      color: #34C759;
+    }
+
+    .verification-count-purple {
       color: #4846AA;
     }
   }
-  @media screen and (min-width: 991px) and (max-width: 1368px) {
-    .details {
-       display: flex;
-       flex-direction: column;
-    }
- }
- @media screen and (max-width: 1129px) {
-  .title {
-    white-space: nowrap;
 
-}
-
-}
-
-
-@media screen and (max-width: 991px) {
-  .details {
-    flex-direction: none !important;
-}
-}
-@media screen and (max-width: 720px) {
-  .details {
-     width: 105% !important;
-     height: 47px !important;
+  .verification-divider {
+    width: 1px;
+    height: 60px;
+    background-color: #E5E7EB;
+    flex-shrink: 0;
   }
-  .freelancer{
-    white-space: unset !important;
-    text-align: left !important;
-    height: 38px !important;
+}
+
+// Responsive Design
+@media screen and (max-width: 992px) {
+  .verification-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .dashboard-wrapper {
+    padding: 24px 16px;
+  }
+
+  .dashboard-header {
+    .dashboard-title {
+      font-size: 28px;
+    }
+    
+    .dashboard-subtitle {
+      font-size: 14px;
+    }
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .stat-card {
+    padding: 20px;
+    min-height: 140px;
+
+    .stat-card-title {
+      font-size: 14px;
+    }
+
+    .stat-card-count {
+      font-size: 28px;
+    }
+
+    .stat-card-icon .icon-img {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  .verification-card {
+    padding: 20px;
+
+    .verification-content {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .verification-divider {
+      width: 100%;
+      height: 1px;
+    }
+
+    .verification-item {
+      width: 100%;
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .stat-card {
+    min-height: 120px;
   }
 }
   

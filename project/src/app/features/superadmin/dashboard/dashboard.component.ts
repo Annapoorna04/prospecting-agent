@@ -77,8 +77,7 @@ export class DashboardComponent {
   }
 
   navigateToInterview(){
-    this.router.navigateByUrl('superAdmin/interviews')
-
+    this.router.navigateByUrl('/superAdmin/interviews')
   }
  
 

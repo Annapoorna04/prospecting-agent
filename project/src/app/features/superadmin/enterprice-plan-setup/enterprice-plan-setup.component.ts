@@ -119,6 +119,24 @@ export class EnterpricePlanSetupComponent {
     this.router.navigate(['/superAdmin/enterprise-plansetup/add-enterprise']);
   }
 
+  getCurrentPage(): number {
+    return Math.floor(this.first / this.rows) + 1;
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalRecords / this.rows);
+  }
+
+  onPageChange(page: number) {
+    this.first = (page - 1) * this.rows;
+    this.enterprisePayload = {
+      searchParameter: this.enterprisePayload.searchParameter || '',
+      pageNumber: page,
+      pageSize: this.rows
+    };
+    this.fetchEnterprisePlan();
+  }
+
   pageChange(event: any) {
     this.first = (event.page * event.rows)+1;
     this.enterprisePayload = {
@@ -167,7 +185,8 @@ export class EnterpricePlanSetupComponent {
       this.toastService.add({ 
         severity: 'success', 
         summary: 'Success', 
-        detail: res.message 
+        detail: res.message,
+        life: 5000
       });
       this.dialogVisible = false;
     }, error: (err: Error) => {
@@ -175,7 +194,8 @@ export class EnterpricePlanSetupComponent {
       this.toastService.add({ 
         severity: 'error', 
         summary: 'Error', 
-        detail: this.userService.getErrorMassage() 
+        detail: this.userService.getErrorMassage(),
+        life: 5000
       });
     }
     })

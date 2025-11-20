@@ -182,6 +182,9 @@ export class SuperAdminCompanyComponent implements OnInit {
   filterFormGroup: any;
   planTypeCount: any[] = [];
   selectAllState: boolean = false;
+  // Fix: Track selected company IDs across all pages
+  selectedCompanyIds: Set<number> = new Set<number>();
+  isSelectAllMode: boolean = false; // Track if "Select All" mode is active
   firstSubscription: number = 0;
   rowsSubscription: number = 10;
   firstRegistration: number = 0;
@@ -430,6 +433,11 @@ export class SuperAdminCompanyComponent implements OnInit {
       pageSize: new FormControl(10),
       sortBy: new FormControl('asc')
     });
+    // Fix: Clear selection when switching tabs
+    this.selectedCompanyIds.clear();
+    this.isSelectAllMode = false;
+    this.selectAllState = false;
+    
     if (this.activeIndex === 0) {
       this.filterPayload.pageSize = 10;
       this.filterPayload.sortByNew = false;
@@ -482,7 +490,7 @@ export class SuperAdminCompanyComponent implements OnInit {
       searchParameter: '',
       startDate: '',
       endDate: '',
-      status: [],
+      status: [], // Empty status to get all, then filter client-side for Pending
       planType: [],
       sortByNew: true,
       pageOffSet: 1,
@@ -492,37 +500,84 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   mapResponseTosubCompanyList(res: any): any[] {
     const companyProfiles = res?.data?.companyProfiles || [];
-    return companyProfiles.map((profile: any) => ({
-      id: profile.companyID || 0,
-      logo: profile.companyLogoPath || '../../../../assets/icons/logo-1 1.svg',
-      name: profile.companyName || 'Unknown Company',
-      registrationDate: profile.registeredDate,
-      paymentDate: profile.paymentDate,
-      plan: profile.currentPlan,
-      status: profile.status,
-      location: profile.address || 'N/A',
-
-    }));
+    return companyProfiles.map((profile: any) => {
+      const companyId = profile.companyID || 0;
+      // Fix: Restore selection state from tracked IDs or select all mode
+      const isSelected = this.isSelectAllMode || this.selectedCompanyIds.has(companyId);
+      return {
+        id: companyId,
+        logo: profile.companyLogoPath || '../../../../assets/icons/logo-1 1.svg',
+        name: profile.companyName || 'Unknown Company',
+        registrationDate: profile.registeredDate,
+        paymentDate: profile.paymentDate,
+        plan: profile.currentPlan,
+        status: profile.status,
+        location: profile.address || 'N/A',
+        selected: isSelected
+      };
+    });
   }
 
   mapResponseToRegisterCompanyList(res: any): any[] {
     const companyProfiles = res?.data?.companyProfiles || [];
-    return companyProfiles.map((profile: any) => ({
-      id: profile.companyID || 0,
-      logo: profile.companyLogoPath || '../../../../assets/icons/logo-1 1.svg',
-      name: profile.companyName || 'Unknown Company',
-      registrationDate: profile.registeredDate
-        ? this.formatDate(profile.registeredDate)
-        : 'N/A',
-      plan: profile.currentPlan || 'N/A',
-      status: profile.status,
-      location: profile.address || 'N/A',
-      email: profile.email
-    }));
+    // Filter to only show companies with status "Pending" in Registration Pending tab
+    const pendingCompanies = companyProfiles.filter((profile: any) => 
+      profile.status?.toLowerCase() === 'pending'
+    );
+    return pendingCompanies.map((profile: any) => {
+      const companyId = profile.companyID || 0;
+      // Fix: Restore selection state from tracked IDs or select all mode
+      const isSelected = this.isSelectAllMode || this.selectedCompanyIds.has(companyId);
+      return {
+        id: companyId,
+        logo: profile.companyLogoPath || '../../../../assets/icons/logo-1 1.svg',
+        name: profile.companyName || 'Unknown Company',
+        registrationDate: profile.registeredDate
+          ? this.formatDate(profile.registeredDate)
+          : 'N/A',
+        plan: profile.currentPlan || 'N/A',
+        status: profile.status,
+        location: profile.address || 'N/A',
+        email: profile.email,
+        selected: isSelected
+      };
+    });
+  }
+
+  getCurrentPageSubscription(): number {
+    return Math.floor(this.firstSubscription / this.rowsSubscription) + 1;
+  }
+
+  getTotalPagesSubscription(): number {
+    const totalRecords = this.subscribeResponse?.totalRecords || 0;
+    return Math.ceil(totalRecords / this.rowsSubscription);
+  }
+
+  getCurrentPageRegistration(): number {
+    return Math.floor(this.firstRegistration / this.rowsRegistration) + 1;
+  }
+
+  getTotalPagesRegistration(): number {
+    const totalRecords = this.registerResponse?.totalRecords || 0;
+    return Math.ceil(totalRecords / this.rowsRegistration);
+  }
+
+  onCustomPageChangeSubscription(page: number) {
+    this.firstSubscription = (page - 1) * this.rowsSubscription;
+    this.filterPayload.pageOffSet = page;
+    this.fetchCompanyData();
+  }
+
+  onCustomPageChangeRegistration(page: number) {
+    this.firstRegistration = (page - 1) * this.rowsRegistration;
+    this.filterRegisteredPayload.pageOffSet = page;
+    this.fetchRegisterPendingCompanyProfiles();
   }
 
   onPageSubChange(e: any): void {
     console.log({ e })
+    // Fix: Don't reset selection - maintain across pagination
+    
     // if (this.activeIndex === 0) {
     //   if (e.page + 1 !== this.filterPayload.pageOffSet || e.rows !== this.filterPayload.pageSize) {
     //     console.log('Updating Subscription Payload...');
@@ -576,7 +631,8 @@ export class SuperAdminCompanyComponent implements OnInit {
         this.toastService.add({
           summary: 'Error',
           severity: 'error',
-          detail: 'Failed to Sent the Reminder'
+          detail: 'Failed to Sent the Reminder',
+          life: 5000
         })
       }
     })
@@ -595,6 +651,7 @@ export class SuperAdminCompanyComponent implements OnInit {
           summary: 'Success',
           severity: 'success',
           detail:this.selectedCompany.status? 'Deactivate Data Fetched Successfully':'Activate Data Fetched Successfully',
+          life: 5000
         });
         this.fetchCompanyData();
         // this.ngOnInit()
@@ -606,6 +663,7 @@ export class SuperAdminCompanyComponent implements OnInit {
           summary: 'Error',
           severity: 'error',
           detail: 'Failed to fetch Deactivate Data',
+          life: 5000
         });
         this.loadingService.hideLoading()
       },
@@ -621,6 +679,7 @@ export class SuperAdminCompanyComponent implements OnInit {
           summary: 'Success',
           severity: 'success',
           detail: 'Activate Data Fetched Successfully',
+          life: 5000
         });
         // this.ngOnInit()
         this.fetchCompanyData();
@@ -632,6 +691,7 @@ export class SuperAdminCompanyComponent implements OnInit {
           summary: 'Error',
           severity: 'error',
           detail: 'Failed to fetch Activate Data ',
+          life: 5000
         });
         this.loadingService.hideLoading()
       },
@@ -666,6 +726,8 @@ export class SuperAdminCompanyComponent implements OnInit {
 
           // Map the response data to the desired format
           this.subCompanyList = this.mapResponseTosubCompanyList(response);
+          // Fix: Update selectAllState based on current page items
+          this.updateSelectAllState();
           this.subCompanyList.forEach((superData: any) => {
             if (superData?.logo) {
               this.CommonService.getFiles(superData?.logo).subscribe({
@@ -781,6 +843,8 @@ export class SuperAdminCompanyComponent implements OnInit {
           this.totalPages = response.data.totalPages;
           this.totalRecords = response.data.totalRecords;
           this.registerPendingCompanyList = this.mapResponseToRegisterCompanyList(response);
+          // Fix: Update selectAllState based on current page items
+          this.updateSelectAllState();
           this.registerPendingCompanyList.map((superData: any) => {
             if (superData?.logo) {
               this.CommonService.getFiles(superData?.logo).subscribe({
@@ -825,22 +889,35 @@ export class SuperAdminCompanyComponent implements OnInit {
   }
 
   onApplyFilterClick() {
+    // Fix: Clear selection when filters are applied (dataset changes)
+    this.selectedCompanyIds.clear();
+    this.isSelectAllMode = false;
+    this.selectAllState = false;
+    
     this.filterRegisteredPayload.pageOffSet = 1;
     this.filterPayload.pageOffSet = 1;
     this.filterRegisteredPayload.pageOffSet = 1;
     this.filterRegisteredPayload.pageOffSet = 1;
     if (this.activeIndex === 0) {
       const formValue = this.filterPayload;
-      const queryParams = {
+      // Fix Bug #2: Only include date params if they are valid dates
+      const formattedStartDate = formValue.startDate ? this.formatDate(formValue.startDate) : '';
+      const formattedEndDate = formValue.endDate ? this.formatDate(formValue.endDate) : '';
+      const queryParams: any = {
         searchParameter: formValue.searchParameter || '',
-        startDate: this.formatDate(formValue.startDate) || '',
-        endDate: this.formatDate(formValue.endDate) || '',
         status: formValue.status || [],
         planType: formValue.planType || [],
         sortByNew: true,
         pageOffSet: 1,
         pageSize: 10
       };
+      // Only add date params if they are valid (not empty strings)
+      if (formattedStartDate) {
+        queryParams.startDate = formattedStartDate;
+      }
+      if (formattedEndDate) {
+        queryParams.endDate = formattedEndDate;
+      }
       this.router.navigate([], {
         relativeTo: this.activatedRoute,
         queryParams: queryParams,
@@ -848,16 +925,24 @@ export class SuperAdminCompanyComponent implements OnInit {
       this.fetchCompanyData();
     } else if (this.activeIndex === 1) {
       const formValues = this.filterRegisteredPayload;
-      const queryParams = {
+      // Fix Bug #2: Only include date params if they are valid dates
+      const formattedStartDate = formValues.startDate ? this.formatDate(formValues.startDate) : '';
+      const formattedEndDate = formValues.endDate ? this.formatDate(formValues.endDate) : '';
+      const queryParams: any = {
         searchParameter: formValues.searchParameter || '',
-        startDate: this.formatDate(formValues.startDate) || '',
-        endDate: this.formatDate(formValues.endDate) || '',
         status: formValues.status || [],
         planType: formValues.planType || [],
         sortByNew: true,
         pageOffSet: 1,
         pageSize: 10
       };
+      // Only add date params if they are valid (not empty strings)
+      if (formattedStartDate) {
+        queryParams.startDate = formattedStartDate;
+      }
+      if (formattedEndDate) {
+        queryParams.endDate = formattedEndDate;
+      }
       this.router.navigate([], {
         relativeTo: this.activatedRoute,
         queryParams: queryParams,
@@ -871,6 +956,11 @@ export class SuperAdminCompanyComponent implements OnInit {
   }
 
   onClearCompanyFilterClick() {
+    // Fix: Clear selection when filters are cleared (dataset changes)
+    this.selectedCompanyIds.clear();
+    this.isSelectAllMode = false;
+    this.selectAllState = false;
+    
     this.loadingService.showLoading();
     //reset company and registration 
     this.buildFilterPayload()
@@ -907,10 +997,16 @@ export class SuperAdminCompanyComponent implements OnInit {
     this.filterPayload.status = checkedStatuses.length
       ? (checkedStatuses.includes('Active') ? [true] : [false])
       : [];
-    const checkedStatusRegister = Object.keys(this.checkedCompanyStatus).filter(key => this.checkedCompanyStatus[key]);
-    this.filterRegisteredPayload.status = checkedStatusRegister.length
-      ? (checkedStatusRegister.includes('Active') ? [true] : [false])
-      : [];
+    // For Registration Pending tab, always keep status empty to get all, then filter client-side for Pending
+    // Don't allow status filtering in Registration Pending tab - it should only show Pending companies
+    if (this.activeIndex === 1) {
+      this.filterRegisteredPayload.status = [];
+    } else {
+      const checkedStatusRegister = Object.keys(this.checkedCompanyStatus).filter(key => this.checkedCompanyStatus[key]);
+      this.filterRegisteredPayload.status = checkedStatusRegister.length
+        ? (checkedStatusRegister.includes('Active') ? [true] : [false])
+        : [];
+    }
 
 
   }
@@ -936,7 +1032,27 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   }
 
+  // Fix Bug #1: Handle search on Enter key press
+  onSearchKeyPress(event: Event): void {
+    // (keyup.enter) only fires when Enter is pressed, so we can directly call apply filter
+    this.onApplyFilterClick();
+  }
+
+  // Fix Bug #1: Handle search input change (debounced)
+  onSearchInputChange(): void {
+    // Reset to first page when searching
+    if (this.activeIndex === 0) {
+      this.filterPayload.pageOffSet = 1;
+    } else {
+      this.filterRegisteredPayload.pageOffSet = 1;
+    }
+    // Trigger search after a short delay (debounce)
+    // For now, we'll trigger on Enter or Apply Filter button
+    // Real-time search can be added with RxJS debounceTime if needed
+  }
+
   onPageSizeChange(event: any) {
+    // Fix: Don't reset selection - maintain across pagination
     this.filterPayload.pageSize = event.value;
     this.filterRegisteredPayload.pageSize = event.value;
     this.rowsSubscription = event.value
@@ -966,8 +1082,18 @@ export class SuperAdminCompanyComponent implements OnInit {
     }
   }
 
-  formatDate(date: Date): Date {
+  formatDate(date: Date | any): any {
+    // Fix Bug #2: Check if date is valid before formatting
+    if (!date || date === '' || date === null || date === undefined) {
+      return '';
+    }
+    
+    // Check if date is a valid Date object or can be converted to one
     const parsedDate = new Date(date);
+    if (isNaN(parsedDate.getTime())) {
+      return '';
+    }
+    
     const month = (parsedDate.getMonth() + 1).toString().padStart(2, '0'); // Add 1 because months are 0-based
     const day = parsedDate.getDate().toString().padStart(2, '0');
     const year = parsedDate.getFullYear();
@@ -978,27 +1104,81 @@ export class SuperAdminCompanyComponent implements OnInit {
     )
   }
   onSelectAll(event: any): void {
-    this.subCompanyList.forEach(data => {
-      data.selected = this.selectAllState;
-    });
-    this.registerPendingCompanyList.forEach(data => {
-      data.selected = this.selectAllState;
-    })
-
+    // Fix: Track selection across all pages
+    this.isSelectAllMode = this.selectAllState;
+    
+    if (this.activeIndex === 0) {
+      // Subscribed tab
+      this.subCompanyList.forEach(data => {
+        data.selected = this.selectAllState;
+        if (this.selectAllState) {
+          // Add to selected set
+          this.selectedCompanyIds.add(data.id);
+        } else {
+          // Remove from selected set
+          this.selectedCompanyIds.delete(data.id);
+        }
+      });
+    } else {
+      // Registration Pending tab
+      this.registerPendingCompanyList.forEach(data => {
+        data.selected = this.selectAllState;
+        if (this.selectAllState) {
+          // Add to selected set
+          this.selectedCompanyIds.add(data.id);
+        } else {
+          // Remove from selected set
+          this.selectedCompanyIds.delete(data.id);
+        }
+      });
+    }
   }
   onCheckboxChange(data: any) {
     console.log(`${data.name} selection state:`, data.selected);
 
-    // Check if "Select All" should be updated
-    const allSelected = this.subCompanyList.every(item => item.selected);
-    const noneSelected = this.subCompanyList.every(item => !item.selected);
+    // Fix: Update tracked selection set
+    if (data.selected) {
+      this.selectedCompanyIds.add(data.id);
+      // If checking while in select all mode, we can stay in select all mode
+    } else {
+      // If unchecking while in select all mode, add all other current page items to tracked set, then exit select all mode
+      if (this.isSelectAllMode) {
+        const currentList = this.activeIndex === 0 ? this.subCompanyList : this.registerPendingCompanyList;
+        currentList.forEach(item => {
+          if (item.id !== data.id) {
+            this.selectedCompanyIds.add(item.id);
+          }
+        });
+        this.isSelectAllMode = false;
+      }
+      this.selectedCompanyIds.delete(data.id);
+    }
+
+    // Update selectAllState based on current page
+    this.updateSelectAllState();
+  }
+
+  // Fix: Helper method to update selectAllState based on current page items
+  updateSelectAllState(): void {
+    let allSelected: boolean;
+    let noneSelected: boolean;
+    
+    if (this.activeIndex === 0) {
+      // Subscribed tab
+      allSelected = this.subCompanyList.length > 0 && this.subCompanyList.every(item => item.selected);
+      noneSelected = this.subCompanyList.length === 0 || this.subCompanyList.every(item => !item.selected);
+    } else {
+      // Registration Pending tab
+      allSelected = this.registerPendingCompanyList.length > 0 && this.registerPendingCompanyList.every(item => item.selected);
+      noneSelected = this.registerPendingCompanyList.length === 0 || this.registerPendingCompanyList.every(item => !item.selected);
+    }
 
     if (allSelected) {
-      this.selectAllState = true; // All checkboxes are selected
+      this.selectAllState = true; // All checkboxes on current page are selected
     } else if (noneSelected) {
-      this.selectAllState = false; // None of the checkboxes are selected
+      this.selectAllState = false; // None of the checkboxes on current page are selected
     } else {
-      this.selectAllState = false; // Partial selection
+      this.selectAllState = false; // Partial selection on current page
     }
   }
 

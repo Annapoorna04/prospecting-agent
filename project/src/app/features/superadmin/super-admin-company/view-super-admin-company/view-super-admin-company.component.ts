@@ -267,6 +267,7 @@ export class ViewSuperAdminCompanyComponent {
             summary: 'Company Profile',
             severity: 'success',
             detail: 'Changes saved successfully.',
+            life: 5000
           });
           this.imageEdited = false;
           this.ngOnInit();
@@ -275,6 +276,7 @@ export class ViewSuperAdminCompanyComponent {
             summary: 'Company Profile',
             severity: 'success',
             detail: res.message,
+            life: 5000
           });
         }
       },
@@ -284,6 +286,7 @@ export class ViewSuperAdminCompanyComponent {
           summary: 'Login Failed',
           severity: 'error',
           detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       },
     });

@@ -96,3 +96,668 @@
   top: 24px !important;
   left: -210px !important;
 }
+
+// Page Container
+.page-container {
+  background-color: #FCFCFC;
+  min-height: 100vh;
+}
+
+// Filter Panel - Matching AI Job Matches Style (Compact)
+.filter-panel {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #E5E7EB;
+  font-family: Poppins !important;
+  
+  > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #E5E7EB;
+    
+    h3 {
+      font-family: Poppins !important;
+      font-size: 16px;
+      font-weight: 500;
+      color: #222;
+      margin: 0;
+      line-height: normal;
+    }
+    
+    .filter-icon {
+      color: #22BD52;
+      font-size: 20px;
+    }
+  }
+  
+  hr {
+    margin: 12px 0;
+    border: none;
+    border-top: 1px solid #E5E7EB;
+  }
+  
+  ::ng-deep .p-panel {
+    box-shadow: none;
+    border: none;
+    background: transparent;
+    
+    .p-panel-header {
+      padding: 8px 0;
+      margin-bottom: 8px;
+      border-bottom: none;
+      background: transparent;
+      
+      span {
+        font-family: Poppins !important;
+        font-size: 14px;
+        font-weight: 500;
+        color: #222;
+      }
+    }
+    
+    .p-panel-content {
+      padding: 0;
+      margin-top: 4px;
+    }
+  }
+  
+  ::ng-deep .p-input-icon-right {
+    width: 100%;
+    margin-bottom: 8px;
+    
+    i {
+      color: #627E9A;
+    }
+    
+    input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #E5E7EB;
+      border-radius: 24px;
+      font-family: Poppins !important;
+      font-size: 12px;
+      font-weight: 400;
+      color: #616161;
+      transition: all 0.3s ease;
+      
+      &::placeholder {
+        color: #797979;
+        font-size: 12px;
+      }
+      
+      &:focus {
+        border-color: #22BD52;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+        outline: none;
+      }
+    }
+  }
+  
+  .checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: #22BD52;
+    margin-right: 6px;
+  }
+  
+  .filter-fields {
+    font-family: Poppins !important;
+    font-size: 12px;
+    color: #616161;
+    font-weight: 400;
+    
+    label {
+      cursor: pointer;
+      font-weight: 400;
+      transition: color 0.2s ease;
+      line-height: 16px;
+      
+      &:hover {
+        color: #22BD52;
+      }
+    }
+    
+    span:last-child {
+      font-weight: 500;
+      color: #222;
+    }
+  }
+  
+  // Calendar inputs compact
+  ::ng-deep p-calendar {
+    width: 100%;
+    
+    .p-inputtext {
+      padding: 8px 12px;
+      font-size: 12px;
+      width: 100%;
+    }
+    
+    &.me-2 {
+      margin-right: 8px;
+    }
+  }
+  
+  // Registration date section compact
+  .mt-2 {
+    margin-top: 8px !important;
+    
+    .d-flex {
+      gap: 8px;
+    }
+  }
+  
+  .mt-1 {
+    margin-top: 4px !important;
+  }
+  
+  // Compact list styling
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    
+    li {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.filter-interviewer-head {
+  font-family: Poppins !important;
+  font-size: 16px;
+  font-weight: 500;
+  color: #222;
+  margin-bottom: 12px;
+  line-height: normal;
+}
+
+/* Filter Section - Compact */
+.filter {
+  display: flex;
+  align-items: center;
+  padding: 4px 0;
+  transition: background-color 0.2s ease;
+  border-radius: 6px;
+  margin-bottom: 2px;
+  
+  &:hover {
+    background-color: rgba(34, 189, 82, 0.05);
+  }
+}
+
+// Page Background - Welcome Section Style
+.freelancers-page {
+  background: linear-gradient(135deg, #E8F5E8 0%, #F0F9F0 100%);
+  min-height: 100vh;
+  
+  .page-content {
+    padding: 24px;
+  }
+}
+
+// Statistics Card - Single Row
+.stats-card {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #E9E9E9;
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 24px;
+  padding: 20px 24px;
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 180px;
+    
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      
+      img, svg {
+        width: 100%;
+        height: 100%;
+      }
+    }
+    
+    .stat-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      
+      .stat-label {
+        font-family: Poppins;
+        font-size: 12px;
+        font-weight: 400;
+        color: #444;
+        line-height: 16px;
+      }
+      
+      .stat-value {
+        font-family: Poppins;
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 24px;
+        
+        &.stat-value-blue {
+          color: #007AFF;
+        }
+        
+        &.stat-value-orange {
+          color: #FF9500;
+        }
+        
+        &.stat-value-green {
+          color: #00C51D;
+        }
+        
+        &.stat-value-purple {
+          color: #AF52DE;
+        }
+        
+        &.stat-value-indigo {
+          color: #4846AA;
+        }
+      }
+    }
+  }
+  
+  @media (max-width: 1200px) {
+    .stat-item {
+      min-width: 150px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 16px;
+    
+    .stat-item {
+      min-width: 100%;
+    }
+  }
+}
+
+// Freelancers Header
+.freelancers-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+  
+  .freelancers-title {
+    font-family: Poppins;
+    font-size: 20px;
+    font-weight: 500;
+    color: #222;
+    margin: 0;
+  }
+  
+  .header-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      
+      .control-label {
+        font-family: Poppins;
+        font-size: 14px;
+        font-weight: 400;
+        color: #616161;
+        white-space: nowrap;
+      }
+      
+      ::ng-deep .p-dropdown {
+        min-width: 120px;
+        
+        .p-dropdown-label {
+          padding: 8px 12px;
+          font-size: 14px;
+        }
+      }
+    }
+  }
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    
+    .header-controls {
+      width: 100%;
+      
+      .control-item {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  }
+}
+
+// Freelancer Card - Matching AI Job Matches Style
+.freelancer-card {
+  background: #ffffff;
+  border: 1px solid #E5E7EB;
+  border-radius: 24px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  font-family: Poppins !important;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  
+  .freelancer-card-content {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .freelancer-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    
+    .freelancer-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #000;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      
+      &:hover {
+        color: #22BD52;
+      }
+    }
+    
+    .freelancer-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  }
+  
+  .verification-badge {
+    display: inline-flex;
+    padding: 2px 14px;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    height: 24px;
+    border-radius: 24px;
+    border: 1px solid #004D73;
+    background: linear-gradient(90deg, #22BD52 0%, #004D73 100%);
+    box-sizing: border-box;
+    
+    &.verified-badge {
+      background: linear-gradient(90deg, #22BD52 0%, #004D73 100%);
+      border-color: #004D73;
+    }
+    
+    &.pending-badge {
+      background: linear-gradient(90deg, #FF5B5B 0%, #CC0000 100%);
+      border-color: #CC0000;
+    }
+    
+    .badge-text {
+      color: #FFFFFF;
+      font-family: Poppins;
+      font-size: 10px;
+      font-weight: 500;
+      white-space: nowrap;
+      line-height: 20px;
+    }
+  }
+  
+  .freelancer-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    
+    .detail-row {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      
+      .detail-item {
+        display: flex;
+        gap: 6px;
+        font-size: 14px;
+        
+        .detail-label {
+          font-weight: 400;
+          color: #616161;
+        }
+        
+        .detail-value {
+          font-weight: 500;
+          color: #22BD52;
+          
+          &.status-active {
+            color: #22BD52;
+          }
+          
+          &.status-inactive {
+            color: #FF5B5B;
+          }
+          
+          &.status-approved {
+            color: #22BD52;
+          }
+          
+          &.status-rejected {
+            color: #FF5B5B;
+          }
+          
+          &.status-pending {
+            color: #FF9500;
+          }
+        }
+      }
+    }
+    
+    .freelancer-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #92929D;
+      flex-wrap: wrap;
+      
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        
+        &.location-item {
+          .location-icon {
+            color: #22BD52;
+            font-size: 18px;
+          }
+        }
+      }
+      
+      .meta-divider {
+        color: #92929D;
+      }
+    }
+  }
+  
+  .freelancer-actions {
+    position: relative;
+    flex-shrink: 0;
+    
+    .menu-trigger {
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+      
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+      }
+      
+      .material-symbols-outlined {
+        color: #616161;
+        font-size: 24px;
+      }
+    }
+  }
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    padding: 16px;
+    
+    .freelancer-card-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .freelancer-details {
+      .detail-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+    
+    .freelancer-actions {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+    }
+  }
+}
+
+// Pagination Container
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px 24px;
+  border-top: 1px solid #E5E7EB;
+  margin-top: 16px;
+  
+  ::ng-deep app-custom-pagination {
+    width: 100%;
+    
+    .custom-pagination {
+      ul {
+        display: flex;
+        list-style: none;
+        padding: 0 !important;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        gap: 8px;
+      }
+      
+      li {
+        margin: 0;
+        cursor: pointer;
+        padding: 6px 12px;
+        border-radius: 6px;
+        color: #374151;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        transition: all 0.2s ease;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        
+        &.active {
+          background: #f3f4f6;
+          color: #111827;
+          font-weight: 500;
+        }
+        
+        &.disabled {
+          color: #9ca3af;
+          pointer-events: none;
+          background: transparent;
+          
+          .arrow-icon {
+            opacity: 0.5;
+            filter: grayscale(100%);
+          }
+        }
+        
+        &.ellipsis {
+          cursor: default;
+          color: #9ca3af;
+          background: transparent;
+        }
+        
+        &:not(.active):not(.disabled):not(.ellipsis):hover {
+          background: #e5e7eb;
+        }
+      }
+      
+      .arrow-icon {
+        width: 18px;
+        height: 18px;
+        margin: 0 4px;
+        vertical-align: middle;
+        transition: opacity 0.2s ease, filter 0.2s ease;
+      }
+      
+      li:first-child {
+        margin-right: auto;
+        
+        .arrow-icon {
+          margin-right: 6px;
+          margin-left: 0;
+        }
+      }
+      
+      li:last-child {
+        margin-left: auto;
+        
+        .arrow-icon {
+          margin-left: 6px;
+          margin-right: 0;
+        }
+      }
+    }
+  }
+}
+
+// Freelancer Card Styling - Matching Company Card Style (Legacy)
+.tile {
+  &.w-full {
+    display: flex;
+    align-items: flex-start;
+    background-color: #ffffff;
+    padding: 20px 16px;
+    border-radius: 24px;
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    font-family: Poppins !important;
+    position: relative;
+    min-height: 140px;
+    margin-bottom: 16px;
+    margin-top: 16px;
+  }
+}

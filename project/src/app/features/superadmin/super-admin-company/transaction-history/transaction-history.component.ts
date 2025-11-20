@@ -7,6 +7,7 @@ import { response } from 'express';
 import { MessageService } from 'primeng/api';
 import { debounceTime } from 'rxjs';
 import { AvailabilityService } from '../../../../shared/components/weekly-hours/weekly-hour.service';
+import * as XLSX from 'xlsx';
 
 interface PageEvent {
   first: number;
@@ -158,6 +159,7 @@ export class TransactionHistoryComponent {
           summary: 'Error',
           severity: 'error',
           detail: 'Failed to fetch Payment History Data',
+          life: 5000
         });
         this.loadingService.hideLoading();
       },
@@ -187,7 +189,185 @@ export class TransactionHistoryComponent {
    this.fetchPaymentHistoryData();
   }
   
+  getCurrentPage(): number {
+    const pageNumber = this.paymentHistoryPayload.pageNumber;
+    return typeof pageNumber === 'number' ? pageNumber : (typeof pageNumber === 'string' ? parseInt(pageNumber, 10) : 1);
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalCount / (this.paymentHistoryPayload.pageSize as number));
+  }
+
+  onCustomPageChange(page: number) {
+    this.paymentHistoryPayload.pageNumber = page;
+    this.first = (page - 1) * (this.paymentHistoryPayload.pageSize as number);
+    this.fetchPaymentHistoryData();
+  }
+  
+  getStatusClass(status: string): string {
+    if (!status) return 'status-pending';
+    const statusLower = status.toLowerCase();
+    if (statusLower.includes('success') || statusLower.includes('completed') || statusLower === 'sucess') {
+      return 'status-success';
+    } else if (statusLower.includes('pending')) {
+      return 'status-pending';
+    } else if (statusLower.includes('failed') || statusLower.includes('fail')) {
+      return 'status-failed';
+    } else if (statusLower.includes('cancel')) {
+      return 'status-cancelled';
+    }
+    return 'status-pending';
+  }
+  
+  formatStatus(status: string): string {
+    if (!status) return 'N/A';
+    // Fix common typos
+    if (status.toLowerCase() === 'sucess') {
+      return 'Success';
+    }
+    // Capitalize first letter
+    return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+  }
+  
   onBack() {
     window.history.back();
+  }
+
+  exportExcel() {
+    if (!this.transactions || this.transactions.length === 0) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Export Excel',
+        detail: 'No data available to export',
+        life: 5000
+      });
+      return;
+    }
+
+    this.loadingService.showLoading();
+    
+    // Create export payload to fetch all records
+    const exportPayload: paymentHistoryPayload = {
+      searchParameter: this.paymentHistoryPayload.searchParameter || '',
+      companyId: this.paymentHistoryPayload.companyId,
+      pageNumber: 1,
+      pageSize: 10000 // Large page size to get all records
+    };
+
+    this.superAdminServiceService.getPaymentHistoryData(exportPayload).subscribe({
+      next: (response) => {
+        try {
+          const allTransactions = response.data.transactionDatas || [];
+          
+          if (allTransactions.length === 0) {
+            this.toastService.add({
+              severity: 'warn',
+              summary: 'Export Excel',
+              detail: 'No data available to export',
+              life: 5000
+            });
+            this.loadingService.hideLoading();
+            return;
+          }
+
+          // Format data for Excel
+          const excelData = allTransactions.map((transaction: any, index: number) => {
+            // Format time if available
+            let formattedTime = 'N/A';
+            if (transaction.localTime || transaction.time) {
+              if (transaction.localTime) {
+                formattedTime = this.formatTransactionTime(transaction.localTime);
+              } else if (transaction.transactionTime && transaction.time) {
+                const utcTime = this.availabilityService.convertToUtc({ 
+                  date: transaction.transactionTime, 
+                  time: transaction.time 
+                });
+                formattedTime = this.formatTransactionTime(utcTime.time);
+              } else {
+                formattedTime = transaction.time || 'N/A';
+              }
+            }
+
+            // Format dates
+            const planStartDate = transaction.planStartDate 
+              ? new Date(transaction.planStartDate).toLocaleDateString('en-US', { 
+                  year: 'numeric', 
+                  month: 'short', 
+                  day: 'numeric' 
+                })
+              : 'N/A';
+            
+            const planEndDate = transaction.planEndDate 
+              ? new Date(transaction.planEndDate).toLocaleDateString('en-US', { 
+                  year: 'numeric', 
+                  month: 'short', 
+                  day: 'numeric' 
+                })
+              : 'N/A';
+
+            // Format status
+            let status = transaction.paymentStatus || 'N/A';
+            if (status.toLowerCase() === 'sucess') {
+              status = 'Success';
+            } else {
+              status = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+            }
+
+            return {
+              'SN': index + 1,
+              'Plan Name': transaction.planName || 'N/A',
+              'Activity': transaction.activity || 'N/A',
+              'Time': formattedTime,
+              'Plan Start Date': planStartDate,
+              'Plan End Date': planEndDate,
+              'Amount ($)': transaction.amount || 0,
+              'Transaction ID': transaction.transactionID || 'N/A',
+              'Created By': transaction.createdBy || 'N/A',
+              'Status': status
+            };
+          });
+
+          // Create workbook and worksheet
+          const worksheet = XLSX.utils.json_to_sheet(excelData);
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, 'Transaction History');
+
+          // Generate filename with company name and current date
+          const currentDate = new Date().toISOString().split('T')[0];
+          const filename = `Transaction_History_${this.companyName || 'Company'}_${currentDate}.xlsx`;
+
+          // Write and download file
+          XLSX.writeFile(workbook, filename);
+
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Export Excel',
+            detail: 'Transaction history exported successfully',
+            life: 5000
+          });
+
+          this.loadingService.hideLoading();
+        } catch (error) {
+          console.error('Error exporting Excel:', error);
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Export Excel',
+            detail: 'Failed to export transaction history',
+            life: 5000
+          });
+          this.loadingService.hideLoading();
+        }
+      },
+      error: (error) => {
+        console.error('Error fetching data for export:', error);
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Export Excel',
+          detail: 'Failed to fetch transaction data for export',
+          life: 5000
+        });
+        this.loadingService.hideLoading();
+      }
+    });
   }
 }

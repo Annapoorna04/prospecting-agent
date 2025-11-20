@@ -85,6 +85,10 @@ export class SuperAdminServiceService {
     const aggBaseUrl =`${environment.aggBaseUrl}/Admin/sendenquiryresponsesuperadmin`;
     return this.httpClient.post<sendEnquiry>(aggBaseUrl,payload)
   }
+  getSupportUsers():Observable<any>{
+    const url = `${environment.aggBaseUrl}/Admin/getsupportusers`;
+    return this.httpClient.get<any>(url);
+  }
 
   getfreelancercardsuperadmin(){
     const url = `${environment.aggBaseUrl}/interviewer/getfreelancercardsuperadmin`;

@@ -1,380 +1,231 @@
-<div class="page-container">
-  <div class="page-content" style="height: 100%; width: 100%; overflow: unset;">
+<div class="company-view-container">
+  <div class="page-content">
     <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
-    <div class="main-content " style="height: 100%;">
-    <div class="d-flex justify-content-between ext-start ms-md-2 me-md-2">
-      <h3 class="inner-title company__title mb-1">View Profile</h3>
-      <a class="d-flex justify-content-end" (click)="back()">
-        <span class="mt-1" style="color: #22BD52">Back</span>
-      </a>
-    </div>
-            <div class="row mt-3">
-                <div class="col-lg-12">
-                  <div class="tile p-button-primary candidate-view-tile">
-                    <div class="row g-4">
-                      <div class="col-lg-2 col-md-2 col-12">
-                        <div class="cand-img" style="width: clamp(100px, 100%, 200px)">
-                          <img
-                            class="img-fluid" alt="logo"
-                            [src]="validImage ? companyLogoUrl : images.dummy"
-                          />
-                        
-                        </div>
-                      </div>
-                      <div
-                        class="col-lg-10 col-md-10 col-12 d-flex align-items-center justify-content-between"
-                      >
-                        <div class="profile-detail row g-3 ms-2 w-75">
-                          <div class="col-lg-6 col-md-6 col-12">
-                            <p class="d-flex align-items-center">
-                              <span class="material-symbols-outlined yellow me-2">
-                                person </span
-                              ><span>{{ currentCompany?.companyName }}</span>
-                            </p>
-                          </div>
-                          <div class="col-lg-6 col-md-6 col-12">
-                            <p class="d-flex align-items-center">
-                              <span class="material-symbols-outlined yellow me-2">
-                                mail </span
-                              ><span>{{ currentCompany?.email }}</span>
-                            </p>
-                          </div>
-                          <div class="col-lg-6 col-md-6 col-12">
-                            <p class="d-flex align-items-center">
-                              <span class="material-symbols-outlined yellow me-2">
-                                location_on </span
-                              ><span>{{
-                                currentCompany?.countryID
-                                  | idToNamePipe : "countryID"
-                                  | async
-                              }}</span>
-                            </p>
-                          </div>
-                          <div class="col-lg-6 col-md-6 col-12">
-                            <p class="d-flex align-items-center">
-                              <span class="material-symbols-outlined yellow me-2">
-                                link </span
-                              ><span>{{ currentCompany?.companyWebsiteUrl }}</span>
-                            </p>
-                          </div>
-                        </div>
-                        <div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-12">
-                  <div class="tile mt-3 tab-tile pb-0">
-                    <div class="row">
-                      <div class="col-md-12">
-                        <p-tabView [(activeIndex)]="activeTab">
-                          <p-tabPanel header="Basic Details">
-                            <div class="row mt-2">
-        
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6 col-12">
-                                    <div class="grid-title">Industry</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6 col-12">
-                                    <div class="grid-item">
-                                      :&nbsp;{{
-                                        currentCompany?.industryID
-                                          | idToNamePipe : 'industryID'
-                                          | async
-                                      }}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6 col-12">
-                                    <div class="grid-title">Company Size</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6 col-12">
-                                    <div class="grid-item">
-                                      :&nbsp;{{
-                                        currentCompany?.companySizeID
-                                          | idToNamePipe : "companySizeID"
-                                          | async
-                                      }}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6 col-12">
-                                    <div class="grid-title">Company Website URL</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6 col-12">
-                                    <div class="grid-item">
-                                      :&nbsp;{{ currentCompany?.companyWebsiteUrl }}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6 col-12">
-                                    <div class="grid-title">Role</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6 col-12">
-                                    <div class="grid-item">
-                                      :
-                                      Company Admin
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6 col-12">
-                                    <div class="grid-title">Company revenue</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6 col-12">
-                                    <div class="grid-item">
-                                      :&nbsp;{{
-                                        currentCompany?.companyRevenueID
-                                          | idToNamePipe : "companyRevenueID"
-                                          | async
-                                      }}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div
-                                class="col-lg-12 my-2"
-                                *ngIf="currentCompany?.companyAddress?.length > 0"
-                              >
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6 col-12">
-                                    <div class="grid-title">Address</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6 col-12">
-                                    <div class="grid-item">
-                                      :&nbsp;{{
-                                        currentCompany?.companyAddress || "--- N/A ---"
-                                      }}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-lg-12 my-2" *ngIf="currentCompany?.phone">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6">
-                                    <div class="grid-title">Phone No</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6">
-                                    <div class="grid-item">
-                                      :&nbsp;{{ currentCompany?.phone }}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6 col-12">
-                                    <div class="grid-title">About Company</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6 col-12">
-                                    <div
-                                      class="grid-item"
-                                      style="word-wrap: break-word"
-                                    >
-                                      :&nbsp;{{
-                                        currentCompany?.aboutCompany || "--- N/A ---"
-                                      }}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </p-tabPanel>
-                          <!-- Benefits============================================================================ -->
-                          <p-tabPanel header="Company Benefits">
-                            <div class="row mt-3">
-                              <div class="no-location" *ngIf="!companyBenefits?.length">
-                                <img [src]="images.nodata" alt="nodata"/>
-                                <p>No Benefits </p>
-                              </div>
-                              <ul class="benefits" *ngIf="companyBenefits?.length">
-                                <li
-                                  *ngFor="let benefit of companyBenefits; let i = index"
-                                  class="d-flex flex-column gap-2"
-                                >
-                                  <div class="row">
-                                    <div class="col-8" style="overflow-wrap: anywhere">
-                                      <div class="d-flex gap-1">
-                                        <button
-                                          pButton
-                                          type="button"
-                                          icon="pi pi-check"
-                                          iconPos="left"
-                                          class="p-button-primary benefit-name"
-                                        ></button>
-                                        <span
-                                          class="fw-bold"
-                                          style="margin-left: 10px"
-                                          >{{ benefit.benefitName }}</span
-                                        >
-                                      </div>
-                                    </div>
-                                    
-                                  </div>
-                                  <span class="benefit-desc">{{
-                                    benefit.description
-                                  }}</span>
-                                </li>
-                              </ul>
-                            </div>
-                           
-                          </p-tabPanel>
-                          <!-- location tab------------------------------------------------------------------------- -->
-                          <p-tabPanel header="Locations">
-                            <div class="row mt-2">
-                              <div class="col-lg-12">
-                                <div
-                                  class="no-location"
-                                  *ngIf="locations?.length === 0"
-                                >
-                                  <img [src]="images.nodata" alt="nodata"/>
-                                  <p>No Locations </p>
-                                </div>
-                                <div class="list-location">
-                                  <ul *ngIf="locations.length > 0">
-                                    <li
-                                      *ngFor="let location of locations; let i = index"
-                                      class="d-flex align-items-center justify-content-between"
-                                    >
-                                      <span class="d-flex align-items-center"
-                                        ><span
-                                          style="color: #22BD52"
-                                          class="material-symbols-outlined me-2"
-                                        >
-                                          location_on
-                                        </span>
-                                        {{
-                                          location.streetAddress &&
-                                            location.streetAddress
-                                        }},{{
-                                          location.cityID
-                                            
-                                        }},
-                                        {{
-                                          location.stateID
-                                            
-                                        }},
-                                        {{
-                                          location.countryID
-                                            | idToNamePipe : "countryID"
-                                            | async
-                                        }}
-                                        {{ location.zipCode }}
-                                      </span>
-                                     
-                                    </li>
-                                  </ul>
-                                </div>
-                              </div>
-                              
-                            </div>
-                          </p-tabPanel>
-        
-                          <p-tabPanel header="Account Details">
-                            <div class="row mt-2">
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6">
-                                    <div class="grid-title">Current plan</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6">
-                                    <div class="grid-item">:&nbsp;{{accountDetails?.currentPlan}}</div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6">
-                                    <div class="grid-title">Amount Paid</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6">
-                                    <div class="grid-item">:&nbsp;{{accountDetails?.amountPaid}}</div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-lg-12 my-2">
-                                <div class="row">
-                                  <div class="col-lg-3 col-md-6">
-                                    <div class="grid-title">Payment Method</div>
-                                  </div>
-                                  <div class="col-lg-9 col-md-6">
-                                    <div class="grid-item">:&nbsp;{{accountDetails?.paymentMethod}}</div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                           
-                          </p-tabPanel>
-                          <p-tabPanel header="Statistics">
-                            <div class="row mt-2">
-                              <div class="col-lg-12 my-2">
-                                <ul class="statistic">
-                                  <li class="d-flex flex-column gap-2">
-                                    <div class="row">
-                                      <div class="col-lg-3 col-md-6">
-                                        <div class="grid-title">Job Count</div>
-                                      </div>
-                                      <div class="col-lg-9 col-md-6">
-                                        <div class="grid-item">:&nbsp;{{ statistics?.jobCount }}</div>
-                                      </div>
-                                    </div>
-                                    <div class="row">
-                                      <div class="col-lg-3 col-md-6">
-                                        <div class="grid-title">Ebot</div>
-                                      </div>
-                                      <div class="col-lg-9 col-md-6">
-                                        <div class="grid-item">:&nbsp;{{ statistics?.ebotCount  }}</div>
-                                      </div>
-                                    </div>
-                                    <div class="row">
-                                      <div class="col-lg-3 col-md-6">
-                                        <div class="grid-title">Video</div>
-                                      </div>
-                                      <div class="col-lg-9 col-md-6">
-                                        <div class="grid-item">:&nbsp;{{ statistics?.videoCount }}</div>
-                                      </div>
-                                    </div>
-                                    <div class="row">
-                                      <div class="col-lg-3 col-md-6">
-                                        <div class="grid-title">Job Seekers Applied</div>
-                                      </div>
-                                      <div class="col-lg-9 col-md-6">
-                                        <div class="grid-item">:&nbsp;{{ statistics?.jobSeekersAppliedCount }}</div>
-                                      </div>
-                                    </div>
-                                    <div class="row">
-                                      <div class="col-lg-3 col-md-6">
-                                        <div class="grid-title">Internal Interviewers</div>
-                                      </div>
-                                      <div class="col-lg-9 col-md-6">
-                                        <div class="grid-item">:&nbsp;{{ statistics?.internalInterviewersCount  }}</div>
-                                      </div>
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </p-tabPanel>
-                        </p-tabView>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+    <div class="container-fluid">
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="header-left">
+          <button class="back-button" (click)="back()" aria-label="Go back">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12.5 15L7.5 10L12.5 5" stroke="#22BD52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h1 class="page-title">View Company Profile</h1>
+        </div>
+      </div>
+      <!-- Profile Summary Card -->
+      <div class="profile-summary-card">
+        <div class="profile-left-section">
+          <div class="photo-container">
+            <div class="profile-image">
+              <img
+                [src]="validImage ? companyLogoUrl : images.dummy"
+                [alt]="currentCompany?.companyName || 'Company Logo'"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="profile-right-section">
+          <h2 class="company-name">{{ currentCompany?.companyName || 'N/A' }}</h2>
+          <div class="company-info">
+            <div class="info-item">
+              <span class="material-symbols-outlined info-icon">mail</span>
+              <span class="info-text">{{ currentCompany?.email || 'N/A' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="material-symbols-outlined info-icon">location_on</span>
+              <span class="info-text">{{
+                currentCompany?.countryID
+                  | idToNamePipe : "countryID"
+                  | async
+              }}</span>
+            </div>
+            <div class="info-item" *ngIf="currentCompany?.companyWebsiteUrl">
+              <span class="material-symbols-outlined info-icon">link</span>
+              <a [href]="currentCompany?.companyWebsiteUrl" target="_blank" class="info-link">
+                {{ currentCompany?.companyWebsiteUrl }}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Tabs Container -->
+      <div class="tabs-container">
+        <button 
+          class="tab-button" 
+          [class.active]="activeTab === 0"
+          (click)="activeTab = 0">
+          Basic Details
+        </button>
+        <button 
+          class="tab-button" 
+          [class.active]="activeTab === 1"
+          (click)="activeTab = 1">
+          Company Benefits
+        </button>
+        <button 
+          class="tab-button" 
+          [class.active]="activeTab === 2"
+          (click)="activeTab = 2">
+          Locations
+        </button>
+        <button 
+          class="tab-button" 
+          [class.active]="activeTab === 3"
+          (click)="activeTab = 3">
+          Account Details
+        </button>
+        <button 
+          class="tab-button" 
+          [class.active]="activeTab === 4"
+          (click)="activeTab = 4">
+          Statistics
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content-card">
+        <!-- Basic Details Tab -->
+        <div class="tab-content" *ngIf="activeTab === 0">
+          <div class="details-grid">
+            <div class="detail-row">
+              <div class="detail-label">Industry</div>
+              <div class="detail-value">{{
+                currentCompany?.industryID
+                  | idToNamePipe : 'industryID'
+                  | async
+              }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Company Size</div>
+              <div class="detail-value">{{
+                currentCompany?.companySizeID
+                  | idToNamePipe : "companySizeID"
+                  | async
+              }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Company Website URL</div>
+              <div class="detail-value">
+                <a [href]="currentCompany?.companyWebsiteUrl" target="_blank" class="website-link">
+                  {{ currentCompany?.companyWebsiteUrl || 'N/A' }}
+                </a>
               </div>
             </div>
-           </div>
-           </div>
-           <hb-spinner></hb-spinner>
+            <div class="detail-row">
+              <div class="detail-label">Role</div>
+              <div class="detail-value">Company Admin</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Company Revenue</div>
+              <div class="detail-value">{{
+                currentCompany?.companyRevenueID
+                  | idToNamePipe : "companyRevenueID"
+                  | async
+              }}</div>
+            </div>
+            <div class="detail-row" *ngIf="currentCompany?.companyAddress?.length > 0">
+              <div class="detail-label">Address</div>
+              <div class="detail-value">{{ currentCompany?.companyAddress || "N/A" }}</div>
+            </div>
+            <div class="detail-row" *ngIf="currentCompany?.phone">
+              <div class="detail-label">Phone No</div>
+              <div class="detail-value">{{ currentCompany?.phone }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">About Company</div>
+              <div class="detail-value about-text">{{ currentCompany?.aboutCompany || "N/A" }}</div>
+            </div>
+          </div>
+        </div>
+        <!-- Company Benefits Tab -->
+        <div class="tab-content" *ngIf="activeTab === 1">
+          <div class="no-data-container" *ngIf="!companyBenefits?.length">
+            <img [src]="images.nodata" alt="No data"/>
+            <p class="no-data-text">No Benefits Available</p>
+          </div>
+          <div class="benefits-list" *ngIf="companyBenefits?.length">
+            <div class="benefit-item" *ngFor="let benefit of companyBenefits">
+              <div class="benefit-header">
+                <div class="benefit-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16.6667 5L7.50004 14.1667L3.33337 10" stroke="#22BD52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <h3 class="benefit-name">{{ benefit.benefitName }}</h3>
+              </div>
+              <p class="benefit-description">{{ benefit.description }}</p>
+            </div>
+          </div>
+        </div>
+        <!-- Locations Tab -->
+        <div class="tab-content" *ngIf="activeTab === 2">
+          <div class="no-data-container" *ngIf="locations?.length === 0">
+            <img [src]="images.nodata" alt="No data"/>
+            <p class="no-data-text">No Locations Available</p>
+          </div>
+          <div class="locations-list" *ngIf="locations.length > 0">
+            <div class="location-item" *ngFor="let location of locations">
+              <span class="material-symbols-outlined location-icon">location_on</span>
+              <div class="location-details">
+                <span *ngIf="location.streetAddress">{{ location.streetAddress }}, </span>
+                <span *ngIf="location.cityID">{{ location.cityID }}, </span>
+                <span *ngIf="location.stateID">{{ location.stateID }}, </span>
+                <span>{{
+                  location.countryID
+                    | idToNamePipe : "countryID"
+                    | async
+                }}</span>
+                <span *ngIf="location.zipCode"> - {{ location.zipCode }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Account Details Tab -->
+        <div class="tab-content" *ngIf="activeTab === 3">
+          <div class="details-grid">
+            <div class="detail-row">
+              <div class="detail-label">Current Plan</div>
+              <div class="detail-value">{{ accountDetails?.currentPlan || 'N/A' }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Amount Paid</div>
+              <div class="detail-value">{{ accountDetails?.amountPaid || 'N/A' }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Payment Method</div>
+              <div class="detail-value">{{ accountDetails?.paymentMethod || 'N/A' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics Tab -->
+        <div class="tab-content" *ngIf="activeTab === 4">
+          <div class="details-grid">
+            <div class="detail-row">
+              <div class="detail-label">Job Count</div>
+              <div class="detail-value">{{ statistics?.jobCount || 0 }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Ebot</div>
+              <div class="detail-value">{{ statistics?.ebotCount || 0 }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Video</div>
+              <div class="detail-value">{{ statistics?.videoCount || 0 }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Job Seekers Applied</div>
+              <div class="detail-value">{{ statistics?.jobSeekersAppliedCount || 0 }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Internal Interviewers</div>
+              <div class="detail-value">{{ statistics?.internalInterviewersCount || 0 }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hb-spinner></hb-spinner>
+</div>

@@ -1,110 +1,112 @@
-<hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
-<div class="container-fluid p-4">
-  <div class="d-flex align-items-center justify-content-between">
-
-    <span class="heading-text" (click)="onBack()">
-      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="25" viewBox="0 0 28 25" fill="none">
-        <path
-          d="M11.4498 23.9509C11.5706 24.07 11.7141 24.1638 11.8716 24.2268C12.0292 24.2898 12.1978 24.3207 12.3675 24.3177C12.5371 24.3147 12.7045 24.2778 12.8597 24.2093C13.015 24.1407 13.155 24.0419 13.2715 23.9186C13.3881 23.7952 13.4788 23.6499 13.5385 23.491C13.5981 23.3321 13.6254 23.1629 13.6189 22.9934C13.6123 22.8238 13.5719 22.6573 13.5001 22.5035C13.4283 22.3497 13.3266 22.2118 13.2008 22.0979L4.29448 13.6744L25.9253 13.6744C26.2634 13.6744 26.5877 13.5401 26.8268 13.301C27.066 13.0619 27.2003 12.7376 27.2003 12.3994C27.2003 12.0613 27.066 11.737 26.8268 11.4978C26.5877 11.2587 26.2634 11.1244 25.9253 11.1244L4.29108 11.1244L13.2008 2.69751C13.3266 2.58358 13.4283 2.4457 13.5001 2.29193C13.5719 2.13817 13.6123 1.97162 13.6189 1.80205C13.6254 1.63248 13.5981 1.4633 13.5385 1.30443C13.4788 1.14556 13.3881 1.0002 13.2715 0.876856C13.155 0.753513 13.015 0.654678 12.8597 0.586145C12.7045 0.517614 12.5371 0.480762 12.3675 0.477749C12.1978 0.474737 12.0292 0.505625 11.8716 0.568604C11.7141 0.631582 11.5706 0.725386 11.4498 0.844511L0.53918 11.1635C0.26827 11.4196 0.089072 11.7577 0.0291797 12.1257C-0.0108423 12.3096 -0.00968103 12.5 0.0325799 12.6833C0.0943505 13.046 0.272115 13.3789 0.53918 13.6319L11.4498 23.9509Z"
-          fill="black" />
-      </svg>
-      {{companyName}} (Transaction History)
-    </span>
-    <div class="creditBar">
-      <label for="credit-balance" style="white-space: nowrap;">Credit Balance</label>
-      <div class="progress-container">
-        <!-- Progress Bar -->
-        <p-progressBar [value]="currentPlanDetails?.userPointsInPercentage" [style]="{ height: '36px' }"
-          [styleClass]="'custom-progress-bar'"></p-progressBar>
-
-        <!-- Used Points -->
-        <div class="used-points" *ngIf="currentPlanDetails.totalPoints > 0" pTooltip="Used Points" tooltipPosition="top">
-          {{ currentPlanDetails.totalPoints - currentPlanDetails.remainingPoints }}
+<div class="transaction-history-page">
+  <div class="page-content">
+    <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
+    <div class="container-fluid">
+      <div class="transaction-header">
+        <div class="header-top">
+          <div class="back-button" (click)="onBack()">
+            <span class="material-symbols-outlined">arrow_back</span>
+            <h2 class="page-title">{{companyName}} (Transaction History)</h2>
+          </div>
+          <div class="credit-bar">
+            <label for="credit-balance">Credit Balance</label>
+            <div class="progress-container">
+              <p-progressBar [value]="currentPlanDetails?.userPointsInPercentage" [style]="{ height: '36px' }"
+                [styleClass]="'custom-progress-bar'"></p-progressBar>
+              <div class="used-points" *ngIf="currentPlanDetails.totalPoints > 0" pTooltip="Used Points" tooltipPosition="top">
+                {{ currentPlanDetails.totalPoints - currentPlanDetails.remainingPoints }}
+              </div>
+              <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="top">
+                {{ currentPlanDetails.remainingPoints }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="transaction-container">
+        <div class="header-section">
+          <div class="info-badges">
+            <div class="current-plan-badge">
+              <span class="badge-label">Current Plan:</span>
+              <span class="badge-value">{{currentPlan || 'N/A'}}</span>
+            </div>
+            <div class="days-remain-badge">
+              <img src="../../../../../assets/icons/Animation - 1729138378516 1.svg" alt="Days Remaining">
+              <span>{{ remainingDays }} Days Remaining</span>
+            </div>
+          </div>
+          
+          <div class="search-export-section">
+            <div class="search-bar-container">
+              <div class="p-input-icon-left w-100">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" [formControlName]="'searchParameter'"
+                  [formGroup]="searchForm"
+                  placeholder="Search, Name, Services, Start date..." class="search-input" />
+              </div>
+            </div>
+            <div class="export-button-container">
+              <button type="button" class="btn-export" (click)="exportExcel()" [disabled]="!transactions || transactions.length === 0">
+                <img src="../../../../../assets/icons/150055-200 1.svg" alt="Export">
+                <span>Export Excel</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- Remaining Points -->
-        <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="top">
-          {{ currentPlanDetails.remainingPoints }}
+        <div class="table-container">
+          <p-table [value]="transactions" [responsiveLayout]="'scroll'" class="table">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Plan Name</th>
+                <th>Activity</th>
+                <th>Time</th>
+                <th>Plan Start Date</th>
+                <th>Plan End Date</th>
+                <th>Amount ($)</th>
+                <th>Transaction ID</th>
+                <th>Created By</th>
+                <th>Status</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-transaction>
+              <tr>
+                <td>{{ transaction.planName || 'N/A' }}</td>
+                <td>{{ transaction.activity || 'N/A' }}</td>
+                <td>{{ formatTransactionTime(transaction.localTime || transaction.time) }}</td>
+                <td>{{ transaction.planStartDate | date: 'mediumDate' }}</td>
+                <td>{{ transaction.planEndDate | date:'mediumDate' }}</td>
+                <td>{{ transaction.amount || 0 }}</td>
+                <td>{{ transaction.transactionID || 'N/A' }}</td>
+                <td>{{ transaction.createdBy || 'N/A' }}</td>
+                <td>
+                  <span [ngClass]="getStatusClass(transaction.paymentStatus)">
+                    {{ transaction.paymentStatus || 'N/A' }}
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="9" class="text-center" style="padding: 20px; font-weight: 500;">
+                  No data found
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        
+        <div class="pagination-container">
+          <app-custom-pagination 
+            [currentPage]="getCurrentPage()" 
+            [totalPages]="getTotalPages()" 
+            (pageChange)="onCustomPageChange($event)">
+          </app-custom-pagination>
         </div>
       </div>
     </div>
-
   </div>
-
-  <div class="paymentHistory__title mt-3">
-    <form [formGroup]="searchForm" class="companyUser__content">
-      <div class="d-flex flex-wrap align-items-center justify-content-between" style="margin-top: 24px;">
-        <!-- Current Plan and Days Remaining -->
-        <div class="d-flex flex-column flex-md-row gap-3 align-items-center mb-3 mb-md-0">
-          <div class="current-plan bg-light-green text-dark p-2 rounded" style="font-weight: bold;">
-            Current Plan: <span style="color: green;">{{currentPlan}}</span>
-          </div>
-          <div class="days-remain bg-light p-2 rounded d-flex align-items-center gap-2" style="font-weight: bold;">
-            <img src="../../../../../assets/icons/Animation - 1729138378516 1.svg" alt="">
-            <span style="color: black;">{{ remainingDays }} Days Remaining</span>
-          </div>
-        </div>
-
-        <!-- Search Input -->
-        <div class="d-flex flex-column flex-md-row align-items-center gap-2 mb-3 mb-md-0">
-          <label for="searchInput" class="m-0" style="color: black;">Search:</label>
-          <input id="searchInput" type="text" [formControlName]="'searchParameter'"
-            placeholder="Search, Name, Services, Start date..." class="form-control"
-            style="width: 100%; max-width: 300px;">
-        </div>
-
-        <!-- Export Button -->
-        <div class="d-flex justify-content-center export-button">
-          <button class="btn d-flex align-items-center gap-2  ">
-            Export Excel
-            <img src="../../../../../assets/icons/150055-200 1.svg" alt="" srcset="">
-            <!-- <i class="pi pi-file-excel"></i> -->
-          </button>
-        </div>
-      </div>
-    </form>
-
-
-    <div class="card" >
-      <p-table [value]="transactions" [rows]="10" [responsiveLayout]="'scroll'" class="table">
-        <ng-template pTemplate="header">
-          <tr>
-            <th>Plan Name</th>
-            <th>Activity</th>
-            <th>Time</th>
-            <th>Plan Start Date</th>
-            <th>Plan End Date</th>
-            <th>Amount ($)</th>
-            <th>Transaction ID</th>
-            <th>Created By</th>
-            <th>Status</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-transaction>
-          <tr>
-            <td>{{ transaction.planName }}</td>
-            <td>{{ transaction.activity }}</td>
-            <td>{{  formatTransactionTime(transaction.localTime || transaction.time)  }}</td>
-            <td>{{ transaction.planStartDate | date: 'mediumDate' }}</td>
-            <td>{{ transaction.planEndDate | date:'mediumDate'  }}</td>
-            <td>{{ transaction.amount }}</td>
-            <td>{{ transaction.transactionID }}</td>
-            <td>{{ transaction.createdBy }}</td>
-            <td>
-              <span [ngStyle]="{color: transaction.status === 'sucess' ? 'red' : 'green'}">
-                {{ transaction.paymentStatus }}
-              </span>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-    <p-paginator (onPageChange)="onPageChange($event)" [first]="0"
-    [rows]="paymentHistoryPayload?.pageSize"  [totalRecords]="totalCount"
-    ></p-paginator>
-  </div>
-
-
-
 </div>
+
 <hb-spinner></hb-spinner>

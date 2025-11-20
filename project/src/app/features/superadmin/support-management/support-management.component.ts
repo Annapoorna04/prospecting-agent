@@ -1,100 +1,184 @@
 import { Router } from '@angular/router';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { SuperAdminServiceService } from '../super-admin-service.service';
 
 @Component({
   selector: 'hb-support-management',
   templateUrl: './support-management.component.html',
   styleUrl: './support-management.component.scss'
 })
-export class SupportManagementComponent {
+export class SupportManagementComponent implements OnInit {
 
   searchForm!: FormGroup;
   supportData: any[] = [];
+  filteredSupportData: any[] = []; // Filtered data for display
   dialogVisible: boolean = false;
   addUserPopup: boolean = false;
+  selectedUser: any = null; // Store the user selected for deactivation
+  updatingUsers: Set<number> = new Set(); // Track users being updated
 
-   inviteJobseekersForm = new FormGroup({
-      invitationTo: new FormControl('', {
+   addUserForm = new FormGroup({
+      email: new FormControl('', {
         nonNullable: true,
         validators: [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]
       }),
-      invitationFrom: new FormControl('', {
-        nonNullable: true,
-        validators: [Validators.required]
-      }),
       firstName: new FormControl('', {
         nonNullable: true,
-        validators: [Validators.required]
+        validators: [Validators.required, Validators.minLength(3)]
       }),
       lastName: new FormControl('', {
         nonNullable: true,
-        validators: [Validators.required]
-      }),
-      userType: new FormControl<string | null>(null, {
-        nonNullable: true
-      }),
-      expiryDate: new FormControl(''),
-      createdBy: new FormControl(''),
-      createdDate: new FormControl(new Date(), {
-        nonNullable: true,
-        validators: [Validators.required]
-      }),
-      isActive: new FormControl(true, {
-        nonNullable: true,
-        validators: [Validators.required]
+        validators: [Validators.required, Validators.minLength(3)]
       }),
     })
 
-  items = [
-    {
-      label: 'De-activate',
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="26" viewBox="0 0 25 26" fill="none">
-          <g clip-path="url(#clip0_14329_39439)">
-          <path d="M5.83341 4.66666C6.27544 4.66666 6.69937 4.84225 7.01193 5.15481C7.32449 5.46737 7.50008 5.8913 7.50008 6.33332C7.50008 6.77535 7.32449 7.19927 7.01193 7.51183C6.69937 7.82439 6.27544 7.99999 5.83341 7.99999C5.39139 7.99999 4.96746 7.82439 4.6549 7.51183C4.34234 7.19927 4.16675 6.77535 4.16675 6.33332C4.16675 5.8913 4.34234 5.46737 4.6549 5.15481C4.96746 4.84225 5.39139 4.66666 5.83341 4.66666Z" stroke="#22BD52" stroke-width="1.66667"/>
-          <path d="M19.1666 1.33334H5.83325C4.50717 1.33334 3.2354 1.86013 2.29772 2.79781C1.36004 3.73549 0.833252 5.00726 0.833252 6.33334C0.833252 7.65943 1.36004 8.9312 2.29772 9.86888C3.2354 10.8066 4.50717 11.3333 5.83325 11.3333H19.1666C19.8232 11.3333 20.4734 11.204 21.08 10.9527C21.6866 10.7015 22.2378 10.3332 22.7021 9.86888C23.1664 9.40458 23.5347 8.85339 23.786 8.24676C24.0373 7.64013 24.1666 6.98995 24.1666 6.33334C24.1666 5.67673 24.0373 5.02655 23.786 4.41993C23.5347 3.8133 23.1664 3.2621 22.7021 2.79781C22.2378 2.33352 21.6866 1.96522 21.08 1.71395C20.4734 1.46267 19.8232 1.33334 19.1666 1.33334ZM19.1666 21.3333C18.7246 21.3333 18.3006 21.1577 17.9881 20.8452C17.6755 20.5326 17.4999 20.1087 17.4999 19.6667C17.4999 19.2246 17.6755 18.8007 17.9881 18.4882C18.3006 18.1756 18.7246 18 19.1666 18C19.6086 18 20.0325 18.1756 20.3451 18.4882C20.6577 18.8007 20.8333 19.2246 20.8333 19.6667C20.8333 20.1087 20.6577 20.5326 20.3451 20.8452C20.0325 21.1577 19.6086 21.3333 19.1666 21.3333Z" stroke="#22BD52" stroke-width="1.66667"/>
-          <path d="M5.83325 24.6667H19.1666C20.4927 24.6667 21.7644 24.1399 22.7021 23.2022C23.6398 22.2645 24.1666 20.9927 24.1666 19.6667C24.1666 18.3406 23.6398 17.0688 22.7021 16.1311C21.7644 15.1934 20.4927 14.6667 19.1666 14.6667H5.83325C4.50717 14.6667 3.2354 15.1934 2.29772 16.1311C1.36004 17.0688 0.833252 18.3406 0.833252 19.6667C0.833252 20.9927 1.36004 22.2645 2.29772 23.2022C3.2354 24.1399 4.50717 24.6667 5.83325 24.6667Z" stroke="#22BD52" stroke-width="1.66667"/>
-          </g>
-          <defs>
-          <clipPath id="clip0_14329_39439">
-          <rect width="25" height="25" fill="white" transform="translate(0 0.5)"/>
-          </clipPath>
-          </defs>
-          </svg>`,
-      command: (event: any) => {
-        this.dialogVisible = true;
-      }
+  isUserUpdating(user: any): boolean {
+    const userId = user.userID || user.userId;
+    return this.updatingUsers.has(userId);
+  }
 
-    },
-    {
-      label: 'Edit',
-      svg: `<svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 4.00019L15 7.00019M10 18.0002H18M2 14.0002L1 18.0002L5 17.0002L16.586 5.41419C16.9609 5.03913 17.1716 4.53051 17.1716 4.00019C17.1716 3.46986 16.9609 2.96124 16.586 2.58619L16.414 2.41419C16.0389 2.03924 15.5303 1.82861 15 1.82861C14.4697 1.82861 13.9611 2.03924 13.586 2.41419L2 14.0002Z" stroke="#0465CB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        `,
-      command: (event: any) => {
-        this.router.navigate(['/superAdmin/plan-configuration/edit-plan-configuration']);
-      }
-    },
-  ]
+  onStatusToggle(user: any, event: any) {
+    // Prevent toggle if already updating
+    if (this.isUserUpdating(user)) {
+      event.checked = !event.checked; // Revert the toggle
+      return;
+    }
+
+    const newStatus = event.checked;
+    const isCurrentlyActive = user.status === 'Active' || user.isActive === true;
+
+    // If the toggle matches current status, revert it (user clicked but status didn't change)
+    if (newStatus === isCurrentlyActive) {
+      // Revert the toggle
+      event.checked = !newStatus;
+      return;
+    }
+
+    // Show confirmation dialog
+    this.selectedUser = { ...user }; // Create a copy to avoid reference issues
+    this.dialogVisible = true;
+    
+    // Store the intended new status
+    this.selectedUser.intendedStatus = newStatus;
+  }
 
   constructor(
     private router: Router,
     private sanitizer: DomSanitizer,
     private toastService: MessageService,
+    private http: HttpClient,
+    private loadingService: LoadingSpinnerService,
+    private superAdminService: SuperAdminServiceService,
   ) {
 
   }
 
   ngOnInit() {
+    // Initialize search form
+    this.searchForm = new FormGroup({
+      searchStr: new FormControl('')
+    });
+    // Load support users on component init
+    this.loadSupportUsers();
+  }
 
+  loadSupportUsers() {
+    this.loadingService.showLoading();
+    
+    this.superAdminService.getSupportUsers().subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        console.log('Support Users API Response:', response); // Debug log
+        
+        // Handle different response structures
+        let usersList: any[] = [];
+        
+        if (response?.statusCode === 200 && response?.data) {
+          // Pattern: { statusCode: 200, data: { SupportUsers: [...] } or { supportUsers: [...] } }
+          const data = response.data;
+          usersList = data.SupportUsers || data.supportUsers || (Array.isArray(data) ? data : []);
+        } else if (response?.statusCode === 200 && response?.Data) {
+          // Pattern: { statusCode: 200, Data: { SupportUsers: [...] } or { supportUsers: [...] } }
+          const data = response.Data;
+          usersList = data.SupportUsers || data.supportUsers || (Array.isArray(data) ? data : []);
+        } else if (response?.success && response?.data) {
+          // Pattern: { success: true, data: { SupportUsers: [...] } or { supportUsers: [...] } }
+          const data = response.data;
+          usersList = data.SupportUsers || data.supportUsers || (Array.isArray(data) ? data : []);
+        } else if (Array.isArray(response)) {
+          // Pattern: Direct array response
+          usersList = response;
+        } else if (response?.data && Array.isArray(response.data)) {
+          // Pattern: { data: [...] }
+          usersList = response.data;
+        } else {
+          console.warn('Unexpected response structure:', response);
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'Warning',
+            detail: 'No support users found',
+            life: 3000
+          });
+        }
+        
+        this.supportData = usersList || [];
+        this.filteredSupportData = [...this.supportData]; // Initialize filtered data
+        console.log('Parsed Support Data:', this.supportData); // Debug log
+        console.log('Support Data Length:', this.supportData.length); // Debug log
+      },
+      error: (error) => {
+        this.loadingService.hideLoading();
+        console.error('Support Users API Error:', error); // Debug log
+        const errorMessage = error?.error?.message || error?.message || 'Failed to load support users';
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: errorMessage,
+          life: 5000
+        });
+        this.supportData = [];
+        this.filteredSupportData = [];
+      }
+    });
+  }
+
+  onSearch() {
+    const searchTerm = this.searchForm.get('searchStr')?.value?.toLowerCase().trim() || '';
+    
+    if (!searchTerm) {
+      // If search is empty, show all data
+      this.filteredSupportData = [...this.supportData];
+    } else {
+      // Filter support data based on search term
+      this.filteredSupportData = this.supportData.filter((user: any) => {
+        const firstName = (user.firstName || '').toLowerCase();
+        const lastName = (user.lastName || '').toLowerCase();
+        const email = (user.email || '').toLowerCase();
+        const employeeID = (user.employeeID || user.employeeId || '').toString().toLowerCase();
+        const fullName = `${firstName} ${lastName}`.trim();
+        
+        return firstName.includes(searchTerm) ||
+               lastName.includes(searchTerm) ||
+               fullName.includes(searchTerm) ||
+               email.includes(searchTerm) ||
+               employeeID.includes(searchTerm);
+      });
+    }
   }
 
   onAddUserClick() {
     this.addUserPopup = true;
+  }
+
+  onAddUserDialogHide() {
+    this.addUserForm.reset();
   }
 
   getSvg(svgContent: string): SafeHtml {
@@ -103,11 +187,162 @@ export class SupportManagementComponent {
 
   onCancel(){
     this.dialogVisible = false;
+    this.addUserPopup = false;
+    this.addUserForm.reset();
+    this.selectedUser = null;
   }
 
   onConfirm(){
-    this.dialogVisible = false;
+    if (this.dialogVisible && this.selectedUser) {
+      // Handle deactivate/activate confirmation
+      this.deactivateUser();
+    } else if (this.addUserPopup) {
+      // Handle Add User form submission
+      this.addUser();
+    }
+  }
 
+  deactivateUser() {
+    if (!this.selectedUser) {
+      return;
+    }
+
+    const userId = this.selectedUser.userID || this.selectedUser.userId;
+    const isActive = this.selectedUser.status === 'Active' || this.selectedUser.isActive === true;
+    const intendedStatus = this.selectedUser.intendedStatus !== undefined ? this.selectedUser.intendedStatus : !isActive;
+    
+    // Mark user as updating
+    this.updatingUsers.add(userId);
+
+    const payload = {
+      status: intendedStatus ? 'Activate' : 'Deactivate',
+      userID: userId,
+      usersType: 'SUPER_ADMIN',
+      deactivationReason: null
+    };
+
+    this.dialogVisible = false;
+    
+    this.superAdminService.activateDeactivateUser(payload).subscribe({
+      next: (response) => {
+        this.updatingUsers.delete(userId);
+        if (response?.statusCode === 200 || response?.success) {
+          // Update the user status in the local array
+          const userIndex = this.supportData.findIndex(u => (u.userID || u.userId) === userId);
+          if (userIndex !== -1) {
+            this.supportData[userIndex].isActive = intendedStatus;
+            this.supportData[userIndex].status = intendedStatus ? 'Active' : 'Inactive';
+            // Update filtered data as well
+            const filteredIndex = this.filteredSupportData.findIndex(u => (u.userID || u.userId) === userId);
+            if (filteredIndex !== -1) {
+              this.filteredSupportData[filteredIndex].isActive = intendedStatus;
+              this.filteredSupportData[filteredIndex].status = intendedStatus ? 'Active' : 'Inactive';
+            }
+          }
+          
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: intendedStatus ? 'User activated successfully' : 'User deactivated successfully',
+            life: 5000
+          });
+          this.selectedUser = null;
+        } else {
+          // Revert the toggle on error - reload the list to get correct state
+          this.loadSupportUsers();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: response?.message || 'Failed to update user status',
+            life: 5000
+          });
+        }
+      },
+      error: (error) => {
+        this.updatingUsers.delete(userId);
+        // Revert the toggle on error - reload the list to get correct state
+        this.loadSupportUsers();
+        const errorMessage = error?.error?.message || error?.message || 'Failed to update user status';
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: errorMessage,
+          life: 5000
+        });
+      }
+    });
+  }
+
+  addUser() {
+    // Mark all fields as touched to show validation errors
+    this.addUserForm.markAllAsTouched();
+    
+    if (this.addUserForm.valid) {
+      this.loadingService.showLoading();
+      
+      const payload = {
+        email: this.addUserForm.value.email,
+        firstName: this.addUserForm.value.firstName,
+        lastName: this.addUserForm.value.lastName,
+        password: this.generateTemporaryPassword() // Generate a temporary password
+      };
+
+      const url = `${environment.aggBaseUrl}/Account/superAdminRegister`;
+      
+      this.http.post<any>(url, payload).subscribe({
+        next: (response) => {
+          this.loadingService.hideLoading();
+          if (response?.statusCode === 200) {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: response?.message || 'Support user added successfully',
+              life: 5000
+            });
+            this.addUserPopup = false;
+            this.addUserForm.reset();
+            // Refresh the support user list (this will also update filteredSupportData)
+            this.loadSupportUsers();
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: response?.message || 'Failed to add support user',
+              life: 5000
+            });
+          }
+        },
+        error: (error) => {
+          this.loadingService.hideLoading();
+          const errorMessage = error?.error?.message || error?.message || 'Failed to add support user';
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: errorMessage,
+            life: 5000
+          });
+        }
+      });
+    } else {
+      // Show validation errors
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill in all required fields correctly',
+        life: 5000
+      });
+    }
+  }
+
+  private generateTemporaryPassword(): string {
+    // Generate a temporary password (user will need to reset it)
+    const length = 12;
+    const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+    let password = '';
+    for (let i = 0; i < length; i++) {
+      password += charset.charAt(Math.floor(Math.random() * charset.length));
+    }
+    return password;
   }
 
 }

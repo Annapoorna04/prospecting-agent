@@ -64,7 +64,8 @@ export class AddEnterpricePlanComponent {
         this.toastService.add({ 
           severity: 'success', 
           summary: 'Success', 
-          detail: res.message 
+          detail: res.message,
+          life: 5000
         });
       })
       this.router.navigateByUrl('superAdmin/enterprise-plansetup')
@@ -73,7 +74,8 @@ export class AddEnterpricePlanComponent {
       this.toastService.add({ 
         severity: 'error', 
         summary: 'Error', 
-        detail: err.error.message 
+        detail: err.error.message,
+        life: 5000
       });
     }
   })
@@ -86,7 +88,8 @@ export class AddEnterpricePlanComponent {
         this.toastService.add({ 
           severity: 'success', 
           summary: 'Success', 
-          detail: res.message 
+          detail: res.message,
+          life: 5000
         });
       })
     }, error: (err) => {
@@ -94,7 +97,8 @@ export class AddEnterpricePlanComponent {
       this.toastService.add({ 
         severity: 'error', 
         summary: 'Error', 
-        detail: err.error.message 
+        detail: err.error.message,
+        life: 5000
       });
     }
   })

@@ -124,7 +124,8 @@ export class AddPlanConfigComponent {
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
-            detail: err.error.message
+            detail: err.error.message,
+            life: 5000
           });
         }
       }
@@ -183,7 +184,8 @@ export class AddPlanConfigComponent {
           this.toastService.add({ 
             severity: 'success', 
             summary: 'Success', 
-            detail: res.message 
+            detail: res.message,
+            life: 5000
           });
         })
       }, error: (err) => {
@@ -191,7 +193,8 @@ export class AddPlanConfigComponent {
         this.toastService.add({ 
           severity: 'error', 
           summary: 'Error', 
-          detail: err.error.message 
+          detail: err.error.message,
+          life: 5000
         });
       }
     })
@@ -205,7 +208,8 @@ export class AddPlanConfigComponent {
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
-            detail: res.message
+            detail: res.message,
+            life: 5000
           });
         })
         this.router.navigateByUrl('/superAdmin/plan-configuration');
@@ -214,7 +218,8 @@ export class AddPlanConfigComponent {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: err.error.message
+          detail: err.error.message,
+          life: 5000
         });
       }
     })

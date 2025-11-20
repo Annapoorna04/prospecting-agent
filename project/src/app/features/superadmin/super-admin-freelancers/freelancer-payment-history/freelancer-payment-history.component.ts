@@ -52,6 +52,7 @@ export class FreelancerPaymentHistoryComponent {
   selectedBank: any;
   amount: number = 0;
   userEmail: string = '';
+  payoutRemarks: string = '';
 
   constructor(
     private fb: FormBuilder,
@@ -150,6 +151,73 @@ export class FreelancerPaymentHistoryComponent {
     this.getInterviewDetails()
   }
 
+  getCurrentPageInterview(): number {
+    return this.filterPayloadForInterview.pageOffSet || 1;
+  }
+
+  getTotalPagesInterview(): number {
+    return Math.ceil(this.totalRecords / this.filterPayloadForInterview.pageSize);
+  }
+
+  onCustomPageChangeInterview(page: number) {
+    this.filterPayloadForInterview.pageOffSet = page;
+    this.getInterviewDetails();
+  }
+
+  getCurrentPagePayment(): number {
+    return this.filterPayloadForPayment.pageOffSet || 1;
+  }
+
+  getTotalPagesPayment(): number {
+    return Math.ceil(this.totalPaymentRecords / this.filterPayloadForPayment.pageSize);
+  }
+
+  onCustomPageChangePayment(page: number) {
+    this.filterPayloadForPayment.pageOffSet = page;
+    this.getPaymentDetails();
+  }
+
+  getInterviewStatusClass(status: string): string {
+    if (!status) return 'status-pending';
+    const statusLower = status.toLowerCase();
+    if (statusLower.includes('completed') || statusLower.includes('selected')) {
+      return 'status-completed';
+    } else if (statusLower.includes('scheduled')) {
+      return 'status-scheduled';
+    } else if (statusLower.includes('pending') || statusLower.includes('remaining')) {
+      return 'status-pending';
+    } else if (statusLower.includes('cancelled')) {
+      return 'status-cancelled';
+    } else if (statusLower.includes('rejected') || statusLower.includes('notshortlisted')) {
+      return 'status-failed';
+    }
+    return 'status-pending';
+  }
+
+  getPaymentStatusClass(status: string): string {
+    if (!status) return 'status-pending';
+    const statusLower = status.toLowerCase();
+    if (statusLower.includes('success') || statusLower.includes('completed')) {
+      return 'status-success';
+    } else if (statusLower.includes('pending')) {
+      return 'status-pending';
+    } else if (statusLower.includes('failed') || statusLower.includes('fail')) {
+      return 'status-failed';
+    } else if (statusLower.includes('cancel')) {
+      return 'status-cancelled';
+    }
+    return 'status-pending';
+  }
+
+  formatPaymentStatus(status: string): string {
+    if (!status) return 'N/A';
+    return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+  }
+
+  onBack() {
+    window.history.back();
+  }
+
   getStatusDisplayName(statusName: any): string {
     switch (statusName) {
       case 'Shortlisted':
@@ -212,7 +280,8 @@ export class FreelancerPaymentHistoryComponent {
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
-            detail: "The user's stripe account has not been created!"
+            detail: "The user's stripe account has not been created!",
+            life: 5000
           });
           return;
         } else if(res.data.status === 'Completed'){
@@ -225,7 +294,8 @@ export class FreelancerPaymentHistoryComponent {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       }
     })
@@ -239,13 +309,15 @@ export class FreelancerPaymentHistoryComponent {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Entered amount should be less or equal to the available balance.'
+        detail: 'Entered amount should be less or equal to the available balance.',
+        life: 5000
       });
     }
   }
 
   cancelCollect(){
     this.amount = 0;
+    this.payoutRemarks = '';
     this.showAmtPopup = false;
   }
 
@@ -255,14 +327,16 @@ export class FreelancerPaymentHistoryComponent {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Please enter amount to proceed.'
+        detail: 'Please enter amount to proceed.',
+        life: 5000
       });
     } 
     if((Number(this.amount) - 1) < 1){
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Total receivable amount should be more than 0.'
+        detail: 'Total receivable amount should be more than 0.',
+        life: 5000
       });
       return
     } 
@@ -271,24 +345,29 @@ export class FreelancerPaymentHistoryComponent {
       amount: this.amount,
       currency: 'usd',
       userID: this.filterPayloadForPayment.userID,
-      createdBy: this.userEmail
+      createdBy: this.userEmail,
+      remarks: this.payoutRemarks
     }
     this.paymentService.payout(payload).subscribe({
       next: (res: any) => {
         this.showAmtPopup = false;
+        this.amount = 0;
+        this.payoutRemarks = '';
         this.loadingService.hideLoading();
         this.ngOnInit();
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
-          detail: res.message
+          detail: res.message,
+          life: 5000
         });
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       }
     })

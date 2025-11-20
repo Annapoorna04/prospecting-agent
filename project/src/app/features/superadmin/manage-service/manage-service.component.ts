@@ -113,7 +113,8 @@ export class ManageServiceComponent {
           this.toastService.add({ 
             severity: 'error', 
             summary: 'Error', 
-            detail: err.error.message 
+            detail: err.error.message,
+            life: 5000
           });
         }
       }
@@ -134,7 +135,8 @@ export class ManageServiceComponent {
         this.toastService.add({ 
           severity: 'success', 
           summary: 'Success', 
-          detail: res.message 
+          detail: res.message,
+          life: 5000
         });
         this.dialogVisible = false;
       }, error: (err: Error) => {
@@ -142,7 +144,8 @@ export class ManageServiceComponent {
         this.toastService.add({ 
           severity: 'error', 
           summary: 'Error', 
-          detail: this.userService.getErrorMassage() 
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       }
     })
@@ -160,6 +163,25 @@ export class ManageServiceComponent {
     return status ? 'De-activate' : 'Activate';
   }
 
+  getCurrentPage(): number {
+    return Math.floor(this.first / this.rows) + 1;
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalRecords / this.rows);
+  }
+
+  onPageChange(page: number) {
+    this.first = (page - 1) * this.rows;
+    this.filterPayload = {
+      searchParameter: this.filterPayload.searchParameter || '',
+      pageNumber: page,
+      pageSize: this.rows
+    };
+    this.getManageServicesData();
+    this.cdr.detectChanges();
+  }
+
   pageChange(event: any) {
     console.log(event)
     this.first = (event.page * event.rows) + 1;
@@ -175,14 +197,19 @@ export class ManageServiceComponent {
   }
 
   onSearch(event: any) {
-      this.searchSubject.next(event);
+      // Trim the search parameter before sending
+      const trimmedSearch = event ? event.trim() : '';
+      this.searchSubject.next(trimmedSearch);
     }
   
     private initializeSearch(): void {
       this.searchSubject
         .pipe(debounceTime(500))
         .subscribe((searchParameter: string) => {
-          this.filterPayload.searchParameter = searchParameter
+          // Ensure search parameter is trimmed and set
+          this.filterPayload.searchParameter = searchParameter ? searchParameter.trim() : '';
+          this.filterPayload.pageNumber = 1; // Reset to first page on search
+          this.first = 0; // Reset pagination
           this.getManageServicesData();
         });
     }

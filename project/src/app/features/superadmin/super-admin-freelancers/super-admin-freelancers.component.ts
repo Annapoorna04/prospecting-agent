@@ -120,7 +120,7 @@ export class SuperAdminFreelancersComponent {
       },
     },
     {
-      label: 'Assosiated Companies',
+      label: 'Associated Companies',
       svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M18.75 21.75H5.25C4.65326 21.75 4.08097 21.5129 3.65901 21.091C3.23705 20.669 3 20.0967 3 19.5V13.5C3 13.3011 3.07902 13.1103 3.21967 12.9697C3.36032 12.829 3.55109 12.75 3.75 12.75H10.5C10.6989 12.75 10.8897 12.829 11.0303 12.9697C11.171 13.1103 11.25 13.3011 11.25 13.5C11.25 13.6989 11.171 13.8897 11.0303 14.0303C10.8897 14.171 10.6989 14.25 10.5 14.25H4.5V19.5C4.5 19.6989 4.57902 19.8897 4.71967 20.0303C4.86032 20.171 5.05109 20.25 5.25 20.25H18.75C18.9489 20.25 19.1397 20.171 19.2803 20.0303C19.421 19.8897 19.5 19.6989 19.5 19.5V14.25H13.5C13.3011 14.25 13.1103 14.171 12.9697 14.0303C12.829 13.8897 12.75 13.6989 12.75 13.5C12.75 13.3011 12.829 13.1103 12.9697 12.9697C13.1103 12.829 13.3011 12.75 13.5 12.75H20.25C20.4489 12.75 20.6397 12.829 20.7803 12.9697C20.921 13.1103 21 13.3011 21 13.5V19.5C21 20.0967 20.7629 20.669 20.341 21.091C19.919 21.5129 19.3467 21.75 18.75 21.75Z" fill="#AF52DE"/>
       <path d="M19.5 14.25H13.5C13.3011 14.25 13.1103 14.171 12.9697 14.0303C12.829 13.8897 12.75 13.6989 12.75 13.5C12.75 13.3011 12.829 13.1103 12.9697 12.9697C13.1103 12.829 13.3011 12.75 13.5 12.75H19.5C19.6989 12.75 19.8897 12.671 20.0303 12.5303C20.171 12.3897 20.25 12.1989 20.25 12V7.5C20.25 7.30109 20.171 7.11032 20.0303 6.96967C19.8897 6.82902 19.6989 6.75 19.5 6.75H4.5C4.30109 6.75 4.11032 6.82902 3.96967 6.96967C3.82902 7.11032 3.75 7.30109 3.75 7.5V12C3.75 12.1989 3.82902 12.3897 3.96967 12.5303C4.11032 12.671 4.30109 12.75 4.5 12.75H10.5C10.6989 12.75 10.8897 12.829 11.0303 12.9697C11.171 13.1103 11.25 13.3011 11.25 13.5C11.25 13.6989 11.171 13.8897 11.0303 14.0303C10.8897 14.171 10.6989 14.25 10.5 14.25H4.5C3.90326 14.25 3.33097 14.0129 2.90901 13.591C2.48705 13.169 2.25 12.5967 2.25 12V7.5C2.25 6.90326 2.48705 6.33097 2.90901 5.90901C3.33097 5.48705 3.90326 5.25 4.5 5.25H19.5C20.0967 5.25 20.669 5.48705 21.091 5.90901C21.5129 6.33097 21.75 6.90326 21.75 7.5V12C21.75 12.5967 21.5129 13.169 21.091 13.591C20.669 14.0129 20.0967 14.25 19.5 14.25Z" fill="#AF52DE"/>
@@ -164,6 +164,7 @@ export class SuperAdminFreelancersComponent {
   ]
 
   loginData: any;
+  appliedFilters: any = {}; // Track applied filters separately from form state
 
   constructor(
     private fb: FormBuilder,
@@ -177,7 +178,8 @@ export class SuperAdminFreelancersComponent {
     private paymentService: PaymentService,
     private commonService: CommonService,
     private activatedRoute: ActivatedRoute,
-    private availabilityService: AvailabilityService
+    private availabilityService: AvailabilityService,
+    private cdr: ChangeDetectorRef
   ){
     this.user = {
       isVerified : true
@@ -194,6 +196,18 @@ export class SuperAdminFreelancersComponent {
     this.loginData = this.userService.getLoginData();
     this.activatedRoute.queryParams.subscribe((params) => {
       if (Object.keys(params).length) {
+        // Initialize applied filters from query params
+        this.appliedFilters = {
+          searchParameter: params['searchParameter'] || '',
+          minExp: params['minExp'] || 0,
+          maxExp: params['maxExp'] || null,
+          minJoiningDate: params['minJoiningDate'] || null,
+          maxJoiningDate: params['maxJoiningDate'] || null,
+          isIDVerified: params['isIDVerified'] && (params['isIDVerified'] == 'true' ? true : false) || null,
+          isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
+          approvalPendingStatus: params['approvalPendingStatus'] || null,
+        };
+        
         this.filterForm.patchValue({
           searchParameter: params['searchParameter'] || '',
           minExp: params['minExp'] || 0,
@@ -207,10 +221,22 @@ export class SuperAdminFreelancersComponent {
           isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
           approvalPendingStatus: params['approvalPendingStatus'] || null,
         });
+        
+        // Set experience range slider based on query params
+        const minExp = params['minExp'] ? Number(params['minExp']) : 0;
+        const maxExp = params['maxExp'] ? Number(params['maxExp']) : null;
+        if (maxExp !== null) {
+          this.experienceRange = [(minExp / 30) * 100, (maxExp / 30) * 100];
+        } else {
+          this.experienceRange = [(minExp / 30) * 100, 100];
+        }
+        this.configureExperienceRange();
+      } else {
+        // No query params - clear applied filters
+        this.appliedFilters = {};
       }
     })
     this.fetchAllFreelancers();
-    console.log("checking ",)
   }
 
   ngOnDestroy(): void {
@@ -267,33 +293,45 @@ export class SuperAdminFreelancersComponent {
     } else {
       this.filterForm.get('sortByAsc')?.setValue(true)
     }
+    // Sorting doesn't require Apply Filter - it's immediate
     this.fetchAllFreelancers();
   }
 
   fetchAllFreelancers(){
     this.loadingService.showLoading()
-    if(this.filterForm.get('minJoiningDate')?.value){
-      this.filterForm.get('minJoiningDate')?.setValue(this.formatDate(this.filterForm.get('minJoiningDate')?.value))
+    
+    // Use applied filters if they exist, otherwise use current form values for pagination/sorting only
+    const filtersToUse = Object.keys(this.appliedFilters).length > 0 
+      ? { ...this.appliedFilters, pageOffSet: this.filterForm.value.pageOffSet, pageSize: this.filterForm.value.pageSize, sortByAsc: this.filterForm.value.sortByAsc }
+      : { ...this.filterForm.value };
+    
+    // Format dates if they are Date objects
+    if(filtersToUse.minJoiningDate && filtersToUse.minJoiningDate instanceof Date){
+      filtersToUse.minJoiningDate = this.formatDate(filtersToUse.minJoiningDate);
     }
-    if(this.filterForm.get('maxJoiningDate')?.value){
-      this.filterForm.get('maxJoiningDate')?.setValue(this.formatDate(this.filterForm.get('maxJoiningDate')?.value))
+    if(filtersToUse.maxJoiningDate && filtersToUse.maxJoiningDate instanceof Date){
+      filtersToUse.maxJoiningDate = this.formatDate(filtersToUse.maxJoiningDate);
     }
-    const filterForm = this.filterForm.value;
+    
     const queryParams = {
-      filter: encodeURIComponent(JSON.stringify(filterForm ))
+      filter: encodeURIComponent(JSON.stringify(filtersToUse))
     }
-    this.service.getAllInterviewers(filterForm).subscribe({
+    this.service.getAllInterviewers(filtersToUse).subscribe({
       next: (res: any) => {
-        this.loadingService.hideLoading();
         this.freelancerList = res.data.freelancers.map((freelancer: any) => {
           let formData = { ...freelancer };
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.lastLoginTime, time: formData?.lastLoginDate });
   
           formData.localDate = moment.utc(formData?.lastLoginTime).local().format();
           formData.localTime = utcTime.time;
+          
+          // Cap experience at 50 years for display
+          if (formData.experience && formData.experience > 50) {
+            formData.experience = 50;
+          }
+          
           return formData;
         });
-        this.freelancerList = res.data.freelancers;
         this.totalRecords = res.data.totalCount;
         // this.rows = res.data.freelancers?.length;
         this.interviewerStatus = res.data.idCounts;
@@ -317,9 +355,12 @@ export class SuperAdminFreelancersComponent {
             freelancer.menuItemList.unshift(this.approveMenu); 
           }
         })
+        this.loadingService.hideLoading();
+        this.cdr.detectChanges();
 
       }, error: (err: any) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
       }
     })
   }
@@ -388,39 +429,62 @@ export class SuperAdminFreelancersComponent {
 
   onApplyFilterClick(){
     const formValues = this.filterForm.value;
-    const queryParams = {
-      searchParameter: formValues.searchParameter || '',
+    
+    // Store applied filters
+    this.appliedFilters = {
+      searchParameter: formValues.searchParameter ? formValues.searchParameter.trim() : '',
       minExp: formValues.minExp || 0,
-      maxExp: formValues.maxExp || '',
-      minJoiningDate: formValues.minJoiningDate || '',
-      maxJoiningDate: formValues.maxJoiningDate || '',
+      maxExp: formValues.maxExp || null,
+      minJoiningDate: formValues.minJoiningDate || null,
+      maxJoiningDate: formValues.maxJoiningDate || null,
       isIDVerified: formValues.isIDVerified,
       isActive: formValues.isActive,
       approvalPendingStatus: formValues.approvalPendingStatus,
+    };
+    
+    const queryParams = {
+      searchParameter: this.appliedFilters.searchParameter || '',
+      minExp: this.appliedFilters.minExp || 0,
+      maxExp: this.appliedFilters.maxExp || '',
+      minJoiningDate: this.appliedFilters.minJoiningDate || '',
+      maxJoiningDate: this.appliedFilters.maxJoiningDate || '',
+      isIDVerified: this.appliedFilters.isIDVerified,
+      isActive: this.appliedFilters.isActive,
+      approvalPendingStatus: this.appliedFilters.approvalPendingStatus,
     };
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: queryParams,
     });
     this.filterForm.get('pageOffSet')?.setValue(1);
-    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
+    this.filterForm.get('searchParameter')?.setValue(this.appliedFilters.searchParameter);
     this.fetchAllFreelancers();
   }
 
   onClearFilterClick() {
-    this.buildForm()
-    this.filterForm.get('pageOffSet')?.setValue(1)
+    // Clear applied filters
+    this.appliedFilters = {};
+    
+    // Reset form
+    this.buildForm();
+    this.filterForm.get('pageOffSet')?.setValue(1);
+    
+    // Reset UI elements
     setTimeout(() => {
       this.selectDate = null;
       this.selectDate = '';
-    })
+    });
     this.selectedStatus = null;
-    this.fetchAllFreelancers()
     this.experienceRange = [0, 100];
     this.configureExperienceRange();
+    
+    // Clear query params
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: {},
+    }).then(() => {
+      // Fetch data after navigation completes
+      this.fetchAllFreelancers();
     });
   }
 
@@ -450,19 +514,23 @@ export class SuperAdminFreelancersComponent {
     this.service.activateDeactivateUser(payload).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.toastService.add({
           summary: 'Success',
           severity: 'success',
-          detail: this.selectedFreelancer.isActive ? 'Freelancer deactivated Successfully' : 'Freelancer activated Successfully'
+          detail: this.selectedFreelancer.isActive ? 'Freelancer deactivated Successfully' : 'Freelancer activated Successfully',
+          life: 5000
         });
         this.selectedFreelancer = null;
         this.ngOnInit();
       }, error: (err: any) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.toastService.add({
           summary: 'Error',
           severity: 'error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       }     
     })
@@ -473,6 +541,7 @@ export class SuperAdminFreelancersComponent {
     this.service.getfreelancerassociatedcompanies(freelancerDetail.userID).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.associateCompanies = res.data;
         if(res.data.totalCount > 0){
           this.associateCompanies.associatedCompanies.forEach((superData: any) => {
@@ -501,13 +570,32 @@ export class SuperAdminFreelancersComponent {
           this.toastService.add({
             summary: 'Not Found',
             severity: 'error',
-            detail: 'No associated companies found.'
+            detail: 'No associated companies found.',
+            life: 5000
           });
         }
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
       }
     })
+  }
+
+  getCurrentPage(): number {
+    // Handle both 0-indexed and 1-indexed first values
+    const adjustedFirst = this.first > 0 ? this.first - 1 : this.first;
+    return Math.floor(adjustedFirst / this.rows) + 1;
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalRecords / this.rows);
+  }
+
+  onCustomPageChange(page: number) {
+    this.first = (page - 1) * this.rows;
+    this.filterForm.get('pageOffSet')?.setValue(page);
+    this.fetchAllFreelancers();
+    this.cdr.detectChanges();
   }
 
   onPageChange(event: any){
@@ -559,19 +647,23 @@ export class SuperAdminFreelancersComponent {
     this.service.approveinterviewer(payload).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'Freelancer approved successfully.'
+          detail: 'Freelancer approved successfully.',
+          life: 5000
         });
         this.selectedFreelancer = null;
         this.ngOnInit();
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
         this.selectedFreelancer = null;
       }
@@ -589,20 +681,24 @@ export class SuperAdminFreelancersComponent {
     this.service.rejectinterviewer(payload).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'Freelancer rejected successfully.'
+          detail: 'Freelancer rejected successfully.',
+          life: 5000
         });
         this.ngOnInit();
         this.rejectMessageBox = false;
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
-        });``
+          detail: this.userService.getErrorMassage(),
+          life: 5000
+        });
       }
     })
   }
@@ -612,11 +708,13 @@ export class SuperAdminFreelancersComponent {
     this.paymentService.checkstripeaccountexists(data.userID).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         if(res.data.status === 'NotCreated' || res.data.status === 'InComplete') {
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
-            detail: "The user's stripe account has not been created!"
+            detail: "The user's stripe account has not been created!",
+            life: 5000
           });
           return;
         } else if(res.data.status === 'Completed'){
@@ -627,10 +725,12 @@ export class SuperAdminFreelancersComponent {
         }
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       }
     })
@@ -681,7 +781,8 @@ export class SuperAdminFreelancersComponent {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Entered amount should be less or equal to the available balance.'
+        detail: 'Entered amount should be less or equal to the available balance.',
+        life: 5000
       });
     }
   }
@@ -698,14 +799,16 @@ export class SuperAdminFreelancersComponent {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Please enter amount to proceed.'
+        detail: 'Please enter amount to proceed.',
+        life: 5000
       });
     } 
     if((Number(this.amount) - 1) < 1){
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Total receivable amount should be more than 0.'
+        detail: 'Total receivable amount should be more than 0.',
+        life: 5000
       });
       return
     } 
@@ -721,18 +824,22 @@ export class SuperAdminFreelancersComponent {
       next: (res: any) => {
         this.showAmtPopup = false;
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.ngOnInit();
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
-          detail: res.message
+          detail: res.message,
+          life: 5000
         });
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
+        this.cdr.detectChanges();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       }
     })
@@ -740,6 +847,8 @@ export class SuperAdminFreelancersComponent {
 
   changePageSize(){
     this.rows = this.filterForm.value.pageSize;
+    this.filterForm.get('pageOffSet')?.setValue(1);
+    // Only use pagination/sorting, not unapplied filters
     this.fetchAllFreelancers();
   }
 

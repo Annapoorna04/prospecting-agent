@@ -89,7 +89,8 @@ export class PlanConfigurationComponent {
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
-          detail: res.message
+          detail: res.message,
+          life: 5000
         });
         this.dialogVisible = false;
       }, error: (err: Error) => {
@@ -97,7 +98,8 @@ export class PlanConfigurationComponent {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
+          life: 5000
         });
       }
     })
@@ -158,6 +160,24 @@ export class PlanConfigurationComponent {
     } else if (item.label == 'Edit') {
       this.router.navigate([`/superAdmin/plan-configuration/edit-plan-configuration/${data.subscriptionID}`]);
     }
+  }
+
+  getCurrentPage(): number {
+    return Math.floor(this.first / this.rows) + 1;
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalRecords / this.rows);
+  }
+
+  onPageChange(page: number) {
+    this.first = (page - 1) * this.rows;
+    this.filterPayload = {
+      searchParameter: this.filterPayload.searchParameter || '',
+      pageNumber: page,
+      pageSize: this.rows
+    };
+    this.getPlanDetails();
   }
 
   pageChange(event: any) {

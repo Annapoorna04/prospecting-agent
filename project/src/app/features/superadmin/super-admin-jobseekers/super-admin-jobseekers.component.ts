@@ -45,7 +45,7 @@ export class SuperAdminJobseekersComponent {
     { value: 30 },
     { value: 40 }
   ]
-  sortByList = [{ name: 'Total experience asc', value: 'Experience_Asc' }, { name: 'Total experience desc', value: 'Experience_Dsc' }];
+  sortByList = [{ name: 'Experience Asc', value: 'Experience_Asc' }, { name: 'Experience Desc', value: 'Experience_Dsc' }];
   selectAllChecked = false;
   numberModal = false
   showExtraLocation: boolean = false;
@@ -149,10 +149,15 @@ export class SuperAdminJobseekersComponent {
       if (Object.keys(params).length) {
         const location = params['location'] ? params['location'].split(',').map(Number) : [];
         const industry = params['industry'] ? params['industry'].split(',').map(Number) : []; 
+        
+        // Parse experience values as numbers
+        const minExp = params['minExp'] && params['minExp'] !== '' ? Number(params['minExp']) : 0;
+        const maxExp = params['maxExp'] && params['maxExp'] !== '' ? Number(params['maxExp']) : null;
+        
         this.viewJobseekerForm.patchValue({
           searchParameter: params['searchParameter'] || '',
-          minExp: params['minExp'] || 0,
-          maxExp: params['maxExp'] || null,
+          minExp: minExp,
+          maxExp: maxExp,
           pageOffSet: params['pageOffSet'] || 1,
           pageSize: params['pageSize'] || 10,
           minSal: params['minSal'] || null,
@@ -225,7 +230,21 @@ export class SuperAdminJobseekersComponent {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seeker-filter", JSON.stringify(this.viewJobseekerForm.value));
     }
-    const viewJobseekerForm = this.viewJobseekerForm.value;
+    const viewJobseekerForm = { ...this.viewJobseekerForm.value };
+    
+    // Ensure search parameter is trimmed
+    if (viewJobseekerForm.searchParameter) {
+      viewJobseekerForm.searchParameter = viewJobseekerForm.searchParameter.trim();
+    }
+    
+    // Ensure experience values are valid numbers
+    if (viewJobseekerForm.minExp !== null && viewJobseekerForm.minExp !== undefined) {
+      viewJobseekerForm.minExp = Number(viewJobseekerForm.minExp);
+    }
+    if (viewJobseekerForm.maxExp !== null && viewJobseekerForm.maxExp !== undefined) {
+      viewJobseekerForm.maxExp = Number(viewJobseekerForm.maxExp);
+    }
+    
     this.superAdminServiceService.getJobseekersData(viewJobseekerForm).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading()
@@ -240,6 +259,12 @@ export class SuperAdminJobseekersComponent {
         this.totalPagesJob = data.data.totalPages;
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
+          
+          // Cap experience at 50 years for display
+          if (formObject.experience && formObject.experience > 50) {
+            formObject.experience = 50;
+          }
+          
           if (formObject?.profilePhoto) {
             this.commonService.getFiles(formObject.profilePhoto).subscribe({
               next: (res: Blob) => {
@@ -536,12 +561,20 @@ export class SuperAdminJobseekersComponent {
 
   onApplyFilterClick() {
     const formValues = JSON.parse(JSON.stringify(this.viewJobseekerForm.value));
+    
+    // Trim search parameter
+    const searchParam = formValues.searchParameter ? formValues.searchParameter.trim() : '';
+    
+    // Ensure experience values are numbers, not strings
+    const minExp = formValues.minExp !== null && formValues.minExp !== undefined ? Number(formValues.minExp) : '';
+    const maxExp = formValues.maxExp !== null && formValues.maxExp !== undefined ? Number(formValues.maxExp) : '';
+    
     const queryParams = {
-      searchParameter: formValues.searchParameter || '',
+      searchParameter: searchParam,
       location: formValues.location?.join(',') || '',
       skills: formValues.skills || '',
-      minExp: formValues.minExp || '',
-      maxExp: formValues.maxExp || '',
+      minExp: minExp,
+      maxExp: maxExp,
       minSal: formValues.minSal || '',
       maxSal: formValues.maxSal || '',
       currentCompany: formValues.currentCompany || '',
@@ -549,15 +582,17 @@ export class SuperAdminJobseekersComponent {
       departmentAndRole: formValues.departmentAndRole || '',
       industry: formValues.industry?.join(',') || '',
     };
+    
+    // Update form with trimmed search parameter
+    this.viewJobseekerForm.get('searchParameter')?.setValue(searchParam);
+    this.viewJobseekerForm.get('pageOffSet')?.setValue(1);
+    
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: queryParams,
+    }).then(() => {
+      this.fetchCandidate();
     });
-
-    this.viewJobseekerForm.get('pageOffSet')?.setValue(1);
-    this.viewJobseekerForm.get('searchParameter')?.setValue(this.viewJobseekerForm.get('searchParameter')?.value.trim());
-    this.fetchCandidate()
-    this.getCheckedLocation(queryParams.location)
   }
 
   onClearFilterClick() {
@@ -598,7 +633,7 @@ export class SuperAdminJobseekersComponent {
   }
 
   deactivePopup(){
-    if(this.selectedId.isActive){
+    if(this.selectedId && this.selectedId.isActive){
       this.deactivationConfirmed = true;
     } else {
       this.onConfirm();
@@ -611,6 +646,22 @@ export class SuperAdminJobseekersComponent {
 
   viewContactDetails(candidate: any) {
     console.log('Contact Details:', candidate?.number || 'N/A', candidate?.email || 'N/A');
+  }
+
+  getCurrentPage(): number {
+    // Handle both 0-indexed and 1-indexed first values
+    const adjustedFirst = this.first > 0 ? this.first - 1 : this.first;
+    return Math.floor(adjustedFirst / this.rows) + 1;
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalRecords / this.rows);
+  }
+
+  onCustomPageChange(page: number) {
+    this.first = (page - 1) * this.rows;
+    this.viewJobseekerForm.get('pageOffSet')?.setValue(page);
+    this.fetchCandidate();
   }
 
   onPageChange(event: any) {
@@ -628,19 +679,21 @@ export class SuperAdminJobseekersComponent {
   }
 
   onConfirm() {
-
     if (this.selectedId != null) {
       this.selectedId.isActive = !this.selectedId.isActive;
       this.fetchBlockCandidate(this.selectedId, event);
     }
     this.deactivationConfirmed = false;
     this.dialogVisible = false;
+    this.deactivationReason = null;
     this.selectedId = null;
   }
   
   onCancel() {
     this.dialogVisible = false;
     this.deactivationConfirmed = false;
+    this.deactivationReason = null;
+    this.selectedId = null;
   }
 
 
@@ -660,7 +713,8 @@ export class SuperAdminJobseekersComponent {
         this.toastService.add({
           summary: 'Success',
           severity: 'success',
-          detail: appliedListData.isActive ? 'Candidate Unblocked Successfully' : 'Candidate Blocked Successfully'
+          detail: appliedListData.isActive ? 'Candidate Unblocked Successfully' : 'Candidate Blocked Successfully',
+          life: 5000
         });
         
         this.loadingService.hideLoading()
@@ -671,6 +725,7 @@ export class SuperAdminJobseekersComponent {
           summary: 'Error',
           severity: 'error',
           detail: 'Failed to fetch Deactivate Data',
+          life: 5000
         });
         this.loadingService.hideLoading()
       },
@@ -685,6 +740,7 @@ export class SuperAdminJobseekersComponent {
           summary: 'Success',
           severity: 'success',
           detail: 'Unblocked Candidate Successfully',
+          life: 5000
         });
         this.loadingService.hideLoading()
 
@@ -694,6 +750,7 @@ export class SuperAdminJobseekersComponent {
           summary: 'Error',
           severity: 'error',
           detail: 'Failed to fetch Activate Data ',
+          life: 5000
         });
         this.loadingService.hideLoading()
       },

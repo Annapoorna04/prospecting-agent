@@ -1,149 +1,746 @@
-.planConfig__title {
-    background: white;
-    box-shadow: 0px 0px 14px #bdd6f1;
-    padding-bottom: 5px;
+// Page Background - Welcome Section Style
+.payment-history-page {
+  background: linear-gradient(135deg, #E8F5E8 0%, #F0F9F0 100%);
+  min-height: 100vh;
+  
+  .page-content {
+    padding: 24px;
+    padding-top: 100px; // Add top padding to avoid conflict with header
+  }
 }
 
-.companyUser__content {
-    padding: 12px 20px;
+.container-fluid {
+  padding: 0 30px;
+  margin-top: 16px; // Additional spacing from header
 }
 
-::ng-deep .p-panel {
-    box-shadow: none;
-
-    .p-panel-header {
-        padding: 0;
-    }
-
-    .p-panel-content {
-        padding: 0;
-    }
-}
-
-.nodata {
-    text-align: center;
-    font-size: 18px;
-    color: #666666;
-}
-
-::ng-deep {
-    .p-tabview-title {
-        font-size: 18px;
-        color: #627E9A;
-    }
-
-    .p-tabview-panels {
-        box-shadow: none !important;
-        padding: unset;
-    }
-
-    .p-tabview {
-        .p-tabview-nav-container .p-tabview-nav-content {
-
-            background: white;
-            box-shadow: 0px 0px 14px #bdd6f1;
-
-            ol,
-            ul {
-                border: unset;
-            }
-        }
-
-        .p-tabview-nav {
-            .p-tabview-ink-bar {
-                left: unset;
-                background-color: #22BD52;
-                bottom: 0 !important;
-                height: 2px !important;
-                top: unset !important;
-            }
-
-            li.p-highlight .p-tabview-nav-link {
-                color: #18B50A;
-                font-weight: 500;
-                font-size: 18px;
-                box-shadow: none !important;
-
-                .p-tabview-title {
-                    color: #18B50A
-                }
-
-                :focus {
-                    box-shadow: none !important;
-                    background-color: rgb(233 252 231);
-                }
-            }
-        }
-    }
-}
-
-.creditBar {
-    width: 520px;
+// Payment History Header
+.payment-history-header {
+  margin-bottom: 24px;
+  
+  .header-top {
     display: flex;
-    gap: 20px;
+    justify-content: space-between;
     align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    
+    .back-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        opacity: 0.8;
+        
+        .material-symbols-outlined {
+          transform: translateX(-4px);
+        }
+      }
+      
+      .material-symbols-outlined {
+        font-size: 28px;
+        color: #101828;
+        transition: transform 0.2s ease;
+      }
+      
+      .page-title {
+        color: #101828;
+        font-family: 'Poppins', sans-serif;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: normal;
+        margin: 0;
+      }
+    }
+    
+    .credit-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 520px;
+      
+      label {
+        white-space: nowrap;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: #101828;
+      }
+      
+      .progress-container {
+        position: relative;
+        flex: 1;
+        min-width: 300px;
+      }
+      
+      .used-points {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 14px;
+        color: #ffffff;
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+        z-index: 2;
+        pointer-events: none;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+      
+      .remaining-points {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 14px;
+        color: #374151;
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+        z-index: 2;
+        pointer-events: none;
+      }
+      
+      .btn-pay-now {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 24px;
+        background: #22BD52;
+        color: #ffffff;
+        border: 1.5px solid #22BD52;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        height: 44px;
+        
+        .material-symbols-outlined {
+          font-size: 20px;
+        }
+        
+        &:hover {
+          background: #1EA84A;
+          border-color: #1EA84A;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(34, 189, 82, 0.25);
+        }
+        
+        &:active {
+          transform: translateY(0);
+        }
+      }
+    }
+  }
 }
 
-.used-points {
-    position: absolute;
-    left: 22px;
-    top: 50%;
-    transform: translatey(-50%);
-    font-size: 20px;
-    color: white;
-    font-weight: 500;
+// Progress Bar Styling - Green Theme
+::ng-deep .custom-progress-bar {
+  height: 36px !important;
+  background-color: #E5E7EB !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  border: 1px solid #D1D5DD !important;
+  
+  .p-progressbar-value {
+    background: linear-gradient(90deg, #22BD52 0%, #1EA84A 100%) !important;
+    border-radius: 8px !important;
+  }
 }
 
-.remaining-points {
-    position: absolute;
-    right: 22px;
-    top: 50%;
-    transform: translatey(-50%);
-    font-size: 20px;
-    color: white;
-    font-weight: 500;
+// Payment History Container
+.payment-history-container {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
 }
 
-:host ::ng-deep .p-progressbar .used-points {
-    background: #FF6C00;
-}
-
-.progress-container {
-    position: relative;
-    width: 100%;
-}
-
-.custom-progress-bar {
-    height: 36px !important;
-    background-color: #ff9800 !important;
-    /* Orange for used points */
-    position: relative;
-}
-
-.custom-progress-bar .p-progressbar-value {
-    background: #FF6C00 !important;
-    /* Green for remaining points */
-}
-
-.add-plan {
-    align-items: center;
-    justify-content: center;
-    border-radius: 5px;
-    background: #22BD52;
+// Modern Tabs Styling
+::ng-deep .modern-tabs {
+  .p-tabview-nav-container {
+    background: #ffffff;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 0 24px;
+  }
+  
+  .p-tabview-nav {
+    background: transparent;
     border: none;
-    height: max-content;
+    
+    li {
+      margin-right: 32px;
+      
+      .p-tabview-nav-link {
+        padding: 16px 0;
+        font-family: 'Poppins', sans-serif;
+        font-size: 16px;
+        font-weight: 500;
+        color: #667085;
+        border: none;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+        
+        &:focus {
+          box-shadow: none;
+        }
+      }
+      
+      &.p-highlight {
+        .p-tabview-nav-link {
+          color: #22BD52;
+          border-bottom-color: #22BD52;
+          font-weight: 600;
+        }
+      }
+    }
+    
+    .p-tabview-ink-bar {
+      display: none;
+    }
+  }
+  
+  .p-tabview-panels {
+    padding: 0;
+    background: transparent;
+  }
 }
 
-@media screen and (max-width: 700px) {
-    .creditBar {
-        flex-wrap: wrap !important;
-        width: 80% !important;
+.tab-content {
+  padding: 24px;
+}
+
+// Header Section with Search
+.header-section {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #E5E7EB;
+  margin-bottom: 20px;
+  
+  .search-bar-container {
+    max-width: 400px;
+    
+    .p-input-icon-left {
+      position: relative;
+      width: 100%;
+      
+      .pi-search {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #627E9A;
+        font-size: 16px;
+        z-index: 1;
+      }
+      
+      input {
+        width: 100%;
+        padding: 10px 12px 10px 40px;
+        border: 1px solid #E5E7EB;
+        border-radius: 24px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        color: #616161;
+        transition: all 0.3s ease;
+        background: #ffffff;
+        
+        &::placeholder {
+          color: #797979;
+          font-size: 14px;
+        }
+        
+        &:focus {
+          outline: none;
+          border-color: #22BD52;
+          box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+        }
+      }
     }
-    .credit-balance-search {
-        flex-direction: column !important;
-        align-items: start !important;
+  }
+}
+
+// Table Container
+.table-container {
+  background: #ffffff;
+  overflow: hidden;
+}
+
+// Table Styling - Modern Design
+::ng-deep .table {
+  .p-datatable-thead > tr > th {
+    background-color: #F9FAFB;
+    border: none;
+    border-bottom: 1px solid #E5E7EB;
+    color: #667085;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: normal;
+    text-align: left;
+    padding: 16px 24px;
+    white-space: nowrap;
+    
+    &:first-child {
+      padding-left: 24px;
     }
-    .main-credit-search {
-        width: 100% !important;
+  }
+  
+  .p-datatable-tbody > tr {
+    border-bottom: 1px solid #F3F4F6;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: #F9FAFB;
     }
+    
+    &:last-child {
+      border-bottom: none;
+    }
+    
+    > td {
+      border: none;
+      padding: 16px 24px;
+      text-align: left;
+      vertical-align: middle;
+      color: #101828;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 130%;
+      
+      &:first-child {
+        padding-left: 24px;
+      }
+    }
+  }
+  
+  .p-datatable-emptymessage {
+    td {
+      padding: 40px 20px;
+      text-align: center;
+      color: #667085;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+}
+
+// Status Badge Styling
+.status-success {
+  color: #22BD52 !important;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-pending {
+  color: #FF9500 !important;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-failed {
+  color: #DC3545 !important;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-cancelled {
+  color: #6B7280 !important;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-scheduled {
+  color: #007AFF !important;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-completed {
+  color: #22BD52 !important;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+// Pagination Container
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px 24px;
+  border-top: 1px solid #E5E7EB;
+  margin-top: 16px;
+  
+  ::ng-deep app-custom-pagination {
+    width: 100%;
+    
+    .custom-pagination {
+      ul {
+        display: flex;
+        list-style: none;
+        padding: 0 !important;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        gap: 8px;
+      }
+      
+      li {
+        margin: 0;
+        cursor: pointer;
+        padding: 6px 12px;
+        border-radius: 6px;
+        color: #374151;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        transition: all 0.2s ease;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        
+        &.active {
+          background: #f3f4f6;
+          color: #111827;
+          font-weight: 500;
+        }
+        
+        &.disabled {
+          color: #9ca3af;
+          pointer-events: none;
+          background: transparent;
+          
+          .arrow-icon {
+            opacity: 0.5;
+            filter: grayscale(100%);
+          }
+        }
+        
+        &.ellipsis {
+          cursor: default;
+          color: #9ca3af;
+          background: transparent;
+        }
+        
+        &:not(.active):not(.disabled):not(.ellipsis):hover {
+          background: #e5e7eb;
+        }
+      }
+      
+      .arrow-icon {
+        width: 18px;
+        height: 18px;
+        margin: 0 4px;
+        vertical-align: middle;
+        transition: opacity 0.2s ease, filter 0.2s ease;
+      }
+      
+      li:first-child {
+        margin-right: auto;
+        
+        .arrow-icon {
+          margin-right: 6px;
+          margin-left: 0;
+        }
+      }
+      
+      li:last-child {
+        margin-left: auto;
+        
+        .arrow-icon {
+          margin-left: 6px;
+          margin-right: 0;
+        }
+      }
+    }
+  }
+}
+
+// Payment Dialog Styling
+.payment-dialog-content {
+  padding: 0;
+  
+  .total-amount-section {
+    background: #F9FAFB;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #E5E7EB;
+    
+    .amount-icon {
+      img {
+        width: 60px;
+        height: 60px;
+      }
+    }
+    
+    .amount-label {
+      color: #8E8E93;
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+    }
+    
+    .amount-value {
+      color: #22BD52;
+      font-family: 'Poppins', sans-serif;
+      font-size: 40px;
+      font-weight: 600;
+    }
+  }
+  
+  .amount-input-section {
+    margin-bottom: 24px;
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #101828;
+    }
+    
+    ::ng-deep .p-inputnumber {
+      width: 100%;
+      
+      .p-inputnumber-input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #D0D5DD;
+        border-radius: 8px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        
+        &:focus {
+          outline: none;
+          border-color: #22BD52;
+          box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+        }
+      }
+    }
+  }
+  
+  .calculation-section {
+    background: #F9FAFB;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    border: 1px solid #E5E7EB;
+    
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      color: #374151;
+      
+      &.total-row {
+        border-top: 1px solid #E5E7EB;
+        margin-top: 8px;
+        padding-top: 12px;
+        font-weight: 600;
+        color: #101828;
+        
+        .total-value {
+          color: #22BD52;
+          font-size: 16px;
+        }
+      }
+      
+      .calc-value {
+        font-weight: 500;
+        color: #101828;
+      }
+    }
+  }
+  
+  .bank-details-section {
+    margin-bottom: 24px;
+    
+    .section-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #101828;
+      margin-bottom: 16px;
+    }
+    
+    .bank-account-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid #D1D1D6;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        border-color: #22BD52;
+        background: #F9FAFB;
+      }
+      
+      .bank-info {
+        flex: 1;
+        
+        .account-name {
+          font-family: 'Poppins', sans-serif;
+          font-size: 14px;
+          font-weight: 500;
+          color: #101828;
+          margin-bottom: 4px;
+        }
+        
+        .bank-name {
+          font-family: 'Poppins', sans-serif;
+          font-size: 13px;
+          font-weight: 400;
+          color: #667085;
+        }
+      }
+      
+      .bank-radio {
+        margin-left: 16px;
+      }
+    }
+  }
+  
+  .remarks-section {
+    margin-bottom: 24px;
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #101828;
+      
+      .mandatory {
+        color: #DC3545;
+        margin-left: 4px;
+      }
+    }
+    
+    .remarks-input {
+      width: 100%;
+      border: 1px solid #D0D5DD;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      resize: vertical;
+      
+      &:focus {
+        outline: none;
+        border-color: #22BD52;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+      }
+    }
+  }
+}
+
+.dialog-footer {
+  display: flex !important;
+  gap: 12px !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.button-cancel {
+  border-radius: 24px !important;
+  background: #ffffff !important;
+  color: #22BD52 !important;
+  border: 1.5px solid #22BD52 !important;
+  padding: 12px 32px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  min-width: 130px !important;
+  height: 44px !important;
+  transition: all 0.3s ease !important;
+  
+  &:hover {
+    background: #22BD52 !important;
+    color: #ffffff !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(34, 189, 82, 0.25) !important;
+  }
+  
+  &:active {
+    transform: translateY(0) !important;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .container-fluid {
+    padding: 0 16px;
+  }
+  
+  .payment-history-header {
+    .header-top {
+      flex-direction: column;
+      align-items: flex-start;
+      
+      .credit-bar {
+        width: 100%;
+        min-width: auto;
+        flex-wrap: wrap;
+        
+        .progress-container {
+          min-width: auto;
+          width: 100%;
+        }
+        
+        .btn-pay-now {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+  }
+  
+  .header-section {
+    .search-bar-container {
+      max-width: 100%;
+    }
+  }
+  
+  ::ng-deep .table {
+    .p-datatable-thead > tr > th,
+    .p-datatable-tbody > tr > td {
+      padding: 12px 16px;
+      font-size: 12px;
+    }
+  }
+  
+  .payment-dialog-content {
+    .total-amount-section {
+      padding: 20px;
+      
+      .amount-value {
+        font-size: 32px;
+      }
+    }
+  }
+}
+
+:host ::ng-deep .sticky-top {
+  position: unset;
 }

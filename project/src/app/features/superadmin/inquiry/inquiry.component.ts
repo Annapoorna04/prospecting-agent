@@ -101,6 +101,25 @@ export class InquiryComponent {
     },
     )
   }
+  getCurrentPage(): number {
+    return this.searchForm.controls['pageOffSet'].value || 1;
+  }
+
+  getTotalPages(): number {
+    const pageSize = this.searchForm.controls['pageSize'].value || 10;
+    return Math.ceil(this.totalCount / pageSize);
+  }
+
+  onCustomPageChange(page: number) {
+    const pageSize = this.searchForm.controls['pageSize'].value || 10;
+    this.first = (page - 1) * pageSize;
+    this.searchForm.patchValue({
+      pageOffSet: page,
+      pageSize: pageSize
+    });
+    this.fetchEnquiryData();
+  }
+
   onPageChange(event: any) {
     this.first = event.page * event.rows; 
     this.searchForm.patchValue({

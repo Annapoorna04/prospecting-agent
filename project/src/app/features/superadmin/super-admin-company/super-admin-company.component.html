@@ -23,12 +23,14 @@
                 <i class="pi pi-search"></i>
                 <ng-container *ngIf="activeIndex === 0; else registeredSearch">
                   <input pInputText type="text" [(ngModel)]="filterPayload.searchParameter"
-                    placeholder="Search by Company Name/Location" style="padding-right: 35px;" />
+                    placeholder="Search by Company Name/Location" style="padding-right: 35px;"
+                    (keyup.enter)="onSearchKeyPress($event)" />
                 </ng-container>
 
                 <ng-template #registeredSearch>
                   <input pInputText type="text" [(ngModel)]="filterRegisteredPayload.searchParameter"
-                    placeholder="Search by Company Name/Location" style="padding-right: 35px;" />
+                    placeholder="Search by Company Name/Location" style="padding-right: 35px;"
+                    (keyup.enter)="onSearchKeyPress($event)" />
                 </ng-template>
               </div>
               <hr>
@@ -151,64 +153,52 @@
                   <div>
 
                     <p-tabView [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
-                      <div class="tile dashboard mt-2">
-                        <!-- Header Row -->
-                        <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
-                          <!-- Select All Checkbox and Bulk Action -->
-                          <div class="d-flex flex-row align-items-center flex-wrap" style="gap: 10px;">
-                            <!-- Select All Checkbox -->
-                            <div class="d-flex align-items-center" style="gap: 4px;">
-                              <p-checkbox [(ngModel)]="selectAllState" [ngModelOptions]="{standalone: true}"
-                                [binary]="true" inputId="selectAllCheckbox" (onChange)="onSelectAll($event)">
-                              </p-checkbox>
-                              <label for="selectAllCheckbox" style="white-space: nowrap;">Select All</label>
-                            </div>
+                      <p-tabPanel header="Companies">
+                        <!-- Single outer container for all cards including select all -->
+                        <div class="tile companies-container">
+                          <!-- Header Row - Select All Section -->
+                          <div class="dashboard-header-section">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                              <!-- Select All Checkbox and Bulk Action -->
+                              <div class="d-flex flex-row align-items-center flex-wrap" style="gap: 10px;">
+                                <!-- Select All Checkbox -->
+                                <div class="d-flex align-items-center" style="gap: 4px;">
+                                  <p-checkbox [(ngModel)]="selectAllState" [ngModelOptions]="{standalone: true}"
+                                    [binary]="true" inputId="selectAllCheckbox" (onChange)="onSelectAll($event)">
+                                  </p-checkbox>
+                                  <label for="selectAllCheckbox" style="white-space: nowrap;">Select All</label>
+                                </div>
+                              </div>
 
-                            <!-- Bulk Action Dropdown -->
-                            <!-- <div>
-                                          <hb-dropdown 
-                                            [options]="bulkActionOptions" 
-                                            [optionLabel]="'name'" 
-                                            [optionValue]="'value'" 
-                                            [control]="filterFormGroup.controls.bulkAction" 
-                                            [showClear]="false" 
-                                            style="width: 150px;" 
-                                            placeholder="Bulk action">
-                                          </hb-dropdown>
-                                        </div> -->
-                          </div>
+                              <!-- Show and Sort By Options -->
+                              <div class="d-flex align-items-center flex-wrap" style="gap: 20px;">
+                                <!-- Show Dropdown -->
+                                <div class="d-flex flex-row align-items-center" style="gap: 10px;">
+                                  <span>Show</span>
+                                  <hb-dropdown [options]="pageSizeOption" [optionLabel]="'name'" [optionValue]="'value'"
+                                    [control]="filterFormGroup.controls.pageSize"  [showClear]="false" style="width: 100px;"
+                                    (onChange)="onPageSizeChange($event)">
+                                  </hb-dropdown>
+                                </div>
 
-                          <!-- Show and Sort By Options -->
-                          <div class="d-flex align-items-center flex-wrap" style="gap: 20px;">
-                            <!-- Show Dropdown -->
-                            <div class="d-flex flex-row align-items-center" style="gap: 10px;">
-                              <span>Show</span>
-                              <hb-dropdown [options]="pageSizeOption" [optionLabel]="'name'" [optionValue]="'value'"
-                                [control]="filterFormGroup.controls.pageSize"  [showClear]="false" style="width: 100px;"
-                                (onChange)="onPageSizeChange($event)">
-                              </hb-dropdown>
-                            </div>
-
-                            <!-- Sort By Dropdown -->
-                            <div class="d-flex flex-row align-items-center" style="gap: 10px;">
-                              <span>Sort by</span>
-                              <hb-dropdown [options]="sortByOption" [optionLabel]="'name'" [optionValue]="'value'"
-                                [control]="filterFormGroup.controls.sortBy" [showClear]="false" style="width: 150px;"
-                                (onChange)="onChangeSortBy($event,activeIndex)">
-                              </hb-dropdown>
+                                <!-- Sort By Dropdown -->
+                                <div class="d-flex flex-row align-items-center" style="gap: 10px;">
+                                  <span>Sort by</span>
+                                  <hb-dropdown [options]="sortByOption" [optionLabel]="'name'" [optionValue]="'value'"
+                                    [control]="filterFormGroup.controls.sortBy" [showClear]="false" style="width: 150px;"
+                                    (onChange)="onChangeSortBy($event,activeIndex)">
+                                  </hb-dropdown>
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </div>
 
-                      <p-tabPanel header="Subscribed">
-                        <div *ngIf="!subCompanyList?.length" class="mb-3 mt-3 nodata">
-                          No Data Found.
-                        </div>
+                          <!-- Company Cards List -->
+                          <div *ngIf="!subCompanyList?.length" class="nodata">
+                            No Data Found.
+                          </div>
 
-                        <div *ngFor="let data of subCompanyList" class="tile"
-                          style="position: relative; margin: 10px 0px;">
-                          <div class="company-card">
+                          <div *ngFor="let data of subCompanyList" class="company-card">
                             <!-- Checkbox, logo, and company information -->
                             <div class="d-flex align-items-center me-auto info-detail">
                               <!-- Checkbox -->
@@ -264,21 +254,17 @@
                                     </p>
                                   </div>
                                   <div class="col-md-6">
-                                    <p class="mb-0 text-muted d-flex align-items-center">
-                                      <i class="me-1">
-                                        <img src="../../../../assets/icons/akar-icons_location.svg" alt="location" srcset="">
-                                      </i> 
-                                      <span  style="margin-left: -25px;" >
-                                        {{ data.location }}
-                                      </span>
-                                    </p>
+                                    <div class="location-container">
+                                      <img src="../../../../assets/icons/akar-icons_location.svg" alt="location">
+                                      <span>{{ data.location || 'Location not specified' }}</span>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
 
 
                               <!-- Triple-dot Menu -->
-                              <div class="ms-auto" style="position: relative; top:-40px">
+                              <div class="ms-auto">
                                 <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
 
                                   <ng-template pTemplate="items" let-item>
@@ -319,13 +305,51 @@
 
 
                       <p-tabPanel header="Registration Pending">
-                        <div *ngIf="!registerPendingCompanyList?.length" class="mb-3 mt-3 nodata">
-                          No Data Found.
-                        </div>
+                        <!-- Single outer container for all cards including select all -->
+                        <div class="tile companies-container">
+                          <!-- Header Row - Select All Section -->
+                          <div class="dashboard-header-section">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                              <!-- Select All Checkbox and Bulk Action -->
+                              <div class="d-flex flex-row align-items-center flex-wrap" style="gap: 10px;">
+                                <!-- Select All Checkbox -->
+                                <div class="d-flex align-items-center" style="gap: 4px;">
+                                  <p-checkbox [(ngModel)]="selectAllState" [ngModelOptions]="{standalone: true}"
+                                    [binary]="true" inputId="selectAllCheckboxReg" (onChange)="onSelectAll($event)">
+                                  </p-checkbox>
+                                  <label for="selectAllCheckboxReg" style="white-space: nowrap;">Select All</label>
+                                </div>
+                              </div>
 
-                        <div *ngFor="let data of registerPendingCompanyList" class="tile"
-                          style="position:relative; margin: 10px 0px;">
-                          <div class="company-card">
+                              <!-- Show and Sort By Options -->
+                              <div class="d-flex align-items-center flex-wrap" style="gap: 20px;">
+                                <!-- Show Dropdown -->
+                                <div class="d-flex flex-row align-items-center" style="gap: 10px;">
+                                  <span>Show</span>
+                                  <hb-dropdown [options]="pageSizeOption" [optionLabel]="'name'" [optionValue]="'value'"
+                                    [control]="filterFormGroup.controls.pageSize"  [showClear]="false" style="width: 100px;"
+                                    (onChange)="onPageSizeChange($event)">
+                                  </hb-dropdown>
+                                </div>
+
+                                <!-- Sort By Dropdown -->
+                                <div class="d-flex flex-row align-items-center" style="gap: 10px;">
+                                  <span>Sort by</span>
+                                  <hb-dropdown [options]="sortByOption" [optionLabel]="'name'" [optionValue]="'value'"
+                                    [control]="filterFormGroup.controls.sortBy" [showClear]="false" style="width: 150px;"
+                                    (onChange)="onChangeSortBy($event,activeIndex)">
+                                  </hb-dropdown>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Company Cards List -->
+                          <div *ngIf="!registerPendingCompanyList?.length" class="nodata">
+                            No Data Found.
+                          </div>
+
+                          <div *ngFor="let data of registerPendingCompanyList" class="company-card">
                             <!-- Checkbox, logo, and company information -->
                             <div class="d-flex align-items-center me-auto info-detail">
                               <!-- Checkbox -->
@@ -382,21 +406,16 @@
                                     </p>
                                   </div>
                                   <div class="col-md-6">
-                                    <p class="mb-0 text-muted d-flex align-items-center" >
-                                      <i class=" me-1">
-                                        <img src="../../../../assets/icons/akar-icons_location.svg" alt="location" srcset="">
-                                      </i> 
-                                      <span style="margin-left: -25px;">
-                                        {{ data.location }}
-                                      </span>
-                                        
-                                    </p>
+                                    <div class="location-container">
+                                      <img src="../../../../assets/icons/akar-icons_location.svg" alt="location">
+                                      <span>{{ data.location || 'Location not specified' }}</span>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
 
                               <!-- Triple-dot Menu -->
-                              <div class="ms-auto" style="position: relative; top:-40px">
+                              <div class="ms-auto">
                                 <p-menu #menu [model]="data.menuList" [popup]="true" [appendTo]="block">
                                   <ng-template pTemplate="reminder" let-reminder>
                                     <div class="options" style="cursor: pointer;"
@@ -434,13 +453,19 @@
           
           <div style="position: absolute; top: 10%; right: 2%;">
           </div>
-          <div class="d-flex justify-content-center mb-2">
-            <p-paginator *ngIf="activeIndex === 0" (onPageChange)="onPageSubChange($event)" [first]="firstSubscription" 
-              [rows]="rowsSubscription" [totalRecords]='subscribeResponse?.totalRecords'>
-            </p-paginator>
-            <p-paginator *ngIf="activeIndex === 1" (onPageChange)="onPageSubChange($event)" [first]="firstRegistration"
-              [rows]="rowsRegistration" [totalRecords]="registerResponse?.totalRecords">
-            </p-paginator>
+          <div class="pagination-container">
+            <app-custom-pagination 
+              *ngIf="activeIndex === 0" 
+              [currentPage]="getCurrentPageSubscription()" 
+              [totalPages]="getTotalPagesSubscription()" 
+              (pageChange)="onCustomPageChangeSubscription($event)">
+            </app-custom-pagination>
+            <app-custom-pagination 
+              *ngIf="activeIndex === 1" 
+              [currentPage]="getCurrentPageRegistration()" 
+              [totalPages]="getTotalPagesRegistration()" 
+              (pageChange)="onCustomPageChangeRegistration($event)">
+            </app-custom-pagination>
           </div>
         </div>
       </div>
@@ -460,38 +485,34 @@
   </p-footer>
 </p-dialog>
 
-<p-dialog [(visible)]="deactiveConfirmation" [breakpoints]="{ '960px': '65vw', '600px': '80vw' }" [style]="{ width: '40vw' }"
-  header="Confirmation" [draggable]="false" [resizable]="false" [modal]="true">
-  
-  <div class="text-center">
-    @if (this.deactivationConfirmed && this.selectedCompany.status.toLowerCase() === 'active') {
-      <div class="mt-3">
-        <span style="font-weight: 500;">Please provide a reason for deactivation.</span>
-      </div>
-      <textarea class="mt-2" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="deactivationReason"></textarea>
-    } @else {
-      <div class="mt-3">
-        <img src="assets/icons/fail.png" alt="fail">
-      </div>
-      <div style="font-size: 22px; font-weight: 500;" class="mt-4">
-        {{confirmationMessage}}
-      </div>
-    }
-  </div>
-
-  <p-footer>
-    <div class="mx-auto mt-3 mb-3" style="width: fit-content;">
-      <button class="me-2 p-button-outlined p-button-danger" type="button" pButton icon="pi pi-times" label="Cancel" 
-        (click)="deactiveConfirmation = false; deactivationConfirmed = false"></button>
-      
-      @if (this.deactivationConfirmed && this.selectedCompany?.status?.toLowerCase() === 'active') {
-        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Deactivate" 
-          (click)="onConfirm()"></button>
-      } @else {
-        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" 
-          (click)="deactivePopup()"></button>
-      }
+<p-dialog header="Confirmation" [(visible)]="deactiveConfirmation" [closable]="true" [modal]="true"
+  [style]="{ width: '480px' }" [draggable]="false" [resizable]="false"
+  (onHide)="deactiveConfirmation = false; deactivationConfirmed = false; deactivationReason = ''">
+  @if (this.deactivationConfirmed && this.selectedCompany.status.toLowerCase() === 'active') {
+    <div class="mt-3">
+      <span style="font-weight: 500;">Please provide a reason for deactivation.</span>
     </div>
+    <textarea class="mt-2" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="deactivationReason"
+      placeholder="Enter the reason for deactivation..."></textarea>
+  } @else {
+    <div class="mt-2 d-flex justify-content-center">
+      <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
+        style="width: 186px; height: 186px; margin-bottom: 20px;">
+    </div>
+    <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">
+      {{confirmationMessage}}
+    </span>
+  }
+  <p-footer class="dialog-footer">
+    <button class="button-cancel" type="button" pButton label="Cancel" 
+      (click)="deactiveConfirmation = false; deactivationConfirmed = false; deactivationReason = ''"></button>
+    @if (this.deactivationConfirmed && this.selectedCompany?.status?.toLowerCase() === 'active') {
+      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Deactivate" 
+        (click)="onConfirm()" [disabled]="!deactivationReason || deactivationReason.trim().length === 0"></button>
+    } @else {
+      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" 
+        (click)="deactivePopup()"></button>
+    }
   </p-footer>
 </p-dialog>
 
