@@ -124,14 +124,17 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (this.isBrowser && !this.isLoggedOut) {
       this.showBrowserRecommendation = !this.isChromeBrowser();
 
-      if (sessionStorage.getItem('status')) {
+      if (isPlatformBrowser(this.platformId) && sessionStorage.getItem('status')) {
+        const statusMessage = sessionStorage.getItem('status');
         setTimeout(() => {
           this.toastService.add({
             summary: 'Session Expired!',
             severity: 'error',
-            detail: sessionStorage.getItem('status') || 'Please login again'
+            detail: statusMessage || 'Please login again'
           });
-          sessionStorage.removeItem('status');
+          if (isPlatformBrowser(this.platformId)) {
+            sessionStorage.removeItem('status');
+          }
         });
       }
 

@@ -11,6 +11,7 @@ import { saveAs } from 'file-saver';
 import { Calendar } from 'primeng/calendar';
 import { UserService } from '../../../shared/services/user.service';
 import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-bulk-upload',
@@ -35,12 +36,14 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     // Parse login data from localStorage
-    const loginDataString = localStorage.getItem('loginData');
-    if (loginDataString) {
-      try {
-        this.loginData = JSON.parse(loginDataString);
-      } catch (e) {
-        this.loginData = null;
+    if (isPlatformBrowser(this.platformId)) {
+      const loginDataString = localStorage.getItem('loginData');
+      if (loginDataString) {
+        try {
+          this.loginData = JSON.parse(loginDataString);
+        } catch (e) {
+          this.loginData = null;
+        }
       }
     }
   }

@@ -266,6 +266,9 @@ export class UserService {
   }
 
   clearSessionStorageExcept(keysToKeep: string[]) {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     // Store the values of the keys you want to keep
     const valuesToKeep: any = {};
     keysToKeep.forEach(key => {
