@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { filter, take, Observable, map, of } from 'rxjs';
+import { filter, take, Observable, map, of, catchError, shareReplay, finalize } from 'rxjs';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
@@ -613,9 +613,48 @@ export class JobPostService {
     return this.http.get<TJobPostNewResponse[]>(url);
   }
 
+  private static jobPostCache: Map<number, TJobPostDetailView> = new Map();
+  private static jobPostInFlight: Map<number, Observable<TJobPostDetailView>> = new Map();
+
   getJobPostByJobPostId(jobPostID: number): Observable<TJobPostDetailView> {
+    const normalizedJobPostID = typeof jobPostID === 'string' ? parseInt(jobPostID, 10) : Number(jobPostID);
+    
+    if (JobPostService.jobPostCache.has(normalizedJobPostID)) {
+      return new Observable(observer => {
+        observer.next(JobPostService.jobPostCache.get(normalizedJobPostID)!);
+        observer.complete();
+      });
+    }
+
+    const existingRequest = JobPostService.jobPostInFlight.get(normalizedJobPostID);
+    if (existingRequest) {
+      return existingRequest;
+    }
+
     const url = `${environment.aggBaseUrl}/JobPosting/getbypostingid`;
-    return this.http.get<TJobPostDetailView>(url, { params: { jobPostID } });
+    
+    const request$ = this.http.get<TJobPostDetailView>(url, { params: { jobPostID: normalizedJobPostID } }).pipe(
+      shareReplay(1),
+      map((response: TJobPostDetailView) => {
+        JobPostService.jobPostCache.set(normalizedJobPostID, response);
+        return response;
+      }),
+      catchError(error => {
+        JobPostService.jobPostInFlight.delete(normalizedJobPostID);
+        throw error;
+      }),
+      finalize(() => {
+        setTimeout(() => {
+          if (JobPostService.jobPostCache.has(normalizedJobPostID)) {
+            JobPostService.jobPostInFlight.delete(normalizedJobPostID);
+          }
+        }, 100);
+      })
+    );
+
+    JobPostService.jobPostInFlight.set(normalizedJobPostID, request$);
+    
+    return request$;
   }
 
   getJobPostByJobPostIdClient(

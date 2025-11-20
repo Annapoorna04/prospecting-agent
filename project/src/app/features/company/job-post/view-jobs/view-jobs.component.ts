@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild, ElementRef, AfterViewInit, AfterViewChecked } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild, ElementRef, AfterViewInit, AfterViewChecked, OnDestroy } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,7 +11,7 @@ import {
   IJobPostQualificationControls,
   IJobPostSkill,
 } from '../models/job-post.model';
-import { forkJoin, map, take, switchMap, Observable, EMPTY } from 'rxjs';
+import { forkJoin, map, take, switchMap, Observable, EMPTY, Subscription, distinctUntilChanged } from 'rxjs';
 import { ICity, IMasterData, IQualification, ISpecialization, IState } from '../../../../shared/models/master-data.model';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { EditJobModalTypes } from '../constants/job-post-constants';
@@ -30,20 +30,19 @@ import { CandidateService } from '../../../candidate/candidate.service';
 import { isPlatformBrowser } from '@angular/common';
 import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
 import { CurrencyCode } from '../enums/job-masters-enum';
-
 @Component({
   selector: 'hb-view-jobs',
   templateUrl: './view-jobs.component.html',
-  styleUrls: ['./view-jobs.component.scss'],
+  styleUrls: [ './view-jobs.component.scss' ],
 })
-export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecked {
+export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
   @Input() user: string = 'company';
   @Input() isApplied: boolean = false;
   @Input() clientPage: boolean = false;
   @Input() set showEditJobs(value: boolean) {
     this._showEditJobs = value;
     if (value) {
-      this.hasScrolledToEditJobs = false; // Reset scroll flag when showing
+      this.hasScrolledToEditJobs = false;
     }
   }
   get showEditJobs(): boolean {
@@ -59,28 +58,23 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
   private _editJobsSection!: ElementRef;
   showResumePopup = false
   private hasScrolledToEditJobs: boolean = false;
-
-  // Job Summary Statistics
   totalCandidatesApplied: number = 0;
   weeklyCandidatesApplied: number = 0;
   shortlistedCount: number = 0;
   interviewScheduledCount: number = 0;
   averageResponseDays: number = 0;
-
-  // Right Side Rectangle Statistics
   applicationPendingApproval: number = 0;
   interviewPendingFeedback: number = 0;
   interviewPendingFinalResults: number = 0;
-  appliedStatusCount: number = 0; // Count of candidates with "Applied" status
-
+  appliedStatusCount: number = 0;
   isJobExpired: boolean = false;
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData: any = null;
   currencyCodeMap: Record<string, CurrencyCode> = {
-    [CurrencyCode.USD]: CurrencyCode.USD,
-    [CurrencyCode.INR]: CurrencyCode.INR,
-    [CurrencyCode.AED]: CurrencyCode.AED,
+    [ CurrencyCode.USD ]: CurrencyCode.USD,
+    [ CurrencyCode.INR ]: CurrencyCode.INR,
+    [ CurrencyCode.AED ]: CurrencyCode.AED,
     '1': CurrencyCode.USD,
     '2': CurrencyCode.INR,
     '3': CurrencyCode.AED,
@@ -107,7 +101,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
   activeTabIndex = 0
   activeTabSubIndex = 1
   isTabRefreshing = false
-  jobDataMap: { [key: string]: { [key: number]: string } } = {
+  jobDataMap: { [ key: string ]: { [ key: number ]: string } } = {
     payScalePeriodsMap: {
       1: 'Daily',
       2: 'Hourly',
@@ -202,29 +196,27 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     country: 0,
     mobile: []
   }
-
   images = {
     nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
-
   quillConfig = {
     toolbar: {
       container: [
-        ['bold', 'italic', 'underline', 'strike'],
-        ['blockquote', 'code-block'],
-        [{ 'header': [1, 2, 3, 4] }],
-        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-        [{ 'script': 'sub' }, { 'script': 'super' }],
-        [{ 'indent': '-1' }, { 'indent': '+1' }],
-        [{ 'direction': 'rtl' }],
-        [{ 'size': ['small', false, 'large', 'huge'] }],
-        [{ 'color': [] }, { 'background': [] }],
-        [{ 'font': [] }],
-        [{ 'align': [] }],
-        ['clean'],
-        ['link'],
-        ['image']
+        [ 'bold', 'italic', 'underline', 'strike' ],
+        [ 'blockquote', 'code-block' ],
+        [ { 'header': [ 1, 2, 3, 4 ] } ],
+        [ { 'list': 'ordered' }, { 'list': 'bullet' } ],
+        [ { 'script': 'sub' }, { 'script': 'super' } ],
+        [ { 'indent': '-1' }, { 'indent': '+1' } ],
+        [ { 'direction': 'rtl' } ],
+        [ { 'size': [ 'small', false, 'large', 'huge' ] } ],
+        [ { 'color': [] }, { 'background': [] } ],
+        [ { 'font': [] } ],
+        [ { 'align': [] } ],
+        [ 'clean' ],
+        [ 'link' ],
+        [ 'image' ]
       ],
     }
   }
@@ -236,7 +228,9 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
   showFullDescription: boolean = false;
   showViewMore: boolean = false;
   readonly DESCRIPTION_TRUNCATE_LENGTH = 300;
-
+  private subscriptions: Subscription[] = [];
+  private isInitialized: boolean = false;
+  private isRefreshing: boolean = false;
   constructor(
     private store: Store<IAppState>,
     private activatedRoute: ActivatedRoute,
@@ -255,14 +249,11 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     this.companyID = this.clientPage ? null : this.userService.getLoginData()
     this.companyID = this.clientPage ? null : this.companyID.companyID
     this.loginData = this.clientPage ? null : this.userService.getLoginData()
-
-    // Initialize the form in constructor
     this.applyForm = new FormGroup({
-      email: new FormControl({ value: null, disabled: true }, [Validators.required, Validators.email]),
-      mobile: new FormControl({ value: null, disabled: true }, [Validators.required]),
+      email: new FormControl({ value: null, disabled: true }, [ Validators.required, Validators.email ]),
+      mobile: new FormControl({ value: null, disabled: true }, [ Validators.required ]),
     });
   }
-
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       let data: any = localStorage.getItem('hiperbrains-state');
@@ -290,84 +281,70 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         this.initializeJobData();
       }
     }
-
-    // Initialize job summary statistics
     this.initializeJobSummaryStats();
-
-    // Auto-scroll to edit-jobs section if showEditJobs is true
     if (this.showEditJobs) {
       setTimeout(() => {
         this.scrollToEditJobs();
       }, 500);
     }
   }
-
   ngAfterViewInit() {
-    // Check if we need to scroll to edit-jobs section after view is initialized
     if (this.showEditJobs) {
-      // Use a longer delay to ensure the component is fully rendered
       setTimeout(() => {
         this.scrollToEditJobs();
       }, 800);
     }
   }
-
   ngAfterViewChecked() {
-    // This will be called after every change detection cycle
-    // We can use this to ensure the component is fully rendered
     if (this.showEditJobs && this.editJobsSection) {
-      // Only scroll if we haven't scrolled yet
       if (!this.hasScrolledToEditJobs) {
         this.hasScrolledToEditJobs = true;
         this.scrollToEditJobs();
       }
     }
   }
-
   private initializeJobData() {
-    this.checkurl = this.activatedRoute.snapshot.url[1].path;
+    if (this.isInitialized) {
+      return;
+    }
+    this.isInitialized = true;
+    this.checkurl = this.activatedRoute.snapshot.url[ 1 ].path;
     this.loadingService.showLoading();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
-
-    this.activatedRoute.queryParamMap.subscribe((params: any) => {
-      if (params?.params?.activeTab) {
-        this.activeTabIndex = params?.params?.activeTab
+    const queryParamsSub = this.activatedRoute.queryParams.subscribe((params: any) => {
+      if (params?.activeTab) {
+        this.activeTabIndex = parseInt(params.activeTab, 10);
       }
-      if (params?.params?.subTab) {
-        this.activeTabSubIndex = params?.params?.subTab
+      if (params?.subTab) {
+        this.activeTabSubIndex = parseInt(params.subTab, 10);
       }
-    })
-    this.activatedRoute.queryParams.subscribe((params: any) => {
-      this.jobPostCode = params.jobPosCode
-
-    })
-    this.activatedRoute.queryParams.subscribe((params: any) => {
-
-    })
-    this.activatedRoute.queryParams.subscribe((params: any) => {
-      this.searchParameter = params.searchParameter
-    })
-
-    // Check if showEditJobs query parameter is set
-    this.activatedRoute.queryParams.subscribe((params: any) => {
-      if (params.showEditJobs === 'true') {
+      if (params?.jobPosCode) {
+        this.jobPostCode = params.jobPosCode;
+      }
+      if (params?.searchParameter) {
+        this.searchParameter = params.searchParameter;
+      }
+      if (params?.showEditJobs === 'true') {
         this.showEditJobs = true;
-        this.hasScrolledToEditJobs = false; // Reset the flag
-        // Trigger scroll after a delay to ensure the component is rendered
+        this.hasScrolledToEditJobs = false;
         setTimeout(() => {
           this.scrollToEditJobs();
         }, 1000);
       }
-    })
-
-
-    this.activatedRoute.params
+    });
+    this.subscriptions.push(queryParamsSub);
+    const paramsSub = this.activatedRoute.params
       .pipe(
+        distinctUntilChanged((prev, curr) => prev[ 'jobpost_id' ] === curr[ 'jobpost_id' ]),
         switchMap((params) => {
-          this.jobPostID = params['jobpost_id'];
-          this.jobPostCode = this.jobPostCode;
+          const newJobPostID = params[ 'jobpost_id' ];
+          if (this.jobPostID === newJobPostID) {
+            return EMPTY;
+          }
+          this.jobPostID = newJobPostID;
+          const jobPostCall = this.clientPage ? this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : this.jobPostService.getJobPostByJobPostId(this.jobPostID);
           return forkJoin({
-            jobPosts: this.clientPage ? this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : this.jobPostService.getJobPostByJobPostId(this.jobPostID),
+            jobPosts: jobPostCall,
             masterData: this.store.pipe(select(selectMasterData), take(1)),
             companyData: this.store.pipe(select(selectCurrentCompany), take(1)),
           }).pipe(
@@ -376,22 +353,18 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
               this.jobPostData.currency = this.normalizeCurrencyValue(this.jobPostData?.currency) ?? CurrencyCode.INR;
               this.jobPostData.jobPostInterviewDetails = this.jobPostData.jobPostInterviewDetails.map((detail: any) => {
                 const isCodingTestRound = detail.interviewType === 4 && detail.isCodeTest === true || (detail.interviewType === 2 && detail.isCodeTest === true);
-
                 if (isCodingTestRound && !detail.difficultyLevels) {
                   detail.difficultyLevels = 'Not Selected';
                 }
-
                 return detail;
               });
               this.startCheckRole = true;
               this.jobDescription = resp.jobPosts.data.description;
               this.companyId = resp.jobPosts.data.companyID;
-
               this.isJobExpired = this.hasExpiryTimePassed(this.jobPostData?.expiryDate);
               if (this.isJobExpired) {
                 this.isAutomatic = false;
               }
-
               this.masterData = resp.masterData;
               this.companyLocations = this.jobPostData.jobPostLocations;
               this.companyBenefits = this.jobPostData.jobPostBenefits.map((benefitData: any) => {
@@ -468,10 +441,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
                 this.jobPostService.getQualificationControls(
                   this.masterData.qualifications
                 );
-
-              // Get job summary data from API
               this.getJobSummaryData();
-
               if (!this.clientPage) {
                 this.fetchCompanyUsers(this.companyId);
               }
@@ -493,8 +463,8 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
             detail: `Error ${result}`,
           });
         }
-      }
-      );
+      });
+    this.subscriptions.push(paramsSub);
     if (this.user === 'candidate') {
       this.candidateInfo = this.clientPage ? {} : {
         name: this.candidateService.getFullName(),
@@ -505,15 +475,12 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       }
       this.setupApplyForm();
       this.loadingService.showLoading();
-
       if (!this.clientPage) {
-
         this.candidateService.getCandidateData().subscribe({
           next: (data: any) => {
             this.loggedInCandidate = data.data
-            this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
-
-            if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
+            this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[ 0 ]
+            if (this.loggedInCandidate.user.resume.split('.')[ 1 ] == 'pdf') {
               this.uploadedFileType = 'application/pdf'
             }
             this.loadingService.hideLoading();
@@ -523,10 +490,8 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       else {
         this.loadingService.hideLoading();
       }
-
     }
   }
-
   private normalizeCurrencyValue(currency: string | number | null | undefined): CurrencyCode | null {
     if (currency === null || currency === undefined) {
       return null;
@@ -546,7 +511,6 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         return null;
     }
   }
-
   redirectToLogin(type: any) {
     sessionStorage.setItem('redirectLink', `/jobseeker/view-job-details/${this.jobPostData.jobPostID}`);
     this.toastService.add({
@@ -557,7 +521,6 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     });
     this.router.navigateByUrl(`/login/candidate`);
   }
-
   uploadedFileName: any
   uploadedFileType: any
   loggedInCandidate: any
@@ -568,17 +531,14 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
   getBackgroundColor() {
     return this.uploadedFileType === 'application/pdf' ? '#FF281D' : '#47A8EF';
   }
-
   radioClicked(e: any) {
     this.checkedCheckbox = true
   }
-
   handleFileUpload(event: any) {
-    const file = event.target?.files[0];
+    const file = event.target?.files[ 0 ];
     const imageSize = file?.size;
     const mime = file?.type;
     this.loadingService.showLoading()
-
     if (imageSize && imageSize > 2 * 1024 * 1024) {
       this.toastService.add({
         summary: 'Upload file',
@@ -587,9 +547,8 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       });
       this.isResumeUploaded = null
       this.loadingService.hideLoading()
-
     }
-    else if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
+    else if (![ 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ].includes(mime)) {
       this.toastService.add({
         summary: 'File Upload',
         severity: 'error',
@@ -597,7 +556,6 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       });
       this.isResumeUploaded = null
       this.loadingService.hideLoading()
-
     } else {
       this.actualUploadedImage = file
       const reader = new FileReader();
@@ -606,18 +564,15 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         this.uploadedImage = reader.result;
         this.isResumeUploaded = null
       };
-
       this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
         next: (data: any) => {
           this.uploadedFileName = file.name
           this.uploadedFileType = mime
-
           this.toastService.add({
             summary: 'File Upload',
             severity: 'success',
             detail: data.message,
           });
-
           this.loadingService.hideLoading()
         }, error: (err: any) => {
           this.toastService.add({
@@ -631,13 +586,10 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       event.target.value = null
     }
   }
-
-
   private setupApplyForm(): void {
-    // Update form values instead of creating new form
     this.applyForm.patchValue({
       email: this.clientPage ? null : this.candidateInfo?.email,
-      mobile: this.clientPage ? null : this.candidateInfo?.mobile[1]
+      mobile: this.clientPage ? null : this.candidateInfo?.mobile[ 1 ]
     });
   }
   applyJob() {
@@ -674,38 +626,39 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       }
     })
   }
-
   bindMasterDataToMap(
     mData: any[],
     type: string,
     keyProp: string,
     valueProp: string
   ) {
-    this.masterMapData[type] = mData.reduce(
-      (map: { [x: string]: any }, obj: any) => {
-        map[obj[keyProp]] = obj[valueProp];
+    this.masterMapData[ type ] = mData.reduce(
+      (map: { [ x: string ]: any }, obj: any) => {
+        map[ obj[ keyProp ] ] = obj[ valueProp ];
         return map;
       },
       {}
     );
   }
-
   onBack(): void {
     window.history.back();
   }
-
   hasExpiryTimePassed(expiryTimestamp: string): boolean {
     const targetDate = new Date(expiryTimestamp);
     const currentDate = new Date();
     return targetDate < currentDate;
   }
-
   getWorkPlace(workID: number) {
     return this.workPlaceTypes?.find(w => w.workplaceCode === workID)?.workplaceType ?? '';
   }
-
   fetchCompanyUsers(companyID: number | null = null): Observable<void> {
-    this.companyService.getCompanyUsersByID(companyID).subscribe({
+    if (!companyID) {
+      return EMPTY;
+    }
+    if (this.companyUsers.length > 0) {
+      return EMPTY;
+    }
+    const usersSub = this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
       },
@@ -718,6 +671,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         });
       }
     });
+    this.subscriptions.push(usersSub);
     return EMPTY;
   }
   openApplyJobModal() {
@@ -725,7 +679,6 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     this.modalOptions.title = this.jobPostData.companyName;
     this.modalOptions.jobPostID = this.jobPostData.jobPostID;
   }
-
   getMandatorySkills(skills: any, interviewType: any) {
     if (interviewType == 1) {
       return '';
@@ -739,32 +692,29 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         }
       })
     }
-
     return temp.toString();
   }
-
   getUser(userId: number) {
     return this.companyUsers?.find(c => c.userID === userId)?.poc ?? '';
   }
-
   changeIndex(index: any) {
+    if (this.activeTabIndex === index.index && !this.isTabRefreshing) {
+      return;
+    }
     this.activeTabIndex = index.index
     if (index.index == 2) {
       this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}&subTab=0`)
     } else {
       this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
     }
-    
-    // Refresh data when switching tabs
     this.refreshTabData(index.index);
   }
   changeSubIndex(event: any) {
     this.activeTabSubIndex = event.index
     this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=2&subTab=${event.index}`)
   }
-
   checkRole(): boolean {
-    if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_USER') {
+    if (this.loginData?.userType && this.loginData?.userType[ 0 ] == 'COMPANY_USER') {
       let poc = this.jobPostData?.jobPostPOCDTOs?.find((x: any) => x.userId == this.loginData.userID);
       if (poc) {
         return true
@@ -772,41 +722,39 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       return this.companySerice.getRoleManagementPrivilege(2, 'View Job Details', true);
     } else return true;
   }
-
   checkPOC() {
     let poc = this.jobPostData?.jobPostPOCDTOs?.find((x: any) => x.userId == this.loginData.userID);
     if (poc) {
       return true
     } else return false;
   }
-
   checkWatcher() {
     let watcher = this.jobPostData?.jobPostWatcherDTOs?.find((x: any) => x.userId == this.loginData.userID);
     if (watcher) {
       return true
     } else return false;
   }
-
   checkJobSummaryPermissions(): boolean {
-    if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_ADMIN') {
+    if (this.loginData?.userType && this.loginData?.userType[ 0 ] == 'COMPANY_ADMIN') {
       return true;
     }
-
     if (this.checkPOC() || this.checkWatcher()) {
       return true;
     }
-
-    if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_USER') {
+    if (this.loginData?.userType && this.loginData?.userType[ 0 ] == 'COMPANY_USER') {
       const jobClosePrivilege = this.companySerice.getRoleManagementPrivilege(2, 'Job Close');
       const jobUpdatePrivilege = this.companySerice.getRoleManagementPrivilege(2, 'Job Update');
-      
       return jobClosePrivilege || jobUpdatePrivilege;
     }
-
     return false;
   }
-
   ngOnDestroy() {
+    this.subscriptions.forEach(sub => {
+      if (sub && !sub.closed) {
+        sub.unsubscribe();
+      }
+    });
+    this.subscriptions = [];
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem("job-seekers-applied-filter");
       localStorage.removeItem("job-summary-filter");
@@ -819,7 +767,6 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     const decimal = +(years + remainingMonths / 12).toFixed(1);
     return `${decimal} yrs`;
   }
-
   get descriptionWithViewMore(): string {
     if (!this.jobPostData?.description) return '';
     if (this.showFullDescription || this.jobPostData.description.length <= this.DESCRIPTION_TRUNCATE_LENGTH) {
@@ -829,47 +776,41 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     this.showViewMore = true;
     return this.jobPostData.description.substring(0, this.DESCRIPTION_TRUNCATE_LENGTH) + '...';
   }
-
   get cleanedDescription(): string {
     if (!this.descriptionWithViewMore) return '';
-    // Remove all <p> and </p> tags
     return this.descriptionWithViewMore.replace(/<\/?p>/gi, '');
   }
-
   expandDescription() {
     this.showFullDescription = true;
     this.showViewMore = false;
   }
-
   getCountryNames(): string {
     if (!this.jobPostData?.jobPostLocations || this.jobPostData.jobPostLocations.length === 0) {
       return '—';
     }
-
-    const uniqueCountryIds = [...new Set(this.jobPostData.jobPostLocations.map((location: any) => location.countryID))];
+    const uniqueCountryIds = [ ...new Set(this.jobPostData.jobPostLocations.map((location: any) => location.countryID)) ];
     const countryNames = uniqueCountryIds.map(countryId =>
-      this.masterMapData['countries']?.[countryId as number]
+      this.masterMapData[ 'countries' ]?.[ countryId as number ]
     );
-
     return countryNames.join(', ');
   }
-
   getLocationNames(): string {
     if (!this.jobPostData?.jobPostLocations || this.jobPostData.jobPostLocations.length === 0) {
       return '—';
     }
-
     const cityNames = this.jobPostData.jobPostLocations.map((location: any) => {
-      const cityName = this.masterMapData['cities']?.[location.cityID];
+      const cityName = this.masterMapData[ 'cities' ]?.[ location.cityID ];
       return cityName;
     });
-
     return cityNames.join(', ');
   }
-
   getJobSummaryData() {
-    if (!this.jobPostID) return;
-
+    if (!this.jobPostID) {
+      return;
+    }
+    if (this.isRefreshing) {
+      return;
+    }
     const filterParams = {
       jobPostID: parseInt(this.jobPostID.toString(), 10),
       searchParameter: '',
@@ -888,61 +829,49 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       pageSize: 1000,
       sortBy: 'AppliedDate_Desc'
     };
-
-
-    this.postJobService.getAppliedJobSeeker(filterParams).subscribe({
+    this.isRefreshing = true;
+    const summarySub = this.postJobService.getAppliedJobSeeker(filterParams).subscribe({
       next: (response) => {
-
+        this.isRefreshing = false;
         if (response?.success && response?.data?.appliedCandidates) {
           const appliedCandidates = response.data.appliedCandidates;
-
           this.totalCandidatesApplied = appliedCandidates.length;
-
           const appliedStatusCount = appliedCandidates.filter((candidate: any) =>
             candidate.status === 'Applied'
           ).length;
-
-
-
-
           this.appliedStatusCount = appliedStatusCount;
-
-
           this.getInterviewDataForStatistics();
-
         } else {
-          console.warn('getAppliedJobSeeker API failed, using fallback data');
           this.extractStatsFromJobPostData();
         }
       },
       error: (error) => {
-        console.error('Error fetching applied candidates data:', error);
-        console.log('Using fallback data from existing jobPostData');
+        this.isRefreshing = false;
         this.extractStatsFromJobPostData();
       }
     });
+    this.subscriptions.push(summarySub);
   }
-
   private getInterviewDataForStatistics() {
+    if (!this.jobPostID) {
+      return;
+    }
+    if (this.isRefreshing) {
+      return;
+    }
     const interviewParams = {
       jobPostID: parseInt(this.jobPostID.toString(), 10)
     };
-
-    this.postJobService.getinterviewsforcompany(interviewParams).subscribe({
+    const interviewSub = this.postJobService.getinterviewsforcompany(interviewParams).subscribe({
       next: (response) => {
-
         if (response?.success && response?.data) {
           const interviews = response.data;
-
           const interviewStatusCount = interviews.interviewStatusCount || [];
-
           const interviewRoundCount = interviews.interviewRoundCount || [];
-
           let totalInterviewsScheduled = 0;
           interviewRoundCount.forEach((roundItem: any) => {
             totalInterviewsScheduled += roundItem.count || 0;
           });
-
           let shortlistedCount = 0;
           let interviewScheduledCount = 0;
           let feedbackPendingCount = 0;
@@ -950,11 +879,9 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
           let noShowCount = 0;
           let rescheduleTriggeredCount = 0;
           let finalReviewCount = 0;
-
           interviewStatusCount.forEach((statusItem: any) => {
             const status = statusItem.interviewStatus?.toLowerCase() || '';
             const count = statusItem.count || 0;
-
             if (status.includes('shortlisted')) {
               shortlistedCount = count;
             } else if (status.includes('feedback') && status.includes('pending')) {
@@ -969,60 +896,47 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
               finalReviewCount = count;
             }
           });
-
           interviewScheduledCount = totalInterviewsScheduled;
-
           let uniqueCandidatesWithInterviews = Math.min(totalInterviewsScheduled, this.totalCandidatesApplied);
-
           this.shortlistedCount = shortlistedCount;
           this.interviewScheduledCount = interviewScheduledCount;
           this.interviewPendingFeedback = feedbackPendingCount;
-
           this.interviewPendingFinalResults = finalReviewCount;
           this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
           this.applicationPendingApproval = this.getAppliedInterviewStatusCount();
           this.calculateAverageResponseDays();
-
         } else {
-          console.warn('getinterviewsforcompany failed, trying getInterviews as fallback');
           this.tryGetInterviewsAsFallback();
         }
       },
       error: (error) => {
-        console.error('Error fetching interview statistics from getinterviewsforcompany:', error);
         this.tryGetInterviewsAsFallback();
       }
     });
+    this.subscriptions.push(interviewSub);
   }
-
   private tryGetInterviewsAsFallback() {
+    if (!this.jobPostID || this.isRefreshing) return;
     const interviewParams = {
       jobPostID: parseInt(this.jobPostID.toString(), 10)
     };
-
-    this.postJobService.getInterviews(interviewParams).subscribe({
+    const fallbackSub = this.postJobService.getInterviews(interviewParams).subscribe({
       next: (response) => {
-
         if (response?.success && response?.data) {
           const interviews = response.data;
-
           const interviewStatusCount = interviews.interviewStatusCount || [];
           const interviewRoundCount = interviews.interviewRoundCount || [];
-
           let totalInterviewsScheduled = 0;
           interviewRoundCount.forEach((roundItem: any) => {
             totalInterviewsScheduled += roundItem.count || 0;
           });
-
           let shortlistedCount = 0;
           let interviewScheduledCount = 0;
           let feedbackPendingCount = 0;
           let finalReviewCount = 0;
-
           interviewStatusCount.forEach((statusItem: any) => {
             const status = statusItem.interviewStatus?.toLowerCase() || '';
             const count = statusItem.count || 0;
-
             if (status.includes('shortlisted')) {
               shortlistedCount = count;
             } else if (status.includes('feedback') && status.includes('pending')) {
@@ -1031,13 +945,8 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
               finalReviewCount = count;
             }
           });
-
           interviewScheduledCount = totalInterviewsScheduled;
-
           let uniqueCandidatesWithInterviews = Math.min(totalInterviewsScheduled, this.totalCandidatesApplied);
-
-
-
           this.shortlistedCount = shortlistedCount;
           this.interviewScheduledCount = interviewScheduledCount;
           this.interviewPendingFeedback = feedbackPendingCount;
@@ -1045,18 +954,16 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
           this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
           this.applicationPendingApproval = this.getAppliedInterviewStatusCount();
           this.calculateAverageResponseDays();
-
         } else {
           this.setDefaultStatistics();
         }
       },
       error: (error) => {
-        console.error('Error fetching interview statistics from fallback:', error);
         this.setDefaultStatistics();
       }
     });
+    this.subscriptions.push(fallbackSub);
   }
-
   private setDefaultStatistics() {
     this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
     this.shortlistedCount = Math.floor(this.totalCandidatesApplied * 0.25);
@@ -1065,9 +972,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     this.interviewPendingFeedback = Math.floor(this.totalCandidatesApplied * 0.2);
     this.interviewPendingFinalResults = Math.floor(this.totalCandidatesApplied * 0.1);
     this.calculateAverageResponseDays();
-
   }
-
   private tryGetAppliedJobSeeker() {
     const filterParams = {
       jobPostID: parseInt(this.jobPostID.toString(), 10),
@@ -1087,24 +992,17 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       pageSize: 1000,
       sortBy: 'AppliedDate_Desc'
     };
-
-
     this.postJobService.getAppliedJobSeeker(filterParams).subscribe({
       next: (response) => {
-
         if (response?.success && response?.data?.appliedCandidates) {
           const appliedCandidates = response.data.appliedCandidates;
-
           this.totalCandidatesApplied = appliedCandidates.length;
-
           let shortlistedCount = 0;
           let interviewScheduledCount = 0;
           let feedbackPendingCount = 0;
           let pendingApprovalCount = 0;
-
           appliedCandidates.forEach((candidate: any) => {
             const status = candidate.status?.toLowerCase() || '';
-
             if (status.includes('shortlisted') || status.includes('shortlist')) {
               shortlistedCount++;
             }
@@ -1118,34 +1016,23 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
               pendingApprovalCount++;
             }
           });
-
           this.shortlistedCount = shortlistedCount;
           this.interviewScheduledCount = interviewScheduledCount;
           this.interviewPendingFeedback = feedbackPendingCount;
           this.applicationPendingApproval = pendingApprovalCount;
-
           this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
-
           this.averageResponseDays = 2;
-
-          this.interviewPendingFinalResults = Math.floor(this.totalCandidatesApplied * 0.1); // 10% of total
-
-
+          this.interviewPendingFinalResults = Math.floor(this.totalCandidatesApplied * 0.1);
         } else {
-          console.warn('getAppliedJobSeeker API also failed, using fallback data');
           this.extractStatsFromJobPostData();
         }
       },
       error: (error) => {
-        console.error('Error fetching applied candidates data:', error);
         this.extractStatsFromJobPostData();
       }
     });
   }
-
-
   private initializeJobSummaryStats() {
-
     this.totalCandidatesApplied = 0;
     this.weeklyCandidatesApplied = 0;
     this.shortlistedCount = 0;
@@ -1155,10 +1042,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     this.interviewPendingFeedback = 0;
     this.interviewPendingFinalResults = 0;
     this.appliedStatusCount = 0;
-
   }
-
-
   private extractStatsFromJobPostData() {
     if (this.jobPostData) {
       if (this.jobPostData.candidatesAppliedCount !== undefined) {
@@ -1175,44 +1059,34 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       } else {
         this.calculateAverageResponseDays();
       }
-
       if (this.jobPostData.appliedCount !== undefined) {
         this.totalCandidatesApplied = this.jobPostData.appliedCount;
       }
-
       if (this.jobPostData.jobPostInterviewDetails && Array.isArray(this.jobPostData.jobPostInterviewDetails)) {
-
         let totalCandidates = 0;
         this.jobPostData.jobPostInterviewDetails.forEach((round: any) => {
           if (round.maxCandidatesAccept) {
             totalCandidates += round.maxCandidatesAccept;
           }
         });
-
         if (totalCandidates > 0) {
           this.totalCandidatesApplied = totalCandidates;
         }
       }
-
       if (this.applicationPendingApproval === 0) {
-        this.applicationPendingApproval = this.getAppliedInterviewStatusCount(); // Show count with Applied interview status
+        this.applicationPendingApproval = this.getAppliedInterviewStatusCount();
       }
       if (this.interviewPendingFeedback === 0) {
-        this.interviewPendingFeedback = Math.floor(this.totalCandidatesApplied * 0.2); // 20% of total
+        this.interviewPendingFeedback = Math.floor(this.totalCandidatesApplied * 0.2);
       }
       if (this.interviewPendingFinalResults === 0) {
-        this.interviewPendingFinalResults = Math.floor(this.totalCandidatesApplied * 0.1); // 10% of total
+        this.interviewPendingFinalResults = Math.floor(this.totalCandidatesApplied * 0.1);
       }
-
       if (this.weeklyCandidatesApplied === 0 && this.totalCandidatesApplied > 0) {
         this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
       }
-
-
     }
   }
-
-
   getRoundType(round: any): string {
     if (round.interviewType === 1) {
       return 'Bot Interview';
@@ -1230,146 +1104,101 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     }
     return 'Interview';
   }
-
   getCandidateCount(round: any): number {
     return this.totalCandidatesApplied || 0;
   }
-
   getPendingCount(round: any): number {
     const total = this.getCandidateCount(round);
     const completed = this.getCompletedCount(round);
     return Math.max(0, total - completed);
   }
-
   getCompletedCount(round: any): number {
     const total = this.getCandidateCount(round);
-
     if (round.round === 1) {
-      return Math.floor(total * 0.3); // 30% for first round
+      return Math.floor(total * 0.3);
     } else if (round.round === 2) {
-      return Math.floor(total * 0.2); // 20% for second round
+      return Math.floor(total * 0.2);
     } else {
-      return Math.floor(total * 0.1); // 10% for later rounds
+      return Math.floor(total * 0.1);
     }
   }
-
   getProgressPercentage(round: any): number {
     const total = this.getCandidateCount(round);
     const completed = this.getCompletedCount(round);
     const pending = this.getPendingCount(round);
-
     if (total === 0) return 0;
-
     const progressPercentage = Math.round((completed / total) * 100);
-
     const finalPercentage = Math.min(progressPercentage, 100);
-
     return finalPercentage;
   }
-
-
   getShortlistedPercentage(): number {
     if (this.totalCandidatesApplied === 0) return 0;
     const percentage = Math.round((this.shortlistedCount / this.totalCandidatesApplied) * 100);
     return percentage;
   }
-
-
   getInterviewScheduledPercentage(): number {
     if (this.totalCandidatesApplied === 0) return 0;
-
-
     const uniqueCandidatesWithInterviews = Math.min(this.interviewScheduledCount, this.totalCandidatesApplied);
     const percentage = Math.round((uniqueCandidatesWithInterviews / this.totalCandidatesApplied) * 100);
-
     return percentage;
   }
-
-
   private getAppliedInterviewStatusCount(): number {
-
     return this.appliedStatusCount || 0;
   }
-
-
   private calculateAverageResponseDays() {
     if (!this.jobPostData || !this.jobPostData.postedDate || this.totalCandidatesApplied === 0) {
       this.averageResponseDays = 0;
       return;
     }
-
     try {
-
       const jobPostedDate = new Date(this.jobPostData.postedDate);
       const currentDate = new Date();
-
-
       const timeDiff = currentDate.getTime() - jobPostedDate.getTime();
       const daysSincePosted = Math.ceil(timeDiff / (1000 * 3600 * 24));
-
-
       if (daysSincePosted > 0) {
-
         this.averageResponseDays = Math.max(1, Math.floor(daysSincePosted / this.totalCandidatesApplied));
       } else {
         this.averageResponseDays = 1;
       }
-
     } catch (error) {
-      console.error('Error calculating average response days:', error);
       this.averageResponseDays = 0;
     }
   }
-
-
   redirectToJobSeekersApplied() {
     this.activeTabIndex = 1;
     const appliedFilter = {
       status: 'applied',
       jobPostID: this.jobPostID,
       filterType: 'applied',
-      interviewStatus: ['Applied']
+      interviewStatus: [ 'Applied' ]
     };
-
     localStorage.setItem('pendingApprovalFilter', JSON.stringify(appliedFilter));
-
     this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=1&filter=Applied&status=Applied`);
   }
-
-
   redirectToScheduledInterviews() {
     this.activeTabIndex = 2;
-
     const feedbackPendingFilter = {
       status: 'feedback_pending',
       jobPostID: this.jobPostID,
       filterType: 'feedback_pending',
-      interviewStatus: ['FeedbackPending']
+      interviewStatus: [ 'FeedbackPending' ]
     };
-
     localStorage.setItem('feedbackPendingFilter', JSON.stringify(feedbackPendingFilter));
-
     this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=2&subTab=0&filter=feedback_pending&status=feedback_pending`);
   }
-
   redirectToFinalReviewInterviews() {
     this.activeTabIndex = 2;
-
     const finalReviewFilter = {
       status: 'final_review',
       jobPostID: this.jobPostID,
       filterType: 'final_review',
-      interviewStatus: ['FinalReview']
+      interviewStatus: [ 'FinalReview' ]
     };
-
     localStorage.setItem('finalReviewFilter', JSON.stringify(finalReviewFilter));
-
     this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=2&subTab=0&filter=final_review&status=final_review`);
   }
-
   getProgressBarColor(round: any): string {
     const percentage = this.getProgressPercentage(round);
-
     if (percentage >= 80) {
       return 'linear-gradient(90deg, var(--Success-600, #059669) 0%, var(--Success-500, #10B981) 100%)';
     } else if (percentage >= 50) {
@@ -1380,86 +1209,65 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       return 'linear-gradient(90deg, var(--Gray-600, #4B5563) 0%, var(--Gray-500, #6B7280) 100%)';
     }
   }
-
   scrollToEditJobs() {
     if (this.editJobsSection) {
       try {
-        // Use window.scrollTo for more precise control
         const element = this.editJobsSection.nativeElement;
         const rect = element.getBoundingClientRect();
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        
-        // Calculate position to place the element at the top of the viewport
-        // Account for any fixed headers (adjust this value if you have a fixed header)
-        const headerOffset = 10; // Increased offset to position section higher up
+        const headerOffset = 10;
         const targetPosition = scrollTop + rect.top - headerOffset;
-        
         window.scrollTo({
           top: targetPosition,
           behavior: 'smooth'
         });
       } catch (error) {
-        // Fallback: use scrollIntoView
         try {
-          this.editJobsSection.nativeElement.scrollIntoView({ 
-            behavior: 'smooth', 
+          this.editJobsSection.nativeElement.scrollIntoView({
+            behavior: 'smooth',
             block: 'start',
             inline: 'nearest'
           });
         } catch (fallbackError) {
-          // Silent fallback - scroll failed
         }
       }
     } else {
-      // Try again after a short delay in case the component is still rendering
       setTimeout(() => {
         this.scrollToEditJobs();
       }, 300);
     }
   }
-
-  // Public method to manually trigger scroll to edit jobs section
   public triggerScrollToEditJobs() {
     this.showEditJobs = true;
-    this.hasScrolledToEditJobs = false; // Reset the flag
+    this.hasScrolledToEditJobs = false;
     setTimeout(() => {
       this.scrollToEditJobs();
     }, 500);
   }
-
-  // Called when the edit-jobs component is initialized
   onEditJobsComponentInit() {
-    // Only scroll if showEditJobs is true (i.e., when Edit button was clicked)
     if (this.showEditJobs) {
-      this.hasScrolledToEditJobs = false; // Reset the flag
+      this.hasScrolledToEditJobs = false;
       setTimeout(() => {
         this.scrollToEditJobs();
       }, 200);
     }
   }
-
-
-
-  // Method to scroll to the very top of the page
   scrollToTop() {
     window.scrollTo({
       top: 0,
       behavior: 'smooth'
     });
   }
-
-  // Refresh data based on active tab
   refreshTabData(tabIndex: number) {
     this.isTabRefreshing = true;
-    
     switch (tabIndex) {
-      case 0: // Overview tab
+      case 0:
         this.refreshOverviewData();
         break;
-      case 1: // Jobseekers Applied tab
+      case 1:
         this.refreshJobseekersAppliedData();
         break;
-      case 2: // Scheduled Interviews tab
+      case 2:
         this.refreshScheduledInterviewsData();
         break;
       default:
@@ -1467,68 +1275,27 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         break;
     }
   }
-
-  // Refresh Overview tab data
   refreshOverviewData() {
-    // Refresh job summary statistics
-    this.getJobSummaryData();
-    
-    // Refresh job post data if needed
-    if (this.jobPostID) {
-      this.loadingService.showLoading();
-      const jobPostObservable = this.clientPage ? 
-        this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : 
-        this.jobPostService.getJobPostByJobPostId(this.jobPostID);
-      
-      jobPostObservable.subscribe({
-        next: (response) => {
-          this.jobPostData = response.data;
-          this.jobPostData.jobPostInterviewDetails = this.jobPostData.jobPostInterviewDetails.map((detail: any) => {
-            const isCodingTestRound = detail.interviewType === 4 && detail.isCodeTest === true || (detail.interviewType === 2 && detail.isCodeTest === true);
-            if (isCodingTestRound && !detail.difficultyLevels) {
-              detail.difficultyLevels = 'Not Selected';
-            }
-            return detail;
-          });
-          this.loadingService.hideLoading();
-          this.isTabRefreshing = false;
-        },
-        error: (err) => {
-          this.loadingService.hideLoading();
-          this.isTabRefreshing = false;
-          this.toastService.add({
-            summary: 'Refresh Error',
-            severity: 'error',
-            detail: 'Failed to refresh job data',
-          });
-        }
-      });
-    } else {
-      this.isTabRefreshing = false;
+    if (this.isTabRefreshing) {
+      return;
     }
+    if (!this.isRefreshing) {
+      this.getJobSummaryData();
+    }
+    this.isTabRefreshing = false;
   }
-
-  // Refresh Jobseekers Applied tab data
   refreshJobseekersAppliedData() {
-    // Clear any cached data for applied candidates
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem("job-seekers-applied-filter");
     }
-    
-    // Set a timeout to reset the loading state
     setTimeout(() => {
       this.isTabRefreshing = false;
     }, 1000);
   }
-
-  // Refresh Scheduled Interviews tab data
   refreshScheduledInterviewsData() {
-    // Clear any cached data for interviews
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem("job-summary-filter");
     }
-    
-    // Set a timeout to reset the loading state
     setTimeout(() => {
       this.isTabRefreshing = false;
     }, 1000);

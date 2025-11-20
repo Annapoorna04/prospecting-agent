@@ -1,7 +1,7 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { map, switchMap } from 'rxjs';
+import { map, switchMap, catchError } from 'rxjs';
 import { filter } from 'rxjs';
 import { combineLatest } from 'rxjs';
 import { Observable } from 'rxjs';
@@ -210,8 +210,56 @@ export class CompanyService {
     return false
   }
 
+  private static userCompanyCache: Map<number, any> = new Map();
+  private static userCompanyLoading: Map<number, boolean> = new Map();
+
   getCompanyUser(userId: any) {
-    return this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${userId}`)
+    if (!userId) {
+      return this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${userId}`);
+    }
+
+    // Check cache first
+    if (CompanyService.userCompanyCache.has(userId)) {
+      return new Observable(observer => {
+        observer.next(CompanyService.userCompanyCache.get(userId)!);
+        observer.complete();
+      });
+    }
+
+    // Check if already loading
+    if (CompanyService.userCompanyLoading.get(userId)) {
+      return new Observable(observer => {
+        // Wait for the existing call to complete
+        const checkInterval = setInterval(() => {
+          if (CompanyService.userCompanyCache.has(userId)) {
+            clearInterval(checkInterval);
+            observer.next(CompanyService.userCompanyCache.get(userId)!);
+            observer.complete();
+          }
+        }, 100);
+        // Timeout after 5 seconds
+        setTimeout(() => {
+          clearInterval(checkInterval);
+          if (!CompanyService.userCompanyCache.has(userId)) {
+            observer.error('Timeout waiting for user company data');
+          }
+        }, 5000);
+      });
+    }
+
+    CompanyService.userCompanyLoading.set(userId, true);
+    return this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${userId}`).pipe(
+      map((response: any) => {
+        // Cache the result
+        CompanyService.userCompanyCache.set(userId, response);
+        CompanyService.userCompanyLoading.set(userId, false);
+        return response;
+      }),
+      catchError(error => {
+        CompanyService.userCompanyLoading.set(userId, false);
+        throw error;
+      })
+    );
   }
 
   getRolePrivilageList() {
@@ -476,7 +524,6 @@ export class CompanyService {
   }
 
   getInterviewers(isInternal: any, email: any, companyID: any) {
-    console.log('check')
     return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
   }
 
@@ -732,13 +779,57 @@ export class CompanyService {
     return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
   }
 
+  private static companyUsersCache: Map<number, getCompanyUsersResponse> = new Map();
+  private static companyUsersLoading: Map<number, boolean> = new Map();
+
   getCompanyUsersByID(companyId: number | null = null): Observable<getCompanyUsersResponse> {
+    if (!companyId) {
+      return this.http.get<getCompanyUsersResponse>(`${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`);
+    }
+
+    // Check cache first
+    if (CompanyService.companyUsersCache.has(companyId)) {
+      return new Observable(observer => {
+        observer.next(CompanyService.companyUsersCache.get(companyId)!);
+        observer.complete();
+      });
+    }
+
+    // Check if already loading
+    if (CompanyService.companyUsersLoading.get(companyId)) {
+      return new Observable(observer => {
+        // Wait for the existing call to complete
+        const checkInterval = setInterval(() => {
+          if (CompanyService.companyUsersCache.has(companyId)) {
+            clearInterval(checkInterval);
+            observer.next(CompanyService.companyUsersCache.get(companyId)!);
+            observer.complete();
+          }
+        }, 100);
+        // Timeout after 5 seconds
+        setTimeout(() => {
+          clearInterval(checkInterval);
+          if (!CompanyService.companyUsersCache.has(companyId)) {
+            observer.error('Timeout waiting for company users');
+          }
+        }, 5000);
+      });
+    }
+
+    CompanyService.companyUsersLoading.set(companyId, true);
     const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
     return this.http.get<getCompanyUsersResponse>(url).pipe(
       map(Data => {
         Data.data.map(obj => obj.fullName = obj.firstName + ' ' + obj.lastName);
         Data.data.map(obj => obj.poc = obj.firstName + ' ' + obj.lastName + ' (' + obj.email + ')')
+        // Cache the result
+        CompanyService.companyUsersCache.set(companyId, Data);
+        CompanyService.companyUsersLoading.set(companyId, false);
         return Data;
+      }),
+      catchError(error => {
+        CompanyService.companyUsersLoading.set(companyId, false);
+        throw error;
       })
     );
   }

@@ -566,12 +566,43 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
   fetchUserTimezone(): void {
+    if (this.userTimezone.timeZoneName) {
+      return;
+    }
+    if (isPlatformBrowser(this.platformId)) {
+      const loginData: any = localStorage.getItem('loginData');
+      if (loginData) {
+        try {
+          const parsedData = JSON.parse(loginData);
+          if (parsedData.userTimezone) {
+            this.userTimezone.timeZoneName = parsedData.userTimezone.timeZoneName || '';
+            this.userTimezone.utcOffset = parsedData.userTimezone.utcOffset || '';
+            return;
+          }
+        } catch (e) {
+        }
+      }
+    }
     if (this.loginData?.userID) {
       this.companySerice.getCompanyUser(this.loginData.userID).subscribe({
         next: (response: any) => {
           if (response?.data) {
             this.userTimezone.timeZoneName = response.data.timeZoneName || '';
             this.userTimezone.utcOffset = response.data.utcOffset || '';
+            if (isPlatformBrowser(this.platformId)) {
+              const loginData: any = localStorage.getItem('loginData');
+              if (loginData) {
+                try {
+                  const parsedData = JSON.parse(loginData);
+                  parsedData.userTimezone = {
+                    timeZoneName: this.userTimezone.timeZoneName,
+                    utcOffset: this.userTimezone.utcOffset
+                  };
+                  localStorage.setItem('loginData', JSON.stringify(parsedData));
+                } catch (e) {
+                }
+              }
+            }
           }
         },
         error: (err: any) => {

@@ -383,8 +383,52 @@ export class CommonService {
     })
   }
 
+  private static subscriptionPlanCache: Map<number, any> = new Map();
+  private static subscriptionPlanLoading: Map<number, boolean> = new Map();
+
   GetCompanySubscriptionPlanDetails(companyID: number) {
-    return this.http.get(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionPlanDetails?companyID=${companyID}`)
+    // Check cache first
+    if (CommonService.subscriptionPlanCache.has(companyID)) {
+      return new Observable(observer => {
+        observer.next(CommonService.subscriptionPlanCache.get(companyID)!);
+        observer.complete();
+      });
+    }
+
+    // Check if already loading
+    if (CommonService.subscriptionPlanLoading.get(companyID)) {
+      return new Observable(observer => {
+        // Wait for the existing call to complete
+        const checkInterval = setInterval(() => {
+          if (CommonService.subscriptionPlanCache.has(companyID)) {
+            clearInterval(checkInterval);
+            observer.next(CommonService.subscriptionPlanCache.get(companyID)!);
+            observer.complete();
+          }
+        }, 100);
+        // Timeout after 5 seconds
+        setTimeout(() => {
+          clearInterval(checkInterval);
+          if (!CommonService.subscriptionPlanCache.has(companyID)) {
+            observer.error('Timeout waiting for subscription plan data');
+          }
+        }, 5000);
+      });
+    }
+
+    CommonService.subscriptionPlanLoading.set(companyID, true);
+    return this.http.get(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionPlanDetails?companyID=${companyID}`).pipe(
+      map((response: any) => {
+        // Cache the result
+        CommonService.subscriptionPlanCache.set(companyID, response);
+        CommonService.subscriptionPlanLoading.set(companyID, false);
+        return response;
+      }),
+      catchError(error => {
+        CommonService.subscriptionPlanLoading.set(companyID, false);
+        throw error;
+      })
+    );
   }
 
   getcompanypointlog(companyID: number) {

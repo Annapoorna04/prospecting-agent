@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, OnDestroy, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable, tap } from 'rxjs';
@@ -41,7 +41,7 @@ import { LoadingSpinnerService } from '../../../services/loading-spinner.service
     ])
   ]
 })
-export class HeaderNavbarComponent implements OnInit {
+export class HeaderNavbarComponent implements OnInit, OnDestroy {
   @ViewChild('notificationDropdown') notificationDropdown!: ElementRef;
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
@@ -79,6 +79,10 @@ export class HeaderNavbarComponent implements OnInit {
   suggestions: any[] = [];
   isJobSearchPage: boolean = false;
   private platformId = inject(PLATFORM_ID);
+  private userSubscription: any;
+  // Static flags to prevent duplicate calls across all instances
+  private static creditPointsCalled: boolean = false;
+  private static userCompanyCalled: boolean = false;
   
   constructor(public commonService: CommonService,
     private userService: UserService,
@@ -108,13 +112,15 @@ export class HeaderNavbarComponent implements OnInit {
       }
     }
 
-    this.store.select(selectLoggedInUser).subscribe(user => {
+    // Prevent duplicate calls - only subscribe once and check if already called
+    this.userSubscription = this.store.select(selectLoggedInUser).subscribe(user => {
       this.loggedInUser = user || this.userService.getLoginData();
 
       // ✅ Ensure we have a valid userID before API call
       const userId = this.loggedInUser?.user?.userID || this.loggedInUser?.userID;
 
-      if (userId) {
+      if (userId && !HeaderNavbarComponent.userCompanyCalled) {
+        HeaderNavbarComponent.userCompanyCalled = true;
         this.companyService.getCompanyUser(userId).subscribe({
           next: (res: any) => {
             const roles = res?.data?.userRoles || [];
@@ -150,7 +156,8 @@ export class HeaderNavbarComponent implements OnInit {
 
     }
 
-    if (this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user') {
+    if ((this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user') && !HeaderNavbarComponent.creditPointsCalled) {
+      HeaderNavbarComponent.creditPointsCalled = true;
       this.commonService.updateCreditPoints()
     }
 
@@ -883,5 +890,14 @@ export class HeaderNavbarComponent implements OnInit {
 
   onChangePasswordModalClosed() {
     this.showChangePasswordModal = false;
+  }
+
+  ngOnDestroy(): void {
+    if (this.userSubscription) {
+      this.userSubscription.unsubscribe();
+    }
+    if (this.clickListener) {
+      this.clickListener();
+    }
   }
 }

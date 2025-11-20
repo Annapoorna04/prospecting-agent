@@ -432,6 +432,13 @@ export class EditJobsComponent implements OnInit {
         this.serachLocations(temp);
       });
     this.checkurl = this.activatedRoute.snapshot.url[ 1 ].path;
+    
+    // Prevent duplicate calls if jobPostData already exists
+    if (this.jobPostData && Object.keys(this.jobPostData).length > 0) {
+      this.loadingService.hideLoading();
+      return;
+    }
+    
     this.loadingService.showLoading();
     this.activatedRoute.params
       .pipe(
@@ -939,6 +946,10 @@ export class EditJobsComponent implements OnInit {
     this.isDescriptionExpanded = !this.isDescriptionExpanded;
   }
   fetchCompanyUsers(companyID: number | null = null): void {
+    // Prevent duplicate calls if users already loaded
+    if (this.companyUsers && this.companyUsers.length > 0) {
+      return;
+    }
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;

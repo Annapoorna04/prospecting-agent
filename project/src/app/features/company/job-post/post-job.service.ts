@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { filter, take, Observable, map, of } from 'rxjs';
+import { filter, take, Observable, map, of, catchError } from 'rxjs';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { CurrencyCode, interviewType, interviewingRole, interviewingType, joiningPeriod, payScalePeriod, skills, workPlace } from './enums/job-masters-enum';
 import { selectLoggedInUser } from '../../../core/store/core.selectors';
@@ -693,9 +693,68 @@ export class PostJobService {
     return this.http.post<any>(url, requestPayload);
   }
 
+  private static interviewsCache: Map<string, any> = new Map();
+  private static interviewsLoading: Map<string, boolean> = new Map();
+
   getinterviewsforcompany(requestPayload: any) {
+    // Create cache key based on jobPostID and key payload fields
+    // For statistics calls (simple payload with only jobPostID), use jobPostID as key
+    // For filtered calls, use a hash of the payload
+    const isStatisticsCall = requestPayload.jobPostID && 
+                              Object.keys(requestPayload).length === 1;
+    const cacheKey = isStatisticsCall 
+      ? `stats_${requestPayload.jobPostID}` 
+      : `filtered_${requestPayload.jobPostID}_${JSON.stringify(requestPayload).substring(0, 100)}`;
+
+    // Check cache first (only for statistics calls to avoid caching filtered results)
+    if (isStatisticsCall && PostJobService.interviewsCache.has(cacheKey)) {
+      return new Observable(observer => {
+        observer.next(PostJobService.interviewsCache.get(cacheKey)!);
+        observer.complete();
+      });
+    }
+
+    // Check if already loading (only for statistics calls)
+    if (isStatisticsCall && PostJobService.interviewsLoading.get(cacheKey)) {
+      return new Observable(observer => {
+        // Wait for the existing call to complete
+        const checkInterval = setInterval(() => {
+          if (PostJobService.interviewsCache.has(cacheKey)) {
+            clearInterval(checkInterval);
+            observer.next(PostJobService.interviewsCache.get(cacheKey)!);
+            observer.complete();
+          }
+        }, 100);
+        // Timeout after 5 seconds
+        setTimeout(() => {
+          clearInterval(checkInterval);
+          if (!PostJobService.interviewsCache.has(cacheKey)) {
+            observer.error('Timeout waiting for interviews data');
+          }
+        }, 5000);
+      });
+    }
+
+    if (isStatisticsCall) {
+      PostJobService.interviewsLoading.set(cacheKey, true);
+    }
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviewsforcompany`;
-    return this.http.post<any>(url, requestPayload);
+    return this.http.post<any>(url, requestPayload).pipe(
+      map((response: any) => {
+        // Cache only statistics calls
+        if (isStatisticsCall) {
+          PostJobService.interviewsCache.set(cacheKey, response);
+          PostJobService.interviewsLoading.set(cacheKey, false);
+        }
+        return response;
+      }),
+      catchError(error => {
+        if (isStatisticsCall) {
+          PostJobService.interviewsLoading.set(cacheKey, false);
+        }
+        throw error;
+      })
+    );
   }
 
   getInterviewsWOJobId(requestPayload: any) {
