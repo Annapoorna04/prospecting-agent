@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from "@angular/common";
-import { Component, OnInit, OnChanges, SimpleChanges, Input, ViewChild, Inject, PLATFORM_ID, OnDestroy, ChangeDetectorRef } from "@angular/core";
+import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID, OnDestroy, ChangeDetectorRef } from "@angular/core";
 import { FormGroup, FormBuilder, FormControl } from "@angular/forms";
 import { Store } from "@ngrx/store";
 import { Panel } from "primeng/panel";
@@ -19,23 +19,21 @@ import { AvailabilityService } from "../../../shared/components/weekly-hours/wee
 import { CommonService } from "../../../shared/services/common.service";
 import moment from "moment";
 import { CandidateService } from "../../candidate/candidate.service";
-import { Subscription, debounceTime, distinctUntilChanged, Subject } from "rxjs";
-import { SuperAdminServiceService } from "../../superadmin/super-admin-service.service";
+import { Subscription, debounceTime, distinctUntilChanged } from "rxjs";
 @Component({
   selector: 'hb-interviews',
   templateUrl: './interviews.component.html',
   styleUrl: './interviews.component.scss',
 })
-export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
+export class InterviewsComponent implements OnInit, OnDestroy {
   @Input() jobPostID!: any;
   @Input() companyID!: any;
   @Input() userID!: any;
   @Input() fromInnerTab = false
-  @Input() showSubTabs = true
+  @Input() showSubTabs = true  // New property to control sub-tabs visibility
   @Input() isSpecial = false
   @Input() isJobSeekerProfileTab = false
   @Input() candidateID!: any;
-  @Input() dateFilter: string = '';
   userType: string = '';
   @ViewChild('toggleablePanel4') toggleablePanel4: Panel | any;
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
@@ -231,38 +229,35 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
   slotSelectionPopup = false;
   slotData: any;
   interviewData: any;
-  botInterviewData: { [ key: number ]: { percentage: number; overallStatus: string } } = {};
+  botInterviewData: { [key: number]: { percentage: number; overallStatus: string } } = {};
+  
+  // User timezone data from API
   userTimezone: {
     timeZoneName: string;
     utcOffset: string;
   } = {
-      timeZoneName: '',
-      utcOffset: ''
-    };
-  activeTab: string = 'today';
-  previousTab: string = '';
+    timeZoneName: '',
+    utcOffset: ''
+  };
+  
+  // Tab switching properties
+  activeTab: string = 'today'; // Default to Today's Interview tab
   interviewTabs = [
     { label: "Today's Interview", value: "today" },
     { label: "Scheduled Interviews", value: "scheduled" },
     { label: "Interview History", value: "history" }
   ];
-  allInterviewTabCounts: { [ key: string ]: number } = {};
-  searchResultCounts: { [ key: string ]: number } = {
+  allInterviewTabCounts: { [key: string]: number } = {};
+  
+  // Search result counts
+  searchResultCounts: { [key: string]: number } = {
     today: 0,
     scheduled: 0,
     history: 0,
     total: 0
   };
   currentSearchTerm: string = '';
-  private countFetchSubject = new Subject<void>();
-  private countFetchSubscription?: Subscription;
-  private cachedCounts: { [ key: string ]: { counts: { [ key: string ]: number }, timestamp: number } } = {};
-  private readonly COUNT_CACHE_TTL = 30000;
-  private isFetchingCounts = false;
-  // SuperAdmin specific properties
-  isSuperAdmin: boolean = false;
-  companyList: any[] = [];
-  selectedCompanyID: number | null = null;
+
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -278,16 +273,15 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     private interviewService: InterviewerService,
     private commonService: CommonService,
     private candidateService: CandidateService,
-    private cdr: ChangeDetectorRef,
-    private superAdminService: SuperAdminServiceService) {
+    private cdr: ChangeDetectorRef) {
     this.route.queryParams.subscribe((params: any) => {
       if (params?.interviewStatus) {
         this.fethedInterviewStatus = params?.interviewStatus
         if (this.fethedInterviewStatus == 'Cancelled') {
-          this.fethedInterviewStatus = [ 'CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany' ]
+          this.fethedInterviewStatus = ['CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany']
         }
         else {
-          this.fethedInterviewStatus = [ this.fethedInterviewStatus ]
+          this.fethedInterviewStatus = [this.fethedInterviewStatus]
         }
       }
       this.startDate = params?.startDate
@@ -300,38 +294,14 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       if (data) {
         this.loginData = JSON.parse(data);
         if (!this.fromInnerTab) {
-          // Check if we're in superAdmin route or user is superAdmin
-          setTimeout(() => {
-            const isSuperAdminRoute = this.router.url.includes('/superAdmin/interviews');
-            const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
-            this.userType = storedData.userType?.[0] || [];
-            const isSuperAdminUser = this.userType?.toUpperCase() === 'SUPERADMIN' || 
-                                     this.userType?.toUpperCase() === 'ADMIN' ||
-                                     storedData.userType?.[0]?.toUpperCase() === 'SUPERADMIN' ||
-                                     storedData.userType?.[0]?.toUpperCase() === 'ADMIN';
-            
-            if (isSuperAdminRoute || isSuperAdminUser) {
-              // Don't filter by companyID for superAdmin - fetch all companies
-              this.isSuperAdmin = true;
-              this.companyID = null;
-              this.selectedCompanyID = null;
-              this.fetchCompanyList();
-              this.cdr.detectChanges(); // Force change detection to update UI
-            } else {
-              this.isSuperAdmin = false;
-              this.companyID = this.loginData.companyID;
-              this.selectedCompanyID = this.loginData.companyID;
-            }
-          }, 0);
+          this.companyID = this.loginData.companyID
         }
-      } else {
-        const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
-        this.userType = storedData.userType?.[0] || [];
       }
+      const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
+      this.userType = storedData.userType[0] || [];
     }
     this.clearCorruptedFilterData();
     this.resetPaginationState();
-    this.previousTab = this.activeTab;
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.interviewTypesList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
@@ -382,8 +352,8 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
             if (key === 'interviewSearch') {
               mappedKey = 'searchParameter';
             }
-            if (formControls[ mappedKey ]) {
-              validFormData[ mappedKey ] = storedData[ key ];
+            if (formControls[mappedKey]) {
+              validFormData[mappedKey] = storedData[key];
             }
           });
           this.filterForm.patchValue(validFormData);
@@ -412,11 +382,10 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     this.checkFeedbackPendingFilter();
     this.checkFinalReviewFilter();
     this.fetchUserTimezone();
-    this.applyDateFilter();
     this.fetchAllInterviews();
-    this.initializeCountFetching();
+    // Only get tab counts when sub-tabs are shown
     if (this.showSubTabs) {
-      this.fetchTabCountsOnLoad();
+      this.getAllTabCounts();
     }
     this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
       .pipe(
@@ -427,6 +396,10 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
         if (searchValue !== null && searchValue !== undefined) {
           this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
           this.onApplyFilterClick();
+          // Update tab counts with search filter
+          if (this.showSubTabs) {
+            this.getAllTabCounts();
+          }
         }
       });
     this.routerSubscription = this.router.events.subscribe((event) => {
@@ -487,27 +460,24 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
   }
   buildForm() {
     this.filterForm = this.fb.group({
-      searchParameter: [ '' ],
-      pageOffSet: [ 1 ],
-      pageSize: [ 10 ],
-      jobPostID: [ this.jobPostID ? Number(this.jobPostID) : null ],
-      sortBy: [ false ],
-      bulkAction: [ 'Reschedule' ],
-      interviewType: [ [] ],
-      interviewStatus: [ this.fethedInterviewStatus ? [ ...this.fethedInterviewStatus ] : [] ],
-      interviewRound: [ [] ],
-      minDate: [ null ],
-      maxDate: [ null ],
-      companyID: [ this.isSuperAdmin ? null : (this.companyID ? Number(this.companyID) : null) ],
-      userID: [ Number(this.loginData?.userID) ],
-      isNoAccess: [ false ],
-      IsSpecialRound: [ this.isSpecial ],
-      isJobSeekerProfileTab: [ this.isJobSeekerProfileTab ],
-      candidateId: [ this.candidateID ]
+      searchParameter: [''],
+      pageOffSet: [1],
+      pageSize: [10],
+      jobPostID: [this.jobPostID ? Number(this.jobPostID) : null],
+      sortBy: [false],
+      bulkAction: ['Reschedule'],
+      interviewType: [[]],
+      interviewStatus: [this.fethedInterviewStatus ? [...this.fethedInterviewStatus] : []],
+      interviewRound: [[]],
+      minDate: [null],
+      maxDate: [null],
+      companyID: [Number(this.companyID)],
+      userID: [Number(this.loginData?.userID)],
+      isNoAccess: [false],
+      IsSpecialRound: [this.isSpecial],
+      isJobSeekerProfileTab: [this.isJobSeekerProfileTab],
+      candidateId: [this.candidateID]
     })
-    if (this.dateFilter) {
-      this.applyDateFilter();
-    }
   }
   private checkFeedbackPendingFilter() {
     if (isPlatformBrowser(this.platformId)) {
@@ -517,7 +487,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
           const filter = JSON.parse(feedbackPendingFilter);
           if (filter.filterType === 'feedback_pending' && filter.jobPostID === this.jobPostID) {
             this.filterForm.patchValue({
-              interviewStatus: [ 'FeedbackPending' ]
+              interviewStatus: ['FeedbackPending']
             });
             localStorage.removeItem('feedbackPendingFilter');
             this.fetchAllInterviews();
@@ -528,9 +498,9 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
         }
       }
       this.route.queryParams.subscribe((params: any) => {
-        if (params[ 'filter' ] === 'feedback_pending' && params[ 'status' ] === 'feedback_pending') {
+        if (params['filter'] === 'feedback_pending' && params['status'] === 'feedback_pending') {
           this.filterForm.patchValue({
-            interviewStatus: [ 'FeedbackPending' ]
+            interviewStatus: ['FeedbackPending']
           });
           this.fetchAllInterviews();
         }
@@ -545,7 +515,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
           const filter = JSON.parse(finalReviewFilter);
           if (filter.filterType === 'final_review' && filter.jobPostID === this.jobPostID) {
             this.filterForm.patchValue({
-              interviewStatus: [ 'FinalReview' ]
+              interviewStatus: ['FinalReview']
             });
             localStorage.removeItem('finalReviewFilter');
             this.fetchAllInterviews();
@@ -556,56 +526,28 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
         }
       }
       this.route.queryParams.subscribe((params: any) => {
-        if (params[ 'filter' ] === 'final_review' && params[ 'status' ] === 'final_review') {
+        if (params['filter'] === 'final_review' && params['status'] === 'final_review') {
           this.filterForm.patchValue({
-            interviewStatus: [ 'DecisionPending' ]
+            interviewStatus: ['DecisionPending']
           });
           this.fetchAllInterviews();
         }
       });
     }
   }
+  
+  // Fetch user timezone from company user profile API
   fetchUserTimezone(): void {
-    if (this.userTimezone.timeZoneName) {
-      return;
-    }
-    if (isPlatformBrowser(this.platformId)) {
-      const loginData: any = localStorage.getItem('loginData');
-      if (loginData) {
-        try {
-          const parsedData = JSON.parse(loginData);
-          if (parsedData.userTimezone) {
-            this.userTimezone.timeZoneName = parsedData.userTimezone.timeZoneName || '';
-            this.userTimezone.utcOffset = parsedData.userTimezone.utcOffset || '';
-            return;
-          }
-        } catch (e) {
-        }
-      }
-    }
     if (this.loginData?.userID) {
       this.companySerice.getCompanyUser(this.loginData.userID).subscribe({
         next: (response: any) => {
           if (response?.data) {
             this.userTimezone.timeZoneName = response.data.timeZoneName || '';
             this.userTimezone.utcOffset = response.data.utcOffset || '';
-            if (isPlatformBrowser(this.platformId)) {
-              const loginData: any = localStorage.getItem('loginData');
-              if (loginData) {
-                try {
-                  const parsedData = JSON.parse(loginData);
-                  parsedData.userTimezone = {
-                    timeZoneName: this.userTimezone.timeZoneName,
-                    utcOffset: this.userTimezone.utcOffset
-                  };
-                  localStorage.setItem('loginData', JSON.stringify(parsedData));
-                } catch (e) {
-                }
-              }
-            }
           }
         },
         error: (err: any) => {
+          // Silently fail - will use browser timezone as fallback
         }
       });
     }
@@ -632,52 +574,11 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
     this.filterForm.get('bulkAction')?.setValue('')
-    this.cachedCounts = {};
     this.fetchAllInterviews()
-    if (this.showSubTabs) {
-      setTimeout(() => this.triggerCountFetch(), 100);
-    }
   }
   paginateList(i: any) {
     this.filterForm.get('pageOffSet')?.setValue(i)
     this.fetchAllInterviews()
-  }
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes[ 'dateFilter' ] && !changes[ 'dateFilter' ].firstChange) {
-      this.applyDateFilter();
-      this.fetchAllInterviews();
-    }
-  }
-  applyDateFilter() {
-    if (!this.dateFilter) return;
-    const today = new Date();
-    const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const endOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
-    const startOfTomorrow = new Date(startOfToday);
-    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-    switch (this.dateFilter) {
-      case 'today':
-        this.filterForm.patchValue({
-          minDate: startOfToday,
-          maxDate: endOfToday
-        });
-        break;
-      case 'scheduled':
-        this.filterForm.patchValue({
-          minDate: startOfTomorrow,
-          maxDate: null
-        });
-        break;
-      case 'history':
-        this.filterForm.patchValue({
-          minDate: null,
-          maxDate: new Date(startOfToday.getTime() - 1)
-        });
-        break;
-    }
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem("job-interviews-filter");
-    }
   }
   onClearFilterClick() {
     this.buildForm()
@@ -694,16 +595,10 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     this.showExtraStatus = false
     this.showExtraRounds = false
     this.showExtraType = false
-    // Reset company filter for superAdmin
-    if (this.isSuperAdmin) {
-      this.selectedCompanyID = null;
-      this.filterForm.patchValue({ companyID: null });
-    }
-    this.applyDateFilter();
     this.fetchAllInterviews()
   }
   onBulkAction() {
-    this.filterForm.get('interviewStatus')?.setValue([ this.filterForm.get('bulkAction')?.value?.toLowerCase() ]);
+    this.filterForm.get('interviewStatus')?.setValue([this.filterForm.get('bulkAction')?.value?.toLowerCase()]);
     this.fetchAllInterviews();
   }
   fetchAllInterviews() {
@@ -717,28 +612,23 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       this.filterForm.value.isJobSeekerProfileTab = true
       this.filterForm.value.candidateId = this.candidateID
     }
-    if (this.dateFilter) {
-      this.applyDateFilter();
-    } else {
-      if (this.showSubTabs) {
-        this.applyTabBasedFiltering();
-      }
+    
+    // Apply tab-based filtering only when sub-tabs are shown
+    if (this.showSubTabs) {
+      this.applyTabBasedFiltering();
     }
+    
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-interviews-filter", JSON.stringify(this.filterForm.value));
     }
     const searchTerm = this.filterForm.value.searchParameter?.trim();
     const needsClientSideFiltering = searchTerm && searchTerm.length > 0;
     const sortByValue = this.filterForm.get('sortBy')?.value;
-    // Apply sorting for both ascending (true) and descending (false) when sortBy is explicitly set
     const needsGlobalSorting = sortByValue !== undefined && sortByValue !== null;
+    const needsAllData = needsClientSideFiltering || needsGlobalSorting;
     
-    // For superAdmin, always use server-side pagination to avoid large payload issues
-    // Only use client-side filtering for search/sort when NOT superAdmin or when superAdmin has selected a specific company
-    const isSuperAdminWithAllCompanies = this.isSuperAdmin && !this.selectedCompanyID;
-    const needsAllData = (needsClientSideFiltering || needsGlobalSorting) && !isSuperAdminWithAllCompanies;
+    // Always apply sorting for proper time-based ordering
     const shouldApplySorting = needsGlobalSorting;
-    
     let apiPayload: any;
     if (needsAllData) {
       apiPayload = { ...this.filterForm.value, pageSize: 10000, pageOffSet: 1 };
@@ -746,55 +636,26 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
         delete apiPayload.searchParameter;
       }
     } else {
-      apiPayload = { ...this.filterForm.value };
-      // For superAdmin fetching all companies, ensure reasonable page size for server-side pagination
-      if (isSuperAdminWithAllCompanies && (!apiPayload.pageSize || apiPayload.pageSize > 100)) {
-        apiPayload.pageSize = 50; // Use smaller page size for large datasets
-      }
+      apiPayload = this.filterForm.value;
     }
-    if (apiPayload.minDate) {
+    
+    // Fix date range filtering - always set end date to end of day to include all interviews
+    if (apiPayload.minDate && apiPayload.maxDate) {
       const startDate = new Date(apiPayload.minDate);
-      const year = startDate.getFullYear();
-      const month = startDate.getMonth();
-      const day = startDate.getDate();
-      const utcStartDate = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
-      apiPayload.minDate = utcStartDate;
-    }
-    if (apiPayload.maxDate) {
       const endDate = new Date(apiPayload.maxDate);
-      const year = endDate.getFullYear();
-      const month = endDate.getMonth();
-      const day = endDate.getDate();
-      const utcEndDate = new Date(Date.UTC(year, month, day, 23, 59, 59, 999));
-      apiPayload.maxDate = utcEndDate;
+      
+      // Always set end date to end of day to include all interviews for that day
+      endDate.setHours(23, 59, 59, 999);
+      apiPayload.maxDate = endDate;
     }
-    if (apiPayload.sortBy !== true) {
-      apiPayload.sortBy = false;
-    }
+
     
-    // For superAdmin, handle companyID: remove from payload if null to fetch all companies
-    // Or use selectedCompanyID if a company is selected in the filter
-    if (this.isSuperAdmin) {
-      if (this.selectedCompanyID) {
-        apiPayload.companyID = Number(this.selectedCompanyID);
-      } else {
-        // Remove companyID to fetch all companies (API will return all when companyID is not provided)
-        delete apiPayload.companyID;
-      }
-    } else if (apiPayload.companyID === null || apiPayload.companyID === undefined) {
-      // For non-superAdmin, ensure companyID is set
-      if (this.companyID) {
-        apiPayload.companyID = Number(this.companyID);
-      } else {
-        delete apiPayload.companyID;
-      }
-    }
-    
+    apiPayload.sortBy = null;
     this.service.getinterviewsforcompany(apiPayload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
-          if (Array.isArray(data.data[ key ])) {
-            this.setValueCount(data.data[ key ])
+          if (Array.isArray(data.data[key])) {
+            this.setValueCount(data.data[key])
           }
         })
         let allInterviews = data.data.interviewSearchData || [];
@@ -805,22 +666,27 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
             return;
           }
         }
+        // Convert times for ALL interviews BEFORE any processing to ensure consistent data for sorting and display
         if (allInterviews && allInterviews.length > 0) {
           allInterviews = allInterviews.map((interviewData: any) => {
             let formData = { ...interviewData }
+            
+            // Only convert if localTime doesn't already exist (avoid double conversion)
             if (!formData.localTime) {
-              let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
-              formData.localDate = utcTime.date
-              formData.localTime = utcTime.time
+            let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+            formData.localDate = utcTime.date
+            formData.localTime = utcTime.time
             }
             return formData
           })
         }
-        // For superAdmin with all companies, always use server-side pagination
-        if (needsAllData && !isSuperAdminWithAllCompanies) {
+
+        if (needsAllData) {
+          // Apply tab-based filtering first (only when sub-tabs are shown)
           if (this.showSubTabs) {
             allInterviews = this.filterInterviewsByTab(allInterviews);
           }
+          
           if (needsClientSideFiltering) {
             const searchTermLower = searchTerm.toLowerCase();
             allInterviews = allInterviews.filter((interview: any) => {
@@ -839,37 +705,46 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
           const endIndex = startIndex + pageSize;
           allInterviews = allInterviews.slice(startIndex, endIndex);
         } else {
-          // Use server-side pagination (for superAdmin with all companies or normal pagination)
-          if (shouldApplySorting && !isSuperAdminWithAllCompanies) {
+          // Apply sorting even when not fetching all data
+          if (shouldApplySorting) {
             this.applyGlobalSorting(allInterviews);
           }
           this.totalRecords = data.data.totalRecords || 0;
         }
+        
+        // Apply tab-based filtering for server-side pagination (only when sub-tabs are shown)
+        if (!needsAllData && this.showSubTabs) {
+          allInterviews = this.filterInterviewsByTab(allInterviews);
+        }
+        
+        // Set the final interview list
         if (allInterviews && allInterviews.length > 0) {
           this.interviewList = allInterviews;
         } else {
           this.interviewList = [];
         }
+        
+        // Fetch bot interview percentage for completed bot interviews
         this.interviewList.forEach((interviewData: any) => {
           this.fetchBotInterviewPercentage(interviewData);
         });
+        
+        // Fetch bot interview percentage for completed bot interviews
+        this.interviewList.forEach((interviewData: any) => {
+          this.fetchBotInterviewPercentage(interviewData);
+        });
+        
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.rows = this.filterForm.value.pageSize || 10;
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        let errorMessage: any = sessionStorage.getItem('errorMassage');
-        // Add specific error message for timeout/large payload issues (especially for superAdmin)
-        if (err.status === 0 || err.status === 504 || err.status === 408) {
-          errorMessage = this.isSuperAdmin 
-            ? 'Request timeout. The dataset is large. Try applying date filters or selecting a specific company to reduce the dataset.'
-            : 'Request timeout. Please try again or apply filters to reduce the dataset.';
-        }
+        let errorMessage: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',
-          detail: errorMessage || 'Error loading interviews',
-          summary: 'Interviews',
-          life: 5000
+          detail: errorMessage,
+          summary: 'User list',
+          life: 3000
         });
         this.loader.hideLoading()
       }
@@ -930,14 +805,14 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
   }
   setValueCount(data: any) {
     if (data.length == 0) return
-    let temp = Object.keys(data[ 0 ])[ 0 ]
+    let temp = Object.keys(data[0])[0]
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
         let indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewRoundList))
-          formObject[ indexTemp ].count = element.count
-          formObject[ indexTemp ].display = true
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
           this.interviewRoundList = formObject
           this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewRoundList))
         }
@@ -945,27 +820,35 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (temp.startsWith('interviewStatus')) {
       data.forEach((element: any) => {
+        // First try exact match
         let indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
+        
+        // If no exact match, try matching with value field
         if (indexTemp === -1) {
           indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.value.toLowerCase())
         }
+        
+        // If still no match, try some common variations
         if (indexTemp === -1) {
-          const statusVariations: { [ key: string ]: string } = {
-            'onhold': 'On Hold',
-            'rescheduletriggered': 'Reschedule Triggered',
-            'linkresent': 'Link Resent',
-            'positioncancelled': 'Position Cancelled'
+          const statusVariations: { [key: string]: string } = {
+        'onhold': 'On Hold',
+        'rescheduletriggered': 'Reschedule Triggered',
+        'linkresent': 'Link Resent',
+        'positioncancelled': 'Position Cancelled'
           };
+          
           const normalizedApiStatus = element.interviewStatus.toLowerCase();
-          const mappedStatus = statusVariations[ normalizedApiStatus ];
+          const mappedStatus = statusVariations[normalizedApiStatus];
+          
           if (mappedStatus) {
             indexTemp = this.interviewStatusList.findIndex((statusData: any) => statusData.name.toLowerCase() === mappedStatus.toLowerCase())
           }
         }
+        
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
-          formObject[ indexTemp ].count = element.count
-          formObject[ indexTemp ].display = true
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
           this.interviewStatusList = formObject
           this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
         }
@@ -976,8 +859,8 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
         let indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewTypesList))
-          formObject[ indexTemp ].count = element.count
-          formObject[ indexTemp ].display = true
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
           this.interviewTypesList = formObject
           this.interviewTypesListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
         }
@@ -987,6 +870,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     this.interviewStatusList.sort((a: any, b: any) => b?.count - a?.count);
     this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
   }
+
   getStatusCount() {
     let count = 0
     if (this.interviewStatusList.length > 0) {
@@ -1003,14 +887,19 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     if (!temp || !Array.isArray(temp)) {
       return false;
     }
+    
+    // Find the status object to get both name and value
     const statusObj = this.interviewStatusList.find((status: any) => status.name.toLowerCase() === id.toLowerCase());
     if (!statusObj) {
       return false;
     }
-    let ind = temp.findIndex((element: any) =>
-      element.toLowerCase() === id.toLowerCase() ||
+    
+    // Check if either the name or value is in the filter array
+    let ind = temp.findIndex((element: any) => 
+      element.toLowerCase() === id.toLowerCase() || 
       element.toLowerCase() === statusObj.value.toLowerCase()
     );
+    
     if (ind != -1) {
       return true
     }
@@ -1019,14 +908,16 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
   statusChecked(e: any, data: any) {
     let temp: any = this.filterForm.value.interviewStatus
     if (e.target.checked) {
+      // Use the value field for API compatibility
       temp.push(data.value || data.name)
       this.filterForm.get('interviewStatus')?.setValue(temp)
     }
     else {
       let ind = 0
-      ind = temp.findIndex((element: any) =>
-        element === data.name.toLowerCase() ||
-        element === data.value ||
+      // Check for both name and value when removing
+      ind = temp.findIndex((element: any) => 
+        element === data.name.toLowerCase() || 
+        element === data.value || 
         element === data.name
       )
       if (ind !== -1) {
@@ -1078,7 +969,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       temp.splice(index, 1);
     }
-    this.filterForm.get('interviewRound')?.setValue([ ...temp ]);
+    this.filterForm.get('interviewRound')?.setValue([...temp]);
     this.onApplyFilterClick();
   }
   openJoinLink(url: string) {
@@ -1127,7 +1018,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       temp.splice(index, 1);
     }
-    this.filterForm.get('interviewType')?.setValue([ ...temp ]);
+    this.filterForm.get('interviewType')?.setValue([...temp]);
     this.onApplyFilterClick();
   }
   searchType(e: any) {
@@ -1167,26 +1058,14 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     formObject.modifiedDate = new Date()
   }
   redirectToCandidate(data: any) {
-    if (this.isSuperAdmin) {
-      this.router.navigateByUrl(`superAdmin/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
-    } else {
-      this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
-    }
+    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
   }
   redirectToJob(data: any) {
-    if (this.isSuperAdmin) {
-      this.router.navigateByUrl(`superAdmin/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
-    } else {
-      this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
-    }
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
   }
   redirectToInterviewer(interviewer: any) {
     if (interviewer?.userID && interviewer.userID !== 0) {
-      if (this.isSuperAdmin) {
-        this.router.navigateByUrl(`superAdmin/freelancer-profile/${interviewer.userID}`);
-      } else {
-        this.router.navigateByUrl(`company/interviewer-profile/${interviewer.userID}`);
-      }
+      this.router.navigateByUrl(`company/interviewer-profile/${interviewer.userID}`);
     } else {
       console.warn('Invalid or missing userID');
     }
@@ -1254,12 +1133,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
   onViewInterview(interviewData: InterviewSchedule) {
-    // Navigate to appropriate route based on context (superAdmin or company)
-    if (this.isSuperAdmin) {
-      this.router.navigate([ `superAdmin/view-interview/${interviewData.interviewScheduleID}` ])
-    } else {
-      this.router.navigate([ `company/view-interview/${interviewData.interviewScheduleID}` ])
-    }
+    this.router.navigate([`company/view-interview/${interviewData.interviewScheduleID}`])
   }
   onCancelInterview(interviewData: InterviewSchedule) {
     if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
@@ -1438,7 +1312,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       return
     }
     let manual = interviewData.isSpecialRound ? 'special' : 'manual';
-    this.router.navigate([ `/company/jobs/schedule-interview-tzv02` ], {
+    this.router.navigate([`/company/jobs/schedule-interview-tzv02`], {
       queryParams: {
         userID: interviewData.candidateID,
         jobId: interviewData.jobPostID,
@@ -1491,7 +1365,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     }
     const parts = time.split(':').map(p => +p);
     if (parts.length === 3) {
-      const [ h, m, s ] = parts;
+      const [h, m, s] = parts;
       return h * 3600 + m * 60 + s;
     }
     return 0;
@@ -1500,13 +1374,13 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     if (!timeSpan) return { hours: 0, minutes: 0, totalMinutes: 0 };
     let days = 0, hours = 0, minutes = 0;
     if (timeSpan.includes('.')) {
-      const [ daysPart, timePart ] = timeSpan.split('.');
+      const [daysPart, timePart] = timeSpan.split('.');
       days = parseInt(daysPart, 10) || 0;
-      const [ hh, mm ] = timePart.split(':').map(v => parseInt(v, 10) || 0);
+      const [hh, mm] = timePart.split(':').map(v => parseInt(v, 10) || 0);
       hours = hh;
       minutes = mm;
     } else {
-      const [ hh, mm ] = timeSpan.split(':').map(v => parseInt(v, 10) || 0);
+      const [hh, mm] = timeSpan.split(':').map(v => parseInt(v, 10) || 0);
       hours = hh;
       minutes = mm;
     }
@@ -1543,42 +1417,45 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
   }
   toggleStatus(data: any): void {
     let temp: any = this.filterForm.value.interviewStatus || [];
-    const indexByName = temp.findIndex((element: any) =>
+    
+    const indexByName = temp.findIndex((element: any) => 
       element.toLowerCase() === data.name.toLowerCase()
     );
-    const indexByValue = temp.findIndex((element: any) =>
+    const indexByValue = temp.findIndex((element: any) => 
       element.toLowerCase() === (data.value || data.name).toLowerCase()
     );
+    
     const existingIndex = indexByName !== -1 ? indexByName : indexByValue;
+    
     if (existingIndex === -1) {
       temp.push(data.value || data.name);
     } else {
       temp.splice(existingIndex, 1);
     }
-    this.filterForm.get('interviewStatus')?.setValue([ ...temp ]);
+    this.filterForm.get('interviewStatus')?.setValue([...temp]);
     this.onApplyFilterClick();
   }
   getInitials(name: string): string {
     if (!name) return '';
     const nameParts = name.trim().split(' ');
     if (nameParts.length === 1) {
-      return nameParts[ 0 ].charAt(0).toUpperCase();
+      return nameParts[0].charAt(0).toUpperCase();
     } else {
-      return (nameParts[ 0 ].charAt(0) + nameParts[ nameParts.length - 1 ].charAt(0)).toUpperCase();
+      return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
     }
   }
   getInitialsColor(data: any): string {
-    const colors = [ '#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2' ];
+    const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
     if (data?.candidate) {
       let hash = 0;
       for (let i = 0; i < data.candidate.length; i++) {
         hash = data.candidate.charCodeAt(i) + ((hash << 5) - hash);
       }
       const index = Math.abs(hash) % colors.length;
-      return colors[ index ];
+      return colors[index];
     }
     const index = data?.candidateID ? data.candidateID % colors.length : 0;
-    return colors[ index ];
+    return colors[index];
   }
   isInterviewDatePassed(interviewData: any): boolean {
     if (!interviewData?.localDate) {
@@ -1590,29 +1467,38 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     interviewDate.setHours(0, 0, 0, 0);
     return interviewDate < currentDate;
   }
+
   getUserUTCOffset(): number {
     if (this.userTimezone.utcOffset) {
       return this.parseUtcOffsetToMinutes(this.userTimezone.utcOffset);
     }
     return new Date().getTimezoneOffset();
   }
+  
   private parseUtcOffsetToMinutes(utcOffset: string): number {
     if (!utcOffset) return 0;
+    
     const match = utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
     if (!match) return 0;
-    const sign = match[ 1 ] === '+' ? -1 : 1;
-    const hours = parseInt(match[ 2 ], 10);
-    const minutes = parseInt(match[ 3 ], 10);
+    
+    const sign = match[1] === '+' ? -1 : 1;
+    const hours = parseInt(match[2], 10);
+    const minutes = parseInt(match[3], 10);
+    
     return sign * (hours * 60 + minutes);
   }
+  
   convertUtcToUserTimezone24Hr(interviewData: any): string {
     if (!interviewData?.inteviewDate || !interviewData?.startTime) {
       return '';
     }
+    
     try {
       const utcDate = new Date(interviewData.inteviewDate);
+      
       const timeParts = this.parseTimeString12Hour(interviewData.startTime);
       if (!timeParts) return '';
+      
       const utcDateTime = new Date(Date.UTC(
         utcDate.getUTCFullYear(),
         utcDate.getUTCMonth(),
@@ -1621,19 +1507,27 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
         timeParts.minutes,
         0
       ));
+      
       if (this.userTimezone.utcOffset) {
         const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
         if (match) {
-          const sign = match[ 1 ] === '+' ? 1 : -1;
-          const hours = parseInt(match[ 2 ], 10);
-          const minutes = parseInt(match[ 3 ], 10);
+          const sign = match[1] === '+' ? 1 : -1;
+          const hours = parseInt(match[2], 10);
+          const minutes = parseInt(match[3], 10);
           const offsetMinutes = sign * (hours * 60 + minutes);
+          
+
           const localDateTime = new Date(utcDateTime.getTime() + offsetMinutes * 60 * 1000);
+          
+
           const localHours = localDateTime.getUTCHours();
           const localMinutes = localDateTime.getUTCMinutes();
+          
           return `${localHours.toString().padStart(2, '0')}:${localMinutes.toString().padStart(2, '0')}`;
         }
       }
+      
+
       const localHours = utcDateTime.getHours();
       const localMinutes = utcDateTime.getMinutes();
       return `${localHours.toString().padStart(2, '0')}:${localMinutes.toString().padStart(2, '0')}`;
@@ -1641,6 +1535,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       return '';
     }
   }
+
   shouldShowJoinNowButton(interviewData: any): boolean {
     if (!interviewData?.joinLink) {
       return false;
@@ -1648,17 +1543,24 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     if (interviewData?.status !== 'InterviewScheduled' && interviewData?.status !== 'FeedbackPending') {
       return false;
     }
+
     try {
+
       const nowUTC = new Date();
       let interviewStartTimeUTC: Date;
       let interviewEndTimeUTC: Date | null = null;
       if (interviewData.interviewType === 1 && interviewData.botScheduledTime) {
         interviewStartTimeUTC = new Date(interviewData.botScheduledTime);
       } else {
+
         if (!interviewData.inteviewDate || !interviewData.startTime) {
           return false;
         }
+
+
         const baseDate = new Date(interviewData.inteviewDate);
+        
+
         const startTime = this.parseTimeString12Hour(interviewData.startTime);
         if (startTime === null) {
           return false;
@@ -1671,6 +1573,7 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
           startTime.minutes,
           0
         ));
+        
         if (interviewData.endTime) {
           const endTime = this.parseTimeString12Hour(interviewData.endTime);
           if (endTime !== null) {
@@ -1685,74 +1588,91 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
           }
         }
       }
+
       const bufferTimeMinutes = 15;
       const showButtonTimeUTC = new Date(interviewStartTimeUTC.getTime() - (bufferTimeMinutes * 60 * 1000));
+
       let hideButtonTimeUTC: Date;
       if (interviewData.interviewType === 1) {
+
         hideButtonTimeUTC = new Date(interviewStartTimeUTC.getTime() + (24 * 60 * 60 * 1000));
       } else if (interviewEndTimeUTC) {
+
         hideButtonTimeUTC = new Date(interviewEndTimeUTC.getTime() + (30 * 60 * 1000));
       } else {
+
         hideButtonTimeUTC = new Date(interviewStartTimeUTC.getTime() + (90 * 60 * 1000));
       }
+
       const shouldShow = nowUTC >= showButtonTimeUTC && nowUTC <= hideButtonTimeUTC;
+
       return shouldShow;
     } catch (error) {
       return false;
     }
   }
+
   private parseTimeString12Hour(timeStr: string): { hours: number; minutes: number } | null {
     if (!timeStr) return null;
+    
     const time = timeStr.trim().toUpperCase();
     const ampmMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+    
     if (ampmMatch) {
-      let hours = parseInt(ampmMatch[ 1 ]);
-      const minutes = parseInt(ampmMatch[ 2 ]);
-      const ampm = ampmMatch[ 3 ];
+      let hours = parseInt(ampmMatch[1]);
+      const minutes = parseInt(ampmMatch[2]);
+      const ampm = ampmMatch[3];
+      
       if (ampm === 'PM' && hours !== 12) {
         hours += 12;
       } else if (ampm === 'AM' && hours === 12) {
         hours = 0;
       }
+      
       return { hours, minutes };
     }
+    
     return null;
   }
+
   getFormattedUTCOffset(): string {
     const offset = this.getUserUTCOffset();
     const hours = Math.floor(Math.abs(offset) / 60);
     const minutes = Math.abs(offset) % 60;
-    const sign = offset <= 0 ? '+' : '-';
+    const sign = offset <= 0 ? '+' : '-'; 
     return `UTC${sign}${hours}:${minutes.toString().padStart(2, '0')}`;
   }
   private applyGlobalSorting(allInterviews: any[]): void {
     const sortByValue = this.filterForm.get('sortBy')?.value;
-    // sortByValue: false = descending, true = ascending
-    const isAscending = sortByValue === true;
     
     allInterviews.sort((a: any, b: any) => {
       const dateA = this.getPrimaryDate(a);
       const dateB = this.getPrimaryDate(b);
       const dateComparison = this.compareDates(dateA, dateB);
+      
       if (dateComparison !== 0) {
-        // Negate for descending, keep as-is for ascending
-        const result = isAscending ? dateComparison : -dateComparison;
+        const result = -dateComparison;
         return result;
-      }   
+      }
+      
       const timeA = this.getTimeForSorting(a);
       const timeB = this.getTimeForSorting(b);
-      const timeComparison = this.compareTimes(timeA, timeB);     
+      const timeComparison = this.compareTimes(timeA, timeB);
+      
+      
       if (timeComparison !== 0) {
-        // Negate for descending, keep as-is for ascending
-        const result = isAscending ? timeComparison : -timeComparison;
-        return result;
-      }    
+        const result = -timeComparison;
+      return result;
+      }
+      
       const typeComparison = this.compareInterviewTypes(a, b);
       return typeComparison;
     });
+    
   }
   private getPrimaryDate(interview: any): Date | null {
     let primaryDate: Date | null = null;
+    
     if (interview.interviewType === 1 && interview.botScheduledTime) {
       primaryDate = new Date(interview.botScheduledTime);
       primaryDate.setHours(0, 0, 0, 0);
@@ -1761,15 +1681,18 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     } else if (interview.localDate) {
       primaryDate = new Date(interview.localDate);
     }
+    
     return primaryDate;
   }
   private getTimeForSorting(interview: any): string | null {
     let timeValue: string | null = null;
+    
     if (interview.interviewType === 1) {
       if (interview.botScheduledTime) {
         const botDateTime = new Date(interview.botScheduledTime);
         const hours = botDateTime.getHours();
         const minutes = botDateTime.getMinutes();
+        // Format as HH:mm (24-hour format)
         const displayHours = hours.toString().padStart(2, '0');
         const displayMinutes = minutes.toString().padStart(2, '0');
         timeValue = `${displayHours}:${displayMinutes}`;
@@ -1777,6 +1700,9 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       timeValue = interview.localTime || interview.startTime || null;
     }
+    
+    
+    
     return timeValue;
   }
   private compareDates(dateA: Date | null, dateB: Date | null): number {
@@ -1792,6 +1718,8 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     const timeValueA = this.parseTimeString(timeA);
     const timeValueB = this.parseTimeString(timeB);
     const result = timeValueA - timeValueB;
+    
+    
     return result;
   }
   private parseTimeString(timeStr: string): number {
@@ -1799,9 +1727,9 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     const time = timeStr.trim().toUpperCase();
     const ampmMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
     if (ampmMatch) {
-      let hours = parseInt(ampmMatch[ 1 ]);
-      const minutes = parseInt(ampmMatch[ 2 ]);
-      const ampm = ampmMatch[ 3 ];
+      let hours = parseInt(ampmMatch[1]);
+      const minutes = parseInt(ampmMatch[2]);
+      const ampm = ampmMatch[3];
       if (ampm === 'PM' && hours !== 12) {
         hours += 12;
       } else if (ampm === 'AM' && hours === 12) {
@@ -1812,18 +1740,21 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     }
     const timeMatch = time.match(/^(\d{1,2}):(\d{2})$/);
     if (timeMatch) {
-      const hours = parseInt(timeMatch[ 1 ]);
-      const minutes = parseInt(timeMatch[ 2 ]);
+      const hours = parseInt(timeMatch[1]);
+      const minutes = parseInt(timeMatch[2]);
       const result = hours * 60 + minutes;
       return result;
     }
     return 0;
   }
+
   private compareInterviewTypes(a: any, b: any): number {
     const aIsBot = a.interviewType === 1;
     const bIsBot = b.interviewType === 1;
+    
+    
     if (aIsBot && !bIsBot) {
-      return 1;
+        return 1;
     }
     if (!aIsBot && bIsBot) {
       return -1;
@@ -1843,11 +1774,8 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
     }
-    if (this.countFetchSubscription) {
-      this.countFetchSubscription.unsubscribe();
-    }
-    this.countFetchSubject.complete();
   }
+
   completedStatuses = [
     'InterviewCompleted',
     'Selected',
@@ -1855,17 +1783,20 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     'Failed',
     'Shortlisted',
   ];
+
   isInterviewCompleted(status: string | null | undefined): boolean {
     return status ? this.completedStatuses.includes(status) : false;
   }
+
   fetchBotInterviewPercentage(interviewData: any): void {
-    if (interviewData.interviewType === 1 &&
-      this.isInterviewCompleted(interviewData.status) &&
-      !this.botInterviewData[ interviewData.interviewScheduleID ]) {
+    if (interviewData.interviewType === 1 && 
+        this.isInterviewCompleted(interviewData.status) && 
+        !this.botInterviewData[interviewData.interviewScheduleID]) {
+      
       this.companySerice.getbotinterviewdetails(interviewData.interviewScheduleID).subscribe({
         next: (res: any) => {
           if (res.success && res.data && res.data.percentage !== undefined) {
-            this.botInterviewData[ interviewData.interviewScheduleID ] = {
+            this.botInterviewData[interviewData.interviewScheduleID] = {
               percentage: res.data.percentage,
               overallStatus: res.data.overallStatus || 'N/A'
             };
@@ -1877,26 +1808,31 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       });
     }
   }
+
   getBotInterviewPercentage(interviewData: any): number | null {
-    const percentage = this.botInterviewData[ interviewData.interviewScheduleID ]?.percentage;
+    const percentage = this.botInterviewData[interviewData.interviewScheduleID]?.percentage;
     return percentage !== undefined && percentage !== null ? percentage : null;
   }
+
   getBotInterviewOverallStatus(interviewData: any): string | null {
-    return this.botInterviewData[ interviewData.interviewScheduleID ]?.overallStatus || null;
+    return this.botInterviewData[interviewData.interviewScheduleID]?.overallStatus || null;
   }
+
   getPercentageColor(percentage: number | null): string {
     if (percentage === null || percentage === undefined) {
       return '#22BD52';
     }
+    
     if (percentage >= 0 && percentage < 40) {
       return '#FF0000';
     } else if (percentage >= 40 && percentage < 70) {
       return '#EDCA05';
     } else if (percentage >= 70 && percentage <= 100) {
-      return '#52ABD7';
+      return '#52ABD7'; 
     }
-    return '#22BD52';
+      return '#22BD52';
   }
+
   public refreshInterviews(): void {
     this.resetPaginationState();
     this.fetchAllInterviews();
@@ -1909,355 +1845,123 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
     this.resetPaginationState();
     this.fetchAllInterviews();
   }
+
   onInterviewTabClick(tab: string): void {
-    // Clear date filters when switching to Interview History tab initially
-    if (tab === 'history' && this.previousTab !== 'history') {
-      this.filterForm.patchValue({
-        minDate: null,
-        maxDate: null
-      });
-      this.selectDate = '';
-    }
-    this.previousTab = this.activeTab;
     this.activeTab = tab;
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllInterviews();
+    if (this.showSubTabs) {
+      this.getAllTabCounts(); 
+    }
   }
+
   getTabCount(tab: string): number {
     if (this.showSubTabs && this.currentSearchTerm) {
-      return this.searchResultCounts[ tab ] || 0;
+      return this.searchResultCounts[tab] || 0;
     }
-    return this.allInterviewTabCounts[ tab ] || 0;
+    return this.allInterviewTabCounts[tab] || 0;
   }
+  
   getSearchResultSummary(): string {
-    if (!this.showSubTabs || !this.currentSearchTerm || this.searchResultCounts[ 'total' ] === 0) {
+    if (!this.showSubTabs || !this.currentSearchTerm || this.searchResultCounts['total'] === 0) {
       return '';
     }
-    const total = this.searchResultCounts[ 'total' ];
+    const total = this.searchResultCounts['total'];
     const resultText = total === 1 ? 'result' : 'results';
     return `(${total} Search ${resultText} for ${this.currentSearchTerm})`;
   }
-  private initializeCountFetching(): void {
+
+  getAllTabCounts(): void {
     if (!this.showSubTabs) {
       return;
     }
-    this.countFetchSubscription = this.countFetchSubject.pipe(
-      debounceTime(500)
-    ).subscribe(() => {
-      this.fetchTabCountsOptimized();
-    });
-  }
-  private fetchTabCountsOnLoad(): void {
-    if (!this.showSubTabs || this.isFetchingCounts) {
-      return;
-    }
-    // For superAdmin, allow null companyID; for others, require companyID
-    if (!this.filterForm || (!this.isSuperAdmin && !this.filterForm.value.companyID)) {
-      setTimeout(() => this.fetchTabCountsOnLoad(), 100);
-      return;
-    }
-    this.isFetchingCounts = true;
-    const basePayload: any = {
-      searchParameter: this.filterForm.value.searchParameter || '',
-      pageOffSet: 1,
-      pageSize: 10,
-      jobPostID: this.filterForm.value.jobPostID || null,
-      sortBy: false,
-      bulkAction: 'Reschedule',
-      candidateId: this.filterForm.value.candidateId || null,
-      companyID: this.isSuperAdmin ? (this.selectedCompanyID || null) : this.filterForm.value.companyID,
-      interviewRound: this.filterForm.value.interviewRound || [],
-      interviewStatus: this.filterForm.value.interviewStatus || [],
-      interviewType: this.filterForm.value.interviewType || [],
-      isJobSeekerProfileTab: this.filterForm.value.isJobSeekerProfileTab || false,
-      isNoAccess: this.filterForm.value.isNoAccess || false,
-      IsSpecialRound: this.filterForm.value.IsSpecialRound || false,
-      userID: this.filterForm.value.userID
-    };
-    Object.keys(basePayload).forEach((key: string) => {
-      const value = basePayload[key];
-      if (value === null || value === undefined || 
-          (Array.isArray(value) && value.length === 0)) {
-        // For superAdmin, keep companyID as null to fetch all companies
-        if (key === 'companyID' && this.isSuperAdmin && value === null) {
-          // Keep it null, don't delete
-        } else {
-          delete basePayload[key];
-        }
-      }
-    });
     
-    // For superAdmin, remove companyID from payload if null to fetch all companies
-    if (this.isSuperAdmin && basePayload.companyID === null) {
-      delete basePayload.companyID;
-    }
-    const todayPayload = {
-      ...basePayload,
-      minDate: this.getTodayStartDate(),
-      maxDate: this.getTodayEndDate()
-    };
-    const scheduledPayload = {
-      ...basePayload,
-      minDate: this.getTomorrowStartDate(),
+    const basePayload = {
+      ...this.filterForm.value,
+      pageSize: 10000,
+      pageOffSet: 1,
+      interviewStatus: [],
+      minDate: null,
       maxDate: null
     };
-    const historyPayload = {
-      ...basePayload,
-      minDate: null,
-      maxDate: this.getYesterdayEndDate()
-    };
-    const countPromises = [
-      this.fetchCountForTabSimple('today', todayPayload),
-      this.fetchCountForTabSimple('scheduled', scheduledPayload),
-      this.fetchCountForTabSimple('history', historyPayload)
-    ];
-    Promise.all(countPromises).then(([ todayCount, scheduledCount, historyCount ]) => {
-      this.allInterviewTabCounts = {
-        today: todayCount,
-        scheduled: scheduledCount,
-        history: historyCount
-      };
-      this.updateSearchResultCounts();
-      this.isFetchingCounts = false;
-      this.cdr.detectChanges();
-    }).catch((err) => {
-      console.error('Error fetching tab counts on load:', err);
-      this.isFetchingCounts = false;
-    });
-  }
-  private fetchCountForTabSimple(tab: string, payload: any): Promise<number> {
-    return new Promise((resolve, reject) => {
-      const cleanPayload: any = { ...payload };
-      Object.keys(cleanPayload).forEach((key: string) => {
-        if (cleanPayload[key] === undefined) {
-          delete cleanPayload[key];
-        }
-      });
-      this.service.getinterviewsforcompany(cleanPayload).subscribe({
-        next: (data: any) => {
-          const count = data.data?.totalRecords || 0;
-          resolve(count);
-        },
-        error: reject
-      });
-    });
-  }
-  triggerCountFetch(): void {
-    if (this.showSubTabs && !this.isFetchingCounts) {
-      this.countFetchSubject.next();
-    }
-  }
-  private fetchTabCountsOptimized(): void {
-    if (!this.showSubTabs || this.isFetchingCounts) {
-      return;
-    }
-    const cacheKey = this.getCountCacheKey();
-    const cached = this.cachedCounts[ cacheKey ];
-    const now = Date.now();
-    if (cached && (now - cached.timestamp) < this.COUNT_CACHE_TTL) {
-      this.allInterviewTabCounts = { ...cached.counts };
-      this.updateSearchResultCounts();
-      return;
-    }
-    this.isFetchingCounts = true;
+
     const searchTerm = this.filterForm.value.searchParameter?.trim() || '';
-    const basePayload = {
-      companyID: this.isSuperAdmin ? (this.selectedCompanyID || null) : this.filterForm.value.companyID,
-      userID: this.filterForm.value.userID,
-      jobPostID: this.filterForm.value.jobPostID || null,
-      isJobSeekerProfileTab: this.filterForm.value.isJobSeekerProfileTab || false,
-      candidateId: this.filterForm.value.candidateId || null,
-      IsSpecialRound: this.filterForm.value.IsSpecialRound || false,
-      isNoAccess: this.filterForm.value.isNoAccess || false,
-      interviewStatus: [],
-      interviewRound: this.filterForm.value.interviewRound || [],
-      interviewType: this.filterForm.value.interviewType || [],
-      minDate: null,
-      maxDate: null,
-      pageSize: 1,
-      pageOffSet: 1,
-      sortBy: false,
-      searchParameter: searchTerm || undefined
-    };
-    Object.keys(basePayload).forEach((key: string) => {
-      const value = (basePayload as any)[ key ];
-      if (value === undefined || value === null ||
-        (Array.isArray(value) && value.length === 0)) {
-        // For superAdmin, keep companyID as null to fetch all companies
-        if (key === 'companyID' && this.isSuperAdmin && value === null) {
-          // Keep it null, don't delete
+    if (!searchTerm) {
+      delete basePayload.searchParameter;
+    }
+
+    this.service.getinterviewsforcompany(basePayload).subscribe({
+      next: (data: any) => {
+        let allInterviews = data.data.interviewSearchData || [];
+        
+        if (allInterviews && allInterviews.length > 0) {
+          allInterviews = allInterviews.map((interviewData: any) => {
+            let formData = { ...interviewData }
+            if (!formData.localTime) {
+              let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+              formData.localDate = utcTime.date
+              formData.localTime = utcTime.time
+            }
+            return formData
+          })
+        }
+        
+        if (searchTerm) {
+          const searchTermLower = searchTerm.toLowerCase();
+          allInterviews = allInterviews.filter((interview: any) => {
+            const candidateMatch = interview.candidate?.toLowerCase().includes(searchTermLower);
+            const interviewerMatch = interview.interviewerDetails?.some((interviewer: any) =>
+              interviewer.name?.toLowerCase().includes(searchTermLower)
+            );
+            return candidateMatch || interviewerMatch;
+          });
+        }
+        
+        const todayCount = this.getTodayInterviewsCount(allInterviews);
+        
+        const scheduledCount = this.getScheduledInterviewsCount(allInterviews);
+        
+        const historyCount = this.getHistoryInterviewsCount(allInterviews);
+        
+        this.allInterviewTabCounts = {
+          today: todayCount,
+          scheduled: scheduledCount,
+          history: historyCount
+        };
+        
+        if (searchTerm) {
+          this.currentSearchTerm = this.filterForm.value.searchParameter?.trim() || '';
+          this.searchResultCounts = {
+            today: todayCount,
+            scheduled: scheduledCount,
+            history: historyCount,
+            total: allInterviews.length
+          };
         } else {
-          delete (basePayload as any)[ key ];
+          this.currentSearchTerm = '';
+          this.searchResultCounts = {
+            today: 0,
+            scheduled: 0,
+            history: 0,
+            total: 0
+          };
         }
-      }
-    });
-    
-    // For superAdmin, remove companyID from payload if null to fetch all companies
-    if (this.isSuperAdmin && basePayload.companyID === null) {
-      delete basePayload.companyID;
-    }
-    const scheduledStatuses = [ 'InterviewScheduled', 'Pending', 'Rescheduled', 'SpecialInterviewScheduled', 'LinkResent', 'RescheduleTriggered' ];
-    const countPromises = [
-      this.fetchCountForTab('today', { ...basePayload, minDate: this.getTodayStartDate(), maxDate: this.getTodayEndDate() }),
-      this.fetchCountForTab('scheduled', { ...basePayload, interviewStatus: scheduledStatuses }),
-      this.fetchCountForTab('history', {
-        ...basePayload,
-        minDate: null,
-        maxDate: this.getYesterdayEndDate(),
-        excludeStatuses: scheduledStatuses,
-        excludeToday: true
-      })
-    ];
-    Promise.all(countPromises).then(([ todayCount, scheduledCount, historyCount ]) => {
-      this.allInterviewTabCounts = {
-        today: todayCount,
-        scheduled: scheduledCount,
-        history: historyCount
-      };
-      this.cachedCounts[ cacheKey ] = {
-        counts: { ...this.allInterviewTabCounts },
-        timestamp: Date.now()
-      };
-      this.updateSearchResultCounts();
-      this.isFetchingCounts = false;
-    }).catch((err) => {
-      console.error('Error fetching tab counts:', err);
-      this.isFetchingCounts = false;
-    });
-  }
-  private fetchCountForTab(tab: string, payload: any): Promise<number> {
-    return new Promise((resolve, reject) => {
-      const countPayload = { ...payload };
-      const excludeStatuses = countPayload.excludeStatuses;
-      const excludeToday = countPayload.excludeToday;
-      delete countPayload.excludeStatuses;
-      delete countPayload.excludeToday;
-      const needsStatusExclusion = excludeStatuses && excludeStatuses.length > 0;
-      const needsTodayExclusion = excludeToday === true;
-      const searchTerm = this.filterForm.value.searchParameter?.trim() || '';
-      const needsSearchFiltering = searchTerm && searchTerm.length > 0;
-      const needsClientSideFiltering = needsStatusExclusion || needsTodayExclusion || needsSearchFiltering;
-      if (needsClientSideFiltering) {
-        const filterPayload = { ...countPayload, pageSize: 1000, pageOffSet: 1 };
-        this.service.getinterviewsforcompany(filterPayload).subscribe({
-          next: (data: any) => {
-            let interviews = data.data?.interviewSearchData || [];
-            if (needsStatusExclusion) {
-              interviews = interviews.filter((interview: any) =>
-                !excludeStatuses.includes(interview.status)
-              );
-            }
-            if (needsTodayExclusion) {
-              const today = new Date();
-              today.setHours(0, 0, 0, 0);
-              const tomorrow = new Date(today);
-              tomorrow.setDate(tomorrow.getDate() + 1);
-              interviews = interviews.filter((interview: any) => {
-                let interviewDate: Date | null = null;
-                if (interview.interviewType === 1 && interview.botScheduledTime) {
-                  interviewDate = new Date(interview.botScheduledTime);
-                } else if (interview.inteviewDate) {
-                  interviewDate = new Date(interview.inteviewDate);
-                } else if (interview.localDate) {
-                  interviewDate = new Date(interview.localDate);
-                }
-                if (!interviewDate) return true;
-                interviewDate.setHours(0, 0, 0, 0);
-                return !(interviewDate >= today && interviewDate < tomorrow);
-              });
-            }
-            if (needsSearchFiltering) {
-              const searchTermLower = searchTerm.toLowerCase();
-              interviews = interviews.filter((interview: any) => {
-                const candidateMatch = interview.candidate?.toLowerCase().includes(searchTermLower);
-                const interviewerMatch = interview.interviewerDetails?.some((interviewer: any) =>
-                  interviewer.name?.toLowerCase().includes(searchTermLower)
-                );
-                return candidateMatch || interviewerMatch;
-              });
-            }
-            resolve(interviews.length);
-          },
-          error: reject
-        });
-      } else {
-        this.service.getinterviewsforcompany(countPayload).subscribe({
-          next: (data: any) => {
-            const count = data.data?.totalRecords || 0;
-            resolve(count);
-          },
-          error: reject
-        });
+      },
+      error: (err: any) => {
+        console.error('Error fetching tab counts:', err);
       }
     });
   }
-  private getCountCacheKey(): string {
-    const relevantFilters = {
-      companyID: this.filterForm.value.companyID,
-      jobPostID: this.filterForm.value.jobPostID,
-      candidateId: this.filterForm.value.candidateId,
-      IsSpecialRound: this.filterForm.value.IsSpecialRound,
-      interviewRound: JSON.stringify((this.filterForm.value.interviewRound || []).sort()),
-      interviewType: JSON.stringify((this.filterForm.value.interviewType || []).sort()),
-      searchParameter: this.filterForm.value.searchParameter?.trim() || ''
-    };
-    return JSON.stringify(relevantFilters);
-  }
-  private getTodayStartDate(): Date {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return today;
-  }
-  private getTodayEndDate(): Date {
-    const today = new Date();
-    today.setHours(23, 59, 59, 999);
-    return today;
-  }
-  private getTomorrowStartDate(): Date {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(0, 0, 0, 0);
-    return tomorrow;
-  }
-  private getYesterdayEndDate(): Date {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    yesterday.setHours(23, 59, 59, 999);
-    return yesterday;
-  }
-  private updateSearchResultCounts(): void {
-    const searchTerm = this.filterForm.value.searchParameter?.trim() || '';
-    if (searchTerm) {
-      this.currentSearchTerm = searchTerm;
-      const total = (this.allInterviewTabCounts[ 'today' ] || 0) +
-        (this.allInterviewTabCounts[ 'scheduled' ] || 0) +
-        (this.allInterviewTabCounts[ 'history' ] || 0);
-      this.searchResultCounts = {
-        today: this.allInterviewTabCounts[ 'today' ] || 0,
-        scheduled: this.allInterviewTabCounts[ 'scheduled' ] || 0,
-        history: this.allInterviewTabCounts[ 'history' ] || 0,
-        total: total
-      };
-    } else {
-      this.currentSearchTerm = '';
-      this.searchResultCounts = {
-        today: 0,
-        scheduled: 0,
-        history: 0,
-        total: 0
-      };
-    }
-  }
-  getAllTabCounts(): void {
-    this.triggerCountFetch();
-  }
+
   private getTodayInterviewsCount(interviews: any[]): number {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
+
     return interviews.filter(interview => {
       let interviewDate: Date | null = null;
+      
       if (interview.interviewType === 1 && interview.botScheduledTime) {
         interviewDate = new Date(interview.botScheduledTime);
       } else if (interview.inteviewDate) {
@@ -2265,11 +1969,14 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       } else if (interview.localDate) {
         interviewDate = new Date(interview.localDate);
       }
+      
       if (!interviewDate) return false;
+      
       interviewDate.setHours(0, 0, 0, 0);
       return interviewDate >= today && interviewDate < tomorrow;
     }).length;
   }
+
   private getScheduledInterviewsCount(interviews: any[]): number {
     const scheduledStatuses = [
       'InterviewScheduled',
@@ -2279,11 +1986,14 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       'LinkResent',
       'RescheduleTriggered'
     ];
+
     return interviews.filter(interview => {
       return scheduledStatuses.includes(interview.status);
     }).length;
   }
+
   private getHistoryInterviewsCount(interviews: any[]): number {
+
     const scheduledStatuses = [
       'InterviewScheduled',
       'Pending',
@@ -2292,15 +2002,19 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       'LinkResent',
       'RescheduleTriggered'
     ];
+    
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
+    
     return interviews.filter(interview => {
       if (scheduledStatuses.includes(interview.status)) {
         return false;
       }
+      
       let interviewDate: Date | null = null;
+      
       if (interview.interviewType === 1 && interview.botScheduledTime) {
         interviewDate = new Date(interview.botScheduledTime);
       } else if (interview.inteviewDate) {
@@ -2308,55 +2022,46 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       } else if (interview.localDate) {
         interviewDate = new Date(interview.localDate);
       }
+      
       if (interviewDate) {
         interviewDate.setHours(0, 0, 0, 0);
         if (interviewDate >= today && interviewDate < tomorrow) {
           return false;
         }
       }
+      
       return true;
     }).length;
   }
+
   private applyTabBasedFiltering(): void {
     if (this.activeTab !== 'history') {
       this.filterForm.patchValue({ interviewStatus: [] });
     }
-    // Get current date filter values before applying tab-based filtering
-    const currentMinDate = this.filterForm.get('minDate')?.value;
-    const currentMaxDate = this.filterForm.get('maxDate')?.value;
-    const hasUserDateFilter = currentMinDate || currentMaxDate;
+
     if (this.activeTab === 'today') {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const tomorrow = new Date(today);
       tomorrow.setDate(tomorrow.getDate() + 1);
+      
       this.filterForm.patchValue({
         minDate: today,
         maxDate: new Date(tomorrow.getTime() - 1)
-      }, { emitEvent: false });
+      });
     } else if (this.activeTab === 'scheduled') {
-      // Only apply default scheduled filter if user hasn't manually set a date range
-      if (!hasUserDateFilter) {
-        const today = new Date();
-        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const startOfTomorrow = new Date(startOfToday);
-        startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-        this.filterForm.patchValue({
-          minDate: startOfTomorrow,
-          maxDate: null
-        }, { emitEvent: false });
-      }
-    } else if (this.activeTab === 'history') {
-      if (!hasUserDateFilter) {
-        const today = new Date();
-        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        this.filterForm.patchValue({
-          minDate: null,
-          maxDate: new Date(startOfToday.getTime() - 1)
-        }, { emitEvent: false });
-      }
+      this.filterForm.patchValue({
+        minDate: null,
+        maxDate: null
+      });
+    } else {
+      this.filterForm.patchValue({
+        minDate: null,
+        maxDate: null
+      });
     }
   }
+
   private filterInterviewsByTab(interviews: any[]): any[] {
     switch (this.activeTab) {
       case 'today':
@@ -2368,13 +2073,16 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
         return this.filterHistoryInterviews(interviews);
     }
   }
+
   private filterTodayInterviews(interviews: any[]): any[] {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
+
     const filtered = interviews.filter(interview => {
       let interviewDate: Date | null = null;
+      
       if (interview.interviewType === 1 && interview.botScheduledTime) {
         interviewDate = new Date(interview.botScheduledTime);
       } else if (interview.inteviewDate) {
@@ -2382,12 +2090,15 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       } else if (interview.localDate) {
         interviewDate = new Date(interview.localDate);
       }
+      
       if (!interviewDate) return false;
+      
       interviewDate.setHours(0, 0, 0, 0);
       return interviewDate >= today && interviewDate < tomorrow;
-    });
+    }); 
     return filtered;
   }
+
   private filterScheduledInterviews(interviews: any[]): any[] {
     const scheduledStatuses = [
       'InterviewScheduled',
@@ -2397,19 +2108,29 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       'LinkResent',
       'RescheduleTriggered'
     ];
+
     return interviews.filter(interview => {
       return scheduledStatuses.includes(interview.status);
     });
   }
+
+  /**
+   * Formats actualStartTime for display in HH:mm format
+   * @param actualStartTime - ISO string or time string
+   * @returns formatted time string or 'N/A'
+   */
   formatActualStartTime(actualStartTime: string | undefined): string {
     if (!actualStartTime) {
       return 'N/A';
     }
+
     try {
       const date = new Date(actualStartTime);
       if (isNaN(date.getTime())) {
         return 'N/A';
       }
+      
+      // Format as HH:mm (24-hour format)
       const hours = date.getHours().toString().padStart(2, '0');
       const minutes = date.getMinutes().toString().padStart(2, '0');
       return `${hours}:${minutes}`;
@@ -2417,15 +2138,24 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       return 'N/A';
     }
   }
+
+  /**
+   * Formats actualEndTime for display in HH:mm format
+   * @param actualEndTime - ISO string or time string
+   * @returns formatted time string or 'N/A'
+   */
   formatActualEndTime(actualEndTime: string | undefined): string {
     if (!actualEndTime) {
       return 'N/A';
     }
+
     try {
       const date = new Date(actualEndTime);
       if (isNaN(date.getTime())) {
         return 'N/A';
       }
+      
+      // Format as HH:mm (24-hour format)
       const hours = date.getHours().toString().padStart(2, '0');
       const minutes = date.getMinutes().toString().padStart(2, '0');
       return `${hours}:${minutes}`;
@@ -2442,15 +2172,19 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       'LinkResent',
       'RescheduleTriggered'
     ];
+    
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
+    
     return interviews.filter(interview => {
       if (scheduledStatuses.includes(interview.status)) {
         return false;
       }
+      
       let interviewDate: Date | null = null;
+      
       if (interview.interviewType === 1 && interview.botScheduledTime) {
         interviewDate = new Date(interview.botScheduledTime);
       } else if (interview.inteviewDate) {
@@ -2458,81 +2192,16 @@ export class InterviewsComponent implements OnInit, OnChanges, OnDestroy {
       } else if (interview.localDate) {
         interviewDate = new Date(interview.localDate);
       }
+      
       if (interviewDate) {
         interviewDate.setHours(0, 0, 0, 0);
+        
         if (interviewDate >= today && interviewDate < tomorrow) {
           return false;
         }
       }
+      
       return true;
     });
-  }
-  
-  // SuperAdmin specific methods
-  fetchCompanyList(): void {
-    if (!this.isSuperAdmin) {
-      return;
-    }
-    this.loader.showLoading();
-    const payload = {
-      searchParameter: '',
-      startDate: '',
-      endDate: '',
-      status: [],
-      planType: [],
-      sortByNew: true,
-      pageOffSet: 1,
-      pageSize: 10000 // Get all companies
-    };
-    
-    this.superAdminService.getSuperAdminProfile(payload).subscribe({
-      next: (response: any) => {
-        this.loader.hideLoading();
-        if (response.success && response.data && response.data.companyProfiles) {
-          this.companyList = response.data.companyProfiles.map((company: any) => ({
-            companyID: company.companyID,
-            companyName: company.companyName || 'Unknown Company'
-          }));
-          // Add "All Companies" option at the beginning
-          this.companyList.unshift({ companyID: null, companyName: 'All Companies' });
-          this.cdr.detectChanges(); // Force change detection to update UI
-        } else {
-          this.companyList = [{ companyID: null, companyName: 'All Companies' }];
-          this.cdr.detectChanges();
-        }
-      },
-      error: (err: any) => {
-        this.loader.hideLoading();
-        this.companyList = [{ companyID: null, companyName: 'All Companies' }];
-        console.error('Error fetching company list:', err);
-        this.cdr.detectChanges();
-      }
-    });
-  }
-  
-  onCompanyFilterChange(selectedCompany: any): void {
-    if (!this.isSuperAdmin) {
-      return;
-    }
-    if (selectedCompany && selectedCompany.companyID !== undefined) {
-      this.selectedCompanyID = selectedCompany.companyID;
-      this.filterForm.patchValue({ companyID: selectedCompany.companyID });
-      this.filterForm.patchValue({ pageOffSet: 1 });
-      this.fetchAllInterviews();
-      if (this.showSubTabs) {
-        setTimeout(() => this.triggerCountFetch(), 100);
-      }
-    }
-  }
-  
-  getCompanyFilterValue(): any {
-    if (!this.isSuperAdmin) {
-      return null;
-    }
-    if (this.selectedCompanyID === null) {
-      return { companyID: null, companyName: 'All Companies' };
-    }
-    return this.companyList.find(c => c.companyID === this.selectedCompanyID) || 
-           { companyID: this.selectedCompanyID, companyName: 'Selected Company' };
   }
 }
