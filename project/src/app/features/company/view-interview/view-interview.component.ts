@@ -500,11 +500,7 @@ export class ViewInterviewComponent implements AfterViewInit {
         if (candidatePayload?.success && candidatePayload?.data) {
           this.profileImageError = false;
           const mappedUserSkills = (candidatePayload.data.userSkills || []).map((skill: any) => {
-            let skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
-            if (!skillName && skill.skillID && this.masterData?.skills) {
-              const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skill.skillID);
-              skillName = masterSkill?.skillName;
-            }
+            const skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
             return {
               ...skill,
               skillName: skillName || `Skill ${skill.skillID}`
@@ -2357,11 +2353,7 @@ export class ViewInterviewComponent implements AfterViewInit {
             highestEducation: userEducations.length > 0 ? userEducations[ 0 ].degreeID : 'N/A',
             preferredLocations: preferredLocationsStr,
             userSkills: userSkills.map((skill: any) => {
-              let skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
-              if (!skillName && skill.skillID && this.masterData?.skills) {
-                const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skill.skillID);
-                skillName = masterSkill?.skillName;
-              }
+              const skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
               return {
                 skillID: skill.skillID,
                 skillName: skillName || `Skill ${skill.skillID}`,
@@ -2412,13 +2404,6 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (skill.skillName && typeof skill.skillName === 'string' && skill.skillName.trim() !== '') {
       return skill.skillName;
     }
-    if (skill.skillID && this.masterData?.skills) {
-      const skillID = typeof skill.skillID === 'number' ? skill.skillID : parseInt(skill.skillID);
-      const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skillID);
-      if (masterSkill && masterSkill.skillName) {
-        return masterSkill.skillName;
-      }
-    }
     return skill.skillID ? `Skill ${skill.skillID}` : 'N/A';
   }
   getHighestEducationName(degreeID: any): string {
@@ -2466,11 +2451,7 @@ export class ViewInterviewComponent implements AfterViewInit {
                 const userEducations = data.userEducations || [];
                 const userLocationPreferences = data.userLocationPreferences || [];
                 const mappedUserSkills = userSkills.map((skill: any) => {
-                  let skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
-                  if (!skillName && skill.skillID && this.masterData?.skills) {
-                    const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skill.skillID);
-                    skillName = masterSkill?.skillName;
-                  }
+                  const skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
                   return {
                     ...skill,
                     skillName: skillName || `Skill ${skill.skillID}`

@@ -748,7 +748,7 @@
             <div class="skill-scores">
               <div *ngFor="let skill of botResultData?.botInterviewResult" class="skill-score-item">
                 <div class="skill-item">
-                  <div class="skill-name">{{ skill.skillID | idToNamePipe:'skillID' | async }}</div>
+                  <div class="skill-name">{{ skill.skillName || (skill.skillID ? 'Skill ' + skill.skillID : 'N/A') }}</div>
                   <div class="skill-score">
                     <span class="score-value" [ngClass]="getSkillScoreClass(skill.score, skill.totalScore)">{{
                       skill.totalCorrectAnswer }}</span>
