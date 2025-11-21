@@ -454,9 +454,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
     
     this.fetchAllInterviews();
-    // Only get tab counts when sub-tabs are shown
     if (this.showSubTabs) {
-      this.getAllTabCounts();
+      setTimeout(() => {
+        this.getAllTabCounts();
+      }, 300);
     }
     this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
       .pipe(
@@ -467,9 +468,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         if (searchValue !== null && searchValue !== undefined) {
           this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
           this.onApplyFilterClick();
-          // Update tab counts with search filter
           if (this.showSubTabs) {
-            this.getAllTabCounts();
+            setTimeout(() => {
+              this.getAllTabCounts();
+            }, 500);
           }
         }
       });
@@ -721,7 +723,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       this.filterForm.value.candidateId = this.candidateID
     }
     
-    // Apply tab-based filtering only when sub-tabs are shown
     if (this.showSubTabs) {
       this.applyTabBasedFiltering();
     }
@@ -735,7 +736,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     const needsGlobalSorting = sortByValue !== undefined && sortByValue !== null;
     const needsAllData = needsClientSideFiltering || needsGlobalSorting;
     
-    // Always apply sorting for proper time-based ordering
     const shouldApplySorting = needsGlobalSorting;
     let apiPayload: any;
     if (needsAllData) {
@@ -751,13 +751,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (apiPayload.minDate && apiPayload.maxDate) {
       const startDate = new Date(apiPayload.minDate);
       const endDate = new Date(apiPayload.maxDate);
-      
-      // Always set end date to end of day to include all interviews for that day
       endDate.setHours(23, 59, 59, 999);
       apiPayload.maxDate = endDate;
     }
 
-    
     apiPayload.sortBy = null;
     this.service.getinterviewsforcompany(apiPayload).subscribe({
       next: (data: any) => {
@@ -790,7 +787,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         }
 
         if (needsAllData) {
-          // Apply tab-based filtering first (only when sub-tabs are shown)
           if (this.showSubTabs) {
             allInterviews = this.filterInterviewsByTab(allInterviews);
           }
@@ -813,14 +809,12 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           const endIndex = startIndex + pageSize;
           allInterviews = allInterviews.slice(startIndex, endIndex);
         } else {
-          // Apply sorting even when not fetching all data
           if (shouldApplySorting) {
             this.applyGlobalSorting(allInterviews);
           }
           this.totalRecords = data.data.totalRecords || 0;
         }
         
-        // Apply tab-based filtering for server-side pagination (only when sub-tabs are shown)
         if (!needsAllData && this.showSubTabs) {
           allInterviews = this.filterInterviewsByTab(allInterviews);
         }
@@ -832,12 +826,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           this.interviewList = [];
         }
         
-        // Fetch bot interview percentage for completed bot interviews
         this.interviewList.forEach((interviewData: any) => {
           this.fetchBotInterviewPercentage(interviewData);
         });
         
-        // Fetch bot interview percentage for completed bot interviews
         this.interviewList.forEach((interviewData: any) => {
           this.fetchBotInterviewPercentage(interviewData);
         });
@@ -1983,7 +1975,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllInterviews();
     if (this.showSubTabs) {
-      this.getAllTabCounts(); 
+      setTimeout(() => {
+        this.getAllTabCounts(); 
+      }, 500);
     }
   }
 
@@ -2007,23 +2001,24 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (!this.showSubTabs) {
       return;
     }
-    // Initialize subscription if not already created
+    
+    if (this.isFetchingCounts) {
+      return;
+    }
+    
     if (!this.countFetchSubscription) {
       this.countFetchSubscription = this.countFetchSubject.pipe(
-        debounceTime(500)
+        debounceTime(1000)
       ).subscribe(() => {
         this.fetchTabCountsOptimized();
       });
     }
-    // Trigger the fetch
     this.countFetchSubject.next();
   }
   private fetchTabCountsOnLoad(): void {
     if (!this.showSubTabs || this.isFetchingCounts) {
       return;
     }
-    // For superAdmin, allow null companyID; for others, require companyID
-    // Note: isSuperAdmin and selectedCompanyID should be set based on user role
     if (!this.filterForm || (!this.isSuperAdmin && !this.filterForm.value.companyID)) {
       setTimeout(() => this.fetchTabCountsOnLoad(), 100);
       return;
@@ -2093,7 +2088,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       this.isFetchingCounts = false;
       this.cdr.detectChanges();
     }).catch((err) => {
-      console.error('Error fetching tab counts on load:', err);
       this.isFetchingCounts = false;
     });
   }
@@ -2185,7 +2179,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           history: historyCount
         };
         
-        // Cache the results
         const cacheKey = this.getCountCacheKey();
         this.cachedCounts[cacheKey] = {
           counts: { ...this.allInterviewTabCounts },
@@ -2215,7 +2208,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         this.cdr.detectChanges();
       },
       error: (err: any) => {
-        console.error('Error fetching tab counts:', err);
         this.isFetchingCounts = false;
       }
     });

@@ -225,6 +225,7 @@
                             </div>
                         </div>
                         <hb-dashboard-job-postings [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            [sharedInterviewData]="sharedInterviewData"
                             (onStartLoading)="onChildComponentStartLoading()"
                             (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-job-postings>
                         <div class="row">
@@ -375,6 +376,7 @@
                         </div>
 
                         <hb-dashboard-job-postings [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            [sharedInterviewData]="sharedInterviewData"
                             (onStartLoading)="onChildComponentStartLoading()"
                             (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-job-postings>
                         <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"

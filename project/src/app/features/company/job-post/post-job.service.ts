@@ -695,66 +695,78 @@ export class PostJobService {
 
   private static interviewsCache: Map<string, any> = new Map();
   private static interviewsLoading: Map<string, boolean> = new Map();
+  private static pendingRequests: Map<string, Observable<any>> = new Map();
+  private static readonly CACHE_TTL = 30000; // 30 seconds
+  private static cacheTimestamps: Map<string, number> = new Map();
 
   getinterviewsforcompany(requestPayload: any) {
-    // Create cache key based on jobPostID and key payload fields
-    // For statistics calls (simple payload with only jobPostID), use jobPostID as key
-    // For filtered calls, use a hash of the payload
-    const isStatisticsCall = requestPayload.jobPostID && 
-                              Object.keys(requestPayload).length === 1;
-    const cacheKey = isStatisticsCall 
-      ? `stats_${requestPayload.jobPostID}` 
-      : `filtered_${requestPayload.jobPostID}_${JSON.stringify(requestPayload).substring(0, 100)}`;
+    const cacheKey = this.generateCacheKey(requestPayload);
+    const now = Date.now();
 
-    // Check cache first (only for statistics calls to avoid caching filtered results)
-    if (isStatisticsCall && PostJobService.interviewsCache.has(cacheKey)) {
-      return new Observable(observer => {
-        observer.next(PostJobService.interviewsCache.get(cacheKey)!);
-        observer.complete();
-      });
+    if (PostJobService.pendingRequests.has(cacheKey)) {
+      return PostJobService.pendingRequests.get(cacheKey)!;
     }
 
-    // Check if already loading (only for statistics calls)
-    if (isStatisticsCall && PostJobService.interviewsLoading.get(cacheKey)) {
-      return new Observable(observer => {
-        // Wait for the existing call to complete
-        const checkInterval = setInterval(() => {
-          if (PostJobService.interviewsCache.has(cacheKey)) {
-            clearInterval(checkInterval);
-            observer.next(PostJobService.interviewsCache.get(cacheKey)!);
-            observer.complete();
-          }
-        }, 100);
-        // Timeout after 5 seconds
-        setTimeout(() => {
-          clearInterval(checkInterval);
-          if (!PostJobService.interviewsCache.has(cacheKey)) {
-            observer.error('Timeout waiting for interviews data');
-          }
-        }, 5000);
-      });
+    if (PostJobService.interviewsCache.has(cacheKey)) {
+      const cacheTime = PostJobService.cacheTimestamps.get(cacheKey) || 0;
+      if (now - cacheTime < PostJobService.CACHE_TTL) {
+        return new Observable(observer => {
+          observer.next(PostJobService.interviewsCache.get(cacheKey)!);
+          observer.complete();
+        });
+      } else {
+        PostJobService.interviewsCache.delete(cacheKey);
+        PostJobService.cacheTimestamps.delete(cacheKey);
+      }
     }
 
-    if (isStatisticsCall) {
-      PostJobService.interviewsLoading.set(cacheKey, true);
-    }
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviewsforcompany`;
-    return this.http.post<any>(url, requestPayload).pipe(
+    const request$ = this.http.post<any>(url, requestPayload).pipe(
       map((response: any) => {
-        // Cache only statistics calls
-        if (isStatisticsCall) {
-          PostJobService.interviewsCache.set(cacheKey, response);
-          PostJobService.interviewsLoading.set(cacheKey, false);
-        }
+        PostJobService.interviewsCache.set(cacheKey, response);
+        PostJobService.cacheTimestamps.set(cacheKey, now);
+        PostJobService.pendingRequests.delete(cacheKey);
         return response;
       }),
       catchError(error => {
-        if (isStatisticsCall) {
-          PostJobService.interviewsLoading.set(cacheKey, false);
-        }
+        PostJobService.pendingRequests.delete(cacheKey);
         throw error;
       })
     );
+
+    PostJobService.pendingRequests.set(cacheKey, request$);
+    
+    return request$;
+  }
+
+  private generateCacheKey(payload: any): string {
+    // Normalize payload by sorting keys and removing undefined/null values
+    const normalized: any = {};
+    const keys = Object.keys(payload).sort();
+    
+    keys.forEach(key => {
+      const value = payload[key];
+      if (value !== null && value !== undefined) {
+        if (Array.isArray(value)) {
+          normalized[key] = value.length > 0 ? [...value].sort() : [];
+        } else if (value instanceof Date) {
+          normalized[key] = value.toISOString();
+        } else {
+          normalized[key] = value;
+        }
+      }
+    });
+    
+    // Create a hash-like key from normalized payload
+    const keyString = JSON.stringify(normalized);
+    // Use a simple hash function for shorter keys
+    let hash = 0;
+    for (let i = 0; i < keyString.length; i++) {
+      const char = keyString.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return `interviews_${Math.abs(hash)}`;
   }
 
   getInterviewsWOJobId(requestPayload: any) {

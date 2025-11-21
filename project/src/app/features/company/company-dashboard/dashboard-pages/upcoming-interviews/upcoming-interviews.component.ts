@@ -26,7 +26,6 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
   @Output() onStartLoading = new EventEmitter<void>();
   @Output() onFinishLoading = new EventEmitter<void>();
   hoveredInterviewerIndex: { [key: string]: number } = {};
-  hasLoadedOnce: boolean = false; 
 
   currentPage: number = 1;
   pageSize: number = 1000; 
@@ -45,21 +44,22 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
 
   constructor(private postJobService: PostJobService, private userService: UserService, private router: Router) {}
 
+  private isLoading = false;
+  hasLoadedOnce = false;
+
   ngOnChanges(changes: SimpleChanges): void {
-    console.log('Upcoming Interviews ngOnChanges triggered:', changes);
     if (changes['dateFilterParams'] || changes['selectedUser']) {
-      console.log('Date filter or selected user changed, reloading data');
+      this.hasLoadedOnce = false;
       this.resetPagination();
       this.loadUpcomingInterviews();
     }
   }
 
   ngOnInit(): void {
-    console.log('Upcoming Interviews component initialized');
-    console.log('Initial dateFilterParams:', this.dateFilterParams);
-    console.log('Initial selectedUser:', this.selectedUser);
-    this.resetPagination();
-    this.loadUpcomingInterviews();
+    if (!this.hasLoadedOnce) {
+      this.resetPagination();
+      this.loadUpcomingInterviews();
+    }
   }
 
   ngAfterViewInit(): void {
@@ -73,17 +73,17 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
   }
 
   loadUpcomingInterviews(): void {
+    if (this.isLoading && this.currentPage === 1) {
+      return;
+    }
+    
+    this.isLoading = true;
     if (this.currentPage === 1) {
       this.onStartLoading.emit();
     }
     const loginData: any = this.userService.getLoginData();
     const companyID = loginData?.companyID;
     const userID = this.selectedUser?.userID || loginData?.userID;
-
-    console.log('Upcoming interviews - loginData:', loginData);
-    console.log('Upcoming interviews - companyID:', companyID);
-    console.log('Upcoming interviews - userID:', userID);
-    console.log('Upcoming interviews - selectedUser:', this.selectedUser);
 
     if (companyID) {
       const today = new Date();
@@ -119,16 +119,10 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
         userID: userID,
       };
 
-      console.log('Loading upcoming interviews with payload:', payload);
-      console.log('Date range - minDate:', payload.minDate, 'maxDate:', payload.maxDate);
-      console.log('Date filter params:', this.dateFilterParams);
-      console.log('Optimized behavior: Showing recent interviews (last 7 days to next 30 days, max 50 records)');
       this.postJobService.getinterviewsforcompany(payload).subscribe({
         next: (res) => {
-          console.log('Upcoming interviews response:', res);
           if (res?.success && res?.data?.interviewSearchData) {
             const newInterviews = res.data.interviewSearchData;
-            console.log('Found interview data:', newInterviews.length, 'interviews');
             
             this.hasMoreData = newInterviews.length === this.pageSize;
             
@@ -149,7 +143,6 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
                   interviewerDetails: interview.interviewerDetails || interview.interviewers || []
                 };
               } catch (error) {
-                console.error('Error processing interview:', error, interview);
                 return {
                   ...interview,
                   candidate: interview.candidate || interview.candidateName || 'N/A',
@@ -163,18 +156,15 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
               }
             });
             
-            // Sort interviews in ascending order by date and time
             const sortedInterviews = this.sortInterviewsByDateTime(processedInterviews);
             
             if (this.currentPage === 1) {
               this.interviews = sortedInterviews;
             } else {
-              // Merge and sort all interviews when loading more
               const mergedInterviews = [...this.interviews, ...sortedInterviews];
               this.interviews = this.sortInterviewsByDateTime(mergedInterviews);
             }
           } else {
-            console.log('No interview data found or unsuccessful response');
             if (this.currentPage === 1) {
               this.interviews = [];
             }
@@ -182,6 +172,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
           }
           this.hasLoadedOnce = true; 
           this.isLoadingMore = false;
+          this.isLoading = false;
           if (this.currentPage === 1) {
             this.onFinishLoading.emit();
           }
@@ -191,20 +182,19 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
           }, 100);
         },
         error: (err) => {
-          console.error('Error loading upcoming interviews:', err);
           if (this.currentPage === 1) {
             this.interviews = [];
           }
           this.hasLoadedOnce = true; 
           this.isLoadingMore = false;
           this.hasMoreData = false;
+          this.isLoading = false;
           if (this.currentPage === 1) {
             this.onFinishLoading.emit();
           }
         }
       });
     } else {
-      console.log('No companyID found in login data');
       this.interviews = [];
       this.hasLoadedOnce = true; 
       this.isLoadingMore = false;
@@ -272,11 +262,9 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     const dateUtc = new Date(dateStr);
 
     const parseTime = (timeStr: string) => {
-      
       const is24Hour = !timeStr?.match(/(AM|PM)/i);
       
       if (is24Hour) {
-        
         const match = timeStr?.match(/(\d+):(\d+)/);
         if (match) {
           return {
@@ -285,7 +273,6 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
           };
         }
       } else {
-        
         const match = timeStr?.match(/(\d+):(\d+)\s*(AM|PM)/i);
         if (match) {
           let hour = parseInt(match[1], 10);
@@ -314,8 +301,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     const localEnd = new Date(utcEnd.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
 
     const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    
-    
+
     const localStartTimeStr = localStart.toLocaleTimeString('en-US', { 
       hour: '2-digit', 
       minute: '2-digit',
@@ -333,8 +319,6 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
   redirectToInterviewer(interviewer: any) {
     if (interviewer?.userID && interviewer.userID !== 0) {
       this.router.navigateByUrl(`company/interviewer-profile/${interviewer.userID}`);
-    } else {
-      console.warn('Invalid or missing userID');
     }
   }
 
@@ -342,7 +326,6 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     this.router.navigateByUrl('/company/interviews');
   }
 
-  
   resetPagination(): void {
     this.currentPage = 1;
     this.hasMoreData = true;
@@ -357,7 +340,6 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     }
   }
 
-  
   @HostListener('window:scroll', ['$event'])
   onScroll(event: Event): void {
     if (this.hasMoreData && !this.isLoadingMore) {
@@ -367,7 +349,6 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
         const scrollHeight = element.scrollHeight;
         const clientHeight = element.clientHeight;
         
-        
         if (scrollTop + clientHeight >= scrollHeight - this.scrollThreshold) {
           this.loadMoreInterviews();
         }
@@ -375,7 +356,6 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     }
   }
 
-  
   private setupIntersectionObserver(): void {
     if (typeof IntersectionObserver !== 'undefined' && this.scrollContainer) {
       const options = {
@@ -392,16 +372,13 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
         });
       }, options);
 
-      
       this.observeLastElement();
     }
   }
 
   private observeLastElement(): void {
     if (this.intersectionObserver && this.scrollContainer) {
-        
       this.intersectionObserver.disconnect();
-      
       
       const scrollTrigger = this.scrollContainer.nativeElement.querySelector('.scroll-trigger');
       const loadingIndicator = this.scrollContainer.nativeElement.querySelector('.infinite-scroll-loading');

@@ -4,7 +4,7 @@ import { PostJobService } from '../../../job-post/post-job.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { InterviewSchedule } from '../../../models/company.model';
 import { Router } from '@angular/router';
-import { combineLatest, filter, map } from 'rxjs';
+import { combineLatest, filter, map, take } from 'rxjs';
 import { ICompany } from '../../../../../core/interfaces/company';
 import { selectCurrentCompany } from '../../../../../core/store/company/company.selectors';
 import { selectLoggedInUser } from '../../../../../core/store/core.selectors';
@@ -31,6 +31,8 @@ export class PendingActionComponent implements OnInit, OnChanges {
   interviews: ExtendedInterviewSchedule[] = [];
   retryCount = 0;
   maxRetries = 3;
+  private isLoading = false;
+  private hasLoadedOnce = false;
 
   constructor(
     private postJobService: PostJobService,
@@ -41,28 +43,35 @@ export class PendingActionComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) {
+      this.hasLoadedOnce = false;
       this.loadPendingActions();
     }
   }
 
   ngOnInit(): void {
-    this.loadPendingActions();
+    if (!this.hasLoadedOnce) {
+      this.loadPendingActions();
+    }
   }
 
   loadPendingActions(): void {
+    if (this.isLoading) {
+      return;
+    }
+    
+    this.isLoading = true;
     this.onStartLoading.emit();
 
     if (this.isInterviewerContext) {
-      
-      this.store.select(selectLoggedInUser).subscribe(user => {
-        
+      this.store.select(selectLoggedInUser).pipe(
+        take(1)
+      ).subscribe(user => {
         const userToUse = user || this.selectedUser;
 
         if (userToUse) {
           this.retryCount = 0; 
           this.loadInterviewerPendingActions(userToUse);
         } else {
-          
           const loginData = localStorage.getItem('loginData');
           if (loginData) {
             try {
@@ -74,12 +83,10 @@ export class PendingActionComponent implements OnInit, OnChanges {
                 return;
               }
             } catch (e) {
-              
             }
           }
           if (this.retryCount < this.maxRetries) {
             this.retryCount++;
-            
             setTimeout(() => {
               this.loadPendingActions();
             }, 1000);
@@ -89,14 +96,14 @@ export class PendingActionComponent implements OnInit, OnChanges {
         }
       });
     } else {
-      
       combineLatest([
         this.store.select(selectLoggedInUser),
         this.store.select(selectCurrentCompany)
       ])
         .pipe(
           filter(([ user, company ]) => !!user && !!company),
-          map(([ user, company ]) => ({ user, company }))
+          map(([ user, company ]) => ({ user, company })),
+          take(1)
         )
         .subscribe(({ user, company }) => {
           this.loadCompanyPendingActions(user, company);
@@ -160,9 +167,13 @@ export class PendingActionComponent implements OnInit, OnChanges {
     this.postJobService.getinterviewsforcompany(payload).subscribe({
       next: (res) => {
         this.processPendingActionsResponse(res);
+        this.isLoading = false;
+        this.hasLoadedOnce = true;
       },
       error: (err) => {
         this.interviews = [];
+        this.isLoading = false;
+        this.hasLoadedOnce = true;
         this.onFinishLoading.emit();
       }
     });
@@ -181,7 +192,6 @@ export class PendingActionComponent implements OnInit, OnChanges {
     }
 
     if (interviewData && interviewData.length > 0) {
-      
       const filteredInterviews = interviewData.filter((interview: any) => {
         const isFeedbackPending = interview.status === 'FeedbackPending';
         const hasNoFeedbackID = interview.interviewerFeedbackID === 0;
@@ -259,11 +269,9 @@ export class PendingActionComponent implements OnInit, OnChanges {
     const dateUtc = new Date(dateStr);
 
     const parseTime = (timeStr: string) => {
-      
       const is24Hour = !timeStr?.match(/(AM|PM)/i);
 
       if (is24Hour) {
-        
         const match = timeStr?.match(/(\d+):(\d+)/);
         if (match) {
           return {
@@ -272,7 +280,6 @@ export class PendingActionComponent implements OnInit, OnChanges {
           };
         }
       } else {
-        
         const match = timeStr?.match(/(\d+):(\d+)\s*(AM|PM)/i);
         if (match) {
           let hour = parseInt(match[ 1 ], 10);
@@ -302,7 +309,6 @@ export class PendingActionComponent implements OnInit, OnChanges {
 
     const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-    
     const localStartTimeStr = localStart.toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
@@ -334,8 +340,6 @@ export class PendingActionComponent implements OnInit, OnChanges {
   }
 
   onViewAll() {
-    
-    
     this.router.navigateByUrl('/company/interviews');
   }
 
