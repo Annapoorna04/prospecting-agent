@@ -1934,7 +1934,7 @@
 
 .progress-bar-labels {
   position: absolute;
-  top: 28px;
+  top: 18px;
   left: 0;
   width: 100%;
   display: flex;
@@ -1952,8 +1952,7 @@
 }
 
 .progress-label:last-child {
-  margin-left: -22px;
-  align-items: flex-end;
+  transform: translateX(-100%);
 }
 
 .progress-dot {
@@ -3363,5 +3362,20 @@
       color: #22BD52 !important;
       background: rgba(34, 189, 82, 0.1) !important;
     }
+  }
+}
+
+// Progress label icon styling
+.progress-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  
+  .progress-label-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    flex-shrink: 0;
   }
 }

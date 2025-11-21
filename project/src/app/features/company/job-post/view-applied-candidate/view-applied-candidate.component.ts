@@ -274,6 +274,32 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   reasonForSpecialRound: string = '';
   isInvalid: boolean = true;
   isComanyHasCreditBalance: boolean = true;
+  availableRoundOptions = [
+    {
+      id: 1,
+      name: 'E-bot Interview',
+      icon: 'assets/images-v2/e-bot.svg',
+      interviewType: 1
+    },
+    {
+      id: 2,
+      name: 'Coding Test',
+      icon: 'assets/images-v2/coding.svg',
+      interviewType: 4
+    },
+    {
+      id: 3,
+      name: 'Virtual Technical',
+      icon: 'assets/images-v2/virtual.svg',
+      interviewType: 2
+    },
+    {
+      id: 4,
+      name: 'Virtual Non-technical',
+      icon: 'assets/images-v2/non-technical.svg',
+      interviewType: 2
+    }
+  ];
   pushToNextRoundTooltip: string = "Will be enabled for 'Reject' or 'Not Shortlisted' Candidates!";
   manuallyShortlistedUserIds: Set<string> = new Set();
   private skillMap: Map<string, any> = new Map();
@@ -4282,18 +4308,71 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   isDummyPhoto(photoUrl: string): boolean {
     return photoUrl?.includes('/assets/app-images/dummy-user.png');
   }
-  getRoundsArray(appliedListData: any): string[] {
-    const rounds = ['Applied'];
+  getRoundsArray(appliedListData: any): any[] {
+    const rounds: any[] = [{ name: 'Applied', icon: '', interviewType: null, isSpecial: false }];
     const totalRounds = appliedListData?.totalRounds || 0;
+    const jobInterviewRounds = this.jobData?.jobPostInterviewDetails || [];
+    
     for (let i = 1; i <= totalRounds; i++) {
-      rounds.push('Round ' + i);
+      const roundIndex = i - 1;
+      const jobRound = jobInterviewRounds[roundIndex];
+      let roundInfo: any = { name: `Round ${i}`, icon: '', interviewType: null, isSpecial: false };
+      
+      if (jobRound && jobRound.interviewType) {
+        let roundOption;
+        
+        // For interviewType 2 (Virtual), we need to check interviewingType to distinguish Technical vs Non-Technical
+        if (jobRound.interviewType === 2) {
+          if (jobRound.interviewingType === 'Technical') {
+            roundOption = this.availableRoundOptions.find(opt => opt.name === 'Virtual Technical');
+          } else if (jobRound.interviewingType === 'Non-Technical') {
+            roundOption = this.availableRoundOptions.find(opt => opt.name === 'Virtual Non-technical');
+          }
+        } else {
+          // For other interview types (1, 4), match by interviewType directly
+          roundOption = this.availableRoundOptions.find(
+            opt => opt.interviewType === jobRound.interviewType
+          );
+        }
+        
+        if (roundOption) {
+          roundInfo = {
+            name: roundOption.name,
+            icon: roundOption.icon,
+            interviewType: roundOption.interviewType,
+            isSpecial: false
+          };
+        } else {
+          // Fallback: try to match by interviewType from masterData
+          const interviewType = this.masterData?.interviewTypes?.find(
+            (type: any) => type.interviewTypeID === jobRound.interviewType
+          );
+          if (interviewType) {
+            const roundOption = this.availableRoundOptions.find(
+              opt => opt.name.toLowerCase().includes(interviewType.interviewTypeName.toLowerCase()) ||
+                     (interviewType.interviewTypeName === 'Virtual' && jobRound.interviewingType === 'Technical' && opt.name === 'Virtual Technical') ||
+                     (interviewType.interviewTypeName === 'Virtual' && jobRound.interviewingType === 'Non-Technical' && opt.name === 'Virtual Non-technical')
+            );
+            if (roundOption) {
+              roundInfo = {
+                name: roundOption.name,
+                icon: roundOption.icon,
+                interviewType: roundOption.interviewType,
+                isSpecial: false
+              };
+            }
+          }
+        }
+      }
+      rounds.push(roundInfo);
     }
+    
     if (appliedListData?.status === 'SpecialInterviewScheduled' || appliedListData?.hasSpecialRound) {
-      rounds.push('Special Round');
+      rounds.push({ name: 'Special Round', icon: '', interviewType: null, isSpecial: true });
     }
     return rounds;
   }
-  getDotClass(round: string, i: number, appliedListData: any): string {
+  getDotClass(round: any, i: number, appliedListData: any): string {
     const current = appliedListData?.currentRound || 0;
     const totalRounds = appliedListData?.totalRounds || 0;
     const status = (appliedListData?.status || '').toLowerCase();
@@ -4305,7 +4384,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (status === 'applied') {
       return 'dot-upcoming';
     }
-    if (round === 'Special Round') {
+    if (round?.isSpecial || round?.name === 'Special Round') {
       return appliedListData?.status === 'SpecialInterviewScheduled' ? 'dot-current' : 'dot-upcoming';
     }
     if (isLastRound) {

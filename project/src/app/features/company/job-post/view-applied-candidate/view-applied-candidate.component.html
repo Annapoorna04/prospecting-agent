@@ -257,7 +257,10 @@
               <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
                 <div class="progress-label"
                   [style.left.%]="getLabelPosition(i, getRoundsArray(appliedListData).length)">
-                  {{ round }}</div>
+                  <img *ngIf="round.icon && i > 0" [src]="round.icon" [alt]="round.name" 
+                    class="progress-label-icon" />
+                  <span>{{ round.name || round }}</span>
+                </div>
               </ng-container>
             </div>
           </div>
