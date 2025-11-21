@@ -170,9 +170,9 @@
                   <span class="schedule-bot-interview-text">Reinitiate Bot Interview</span>
                 </button>
 
-                <!-- Schedule Manual Interview Button - show only for Shortlisted status and non-Bot, non-Coding Test interview types -->
+                <!-- Schedule Manual Interview Button - show for ActionNeeded (bypasses automatic check) or Shortlisted (non-automatic only) status and non-Bot, non-Coding Test interview types -->
                 <button
-                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && !isBotInterview(appliedListData) && !isCodingTest(appliedListData)"
+                  *ngIf="(appliedListData?.status === 'ActionNeeded' || (appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic)) && !isBotInterview(appliedListData) && !isCodingTest(appliedListData)"
                   class="schedule-bot-interview-btn" (click)="redirectToManualScheduler(appliedListData)">
                   <span class="schedule-bot-interview-text">Schedule Interview</span>
                 </button>
