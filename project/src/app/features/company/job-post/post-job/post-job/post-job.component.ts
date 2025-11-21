@@ -4868,6 +4868,12 @@ export class PostJobComponent implements OnInit {
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
       this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.addValidators([ Validators.required, Validators.maxLength(5) ])
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+    } else if (this.jobPostInterviewFormGroup.get('interviewType')?.value === 2 && this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical') {
+      // Virtual Technical - remove required validator for interviewer experience
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.updateValueAndValidity();
     } else {
       this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.addValidators(Validators.required)
@@ -5083,6 +5089,12 @@ export class PostJobComponent implements OnInit {
       this.showDifficultyLevel = false;
     }
     difficultyControl?.updateValueAndValidity();
+    // Handle virtual Technical - remove required validator for interviewer experience
+    if (selectedTypeID === 2 && this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical') {
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required);
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.updateValueAndValidity();
+    }
     if (selectedTypeID === 2 || selectedTypeID === 4) {
       this.resetInterviewRoundArray();
       setTimeout(() => {

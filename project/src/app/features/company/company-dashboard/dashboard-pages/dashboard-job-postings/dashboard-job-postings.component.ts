@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy, Input, ViewChild, ElementRef, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { Store } from '@ngrx/store';
-import { combineLatest } from 'rxjs';
-import { map, filter } from 'rxjs/operators';
+import { combineLatest, forkJoin, of } from 'rxjs';
+import { map, filter, catchError } from 'rxjs/operators';
 import { selectLoggedInUser } from '../../../../../core/store/core.selectors';
 import { selectCurrentCompany } from '../../../../../core/store/company/company.selectors';
 import { ICompany } from '../../../../../core/interfaces/company';
@@ -153,14 +153,11 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
           companyID: (company as ICompany).companyID,
           jobPostedByEmail: this.selectedUser?.email || ''
         };
-        console.log('Loading job postings with payload:', payload);
         this.jobPostService.getjobsdashboard(payload).subscribe({
           next: (res: any) => {
-            console.log('Job postings response:', res);
             if (res && res.success && res.data && Array.isArray(res.data.companySearchJobDatas)) {
               let jobData = JSON.parse(JSON.stringify(res.data.companySearchJobDatas));
               jobData = jobData.filter((job: any) => String(job.status).toUpperCase() !== 'CLOSED');
-              console.log('Job data found:', jobData.length, 'jobs');
               
               
               jobData.forEach((e: any) => {
@@ -193,32 +190,16 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
                 e.menuItemList = [...itemList];
               });
 
-              this.interviewData = jobData.slice(0, 10).map((job: any) => ({
-                title: job.title,
-                companyName: job.companyName,
-                jobPostCode: job.jobPostCode,
-                jobPostID: job.jobPostID,
-                postedDate: job.postedDate,
-                formattedPostedDate: this.formatPostedDate(job.postedDate),
-                expiryDate: job.expiryDate,
-                formattedExpiryDate: this.formatPostedDate(job.expiryDate),
-                modeOfWork: job.modeOfWork,
-                jobPostLocations: job.jobPostLocations,
-                location: job.modeOfWork === 2 ? 'Remote' : (Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0 ? job.jobPostLocations.join(', ') : 'location'),
-                appliedCount: job.appliedCount,
-                shortListedCount: job.shortListedCount,
-                interviewCount: job.interviewCount,
-                status: job.status,
-                postedBY: job.postedBY,
-                menuItemList: job.menuItemList || []
-              }));
+              const jobsToProcess = jobData.slice(0, 10);
+              
+              // Fetch shortlisted counts for all jobs using interview statistics API
+              this.fetchShortlistedCountsForJobs(jobsToProcess);
               
             } else {
-              console.log('No job data found or unsuccessful response');
               this.interviewData = [];
+              this.loading = false;
+              this.onFinishLoading.emit();
             }
-            this.loading = false;
-            this.onFinishLoading.emit();
           },
           error: (error: any) => {
             console.error('Error loading job postings:', error);
@@ -329,8 +310,6 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   }
 
   closeJob(title: string) {
-    
-    console.log('Closing job:', title);
   }
 
   onJobPostUpdateStatus(status: string) {
@@ -364,6 +343,154 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     const month = date.toLocaleString('default', { month: 'long' });
     const year = date.getFullYear();
     return `${day} ${month}, ${year}`;
+  }
+
+  /**
+   * Fetches shortlisted counts for multiple jobs using the interview statistics API
+   * This matches the calculation logic used in view-jobs.component.ts
+   */
+  private fetchShortlistedCountsForJobs(jobs: any[]): void {
+    if (!jobs || jobs.length === 0) {
+      this.interviewData = [];
+      this.loading = false;
+      this.onFinishLoading.emit();
+      return;
+    }
+
+    // Create API calls for each job to get interview statistics
+    const interviewStatsCalls = jobs.map((job: any) => {
+      const interviewParams = {
+        jobPostID: parseInt(job.jobPostID.toString(), 10)
+      };
+      
+      return this.postJobService.getinterviewsforcompany(interviewParams).pipe(
+        map((response: any) => {
+          let shortlistedCount = 0;
+          
+          if (response?.success && response?.data) {
+            const interviews = response.data;
+            const interviewStatusCount = interviews.interviewStatusCount || [];
+            
+            // Extract shortlisted count from interviewStatusCount (same logic as view-jobs.component.ts)
+            interviewStatusCount.forEach((statusItem: any) => {
+              const status = statusItem.interviewStatus?.toLowerCase() || '';
+              const count = statusItem.count || 0;
+              
+              if (status.includes('shortlisted')) {
+                shortlistedCount = count;
+              }
+            });
+          }
+          
+          return {
+            jobPostID: job.jobPostID,
+            shortlistedCount: shortlistedCount
+          };
+        }),
+        catchError((error) => {
+          // If getinterviewsforcompany fails, try getInterviews as fallback (same as view-jobs.component.ts)
+          const interviewParams = {
+            jobPostID: parseInt(job.jobPostID.toString(), 10)
+          };
+          
+          return this.postJobService.getInterviews(interviewParams).pipe(
+            map((response: any) => {
+              let shortlistedCount = 0;
+              
+              if (response?.success && response?.data) {
+                const interviews = response.data;
+                const interviewStatusCount = interviews.interviewStatusCount || [];
+                
+                interviewStatusCount.forEach((statusItem: any) => {
+                  const status = statusItem.interviewStatus?.toLowerCase() || '';
+                  const count = statusItem.count || 0;
+                  
+                  if (status.includes('shortlisted')) {
+                    shortlistedCount = count;
+                  }
+                });
+              }
+              
+              return {
+                jobPostID: job.jobPostID,
+                shortlistedCount: shortlistedCount
+              };
+            }),
+            catchError(() => {
+              // If both APIs fail, use the original shortListedCount from job data as fallback
+              return of({
+                jobPostID: job.jobPostID,
+                shortlistedCount: job.shortListedCount || 0
+              });
+            })
+          );
+        })
+      );
+    });
+
+    // Execute all API calls in parallel
+    forkJoin(interviewStatsCalls).subscribe({
+      next: (results: any[]) => {
+        // Create a map of jobPostID to shortlistedCount
+        const shortlistedCountMap = new Map<number, number>();
+        results.forEach((result: any) => {
+          shortlistedCountMap.set(result.jobPostID, result.shortlistedCount);
+        });
+
+        // Map jobs with correct shortlisted counts
+        this.interviewData = jobs.map((job: any) => {
+          const shortlistedCount = shortlistedCountMap.get(job.jobPostID) ?? job.shortListedCount ?? 0;
+          
+          return {
+            title: job.title,
+            companyName: job.companyName,
+            jobPostCode: job.jobPostCode,
+            jobPostID: job.jobPostID,
+            postedDate: job.postedDate,
+            formattedPostedDate: this.formatPostedDate(job.postedDate),
+            expiryDate: job.expiryDate,
+            formattedExpiryDate: this.formatPostedDate(job.expiryDate),
+            modeOfWork: job.modeOfWork,
+            jobPostLocations: job.jobPostLocations,
+            location: job.modeOfWork === 2 ? 'Remote' : (Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0 ? job.jobPostLocations.join(', ') : 'location'),
+            appliedCount: job.appliedCount,
+            shortListedCount: shortlistedCount,
+            interviewCount: job.interviewCount,
+            status: job.status,
+            postedBY: job.postedBY,
+            menuItemList: job.menuItemList || []
+          };
+        });
+
+        this.loading = false;
+        this.onFinishLoading.emit();
+      },
+      error: (error: any) => {
+        console.error('Error fetching shortlisted counts:', error);
+        // Fallback: use original shortListedCount from job data
+        this.interviewData = jobs.map((job: any) => ({
+          title: job.title,
+          companyName: job.companyName,
+          jobPostCode: job.jobPostCode,
+          jobPostID: job.jobPostID,
+          postedDate: job.postedDate,
+          formattedPostedDate: this.formatPostedDate(job.postedDate),
+          expiryDate: job.expiryDate,
+          formattedExpiryDate: this.formatPostedDate(job.expiryDate),
+          modeOfWork: job.modeOfWork,
+          jobPostLocations: job.jobPostLocations,
+          location: job.modeOfWork === 2 ? 'Remote' : (Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0 ? job.jobPostLocations.join(', ') : 'location'),
+          appliedCount: job.appliedCount,
+          shortListedCount: job.shortListedCount || 0,
+          interviewCount: job.interviewCount,
+          status: job.status,
+          postedBY: job.postedBY,
+          menuItemList: job.menuItemList || []
+        }));
+        this.loading = false;
+        this.onFinishLoading.emit();
+      }
+    });
   }
 
   

@@ -280,10 +280,15 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       }
     } else {
       this.resetFilterParams();
-      this.filterParams.status = [ 'OPEN' ];
+      this.filterParams.status = ['OPEN'];
     }
-    if (this.fethedJobStatus) {
-      this.filterParams.status.push(this.fethedJobStatus)
+    
+    if (this.fethedJobStatus !== undefined && this.fethedJobStatus !== null) {
+      if (this.fethedJobStatus === '') {
+        this.filterParams.status = [];
+      } else {
+        this.filterParams.status = [this.fethedJobStatus];
+      }
     }
     if (this.endDate && this.endDate != "") {
       this.filterParams.maxDate = new Date(this.endDate)

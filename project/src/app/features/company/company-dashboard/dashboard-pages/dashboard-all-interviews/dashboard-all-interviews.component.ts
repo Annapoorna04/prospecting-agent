@@ -50,6 +50,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     this.currentMonth = now.getMonth();
     this.currentYear = now.getFullYear();
     this.loadInterviewData();
+    this.fetchData();
   }
 
   loadInterviewData(): void {

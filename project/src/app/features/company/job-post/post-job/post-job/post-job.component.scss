@@ -1869,19 +1869,19 @@ input:checked+.slider:before {
 }
 
 // Responsive grid for different devices
-@media (max-width: 1400px) {
+@media (max-width: 1700px) {
   .interviewers-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .interviewers-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 500px) {
+@media (max-width: 600px) {
   .interviewers-grid {
     grid-template-columns: 1fr;
   }

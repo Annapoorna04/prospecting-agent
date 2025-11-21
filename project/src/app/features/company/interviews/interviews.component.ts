@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from "@angular/common";
-import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID, OnDestroy, ChangeDetectorRef } from "@angular/core";
+import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID, OnDestroy, ChangeDetectorRef, OnChanges, SimpleChanges } from "@angular/core";
 import { FormGroup, FormBuilder, FormControl } from "@angular/forms";
 import { Store } from "@ngrx/store";
 import { Panel } from "primeng/panel";
@@ -19,13 +19,13 @@ import { AvailabilityService } from "../../../shared/components/weekly-hours/wee
 import { CommonService } from "../../../shared/services/common.service";
 import moment from "moment";
 import { CandidateService } from "../../candidate/candidate.service";
-import { Subscription, debounceTime, distinctUntilChanged } from "rxjs";
+import { Subscription, debounceTime, distinctUntilChanged, Subject } from "rxjs";
 @Component({
   selector: 'hb-interviews',
   templateUrl: './interviews.component.html',
   styleUrl: './interviews.component.scss',
 })
-export class InterviewsComponent implements OnInit, OnDestroy {
+export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   @Input() jobPostID!: any;
   @Input() companyID!: any;
   @Input() userID!: any;
@@ -34,6 +34,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   @Input() isSpecial = false
   @Input() isJobSeekerProfileTab = false
   @Input() candidateID!: any;
+  @Input() dateFilter?: string;
   userType: string = '';
   @ViewChild('toggleablePanel4') toggleablePanel4: Panel | any;
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
@@ -122,6 +123,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     { name: 'On Hold', value: 'OnHold' },
     { name: 'Final Review', value: 'FinalReview' },
     { name: 'No Show', value: 'NoShow' },
+    { name: 'In Progress', value: 'Inprogress' },
+    { name: 'Position Cancelled', value: 'PositionCancelled' },
   ]
   getStatusDisplayName(statusName: any): string {
     switch (statusName) {
@@ -193,6 +196,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     { name: 'On Hold', value: 'OnHold' },
     { name: 'Final Review', value: 'FinalReview' },
     { name: 'No Show', value: 'NoShow' },
+    { name: 'In Progress', value: 'Inprogress' },
+    { name: 'Position Cancelled', value: 'PositionCancelled' },
   ]
   reschedulePopup: boolean = false;
   interviewTypesListMaster: any = []
@@ -257,6 +262,16 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     total: 0
   };
   currentSearchTerm: string = '';
+  
+  // Missing properties
+  previousTab: string = '';
+  countFetchSubscription?: Subscription;
+  countFetchSubject = new Subject<void>();
+  isFetchingCounts: boolean = false;
+  isSuperAdmin: boolean = false;
+  selectedCompanyID?: number | null;
+  cachedCounts: { [key: string]: { counts: { [key: string]: number }; timestamp: number } } = {};
+  readonly COUNT_CACHE_TTL: number = 30000; // 30 seconds
 
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -278,14 +293,33 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       if (params?.interviewStatus) {
         this.fethedInterviewStatus = params?.interviewStatus
         if (this.fethedInterviewStatus == 'Cancelled') {
-          this.fethedInterviewStatus = ['CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany']
+          this.fethedInterviewStatus = [ 'CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany', 'PositionCancelled' ]
         }
         else {
           this.fethedInterviewStatus = [this.fethedInterviewStatus]
         }
       }
+      
+      // Handle cancelled statuses from query params
+      if (params?.cancelledStatuses) {
+        this.fethedInterviewStatus = params.cancelledStatuses.split(',');
+      }
+      
+      // Handle completed statuses from query params
+      if (params?.completedStatuses) {
+        this.fethedInterviewStatus = params.completedStatuses.split(',');
+      }
+      
       this.startDate = params?.startDate
       this.endDate = params?.endDate
+      
+      // Handle tab query parameter
+      if (params?.tab && ['today', 'scheduled', 'history'].includes(params.tab)) {
+        this.activeTab = params.tab;
+        if (!this.previousTab) {
+          this.previousTab = params.tab;
+        }
+      }
     })
   }
   ngOnInit(): void {
@@ -315,7 +349,15 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
         let temp = { ...interviewstatus }
         temp.count = 0
-        temp.display = this.fethedInterviewStatus == interviewstatus?.name ? true : false
+        // Check if this status should be displayed based on fethedInterviewStatus
+        if (Array.isArray(this.fethedInterviewStatus)) {
+          // Check if status name or value matches any in the array
+          temp.display = this.fethedInterviewStatus.some((status: string) => 
+            status === interviewstatus?.name || status === interviewstatus?.value
+          );
+        } else {
+          temp.display = this.fethedInterviewStatus == interviewstatus?.name ? true : false
+        }
         return temp
       })
       this.interviewRoundList = JSON.parse(JSON.stringify(this.generateArray()))
@@ -334,6 +376,26 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       console.error('Form not properly initialized, rebuilding...');
       this.buildForm();
     }
+    
+    // Read query parameters from snapshot (synchronously) after form is built
+    const snapshotParams = this.route.snapshot.queryParams;
+    
+    // Handle cancelled statuses from query params
+    if (snapshotParams?.['cancelledStatuses']) {
+      this.fethedInterviewStatus = snapshotParams['cancelledStatuses'].split(',');
+      this.filterForm.patchValue({
+        interviewStatus: [...this.fethedInterviewStatus]
+      });
+    }
+    
+    // Handle completed statuses from query params
+    if (snapshotParams?.['completedStatuses']) {
+      this.fethedInterviewStatus = snapshotParams['completedStatuses'].split(',');
+      this.filterForm.patchValue({
+        interviewStatus: [...this.fethedInterviewStatus]
+      });
+    }
+    
     if (this.startDate && this.startDate != "" && this.endDate && this.endDate != "") {
       this.filterForm.patchValue({
         minDate: new Date(this.startDate),
@@ -382,6 +444,15 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     this.checkFeedbackPendingFilter();
     this.checkFinalReviewFilter();
     this.fetchUserTimezone();
+    this.applyDateFilter();
+    
+    // Check tab parameter from snapshot (read synchronously)
+    const queryParams = this.route.snapshot.queryParams;
+    if (queryParams?.['tab'] && ['today', 'scheduled', 'history'].includes(queryParams['tab'])) {
+      this.activeTab = queryParams['tab'];
+      this.previousTab = queryParams['tab'];
+    }
+    
     this.fetchAllInterviews();
     // Only get tab counts when sub-tabs are shown
     if (this.showSubTabs) {
@@ -580,6 +651,43 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     this.filterForm.get('pageOffSet')?.setValue(i)
     this.fetchAllInterviews()
   }
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes[ 'dateFilter' ] && !changes[ 'dateFilter' ].firstChange) {
+      this.applyDateFilter();
+      this.fetchAllInterviews();
+    }
+  }
+  applyDateFilter() {
+    if (!this.dateFilter) return;
+    const today = new Date();
+    const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const endOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
+    const startOfTomorrow = new Date(startOfToday);
+    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+    switch (this.dateFilter) {
+      case 'today':
+        this.filterForm.patchValue({
+          minDate: startOfToday,
+          maxDate: endOfToday
+        });
+        break;
+      case 'scheduled':
+        this.filterForm.patchValue({
+          minDate: startOfToday,
+          maxDate: null
+        });
+        break;
+      case 'history':
+        this.filterForm.patchValue({
+          minDate: null,
+          maxDate: new Date(startOfToday.getTime() - 1)
+        });
+        break;
+    }
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem("job-interviews-filter");
+    }
+  }
   onClearFilterClick() {
     this.buildForm()
     this.selectDate = '';
@@ -776,6 +884,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       case 'cancelledbycandidate':
       case 'cancelledbyinterviewer':
       case 'cancelledbycompany':
+      case 'positioncancelled':
         return { background: '#FFE9EA', text: '#9C080A' };
       case 'inprogress':
       case 'pending':
@@ -1644,6 +1753,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
   private applyGlobalSorting(allInterviews: any[]): void {
     const sortByValue = this.filterForm.get('sortBy')?.value;
+    // sortByValue: true = Ascending, false/undefined = Descending (default)
+    const sortDirection = sortByValue === true ? 1 : -1;
     
     allInterviews.sort((a: any, b: any) => {
       const dateA = this.getPrimaryDate(a);
@@ -1651,7 +1762,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       const dateComparison = this.compareDates(dateA, dateB);
       
       if (dateComparison !== 0) {
-        const result = -dateComparison;
+        // Apply sort direction: ascending (1) or descending (-1)
+        const result = dateComparison * sortDirection;
         return result;
       }
       
@@ -1659,10 +1771,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       const timeB = this.getTimeForSorting(b);
       const timeComparison = this.compareTimes(timeA, timeB);
       
-      
       if (timeComparison !== 0) {
-        const result = -timeComparison;
-      return result;
+        // Apply sort direction: ascending (1) or descending (-1)
+        const result = timeComparison * sortDirection;
+        return result;
       }
       
       const typeComparison = this.compareInterviewTypes(a, b);
@@ -1774,6 +1886,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
     }
+    if (this.countFetchSubscription) {
+      this.countFetchSubscription.unsubscribe();
+    }
+    this.countFetchSubject.complete();
   }
 
   completedStatuses = [
@@ -1847,6 +1963,22 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
 
   onInterviewTabClick(tab: string): void {
+    // Clear date filters when switching tabs to ensure proper filtering
+    if (tab === 'history' && this.previousTab !== 'history') {
+      this.filterForm.patchValue({
+        minDate: null,
+        maxDate: null
+      });
+      this.selectDate = '';
+    } else if (tab === 'scheduled' && this.previousTab !== 'scheduled') {
+      // Clear date filters when switching to Scheduled Interviews tab
+      this.filterForm.patchValue({
+        minDate: null,
+        maxDate: null
+      });
+      this.selectDate = '';
+    }
+    this.previousTab = this.activeTab;
     this.activeTab = tab;
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllInterviews();
@@ -1875,7 +2007,132 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     if (!this.showSubTabs) {
       return;
     }
+    // Initialize subscription if not already created
+    if (!this.countFetchSubscription) {
+      this.countFetchSubscription = this.countFetchSubject.pipe(
+        debounceTime(500)
+      ).subscribe(() => {
+        this.fetchTabCountsOptimized();
+      });
+    }
+    // Trigger the fetch
+    this.countFetchSubject.next();
+  }
+  private fetchTabCountsOnLoad(): void {
+    if (!this.showSubTabs || this.isFetchingCounts) {
+      return;
+    }
+    // For superAdmin, allow null companyID; for others, require companyID
+    // Note: isSuperAdmin and selectedCompanyID should be set based on user role
+    if (!this.filterForm || (!this.isSuperAdmin && !this.filterForm.value.companyID)) {
+      setTimeout(() => this.fetchTabCountsOnLoad(), 100);
+      return;
+    }
+    this.isFetchingCounts = true;
+    const basePayload: any = {
+      searchParameter: this.filterForm.value.searchParameter || '',
+      pageOffSet: 1,
+      pageSize: 10,
+      jobPostID: this.filterForm.value.jobPostID || null,
+      sortBy: false,
+      bulkAction: 'Reschedule',
+      candidateId: this.filterForm.value.candidateId || null,
+      companyID: this.isSuperAdmin ? (this.selectedCompanyID || null) : this.filterForm.value.companyID,
+      interviewRound: this.filterForm.value.interviewRound || [],
+      interviewStatus: this.filterForm.value.interviewStatus || [],
+      interviewType: this.filterForm.value.interviewType || [],
+      isJobSeekerProfileTab: this.filterForm.value.isJobSeekerProfileTab || false,
+      isNoAccess: this.filterForm.value.isNoAccess || false,
+      IsSpecialRound: this.filterForm.value.IsSpecialRound || false,
+      userID: this.filterForm.value.userID
+    };
+    Object.keys(basePayload).forEach((key: string) => {
+      const value = basePayload[key];
+      if (value === null || value === undefined || 
+          (Array.isArray(value) && value.length === 0)) {
+        // For superAdmin, keep companyID as null to fetch all companies
+        if (key === 'companyID' && this.isSuperAdmin && value === null) {
+          // Keep it null, don't delete
+        } else {
+          delete basePayload[key];
+        }
+      }
+    });
     
+    // For superAdmin, remove companyID from payload if null to fetch all companies
+    if (this.isSuperAdmin && basePayload.companyID === null) {
+      delete basePayload.companyID;
+    }
+    const todayPayload = {
+      ...basePayload,
+      minDate: this.getTodayStartDate(),
+      maxDate: this.getTodayEndDate()
+    };
+    const scheduledPayload = {
+      ...basePayload,
+      minDate: this.getTodayStartDate(),
+      maxDate: null
+    };
+    const historyPayload = {
+      ...basePayload,
+      minDate: null,
+      maxDate: this.getYesterdayEndDate()
+    };
+    const countPromises = [
+      this.fetchCountForTabSimple('today', todayPayload),
+      this.fetchCountForTabSimple('scheduled', scheduledPayload),
+      this.fetchCountForTabSimple('history', historyPayload)
+    ];
+    Promise.all(countPromises).then(([ todayCount, scheduledCount, historyCount ]) => {
+      this.allInterviewTabCounts = {
+        today: todayCount,
+        scheduled: scheduledCount,
+        history: historyCount
+      };
+      this.updateSearchResultCounts();
+      this.isFetchingCounts = false;
+      this.cdr.detectChanges();
+    }).catch((err) => {
+      console.error('Error fetching tab counts on load:', err);
+      this.isFetchingCounts = false;
+    });
+  }
+  private fetchCountForTabSimple(tab: string, payload: any): Promise<number> {
+    return new Promise((resolve, reject) => {
+      const cleanPayload: any = { ...payload };
+      Object.keys(cleanPayload).forEach((key: string) => {
+        if (cleanPayload[key] === undefined) {
+          delete cleanPayload[key];
+        }
+      });
+      this.service.getinterviewsforcompany(cleanPayload).subscribe({
+        next: (data: any) => {
+          const count = data.data?.totalRecords || 0;
+          resolve(count);
+        },
+        error: reject
+      });
+    });
+  }
+  triggerCountFetch(): void {
+    if (this.showSubTabs && !this.isFetchingCounts) {
+      this.countFetchSubject.next();
+    }
+  }
+  private fetchTabCountsOptimized(): void {
+    if (!this.showSubTabs || this.isFetchingCounts) {
+      return;
+    }
+    const cacheKey = this.getCountCacheKey();
+    const cached = this.cachedCounts[ cacheKey ];
+    const now = Date.now();
+    if (cached && (now - cached.timestamp) < this.COUNT_CACHE_TTL) {
+      this.allInterviewTabCounts = { ...cached.counts };
+      this.updateSearchResultCounts();
+      return;
+    }
+    this.isFetchingCounts = true;
+    const searchTermValue = this.filterForm.value.searchParameter?.trim() || '';
     const basePayload = {
       ...this.filterForm.value,
       pageSize: 10000,
@@ -1885,8 +2142,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       maxDate: null
     };
 
-    const searchTerm = this.filterForm.value.searchParameter?.trim() || '';
-    if (!searchTerm) {
+    if (!searchTermValue) {
       delete basePayload.searchParameter;
     }
 
@@ -1906,8 +2162,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           })
         }
         
-        if (searchTerm) {
-          const searchTermLower = searchTerm.toLowerCase();
+        if (searchTermValue) {
+          const searchTermLower = searchTermValue.toLowerCase();
           allInterviews = allInterviews.filter((interview: any) => {
             const candidateMatch = interview.candidate?.toLowerCase().includes(searchTermLower);
             const interviewerMatch = interview.interviewerDetails?.some((interviewer: any) =>
@@ -1929,7 +2185,14 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           history: historyCount
         };
         
-        if (searchTerm) {
+        // Cache the results
+        const cacheKey = this.getCountCacheKey();
+        this.cachedCounts[cacheKey] = {
+          counts: { ...this.allInterviewTabCounts },
+          timestamp: Date.now()
+        };
+        
+        if (searchTermValue) {
           this.currentSearchTerm = this.filterForm.value.searchParameter?.trim() || '';
           this.searchResultCounts = {
             today: todayCount,
@@ -1946,11 +2209,62 @@ export class InterviewsComponent implements OnInit, OnDestroy {
             total: 0
           };
         }
+        
+        this.isFetchingCounts = false;
+        this.updateSearchResultCounts();
+        this.cdr.detectChanges();
       },
       error: (err: any) => {
         console.error('Error fetching tab counts:', err);
+        this.isFetchingCounts = false;
       }
     });
+  }
+  
+  private getCountCacheKey(): string {
+    const formValue = this.filterForm.value;
+    const keyParts = [
+      formValue.searchParameter || '',
+      formValue.jobPostID || '',
+      formValue.companyID || '',
+      formValue.candidateId || '',
+      JSON.stringify(formValue.interviewRound || []),
+      JSON.stringify(formValue.interviewStatus || []),
+      JSON.stringify(formValue.interviewType || [])
+    ];
+    return keyParts.join('|');
+  }
+  
+  private updateSearchResultCounts(): void {
+    if (!this.currentSearchTerm) {
+      this.searchResultCounts = {
+        today: 0,
+        scheduled: 0,
+        history: 0,
+        total: 0
+      };
+      return;
+    }
+    // The search result counts are already updated in fetchTabCountsOptimized
+    // This method is called to ensure they're in sync
+  }
+  
+  private getTodayStartDate(): Date {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
+  }
+  
+  private getTodayEndDate(): Date {
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+    return today;
+  }
+  
+  private getYesterdayEndDate(): Date {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return new Date(today.getTime() - 1);
   }
 
   private getTodayInterviewsCount(interviews: any[]): number {
@@ -2050,18 +2364,25 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         maxDate: new Date(tomorrow.getTime() - 1)
       });
     } else if (this.activeTab === 'scheduled') {
+      // Always apply scheduled filter when on scheduled tab (future interviews starting from today)
+      const today = new Date();
+      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
       this.filterForm.patchValue({
-        minDate: null,
+        minDate: startOfToday,
         maxDate: null
-      });
-    } else {
-      this.filterForm.patchValue({
-        minDate: null,
-        maxDate: null
-      });
+      }, { emitEvent: false });
+    } else if (this.activeTab === 'history') {
+      const hasUserDateFilter = this.filterForm.value.minDate || this.filterForm.value.maxDate;
+      if (!hasUserDateFilter) {
+        const today = new Date();
+        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        this.filterForm.patchValue({
+          minDate: null,
+          maxDate: new Date(startOfToday.getTime() - 1)
+        }, { emitEvent: false });
+      }
     }
   }
-
   private filterInterviewsByTab(interviews: any[]): any[] {
     switch (this.activeTab) {
       case 'today':

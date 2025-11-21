@@ -19,6 +19,7 @@ import { CommonService } from '../../../../../shared/services/common.service';
 import { collection, doc, Firestore, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Messaging, onMessage } from '@angular/fire/messaging';
 import { inject } from '@angular/core';
+import { PostJobService } from '../../../job-post/post-job.service';
 
 @Component({
   selector: 'hb-widget-dashboard',
@@ -155,6 +156,7 @@ export class WidgetDashboardComponent implements OnInit {
     private route: ActivatedRoute,
     public commonService: CommonService,
     @Inject(PLATFORM_ID) private platformId: Object,
+    private postJobService: PostJobService
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     if (isPlatformBrowser(this.platformId)) {
@@ -299,10 +301,16 @@ export class WidgetDashboardComponent implements OnInit {
           item.percent = item.percent % 1 === 0 ? item.percent.toFixed(0) : item.percent.toFixed(2);
         });
 
+        // Scheduled count should match the "Scheduled Interviews" tab count
+        // This requires date filtering (from today onwards) and specific statuses
+        this.fetchScheduledInterviewsCount();
+
+        // Fetch cancelled and completed counts from API (no date filters)
+        this.fetchCancelledInterviewsCount();
+        this.fetchCompletedInterviewsCount();
+
+        // FinalSelection: Keep existing logic or set to 0 if not needed
         this.interviewCardData.FinalSelection = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'FinalSelection')
-        this.interviewCardData.Cancelled = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'Cancelled')
-        this.interviewCardData.InterviewScheduled = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'InterviewScheduled')
-        this.interviewCardData.InterviewCompleted = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'InterviewCompleted')
 
         this.jobCardData.ACTIVE = this.getCountByStatus(this.cardData?.totalJobPostStatusCount, 'ACTIVE')
         this.jobCardData.ONHOLD = this.getCountByStatus(this.cardData?.totalJobPostStatusCount, 'ONHOLD')
@@ -488,8 +496,228 @@ export class WidgetDashboardComponent implements OnInit {
   }
 
   getCountByStatus(data: any[], status: string): number {
-    const item = data.find((item: any) => item.status === status);
+    if (!data || !Array.isArray(data)) return 0;
+    const item = data.find((item: any) => item.status === status || item.interviewStatus === status);
     return item ? item.count : 0;
+  }
+
+  getCountsByStatuses(data: any[], statuses: string[]): number {
+    if (!data || !Array.isArray(data) || !statuses || statuses.length === 0) return 0;
+    let total = 0;
+    statuses.forEach(status => {
+      const item = data.find((item: any) => {
+        // Check multiple possible field names - prioritize exact match, then case-insensitive
+        if (item.status === status || item.interviewStatus === status) {
+          return true;
+        }
+        // Case-insensitive match
+        const itemStatus = item.status || item.interviewStatus || '';
+        return itemStatus.toLowerCase() === status.toLowerCase();
+      });
+      if (item) {
+        total += item.count || 0;
+      }
+    });
+    return total;
+  }
+
+  fetchScheduledInterviewsCount(): void {
+    // Get scheduled count matching the "Scheduled Interviews" tab
+    // Use the exact same logic as interviews.component.ts fetchTabCountsOnLoad
+    const loginData: any = this.userSrvc.getLoginData();
+    if (!loginData || !this.companyID) {
+      // If companyID not set yet, try again after a short delay
+      setTimeout(() => this.fetchScheduledInterviewsCount(), 100);
+      return;
+    }
+
+    // Build base payload matching interviews component
+    const basePayload: any = {
+      companyID: this.companyID,
+      userID: this.userID || loginData.userID,
+      pageOffSet: 1,
+      pageSize: 10,
+      sortBy: false
+    };
+
+    // Remove empty/null values (matching interviews component logic)
+    Object.keys(basePayload).forEach((key: string) => {
+      const value = basePayload[key];
+      if (value === null || value === undefined || 
+          (Array.isArray(value) && value.length === 0)) {
+        delete basePayload[key];
+      }
+    });
+
+    // Use same date format as interviews component's getTodayStartDate()
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Scheduled payload: only date filter, NO interviewStatus filter (matches interviews component)
+    const scheduledPayload = {
+      ...basePayload,
+      minDate: today,
+      maxDate: null
+    };
+
+    // Apply date filter if date range is selected (overrides the "from today" filter)
+    if (this.startDate && this.endDate) {
+      scheduledPayload.minDate = new Date(this.startDate);
+      scheduledPayload.maxDate = new Date(this.endDate);
+    }
+
+    // Add selected user filter if applicable
+    if (this.selectedUser && this.selectedUser.userID) {
+      scheduledPayload.selectedUserID = this.selectedUser.userID;
+    }
+
+    // Format dates to UTC (same as interviews component does in fetchAllInterviews)
+    if (scheduledPayload.minDate) {
+      const startDate = new Date(scheduledPayload.minDate);
+      const year = startDate.getFullYear();
+      const month = startDate.getMonth();
+      const day = startDate.getDate();
+      scheduledPayload.minDate = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
+    }
+    if (scheduledPayload.maxDate) {
+      const endDate = new Date(scheduledPayload.maxDate);
+      const year = endDate.getFullYear();
+      const month = endDate.getMonth();
+      const day = endDate.getDate();
+      scheduledPayload.maxDate = new Date(Date.UTC(year, month, day, 23, 59, 59, 999));
+    }
+
+    this.postJobService.getinterviewsforcompany(scheduledPayload).subscribe({
+      next: (response: any) => {
+        if (response?.success && response?.data) {
+          this.interviewCardData.InterviewScheduled = response.data.totalRecords || 0;
+        }
+      },
+      error: (err: any) => {
+        // On error, fallback to calculating from status counts
+        const scheduledStatuses = ['InterviewScheduled', 'Pending', 'Rescheduled', 'SpecialInterviewScheduled', 'LinkResent', 'RescheduleTriggered'];
+        this.interviewCardData.InterviewScheduled = this.getCountsByStatuses(
+          this.cardData?.totalInterviewsStatusCount,
+          scheduledStatuses
+        );
+      }
+    });
+  }
+
+  fetchCancelledInterviewsCount(): void {
+    // Get cancelled count from API - no date filter, show all cancelled interviews
+    const loginData: any = this.userSrvc.getLoginData();
+    if (!loginData || !this.companyID) {
+      setTimeout(() => this.fetchCancelledInterviewsCount(), 100);
+      return;
+    }
+
+    // Build base payload matching interviews component
+    const basePayload: any = {
+      companyID: this.companyID,
+      userID: this.userID || loginData.userID,
+      pageOffSet: 1,
+      pageSize: 10,
+      sortBy: false
+    };
+
+    // Remove empty/null values
+    Object.keys(basePayload).forEach((key: string) => {
+      const value = basePayload[key];
+      if (value === null || value === undefined || 
+          (Array.isArray(value) && value.length === 0)) {
+        delete basePayload[key];
+      }
+    });
+
+    // Cancelled statuses
+    const cancelledStatuses = ['PositionCancelled', 'CancelledByCompany', 'CancelledByCandidate', 'CancelledByInterviewer'];
+    
+    // Cancelled payload: filter by status, NO date filter
+    const cancelledPayload = {
+      ...basePayload,
+      interviewStatus: cancelledStatuses,
+      minDate: null,
+      maxDate: null
+    };
+
+    // Add selected user filter if applicable
+    if (this.selectedUser && this.selectedUser.userID) {
+      cancelledPayload.selectedUserID = this.selectedUser.userID;
+    }
+
+    this.postJobService.getinterviewsforcompany(cancelledPayload).subscribe({
+      next: (response: any) => {
+        if (response?.success && response?.data) {
+          this.interviewCardData.Cancelled = response.data.totalRecords || 0;
+        }
+      },
+      error: (err: any) => {
+        // On error, fallback to calculating from status counts
+        this.interviewCardData.Cancelled = this.getCountsByStatuses(
+          this.cardData?.totalInterviewsStatusCount,
+          cancelledStatuses
+        );
+      }
+    });
+  }
+
+  fetchCompletedInterviewsCount(): void {
+    // Get completed count from API - no date filter, show all completed interviews
+    const loginData: any = this.userSrvc.getLoginData();
+    if (!loginData || !this.companyID) {
+      setTimeout(() => this.fetchCompletedInterviewsCount(), 100);
+      return;
+    }
+
+    // Build base payload matching interviews component
+    const basePayload: any = {
+      companyID: this.companyID,
+      userID: this.userID || loginData.userID,
+      pageOffSet: 1,
+      pageSize: 10,
+      sortBy: false
+    };
+
+    // Remove empty/null values
+    Object.keys(basePayload).forEach((key: string) => {
+      const value = basePayload[key];
+      if (value === null || value === undefined || 
+          (Array.isArray(value) && value.length === 0)) {
+        delete basePayload[key];
+      }
+    });
+
+    // Completed statuses
+    const completedStatuses = ['Shortlisted', 'InterviewCompleted', 'FeedbackPending', 'Selected', 'Rejected', 'OnHold', 'FinalReview'];
+    
+    // Completed payload: filter by status, NO date filter
+    const completedPayload = {
+      ...basePayload,
+      interviewStatus: completedStatuses,
+      minDate: null,
+      maxDate: null
+    };
+
+    // Add selected user filter if applicable
+    if (this.selectedUser && this.selectedUser.userID) {
+      completedPayload.selectedUserID = this.selectedUser.userID;
+    }
+
+    this.postJobService.getinterviewsforcompany(completedPayload).subscribe({
+      next: (response: any) => {
+        if (response?.success && response?.data) {
+          this.interviewCardData.InterviewCompleted = response.data.totalRecords || 0;
+        }
+      },
+      error: (err: any) => {
+        // On error, fallback to calculating from status counts
+        this.interviewCardData.InterviewCompleted = this.getCountsByStatuses(
+          this.cardData?.totalInterviewsStatusCount,
+          completedStatuses
+        );
+      }
+    });
   }
 
   onChangeSelectDate(event: any) {
@@ -841,9 +1069,15 @@ export class WidgetDashboardComponent implements OnInit {
   }
 
   getJobInterviewTotal() {
-    const sum = this.interviewCardData.FinalSelection + this.interviewCardData.Cancelled +
+    // Sum all interview status counts from the API to get the total
+    if (this.cardData?.totalInterviewsStatusCount && Array.isArray(this.cardData.totalInterviewsStatusCount)) {
+      return this.cardData.totalInterviewsStatusCount.reduce((total: number, item: any) => {
+        return total + (item.count || 0);
+      }, 0);
+    }
+    // Fallback to summing individual card data if API data is not available
+    return this.interviewCardData.FinalSelection + this.interviewCardData.Cancelled +
       this.interviewCardData.InterviewCompleted + this.interviewCardData.InterviewScheduled;
-    return sum
   }
 
   getApplicantsTotal() {
@@ -863,13 +1097,37 @@ export class WidgetDashboardComponent implements OnInit {
   }
 
   navigateToInterview(status: any) {
-    this.router.navigate([`/company/interviews`], {
-      queryParams: {
-        interviewStatus: status,
-        startDate: this.startDate,
-        endDate: this.endDate
+    let queryParams: any = {
+      startDate: this.startDate,
+      endDate: this.endDate
+    };
+
+    // Determine tab and status based on what was clicked
+    if (status === 'InterviewScheduled' || status === '') {
+      // Scheduled interviews or Total Interviews
+      if (status === 'InterviewScheduled') {
+        // Clicked on Scheduled card - go to Scheduled tab
+        // Don't set interviewStatus - the scheduled tab shows all scheduled statuses
+        queryParams.tab = 'scheduled';
+      } else {
+        // Clicked on Total Interviews - go to History tab (show all)
+        queryParams.tab = 'history';
+        // No status filter - show all interviews
       }
-    })
+    } else if (status === 'Cancelled') {
+      // Clicked on Cancelled card - go to History tab with cancelled status
+      queryParams.tab = 'history';
+      queryParams.interviewStatus = 'Cancelled';
+    } else if (status === 'InterviewCompleted') {
+      // Clicked on Completed card - go to History tab (show all completed statuses)
+      queryParams.tab = 'history';
+      // No specific status filter - history tab will show all completed interviews
+    } else {
+      // Default behavior for other statuses
+      queryParams.interviewStatus = status;
+    }
+
+    this.router.navigate([`/company/interviews`], { queryParams });
   }
 
   navigateToUserProfile(data: any) {
