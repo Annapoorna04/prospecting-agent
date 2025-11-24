@@ -81,7 +81,7 @@
                                 <p-calendar #calendarRef inputId="calendarInput" [(ngModel)]="selectedDateRange"
                                     (ngModelChange)="onDateRangeChange()" (onShow)="onCalendarShow()" selectionMode="range" dateFormat="yy-mm-dd" [numberOfMonths]="2"
                                     placeholder="Select date range" showIcon="false" class="date-picker"
-                                    [style]="{ width: '217px', height: '32px' }">
+                                    [maxDate]="maxDate" [style]="{ width: '217px', height: '32px' }">
                                     <ng-template pTemplate="footer">
                                         <div class="calendar-footer-wrapper">
                                             <div class="calendar-quick-select">
@@ -101,7 +101,7 @@
                             </div>
                         </div>
                         
-                        <button pButton class="export-btn" label="Export list" icon="pi "
+                        <button type="button" pButton class="export-btn" label="Export list"
                             (click)="excelExport()"></button>
                     </div>
                     

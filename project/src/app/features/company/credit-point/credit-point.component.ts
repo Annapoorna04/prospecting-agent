@@ -11,6 +11,7 @@ import { CompanyService } from '../services/company.service';
 import { saveAs } from 'file-saver';
 import { Calendar } from 'primeng/calendar';
 import { SafeResourceUrl } from '@angular/platform-browser';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'hb-credit-point',
@@ -92,7 +93,7 @@ export class CreditPointComponent implements OnInit, OnDestroy {
   selectedQuickOption: string | null = null;
   @ViewChild('calendarRef') calendarRef!: Calendar;
   dateRange: [Date, Date] | null = null;
-  showDateError = false;
+  maxDate: Date = new Date();
 
   images = {
     credit: `/assets/app-images/credit.png`,
@@ -394,13 +395,20 @@ export class CreditPointComponent implements OnInit, OnDestroy {
 
   excelExport() {
     if (!this.selectedDateRange || !this.selectedDateRange[0] || !this.selectedDateRange[1]) {
-      this.showDateError = true;
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Date Range Required',
+        detail: 'Please select a date range before exporting.',
+        life: 3000
+      });
       return;
     }
-    this.showDateError = false;
     const [startDate, endDate] = this.selectedDateRange;
+    if (this.activeTab === 'history') {
+      this.exportHistoryDataClientSide(startDate, endDate);
+      return;
+    }
     let dateToSend: string[];
-
     if (startDate && endDate) {
         const startString = this.convertToDateISOString(startDate);
         const endString = this.convertToDateISOString(endDate);
@@ -411,15 +419,20 @@ export class CreditPointComponent implements OnInit, OnDestroy {
     }
 
     this.loadingService.showLoading();
-    this.companyService.exportBillingReportExcel(dateToSend,this.loginData?.companyCode).subscribe(
+    this.companyService.exportBillingReportExcel(dateToSend, this.loginData?.companyCode).subscribe(
         (data: any) => {
             if (data) {
-                saveAs(data, 'Company_Billing_Report.xlsx');
+                saveAs(data, 'Credit_Point_Usage_Report.xlsx');
+                this.toastService.add({
+                    severity: 'success',
+                    summary: 'Export Successful',
+                    detail: 'Report exported successfully.',
+                    life: 3000
+                });
             }
             this.loadingService.hideLoading();
         },
         (error) => {
-            console.error('Error exporting Company Billing Report:', error);
             this.loadingService.hideLoading();
             this.toastService.add({
                 severity: 'error',
@@ -431,6 +444,54 @@ export class CreditPointComponent implements OnInit, OnDestroy {
     );
   }
 
+  exportHistoryDataClientSide(startDate: Date, endDate: Date) {
+    try {
+      const filteredData = this.historyData.filter(item => {
+        if (!item.createdDate) return false;
+        const itemDate = new Date(item.createdDate);
+        const start = new Date(startDate);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        return itemDate >= start && itemDate <= end;
+      });
+      if (filteredData.length === 0) {
+        this.toastService.add({
+          severity: 'info',
+          summary: 'No Data',
+          detail: 'No data found for the selected date range.',
+          life: 3000
+        });
+        return;
+      }
+      const exportData = filteredData.map(item => ({
+        'Subscription plan': this.getSubscriptionPlan(item),
+        'Date': item.createdDate ? new Date(item.createdDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '',
+        'Duration': this.getDuration(item),
+        'Points credited': item.point || 0,
+        'Credited by': item.createdByName || ''
+      }));
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Subscription History');
+      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });    
+      saveAs(blob, 'Subscription_Credit_History_Report.xlsx');    
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Export Successful',
+        detail: 'Report exported successfully.',
+        life: 3000
+      });
+    } catch (error) {
+      this.toastService.add({
+        severity: 'error',
+        detail: 'Error processing export. Please try again.',
+        summary: 'Export Excel',
+        life: 3000
+      });
+    }
+  }
   openAddCredits() {
     // Ensure topUpControl is initialized before proceeding
     this.ensureTopUpControl();
@@ -438,12 +499,27 @@ export class CreditPointComponent implements OnInit, OnDestroy {
   }
 
   onDateRangeChange() {
-    if (this.selectedDateRange && this.selectedDateRange[0] && this.selectedDateRange[1]) {
-      this.showDateError = false;
-      this.updateInputClass();
-    } else {
-      this.updateInputClass();
+    if (this.selectedDateRange && this.selectedDateRange.length > 0) {
+      const today = new Date();
+      today.setHours(23, 59, 59, 999);
+      
+      const hasFutureDate = this.selectedDateRange.some(date => {
+        if (!date) return false;
+        return date > today;
+      });
+      
+      if (hasFutureDate) {
+        this.selectedDateRange = [];
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Invalid Date',
+          detail: 'Future dates cannot be selected.',
+          life: 3000
+        });
+        return;
+      }
     }
+    this.updateInputClass();
   }
 
 
