@@ -3652,10 +3652,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       },
       error: (err) => {
         this.loader.hideLoading();
+        const errorMessage = err?.error?.message || err?.message || '';
+        const isInsufficientCredit = errorMessage.toLowerCase().includes('sufficient credit') || 
+                                     errorMessage.toLowerCase().includes('insufficient') ||
+                                     errorMessage.toLowerCase().includes('credit points');
+        
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to Schedule Bot Interview'
+          detail: isInsufficientCredit ? 'Company has insufficient balance' : 'Failed to Schedule Bot Interview'
         });
       }
     });
@@ -3675,10 +3680,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       },
       error: (err) => {
         this.loader.hideLoading();
+        const errorMessage = err?.error?.message || err?.message || '';
+        const isInsufficientCredit = errorMessage.toLowerCase().includes('sufficient credit') || 
+                                     errorMessage.toLowerCase().includes('insufficient') ||
+                                     errorMessage.toLowerCase().includes('credit points');
+        
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to Schedule Coding Test'
+          detail: isInsufficientCredit ? 'The company does not have sufficient credit points to perform this action.' : 'Failed to Schedule Coding Test'
         });
       }
     });
