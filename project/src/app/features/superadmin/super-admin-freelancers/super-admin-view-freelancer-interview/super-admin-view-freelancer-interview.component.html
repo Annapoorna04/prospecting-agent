@@ -1,0 +1,219 @@
+<div class="freelancer-interview-container">
+    <!-- Header -->
+    <div class="page-header">
+        <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text back-button" (click)="goBack()"
+            label="Back to Freelancers"></button>
+        <h2>Freelancer Interview Details</h2>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+        <p-progressSpinner></p-progressSpinner>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!loading && interviewDetails" class="content-wrapper">
+
+        <!-- Freelancer Profile Card -->
+        <div class="profile-card">
+            <div class="profile-header">
+                <img [src]="getProfileImage()" alt="Profile Photo" class="profile-photo" />
+                <div class="profile-info">
+                    <h3>{{ interviewDetails.freelancerProfile.firstName }} {{
+                        interviewDetails.freelancerProfile.lastName }}</h3>
+                    <p class="job-title">{{ interviewDetails.freelancerProfile.jobTitle || 'Freelancer' }}</p>
+                    <p class="email"><i class="pi pi-envelope"></i> {{ interviewDetails.freelancerProfile.email }}</p>
+                    <p class="phone" *ngIf="interviewDetails.freelancerProfile.mobile">
+                        <i class="pi pi-phone"></i> {{ interviewDetails.freelancerProfile.mobile }}
+                    </p>
+                </div>
+                <div class="profile-status">
+                    <span class="status-badge"
+                        [ngClass]="getStatusClass(interviewDetails.freelancerProfile.approvalFlowStatus || '')">
+                        {{ interviewDetails.freelancerProfile.approvalFlowStatus || 'N/A' }}
+                    </span>
+                    <span class="verification-badge" *ngIf="interviewDetails.freelancerProfile.isVerified">
+                        <i class="pi pi-check-circle"></i> Verified
+                    </span>
+                </div>
+            </div>
+
+            <div class="profile-details">
+                <div class="detail-item">
+                    <label>Experience:</label>
+                    <span>{{ interviewDetails.freelancerProfile.overallExperience || 0 }} years</span>
+                </div>
+                <div class="detail-item">
+                    <label>Registered:</label>
+                    <span>{{ formatDate(interviewDetails.freelancerProfile.registrationDate) }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>Status:</label>
+                    <span [class.active]="interviewDetails.freelancerProfile.isActive"
+                        [class.inactive]="!interviewDetails.freelancerProfile.isActive">
+                        {{ interviewDetails.freelancerProfile.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="professional-summary" *ngIf="interviewDetails.freelancerProfile.professionalSummary">
+                <h4>Professional Summary</h4>
+                <p>{{ interviewDetails.freelancerProfile.professionalSummary }}</p>
+            </div>
+        </div>
+
+        <!-- Skills Section -->
+        <div class="skills-card">
+            <h4><i class="pi pi-code"></i> Skills</h4>
+            <div class="skills-list">
+                <div *ngFor="let skill of interviewDetails.skills" class="skill-chip" [class.primary]="skill.isPrimary">
+                    <span class="skill-name">{{ skill.skillName }}</span>
+                    <span class="skill-exp" *ngIf="skill.yearsOfExperience">{{ skill.yearsOfExperience }} yrs</span>
+                    <i class="pi pi-star-fill" *ngIf="skill.isPrimary" title="Primary Skill"></i>
+                </div>
+            </div>
+            <div *ngIf="interviewDetails.skills.length === 0" class="no-data">
+                <img [src]="images.nodata" alt="No skills" />
+                <p>No skills added yet</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-button" [class.active]="activeTab === 0" (click)="changeTab(0)">
+                    <i class="pi pi-list"></i> Overview
+                </button>
+                <button class="tab-button" [class.active]="activeTab === 1" (click)="changeTab(1)">
+                    <i class="pi pi-chart-bar"></i> Interview Results
+                </button>
+                <button class="tab-button" [class.active]="activeTab === 2" (click)="changeTab(2)">
+                    <i class="pi pi-clock"></i> Timeline
+                </button>
+            </div>
+
+            <div class="tabs-content">
+                <!-- Overview Tab -->
+                <div *ngIf="activeTab === 0" class="tab-panel">
+                    <div class="interviews-list">
+                        <h4>Interview History</h4>
+                        <div *ngFor="let interview of interviewDetails.interviews" class="interview-item">
+                            <div class="interview-header">
+                                <h5>{{ interview.title }}</h5>
+                                <span class="status-badge" [ngClass]="getStatusClass(interview.status)">{{
+                                    interview.status }}</span>
+                            </div>
+                            <div class="interview-details">
+                                <p><strong>Scheduled:</strong> {{ formatDate(interview.inteviewDate) }}</p>
+                                <p *ngIf="interview.startTime"><strong>Started:</strong> {{ interview.startTime }}</p>
+                                <p *ngIf="interview.endTime"><strong>Ended:</strong> {{ interview.endTime }}</p>
+                                <p *ngIf="interview.currentRound"><strong>Round:</strong> {{ interview.currentRound }}
+                                </p>
+                            </div>
+                        </div>
+                        <div *ngIf="interviewDetails.interviews.length === 0" class="no-data">
+                            <img [src]="images.nodata" alt="No interviews" />
+                            <p>No interviews scheduled yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interview Results Tab -->
+                <div *ngIf="activeTab === 1" class="tab-panel">
+                    <div *ngIf="interviewDetails.currentInterviewResult" class="results-container">
+                        <div class="score-card">
+                            <div class="score-circle" [ngClass]="getScoreClass()">
+                                <div class="score-value">{{ getScorePercentage().toFixed(0) }}%</div>
+                                <div class="score-label">Score</div>
+                            </div>
+                            <div class="score-details">
+                                <div class="score-item">
+                                    <label>Obtained Marks:</label>
+                                    <span class="marks">{{ interviewDetails.currentInterviewResult.obtainedMarks
+                                        }}</span>
+                                </div>
+                                <div class="score-item">
+                                    <label>Total Marks:</label>
+                                    <span class="marks">{{ interviewDetails.currentInterviewResult.totalMarks }}</span>
+                                </div>
+                                <div class="score-item">
+                                    <label>Passing Marks:</label>
+                                    <span class="marks">{{ interviewDetails.currentInterviewResult.passingMarks
+                                        }}</span>
+                                </div>
+                                <div class="score-item">
+                                    <label>Result:</label>
+                                    <span class="result-badge"
+                                        [class.passed]="interviewDetails.currentInterviewResult.isPassed"
+                                        [class.failed]="!interviewDetails.currentInterviewResult.isPassed">
+                                        {{ interviewDetails.currentInterviewResult.isPassed ? 'PASSED' : 'FAILED' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="time-details">
+                            <div class="time-item">
+                                <i class="pi pi-calendar"></i>
+                                <div>
+                                    <label>Start Time:</label>
+                                    <span>{{ formatDate(interviewDetails.currentInterviewResult.startTime) }}</span>
+                                </div>
+                            </div>
+                            <div class="time-item">
+                                <i class="pi pi-calendar"></i>
+                                <div>
+                                    <label>End Time:</label>
+                                    <span>{{ formatDate(interviewDetails.currentInterviewResult.endTime) }}</span>
+                                </div>
+                            </div>
+                            <div class="time-item">
+                                <i class="pi pi-clock"></i>
+                                <div>
+                                    <label>Duration:</label>
+                                    <span>{{ formatDuration(interviewDetails.currentInterviewResult.timeTaken) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="!interviewDetails.currentInterviewResult" class="no-data">
+                        <img [src]="images.nodata" alt="No results" />
+                        <p>No interview results available yet</p>
+                    </div>
+                </div>
+
+                <!-- Timeline Tab -->
+                <div *ngIf="activeTab === 2" class="tab-panel">
+                    <div class="timeline-container">
+                        <div *ngFor="let item of interviewDetails.statusTimeline; let i = index" class="timeline-item">
+                            <div class="timeline-marker" [ngClass]="getStatusClass(item.status)">
+                                <i class="pi pi-circle-fill"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h5>{{ item.status }}</h5>
+                                <p class="timeline-date">{{ formatDate(item.timestamp) }}</p>
+                                <p class="timeline-notes" *ngIf="item.notes">{{ item.notes }}</p>
+                                <p class="timeline-trigger" *ngIf="item.triggeredBy">
+                                    <i class="pi pi-user"></i> Triggered by: {{ item.triggeredBy }}
+                                </p>
+                            </div>
+                        </div>
+                        <div *ngIf="interviewDetails.statusTimeline.length === 0" class="no-data">
+                            <img [src]="images.nodata" alt="No timeline" />
+                            <p>No timeline data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- No Data State -->
+    <div *ngIf="!loading && !interviewDetails" class="no-data-container">
+        <img [src]="images.nodata" alt="No data" />
+        <h3>No Interview Details Found</h3>
+        <p>Unable to load interview details for this freelancer.</p>
+        <button pButton type="button" label="Go Back" (click)="goBack()"></button>
+    </div>
+</div>

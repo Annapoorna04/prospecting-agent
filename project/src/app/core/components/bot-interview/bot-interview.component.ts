@@ -14,6 +14,7 @@ import { MediaPipeService } from '../../../shared/services/mediapipe.service';
 import { MEDIAPIPE_CONFIG } from '../../config/mediapipe.config';
 import { EYETRACKING_CONFIG } from '../../config/eyetracking.config';
 import { firstValueFrom } from 'rxjs';
+import { FreelancerInterviewService } from '../../../shared/services/freelancer-interview.service';
 interface RuleUI {
   text: string;
   icon: string;
@@ -85,6 +86,9 @@ export class BotInterviewComponent implements OnDestroy {
   isFacialTracking: boolean = false;
   candidateId: string = '';
   sessionId: string = '';
+  isFreelancerInterview: boolean = false;
+  freelancerInterviewID: number | null = null;
+  freelancerUserID: number | null = null;
   enableVideoConversion: boolean = true;
   private isFullscreen: boolean = false;
   private preventFullscreenExit: boolean = false;
@@ -285,6 +289,7 @@ export class BotInterviewComponent implements OnDestroy {
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
     private mediaPipeService: MediaPipeService,
+    private freelancerInterviewService: FreelancerInterviewService,
   ) {
     // Debug mode notification
     if (this.DEBUG_MODE && isPlatformBrowser(this.platformId)) {
@@ -906,7 +911,43 @@ export class BotInterviewComponent implements OnDestroy {
     this.viewTermAndConditions = false;
     this.visible = false
     this.token = this.route.snapshot.queryParams['token'];
-    this.commonService.getbotquestions(this.token).subscribe({
+    
+    // Decode token to extract jobPostID, interviewID and userID for freelancer interviews
+    let interviewID: number | null = null;
+    let userID: number | null = null;
+    let jobPostID: number | null = null;
+    
+    try {
+      const decoded = atob(this.token);
+      const components = decoded.split('|');
+      // Token format: {guid}|{email}|{jobPostID}|{userID}|{round}|{interviewScheduleID}|BOTINTERVIEW|{date}
+      if (components.length >= 7) {
+        // Check jobPostID at index 2 - freelancers use system job post ID = 1
+        if (components[2] && !isNaN(Number(components[2]))) {
+          jobPostID = Number(components[2]);
+        }
+        if (components[5] && !isNaN(Number(components[5]))) {
+          interviewID = Number(components[5]); // interviewScheduleID is at index 5
+        }
+        if (components[3] && !isNaN(Number(components[3]))) {
+          userID = Number(components[3]); // userID is at index 3
+        }
+      }
+    } catch (e) {
+      // If token decoding fails, continue with original flow
+    }
+    
+    // For freelancer interviews: jobPostID must be 1 (system job post) AND have interviewID and userID
+    // For candidate interviews: jobPostID will be a company job post (not 1)
+    this.isFreelancerInterview = jobPostID === 1 && interviewID !== null && userID !== null;
+    this.freelancerInterviewID = interviewID;
+    this.freelancerUserID = userID;
+    
+    const apiCall = this.isFreelancerInterview
+      ? this.freelancerInterviewService.getBotQuestions(this.token, interviewID!, userID!)
+      : this.commonService.getbotquestions(this.token);
+    
+    apiCall.subscribe({
       next: async (res: any) => {
         if (res.success) {
           this.fetchQuestionSet(res)
@@ -1899,7 +1940,13 @@ export class BotInterviewComponent implements OnDestroy {
   submitBotInterview() {
     try {
       this.submitAnswer();
-      this.commonService.submitbotinterview(this.token).subscribe({
+      
+      // Use freelancer service for freelancer interviews, common service for regular interviews
+      const submitCall = this.isFreelancerInterview && this.freelancerInterviewID
+        ? this.freelancerInterviewService.submitBotInterview(this.freelancerInterviewID, this.token)
+        : this.commonService.submitbotinterview(this.token);
+      
+      submitCall.subscribe({
         next: (res: any) => {
           if (res.success) {
             if (!this.timerExpired) {

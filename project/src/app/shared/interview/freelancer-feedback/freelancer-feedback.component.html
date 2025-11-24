@@ -1,0 +1,53 @@
+<p-dialog header="Freelancer Feedback" [(visible)]="visible" [modal]="true" [style]="{width: '600px'}"
+    (onHide)="close()">
+    <form [formGroup]="feedbackForm" (ngSubmit)="submit()" class="p-fluid">
+        <div class="field">
+            <label>Communication (0-5)</label>
+            <p-rating formControlName="communication" [cancel]="false"></p-rating>
+        </div>
+        <div class="field">
+            <label>Technical Ability (0-5)</label>
+            <p-rating formControlName="technicalAbilty" [cancel]="false"></p-rating>
+        </div>
+        <div class="field">
+            <label>Attitude (0-5)</label>
+            <p-rating formControlName="attitude" [cancel]="false"></p-rating>
+        </div>
+        <div class="field">
+            <label>Presentation (0-5)</label>
+            <p-rating formControlName="presentation" [cancel]="false"></p-rating>
+        </div>
+
+        <div class="field">
+            <label for="personalityFeedback">Personality Feedback</label>
+            <textarea pInputTextarea id="personalityFeedback" formControlName="personalityFeedback" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+            <label for="skillsFeedback">Skills Feedback</label>
+            <textarea pInputTextarea id="skillsFeedback" formControlName="skillsFeedback" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+            <label for="backgroundExperience">Background Experience</label>
+            <textarea pInputTextarea id="backgroundExperience" formControlName="backgroundExperience"
+                rows="3"></textarea>
+        </div>
+
+        <div class="field">
+            <label for="overallopinion">Overall Opinion</label>
+            <textarea pInputTextarea id="overallopinion" formControlName="overallopinion" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+            <label for="fitAssessment">Fit Assessment</label>
+            <p-dropdown [options]="fitAssessmentOptions" formControlName="fitAssessment"
+                placeholder="Select Status"></p-dropdown>
+        </div>
+
+        <div class="flex justify-content-end gap-2 mt-4">
+            <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="close()"></button>
+            <button pButton type="submit" label="Submit Feedback" [disabled]="feedbackForm.invalid"></button>
+        </div>
+    </form>
+</p-dialog>

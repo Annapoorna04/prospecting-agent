@@ -17,6 +17,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TimezoneService } from '../../../shared/services/timezone.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { InterviewerService } from '../../interviewer/interviewer.service';
+import { FreelancerInterviewService } from '../../../shared/services/freelancer-interview.service';
 @Component({
   selector: 'hb-interviewer-profile',
   templateUrl: './interviewer-profile.component.html',
@@ -165,6 +166,9 @@ export class InterviewerProfileComponent implements OnInit {
       daysUntilExpiration: ''
     };
   masterData: IMasterData = getDefaultMasterData();
+  botResultPopup: boolean = false;
+  botResultData: any = {};
+  
   constructor(private toastService: MessageService, private candidateService: CandidateService,
     private route: ActivatedRoute,
     private service: PostJobService,
@@ -176,7 +180,8 @@ export class InterviewerProfileComponent implements OnInit {
     private userService: UserService,
     private timezoneService: TimezoneService,
     private availabilityService: AvailabilityService,
-    private interviewerService: InterviewerService) {
+    private interviewerService: InterviewerService,
+    private freelancerInterviewService: FreelancerInterviewService) {
   }
   checkExpiringSoon(idExpirationDate: any) {
     const expirationDate: any = new Date(idExpirationDate);
@@ -1165,5 +1170,153 @@ export class InterviewerProfileComponent implements OnInit {
       error: (err: Error) => {
       }
     });
+  }
+
+  isBotInterviewType(interviewType: any): boolean {
+    return interviewType === 1 || interviewType?.toString() === '1';
+  }
+
+  isInterviewCompleted(status: string): boolean {
+    const completedStatuses = [
+      'InterviewCompleted',
+      'FeedbackPending',
+      'Selected',
+      'Rejected',
+      'OnHold',
+      'DecisionPending',
+      'FinalReview',
+      'ActionNeeded',
+      'Shortlisted'
+    ];
+    return completedStatuses.includes(status);
+  }
+
+  hasBotInterviewResults(status: string): boolean {
+    // Check if interview status indicates it might have results
+    // For bot interviews, if status is not just "InterviewScheduled" or similar pending status,
+    // it likely has results. Also show if status is "InterviewCompleted" or contains "Passed/Failed"
+    if (!status) return false;
+    
+    const statusLower = status.toLowerCase();
+    const hasResultsStatuses = [
+      'interviewcompleted',
+      'passed',
+      'failed',
+      'ebotinterviewpassed',
+      'ebotinterviewfailed'
+    ];
+    
+    // Check if status contains any of these keywords
+    return hasResultsStatuses.some(s => statusLower.includes(s));
+  }
+
+  viewBotInterviewDetails(interviewScheduleID: number): void {
+    if (!interviewScheduleID) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Interview schedule ID is not available.'
+      });
+      return;
+    }
+    this.spinnerService.showLoading();
+    this.freelancerInterviewService.getBotInterviewDetails(interviewScheduleID).subscribe({
+      next: (res: any) => {
+        this.spinnerService.hideLoading();
+        if (res.success && res.data) {
+          this.botResultPopup = true;
+          this.botResultData = res.data;
+        } else {
+          this.toastService.add({
+            summary: 'Error',
+            severity: 'error',
+            detail: 'Failed to load bot interview details.'
+          });
+        }
+      },
+      error: (err: Error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: this.userService.getErrorMassage() || 'Failed to load bot interview details.'
+        });
+      }
+    });
+  }
+
+  // Helper methods for bot interview results popup
+  hasViolations(): boolean {
+    return !!(this.botResultData?.botViolationTracking &&
+      this.botResultData.botViolationTracking.length > 0);
+  }
+
+  getSkillScoreClass(score: number, totalScore: number): string {
+    if (totalScore === 0) return '';
+    const percentage = (score / totalScore) * 100;
+    if (percentage < 50) return 'low-score';
+    return '';
+  }
+
+  getFacialViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
+      ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight'].includes(violation.violation)
+    );
+  }
+
+  getKeyboardViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
+      ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(violation.violation)
+    );
+  }
+
+  getVoiceViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
+      ['VoiceDetected', 'MultipleVoiceDetected'].includes(violation.violation)
+    );
+  }
+
+  getViolationLabel(violation: string): string {
+    const labels: { [key: string]: string } = {
+      'NoFace': 'No face detected',
+      'MultipleFaces': 'Multi-face violations',
+      'LookingUp': 'Looked up',
+      'LookingDown': 'Looked down',
+      'LookingLeft': 'Looked left',
+      'LookingRight': 'Looked right',
+      'VoiceDetected': 'Voice detected',
+      'MultipleVoiceDetected': 'Multiple voice detected',
+      'CopyingAttempt': 'Copying attempt',
+      'ScreenshotAttempt': 'Screenshot attempt',
+      'TabSwitching': 'Tab switch detected',
+      'ForbiddenKey': 'Forbidden key detected'
+    };
+    return labels[violation] || violation;
+  }
+
+  getProgressBarClass(value: number, threshold: number): string {
+    if (threshold === 0) return 'progress-green';
+    const percentage = (value / threshold) * 100;
+    if (percentage === 0) return 'progress-green';
+    if (percentage <= 30) return 'progress-yellow';
+    if (percentage <= 70) return 'progress-orange';
+    return 'progress-red';
+  }
+
+  getViolationProgressPercentage(value: number, threshold: number): number {
+    if (threshold === 0) return 0;
+    const percentage = (value / threshold) * 100;
+    return Math.min(percentage, 100);
+  }
+
+  getScoreClass(value: number, threshold: number): string {
+    if (threshold === 0) return 'score-green';
+    if (value === 0) return 'score-green';
+    if (value <= threshold * 0.5) return 'score-yellow';
+    if (value <= threshold * 0.8) return 'score-orange';
+    return 'score-red';
   }
 }

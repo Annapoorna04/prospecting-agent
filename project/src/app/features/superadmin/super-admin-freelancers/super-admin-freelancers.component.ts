@@ -20,7 +20,7 @@ interface IFreelancerCardData {
   pendingCredits: number
   totalEarned: number
   totalFreelancers: number
-  }
+}
 
 @Component({
   selector: 'hb-super-admin-freelancers',
@@ -37,7 +37,7 @@ export class SuperAdminFreelancersComponent {
   user: any
   deactivationConfirmed: boolean = false;
   isScreenSizeGreaterThan500: boolean = false;
-  selectedDate: { label: string}[] = [
+  selectedDate: { label: string }[] = [
     { label: 'Last 7 days' },
     { label: 'Last 30 days' },
     { label: 'Last 3 months' },
@@ -48,7 +48,7 @@ export class SuperAdminFreelancersComponent {
   deactiveConfirmation: boolean = false;
   associateCompaniesPopup: boolean = false;
   selectedFreelancer: any;
-  interviewerStatus: any[] =[]
+  interviewerStatus: any[] = []
   activeStatus: any[] = [
     { label: 'Active', count: 0 },
     { label: 'In Active', count: 0 },
@@ -67,23 +67,38 @@ export class SuperAdminFreelancersComponent {
   }
   rejectMessageBox: boolean = false;
   selectedStatus: string | null = null;
+  showInterviewStatusPopup: boolean = false;
+  showCodingTestDialog: boolean = false;
+  showVirtualInterviewDialog: boolean = false;
+  codingTestStartTime: Date | null = null;
+  codingTestDifficulty: string = 'Medium';
+  virtualInterviewStartTime: Date | null = null;
+  virtualInterviewDuration: number = 60;
+  availableInterviewers: any[] = [];
+  selectedInterviewerIDs: number[] = [];
+  isLoadingInterviewers: boolean = false;
+  difficultyLevels: { label: string, value: string }[] = [
+    { label: 'Easy', value: 'Easy' },
+    { label: 'Medium', value: 'Medium' },
+    { label: 'Hard', value: 'Hard' }
+  ];
 
   currentDate: Date = new Date();
 
   images = {
-      dummy: `/assets/app-images/dummy-user.png`,
-      nodata: `/assets/app-images/nodata.png`,
-      user: `/assets/app-images/userimage-new.png`,
-    };
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    user: `/assets/app-images/userimage-new.png`,
+  };
 
   approveMenu: any = {
     label: 'Approve',
-      svg: `<svg width="20" height="20" viewBox="3 3 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4.89163 13.2687L9.16582 17.5427L18.7085 8" stroke="#22BD52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>`,
+    svg: `<svg width="20" height="20" viewBox="3 3 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4.89163 13.2687L9.16582 17.5427L18.7085 8" stroke="#22BD52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>`,
   }
 
   rejectMenu: any = {
     label: 'Reject',
-      svg: `<svg width="20" height="20" viewBox="4 4 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ff0000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6.99486 7.00636C6.60433 7.39689 6.60433 8.03005 6.99486 8.42058L10.58 12.0057L6.99486 15.5909C6.60433 15.9814 6.60433 16.6146 6.99486 17.0051C7.38538 17.3956 8.01855 17.3956 8.40907 17.0051L11.9942 13.4199L15.5794 17.0051C15.9699 17.3956 16.6031 17.3956 16.9936 17.0051C17.3841 16.6146 17.3841 15.9814 16.9936 15.5909L13.4084 12.0057L16.9936 8.42059C17.3841 8.03007 17.3841 7.3969 16.9936 7.00638C16.603 6.61585 15.9699 6.61585 15.5794 7.00638L11.9942 10.5915L8.40907 7.00636C8.01855 6.61584 7.38538 6.61584 6.99486 7.00636Z" fill="#ff0000"></path> </g></svg>`,
+    svg: `<svg width="20" height="20" viewBox="4 4 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ff0000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6.99486 7.00636C6.60433 7.39689 6.60433 8.03005 6.99486 8.42058L10.58 12.0057L6.99486 15.5909C6.60433 15.9814 6.60433 16.6146 6.99486 17.0051C7.38538 17.3956 8.01855 17.3956 8.40907 17.0051L11.9942 13.4199L15.5794 17.0051C15.9699 17.3956 16.6031 17.3956 16.9936 17.0051C17.3841 16.6146 17.3841 15.9814 16.9936 15.5909L13.4084 12.0057L16.9936 8.42059C17.3841 8.03007 17.3841 7.3969 16.9936 7.00638C16.603 6.61585 15.9699 6.61585 15.5794 7.00638L11.9942 10.5915L8.40907 7.00636C8.01855 6.61584 7.38538 6.61584 6.99486 7.00636Z" fill="#ff0000"></path> </g></svg>`,
   }
   items: any[] = [
     {
@@ -131,6 +146,48 @@ export class SuperAdminFreelancersComponent {
       command: () => {
       },
     },
+    {
+      label: 'View Status',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M19 4H5C3.89543 4 3 4.89543 3 6V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V6C21 4.89543 20.1046 4 19 4Z" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 2V6" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8 2V6" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3 10H21" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      command: () => { },
+    },
+    {
+      label: 'View Interview',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 5C7 5 2.73 8.11 1 12.5C2.73 16.89 7 20 12 20C17 20 21.27 16.89 23 12.5C21.27 8.11 17 5 12 5Z" stroke="#22BD52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 15.5C13.933 15.5 15.5 13.933 15.5 12C15.5 10.067 13.933 8.5 12 8.5C10.067 8.5 8.5 10.067 8.5 12C8.5 13.933 10.067 15.5 12 15.5Z" stroke="#22BD52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      command: () => { },
+    },
+    {
+      label: 'Schedule Coding Test',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 6L4 10L8 14" stroke="#FF9500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 6L20 10L16 14" stroke="#FF9500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M14 4L10 20" stroke="#FF9500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      command: () => { },
+    },
+    {
+      label: 'Schedule Virtual Interview',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M23 7L16 12L23 17V7Z" stroke="#5856D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M14 5H3C1.89543 5 1 5.89543 1 7V17C1 18.1046 1.89543 19 3 19H14C15.1046 19 16 18.1046 16 17V7C16 5.89543 15.1046 5 14 5Z" stroke="#5856D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      command: () => { },
+    },
+    {
+      label: 'Reschedule Bot Interview',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M21.5 2V8M21.5 8H15.5M21.5 8L18 4.5C16.5 3 14.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22C17 22 21.5 17.5 21.5 12" stroke="#34C759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      command: () => { },
+    },
   ];
 
   deactivationReason: string | null = null
@@ -146,20 +203,20 @@ export class SuperAdminFreelancersComponent {
   displayMinExperience!: number;
   displayMaxExperience!: number;
   experienceRange: number[] = [];
-  showAmtPopup: boolean= false;
+  showAmtPopup: boolean = false;
   bankDetails: any;
   selectedBank: any;
   amount: number = 0;
   payoutRemarks: string = ''
   pageSize: number = 10
-  pageSizeList: {value: number}[] = [
+  pageSizeList: { value: number }[] = [
     { value: 10 },
     { value: 20 },
     { value: 30 },
     { value: 40 }
   ]
 
-  sortByList: {name: string, value: string}[] = [
+  sortByList: { name: string, value: string }[] = [
     { name: 'Asc', value: 'true' },
     { name: 'Desc', value: 'false' }
   ]
@@ -182,21 +239,24 @@ export class SuperAdminFreelancersComponent {
     private availabilityService: AvailabilityService,
     private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: Object
-  ){
+  ) {
     this.user = {
-      isVerified : true
+      isVerified: true
+    }
+    if (isPlatformBrowser(this.platformId)) {
+      this.isScreenSizeGreaterThan500 = window.innerWidth > 500;
     }
     if (isPlatformBrowser(this.platformId)) {
       this.isScreenSizeGreaterThan500 = window.innerWidth > 500;
     }
   }
 
-  ngOnInit(){
+  ngOnInit() {
     this.selectedStatus = null;
     this.experienceRange = [0, 100];
     this.currentDate = this.formatDate(new Date())
     this.buildForm();
-    
+
     this.getCardData();
     this.loginData = this.userService.getLoginData();
     this.activatedRoute.queryParams.subscribe((params) => {
@@ -212,7 +272,7 @@ export class SuperAdminFreelancersComponent {
           isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
           approvalPendingStatus: params['approvalPendingStatus'] || null,
         };
-        
+
         this.filterForm.patchValue({
           searchParameter: params['searchParameter'] || '',
           minExp: params['minExp'] || 0,
@@ -221,12 +281,12 @@ export class SuperAdminFreelancersComponent {
           pageSize: params['pageSize'] || 10,
           minJoiningDate: params['minJoiningDate'] || null,
           maxJoiningDate: params['maxJoiningDate'] || null,
-          sortByAsc: params['sortByAsc'] === 'true', 
+          sortByAsc: params['sortByAsc'] === 'true',
           isIDVerified: params['isIDVerified'] && (params['isIDVerified'] == 'true' ? true : false) || null,
           isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
           approvalPendingStatus: params['approvalPendingStatus'] || null,
         });
-        
+
         // Set experience range slider based on query params
         const minExp = params['minExp'] ? Number(params['minExp']) : 0;
         const maxExp = params['maxExp'] ? Number(params['maxExp']) : null;
@@ -258,7 +318,7 @@ export class SuperAdminFreelancersComponent {
       isActive: null,
       approvalPendingStatus: null,
     });
-  }  
+  }
 
   buildForm() {
     this.filterForm = this.fb.group({
@@ -276,7 +336,7 @@ export class SuperAdminFreelancersComponent {
     })
   }
 
-  getCardData(){
+  getCardData() {
     this.service.getfreelancercardsuperadmin().subscribe({
       next: (res: any) => {
         this.cardData = {
@@ -293,7 +353,7 @@ export class SuperAdminFreelancersComponent {
   }
 
   sortFreelancers(event: any) {
-    if(event.value == 'true'){
+    if (event.value == 'true') {
       this.filterForm.get('sortByAsc')?.setValue(false)
     } else {
       this.filterForm.get('sortByAsc')?.setValue(true)
@@ -302,22 +362,22 @@ export class SuperAdminFreelancersComponent {
     this.fetchAllFreelancers();
   }
 
-  fetchAllFreelancers(){
+  fetchAllFreelancers() {
     this.loadingService.showLoading()
-    
+
     // Use applied filters if they exist, otherwise use current form values for pagination/sorting only
-    const filtersToUse = Object.keys(this.appliedFilters).length > 0 
+    const filtersToUse = Object.keys(this.appliedFilters).length > 0
       ? { ...this.appliedFilters, pageOffSet: this.filterForm.value.pageOffSet, pageSize: this.filterForm.value.pageSize, sortByAsc: this.filterForm.value.sortByAsc }
       : { ...this.filterForm.value };
-    
+
     // Format dates if they are Date objects
-    if(filtersToUse.minJoiningDate && filtersToUse.minJoiningDate instanceof Date){
+    if (filtersToUse.minJoiningDate && filtersToUse.minJoiningDate instanceof Date) {
       filtersToUse.minJoiningDate = this.formatDate(filtersToUse.minJoiningDate);
     }
-    if(filtersToUse.maxJoiningDate && filtersToUse.maxJoiningDate instanceof Date){
+    if (filtersToUse.maxJoiningDate && filtersToUse.maxJoiningDate instanceof Date) {
       filtersToUse.maxJoiningDate = this.formatDate(filtersToUse.maxJoiningDate);
     }
-    
+
     const queryParams = {
       filter: encodeURIComponent(JSON.stringify(filtersToUse))
     }
@@ -326,15 +386,15 @@ export class SuperAdminFreelancersComponent {
         this.freelancerList = res.data.freelancers.map((freelancer: any) => {
           let formData = { ...freelancer };
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.lastLoginTime, time: formData?.lastLoginDate });
-  
+
           formData.localDate = moment.utc(formData?.lastLoginTime).local().format();
           formData.localTime = utcTime.time;
-          
+
           // Cap experience at 50 years for display
           if (formData.experience && formData.experience > 50) {
             formData.experience = 50;
           }
-          
+
           return formData;
         });
         this.totalRecords = res.data.totalCount;
@@ -345,20 +405,13 @@ export class SuperAdminFreelancersComponent {
         this.approvalStatus = this.approvalStatus.map(item => {
           const matchingCount = res.data.approvalFlowCounts.find((countItem: any) => countItem.status === item.status);
           return {
-              ...item,
-              count: matchingCount ? matchingCount.count : item.count
+            ...item,
+            count: matchingCount ? matchingCount.count : item.count
           };
         });
         this.freelancerList.forEach((freelancer: any) => {
-          freelancer.menuItemList = JSON.parse(JSON.stringify(this.items));
-          if (!this.checkApproval(freelancer)) {
-            freelancer.menuItemList.unshift(this.rejectMenu);
-            freelancer.menuItemList.unshift(this.approveMenu);
-          } else if (freelancer.isApproved) {
-            freelancer.menuItemList.unshift(this.rejectMenu); 
-          } else {
-            freelancer.menuItemList.unshift(this.approveMenu); 
-          }
+          // Build menu items based on status
+          freelancer.menuItemList = this.buildMenuItems(freelancer);
         })
         this.loadingService.hideLoading();
         this.cdr.detectChanges();
@@ -401,7 +454,7 @@ export class SuperAdminFreelancersComponent {
     // this.selectDate = null;
   }
 
-  onDateChange(){
+  onDateChange() {
     setTimeout(() => {
       this.selectDate = null;
       this.selectDate = '';
@@ -432,9 +485,9 @@ export class SuperAdminFreelancersComponent {
     }
   }
 
-  onApplyFilterClick(){
+  onApplyFilterClick() {
     const formValues = this.filterForm.value;
-    
+
     // Store applied filters
     this.appliedFilters = {
       searchParameter: formValues.searchParameter ? formValues.searchParameter.trim() : '',
@@ -446,7 +499,7 @@ export class SuperAdminFreelancersComponent {
       isActive: formValues.isActive,
       approvalPendingStatus: formValues.approvalPendingStatus,
     };
-    
+
     const queryParams = {
       searchParameter: this.appliedFilters.searchParameter || '',
       minExp: this.appliedFilters.minExp || 0,
@@ -469,11 +522,11 @@ export class SuperAdminFreelancersComponent {
   onClearFilterClick() {
     // Clear applied filters
     this.appliedFilters = {};
-    
+
     // Reset form
     this.buildForm();
     this.filterForm.get('pageOffSet')?.setValue(1);
-    
+
     // Reset UI elements
     setTimeout(() => {
       this.selectDate = null;
@@ -482,7 +535,7 @@ export class SuperAdminFreelancersComponent {
     this.selectedStatus = null;
     this.experienceRange = [0, 100];
     this.configureExperienceRange();
-    
+
     // Clear query params
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
@@ -493,8 +546,8 @@ export class SuperAdminFreelancersComponent {
     });
   }
 
-  deactivePopup(){
-    if(this.selectedFreelancer.isActive){
+  deactivePopup() {
+    if (this.selectedFreelancer.isActive) {
       this.deactivationConfirmed = true;
     } else {
       this.deactive();
@@ -513,7 +566,7 @@ export class SuperAdminFreelancersComponent {
       status: this.selectedFreelancer.isActive ? 'Deactivate' : 'Activate',
       userID: this.selectedFreelancer.userID,
       usersType: 'EXTERNAL_INTERVIEWER',
-      deactivationReason : this.deactivationReason
+      deactivationReason: this.deactivationReason
     }
     this.deactivationConfirmed = false;
     this.service.activateDeactivateUser(payload).subscribe({
@@ -537,18 +590,18 @@ export class SuperAdminFreelancersComponent {
           detail: this.userService.getErrorMassage(),
           life: 5000
         });
-      }     
+      }
     })
   }
 
-  associated(freelancerDetail: any){
+  associated(freelancerDetail: any) {
     this.loadingService.showLoading();
     this.service.getfreelancerassociatedcompanies(freelancerDetail.userID).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
         this.cdr.detectChanges();
         this.associateCompanies = res.data;
-        if(res.data.totalCount > 0){
+        if (res.data.totalCount > 0) {
           this.associateCompanies.associatedCompanies.forEach((superData: any) => {
             if (superData?.companyLogo) {
               this.commonService.getFiles(superData?.companyLogo).subscribe({
@@ -603,9 +656,9 @@ export class SuperAdminFreelancersComponent {
     this.cdr.detectChanges();
   }
 
-  onPageChange(event: any){
+  onPageChange(event: any) {
     console.log(event)
-    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+    if (event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
       this.filterForm.get('pageOffSet')?.setValue(event.page + 1);
       this.filterForm.get('pageSize')?.setValue(event.rows);
       this.fetchAllFreelancers();
@@ -620,22 +673,33 @@ export class SuperAdminFreelancersComponent {
 
   changeStatus(status: string, data: any) {
     if (status == 'status') {
-      if(data.isActive){
+      if (data.isActive) {
         this.message = 'Are you sure you want to deactivate?'
       } else {
         this.message = 'Are you sure you want to activate?'
       }
       this.deactiveConfirmation = true;
       this.selectedFreelancer = data;
-    } else if(status == 'Payment History') {
+    } else if (status == 'Payment History') {
       this.router.navigateByUrl(`superAdmin/freelancers/payment-history?userID=${data.userID}&email=${data.email}`);
-    } else if(status == 'Pay Now') {
+    } else if (status == 'Pay Now') {
       this.payNow(data)
-    } else if(status == 'Reject'){
+    } else if (status == 'Reject') {
       this.selectedFreelancer = data;
       this.rejectMessageBox = true;
-    } else if(status == 'Approve'){
+    } else if (status == 'Approve') {
       this.approveFreelancer(data);
+    } else if (status == 'View Status') {
+      this.selectedFreelancer = data;
+      this.showInterviewStatusPopup = true;
+    } else if (status == 'View Interview') {
+      this.viewFreelancerInterview(data.userID);
+    } else if (status == 'Schedule Coding Test') {
+      this.openCodingTestDialog(data);
+    } else if (status == 'Schedule Virtual Interview') {
+      this.openVirtualInterviewDialog(data);
+    } else if (status == 'Reschedule Bot Interview') {
+      this.rescheduleBotInterview(data);
     } else {
       this.associated(data);
     }
@@ -714,7 +778,7 @@ export class SuperAdminFreelancersComponent {
       next: (res: any) => {
         this.loadingService.hideLoading();
         this.cdr.detectChanges();
-        if(res.data.status === 'NotCreated' || res.data.status === 'InComplete') {
+        if (res.data.status === 'NotCreated' || res.data.status === 'InComplete') {
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
@@ -722,7 +786,7 @@ export class SuperAdminFreelancersComponent {
             life: 5000
           });
           return;
-        } else if(res.data.status === 'Completed'){
+        } else if (res.data.status === 'Completed') {
           this.bankDetails = res.data;
           this.selectedBank = this.bankDetails.bankDetails.data[0]
           this.selectedFreelancer = data;
@@ -775,11 +839,11 @@ export class SuperAdminFreelancersComponent {
       this.selectedStatus = null; // Deselect if unchecked
       this.filterForm.patchValue({ approvalPendingStatus: null });
     }
-  
+
   }
 
-  onAmtChange(){
-    if(this.amount > this.selectedFreelancer.currentBalance){
+  onAmtChange() {
+    if (this.amount > this.selectedFreelancer.currentBalance) {
       setTimeout(() => {
         this.amount = 0;
       })
@@ -792,23 +856,23 @@ export class SuperAdminFreelancersComponent {
     }
   }
 
-  cancelCollect(){
+  cancelCollect() {
     this.amount = 0;
     this.showAmtPopup = false;
     this.selectedFreelancer = null;
   }
 
-  payout(){
-    
-    if(this.amount < 1){
+  payout() {
+
+    if (this.amount < 1) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
         detail: 'Please enter amount to proceed.',
         life: 5000
       });
-    } 
-    if((Number(this.amount) - 1) < 1){
+    }
+    if ((Number(this.amount) - 1) < 1) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
@@ -816,7 +880,7 @@ export class SuperAdminFreelancersComponent {
         life: 5000
       });
       return
-    } 
+    }
     this.loadingService.showLoading();
     let payload = {
       amount: this.amount,
@@ -850,19 +914,265 @@ export class SuperAdminFreelancersComponent {
     })
   }
 
-  changePageSize(){
+  changePageSize() {
     this.rows = this.filterForm.value.pageSize;
     this.filterForm.get('pageOffSet')?.setValue(1);
     // Only use pagination/sorting, not unapplied filters
     this.fetchAllFreelancers();
   }
 
-  onClickFreelancer(freelancer: any){
+  onClickFreelancer(freelancer: any) {
     this.router.navigateByUrl(`superAdmin/freelancer-profile/${freelancer.userID}`)
   }
 
-  maxDateValidation(){
-    if(this.filterForm.value?.maxJoiningDate){
+  buildMenuItems(freelancer: any): any[] {
+    // Clone all items (all are shown at all times now)
+    let menuItems = JSON.parse(JSON.stringify(this.items));
+
+    // Add approve/reject buttons based on approval status
+    if (!this.checkApproval(freelancer)) {
+      menuItems.unshift(this.rejectMenu);
+      menuItems.unshift(this.approveMenu);
+    } else if (freelancer.isApproved) {
+      menuItems.unshift(this.rejectMenu);
+    } else {
+      menuItems.unshift(this.approveMenu);
+    }
+
+    return menuItems;
+  }
+
+  viewFreelancerInterview(userID: number): void {
+    this.router.navigate(['/superadmin/freelancers/view-interview', userID]);
+  }
+
+  // Coding Interview Methods
+  openCodingTestDialog(freelancer: any): void {
+    this.selectedFreelancer = freelancer;
+    this.codingTestStartTime = new Date();
+    this.codingTestDifficulty = 'Medium';
+    this.showCodingTestDialog = true;
+  }
+
+  scheduleCodingTest(): void {
+    if (!this.codingTestStartTime) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Please select a start time for the coding test.',
+        life: 5000
+      });
+      return;
+    }
+
+    this.loadingService.showLoading();
+    const payload = {
+      freelancerUserID: this.selectedFreelancer.userID,
+      startTime: this.codingTestStartTime.toISOString(),
+      difficultyLevel: this.codingTestDifficulty,
+      round: 1
+    };
+
+    this.service.scheduleFreelancerCodingTest(payload).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.showCodingTestDialog = false;
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Coding test scheduled successfully.',
+          life: 5000
+        });
+        this.ngOnInit();
+      },
+      error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage(),
+          life: 5000
+        });
+      }
+    });
+  }
+
+  cancelCodingTestDialog(): void {
+    this.showCodingTestDialog = false;
+    this.selectedFreelancer = null;
+    this.codingTestStartTime = null;
+    this.codingTestDifficulty = 'Medium';
+  }
+
+  // Virtual Interview Methods
+  openVirtualInterviewDialog(freelancer: any): void {
+    this.selectedFreelancer = freelancer;
+    this.virtualInterviewStartTime = new Date();
+    this.virtualInterviewDuration = 60;
+    this.selectedInterviewerIDs = [];
+    this.showVirtualInterviewDialog = true;
+    this.loadAvailableInterviewers();
+  }
+
+  loadAvailableInterviewers(): void {
+    this.isLoadingInterviewers = true;
+    const payload = {
+      searchParameter: '',
+      pageOffSet: 1,
+      pageSize: 100,
+      sortBy: '',
+      isActive: true,
+      approvalPendingStatus: 'Approved' // Only show approved interviewers
+    };
+
+    this.service.getAllInterviewers(payload).subscribe({
+      next: (res: any) => {
+        this.isLoadingInterviewers = false;
+        if (res && res.data && res.data.freelancers) {
+          this.availableInterviewers = res.data.freelancers.map((interviewer: any) => ({
+            userID: interviewer.userID,
+            fullName: interviewer.fullName || `${interviewer.firstName || ''} ${interviewer.lastName || ''}`.trim(),
+            email: interviewer.email,
+            designation: interviewer.designation,
+            experience: interviewer.experience,
+            country: interviewer.country
+          }));
+        } else {
+          this.availableInterviewers = [];
+        }
+      },
+      error: (err: any) => {
+        this.isLoadingInterviewers = false;
+        this.availableInterviewers = [];
+      }
+    });
+  }
+
+  scheduleVirtualInterview(): void {
+    if (!this.virtualInterviewStartTime) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Please select a start time for the virtual interview.',
+        life: 5000
+      });
+      return;
+    }
+
+    if (!this.selectedInterviewerIDs || this.selectedInterviewerIDs.length === 0) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Please select at least one interviewer for the virtual interview.',
+        life: 5000
+      });
+      return;
+    }
+
+    this.loadingService.showLoading();
+    const payload = {
+      freelancerUserID: this.selectedFreelancer.userID,
+      startTime: this.virtualInterviewStartTime.toISOString(),
+      duration: this.virtualInterviewDuration,
+      interviewerUserIDs: this.selectedInterviewerIDs,
+      round: 1
+    };
+
+    this.service.scheduleFreelancerVirtualInterview(payload).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.showVirtualInterviewDialog = false;
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Virtual interview scheduled successfully.',
+          life: 5000
+        });
+        this.ngOnInit();
+      },
+      error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage(),
+          life: 5000
+        });
+      }
+    });
+  }
+
+  cancelVirtualInterviewDialog(): void {
+    this.showVirtualInterviewDialog = false;
+    this.selectedFreelancer = null;
+    this.virtualInterviewStartTime = null;
+    this.virtualInterviewDuration = 60;
+    this.selectedInterviewerIDs = [];
+    this.availableInterviewers = [];
+  }
+
+  // Reschedule Bot Interview
+  rescheduleBotInterview(freelancer: any): void {
+    this.loadingService.showLoading();
+
+    // First, get the freelancer's interviews to find the bot interview ID
+    this.service.getFreelancerInterviewDetails(freelancer.userID).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+
+        // Find the bot interview (InterviewType = 1 for Bot interview)
+        const botInterview = res.data?.interviews?.find((interview: any) =>
+          interview.interviewType === 1 || interview.interviewType === '1' || interview.interviewType === 'Bot' || interview.interviewType === 'Ebot'
+        );
+
+        if (!botInterview) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'No bot interview found for this freelancer.',
+            life: 5000
+          });
+          return;
+        }
+
+        // Now reschedule the bot interview
+        this.loadingService.showLoading();
+        this.service.rescheduleFreelancerBotInterview(botInterview.interviewScheduleID).subscribe({
+          next: (rescheduleRes: any) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Bot interview rescheduled successfully.',
+              life: 5000
+            });
+            this.ngOnInit();
+          },
+          error: (err: Error) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage(),
+              life: 5000
+            });
+          }
+        });
+      },
+      error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to fetch interview details.',
+          life: 5000
+        });
+      }
+    });
+  }
+
+  maxDateValidation() {
+    if (this.filterForm.value?.maxJoiningDate) {
       return this.filterForm.value?.maxJoiningDate
     } else return this.currentDate
   }
@@ -874,7 +1184,7 @@ export class SuperAdminFreelancersComponent {
   }
 
   checkApproval(freelancer: any) {
-    if(freelancer.hasOwnProperty('isApproved')){
+    if (freelancer.hasOwnProperty('isApproved')) {
       return true
     } else return false
   }

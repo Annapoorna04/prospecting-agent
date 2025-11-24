@@ -23,6 +23,7 @@ import { EnterpricePlanSetupComponent } from './enterprice-plan-setup/enterprice
 import { AddEnterpricePlanComponent } from './enterprice-plan-setup/add-enterprice-plan/add-enterprice-plan.component';
 import { InterviewsComponent } from '../company/interviews/interviews.component';
 import { SuperAdminChatComponent } from './super-admin-chat/super-admin-chat.component';
+import { SuperAdminViewFreelancerInterviewComponent } from './super-admin-freelancers/super-admin-view-freelancer-interview/super-admin-view-freelancer-interview.component';
 
 
 export const routes: Routes = [
@@ -35,6 +36,7 @@ export const routes: Routes = [
       { path: 'jobseekers', component: SuperAdminJobseekersComponent },
       { path: 'freelancers', component: SuperAdminFreelancersComponent },
       { path: 'freelancers/payment-history', component: FreelancerPaymentHistoryComponent },
+      { path: 'freelancers/view-interview/:userID', component: SuperAdminViewFreelancerInterviewComponent },
       { path: 'company/view-superadmin-company', component: ViewSuperAdminCompanyComponent },
       { path: 'company/transaction-history', component: TransactionHistoryComponent },
       { path: 'plan-configuration', component: PlanConfigurationComponent },
@@ -52,9 +54,9 @@ export const routes: Routes = [
       { path: 'enterprise-plansetup', component: EnterpricePlanSetupComponent },
       { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent },
       { path: 'enterprise-plansetup/edit-enterprise/:id', component: AddEnterpricePlanComponent },
-      { path: 'interviews', component:InterviewsComponent},
+      { path: 'interviews', component: InterviewsComponent },
       { path: 'view-interview/:id', component: ViewInterviewComponent },
-      { path: 'chat', component:SuperAdminChatComponent}
+      { path: 'chat', component: SuperAdminChatComponent }
     ],
   },
 ];
