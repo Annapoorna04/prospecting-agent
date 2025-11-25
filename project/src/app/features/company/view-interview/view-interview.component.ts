@@ -1640,8 +1640,10 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (!this.jobDetails?.jobPostSkills?.length) {
       return [];
     }
-    return this.jobDetails.jobPostSkills.map(skill => {
-      const skillName = skill.skillName && skill.skillName.trim() !== ''
+    return this.jobDetails.jobPostSkills.map((skill: any) => {
+      const skillName = skill.skill?.skillName && skill.skill.skillName.trim() !== ''
+        ? skill.skill.skillName
+        : skill.skillName && skill.skillName.trim() !== ''
         ? skill.skillName
         : `Skill ${skill.skillID}`;
       return {
