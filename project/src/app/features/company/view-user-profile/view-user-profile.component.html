@@ -189,7 +189,7 @@
                                     (onChange)="fetchAllInterviews()" placeholder="Status">
                                  </p-dropdown>
                               </div>
-                              <div class="filter-item">
+                              <div class="filter-item round-filter">
                                  <p-dropdown [options]="interviewRounds" optionLabel="interviewRound"
                                     formControlName="interviewRound" [showClear]="true"
                                     (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
@@ -247,7 +247,7 @@
                               </div>
                               <div class="table-cell status-cell">
                                  <span class="status-badge" [ngClass]="getStatusClass(appliedListData?.status)">
-                                    {{appliedListData?.status | customtitlecase}}
+                                    {{getStatusDisplayName(appliedListData?.status)}}
                                  </span>
                               </div>
                               <div class="table-cell date-cell">

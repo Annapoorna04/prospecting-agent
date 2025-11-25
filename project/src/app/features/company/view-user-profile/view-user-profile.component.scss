@@ -517,6 +517,7 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     border: 1px solid #e0e0e0;
     overflow: hidden;
+    min-height: 255px;
 
     .card-header {
       padding: 1rem 1.5rem 0rem;
@@ -550,7 +551,7 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            min-width: 0;
+            flex-shrink: 0;
             
             .sort-label {
               color: var(--Icons, #878787);
@@ -563,12 +564,17 @@
               white-space: nowrap;
             }
             
-            // Filter dropdown styling with 34px border-radius
+            // Filter dropdown styling with fixed width and text cropping
             ::ng-deep .p-dropdown {
               border-radius: 34px !important;
               border: 1px solid #C6C6C6;
               background: #FFF;
               height: 32px !important;
+              min-width: 140px !important;
+              width: 140px !important;
+              max-width: 140px !important;
+              flex-shrink: 0;
+              position: relative;
               
               .p-dropdown-label {
                 padding: 0.6rem 1rem;
@@ -576,12 +582,33 @@
                 color: #444;
                 font-family: Poppins, sans-serif;
                 line-height: 1;
-                white-space: nowrap;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                max-width: 100%;
+                display: block;
+              }
+              
+              .p-dropdown-clear-icon {
+                position: absolute;
+                right: 18px;
+                top: 72%;
+                transform: translateY(-50%);
+                z-index: 1;
+                
+                ::ng-deep .p-icon {
+                  position: relative;
+                  right: 0;
+                  top: 0;
+                }
               }
               
               .p-dropdown-trigger {
+                position: relative;
                 width: 24px;
                 color: #6c757d;
+                flex-shrink: 0;
+                z-index: 1;
               }
               
               &:not(.p-disabled):hover {
@@ -596,6 +623,15 @@
               // Ensure dropdown width adapts to content
               .p-dropdown-panel {
                 min-width: 100%;
+              }
+            }
+            
+            // Round filter - 25% smaller width (105px instead of 140px)
+            &.round-filter {
+              ::ng-deep .p-dropdown {
+                min-width: 105px !important;
+                width: 105px !important;
+                max-width: 105px !important;
               }
             }
           }
@@ -781,6 +817,18 @@
                   border: 1px solid #bee5eb;
                 }
 
+                &.rescheduled {
+                  display: flex;
+                  padding: 2px 8px 2px 6px;
+                  justify-content: center;
+                  align-items: center;
+                  gap: 4px;
+                  border-radius: 16px;
+                  background: var(--Blue-light-50, #F0F9FF);
+                  color: #0c5460;
+                  border: 1px solid #bee5eb;
+                }
+
                 &.closed {
                   display: flex;
                   padding: 2px 8px 2px 6px;
@@ -885,11 +933,28 @@
         gap: 0.75rem;
 
         .filter-item {
-  justify-content: space-between;
+          justify-content: space-between;
+          max-width: 100%;
           
           ::ng-deep .p-dropdown {
-            flex: 1;
-            min-width: 0;
+            min-width: 140px !important;
+            width: 140px !important;
+            max-width: 140px !important;
+            
+            .p-dropdown-label {
+              white-space: nowrap !important;
+              overflow: hidden !important;
+              text-overflow: ellipsis !important;
+            }
+          }
+          
+          // Round filter - 25% smaller width on mobile too
+          &.round-filter {
+            ::ng-deep .p-dropdown {
+              min-width: 105px !important;
+              width: 105px !important;
+              max-width: 105px !important;
+            }
           }
         }
       }

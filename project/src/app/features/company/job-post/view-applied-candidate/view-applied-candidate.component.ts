@@ -3660,7 +3660,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: isInsufficientCredit ? 'Company has insufficient balance' : 'Failed to Schedule Bot Interview'
+          detail: isInsufficientCredit ? 'The company does not have sufficient credit points to perform this action.' : 'Failed to Schedule Bot Interview'
         });
       }
     });

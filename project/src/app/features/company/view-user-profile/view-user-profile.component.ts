@@ -114,12 +114,28 @@ export class ViewUserProfileComponent implements AfterViewInit {
   imageData: any;
   @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   interviewStatusList = [
-    { name: 'AppShortlisted', value: 'AppShortlisted' },
-    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
-    { name: 'Canceled', value: 'Canceled' },
-    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
-    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
-    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Not Shortlisted', value: 'NotShortlisted' },
+    { name: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
+    { name: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
+    { name: 'Cancelled By Company', value: 'CancelledByCompany' },
+    { name: 'Interview Scheduled', value: 'InterviewScheduled' },
+    { name: 'Special Interview Scheduled', value: 'SpecialInterviewScheduled' },
+    { name: 'Interview Completed', value: 'InterviewCompleted' },
+    { name: 'Feedback Pending', value: 'FeedbackPending' },
+    { name: 'Rescheduled', value: 'Rescheduled' },
+    { name: 'Pending', value: 'Pending' },
+    { name: 'Email Sent', value: 'EmailSent' },
+    { name: 'Selected', value: 'Selected' },
+    { name: 'Rejected', value: 'Rejected' },
+    { name: 'On Hold', value: 'OnHold' },
+    { name: 'Final Review', value: 'FinalReview' },
+    { name: 'No Show', value: 'NoShow' },
+    { name: 'In Progress', value: 'Inprogress' },
+    { name: 'Position Cancelled', value: 'PositionCancelled' },
+    { name: 'Action Needed', value: 'ActionNeeded' },
+    { name: 'Link Resent', value: 'LinkResent' },
+    { name: 'Reschedule Triggered', value: 'RescheduleTriggered' },
   ]
   sortByList = [
     { name: 'Total experience asc', value: true },
@@ -1102,12 +1118,46 @@ export class ViewUserProfileComponent implements AfterViewInit {
     let formObject = { ...this.filterForm.value }
     formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null ? [] : [ this.filterForm.value.interviewType ]
     formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null ? [] : [ this.filterForm.value.interviewRound ]
-    formObject.interviewStatus = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [ this.filterForm.value.interviewStatus ]
+    
+    let interviewStatusValue = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [ this.filterForm.value.interviewStatus ]
+    formObject.interviewStatus = interviewStatusValue
+    
     formObject.userID = this.loginData.userID
+    
     this.jobPostService.getInterviews(formObject).subscribe({
       next: (data: any) => {
         this.paginationArray = []
-        this.interviewsList = data.data.interviewSearchData;
+        let allInterviews = data.data.interviewSearchData || [];
+        
+        if (formObject.interviewStatus && formObject.interviewStatus.length > 0 && 
+            formObject.interviewStatus[0] === 'Rescheduled' && allInterviews.length === 0) {
+          const allDataPayload = { ...formObject, interviewStatus: [] };
+          this.jobPostService.getInterviews(allDataPayload).subscribe({
+            next: (allData: any) => {
+              const allInterviewsData = allData.data.interviewSearchData || [];
+              this.interviewsList = allInterviewsData.filter((interview: any) => {
+                const status = String(interview?.status || '').trim();
+                return status === 'Rescheduled' || status === 'Reschedule' || 
+                       status.toLowerCase() === 'rescheduled' || status.toLowerCase() === 'reschedule';
+              });
+              this.totalRecords = this.interviewsList.length;
+              const totalPages = Math.ceil(this.totalRecords / (formObject.pageSize || 10));
+              for (let i = 1; i <= totalPages; i++) {
+                this.paginationArray.push(i);
+              }
+              this.loadingService.hideLoading();
+            },
+            error: (err: any) => {
+              this.interviewsList = [];
+              this.totalRecords = 0;
+              this.paginationArray = [];
+              this.loadingService.hideLoading();
+            }
+          });
+          return;
+        }
+        
+        this.interviewsList = allInterviews;
         this.totalRecords = data.data.totalRecords;
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
@@ -1368,14 +1418,82 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
   getStatusClass(status: string): string {
     if (!status) return '';
-    const statusLower = status.toLowerCase();
+    const statusLower = status.toLowerCase().replace(/\s+/g, '').replace(/-/g, '');
     if (statusLower.includes('shortlisted')) return 'shortlisted';
     if (statusLower.includes('complete')) return 'interview-complete';
     if (statusLower.includes('hold')) return 'on-hold';
     if (statusLower.includes('rejected')) return 'rejected';
+    if (statusLower.includes('rescheduled') || statusLower.includes('reschedule')) return 'rescheduled';
     if (statusLower.includes('open')) return 'open';
     if (statusLower.includes('closed')) return 'closed';
     return 'open';
+  }
+  getStatusDisplayName(statusName: any): string {
+    if (!statusName) return '';
+    
+    const statusStr = String(statusName).trim();
+    
+    if (statusStr === 'Rescheduled' || statusStr === 'Reschedule') {
+      return 'Rescheduled';
+    }
+    
+    const statusLower = statusStr.toLowerCase().replace(/\s+/g, '').replace(/-/g, '');
+    if (statusLower === 'rescheduled' || statusLower === 'reschedule' || statusStr.toLowerCase().includes('reschedule')) {
+      return 'Rescheduled';
+    }
+    
+    switch (statusStr) {
+      case 'AppShortlisted':
+      case 'Shortlisted':
+        return 'Shortlisted';
+      case 'AppNotShortlisted':
+      case 'NotShortlisted':
+        return 'Not Shortlisted';
+      case 'CancelledByCandidate':
+        return 'Cancelled By Candidate';
+      case 'CancelledByInterviewer':
+        return 'Cancelled By Interviewer';
+      case 'CancelledByCompany':
+        return 'Cancelled By Company';
+      case 'InterviewScheduled':
+        return 'Interview Scheduled';
+      case 'SpecialInterviewScheduled':
+        return 'Special Interview Scheduled';
+      case 'InterviewCompleted':
+        return 'Interview Completed';
+      case 'FeedbackPending':
+      case 'FeedbackRemaining':
+        return 'Feedback Pending';
+      case 'Pending':
+        return 'Pending';
+      case 'EmailSent':
+        return 'Email Sent';
+      case 'Selected':
+        return 'Selected';
+      case 'Rejected':
+        return 'Rejected';
+      case 'OnHold':
+        return 'On Hold';
+      case 'FinalReview':
+      case 'DecisionPending':
+        return 'Final Review';
+      case 'Inprogress':
+        return 'In Progress';
+      case 'NoShow':
+        return 'No Show';
+      case 'ActionNeeded':
+        return 'Action Needed';
+      case 'LinkResent':
+        return 'Link Resent';
+      case 'RescheduleTriggered':
+        return 'Reschedule Triggered';
+      case 'PositionCancelled':
+        return 'Position Cancelled';
+      case 'Canceled':
+        return 'Cancelled';
+      default:
+        return statusName;
+    }
   }
   getInterviewTypeIcon(interviewType: number): string {
     if (!interviewType) return '';
