@@ -125,6 +125,7 @@ export class CompanyUsersComponent implements OnDestroy {
   featuresList: any = [];
   userRoleChanged = false;
   newUserPrivilege: any;
+  selectedRoleId: number | null = null;
 
   ngOnInit() {
     // Cache privilege checks once during init to avoid repeated localStorage reads
@@ -513,6 +514,7 @@ export class CompanyUsersComponent implements OnDestroy {
     this.editUser = temp;
     this.editUserModal = true;
     this.showRoleError = false;
+    this.selectedRoleId = null;
 
     this.loadingService.showLoading();
     this.companyService.getcompanyuserdetails(temp.userID).subscribe({
@@ -524,6 +526,10 @@ export class CompanyUsersComponent implements OnDestroy {
           this.userData.companyUserRoles = this.userData?.companyUserRoles?.map((e: any) => {
             return e?.companyUserRoleID
           });
+          // Set the selected role ID for the dropdown - use the first role if available
+          if (this.userData.companyUserRoles && this.userData.companyUserRoles.length > 0) {
+            this.selectedRoleId = this.userData.companyUserRoles[0];
+          }
           this.cloneRolePrevilage = this.userData.companyUserActivities.map((item: any) => ({
             featureID: item.featureID,
             companyActivityId: item.companyActivityId
@@ -621,6 +627,7 @@ export class CompanyUsersComponent implements OnDestroy {
     this.userRoleChanged = false;
     this.newUserPrivilege = null;
     this.showRoleError = false;
+    this.selectedRoleId = null;
     this.editUserForm.reset();
     this.editUserModal = false;
   }
@@ -945,6 +952,10 @@ export class CompanyUsersComponent implements OnDestroy {
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
       next: (res: any) => {
         this.allRoles = res.data;
+        // Ensure selectedRoleId is set after roles are loaded
+        if (this.userData.companyUserRoles && this.userData.companyUserRoles.length > 0 && !this.selectedRoleId) {
+          this.selectedRoleId = this.userData.companyUserRoles[0];
+        }
         this.fetchPrivilegeList();
       }, error: (err: Error) => {
         this.toastService.add({
@@ -1033,14 +1044,27 @@ export class CompanyUsersComponent implements OnDestroy {
 
   onRoleDropdownChange(selectedRole: any) {
     if (selectedRole) {
-      this.userData.companyUserRoles = [selectedRole.companyRoleID];
-      this.showRoleError = false;
-
-      if (this.clonedUserRoles?.length <= 1 ? (this.userData.companyUserRoles.length == 1 && this.userData.companyUserRoles[0] != this.clonedUserRoles[0]) : this.userData.companyUserRoles.length == 1) {
-        this.userRoleChanged = true;
-      } else {
+      // Handle both object and ID cases
+      const roleId = selectedRole.companyRoleID || selectedRole;
+      this.selectedRoleId = roleId;
+      
+      // Check if role actually changed by comparing IDs
+      const previousRoleId = this.clonedUserRoles && this.clonedUserRoles.length > 0 ? this.clonedUserRoles[0] : null;
+      const roleIdChanged = previousRoleId !== null && Number(roleId) !== Number(previousRoleId);
+      
+      // If user had multiple roles and selected the same first role, preserve all original roles
+      // Otherwise, replace with the newly selected role
+      if (this.clonedUserRoles && this.clonedUserRoles.length > 1 && !roleIdChanged) {
+        // User had multiple roles and selected the same first role - preserve all original roles
+        this.userData.companyUserRoles = [...this.clonedUserRoles];
         this.userRoleChanged = false;
+      } else {
+        // Single role or role changed - use the selected role
+        this.userData.companyUserRoles = [roleId];
+        this.userRoleChanged = roleIdChanged;
       }
+      
+      this.showRoleError = false;
 
       this.featuresList.forEach((e: any) => {
         e.privilage = [];
@@ -1079,8 +1103,12 @@ export class CompanyUsersComponent implements OnDestroy {
         this.newUserPrivilege = JSON.parse(JSON.stringify(this.getUserPrivilege()));
       }
     } else {
-      this.userData.companyUserRoles = [];
-      this.showRoleError = true;
+      // Only clear if explicitly null/undefined, not if same role is selected
+      if (selectedRole === null || selectedRole === undefined) {
+        this.userData.companyUserRoles = [];
+        this.selectedRoleId = null;
+        this.showRoleError = true;
+      }
     }
   }
 

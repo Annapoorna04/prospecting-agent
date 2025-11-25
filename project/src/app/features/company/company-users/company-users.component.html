@@ -295,7 +295,8 @@
                         <label for="access-level" class="form-label">Access Level<span class="required">*</span></label>
                         <app-custom-dropdown [options]="allRoles" [optionLabel]="'companyRoleName'"
                             [optionValue]="'companyRoleID'" [placeholder]="'Select User Role'" [error]="showRoleError"
-                            [customClass]="'access-level-dropdown'" (selectionChange)="onRoleDropdownChange($event)">
+                            [customClass]="'access-level-dropdown'" [ngModel]="selectedRoleId"
+                            (selectionChange)="onRoleDropdownChange($event)">
                         </app-custom-dropdown>
                         <small class="error-message" *ngIf="showRoleError">Select one access level</small>
                     </div>
