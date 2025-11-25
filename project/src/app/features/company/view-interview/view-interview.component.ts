@@ -997,7 +997,7 @@ export class ViewInterviewComponent implements AfterViewInit {
         });
       }
     });
-    const thresholds: { [key: string]: number } = {
+    const thresholds: { [ key: string ]: number } = {
       'NO_FACE': 5,
       'MultipleFaces': 3,
       'LookingUp': 10,
@@ -1011,7 +1011,7 @@ export class ViewInterviewComponent implements AfterViewInit {
       'TabSwitching': 5,
       'ForbiddenKey': 3
     };
-    const violationTypeMap: { [key: string]: string } = {
+    const violationTypeMap: { [ key: string ]: string } = {
       'NO_FACE': 'NoFace',
       'MultipleFaces': 'MultipleFaces',
       'LookingUp': 'LookingUp',
@@ -1025,10 +1025,10 @@ export class ViewInterviewComponent implements AfterViewInit {
       'TabSwitching': 'TabSwitching',
       'ForbiddenKey': 'ForbiddenKey'
     };
-    return Array.from(violationMap.entries()).map(([key, data]) => ({
-      violation: violationTypeMap[key] || key,
+    return Array.from(violationMap.entries()).map(([ key, data ]) => ({
+      violation: violationTypeMap[ key ] || key,
       value: data.count,
-      threshold: thresholds[key] || 5,
+      threshold: thresholds[ key ] || 5,
       trackingSystem: data.trackingSystem
     }));
   }
@@ -1039,19 +1039,19 @@ export class ViewInterviewComponent implements AfterViewInit {
   getCodingTestFacialViolations(): any[] {
     const aggregated = this.aggregateCodingTestViolations();
     return aggregated.filter((v: any) =>
-      ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight'].includes(v.violation)
+      [ 'NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight' ].includes(v.violation)
     );
   }
   getCodingTestKeyboardViolations(): any[] {
     const aggregated = this.aggregateCodingTestViolations();
     return aggregated.filter((v: any) =>
-      ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(v.violation)
+      [ 'CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey' ].includes(v.violation)
     );
   }
   getCodingTestVoiceViolations(): any[] {
     const aggregated = this.aggregateCodingTestViolations();
     return aggregated.filter((v: any) =>
-      ['VoiceDetected', 'MultipleVoiceDetected'].includes(v.violation)
+      [ 'VoiceDetected', 'MultipleVoiceDetected' ].includes(v.violation)
     );
   }
   getCodingTestViolationResult(): string {
@@ -1142,7 +1142,7 @@ export class ViewInterviewComponent implements AfterViewInit {
     this.loadCodingTestViolationData(roundIndex);
   }
   loadCodingTestViolationData(roundIndex: number): void {
-    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
     const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
     if (!interviewScheduleID) {
       this.codingTestViolationData = {};
@@ -1640,10 +1640,12 @@ export class ViewInterviewComponent implements AfterViewInit {
       return [];
     }
     return this.jobDetails.jobPostSkills.map(skill => {
-      const skillName = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID)?.skillName;
+      const skillName = skill.skillName && skill.skillName.trim() !== ''
+        ? skill.skillName
+        : `Skill ${skill.skillID}`;
       return {
         skillID: skill.skillID,
-        skillName: skillName || `Skill ${skill.skillID}`,
+        skillName: skillName,
         yearsOfExperience: skill.yearsOfExperience
       };
     });
@@ -2179,7 +2181,7 @@ export class ViewInterviewComponent implements AfterViewInit {
         };
         localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
       }
-      
+
       if (this.userLoginType === 'interviewer') {
         this.router.navigateByUrl(`interviewer/view-edit-feedback/${interviewScheduleID}?mode=view&userType=candidate`);
       } else {
