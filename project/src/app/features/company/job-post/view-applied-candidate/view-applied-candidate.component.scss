@@ -1951,7 +1951,19 @@
   white-space: nowrap;
 }
 
-.progress-label:last-child {
+// When there's only one status, center it
+.progress-bar-labels.single-status .progress-label {
+  transform: translateX(-50%);
+}
+
+// When there are multiple statuses, align first to left and last to right
+.progress-bar-labels:not(.single-status) .progress-label.first-label,
+.progress-bar-labels:not(.single-status) .progress-label:first-child {
+  transform: translateX(-50%);
+}
+
+.progress-bar-labels:not(.single-status) .progress-label.last-label,
+.progress-bar-labels:not(.single-status) .progress-label:last-child {
   transform: translateX(-100%);
 }
 

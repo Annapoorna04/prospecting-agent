@@ -253,9 +253,10 @@
                   [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)"></div>
               </ng-container>
             </div>
-            <div class="progress-bar-labels">
-              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+            <div class="progress-bar-labels" [ngClass]="{'single-status': getRoundsArray(appliedListData).length === 1}">
+              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index; let isFirst = first; let isLast = last">
                 <div class="progress-label"
+                  [ngClass]="{'first-label': isFirst, 'last-label': isLast}"
                   [style.left.%]="getLabelPosition(i, getRoundsArray(appliedListData).length)">
                   <img *ngIf="round.icon && i > 0" [src]="round.icon" [alt]="round.name" 
                     class="progress-label-icon" />
