@@ -506,7 +506,7 @@
                       src="assets/images-v2/jobseekerfeeback.svg" alt="Jobseeker Feedback">
                     <button class="feedback-btn"
                       *ngIf="isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE'"
-                      (click)="viewInterviewScore()">
+                      (click)="viewInterviewScore(i)">
                       View detailed analysis
                     </button>
 

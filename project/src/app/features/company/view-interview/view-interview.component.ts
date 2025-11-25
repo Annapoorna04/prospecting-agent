@@ -652,8 +652,9 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (link.endsWith('.mkv')) return 'video/x-matroska';
     return 'video/webm';
   }
-  viewInterviewScore() {
-    if (!this.interviewRoundDetails?.interviewDetails?.interviewScheduleID) {
+  viewInterviewScore(roundIndex: number) {
+    const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
+    if (!roundData?.interviewDetails?.interviewScheduleID) {
       this.toastService.add({
         summary: 'Error',
         severity: 'error',
@@ -662,7 +663,7 @@ export class ViewInterviewComponent implements AfterViewInit {
       return;
     }
     this.spinnerService.showLoading()
-    this.companyService.getbotinterviewdetails(this.interviewRoundDetails.interviewDetails.interviewScheduleID).subscribe({
+    this.companyService.getbotinterviewdetails(roundData.interviewDetails.interviewScheduleID).subscribe({
       next: (res: any) => {
         this.spinnerService.hideLoading()
         this.botResultPopup = true;
