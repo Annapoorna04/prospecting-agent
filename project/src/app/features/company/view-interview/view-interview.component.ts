@@ -822,10 +822,12 @@ export class ViewInterviewComponent implements AfterViewInit {
       this.noInterviewersFound = false;
     }, 200);
   }
-  downloadCodingTestReportPDF() {
+  async downloadCodingTestReportPDF() {
     this.isDownloadingPDF = true;
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     const marginLeft = 14;
+    const pageWidth = 210; // A4 width in mm
+    const pageHeight = 297; // A4 height in mm
     let currentY = 15;
     const codingFeedbackRaw = this.interviewRoundDetails?.codingFeedback;
     if (!codingFeedbackRaw?.length) {
@@ -846,57 +848,738 @@ export class ViewInterviewComponent implements AfterViewInit {
         return null;
       }
     }).filter(Boolean);
-    const difficulty = feedbackList[ 0 ]?.difficulty || 'easy';
-    const programmingLanguage = feedbackList[ 0 ]?.programmingLanguage || '';
-    doc.setFontSize(14);
-    doc.text('Coding Questions Report', marginLeft, currentY);
-    currentY += 10;
-    doc.setFontSize(11);
-    doc.text(`Candidate: ${this.candidateDetails?.name || 'N/A'}`, marginLeft, currentY);
-    currentY += 6;
-    doc.text(`Interview ID: ${this.interviewId}`, marginLeft, currentY);
-    currentY += 6;
-    doc.text(`Total Score: ${this.calculateTotalScore(feedbackList)}`, marginLeft, currentY);
-    currentY += 10;
-    const addWrappedText = (label: string, text: string) => {
-      const lines = doc.splitTextToSize(text || 'N/A', 180);
-      doc.text(`${label}:`, marginLeft, currentY);
+
+    // Load and add coding icon image at top-left
+    const iconHeight = 9.8; // Height of icon in mm (26px = 9.8mm)
+    const iconY = currentY; // Store the Y position where icon starts
+    
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      const imagePath = 'assets/images-v2/coding.svg';
+      img.src = imagePath;
+      await new Promise<void>((resolve) => {
+        const timeout = setTimeout(() => resolve(), 500);
+        img.onload = () => {
+          clearTimeout(timeout);
+          try {
+            // Convert image to base64 for jsPDF
+            const canvas = document.createElement('canvas');
+            // Set canvas size based on desired output size (45px x 26px)
+            canvas.width = 45;
+            canvas.height = 26;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, 45, 26);
+              const imgData = canvas.toDataURL('image/png');
+              // Add image: width 45px (16.93mm), height 26px (9.8mm) at top-left
+              doc.addImage(imgData, 'PNG', marginLeft, iconY, 16.93, iconHeight);
+            }
+          } catch (e) {
+            // Continue even if image fails
+          }
+          resolve();
+        };
+        img.onerror = () => {
+          clearTimeout(timeout);
+          resolve(); // Continue even if image fails
+        };
+      });
+    } catch (e) {
+      // Continue if image loading fails
+    }
+
+    // Add "Coding Test" title below the image (extreme left) with proper spacing
+    // Position after icon ends (iconY + iconHeight) plus spacing
+    currentY = iconY + iconHeight + 6; // 6mm spacing between icon and text
+    doc.setFont('helvetica', 'normal'); // Using helvetica as Poppins alternative
+    doc.setFontSize(16);
+    doc.setTextColor(35, 29, 79); // #231D4F
+    doc.text('Coding Test', marginLeft, currentY, { align: 'left' });
+    currentY += 8;
+
+    // Add info box in top-right corner
+    const boxWidth = 60;
+    const boxHeight = 20;
+    const boxX = pageWidth - marginLeft - boxWidth;
+    const boxY = 10;
+    
+    // Draw box background
+    doc.setFillColor(255, 251, 230); // #FFFBE6
+    doc.roundedRect(boxX, boxY, boxWidth, boxHeight, 6.35, 6.35, 'F'); // 24px border-radius = 6.35mm
+    
+    // Add text inside box (right-aligned)
+    doc.setFont('helvetica', 'normal'); // Using helvetica as Poppins alternative
+    doc.setFontSize(9);
+    doc.setTextColor(68, 68, 68); // #444
+    const boxTextX = boxX + boxWidth - 5; // Right padding
+    let boxTextY = boxY + 8;
+    
+    // Job title
+    const jobTitle = `Job Title: ${this.jobDetails?.title || 'N/A'}`;
+    doc.text(jobTitle, boxTextX, boxTextY, { align: 'right' });
+    boxTextY += 4;
+    
+    // Candidate name
+    const candidateName = `JobSeeker: ${this.candidateDetails?.name || 'N/A'}`;
+    doc.text(candidateName, boxTextX, boxTextY, { align: 'right' });
+    boxTextY += 4;
+    
+    // Interview ID
+    const interviewIdText = `Interview ID: ${this.interviewId || 'N/A'}`;
+    doc.text(interviewIdText, boxTextX, boxTextY, { align: 'right' });
+
+    currentY = boxY + boxHeight + 10; // Start content below the header
+
+    // Helper function to add styled sections
+    const addStyledSection = async (label: string, text: string, isCode: boolean = false, isExpectedOutputOrTestCases: boolean = false) => {
+      const maxWidth = isCode ? 170 : 180;
+      const lines = doc.splitTextToSize(text || 'N/A', maxWidth);
+      
+      // Label styling
+      doc.setFont('helvetica', 'bold'); // Using helvetica as Poppins alternative
+      doc.setFontSize(9);
+      doc.setTextColor(16, 24, 40); // #101828
+      doc.text(label, marginLeft, currentY);
       currentY += 5;
-      doc.text(lines, marginLeft + 5, currentY);
-      currentY += lines.length * 5 + 3;
+      
+      // Content styling
+      if (isCode) {
+        // Use styled code block
+        const codeBoxWidth = 170;
+        const codeBoxHeight = await this.addCodeBlockToPDF(doc, text, 'text', marginLeft, currentY, codeBoxWidth);
+        currentY += codeBoxHeight + 8; // Add more space below the code box
+      } else if (isExpectedOutputOrTestCases) {
+        // Expected Output and Test Cases description style
+        doc.setFont('helvetica', 'normal'); // Using helvetica as Poppins alternative
+        doc.setFontSize(9);
+        doc.setTextColor(68, 68, 68); // #444
+        // Line height 17px = 6mm (approximately)
+        const lineSpacing = 6;
+        lines.forEach((line: string, index: number) => {
+          doc.text(line, marginLeft, currentY + (index * lineSpacing));
+        });
+        currentY += lines.length * lineSpacing + 3;
+      } else {
+        doc.setFont('helvetica', 'normal'); // Using helvetica as Poppins alternative
+        doc.setFontSize(9);
+        doc.setTextColor(0, 77, 115); // #004D73
+        doc.text(lines, marginLeft, currentY);
+        currentY += lines.length * 5 + 3;
+      }
     };
+
+    // Process each question
     for (let i = 0; i < feedbackList.length; i++) {
-      const fb = feedbackList[ i ];
-      const blockLines = [
-        doc.splitTextToSize(fb.description || '', 180),
-        doc.splitTextToSize(fb.expectedOutput || '', 180),
-        doc.splitTextToSize(fb.userCode || '', 180),
-        doc.splitTextToSize((fb.testCases || []).map((tc: any, j: number) => `TC${j + 1}: ${tc.message}`).join('\n') || '', 180)
-      ];
-      const estimatedBlockHeight = blockLines.reduce((sum, lines) => sum + lines.length * 5 + 5, 20);
-      if (currentY + estimatedBlockHeight > 280) {
+      const fb = feedbackList[i];
+      
+      // Check if we need a new page
+      const estimatedHeight = 80 + (fb.userCode?.length || 0) / 20 * 5;
+      if (currentY + estimatedHeight > pageHeight - 20) {
         doc.addPage();
         currentY = 15;
       }
-      doc.setFontSize(12);
-      doc.setTextColor(0, 0, 128);
-      doc.text(`Q${i + 1}: ${fb.title || 'Untitled'}`, marginLeft, currentY);
-      currentY += 7;
+
+      // Question title (removed "Question" heading, style applied directly to Q1 title, extreme left aligned)
+      doc.setFont('helvetica', 'bold'); // Using helvetica as Poppins alternative
       doc.setFontSize(10);
-      doc.setTextColor(0, 0, 0);
-      addWrappedText('Description', fb.description);
-      addWrappedText('Expected Output', fb.expectedOutput);
-      addWrappedText('Submitted Code', fb.userCode || 'N/A');
-      const testCaseResults = (fb.testCases || []).map((tc: any, j: number) => `TC${j + 1}: ${tc.message}`).join('\n');
-      addWrappedText('Test Cases', testCaseResults);
-      doc.text(`Score: ${fb.score || 0}`, marginLeft, currentY);
+      doc.setTextColor(0, 77, 115); // #004D73
+      const questionText = `Q${i + 1}: ${fb.title || 'Untitled'}`;
+      doc.text(questionText, marginLeft, currentY, { align: 'left' });
+      currentY += 7;
+
+      // Description (without "Description:" label)
+      if (fb.description) {
+        doc.setFont('helvetica', 'normal'); // Using helvetica as Poppins alternative
+        doc.setFontSize(9);
+        doc.setTextColor(0, 77, 115); // #004D73
+        const descLines = doc.splitTextToSize(fb.description, 180);
+        doc.text(descLines, marginLeft, currentY);
+        currentY += descLines.length * 5 + 3;
+      }
+
+      // Expected Output
+      if (fb.expectedOutput) {
+        await addStyledSection('Expected Output', fb.expectedOutput, false, true);
+      }
+
+      // Submitted Code (with code box styling)
+      if (fb.userCode) {
+        await addStyledSection('Submitted Code', fb.userCode, true);
+      }
+
+      // Test Cases
+      if (fb.testCases && fb.testCases.length > 0) {
+        currentY += 5; // Add space above Test Cases heading
+        const testCaseResults = fb.testCases.map((tc: any, j: number) => 
+          `TC${j + 1}: ${tc.message || tc.name || 'N/A'}`
+        ).join('\n');
+        await addStyledSection('Test Cases', testCaseResults, false, true);
+      }
+
+      // Score
+      doc.setFont('helvetica', 'bold'); // Using helvetica as Poppins alternative
+      doc.setFontSize(9);
+      doc.setTextColor(16, 24, 40); // #101828
+      doc.text('Score', marginLeft, currentY);
+      currentY += 5;
+      
+      // Score value
+      doc.setFont('helvetica', 'normal'); // Using helvetica as Poppins alternative
+      doc.setFontSize(9);
+      doc.setTextColor(172, 146, 3); // #AC9203
+      doc.text(`${fb.score || 0}`, marginLeft, currentY);
       currentY += 10;
     }
+
     doc.save('CodingQuestionsReport.pdf');
     this.isDownloadingPDF = false;
   }
   calculateTotalScore(feedbackArray: any[]): number {
     return feedbackArray.reduce((sum, item) => sum + (item.score || 0), 0);
+  }
+
+  // Helper function to convert tabs to 4 spaces
+  private convertTabsToSpaces(code: string): string {
+    return code.replace(/\t/g, '    ');
+  }
+
+  // Helper function to calculate code height without rendering
+  private calculateCodeHeight(doc: jsPDF, highlightedHTML: string, maxWidth: number, lineHeight: number): number {
+    // Parse HTML using DOM to extract text segments
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = highlightedHTML;
+    
+    // Extract segments by walking the DOM tree
+    const segments: Array<{text: string}> = [];
+    
+    const extractText = (node: Node): void => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent || '';
+        if (text) {
+          segments.push({ text });
+        }
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const el = node as Element;
+        Array.from(el.childNodes).forEach(child => extractText(child));
+      }
+    };
+    
+    Array.from(tempDiv.childNodes).forEach(node => extractText(node));
+    
+    // Group segments by lines (split on newlines)
+    const lines: Array<string> = [];
+    let currentLine = '';
+    
+    segments.forEach(segment => {
+      const segmentLines = segment.text.split('\n');
+      if (segmentLines.length === 1) {
+        currentLine += segment.text;
+      } else {
+        // First part goes to current line
+        if (segmentLines[0]) {
+          currentLine += segmentLines[0];
+        }
+        lines.push(currentLine);
+        
+        // Middle parts are full lines
+        for (let i = 1; i < segmentLines.length - 1; i++) {
+          lines.push(segmentLines[i] || '');
+        }
+        
+        // Last part starts new line
+        currentLine = segmentLines[segmentLines.length - 1] || '';
+      }
+    });
+    if (currentLine) {
+      lines.push(currentLine);
+    }
+    
+    // Calculate total height by splitting each line
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(9);
+    let totalHeight = 0;
+    
+    lines.forEach(line => {
+      if (!line.trim()) {
+        totalHeight += lineHeight;
+        return;
+      }
+      const wrappedLines = doc.splitTextToSize(line, maxWidth);
+      totalHeight += wrappedLines.length * lineHeight;
+    });
+    
+    return totalHeight;
+  }
+
+  // Helper function to render colored code segments to PDF
+  // Returns the actual height used for rendering
+  private renderColoredCodeToPDF(doc: jsPDF, highlightedHTML: string, startX: number, startY: number, maxWidth: number, lineHeight: number): number {
+    // Color mapping - brightened/darkened for better visibility on light gray background
+    const colorMap: { [key: string]: [number, number, number] } = {
+      'hljs-keyword': [138, 43, 226],       // #8A2BE2 (brighter purple/blueviolet)
+      'hljs-type': [0, 139, 139],           // #008B8B (darker teal/cyan)
+      'hljs-built_in': [0, 139, 139],       // #008B8B (darker teal/cyan)
+      'hljs-function': [184, 134, 11],      // #B8860B (darker goldenrod)
+      'hljs-string': [220, 20, 60],        // #DC143C (darker crimson/red)
+      'hljs-number': [34, 139, 34],        // #228B22 (darker forest green)
+      'hljs-comment': [85, 107, 47],       // #556B2F (darker dark olive green)
+      'hljs-variable': [0, 100, 200],      // #0064C8 (darker blue)
+      'default': [31, 41, 55]               // #1f2937 (default dark)
+    };
+    
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(9);
+    
+    // Parse HTML using DOM to extract text segments with their colors
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = highlightedHTML;
+    
+    // Extract segments by walking the DOM tree
+    const segments: Array<{text: string, color: [number, number, number]}> = [];
+    
+    const extractText = (node: Node, inheritedColor: [number, number, number] = colorMap['default']): void => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent || '';
+        if (text) {
+          segments.push({ text, color: inheritedColor });
+        }
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const el = node as Element;
+        // Check if this element has a color class
+        let colorClass = 'default';
+        const classList = Array.from(el.classList);
+        for (const className of classList) {
+          if (className.startsWith('hljs-')) {
+            colorClass = className;
+            break;
+          }
+        }
+        const currentColor = colorClass !== 'default' ? colorMap[colorClass] : inheritedColor;
+        
+        // Process all child nodes
+        Array.from(el.childNodes).forEach(child => extractText(child, currentColor));
+      }
+    };
+    
+    Array.from(tempDiv.childNodes).forEach(node => extractText(node));
+    
+    // Group segments by lines (split on newlines)
+    const lines: Array<Array<{text: string, color: [number, number, number]}>> = [];
+    let currentLine: Array<{text: string, color: [number, number, number]}> = [];
+    
+    segments.forEach(segment => {
+      const segmentLines = segment.text.split('\n');
+      if (segmentLines.length === 1) {
+        currentLine.push(segment);
+      } else {
+        // First part goes to current line
+        if (segmentLines[0]) {
+          currentLine.push({ text: segmentLines[0], color: segment.color });
+        }
+        lines.push(currentLine);
+        
+        // Middle parts are full lines
+        for (let i = 1; i < segmentLines.length - 1; i++) {
+          if (segmentLines[i]) {
+            lines.push([{ text: segmentLines[i], color: segment.color }]);
+          } else {
+            lines.push([]);
+          }
+        }
+        
+        // Last part starts new line
+        currentLine = segmentLines[segmentLines.length - 1] 
+          ? [{ text: segmentLines[segmentLines.length - 1], color: segment.color }]
+          : [];
+      }
+    });
+    if (currentLine.length > 0) {
+      lines.push(currentLine);
+    }
+    
+    // Render each line with colors
+    let currentY = startY;
+    lines.forEach((lineSegments) => {
+      if (lineSegments.length === 0) {
+        currentY += lineHeight;
+        return;
+      }
+      
+      // Combine all segments for this line
+      const fullLineText = lineSegments.map(s => s.text).join('');
+      
+      // Split line if needed
+      const wrappedLines = doc.splitTextToSize(fullLineText, maxWidth);
+      
+      // Build a map of character positions to segments
+      let charPos = 0;
+      const charToSegment: Array<{segment: {text: string, color: [number, number, number]}, start: number, end: number}> = [];
+      lineSegments.forEach(segment => {
+        charToSegment.push({
+          segment,
+          start: charPos,
+          end: charPos + segment.text.length
+        });
+        charPos += segment.text.length;
+      });
+      
+      // For each wrapped line, render segments with their colors
+      let wrappedLineStart = 0;
+      wrappedLines.forEach((wrappedLine: string, wrappedIndex: number) => {
+        const wrappedLineEnd = wrappedLineStart + wrappedLine.length;
+        let xPos = startX;
+        
+        // Find segments that overlap with this wrapped line
+        charToSegment.forEach(({segment, start, end}) => {
+          if (end <= wrappedLineStart) {
+            // Segment is before this wrapped line
+            return;
+          }
+          if (start >= wrappedLineEnd) {
+            // Segment is after this wrapped line
+            return;
+          }
+          
+          // Segment overlaps - calculate the overlapping portion
+          const overlapStart = Math.max(0, wrappedLineStart - start);
+          const overlapEnd = Math.min(segment.text.length, wrappedLineEnd - start);
+          const overlapText = segment.text.substring(overlapStart, overlapEnd);
+          
+          if (overlapText) {
+            doc.setTextColor(...segment.color);
+            doc.text(overlapText, xPos, currentY + (wrappedIndex * lineHeight));
+            xPos += doc.getTextWidth(overlapText);
+          }
+        });
+        
+        wrappedLineStart = wrappedLineEnd;
+      });
+      
+      currentY += wrappedLines.length * lineHeight;
+    });
+    
+    // Return the actual height used (from startY to currentY)
+    return currentY - startY;
+  }
+
+  // Helper function to detect programming language from code
+  private detectLanguage(code: string): string {
+    const codeLower = code.toLowerCase().trim();
+    if (codeLower.includes('def ') || codeLower.includes('import ') || codeLower.includes('print(')) {
+      return 'python';
+    }
+    if (codeLower.includes('function ') || codeLower.includes('const ') || codeLower.includes('let ')) {
+      return 'javascript';
+    }
+    if (codeLower.includes('public class') || codeLower.includes('public static void')) {
+      return 'java';
+    }
+    if (codeLower.includes('#include') || codeLower.includes('int main')) {
+      return 'cpp';
+    }
+    return 'text';
+  }
+
+  // Helper function to apply VS Code Dark+ theme syntax highlighting
+  private applySyntaxHighlighting(code: string, language: string): string {
+    // Escape HTML first
+    let highlighted = code
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    if (language === 'python') {
+      // Process in order to avoid conflicts
+      
+      // 1. Strings first (to avoid matching inside strings)
+      highlighted = highlighted.replace(/(['"])(?:(?=(\\?))\2.)*?\1/g, '<span class="hljs-string">$&</span>');
+      
+      // 2. Comments
+      highlighted = highlighted.replace(/#.*$/gm, '<span class="hljs-comment">$&</span>');
+      
+      // 3. Function definitions (def function_name) - must come before keyword "def"
+      highlighted = highlighted.replace(/\bdef\s+(\w+)\s*\(/g, '<span class="hljs-keyword">def</span> <span class="hljs-function">$1</span>(');
+      
+      // 4. Class definitions (class ClassName) - must come before keyword "class"
+      highlighted = highlighted.replace(/\bclass\s+(\w+)/g, '<span class="hljs-keyword">class</span> <span class="hljs-type">$1</span>');
+      
+      // 5. Type hints in function signatures (-> List[str], : str, etc.)
+      highlighted = highlighted.replace(/-\&gt;\s*(\w+)/g, '-> <span class="hljs-type">$1</span>');
+      highlighted = highlighted.replace(/:\s*(\w+)/g, (match, p1) => {
+        // Only highlight if it's a type hint (not already highlighted)
+        if (!match.includes('hljs-')) {
+          return `: <span class="hljs-type">${p1}</span>`;
+        }
+        return match;
+      });
+      
+      // 6. Type hints from typing module
+      highlighted = highlighted.replace(/\b(List|Dict|Tuple|Set|Optional|Union|Any|Callable|Type)\[?/g, '<span class="hljs-type">$1</span>');
+      
+      // 7. Python keywords (excluding def and class which are already handled)
+      const pythonKeywords = /\b(import|from|if|else|elif|for|while|return|try|except|finally|with|as|pass|break|continue|lambda|yield|async|await|and|or|not|in|is|None|True|False)\b/g;
+      highlighted = highlighted.replace(pythonKeywords, '<span class="hljs-keyword">$1</span>');
+      
+      // 8. Built-in functions and types (must come after keywords to avoid conflicts)
+      const builtins = /\b(len|range|zip|set|list|dict|str|int|float|bool|print|type|isinstance|hasattr|getattr|setattr|append|findall|lower)\b/g;
+      highlighted = highlighted.replace(builtins, '<span class="hljs-built_in">$1</span>');
+      
+      // 9. Module names (re, typing, etc.)
+      highlighted = highlighted.replace(/\b(re|typing)\b/g, '<span class="hljs-built_in">$1</span>');
+      
+      // 10. Function calls (function_name() - highlight user-defined function calls)
+      // Process from right to left to avoid index issues
+      const functionCallPattern = /\b([a-z_][a-z0-9_]*)\s*\(/g;
+      const builtinFunctions = ['len', 'range', 'zip', 'set', 'list', 'dict', 'str', 'int', 'float', 'bool', 'print', 'type', 'isinstance', 'hasattr', 'getattr', 'setattr', 'append', 'findall', 'lower'];
+      const keywordsList = ['def', 'class', 'if', 'for', 'while', 'return', 'import', 'from', 'in', 'is', 'and', 'or', 'not'];
+      
+      // Find all matches first, then process in reverse order
+      const matches: Array<{index: number, funcName: string, fullMatch: string}> = [];
+      let match;
+      while ((match = functionCallPattern.exec(highlighted)) !== null) {
+        const funcName = match[1];
+        if (!builtinFunctions.includes(funcName) && !keywordsList.includes(funcName)) {
+          matches.push({
+            index: match.index,
+            funcName: funcName,
+            fullMatch: match[0]
+          });
+        }
+      }
+      
+      // Process matches in reverse order to maintain indices
+      for (let i = matches.length - 1; i >= 0; i--) {
+        const m = matches[i];
+        const beforeMatch = highlighted.substring(0, m.index);
+        const lastOpenSpan = beforeMatch.lastIndexOf('<span');
+        const lastCloseSpan = beforeMatch.lastIndexOf('</span>');
+        
+        // Only highlight if not already inside a span
+        if (lastOpenSpan <= lastCloseSpan) {
+          highlighted = highlighted.substring(0, m.index) + 
+                       `<span class="hljs-function">${m.funcName}</span>(` + 
+                       highlighted.substring(m.index + m.fullMatch.length);
+        }
+      }
+      
+      // 11. Numbers
+      highlighted = highlighted.replace(/\b(\d+\.?\d*)\b/g, '<span class="hljs-number">$1</span>');
+      
+    } else if (language === 'javascript') {
+      // Strings first
+      highlighted = highlighted.replace(/(['"])(?:(?=(\\?))\2.)*?\1/g, '<span class="hljs-string">$&</span>');
+      
+      // Comments
+      highlighted = highlighted.replace(/\/\/.*$/gm, '<span class="hljs-comment">$&</span>');
+      highlighted = highlighted.replace(/\/\*[\s\S]*?\*\//g, '<span class="hljs-comment">$&</span>');
+      
+      // Function definitions
+      highlighted = highlighted.replace(/\bfunction\s+(\w+)\s*\(/g, '<span class="hljs-keyword">function</span> <span class="hljs-function">$1</span>(');
+      
+      // JavaScript keywords
+      const jsKeywords = /\b(const|let|var|if|else|for|while|return|try|catch|finally|async|await|class|extends|import|export|default|new|this|super|static|public|private|protected)\b/g;
+      highlighted = highlighted.replace(jsKeywords, '<span class="hljs-keyword">$1</span>');
+      
+      // Built-ins
+      const builtins = /\b(console|Math|Array|Object|String|Number|Boolean|Date|Promise|JSON)\b/g;
+      highlighted = highlighted.replace(builtins, '<span class="hljs-built_in">$1</span>');
+      
+      // Numbers
+      highlighted = highlighted.replace(/\b\d+\.?\d*\b/g, '<span class="hljs-number">$&</span>');
+    }
+
+    return highlighted;
+  }
+
+  // Create styled code block HTML element with VS Code Dark+ theme
+  private createStyledCodeBlockHTML(code: string, language: string = 'text', maxWidth: number = 170): string {
+    const processedCode = this.convertTabsToSpaces(code);
+    // Detect language dynamically - not hardcoded
+    const detectedLang = language === 'text' ? this.detectLanguage(processedCode) : language;
+    const highlightedCode = this.applySyntaxHighlighting(processedCode, detectedLang);
+
+    return `
+      <div class="code-snippet-container code-dark" style="
+        background: #f5f6f7;
+        color: #1f2937;
+        padding: 20px;
+        border-radius: 10px;
+        font-family: 'Fira Code', 'Consolas', 'Menlo', monospace;
+        font-size: 9px;
+        line-height: 1.55;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        width: ${maxWidth}mm;
+        max-width: ${maxWidth}mm;
+        box-sizing: border-box;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        margin: 0;
+      ">
+        <div class="code-label" style="
+          font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          font-size: 12px;
+          color: #6b7280;
+          margin-bottom: 8px;
+          text-transform: lowercase;
+        ">${detectedLang}</div>
+        <pre class="code-content" style="
+          font-family: 'Fira Code', 'Consolas', 'Menlo', monospace;
+          font-size: 9px;
+          line-height: 1.55;
+          margin: 0;
+          padding: 0;
+          margin-top: 8px;
+          white-space: pre-wrap;
+          word-wrap: break-word;
+          overflow-wrap: break-word;
+          overflow-x: hidden;
+          overflow-y: hidden;
+          color: #1f2937;
+          background: transparent;
+          width: 100%;
+          max-width: 100%;
+          box-sizing: border-box;
+        "><code style="
+          font-family: inherit;
+          font-size: inherit;
+          line-height: inherit;
+          white-space: pre-wrap;
+          word-wrap: break-word;
+          overflow-wrap: break-word;
+          display: block;
+          width: 100%;
+          max-width: 100%;
+          color: #1f2937;
+        ">${highlightedCode}</code></pre>
+        <style>
+          .code-snippet-container.code-dark .hljs-keyword,
+          .code-snippet-container.code-dark .hljs-literal {
+            color: #8A2BE2 !important;
+            font-weight: normal;
+          }
+          .code-snippet-container.code-dark .hljs-type,
+          .code-snippet-container.code-dark .hljs-built_in {
+            color: #008B8B !important;
+          }
+          .code-snippet-container.code-dark .hljs-function {
+            color: #B8860B !important;
+          }
+          .code-snippet-container.code-dark .hljs-string {
+            color: #DC143C !important;
+          }
+          .code-snippet-container.code-dark .hljs-number {
+            color: #228B22 !important;
+          }
+          .code-snippet-container.code-dark .hljs-comment {
+            color: #556B2F !important;
+            font-style: italic;
+          }
+          .code-snippet-container.code-dark .hljs-variable {
+            color: #0064C8 !important;
+          }
+        </style>
+      </div>
+    `;
+  }
+
+  // Convert HTML code block to image and add to PDF
+  private async addCodeBlockToPDF(doc: jsPDF, code: string, language: string, x: number, y: number, maxWidth: number): Promise<number> {
+    try {
+      // Try to use html2canvas if available
+      const html2canvas = (window as any).html2canvas;
+      if (html2canvas) {
+        const codeHTML = this.createStyledCodeBlockHTML(code, language, maxWidth);
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = codeHTML;
+        tempDiv.style.position = 'absolute';
+        tempDiv.style.left = '-9999px';
+        tempDiv.style.top = '0';
+        tempDiv.style.width = `${maxWidth}mm`;
+        tempDiv.style.maxWidth = `${maxWidth}mm`;
+        tempDiv.style.visibility = 'hidden';
+        document.body.appendChild(tempDiv);
+
+        // Wait for fonts and styles to load
+        await new Promise(resolve => setTimeout(resolve, 200));
+
+        const canvas = await html2canvas(tempDiv, {
+          scale: 2,
+          backgroundColor: '#f5f6f7',
+          useCORS: true,
+          logging: false,
+          allowTaint: true,
+          width: tempDiv.offsetWidth || maxWidth * 3.779527559, // Convert mm to px
+          height: tempDiv.scrollHeight || 100
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const imgWidth = maxWidth;
+        // Calculate height dynamically based on actual content height
+        const imgHeight = (canvas.height / canvas.width) * maxWidth;
+
+        doc.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+        document.body.removeChild(tempDiv);
+
+        return imgHeight;
+      }
+    } catch (e) {
+      // Fallback to basic rendering with colors
+    }
+
+    // Fallback: Use basic jsPDF rendering with styled background and colored syntax
+    const processedCode = this.convertTabsToSpaces(code);
+    
+    // Detect language and apply syntax highlighting
+    const detectedLang = this.detectLanguage(processedCode);
+    const highlightedCode = this.applySyntaxHighlighting(processedCode, detectedLang);
+    
+    // Padding: 18px = ~5mm on each side
+    const padding = 5; // mm on each side
+    const totalPadding = padding * 2; // both sides
+    
+    // Available width for code text (box width minus padding on both sides)
+    const availableWidth = maxWidth - totalPadding;
+    
+    // Line height and spacing constants
+    const lineHeight = 4.2; // mm per line
+    const labelHeight = 6; // language label height in mm (font-size 12px + spacing)
+    const labelBottomSpacing = 3; // spacing between label and code
+    const topPadding = padding; // top padding
+    const bottomPadding = padding; // bottom padding
+    
+    const codeBoxX = x;
+    const codeBoxY = y;
+
+    // First, calculate the actual code height by rendering to a temporary position (off-page)
+    // We'll use a helper function to calculate height without actually drawing
+    const codeStartY = codeBoxY + topPadding + labelHeight + labelBottomSpacing;
+    const actualCodeHeight = this.calculateCodeHeight(doc, highlightedCode, availableWidth, lineHeight);
+    
+    // Calculate the actual box height based on rendered content
+    const codeBoxHeight = topPadding + labelHeight + labelBottomSpacing + actualCodeHeight + bottomPadding;
+    
+    // Draw the styled code box background FIRST (so it's behind the text)
+    doc.setFillColor(245, 246, 247); // #f5f6f7
+    doc.roundedRect(codeBoxX, codeBoxY, maxWidth, codeBoxHeight, 2.65, 2.65, 'F'); // 10px border-radius = 2.65mm
+    
+    // Draw border
+    doc.setDrawColor(0, 0, 0, 10); // 1px translucent border
+    doc.setLineWidth(0.35); // 1px = 0.35mm
+    doc.roundedRect(codeBoxX, codeBoxY, maxWidth, codeBoxHeight, 2.65, 2.65, 'S');
+
+    // Add language label (detected dynamically, not hardcoded)
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(12);
+    doc.setTextColor(107, 114, 128); // #6b7280
+    const labelY = codeBoxY + topPadding + 4; // Position label with top padding
+    doc.text(detectedLang, codeBoxX + padding, labelY);
+
+    // Now render the code text on top of the background
+    this.renderColoredCodeToPDF(doc, highlightedCode, codeBoxX + padding, codeStartY, availableWidth, lineHeight);
+
+    return codeBoxHeight;
   }
   // Coding Test Analysis Methods
   getCodingTestOverallStatus(): string {
