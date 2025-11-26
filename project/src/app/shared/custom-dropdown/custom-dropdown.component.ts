@@ -36,6 +36,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   @Input() inputValidation: 'months' | 'years' | null = null;
   @Output() selectionChange = new EventEmitter<any>();
   @Output() newValue = new EventEmitter<any>();
+  @Output() searchChange = new EventEmitter<string>();
 
   isDropdownOpen = false;
   searchText: string = '';
@@ -62,6 +63,10 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     ).subscribe(searchText => {
       this.searchText = searchText;
       this.filterOptions();
+      // Emit search change event for parent component to handle API calls
+      if (this.searchable && !this.inputValidation) {
+        this.searchChange.emit(searchText);
+      }
     });
   }
 

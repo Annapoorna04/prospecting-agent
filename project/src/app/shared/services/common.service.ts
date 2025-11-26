@@ -660,6 +660,16 @@ export class CommonService {
     const url = `${this.aggBaseUrl}/Common/getappsintegration?ClientID=${clientID}`;
     return this.http.get<any>(url);
   }
+
+  getSkills(searchText?: string, limit: number = 20): Observable<any> {
+    let url = `${this.aggBaseUrl}/Common/getskills`;
+    if (searchText) {
+      url += `?skillName=${encodeURIComponent(searchText)}`;
+    } else {
+      url += `?limit=${limit}`;
+    }
+    return this.http.get<any>(url);
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

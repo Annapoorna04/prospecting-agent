@@ -327,6 +327,7 @@
                       [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
                       [optionLabel]="'skillName'" [optionValue]="'skillID'" [allowAddNew]="true"
                       (selectionChange)="onRequiredSkillChange($event, i); clearFieldError('requiredSkills'); clearSkillFieldError('required', 'skill', i); clearDuplicateSkillError('required', i)"
+                      (searchChange)="onSkillSearchChange($event, i, 'required')"
                       [ngClass]="{'error-border': skill.isDuplicate || hasSkillFieldError('required', 'skill', i) || hasDuplicateSkillError('required', i)}">
                     </app-custom-dropdown>
                     <app-custom-dropdown class="exp-dropdown" [options]="yearsOptions" [selectedOption]="skill.years"
@@ -378,6 +379,7 @@
                       [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
                       [optionLabel]="'skillName'" [optionValue]="'skillID'" [allowAddNew]="true"
                       (selectionChange)="onDesiredSkillChange($event, i); clearFieldError('desiredSkills'); clearSkillFieldError('desired', 'skill', i); clearDuplicateSkillError('desired', i)"
+                      (searchChange)="onSkillSearchChange($event, i, 'desired')"
                       [ngClass]="{'error-border': skill.isDuplicate || hasSkillFieldError('desired', 'skill', i) || hasDuplicateSkillError('desired', i)}">
                     </app-custom-dropdown>
                     <app-custom-dropdown class="exp-dropdown" [options]="yearsOptions" [selectedOption]="skill.years"
@@ -577,10 +579,12 @@
                             <span class="setting-label">Internal interviewer(s) selected:</span>
                             <div class="avatar-list">
                               <div *ngFor="let interviewer of round.selectedInternalInterviewers; let idx = index"
-                                class="avatar-item" [title]="interviewer.poc || (interviewer.firstName + ' ' + interviewer.lastName)">
+                                class="avatar-item"
+                                [title]="interviewer.poc || (interviewer.firstName + ' ' + interviewer.lastName)">
                                 <div class="avatar-initials"
                                   [style.background]="getAvatarColorForSelected(interviewer)">
-                                  {{ getInitialsForSelected(interviewer.poc || (interviewer.firstName + ' ' + interviewer.lastName)) }}
+                                  {{ getInitialsForSelected(interviewer.poc || (interviewer.firstName + ' ' +
+                                  interviewer.lastName)) }}
                                 </div>
                               </div>
                             </div>
@@ -788,16 +792,14 @@
         </label>
       </div>
       <!-- Relevant skills and interview experience for the round section -->
-      <div class="col-12" 
+      <div class="col-12"
         *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2 && jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical'">
         <label class="relevant-skills-label">
           Relevant skills and interview experience for the round <span class="mandatory-asterisk">*</span>
         </label>
         <!-- Selected skills capsules display -->
         <div class="relevant-skills-capsules" *ngIf="getSelectedRelevantSkills().length > 0">
-          <div 
-            class="skill-capsule-item" 
-            *ngFor="let skill of getSelectedRelevantSkills()">
+          <div class="skill-capsule-item" *ngFor="let skill of getSelectedRelevantSkills()">
             {{ skill.skillName }} ({{ skill.requiredExperience }} yrs)
           </div>
         </div>
@@ -814,18 +816,13 @@
               </tr>
             </thead>
             <tbody formArrayName="relevantSkillsForRound">
-              <tr class="relevant-skills-table-row" 
-                *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index" 
-                [formGroupName]="i">
+              <tr class="relevant-skills-table-row"
+                *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index" [formGroupName]="i">
                 <td class="table-cell">
-                  <app-custom-dropdown 
-                    [options]="getFilteredRelevantSkills(i)"
+                  <app-custom-dropdown [options]="getFilteredRelevantSkills(i)"
                     [selectedOption]="skillRow.get('skillID')?.value"
-                    (selectionChange)="onRelevantSkillChange($event, i)"
-                    [optionValue]="'skillID'" 
-                    [optionLabel]="'skillName'"
-                    [searchable]="true"
-                    placeholder="Select Skill"
+                    (selectionChange)="onRelevantSkillChange($event, i)" [optionValue]="'skillID'"
+                    [optionLabel]="'skillName'" [searchable]="true" placeholder="Select Skill"
                     [ngClass]="{'error-border': hasDuplicateRelevantSkill(i)}"
                     class="skill-dropdown-custom"></app-custom-dropdown>
                   <small class="block text-danger" *ngIf="hasDuplicateRelevantSkill(i)">
@@ -834,17 +831,9 @@
                 </td>
                 <td class="table-cell">
                   <div class="experience-input-wrapper">
-                    <input 
-                      type="number" 
-                      class="experience-input"
-                      formControlName="requiredExperience"
-                      placeholder="Enter experience"
-                      min="1"
-                      step="1" />
-                    <button 
-                      *ngIf="relevantSkillsForRoundArray.length > 1" 
-                      type="button" 
-                      class="delete-benefit-btn1"
+                    <input type="number" class="experience-input" formControlName="requiredExperience"
+                      placeholder="Enter experience" min="1" step="1" />
+                    <button *ngIf="relevantSkillsForRoundArray.length > 1" type="button" class="delete-benefit-btn1"
                       (click)="removeRelevantSkillRow(i)">
                       <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
                     </button>
@@ -853,11 +842,8 @@
               </tr>
             </tbody>
           </table>
-          <button 
-            type="button" 
-            class="btn btn-outline-primary btn-sm mt-2 add-skill-btn" 
-            (click)="addRelevantSkillRow()"
-            [disabled]="hasEmptyRelevantSkillRow()">+ Add Skill</button>
+          <button type="button" class="btn btn-outline-primary btn-sm mt-2 add-skill-btn"
+            (click)="addRelevantSkillRow()" [disabled]="hasEmptyRelevantSkillRow()">+ Add Skill</button>
         </div>
       </div>
       <div class="col-lg-3 col-md-6 d-flex flex-column justify-content-end h-100"
