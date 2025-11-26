@@ -1,6 +1,9 @@
 :host {
     display: block;
-    padding-top: 60px;
+    
+    &.banner-visible {
+        padding-top: 60px;
+    }
 }
 
 .browser-recommendation-banner {
@@ -128,7 +131,7 @@
     width: 100%;
     display: flex;
     font-family: "Poppins", sans-serif;
-    padding: 0 30px 15px 30px;
+    padding: 12px 30px 12px 30px;
 
     .row {
         flex: 1;
@@ -326,7 +329,7 @@
 
 @media (max-width: 1280px) {
     .home-v2 {
-        padding: 0 20px 10px 20px;
+        padding: 12px 20px 12px 20px;
 
         .form-container {
             padding: 0 0.25rem;
@@ -350,7 +353,7 @@
 
 @media (min-width: 1780px) {
     .home-v2 {
-        padding: 0 64px 22px 64px;
+        padding: 22px 64px 22px 64px;
 
         .right-side {
             align-items: baseline;
@@ -405,7 +408,7 @@
 
 @media (min-width: 2560px) {
     .home-v2 {
-        padding: 0 60px 40px 60px;
+        padding: 22px 60px 40px 60px;
 
         .form-container {
             max-width: 1400px;

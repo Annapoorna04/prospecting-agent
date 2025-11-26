@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, PLATFORM_ID, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, PLATFORM_ID, inject, HostBinding } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ICurrentUser } from '../../core/interfaces/current-user';
 import { IAppState } from '../../core/store/core.state';
@@ -61,6 +61,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   showBrowserRecommendation = false;
   private bannerTimeout: any;
   private platformId = inject(PLATFORM_ID);
+
+  @HostBinding('class.banner-visible') get bannerVisible() {
+    return this.showBrowserRecommendation;
+  }
 
   constructor(
     private store: Store<IAppState>,
