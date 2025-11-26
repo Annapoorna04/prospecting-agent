@@ -1516,8 +1516,15 @@ export class CompanyService {
     return this.http.post<any>(url, payload);
   }
 
-  getCodingTestResults(interviewScheduleID: number): Observable<any> {
-    const url = `${environment.aggBaseUrl}/CodingTest/getcodingtestresults?interviewScheduleID=${interviewScheduleID}`;
+  getCodingTestResults(interviewScheduleID: number, jobPostID?: number): Observable<any> {
+    // IMPORTANT: This method differentiates between freelancer and candidate interviews based on jobPostID
+    // - Freelancer interviews: jobPostID === 1 → uses new endpoint /ScheduleInterview/getcodingtestresults
+    // - Candidate interviews: jobPostID !== 1 (or undefined/null) → uses old endpoint /CodingTest/getcodingtestresults
+    // This ensures candidate flow is NOT affected by the endpoint change
+    const baseUrl = jobPostID === 1 
+      ? `${environment.aggBaseUrl}/ScheduleInterview/getcodingtestresults`
+      : `${environment.aggBaseUrl}/CodingTest/getcodingtestresults`;
+    const url = `${baseUrl}?interviewScheduleID=${interviewScheduleID}`;
     return this.http.get<any>(url);
   }
 

@@ -13,7 +13,9 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const refreshToken = userSrvc.getRefreshToken();
   const router = inject(Router)
 
-  const authReq = req.url.includes('paypal')
+ 
+  const isTokenBasedEndpoint = req.url.includes('?token=');
+  const authReq = req.url.includes('paypal') || isTokenBasedEndpoint
     ? req
     : req.clone({
         setHeaders: {
@@ -22,7 +24,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
       });
       return next(authReq).pipe(
         catchError((err: any) => {
-          if (!req.url.includes('paypal') && err instanceof HttpErrorResponse && err.status === 401) {
+          if (!req.url.includes('paypal') && !isTokenBasedEndpoint && err instanceof HttpErrorResponse && err.status === 401) {
             // If there's already a token refresh in progress, wait for it
             if(refreshToken){
               

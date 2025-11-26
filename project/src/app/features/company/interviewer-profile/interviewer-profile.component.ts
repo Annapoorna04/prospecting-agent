@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -18,6 +18,7 @@ import { TimezoneService } from '../../../shared/services/timezone.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { InterviewerService } from '../../interviewer/interviewer.service';
 import { FreelancerInterviewService } from '../../../shared/services/freelancer-interview.service';
+import { CompanyService } from '../services/company.service';
 @Component({
   selector: 'hb-interviewer-profile',
   templateUrl: './interviewer-profile.component.html',
@@ -48,6 +49,10 @@ export class InterviewerProfileComponent implements OnInit {
   overallRating: number = 0;
   totalReviews: number = 0;
   feedbackMessage: string = '';
+  CodingTestPopup: boolean = false;
+  parsedCodingFeedback: any[] = [];
+  currentTestIndex: number = 0;
+  codingTestViolationData: any = {};
   get roundedOverallRating(): number {
     if (!this.overallRating || this.overallRating === 0) {
       return 0;
@@ -181,7 +186,9 @@ export class InterviewerProfileComponent implements OnInit {
     private timezoneService: TimezoneService,
     private availabilityService: AvailabilityService,
     private interviewerService: InterviewerService,
-    private freelancerInterviewService: FreelancerInterviewService) {
+    private freelancerInterviewService: FreelancerInterviewService,
+    private companyService: CompanyService,
+    private cdr: ChangeDetectorRef) {
   }
   checkExpiringSoon(idExpirationDate: any) {
     const expirationDate: any = new Date(idExpirationDate);
@@ -1176,6 +1183,10 @@ export class InterviewerProfileComponent implements OnInit {
     return interviewType === 1 || interviewType?.toString() === '1';
   }
 
+  isCodingInterviewType(interviewType: any): boolean {
+    return interviewType === 4 || interviewType?.toString() === '4';
+  }
+
   isInterviewCompleted(status: string): boolean {
     const completedStatuses = [
       'InterviewCompleted',
@@ -1318,5 +1329,278 @@ export class InterviewerProfileComponent implements OnInit {
     if (value <= threshold * 0.5) return 'score-yellow';
     if (value <= threshold * 0.8) return 'score-orange';
     return 'score-red';
+  }
+
+  // The backend differentiates freelancer interviews by JobPostID == 1 (or configured FreelancerSystemJobPostId)
+  // Only freelancer interviews (jobPostID === 1) will use the new endpoint /ScheduleInterview/getcodingtestresults
+  // Candidate interviews (jobPostID !== 1) will continue using the old endpoint /CodingTest/getcodingtestresults
+  viewCodingInterviewDetails(interviewScheduleID: number, jobPostID?: number): void {
+    if (!interviewScheduleID) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Interview schedule ID is not available.'
+      });
+      return;
+    }
+    this.spinnerService.showLoading();
+    // First get the coding feedback from interview details
+    this.service.getInterviews({
+      userID: this.receivedUserId,
+      interviewScheduleID: interviewScheduleID,
+      pageOffSet: 1,
+      pageSize: 1
+    }).subscribe({
+      next: (data: any) => {
+        const interview = data.data?.interviewSearchData?.[0];
+        // Use jobPostID from parameter if provided, otherwise extract from interview object
+        const interviewJobPostID = jobPostID || interview?.jobPostID || interview?.jobId || interview?.jobPostId;
+        
+        if (interview?.codingFeedback && interview.codingFeedback.length > 0) {
+          this.parsedCodingFeedback = interview.codingFeedback
+            .map((entry: any) => {
+              if (typeof entry === 'string') {
+                try {
+                  return JSON.parse(entry);
+                } catch {
+                  return null;
+                }
+              }
+              return entry;
+            })
+            .filter((entry: any) => entry);
+          
+          if (this.parsedCodingFeedback.length > 0) {
+            this.currentTestIndex = 0;
+            this.loadCodingTestViolationData(interviewScheduleID);
+            this.CodingTestPopup = true;
+            this.spinnerService.hideLoading();
+          } else {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              summary: 'Information',
+              severity: 'info',
+              detail: 'No coding test results available.'
+            });
+          }
+        } else {
+          // For freelancer coding interviews (jobPostID === 1), use getCodingTestResults API with new endpoint
+          // For candidate interviews (jobPostID !== 1), use getCodingTestResults API with old endpoint
+          // The service method will automatically select the correct endpoint based on jobPostID
+          this.companyService.getCodingTestResults(interviewScheduleID, interviewJobPostID).subscribe({
+            next: (res: any) => {
+              this.spinnerService.hideLoading();
+              console.log('Coding test results response:', JSON.stringify(res, null, 2));
+              
+              // Handle both nested and flat data structures for backward compatibility
+              // The aggregator wraps the main API response, so we need to check res.data.data.codingFeedback
+              // or if the main API response is directly in res.data
+              let codingFeedback = null;
+              
+              // Check nested structure first (aggregator -> main API): res.data.data.codingFeedback
+              if (res?.data?.data?.codingFeedback) {
+                codingFeedback = res.data.data.codingFeedback;
+              } 
+              // Check if data is directly the codingFeedback object: res.data.codingFeedback
+              else if (res?.data?.codingFeedback) {
+                codingFeedback = res.data.codingFeedback;
+              }
+              // Check if the entire response is the data object: res.codingFeedback
+              else if (res?.codingFeedback) {
+                codingFeedback = res.codingFeedback;
+              }
+              
+              console.log('Extracted codingFeedback:', codingFeedback, 'Type:', typeof codingFeedback, 'IsArray:', Array.isArray(codingFeedback), 'Length:', codingFeedback?.length);
+              
+              // Check if we have valid data - be more lenient with the success check
+              const hasSuccess = res?.success === true || res?.statusCode === 200;
+              
+              if (hasSuccess && codingFeedback && Array.isArray(codingFeedback) && codingFeedback.length > 0) {
+                // Parse coding feedback (same format as candidates)
+                this.parsedCodingFeedback = codingFeedback
+                  .map((entry: any) => {
+                    if (typeof entry === 'string') {
+                      try {
+                        return JSON.parse(entry);
+                      } catch {
+                        return null;
+                      }
+                    }
+                    return entry;
+                  })
+                  .filter((entry: any) => entry);
+                
+                console.log('Parsed coding feedback:', this.parsedCodingFeedback);
+                
+                if (this.parsedCodingFeedback.length > 0) {
+                  this.currentTestIndex = 0;
+                  // Load violation data separately
+                  this.loadCodingTestViolationData(interviewScheduleID);
+                  this.CodingTestPopup = true;
+                  console.log('CodingTestPopup set to true, parsedCodingFeedback length:', this.parsedCodingFeedback.length);
+                  // Force change detection to ensure popup shows
+                  this.cdr.detectChanges();
+                  console.log('Change detection triggered');
+                } else {
+                  console.log('Parsed coding feedback is empty');
+                  this.toastService.add({
+                    summary: 'Information',
+                    severity: 'info',
+                    detail: 'No coding test results available.'
+                  });
+                }
+              } else {
+                console.log('Condition failed:', { 
+                  success: res.success, 
+                  codingFeedback: codingFeedback, 
+                  isArray: Array.isArray(codingFeedback),
+                  length: codingFeedback?.length 
+                });
+                this.toastService.add({
+                  summary: 'Information',
+                  severity: 'info',
+                  detail: 'No coding test results available yet.'
+                });
+              }
+            },
+            error: (err: Error) => {
+              this.spinnerService.hideLoading();
+              this.toastService.add({
+                summary: 'Error',
+                severity: 'error',
+                detail: this.userService.getErrorMassage() || 'Failed to load coding test results.'
+              });
+            }
+          });
+        }
+      },
+      error: (err: any) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to load interview details.'
+        });
+      }
+    });
+  }
+
+  loadCodingTestViolationData(interviewScheduleID: number): void {
+    this.freelancerInterviewService.getBotInterviewDetails(interviewScheduleID).subscribe({
+      next: (res: any) => {
+        this.codingTestViolationData = res.data || {};
+      },
+      error: (err: Error) => {
+        this.codingTestViolationData = {};
+      }
+    });
+  }
+
+  // Coding test helper methods
+  getCodingTestOverallStatus(): string {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 'N/A';
+    const totalScore = this.getCodingTestTotalScore();
+    const maxScore = this.getCodingTestMaxScore();
+    const percentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+    return percentage >= 60 ? 'Passed' : 'Failed';
+  }
+
+  getCodingTestTotalScore(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.reduce((sum: number, test: any) => sum + (test.score || 0), 0);
+  }
+
+  getCodingTestMaxScore(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.reduce((sum: number, test: any) => sum + (test.totalScore || 0), 0);
+  }
+
+  getCodingTestPercentage(): number {
+    const totalScore = this.getCodingTestTotalScore();
+    const maxScore = this.getCodingTestMaxScore();
+    return maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+  }
+
+  getCodingTestTotalQuestions(): number {
+    return this.parsedCodingFeedback?.length || 0;
+  }
+
+  getCodingTestQuestionsAttempted(): number {
+    if (!this.parsedCodingFeedback) return 0;
+    return this.parsedCodingFeedback.filter((test: any) => test.score !== undefined && test.score !== null).length;
+  }
+
+  getCodingTestQuestionsPassed(): number {
+    if (!this.parsedCodingFeedback) return 0;
+    return this.parsedCodingFeedback.filter((test: any) => {
+      const score = test.score || 0;
+      const totalScore = test.totalScore || 0;
+      return totalScore > 0 && (score / totalScore) >= 0.6;
+    }).length;
+  }
+
+  getCodingTestTotalTestCases(): number {
+    if (!this.parsedCodingFeedback) return 0;
+    return this.parsedCodingFeedback.reduce((sum: number, test: any) => {
+      return sum + (test.testCases?.length || 0);
+    }, 0);
+  }
+
+  getCodingTestPassedTestCases(): number {
+    if (!this.parsedCodingFeedback) return 0;
+    return this.parsedCodingFeedback.reduce((sum: number, test: any) => {
+      const passed = test.testCases?.filter((tc: any) => tc.passed).length || 0;
+      return sum + passed;
+    }, 0);
+  }
+
+  getCodingTestQuestionBreakdown(): any[] {
+    if (!this.parsedCodingFeedback) return [];
+    return this.parsedCodingFeedback.map((test: any, index: number) => ({
+      questionNumber: index + 1,
+      title: test.title || `Question ${index + 1}`,
+      score: test.score || 0,
+      totalScore: test.totalScore || 0
+    }));
+  }
+
+  getCodingTestQuestionScoreClass(score: number, totalScore: number): string {
+    if (totalScore === 0) return '';
+    const percentage = (score / totalScore) * 100;
+    if (percentage >= 80) return 'score-excellent';
+    if (percentage >= 60) return 'score-good';
+    if (percentage >= 40) return 'score-average';
+    return 'score-poor';
+  }
+
+  hasCodingTestViolations(): boolean {
+    return !!(this.codingTestViolationData?.botViolationTracking &&
+      this.codingTestViolationData.botViolationTracking.length > 0);
+  }
+
+  getCodingTestFacialViolations(): any[] {
+    if (!this.codingTestViolationData?.botViolationTracking) return [];
+    return this.codingTestViolationData.botViolationTracking.filter((violation: any) =>
+      ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight'].includes(violation.violation)
+    );
+  }
+
+  getCodingTestKeyboardViolations(): any[] {
+    if (!this.codingTestViolationData?.botViolationTracking) return [];
+    return this.codingTestViolationData.botViolationTracking.filter((violation: any) =>
+      ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(violation.violation)
+    );
+  }
+
+  getCodingTestVoiceViolations(): any[] {
+    if (!this.codingTestViolationData?.botViolationTracking) return [];
+    return this.codingTestViolationData.botViolationTracking.filter((violation: any) =>
+      ['VoiceDetected', 'MultipleVoiceDetected'].includes(violation.violation)
+    );
+  }
+
+  getCodingTestViolationResult(): string {
+    if (!this.codingTestViolationData?.botViolationResult) return 'N/A';
+    return this.codingTestViolationData.botViolationResult;
   }
 }
