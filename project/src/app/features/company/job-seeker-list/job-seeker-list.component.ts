@@ -10,6 +10,8 @@ import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { selectCurrentCompany } from '../../../core/store/company/company.selectors';
+import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { NavigationStart, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
 import { isPlatformBrowser } from '@angular/common';
@@ -85,6 +87,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   private filterSubscriptions: Subscription[] = [];
   private baseCandidateList: any[] = [];
   private filteredCandidateList: any[] = [];
+  private companyID: number | null = null;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -129,6 +132,17 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         return temp
       })
     })
+    // Get CompanyID from store
+    this.store.select(selectCurrentCompany).subscribe(company => {
+      if (company?.companyID) {
+        this.companyID = company.companyID;
+      }
+    });
+    this.store.select(selectLoggedInUser).subscribe(user => {
+      if (user?.companyID && !this.companyID) {
+        this.companyID = user.companyID;
+      }
+    });
     this.buildForm()
     if (isPlatformBrowser(this.platformId)) {
       const filterForm = localStorage.getItem("job-seeker-filter");
@@ -711,6 +725,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       pageOffSet,
       pageSize,
       sortBy,
+      companyID: this.companyID || null,
       companyUserFilter: {
         ...filterCriteria
       }

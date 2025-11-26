@@ -245,6 +245,9 @@ export class SuperAdminJobseekersComponent {
       viewJobseekerForm.maxExp = Number(viewJobseekerForm.maxExp);
     }
     
+    // Add companyID to payload (null for super admin as they view all companies)
+    viewJobseekerForm.companyID = null;
+    
     this.superAdminServiceService.getJobseekersData(viewJobseekerForm).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading()

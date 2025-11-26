@@ -14,7 +14,7 @@ import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
-import { Subscription, debounceTime, distinctUntilChanged, lastValueFrom, firstValueFrom, takeUntil, forkJoin } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged, lastValueFrom, firstValueFrom, takeUntil } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
 import { JobPostService } from '../job-post.service';
 import { saveAs } from 'file-saver';
@@ -666,13 +666,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       filterValue.jobPostID = this.jobId || this.selectedJobPostID;
     }
     const appliedJobCheck$ = this.service.getAppliedJobSeeker(filterValue);
-    const userExistsCheck$ = this.cs.checkUserExistsByEmail(parsedEmail);
-    forkJoin({
-      appliedJobCheck: appliedJobCheck$,
-      userExistsCheck: userExistsCheck$
-    }).subscribe({
+    appliedJobCheck$.subscribe({
       next: (results) => {
-        const appliedCandidates = results.appliedJobCheck?.data?.appliedCandidates || [];
+        const appliedCandidates = results?.data?.appliedCandidates || [];
         const emailExists = appliedCandidates.some((c: any) =>
           c?.email?.toLowerCase().trim() === parsedEmail.toLowerCase().trim()
         );
@@ -682,13 +678,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.hideLoadingScreen();
           this.showError(`User with email ${parsedEmail} has already applied for this job.`);
           this.clearFileInput();
-          return;
-        }
-        if (results.userExistsCheck?.success && results.userExistsCheck?.data === true) {
-          this.userExistsData = { email: parsedEmail };
-          this.endParsingAnimation();
-          this.startLoadingScreen();
-          this.proceedWithFormPopulation(res);
           return;
         }
         this.proceedWithFormPopulation(res);
@@ -1762,7 +1751,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         cityID: finalCityID,
         postalCode: this.candidateFormGroup?.value?.postalCode || '',
         professionalSummary: parsed?.professionalSummary || '',
-        invitationFrom: 1,
+        invitationFrom: this.loginData?.userID || 1,
         jobPostID: this.selectedJobPostID || 0,
         maritalStatus: parsed?.maritalStatus || '',
         dateOfBirth: this.professionalDetailsFormGroup?.value?.dateOfBirth || null,
