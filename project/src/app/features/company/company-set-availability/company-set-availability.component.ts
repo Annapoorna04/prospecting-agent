@@ -18,7 +18,15 @@ import moment from 'moment-timezone';
 type AvailabilitySlot = {
   email: string;
   availabilityView?: string;
-  busy?: Array<{ start?: string; end?: string; subject?: string; id?: string }>;
+  busy?: Array<{ 
+    start?: string; 
+    end?: string; 
+    subject?: string; 
+    id?: string; 
+    eventId?: string;
+    isOutlookSlot?: boolean | string | number;
+    interviewScheduleID?: number;
+  }>;
   databaseAvailability?: {
     availableSlots?: Array<{ start?: string; end?: string; isInterviewScheduled?: boolean }>;
   };
@@ -270,29 +278,33 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
 
         const displayRange = this.formatOutlookDisplayRange(startIso, endIso);
 
-        // Use original event ID if available, otherwise generate one
-        const originalEventId = busy.id;
+      
+        const originalEventId = busy.id || busy.eventId;
         const generatedId = `outlook-busy-${slot.email}-${busy.start}-${busy.end}`;
+        
+        
+        const isOutlookSlot = busy.isOutlookSlot === true || busy.isOutlookSlot === 'true' || busy.isOutlookSlot === 1;
+        const eventSubject = isOutlookSlot && busy.subject ? busy.subject : 'Busy';
         
         events.push({
           id: generatedId,
-          title: 'Busy',
+          title: eventSubject,
           start: startIso,
           end: endIso,
           allDay: false,
           classNames: ['outlook-busy-slot'],
-          editable: false, // Make read-only - cannot be edited or deleted
-          startEditable: false, // Cannot drag to change start time
-          durationEditable: false, // Cannot resize duration
-          resourceEditable: false, // Cannot change resource
-          display: 'block', // Ensure event is visible and clickable
+          editable: false, 
+          startEditable: false, 
+          durationEditable: false, 
+          resourceEditable: false, 
+          display: 'block', 
           extendedProps: {
-            subject: 'Busy',
+            subject: eventSubject,
             displayRange,
             isExternalBusy: true,
-            isReadOnly: true, // Mark as read-only to prevent interference with database availability
-            originalEventId: originalEventId, // Store original Outlook event ID for cancellation
-            email: slot.email // Store email for cancellation
+            isReadOnly: true, 
+            originalEventId: originalEventId, 
+            email: slot.email 
           }
         });
       });
