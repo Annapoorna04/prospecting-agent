@@ -1702,17 +1702,19 @@ export class CandidateProfileComponent implements OnInit {
       let updateObject: any = [];
       let createObject: any = [];
       this.workPermitFromGroup.value.workPermitData.forEach((data: any) => {
+        const workPermitData = {
+          ...data,
+          description: data.description || ''
+        };
         if (data.userWorkPermitID == 0) {
-          createObject.push(data);
+          createObject.push(workPermitData);
         } else {
-          updateObject.push(data);
+          updateObject.push(workPermitData);
         }
       });
       if (this.modalFunctionality == 'add') {
         this.candidateService
-          .postCandidateWorkpermits(
-            this.workPermitFromGroup.value.workPermitData
-          )
+          .postCandidateWorkpermits(createObject)
           .subscribe({
             next: (data: any) => {
               this.spinnerService.hideLoading();
@@ -2289,6 +2291,7 @@ export class CandidateProfileComponent implements OnInit {
             const userData = JSON.parse(localStorage.getItem('loginData') || '{}');
             userData.user.profilePhoto = data.data;
             localStorage.setItem('loginData', JSON.stringify(userData));
+            this.commonService.notifyProfileImageUpdated();
             this.submitBasicDetails(formObject);
           },
           error: () => {
@@ -3197,7 +3200,7 @@ export class CandidateProfileComponent implements OnInit {
         workPermitType: formValue.workPermitType,
         countryID: formValue.countryID,
         expiryDate: formValue.expiryDate,
-        description: formValue.description
+        description: formValue.description || ''
       };
       this.candidateService.putCandidateWorkpermits([ updatedWorkPermit ]).subscribe({
         next: (response: any) => {
@@ -3227,7 +3230,7 @@ export class CandidateProfileComponent implements OnInit {
         workPermitType: formValue.workPermitType,
         countryID: formValue.countryID,
         expiryDate: formValue.expiryDate,
-        description: formValue.description,
+        description: formValue.description || '',
         userWorkPermitID: 0
       };
       this.candidateService.postCandidateWorkpermits([ newWorkPermit ]).subscribe({

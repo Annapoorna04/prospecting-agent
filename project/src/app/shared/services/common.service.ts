@@ -29,6 +29,7 @@ export class CommonService {
   tempEmail: any;
   creditPoints$: BehaviorSubject<number> = new BehaviorSubject(0)
   creditBalance$: BehaviorSubject<any> = new BehaviorSubject({})
+  profileImageUpdated$: BehaviorSubject<boolean> = new BehaviorSubject(false)
 
   constructor(private http: HttpClient, private userService: UserService, @Inject(PLATFORM_ID) private platformId: Object,) {
     this.tempEmail = this.userService.getLoginUser()
@@ -669,6 +670,10 @@ export class CommonService {
       url += `?limit=${limit}`;
     }
     return this.http.get<any>(url);
+  }
+
+  notifyProfileImageUpdated(): void {
+    this.profileImageUpdated$.next(true);
   }
 }
 

@@ -716,6 +716,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         next: (response: any) => {
           if (response.statusCode === 200) {
             this.loadingService.hideLoading();
+            this.statusCountsLoaded = false;
+            this.getAllStatusCounts();
             this.getJobs();
             this.toastService.add({
               summary: summary + ' Job',

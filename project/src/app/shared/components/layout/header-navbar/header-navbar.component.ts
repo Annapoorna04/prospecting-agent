@@ -80,6 +80,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   isJobSearchPage: boolean = false;
   private platformId = inject(PLATFORM_ID);
   private userSubscription: any;
+  private profileImageSubscription: any;
   // Static flags to prevent duplicate calls across all instances
   private static creditPointsCalled: boolean = false;
   private static userCompanyCalled: boolean = false;
@@ -292,6 +293,11 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     }
 
     this.setUserImage();
+
+    // Subscribe to profile image updates
+    this.profileImageSubscription = this.commonService.profileImageUpdated$.subscribe(() => {
+      this.setUserImage(true);
+    });
 
   }
 
@@ -895,6 +901,9 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.userSubscription) {
       this.userSubscription.unsubscribe();
+    }
+    if (this.profileImageSubscription) {
+      this.profileImageSubscription.unsubscribe();
     }
     if (this.clickListener) {
       this.clickListener();

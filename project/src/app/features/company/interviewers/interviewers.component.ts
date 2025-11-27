@@ -582,12 +582,42 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     this.commonService.setInterviewerRating(payload).subscribe({
       next: (response: any) => {
         this.loader.hideLoading();
+        this.updateInterviewerAfterFeedback(response);
         this.closeFeedbackModal();
       },
       error: (err: any) => {
         this.loader.hideLoading();
       }
     });
+  }
+  updateInterviewerAfterFeedback(response: any) {
+    if (!this.selectedInterviewer || !this.candidateList) {
+      return;
+    }
+    const interviewerIndex = this.candidateList.findIndex(
+      (interviewer: any) => interviewer.id === this.selectedInterviewer.id
+    );
+    if (interviewerIndex !== -1) {
+      const updatedInterviewer = { ...this.candidateList[interviewerIndex] };
+      updatedInterviewer.isRatingFeedbackActive = true;
+      if (response?.data?.rating !== undefined) {
+        updatedInterviewer.rating = response.data.rating;
+      }
+      if (response?.data?.totalRatingCount !== undefined) {
+        updatedInterviewer.totalRatingCount = response.data.totalRatingCount;
+      } else if (updatedInterviewer.totalRatingCount !== undefined) {
+        updatedInterviewer.totalRatingCount = (updatedInterviewer.totalRatingCount || 0) + 1;
+      } else {
+        updatedInterviewer.totalRatingCount = 1;
+      }
+      this.candidateList[interviewerIndex] = updatedInterviewer;
+      this.candidateList = [...this.candidateList];
+      if (response?.data?.rating === undefined) {
+        this.fetchAllInterviewers();
+      }
+    } else {
+      this.fetchAllInterviewers();
+    }
   }
   shouldShowFeedbackButton(interviewer: any): boolean {
     return !interviewer?.isRatingFeedbackActive;
