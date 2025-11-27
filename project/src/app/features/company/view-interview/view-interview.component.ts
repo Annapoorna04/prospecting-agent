@@ -1653,8 +1653,12 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (percentage < 50) return 'low-score';
     return '';
   }
-  // Coding Test Violation Methods
   getAllCodingTestViolations(): any[] {
+    if (this.codingTestViolationData?.botViolationTracking && Array.isArray(this.codingTestViolationData.botViolationTracking)) {
+      return this.codingTestViolationData.botViolationTracking;
+    }
+    
+
     if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return [];
     const allViolations: any[] = [];
     this.parsedCodingFeedback.forEach((feedback: any) => {
@@ -1665,6 +1669,9 @@ export class ViewInterviewComponent implements AfterViewInit {
     return allViolations;
   }
   aggregateCodingTestViolations(): any[] {
+    if (this.codingTestViolationData?.botViolationTracking && Array.isArray(this.codingTestViolationData.botViolationTracking)) {
+      return this.codingTestViolationData.botViolationTracking;
+    }
     const allViolations = this.getAllCodingTestViolations();
     if (allViolations.length === 0) return [];
     const violationMap = new Map<string, { count: number; violationType: string; trackingSystem: string }>();
@@ -1717,6 +1724,12 @@ export class ViewInterviewComponent implements AfterViewInit {
     }));
   }
   hasCodingTestViolations(): boolean {
+    // Primary: Check botViolationTracking from API
+    if (this.codingTestViolationData?.botViolationTracking && Array.isArray(this.codingTestViolationData.botViolationTracking)) {
+      return this.codingTestViolationData.botViolationTracking.length > 0;
+    }
+    
+    // Fallback: Check saved violations
     const violations = this.getAllCodingTestViolations();
     return violations.length > 0;
   }
@@ -1739,6 +1752,12 @@ export class ViewInterviewComponent implements AfterViewInit {
     );
   }
   getCodingTestViolationResult(): string {
+    // Primary: Use botViolationResult from API
+    if (this.codingTestViolationData?.botViolationResult) {
+      return this.codingTestViolationData.botViolationResult;
+    }
+    
+    // Fallback: Calculate from violations
     const violations = this.getAllCodingTestViolations();
     if (violations.length === 0) return 'Passed';
     const aggregated = this.aggregateCodingTestViolations();
