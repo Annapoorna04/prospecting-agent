@@ -67,8 +67,8 @@
    
       </div>
 
-      <button pButton class="p-button-primary mx-2" type="submit" label="Apply"
-         (click)="applyJob()" [disabled]="!checkedCheckbox"></button>
+      <button pButton class="p-button-primary mx-2" type="submit" [label]="isApplyingJob ? 'Applying...' : 'Apply'"
+         (click)="applyJob()" [disabled]="!checkedCheckbox || isApplyingJob"></button>
       <button pButton type="button" label="Cancel" class="p-button-danger" (click)="modalOptions.show=false"></button>
    </div>
 </p-dialog>

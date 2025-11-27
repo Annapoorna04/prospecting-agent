@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 })
 export class AiJobMatchesComponent implements OnInit {
   jobMatches: any[] = [];
+  applyingJobIds: Set<number> = new Set(); // Track which jobs are currently being applied to
 
   constructor(
     private candidateService: CandidateService,
@@ -291,29 +292,35 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   applyToJob(job: any): void {
-    if (!job.isApplied) {
-      const payload = {
-        userID: this.candidateService.getUserID(),
-        jobPostID: job.jobPostID,
-        createdBy: this.candidateService.getUserEmail(),
-        createdDate: new Date().toISOString(),
-        isActive: true,
-        status: 'Applied'
-      };
-
-      this.candidateService.applyJob(payload).subscribe({
-        next: (response) => {
-          job.isApplied = true;
-          job.jobAppliedID = response.jobAppliedID;
-          console.log('Applied to job successfully');
-          // Optionally show success message to user
-        },
-        error: (error) => {
-          console.error('Error applying to job:', error);
-          // Optionally show error message to user
-        }
-      });
+    // Prevent duplicate clicks
+    if (job.isApplied || this.applyingJobIds.has(job.jobPostID)) {
+      return;
     }
+
+    this.applyingJobIds.add(job.jobPostID);
+    const payload = {
+      userID: this.candidateService.getUserID(),
+      jobPostID: job.jobPostID,
+      createdBy: this.candidateService.getUserEmail(),
+      createdDate: new Date().toISOString(),
+      isActive: true,
+      status: 'Applied'
+    };
+
+    this.candidateService.applyJob(payload).subscribe({
+      next: (response) => {
+        this.applyingJobIds.delete(job.jobPostID);
+        job.isApplied = true;
+        job.jobAppliedID = response.jobAppliedID;
+        console.log('Applied to job successfully');
+        // Optionally show success message to user
+      },
+      error: (error) => {
+        this.applyingJobIds.delete(job.jobPostID);
+        console.error('Error applying to job:', error);
+        // Optionally show error message to user
+      }
+    });
   }
 
   viewAllJobs(): void {

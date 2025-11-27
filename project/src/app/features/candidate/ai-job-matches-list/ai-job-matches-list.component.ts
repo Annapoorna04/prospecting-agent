@@ -62,6 +62,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   activeTab: string = 'ai-matches'; // 'ai-matches', 'applied', 'saved'
   appliedJobs: any[] = [];
   savedJobs: any[] = [];
+  applyingJobIds: Set<number> = new Set(); // Track which jobs are currently being applied to
   // Title management
   pageTitle: string = 'Job Matches'; // Dynamic title based on how page was accessed
   // Server totals for applied tab
@@ -151,6 +152,10 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   setupSearchListener(): void {
     // Listen for search events from header
+    if (typeof window === 'undefined') {
+      return; // Skip in SSR
+    }
+    
     this.searchEventListener = (event: any) => {
       const searchValue = event.detail?.searchValue;
       if (searchValue !== undefined) {
@@ -169,7 +174,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     // Clean up event listener
-    if (this.searchEventListener) {
+    if (this.searchEventListener && typeof window !== 'undefined') {
       window.removeEventListener('jobSearch', this.searchEventListener);
     }
     // Clean up route params subscription
@@ -531,26 +536,32 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   }
 
   applyToJob(job: any): void {
-    if (!job.isApplied) {
-      const payload = {
-        userID: this.candidateService.getUserID(),
-        jobPostID: job.jobPostID,
-        createdBy: this.candidateService.getUserEmail(),
-        createdDate: new Date().toISOString(),
-        isActive: true,
-        status: 'Applied'
-      };
-
-      this.candidateService.applyJob(payload).subscribe({
-        next: (response) => {
-          job.isApplied = true;
-          job.jobAppliedID = response.jobAppliedID;
-        },
-        error: (error) => {
-          console.error('Error applying to job:', error);
-        }
-      });
+    // Prevent duplicate clicks
+    if (job.isApplied || this.applyingJobIds.has(job.jobPostID)) {
+      return;
     }
+
+    this.applyingJobIds.add(job.jobPostID);
+    const payload = {
+      userID: this.candidateService.getUserID(),
+      jobPostID: job.jobPostID,
+      createdBy: this.candidateService.getUserEmail(),
+      createdDate: new Date().toISOString(),
+      isActive: true,
+      status: 'Applied'
+    };
+
+    this.candidateService.applyJob(payload).subscribe({
+      next: (response) => {
+        this.applyingJobIds.delete(job.jobPostID);
+        job.isApplied = true;
+        job.jobAppliedID = response.jobAppliedID;
+      },
+      error: (error) => {
+        this.applyingJobIds.delete(job.jobPostID);
+        console.error('Error applying to job:', error);
+      }
+    });
   }
 
   goBack(): void {

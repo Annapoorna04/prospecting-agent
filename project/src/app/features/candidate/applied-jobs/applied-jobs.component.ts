@@ -58,6 +58,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     loggedInCandidate: any
     comapnyCode: any
     idVerificationRedirect = false;
+    isApplyingJob = false; // Flag to prevent duplicate apply clicks
     constructor(private toastService: MessageService,
         private loaderService: LoadingSpinnerService,
         private route: ActivatedRoute,
@@ -388,6 +389,12 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     applyJob() {
+        // Prevent duplicate clicks
+        if (this.isApplyingJob) {
+            return;
+        }
+
+        this.isApplyingJob = true;
         this.modalOptions.show = false;
         this.showResumePopup = false;
         const jobStatus: JobStatus = {
@@ -403,6 +410,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         this.candidateService.applyJob(jobStatus).subscribe({
             next: (res: any) => {
                 this.loaderService.hideLoading();
+                this.isApplyingJob = false;
                 this.toastService.add({
                     severity: 'success',
                     summary: 'Success',
@@ -418,6 +426,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 }
             },
             error: (err: any) => {
+                this.isApplyingJob = false;
                 this.onerror(err);
             }
         })

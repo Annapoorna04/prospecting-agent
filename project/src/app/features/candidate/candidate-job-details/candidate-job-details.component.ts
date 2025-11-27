@@ -30,6 +30,7 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
   isApplied: boolean = false;
   isSaved: boolean = false;
   isLoading: boolean = true;
+  isApplyingJob: boolean = false; // Flag to prevent duplicate apply clicks
   jobPostData: any;
   jobPostID!: number;
   allAppliedJobs!: SearchJobDataList[];
@@ -324,15 +325,19 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
   }
 
   applyToJob() {
-    if (this.isApplied) {
-      this.toastService.add({
-        severity: 'info',
-        summary: 'Already Applied',
-        detail: 'You have already applied to this job'
-      });
+    // Prevent duplicate clicks
+    if (this.isApplied || this.isApplyingJob) {
+      if (this.isApplied) {
+        this.toastService.add({
+          severity: 'info',
+          summary: 'Already Applied',
+          detail: 'You have already applied to this job'
+        });
+      }
       return;
     }
 
+    this.isApplyingJob = true;
     const jobStatus: JobStatus = {
       userID: this.candidateService.getUserID(),
       jobPostID: this.jobPostID,
@@ -344,6 +349,7 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
     this.loadingService.showLoading();
     this.candidateService.applyJob(jobStatus).subscribe({
       next: (response) => {
+        this.isApplyingJob = false;
         this.isApplied = true;
         this.toastService.add({
           severity: 'success',
@@ -353,6 +359,7 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
         this.loadingService.hideLoading();
       },
       error: (error) => {
+        this.isApplyingJob = false;
         this.toastService.add({
           severity: 'error',
           summary: 'Error',

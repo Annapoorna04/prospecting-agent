@@ -3283,7 +3283,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
   openConfirmationDialog(appliedListData: any) {
     this.selectedApplicantData = appliedListData;
-    this.scheduledDateTime = new Date();
+    this.scheduledDateTime = null;
     this.currentMonth = new Date();
     this.dateTimeError = false;
     this.showConfirmationDialog = true;

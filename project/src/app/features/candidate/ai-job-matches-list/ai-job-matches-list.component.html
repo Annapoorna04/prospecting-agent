@@ -184,10 +184,10 @@
                 </svg>
               </button>
               <button class="apply-btn-header" 
-                      [disabled]="job.isApplied"
+                      [disabled]="job.isApplied || applyingJobIds.has(job.jobPostID)"
                       [class.applied]="job.isApplied"
                       (click)="applyToJob(job)">
-                {{ job.isApplied ? 'Applied' : 'Apply' }}
+                {{ job.isApplied ? 'Applied' : (applyingJobIds.has(job.jobPostID) ? 'Applying...' : 'Apply') }}
               </button>
             </div>
           </div>
@@ -445,10 +445,10 @@
                 </svg>
               </button>
               <button class="apply-btn-header" 
-                      [disabled]="job.isApplied"
+                      [disabled]="job.isApplied || applyingJobIds.has(job.jobPostID)"
                       [class.applied]="job.isApplied"
                       (click)="applyToJob(job)">
-                {{ job.isApplied ? 'Applied' : 'Apply' }}
+                {{ job.isApplied ? 'Applied' : (applyingJobIds.has(job.jobPostID) ? 'Applying...' : 'Apply') }}
               </button>
             </div>
           </div>

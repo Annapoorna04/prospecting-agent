@@ -75,6 +75,7 @@ export class CandidateJobsComponent {
   searchValue: any = ''
   suggestions: any[] = []
   public routerSubscription: Subscription | undefined;
+  applyingJobIds: Set<number> = new Set(); // Track which jobs are currently being applied to
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
@@ -893,38 +894,44 @@ export class CandidateJobsComponent {
   }
 
   applyToJob(job: any): void {
-    if (!job.isApplied) {
-      const payload = {
-        userID: this.candidateService.getUserID(),
-        jobPostID: job.jobPostID,
-        createdBy: this.candidateService.getUserEmail(),
-        createdDate: new Date().toISOString(),
-        isActive: true,
-        status: 'Applied'
-      };
-
-      this.candidateService.applyJob(payload).subscribe({
-        next: (response) => {
-          job.isApplied = true;
-          job.jobAppliedID = response.jobAppliedID;
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Applied Successfully',
-            detail: 'You have successfully applied to this job',
-            life: 2500
-          });
-        },
-        error: (error) => {
-          console.error('Error applying to job:', error);
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to apply to job',
-            life: 2500
-          });
-        }
-      });
+    // Prevent duplicate clicks
+    if (job.isApplied || this.applyingJobIds.has(job.jobPostID)) {
+      return;
     }
+
+    this.applyingJobIds.add(job.jobPostID);
+    const payload = {
+      userID: this.candidateService.getUserID(),
+      jobPostID: job.jobPostID,
+      createdBy: this.candidateService.getUserEmail(),
+      createdDate: new Date().toISOString(),
+      isActive: true,
+      status: 'Applied'
+    };
+
+    this.candidateService.applyJob(payload).subscribe({
+      next: (response) => {
+        this.applyingJobIds.delete(job.jobPostID);
+        job.isApplied = true;
+        job.jobAppliedID = response.jobAppliedID;
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Applied Successfully',
+          detail: 'You have successfully applied to this job',
+          life: 2500
+        });
+      },
+      error: (error) => {
+        this.applyingJobIds.delete(job.jobPostID);
+        console.error('Error applying to job:', error);
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to apply to job',
+          life: 2500
+        });
+      }
+    });
   }
 
 }

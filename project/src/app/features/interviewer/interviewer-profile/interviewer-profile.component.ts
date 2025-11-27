@@ -1114,6 +1114,31 @@ export class InterviewerProfileComponent implements OnInit {
         }
         return row;
       })
+      
+      // Filter out invalid/empty entries - only keep entries with required fields
+      formObject = formObject.filter((data: any) => {
+        // For add mode, only include entries with companyName and jobTitle
+        if (this.modalFunctionality == 'add') {
+          return data.companyName && data.companyName.trim() !== '' && 
+                 data.jobTitle && data.jobTitle.trim() !== '' &&
+                 data.startDate;
+        }
+        // For update mode, include all entries
+        return true;
+      });
+      
+      // Validate that we have at least one valid entry
+      if (formObject.length === 0) {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: 'Please fill in all required fields (Company Name, Job Title, Start Date) before submitting.',
+          life: 3000
+        });
+        return;
+      }
+      
       let updateObject: any = []
       let createObject: any = []
       formObject.forEach((data: any) => {
@@ -1125,7 +1150,18 @@ export class InterviewerProfileComponent implements OnInit {
         }
       })
       if (this.modalFunctionality == 'add') {
-        this.candidateService.postInterviewerEmployment(formObject).subscribe({
+        // In add mode, only send createObject (new entries)
+        if (createObject.length === 0) {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Validation Error',
+            detail: 'No valid employment data to add. Please check your entries.',
+            life: 3000
+          });
+          return;
+        }
+        this.candidateService.postInterviewerEmployment(createObject).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -1139,11 +1175,12 @@ export class InterviewerProfileComponent implements OnInit {
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
+            const errorMessage = error.error?.message || error.message || 'Failed to add employment. Please try again.';
             this.toastService.add({
               severity: 'error',
               summary: 'Error adding employment',
-              detail: error.error.message,
-              life: 2500
+              detail: errorMessage,
+              life: 3000
             });
           }
         })
@@ -1200,6 +1237,32 @@ export class InterviewerProfileComponent implements OnInit {
     }
     if (type == 'Education Qualification') {
       let formObject: any = [ ...this.educationalQualificationFormGroup.value.educationalArrayData ]
+      
+      // Filter out invalid/empty entries - only keep entries with required fields
+      formObject = formObject.filter((data: any) => {
+        // For add mode, only include entries with school and degreeID
+        if (this.modalFunctionality == 'add') {
+          return data.school && data.school.trim() !== '' && 
+                 data.degreeID &&
+                 data.startDate &&
+                 data.endDate;
+        }
+        // For update mode, include all entries
+        return true;
+      });
+      
+      // Validate that we have at least one valid entry
+      if (formObject.length === 0) {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: 'Please fill in all required fields (School, Degree, Start Date, End Date) before submitting.',
+          life: 3000
+        });
+        return;
+      }
+      
       let updateObject: any = []
       let createObject: any = []
       formObject.forEach((data: any) => {
@@ -1211,7 +1274,18 @@ export class InterviewerProfileComponent implements OnInit {
         }
       })
       if (this.modalFunctionality == 'add') {
-        this.candidateService.postInterviewerEducations(formObject).subscribe({
+        // In add mode, only send createObject (new entries)
+        if (createObject.length === 0) {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Validation Error',
+            detail: 'No valid education data to add. Please check your entries.',
+            life: 3000
+          });
+          return;
+        }
+        this.candidateService.postInterviewerEducations(createObject).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -1225,11 +1299,12 @@ export class InterviewerProfileComponent implements OnInit {
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
+            const errorMessage = error.error?.message || error.message || 'Failed to add education. Please try again.';
             this.toastService.add({
               severity: 'error',
               summary: 'Error adding education',
-              detail: error.error.message,
-              life: 2500
+              detail: errorMessage,
+              life: 3000
             });
           }
         })
@@ -1517,6 +1592,8 @@ export class InterviewerProfileComponent implements OnInit {
             detail: 'Education deleted successfully',
             life: 2500
           });
+          // Reset form arrays before reloading data to prevent stale data issues
+          this.resetEducationFormArray();
           this.ngOnInit();
         },
         error: (error: any) => {
@@ -1544,6 +1621,8 @@ export class InterviewerProfileComponent implements OnInit {
             detail: 'Employment deleted successfully',
             life: 2500
           });
+          // Reset form arrays before reloading data to prevent stale data issues
+          this.resetEmploymentFormArray();
           this.ngOnInit();
         },
         error: (error: any) => {
@@ -1651,6 +1730,20 @@ export class InterviewerProfileComponent implements OnInit {
   }
   closeModal() {
     this.initializeDialogueFormGroups()
+  }
+  resetEducationFormArray() {
+    // Clear all existing entries and add one empty entry
+    while (this.EducationalQualificationArray.length > 0) {
+      this.EducationalQualificationArray.removeAt(0);
+    }
+    this.addEducationalQualification();
+  }
+  resetEmploymentFormArray() {
+    // Clear all existing entries and add one empty entry
+    while (this.experienceFormArray.length > 0) {
+      this.experienceFormArray.removeAt(0);
+    }
+    this.addexperience();
   }
   setupUpdateFromGroup() {
     if (this.modalType == 'skills') {
@@ -2319,11 +2412,15 @@ export class InterviewerProfileComponent implements OnInit {
   openEducationModal() {
     this.modalType = 'Education Qualification';
     this.modalFunctionality = 'add';
+    // Reset form arrays to ensure clean state when adding new education
+    this.resetEducationFormArray();
     this.showModal = true;
   }
   openWorkExperienceModal() {
     this.modalType = 'Employment';
     this.modalFunctionality = 'add';
+    // Reset form arrays to ensure clean state when adding new employment
+    this.resetEmploymentFormArray();
     this.showModal = true;
   }
   openSkillsModal() {
