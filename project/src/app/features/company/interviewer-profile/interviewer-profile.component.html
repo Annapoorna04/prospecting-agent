@@ -525,7 +525,12 @@
                                                         View Detail
                                                     </button>
                                                     <button class="view-detail-btn"
-                                                        *ngIf="isCodingInterviewType(interview.interviewType) && (isInterviewCompleted(interview.status) || interview.status === 'InterviewCompleted' || interview.status === 'Inprogress')"
+                                                        *ngIf="isFreelancerContext && isCodingInterviewType(interview.interviewType) && isInterviewCompleted(interview.status)"
+                                                        (click)="viewCodingTestResults(interview.interviewScheduleID)">
+                                                        View Detail
+                                                    </button>
+                                                    <button class="view-detail-btn"
+                                                        *ngIf="!isFreelancerContext && isCodingInterviewType(interview.interviewType) && (isInterviewCompleted(interview.status) || interview.status === 'InterviewCompleted' || interview.status === 'Inprogress')"
                                                         (click)="viewCodingInterviewDetails(interview.interviewScheduleID, interview.jobPostID || interview.jobId || interview.jobPostId)">
                                                         View Detail
                                                     </button>
@@ -792,9 +797,8 @@
 </div>
 
 <!-- Coding Test Result Dialog -->
-@if (CodingTestPopup) {
-<div class="coding-test-overlay" (click)="CodingTestPopup = false">
-  <div class="coding-test-container" (click)="$event.stopPropagation()">
+<div *ngIf="CodingTestPopup" class="coding-test-overlay" (click)="CodingTestPopup = false">
+  <div class="coding-test-container" [ngClass]="{'freelancer-context': isFreelancerContext}" (click)="$event.stopPropagation()">
     <div class="coding-test-header">
       <h2 class="coding-test-title">Coding Test Analysis</h2>
       <div class="coding-test-header-actions">
@@ -916,8 +920,7 @@
         </div>
 
         <!-- Violation Tracking Section -->
-        @if(hasCodingTestViolations()){
-        <div class="violation-sections-container">
+        <div *ngIf="hasCodingTestViolations()" class="violation-sections-container">
           <div class="main-tracking-card">
             <div class="main-tracking-header">
               <div class="tracking-title">
@@ -932,8 +935,7 @@
               </div>
             </div>
 
-            @if(hasCodingTestViolations() && getCodingTestFacialViolations().length > 0){
-            <div class="facial-tracking">
+            <div *ngIf="hasCodingTestViolations() && getCodingTestFacialViolations().length > 0" class="facial-tracking">
               <div class="violation-card">
                 <h3 class="section-title" style="font-size: 14px !important;">Eye tracking violations</h3>
                 <div class="violation-items">
@@ -956,11 +958,9 @@
                 </div>
               </div>
             </div>
-            }
 
             <div class="voice-keyboard-container">
-              @if(hasCodingTestViolations() && getCodingTestKeyboardViolations().length > 0){
-              <div class="keyboard-violations">
+              <div *ngIf="hasCodingTestViolations() && getCodingTestKeyboardViolations().length > 0" class="keyboard-violations">
                 <div class="violation-card">
                   <h3 class="section-title" style="font-size: 14px !important;">Keyboard activity violations</h3>
                   <div class="violation-items">
@@ -983,10 +983,8 @@
                   </div>
                 </div>
               </div>
-              }
 
-              @if(hasCodingTestViolations() && getCodingTestVoiceViolations().length > 0){
-              <div class="voice-tracking">
+              <div *ngIf="hasCodingTestViolations() && getCodingTestVoiceViolations().length > 0" class="voice-tracking">
                 <div class="violation-card">
                   <h3 class="section-title" style="font-size: 14px !important;">Voice tracking violations</h3>
                   <div class="violation-items">
@@ -1009,11 +1007,9 @@
                   </div>
                 </div>
               </div>
-              }
             </div>
           </div>
         </div>
-        }
       </div>
 
       <!-- Detailed Test Results (Collapsible) -->
@@ -1084,4 +1080,3 @@
     </div>
   </div>
 </div>
-}

@@ -173,6 +173,7 @@ export class InterviewerProfileComponent implements OnInit {
   masterData: IMasterData = getDefaultMasterData();
   botResultPopup: boolean = false;
   botResultData: any = {};
+  isFreelancerContext: boolean = false; // Track if viewing freelancer in superadmin
   
   constructor(private toastService: MessageService, private candidateService: CandidateService,
     private route: ActivatedRoute,
@@ -211,6 +212,9 @@ export class InterviewerProfileComponent implements OnInit {
       { label: 'Coding Test', value: 4 }
     ]
     this.loginData = this.userService.getLoginData();
+    // Check if we're in superadmin context viewing a freelancer
+    this.isFreelancerContext = this.router.url.includes('/superAdmin/freelancer-profile') || 
+                                this.router.url.includes('/superadmin/freelancer-profile');
     this.route.paramMap.subscribe((e: any) => {
       if (e.params) {
         this.receivedUserId = e.params.id
@@ -1256,6 +1260,250 @@ export class InterviewerProfileComponent implements OnInit {
     });
   }
 
+  viewCodingTestResults(interviewScheduleID: number): void {
+    if (!interviewScheduleID) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Interview schedule ID is not available.'
+      });
+      return;
+    }
+    this.spinnerService.showLoading();
+    this.companyService.getCodingTestResults(interviewScheduleID).subscribe({
+      next: (res: any) => {
+        this.spinnerService.hideLoading();
+        if (res.success && res.data && res.data.codingFeedback && res.data.codingFeedback.length > 0) {
+          // Parse and display coding feedback
+          this.parsedCodingFeedback = res.data.codingFeedback
+            .map((entry: any) => {
+              if (typeof entry === 'string') {
+                try {
+                  return JSON.parse(entry);
+                } catch {
+                  return null;
+                }
+              }
+              return entry;
+            })
+            .filter((entry: any) => entry);
+          
+          if (!this.parsedCodingFeedback.length) {
+            this.toastService.add({
+              summary: 'Error',
+              severity: 'error',
+              detail: 'Failed to parse coding test results.'
+            });
+            return;
+          }
+          
+          this.currentTestIndex = 0;
+          this.CodingTestPopup = true;
+          this.loadCodingTestViolationData(interviewScheduleID);
+        } else {
+          this.toastService.add({
+            summary: 'Information',
+            severity: 'info',
+            detail: 'No coding test results available yet.'
+          });
+        }
+      },
+      error: (err: Error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: this.userService.getErrorMassage() || 'Failed to load coding test results.'
+        });
+      }
+    });
+  }
+
+  loadCodingTestViolationData(interviewScheduleID: number): void {
+    if (!interviewScheduleID) {
+      this.codingTestViolationData = {};
+      return;
+    }
+    // Use freelancerInterviewService for freelancer interviews, companyService for others
+    const service = this.isFreelancerContext 
+      ? this.freelancerInterviewService.getBotInterviewDetails(interviewScheduleID)
+      : this.companyService.getbotinterviewdetails(interviewScheduleID);
+    
+    service.subscribe({
+      next: (res: any) => {
+        this.codingTestViolationData = res.data || {};
+      },
+      error: (err: Error) => {
+        this.codingTestViolationData = {};
+      }
+    });
+  }
+
+  // Coding Test Analysis Methods
+  getCodingTestOverallStatus(): string {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 'N/A';
+    const totalScore = this.getCodingTestTotalScore();
+    const maxScore = this.getCodingTestMaxScore();
+    const percentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+    return percentage >= 50 ? 'Passed' : 'Failed';
+  }
+  getCodingTestTotalScore(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.reduce((sum: number, item: any) => sum + (item.score || 0), 0);
+  }
+  getCodingTestMaxScore(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.reduce((sum: number, item: any) => sum + (item.totalScore || 0), 0);
+  }
+  getCodingTestPercentage(): number {
+    const totalScore = this.getCodingTestTotalScore();
+    const maxScore = this.getCodingTestMaxScore();
+    return maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+  }
+  getCodingTestTotalQuestions(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.length;
+  }
+  getCodingTestQuestionsAttempted(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.filter((item: any) => item.score !== undefined && item.score !== null).length;
+  }
+  getCodingTestQuestionsPassed(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.filter((item: any) => {
+      const score = item.score || 0;
+      const totalScore = item.totalScore || 0;
+      return totalScore > 0 && score === totalScore;
+    }).length;
+  }
+  getCodingTestTotalTestCases(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.reduce((sum: number, item: any) => {
+      return sum + (item.testCases?.length || 0);
+    }, 0);
+  }
+  getCodingTestPassedTestCases(): number {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
+    return this.parsedCodingFeedback.reduce((sum: number, item: any) => {
+      const passed = (item.testCases || []).filter((tc: any) => tc.passed).length;
+      return sum + passed;
+    }, 0);
+  }
+  getCodingTestQuestionBreakdown(): any[] {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return [];
+    return this.parsedCodingFeedback.map((item: any, index: number) => {
+      const testCases = item.testCases || [];
+      const passedTestCases = testCases.filter((tc: any) => tc.passed).length;
+      const totalTestCases = testCases.length;
+      return {
+        questionNumber: index + 1,
+        title: item.title || `Question ${index + 1}`,
+        score: item.score || 0,
+        totalScore: item.totalScore || 0,
+        passedTestCases: passedTestCases,
+        totalTestCases: totalTestCases
+      };
+    });
+  }
+  getCodingTestQuestionScoreClass(score: number, totalScore: number): string {
+    if (totalScore === 0) return '';
+    const percentage = (score / totalScore) * 100;
+    if (percentage < 50) return 'low-score';
+    return '';
+  }
+  // Coding Test Violation Methods
+  getAllCodingTestViolations(): any[] {
+    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return [];
+    const allViolations: any[] = [];
+    this.parsedCodingFeedback.forEach((feedback: any) => {
+      if (feedback.violations && Array.isArray(feedback.violations)) {
+        allViolations.push(...feedback.violations);
+      }
+    });
+    return allViolations;
+  }
+  aggregateCodingTestViolations(): any[] {
+    const allViolations = this.getAllCodingTestViolations();
+    if (allViolations.length === 0) return [];
+    const violationMap = new Map<string, { count: number; violationType: string; trackingSystem: string }>();
+    allViolations.forEach((violation: any) => {
+      const violationType = violation.violationType || violation.type;
+      const key = violationType;
+      if (violationMap.has(key)) {
+        violationMap.get(key)!.count++;
+      } else {
+        violationMap.set(key, {
+          count: 1,
+          violationType: violationType,
+          trackingSystem: violation.trackingSystem || 'eye'
+        });
+      }
+    });
+    const thresholds: { [key: string]: number } = {
+      'NO_FACE': 5,
+      'MultipleFaces': 3,
+      'LookingUp': 10,
+      'LookingDown': 10,
+      'LookingLeft': 10,
+      'LookingRight': 10,
+      'VOICE_DETECTED': 3,
+      'MultipleVoiceDetected': 2,
+      'CopyingAttempt': 2,
+      'ScreenshotAttempt': 2,
+      'TabSwitching': 5,
+      'ForbiddenKey': 3
+    };
+    const violationTypeMap: { [key: string]: string } = {
+      'NO_FACE': 'NoFace',
+      'MultipleFaces': 'MultipleFaces',
+      'LookingUp': 'LookingUp',
+      'LookingDown': 'LookingDown',
+      'LookingLeft': 'LookingLeft',
+      'LookingRight': 'LookingRight',
+      'VOICE_DETECTED': 'VoiceDetected',
+      'MultipleVoiceDetected': 'MultipleVoiceDetected',
+      'CopyingAttempt': 'CopyingAttempt',
+      'ScreenshotAttempt': 'ScreenshotAttempt',
+      'TabSwitching': 'TabSwitching',
+      'ForbiddenKey': 'ForbiddenKey'
+    };
+    return Array.from(violationMap.entries()).map(([key, data]) => ({
+      violation: violationTypeMap[key] || key,
+      value: data.count,
+      threshold: thresholds[key] || 5,
+      trackingSystem: data.trackingSystem
+    }));
+  }
+  hasCodingTestViolations(): boolean {
+    const violations = this.getAllCodingTestViolations();
+    return violations.length > 0;
+  }
+  getCodingTestFacialViolations(): any[] {
+    const aggregated = this.aggregateCodingTestViolations();
+    return aggregated.filter((v: any) =>
+      ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight'].includes(v.violation)
+    );
+  }
+  getCodingTestKeyboardViolations(): any[] {
+    const aggregated = this.aggregateCodingTestViolations();
+    return aggregated.filter((v: any) =>
+      ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(v.violation)
+    );
+  }
+  getCodingTestVoiceViolations(): any[] {
+    const aggregated = this.aggregateCodingTestViolations();
+    return aggregated.filter((v: any) =>
+      ['VoiceDetected', 'MultipleVoiceDetected'].includes(v.violation)
+    );
+  }
+  getCodingTestViolationResult(): string {
+    const violations = this.getAllCodingTestViolations();
+    if (violations.length === 0) return 'Passed';
+    const aggregated = this.aggregateCodingTestViolations();
+    const hasFailed = aggregated.some((v: any) => v.value >= v.threshold);
+    return hasFailed ? 'Failed' : 'Passed';
+  }
+
   // Helper methods for bot interview results popup
   hasViolations(): boolean {
     return !!(this.botResultData?.botViolationTracking &&
@@ -1483,124 +1731,5 @@ export class InterviewerProfileComponent implements OnInit {
         });
       }
     });
-  }
-
-  loadCodingTestViolationData(interviewScheduleID: number): void {
-    this.freelancerInterviewService.getBotInterviewDetails(interviewScheduleID).subscribe({
-      next: (res: any) => {
-        this.codingTestViolationData = res.data || {};
-      },
-      error: (err: Error) => {
-        this.codingTestViolationData = {};
-      }
-    });
-  }
-
-  // Coding test helper methods
-  getCodingTestOverallStatus(): string {
-    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 'N/A';
-    const totalScore = this.getCodingTestTotalScore();
-    const maxScore = this.getCodingTestMaxScore();
-    const percentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
-    return percentage >= 60 ? 'Passed' : 'Failed';
-  }
-
-  getCodingTestTotalScore(): number {
-    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
-    return this.parsedCodingFeedback.reduce((sum: number, test: any) => sum + (test.score || 0), 0);
-  }
-
-  getCodingTestMaxScore(): number {
-    if (!this.parsedCodingFeedback || this.parsedCodingFeedback.length === 0) return 0;
-    return this.parsedCodingFeedback.reduce((sum: number, test: any) => sum + (test.totalScore || 0), 0);
-  }
-
-  getCodingTestPercentage(): number {
-    const totalScore = this.getCodingTestTotalScore();
-    const maxScore = this.getCodingTestMaxScore();
-    return maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
-  }
-
-  getCodingTestTotalQuestions(): number {
-    return this.parsedCodingFeedback?.length || 0;
-  }
-
-  getCodingTestQuestionsAttempted(): number {
-    if (!this.parsedCodingFeedback) return 0;
-    return this.parsedCodingFeedback.filter((test: any) => test.score !== undefined && test.score !== null).length;
-  }
-
-  getCodingTestQuestionsPassed(): number {
-    if (!this.parsedCodingFeedback) return 0;
-    return this.parsedCodingFeedback.filter((test: any) => {
-      const score = test.score || 0;
-      const totalScore = test.totalScore || 0;
-      return totalScore > 0 && (score / totalScore) >= 0.6;
-    }).length;
-  }
-
-  getCodingTestTotalTestCases(): number {
-    if (!this.parsedCodingFeedback) return 0;
-    return this.parsedCodingFeedback.reduce((sum: number, test: any) => {
-      return sum + (test.testCases?.length || 0);
-    }, 0);
-  }
-
-  getCodingTestPassedTestCases(): number {
-    if (!this.parsedCodingFeedback) return 0;
-    return this.parsedCodingFeedback.reduce((sum: number, test: any) => {
-      const passed = test.testCases?.filter((tc: any) => tc.passed).length || 0;
-      return sum + passed;
-    }, 0);
-  }
-
-  getCodingTestQuestionBreakdown(): any[] {
-    if (!this.parsedCodingFeedback) return [];
-    return this.parsedCodingFeedback.map((test: any, index: number) => ({
-      questionNumber: index + 1,
-      title: test.title || `Question ${index + 1}`,
-      score: test.score || 0,
-      totalScore: test.totalScore || 0
-    }));
-  }
-
-  getCodingTestQuestionScoreClass(score: number, totalScore: number): string {
-    if (totalScore === 0) return '';
-    const percentage = (score / totalScore) * 100;
-    if (percentage >= 80) return 'score-excellent';
-    if (percentage >= 60) return 'score-good';
-    if (percentage >= 40) return 'score-average';
-    return 'score-poor';
-  }
-
-  hasCodingTestViolations(): boolean {
-    return !!(this.codingTestViolationData?.botViolationTracking &&
-      this.codingTestViolationData.botViolationTracking.length > 0);
-  }
-
-  getCodingTestFacialViolations(): any[] {
-    if (!this.codingTestViolationData?.botViolationTracking) return [];
-    return this.codingTestViolationData.botViolationTracking.filter((violation: any) =>
-      ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight'].includes(violation.violation)
-    );
-  }
-
-  getCodingTestKeyboardViolations(): any[] {
-    if (!this.codingTestViolationData?.botViolationTracking) return [];
-    return this.codingTestViolationData.botViolationTracking.filter((violation: any) =>
-      ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(violation.violation)
-    );
-  }
-
-  getCodingTestVoiceViolations(): any[] {
-    if (!this.codingTestViolationData?.botViolationTracking) return [];
-    return this.codingTestViolationData.botViolationTracking.filter((violation: any) =>
-      ['VoiceDetected', 'MultipleVoiceDetected'].includes(violation.violation)
-    );
-  }
-
-  getCodingTestViolationResult(): string {
-    if (!this.codingTestViolationData?.botViolationResult) return 'N/A';
-    return this.codingTestViolationData.botViolationResult;
   }
 }

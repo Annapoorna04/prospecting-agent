@@ -271,7 +271,7 @@ export class SuperAdminServiceService {
 
   // Reschedule Bot Interview
   rescheduleFreelancerBotInterview(interviewID: number): Observable<any> {
-    const url = `${environment.aggBaseUrl}/FreelancerInterview/reschedulefreelancerbot?interviewID=${interviewID}`;
+    const url = `${environment.aggBaseUrl}/Interviewer/reschedulefreelancerbot?interviewID=${interviewID}`;
     return this.httpClient.post<any>(url, {});
   }
 

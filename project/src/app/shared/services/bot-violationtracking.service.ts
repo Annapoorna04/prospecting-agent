@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 
 export interface UnifiedViolationPayload {
   InterviewScheduledID: number;
+  UserID?: number; // Optional: For freelancer interviews when InterviewScheduledID is 0
   
   // Eye Tracking Violations - never null, always numbers
   LookingAway: number;
@@ -462,6 +463,10 @@ export class BotViolationTrackingService {
     
     const payload: UnifiedViolationPayload = {
       InterviewScheduledID: this.currentSession.interviewScheduledID,
+      // Include UserID for freelancer interviews when InterviewScheduledID is 0
+      ...(this.currentSession.interviewScheduledID === 0 && this.currentSession.userID > 0 
+          ? { UserID: this.currentSession.userID } 
+          : {}),
       
       // Use current violation counters - never send null values
       LookingAway: this.violationCounters.LookingAway,
