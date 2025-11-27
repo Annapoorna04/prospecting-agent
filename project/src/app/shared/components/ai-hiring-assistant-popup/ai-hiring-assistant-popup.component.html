@@ -25,46 +25,27 @@
             <div class="form-row">
               <div class="form-field">
                 <label>Job Title</label>
-                <input 
-                  type="text" 
-                  formControlName="jobTitle"
-                  placeholder="Write Job Title"
-                  class="form-input text-input"
-                />
+                <input type="text" formControlName="jobTitle" placeholder="Write Job Title"
+                  class="form-input text-input" />
               </div>
               <div class="form-field">
                 <label>Years of Experience</label>
-                <input 
-                  type="number" 
-                  formControlName="yearsOfExperience"
-                  placeholder="Enter years of experience"
-                  class="form-input text-input"
-                  min="0"
-                  max="100"
-                />
+                <input type="number" formControlName="yearsOfExperience" placeholder="Enter years of experience"
+                  class="form-input text-input" min="0" max="100" />
               </div>
             </div>
             <div class="form-row">
               <div class="form-field">
                 <label>Work mode</label>
-                <app-custom-dropdown 
-                  [options]="workModeOptions"
-                  [selectedOption]="jobForm.get('workMode')?.value"
-                  [placeholder]="'Select Work Mode'"
-                  [optionLabel]="'workplaceType'"
-                  [optionValue]="'workplaceCode'"
+                <app-custom-dropdown [options]="workModeOptions" [selectedOption]="jobForm.get('workMode')?.value"
+                  [placeholder]="'Select Work Mode'" [optionLabel]="'workplaceType'" [optionValue]="'workplaceCode'"
                   (selectionChange)="onWorkModeChange($event)">
                 </app-custom-dropdown>
               </div>
               <div class="form-field" *ngIf="showLocationField">
                 <label>Location</label>
-                <app-custom-dropdown 
-                  [options]="locationOptions"
-                  [selectedOption]="jobForm.get('location')?.value"
-                  [placeholder]="'Select Location'"
-                  [optionLabel]="'name'"
-                  [optionValue]="'id'"
-                  [searchable]="true"
+                <app-custom-dropdown [options]="locationOptions" [selectedOption]="jobForm.get('location')?.value"
+                  [placeholder]="'Select Location'" [optionLabel]="'name'" [optionValue]="'id'" [searchable]="true"
                   (selectionChange)="onLocationChange($event)">
                 </app-custom-dropdown>
               </div>
@@ -81,22 +62,16 @@
           <!-- Right side: Free-form prompt -->
           <div class="prompt-section">
             <label class="prompt-label">Write a prompt</label>
-            <textarea 
-              [(ngModel)]="freeFormPrompt"
+            <textarea [(ngModel)]="freeFormPrompt"
               placeholder="E.g. Sales Manager, 5+ years experience, Dubai, hybrid role."
-              class="prompt-textarea"
-            ></textarea>
+              class="prompt-textarea"></textarea>
           </div>
         </div>
       </div>
 
       <!-- Action buttons -->
       <div class="action-buttons">
-        <button 
-          class="continue-ai-btn" 
-          (click)="onContinueWithAI()"
-          [disabled]="!canContinueWithAI()"
-        >
+        <button class="continue-ai-btn" (click)="onContinueWithAI()" [disabled]="!canContinueWithAI()">
           <span *ngIf="isLoading" class="spinner"></span>
           <span *ngIf="!isLoading">Continue with AI</span>
           <span *ngIf="isLoading">Processing...</span>

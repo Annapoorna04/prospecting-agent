@@ -3534,8 +3534,20 @@ export class PostJobComponent implements OnInit {
       return;
     }
     console.log(`Mapping ${type} skills:`, skills);
+    skills.forEach(skill => {
+      if (skill.skillID && skill.skillName) {
+        const existingSkill = this.skillOptions.find((s: any) => s.skillID === skill.skillID);
+        if (!existingSkill) {
+          this.skillOptions.push({
+            skillID: skill.skillID,
+            skillName: skill.skillName
+          });
+        }
+      }
+    });
     const skillsForMapping = skills.map(skill => ({
       skillID: skill.skillID || 0,
+      skillName: skill.skillName || '',
       experience: skill.yearsOfExperience || 0
     }));
     console.log(`Converted skills for mapping:`, skillsForMapping);
@@ -5597,20 +5609,25 @@ export class PostJobComponent implements OnInit {
       .filter(row => row && row.skillID !== null)
       .map(row => {
         const skillID = typeof row.skillID === 'number' ? row.skillID : (row.skillID as any)?.skillID;
+        const skillNameFromRow = typeof row.skillID === 'object' ? (row.skillID as any)?.skillName : null;
         const skillObj = masterData.find((s: any) => s.skillID === skillID);
         return {
           skillID: skillID,
-          skillName: skillObj ? skillObj.skillName : '',
+          skillName: skillNameFromRow || (skillObj ? skillObj.skillName : ''),
           experience: (row.years?.value || 0) * 12 + (row.months?.value || 0),
         };
       });
   }
-  private mapISkillsToSkillRows(iSkills: Array<{ skillID: number, experience: number }>): SkillRow[] {
+  private mapISkillsToSkillRows(iSkills: Array<{ skillID: number, skillName?: string, experience: number }>): SkillRow[] {
     return iSkills.map((s, index) => {
       const years = Math.floor((s.experience || 0) / 12);
       const months = (s.experience || 0) % 12;
+      const skillID = typeof s.skillID === 'number' && s.skillID > 0 ? s.skillID : null;
+      const skillIDValue = skillID && s.skillName
+        ? { skillID: skillID, skillName: s.skillName }
+        : skillID;
       return {
-        skillID: typeof s.skillID === 'number' ? s.skillID : null,
+        skillID: skillIDValue,
         years: { label: years.toString(), value: years },
         months: { label: months.toString(), value: months },
         experience: s.experience,
