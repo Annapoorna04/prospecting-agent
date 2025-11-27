@@ -338,11 +338,12 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         distinctUntilChanged((prev, curr) => prev[ 'jobpost_id' ] === curr[ 'jobpost_id' ]),
         switchMap((params) => {
           const newJobPostID = params[ 'jobpost_id' ];
-          if (this.jobPostID === newJobPostID) {
-            return EMPTY;
-          }
           this.jobPostID = newJobPostID;
-          const jobPostCall = this.clientPage ? this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : this.jobPostService.getJobPostByJobPostId(this.jobPostID);
+          // Clear cache to ensure fresh data on every navigation
+          if (!this.clientPage) {
+            this.jobPostService.clearJobPostCache(this.jobPostID);
+          }
+          const jobPostCall = this.clientPage ? this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : this.jobPostService.getJobPostByJobPostId(this.jobPostID, true);
           return forkJoin({
             jobPosts: jobPostCall,
             masterData: this.store.pipe(select(selectMasterData), take(1)),

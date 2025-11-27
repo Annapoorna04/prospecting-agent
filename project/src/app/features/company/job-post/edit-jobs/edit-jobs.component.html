@@ -272,7 +272,7 @@
                                             jobInterviewRounds.interviewType,
                                             jobInterviewRounds.relevantSkillsForRound,
                                             jobInterviewRounds.interviewingType) }}</td>
-                                        <td class="interview-body-cell">{{ jobInterviewRounds.interviewType == 1 ? '' :
+                                        <td class="interview-body-cell">{{ jobInterviewRounds.interviewType == 1 || jobInterviewRounds.interviewType == 4 ? '' :
                                             jobInterviewRounds.interviewerExperence }}</td>
                                         <td class="interview-body-cell">{{ jobInterviewRounds.includeExternalInterviewer
                                             ? 'Yes' : 'No' }}</td>

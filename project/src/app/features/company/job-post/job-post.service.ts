@@ -616,10 +616,23 @@ export class JobPostService {
   private static jobPostCache: Map<number, TJobPostDetailView> = new Map();
   private static jobPostInFlight: Map<number, Observable<TJobPostDetailView>> = new Map();
 
-  getJobPostByJobPostId(jobPostID: number): Observable<TJobPostDetailView> {
+  clearJobPostCache(jobPostID?: number): void {
+    if (jobPostID !== undefined) {
+      const normalizedJobPostID = typeof jobPostID === 'string' ? parseInt(jobPostID, 10) : Number(jobPostID);
+      JobPostService.jobPostCache.delete(normalizedJobPostID);
+      JobPostService.jobPostInFlight.delete(normalizedJobPostID);
+    } else {
+      JobPostService.jobPostCache.clear();
+      JobPostService.jobPostInFlight.clear();
+    }
+  }
+
+  getJobPostByJobPostId(jobPostID: number, forceRefresh: boolean = false): Observable<TJobPostDetailView> {
     const normalizedJobPostID = typeof jobPostID === 'string' ? parseInt(jobPostID, 10) : Number(jobPostID);
     
-    if (JobPostService.jobPostCache.has(normalizedJobPostID)) {
+    if (forceRefresh) {
+      this.clearJobPostCache(normalizedJobPostID);
+    } else if (JobPostService.jobPostCache.has(normalizedJobPostID)) {
       return new Observable(observer => {
         observer.next(JobPostService.jobPostCache.get(normalizedJobPostID)!);
         observer.complete();

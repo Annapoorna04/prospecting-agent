@@ -4441,7 +4441,7 @@ export class EditJobsComponent implements OnInit {
     return formGroup;
   }
   getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any, relevantSkillsForRound?: any, interviewingType?: any) {
-    if (interviewType == 1) {
+    if (interviewType == 1 || interviewType == 4) {
       return '';
     }
     let temp: any[] = [];
