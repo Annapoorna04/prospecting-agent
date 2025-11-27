@@ -20,12 +20,8 @@ import { HeaderNavbarComponent } from '../../../shared/components/layout/header-
 import { IInterviewType } from '../../company/job-post/models/post-job.model';
 import { PaymentService } from '../../company/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  ISkill
-} from '../../../shared/models/master-data.model';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
-import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 @Component({
   selector: 'hb-interviewer-profile',
   templateUrl: './interviewer-profile.component.html',
@@ -48,9 +44,6 @@ export class InterviewerProfileComponent implements OnInit {
   selectedEmploymentForEdit: any = null
   user!: UserData;
   userDetails!: any;
-  dropdownOpen = false;
-  searchTerm: string = '';
-  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   currentIndex: number | null = null;
   userSkills: any = [];
   userEmployments!: any
@@ -220,7 +213,6 @@ export class InterviewerProfileComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private loadingService: LoadingSpinnerService,
-    private newSkillUtilService: NewSkillUtilService,
     private jobPostService: PostJobService,
     private interviewerService: InterviewerService
   ) {
@@ -738,6 +730,7 @@ export class InterviewerProfileComponent implements OnInit {
   createKeySkillFormArray(data?: any) {
     return new FormGroup({
       skillID: new FormControl(data?.skillID ? data?.skillID : '', { nonNullable: true, validators: [ Validators.required ] }),
+      skillName: new FormControl(data?.skillName || ''),
       userSkillID: new FormControl(data?.userSkillID ? data?.userSkillID : 0),
       userProfileID: new FormControl(this.interviewerDetails?.data?.userProfileID ? this.interviewerDetails?.data?.userProfileID : this.loginData?.userDetail?.userProfileID),
       yearsOfExperience: new FormControl(data?.yearsOfExperience ? data?.yearsOfExperience : 0, { nonNullable: true, validators: [ Validators.required ] }),
@@ -751,54 +744,20 @@ export class InterviewerProfileComponent implements OnInit {
   removekeySkillData(index: any) {
     this.keySkillsFormArray.removeAt(index)
   }
-  onDropdownOpen(index: number): void {
-    this.dropdownOpen = true;
-    this.currentIndex = index;
-  }
-  onFilter(event: any) {
-    this.searchTerm = event.filter.trim();
-  }
-  @HostListener('document:click', [ '$event' ])
-  async onOutsideClick(event: Event) {
-    const targetElement = event.target as HTMLElement;
-    const isInsideDropdown =
-      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
-      !!targetElement.closest('.p-dropdown-panel');
-    if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
-      this.dropdownOpen = false;
-      await this.onDropdownClose(this.currentIndex);
-      this.currentIndex = null;
-    }
-  }
-  onDropdownClose(index: number): void {
-    const search = (this.searchTerm || '').trim();
-    if (!search) return;
-    const alreadyExists = this.masterData.skills?.some(
-      (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
-    );
-    if (!alreadyExists) {
-      const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
-      this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
-        .then(() => {
-          this.searchTerm = '';
-        })
-        .catch(() => {
-        });
-    }
-  }
   onSkillChange(event: any, index: number): void {
-    if (event && event.isNew) {
-      const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
-      this.newSkillUtilService.addNewSkill(event.label, index, formArray, this.loginData)
-        .then(() => {
-        })
-        .catch(() => {
-        });
+    if (event && event.skillID) {
+      const skillIDControl = this.keySkillsFormArray.at(index)?.get('skillID');
+      const skillNameControl = this.keySkillsFormArray.at(index)?.get('skillName');
+      if (skillIDControl) {
+        skillIDControl.setValue(event.skillID, { emitEvent: false });
+      }
+      if (skillNameControl) {
+        skillNameControl.setValue(event.skillName || '', { emitEvent: false });
+      }
     } else if (event) {
-      const skillControl = this.keySkillsFormArray.at(index)?.get('skillID');
-      if (skillControl) {
-        const skillID = event?.skillID !== undefined ? event.skillID : event;
-        skillControl.setValue(skillID, { emitEvent: false });
+      const skillIDControl = this.keySkillsFormArray.at(index)?.get('skillID');
+      if (skillIDControl) {
+        skillIDControl.setValue(event, { emitEvent: false });
       }
     }
   }
@@ -1114,20 +1073,14 @@ export class InterviewerProfileComponent implements OnInit {
         }
         return row;
       })
-      
-      // Filter out invalid/empty entries - only keep entries with required fields
       formObject = formObject.filter((data: any) => {
-        // For add mode, only include entries with companyName and jobTitle
         if (this.modalFunctionality == 'add') {
-          return data.companyName && data.companyName.trim() !== '' && 
-                 data.jobTitle && data.jobTitle.trim() !== '' &&
-                 data.startDate;
+          return data.companyName && data.companyName.trim() !== '' &&
+            data.jobTitle && data.jobTitle.trim() !== '' &&
+            data.startDate;
         }
-        // For update mode, include all entries
         return true;
       });
-      
-      // Validate that we have at least one valid entry
       if (formObject.length === 0) {
         this.spinnerService.hideLoading();
         this.toastService.add({
@@ -1138,7 +1091,6 @@ export class InterviewerProfileComponent implements OnInit {
         });
         return;
       }
-      
       let updateObject: any = []
       let createObject: any = []
       formObject.forEach((data: any) => {
@@ -1150,7 +1102,6 @@ export class InterviewerProfileComponent implements OnInit {
         }
       })
       if (this.modalFunctionality == 'add') {
-        // In add mode, only send createObject (new entries)
         if (createObject.length === 0) {
           this.spinnerService.hideLoading();
           this.toastService.add({
@@ -1237,21 +1188,15 @@ export class InterviewerProfileComponent implements OnInit {
     }
     if (type == 'Education Qualification') {
       let formObject: any = [ ...this.educationalQualificationFormGroup.value.educationalArrayData ]
-      
-      // Filter out invalid/empty entries - only keep entries with required fields
       formObject = formObject.filter((data: any) => {
-        // For add mode, only include entries with school and degreeID
         if (this.modalFunctionality == 'add') {
-          return data.school && data.school.trim() !== '' && 
-                 data.degreeID &&
-                 data.startDate &&
-                 data.endDate;
+          return data.school && data.school.trim() !== '' &&
+            data.degreeID &&
+            data.startDate &&
+            data.endDate;
         }
-        // For update mode, include all entries
         return true;
       });
-      
-      // Validate that we have at least one valid entry
       if (formObject.length === 0) {
         this.spinnerService.hideLoading();
         this.toastService.add({
@@ -1262,7 +1207,6 @@ export class InterviewerProfileComponent implements OnInit {
         });
         return;
       }
-      
       let updateObject: any = []
       let createObject: any = []
       formObject.forEach((data: any) => {
@@ -1274,7 +1218,6 @@ export class InterviewerProfileComponent implements OnInit {
         }
       })
       if (this.modalFunctionality == 'add') {
-        // In add mode, only send createObject (new entries)
         if (createObject.length === 0) {
           this.spinnerService.hideLoading();
           this.toastService.add({
@@ -1592,7 +1535,6 @@ export class InterviewerProfileComponent implements OnInit {
             detail: 'Education deleted successfully',
             life: 2500
           });
-          // Reset form arrays before reloading data to prevent stale data issues
           this.resetEducationFormArray();
           this.ngOnInit();
         },
@@ -1621,7 +1563,6 @@ export class InterviewerProfileComponent implements OnInit {
             detail: 'Employment deleted successfully',
             life: 2500
           });
-          // Reset form arrays before reloading data to prevent stale data issues
           this.resetEmploymentFormArray();
           this.ngOnInit();
         },
@@ -1732,14 +1673,12 @@ export class InterviewerProfileComponent implements OnInit {
     this.initializeDialogueFormGroups()
   }
   resetEducationFormArray() {
-    // Clear all existing entries and add one empty entry
     while (this.EducationalQualificationArray.length > 0) {
       this.EducationalQualificationArray.removeAt(0);
     }
     this.addEducationalQualification();
   }
   resetEmploymentFormArray() {
-    // Clear all existing entries and add one empty entry
     while (this.experienceFormArray.length > 0) {
       this.experienceFormArray.removeAt(0);
     }
@@ -1940,20 +1879,6 @@ export class InterviewerProfileComponent implements OnInit {
         this.validImage = true;
       };
     }
-  }
-  getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray?.value.map((skill: any) => skill?.skillID);
-    const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
-    const totalSkills = [ ...new Set([ ...selectedSkills, ...this.userSkills?.map((skill: any) => skill?.skillID) ]) ];
-    let uniqueSkills: any;
-    if (this.modalFunctionality == 'add') {
-      uniqueSkills = totalSkills;
-    } else {
-      uniqueSkills = selectedSkills;
-    }
-    return this.masterData?.skills?.filter(
-      (skill: ISkill) => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID
-    );
   }
   updateExperience() {
     this.userSkills.forEach((skill: any) => {
@@ -2412,14 +2337,12 @@ export class InterviewerProfileComponent implements OnInit {
   openEducationModal() {
     this.modalType = 'Education Qualification';
     this.modalFunctionality = 'add';
-    // Reset form arrays to ensure clean state when adding new education
     this.resetEducationFormArray();
     this.showModal = true;
   }
   openWorkExperienceModal() {
     this.modalType = 'Employment';
     this.modalFunctionality = 'add';
-    // Reset form arrays to ensure clean state when adding new employment
     this.resetEmploymentFormArray();
     this.showModal = true;
   }

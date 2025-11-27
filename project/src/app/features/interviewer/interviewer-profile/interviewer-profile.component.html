@@ -504,8 +504,8 @@
 
 <!-- Modal Dialog for Forms -->
 <p-dialog header="Title" [(visible)]="showModal"
-    [style]="{width: modalType == 'Interview Preferance' ? '600px' : '700px',height:'95vh'}" [modal]="true"
-    [contentStyle]="{'overflow':'visible'}">
+    [style]="{width: modalType == 'Interview Preferance' ? '600px' : modalType == 'skills' ? '850px' : '700px',height:'95vh'}"
+    [modal]="true" [contentStyle]="{'overflow':'visible'}">
     <ng-template pTemplate="header">
         <h2>{{ modalFunctionality == 'add' ? 'Add' : 'Update' }} {{ modalType }}</h2>
     </ng-template>
@@ -524,12 +524,13 @@
                         <div class="row mb-2" style="align-items: center;">
                             <div class="col-lg-4">
                                 <label for="skill">Skill Name<span class="mandatory">*</span></label>
-                                <app-custom-dropdown class="skill-dropdown" [options]="getFilteredSkills(pointIndex)"
-                                    [searchable]="true" [placeholder]="'Skill'" [optionLabel]="'skillName'"
-                                    [optionValue]="'skillID'" [allowAddNew]="true" formControlName="skillID"
-                                    [ngClass]="{ 'error': keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched }"
+                                <hb-skill-dropdown class="skill-dropdown"
+                                    [selectedOption]="keySkillsFormArray.controls[pointIndex].get('skillID')?.value"
+                                    [skillName]="keySkillsFormArray.controls[pointIndex].get('skillName')?.value || ''"
+                                    [placeholder]="'Skill'" [allowAddNew]="true" [createdBy]="loginData?.email || ''"
+                                    [error]="!!(keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched)"
                                     (selectionChange)="onSkillChange($event, pointIndex)">
-                                </app-custom-dropdown>
+                                </hb-skill-dropdown>
                                 <ng-container>
                                     <small class="block text-danger"
                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">Please
