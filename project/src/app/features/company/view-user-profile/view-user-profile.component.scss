@@ -4,7 +4,7 @@
   min-height: 100vh;
 }
 
-// CSS Variables
+
 :root {
   --Text-Heading: #101828;
   --Gray-Primary: #667085;
@@ -23,7 +23,7 @@
   --Success-Primary: #0FBB00;
 }
 
-// Global styles
+
 .page-container {
   background-color: #FCFCFC;
   min-height: 100vh;
@@ -33,7 +33,7 @@
   background-color: #FCFCFC;
 }
 
-// Typography
+
 .inner-title {
   color: black;
   font-weight: 600;
@@ -44,7 +44,7 @@
 
 .company__title {
   color: black;
-     font-weight: 600;
+  font-weight: 600;
   line-height: 36.31px;
   font-size: 22px;
   font-family: 'Inter', sans-serif;
@@ -52,11 +52,11 @@
 
 .company__breadcrum {
   margin: 0;
-  
+
   h3 {
     margin: 0;
   }
-  
+
   a {
     margin: 0;
   }
@@ -181,18 +181,18 @@
               font-weight: 700;
               font-size: 14px;
               z-index: 2;
-              
-              // Dynamic color classes based on percentage
+
+
               &.low {
-                color: #ef4444; // Red for low completion (< 30%)
+                color: #ef4444;
               }
-              
+
               &.medium {
-                color: #f59e0b; // Orange for medium completion (30-70%)
+                color: #f59e0b;
               }
-              
+
               &.high {
-                color: #10b981; // Green for high completion (>= 70%)
+                color: #10b981;
               }
             }
           }
@@ -210,8 +210,8 @@
             overflow: hidden;
 
             img {
-   width: 100%;
-   height: 100%;
+              width: 100%;
+              height: 100%;
               object-fit: cover;
               border-radius: 50%;
               border: 2px solid #fff;
@@ -262,18 +262,18 @@
             line-height: 1.2;
             white-space: nowrap;
             z-index: 1;
-            
-            // Dynamic color classes based on percentage
+
+
             &.low {
-              color: #ef4444; // Red for low completion (< 30%)
+              color: #ef4444;
             }
-            
+
             &.medium {
-              color: #f59e0b; // Orange for medium completion (30-70%)
+              color: #f59e0b;
             }
-            
+
             &.high {
-              color: #10b981; // Green for high completion (>= 70%)
+              color: #10b981;
             }
           }
         }
@@ -313,6 +313,7 @@
           align-self: center;
           margin-top: 0.5rem;
         }
+
         .verify-id-button {
           display: flex;
           width: 116.946px;
@@ -443,22 +444,22 @@
         justify-content: space-between;
         margin-bottom: 12px;
         align-items: flex-start;
-        
+
         &:last-child {
           margin-bottom: 0;
         }
-        
+
         &.skills-item {
           flex-direction: column;
           align-items: flex-start;
-          
+
           .detail-label-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             width: 100%;
             margin-bottom: 8px;
-            
+
             .detail-label {
               margin-bottom: 0;
               margin-right: 0;
@@ -471,7 +472,7 @@
               flex-shrink: 0;
             }
           }
-          
+
           .skills-display {
             width: 100%;
             max-width: 100%;
@@ -483,7 +484,7 @@
             padding: 0;
           }
         }
-        
+
         .detail-label {
           color: var(--Text-Subtext, #797979);
           font-family: Poppins, sans-serif;
@@ -494,7 +495,7 @@
           flex-shrink: 0;
           margin-right: 12px;
         }
-        
+
         .detail-value {
           color: var(--Text-Paragraph, #444);
           font-family: Poppins, sans-serif;
@@ -525,8 +526,8 @@
       border-bottom: 1px solid #f1f3f4;
 
       .header-content {
-   display: flex;
-   justify-content: flex-start;
+        display: flex;
+        justify-content: flex-start;
         align-items: center;
         gap: 1rem;
 
@@ -552,7 +553,7 @@
             align-items: center;
             gap: 0.5rem;
             flex-shrink: 0;
-            
+
             .sort-label {
               color: var(--Icons, #878787);
               text-align: center;
@@ -563,8 +564,8 @@
               line-height: 130%;
               white-space: nowrap;
             }
-            
-            // Filter dropdown styling with fixed width and text cropping
+
+
             ::ng-deep .p-dropdown {
               border-radius: 34px !important;
               border: 1px solid #C6C6C6;
@@ -575,7 +576,7 @@
               max-width: 140px !important;
               flex-shrink: 0;
               position: relative;
-              
+
               .p-dropdown-label {
                 padding: 0.6rem 1rem;
                 font-size: 12px;
@@ -588,21 +589,21 @@
                 max-width: 100%;
                 display: block;
               }
-              
+
               .p-dropdown-clear-icon {
                 position: absolute;
                 right: 18px;
                 top: 72%;
                 transform: translateY(-50%);
                 z-index: 1;
-                
+
                 ::ng-deep .p-icon {
                   position: relative;
                   right: 0;
                   top: 0;
                 }
               }
-              
+
               .p-dropdown-trigger {
                 position: relative;
                 width: 24px;
@@ -610,23 +611,23 @@
                 flex-shrink: 0;
                 z-index: 1;
               }
-              
+
               &:not(.p-disabled):hover {
                 border-color: #22BD52;
               }
-              
+
               &.p-focus {
                 border-color: #22BD52;
                 box-shadow: 0 0 0 2px rgba(27, 168, 15, 0.1);
               }
-              
-              // Ensure dropdown width adapts to content
+
+
               .p-dropdown-panel {
                 min-width: 100%;
               }
             }
-            
-            // Round filter - 25% smaller width (105px instead of 140px)
+
+
             &.round-filter {
               ::ng-deep .p-dropdown {
                 min-width: 105px !important;
@@ -709,8 +710,8 @@
           }
 
           .table-cell {
-   display: flex;
-   align-items: center;
+            display: flex;
+            align-items: center;
             justify-content: center;
             font-size: 14px;
             color: #495057;
@@ -866,7 +867,7 @@
                   height: 24px;
                   border-radius: 50%;
                   background: #f8f9fa;
-   font-size: 16px;
+                  font-size: 16px;
 
                   &.bot-interview {
                     color: #6f42c1;
@@ -879,13 +880,13 @@
                   }
 
                   .material-symbols-outlined {
-    font-size: 16px;
+                    font-size: 16px;
                   }
                 }
               }
             }
 
-            // Apply new styling to all cells except status
+
             &:not(.status-cell) {
               color: var(--Gray-900, #101828);
               font-family: Poppins, sans-serif;
@@ -898,9 +899,10 @@
         }
       }
     }
+
     .inline-pagination-container {
       justify-content: center;
-  align-items: center;
+      align-items: center;
       padding: 16px 1.5rem;
       border-top: 1px solid #f1f3f4;
       background: white;
@@ -917,7 +919,7 @@
       gap: 1rem;
 
       .filters-section {
-  width: 100%;
+        width: 100%;
         justify-content: flex-start;
       }
     }
@@ -935,20 +937,20 @@
         .filter-item {
           justify-content: space-between;
           max-width: 100%;
-          
+
           ::ng-deep .p-dropdown {
             min-width: 140px !important;
             width: 140px !important;
             max-width: 140px !important;
-            
+
             .p-dropdown-label {
               white-space: nowrap !important;
               overflow: hidden !important;
               text-overflow: ellipsis !important;
             }
           }
-          
-          // Round filter - 25% smaller width on mobile too
+
+
           &.round-filter {
             ::ng-deep .p-dropdown {
               min-width: 105px !important;
@@ -961,6 +963,7 @@
     }
 
     .interviews-table {
+
       .table-header,
       .table-body .table-row {
         grid-template-columns: 1fr;
@@ -1044,10 +1047,10 @@
   }
 }
 
-// Utility Classes
+
 .view-details-rounded {
   border-radius: 50%;
-  width: 40px; 
+  width: 40px;
   height: 40px;
   display: flex;
   align-items: center;
@@ -1062,166 +1065,166 @@
   margin-right: 1rem;
 }
 
-      .details-header-section {
-        padding: 1rem 1.5rem;
-        background: white;
-        border-bottom: 1px solid #f1f3f4;
+.details-header-section {
+  padding: 1rem 1.5rem;
+  background: white;
+  border-bottom: 1px solid #f1f3f4;
 
-        .details-header-content {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-
-          .details-title {
-            color: var(--Text-Heading, #101828);
-            font-family: Poppins, sans-serif;
-            font-size: 12px;
-            font-style: normal;
-            font-weight: 500;
-            line-height: 20px;
-            margin: 0;
-          }
-
-          .edit-details-button {
-            display: flex;
-            width: 102.946px;
-            height: 28px;
-            padding: 10px 18px;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-            border-radius: 24px;
-            border: 1px solid #22BD52;
-            background: transparent;
-            box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            color: #22BD52;
-            font-family: Poppins, sans-serif;
-            font-size: 12px;
-            font-style: normal;
-            font-weight: 500;
-            line-height: 20px;
-            text-decoration: none;
-            outline: none;
-
-            &:hover {
-              background: rgba(25, 176, 12, 0.05);
-              border-color: #22BD52;
-              transform: translateY(-1px);
-              box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
-            }
-
-            &:focus {
-              outline: none;
-              box-shadow: 0 0 0 3px rgba(25, 176, 12, 0.1);
-            }
-          }
-        }
-      }
-
-  // Skills styling
-  .skills-grid {
+  .details-header-content {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  .skill-chip {
-    display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    height: 28px;
-    width: max-content;
-    padding: 0 8px 0 14px;
-    gap: 8px;
-    flex-shrink: 0;
-    border-radius: 24px;
-    background: var(--Gray-Background, #F4F4F4);
-    position: relative;
-    padding-right: 50px;
-    
-    &:last-child {
-      margin-bottom: 0; // Remove margin from last skill
-    }
-    
-    .delete-skill-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      cursor: pointer;
-      color: #dc3545;
+
+    .details-title {
+      color: var(--Text-Heading, #101828);
+      font-family: Poppins, sans-serif;
       font-size: 12px;
-      padding: 2px;
-      border-radius: 50%;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 20px;
+      margin: 0;
+    }
+
+    .edit-details-button {
+      display: flex;
+      width: 102.946px;
+      height: 28px;
+      padding: 10px 18px;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      border-radius: 24px;
+      border: 1px solid #22BD52;
+      background: transparent;
+      box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+      cursor: pointer;
       transition: all 0.2s ease;
-      background: none;
-      border: none;
+      color: #22BD52;
+      font-family: Poppins, sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 20px;
+      text-decoration: none;
       outline: none;
-      
+
       &:hover {
-        background: rgba(220, 53, 69, 0.1);
-        // Removed scale transform to eliminate shadow-like effects
+        background: rgba(25, 176, 12, 0.05);
+        border-color: #22BD52;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
       }
-      
-      i {
-        font-size: 10px;
+
+      &:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(25, 176, 12, 0.1);
       }
     }
   }
+}
 
-  .skill-name {
-    color: var(--Text-Paragraph, #444);
-    font-family: 'Poppins', sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 130%;
-    white-space: nowrap;
-    text-align: left;
+
+.skills-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.skill-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  width: max-content;
+  padding: 0 8px 0 14px;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  background: var(--Gray-Background, #F4F4F4);
+  position: relative;
+  padding-right: 50px;
+
+  &:last-child {
+    margin-bottom: 0;
   }
 
-  .skill-exp {
-    width: 34px;
-    height: 22px;
-    flex-shrink: 0;
-    border-radius: 24px;
-    background: var(--Gray-Light, #E9E9E9);
-    color: var(--Text-Subtext, #797979);
-    font-family: 'Poppins', sans-serif;
-    font-size: 10px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 130%;
-    letter-spacing: -0.5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .delete-skill-btn {
     position: absolute;
-    right: 0px;
+    right: 8px;
     top: 50%;
     transform: translateY(-50%);
-  }
+    cursor: pointer;
+    color: #dc3545;
+    font-size: 12px;
+    padding: 2px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    background: none;
+    border: none;
+    outline: none;
 
-// Edit Details Popup Styling
+    &:hover {
+      background: rgba(220, 53, 69, 0.1);
+
+    }
+
+    i {
+      font-size: 10px;
+    }
+  }
+}
+
+.skill-name {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.skill-exp {
+  width: 34px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  background: var(--Gray-Light, #E9E9E9);
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 0px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+
 .edit-details-popup {
   width: 681px;
   background: #FFF;
   border-radius: 24px;
   display: flex;
   flex-direction: column;
-  overflow: hidden; // Hide overflow for the main popup container
+  overflow: hidden;
 
   .popup-header {
     padding: 24px 24px 0 24px;
     flex-shrink: 0;
-    
+
     .popup-title {
       color: #222;
       font-family: Poppins, sans-serif;
@@ -1239,21 +1242,21 @@
   .popup-content-scrollable {
     flex: 1;
     overflow-y: auto;
-    
+
     /* Custom scrollbar styling */
     &::-webkit-scrollbar {
       width: 6px;
     }
-    
+
     &::-webkit-scrollbar-track {
       background: #f1f1f1;
       border-radius: 3px;
     }
-    
+
     &::-webkit-scrollbar-thumb {
       background: #c1c1c1;
       border-radius: 3px;
-      
+
       &:hover {
         background: #a8a8a8;
       }
@@ -1325,11 +1328,11 @@
           &::placeholder {
             color: #667085;
           }
-          
-          // Error field styling - only red border, no box-shadow
+
+
           &.error-field {
             border-color: #FF0004;
-            
+
             &:focus {
               border-color: #FF0004;
               box-shadow: 0 0 0 3px rgba(255, 0, 4, 0.1);
@@ -1339,8 +1342,8 @@
 
         .phone-input-group {
           width: 100%;
-          
-          // Error state styling for phone input - only red border
+
+
           &.error-field {
             ::ng-deep {
               .country-picker-container {
@@ -1351,30 +1354,30 @@
         }
       }
     }
-    
+
     .skills-section {
-      height: 100%; // Take full height of available space
+      height: 100%;
       display: flex;
       flex-direction: column;
-      
-                .skills-title {
-            color: var(--Text-Heading, #101828);
-            font-family: Poppins, sans-serif;
-            font-size: 16px;
-            font-weight: 500;
-            margin: 0 0 16px 0;
-            padding: 0;
-            flex-shrink: 0; // Prevent title from shrinking
-            height: 24px !important; // Fixed height for title
-            min-height: 24px !important; // Ensure minimum height is also enforced
-            max-height: 24px !important; // Ensure maximum height is also enforced
-            overflow: hidden !important; // Ensure overflow is hidden
-            display: block !important; // Ensure block display is enforced
-            line-height: 24px !important; // Ensure line height matches height
-            text-align: left !important; // Ensure text alignment is enforced
-            font-weight: 500 !important; // Ensure font weight is enforced
-          }
-      
+
+      .skills-title {
+        color: var(--Text-Heading, #101828);
+        font-family: Poppins, sans-serif;
+        font-size: 16px;
+        font-weight: 500;
+        margin: 0 0 16px 0;
+        padding: 0;
+        flex-shrink: 0;
+        height: 24px !important;
+        min-height: 24px !important;
+        max-height: 24px !important;
+        overflow: hidden !important;
+        display: block !important;
+        line-height: 24px !important;
+        text-align: left !important;
+        font-weight: 500 !important;
+      }
+
       .skills-list {
         display: flex;
         flex-direction: column;
@@ -1386,11 +1389,11 @@
           gap: 20px;
           padding: 0;
           margin: 0;
-          
-          // Ensure consistent column widths
+
+
           .experience-label {
             flex: 1;
-            min-width: 0; // Allow shrinking if needed
+            min-width: 0;
             color: var(--Gray-700, #344054);
             font-family: Poppins, sans-serif;
             font-size: 12px;
@@ -1406,11 +1409,11 @@
               line-height: 20px;
             }
           }
-          
-          // Reserve space for action column
+
+
           span:last-child {
             flex: 0.3;
-            min-width: 40px; // Match the action field width
+            min-width: 40px;
           }
         }
 
@@ -1418,26 +1421,26 @@
           display: flex;
           align-items: center;
           gap: 20px;
-          padding: 12px 0; // Add some vertical padding for better spacing
+          padding: 12px 0;
           margin: 0;
-          min-height: 50px; // Ensure consistent row height
-          
-          // Ensure consistent column widths
+          min-height: 50px;
+
+
           .skill-field {
             flex: 1;
-            min-width: 0; // Allow shrinking if needed
+            min-width: 0;
             display: flex;
             align-items: center;
-            
+
             &.checkbox-field {
               justify-content: flex-start;
             }
-            
+
             &.action-field {
               flex: 0.3;
               justify-content: center;
-              min-width: 40px; // Ensure minimum width is always reserved
-              
+              min-width: 40px;
+
               .delete-btn {
                 display: flex;
                 align-items: center;
@@ -1445,24 +1448,24 @@
                 width: 32px;
                 height: 32px;
                 border: none;
-                // background: #FFE9EA;
-                // color: #721c24;
+
+
                 border-radius: 50%;
                 cursor: pointer;
-                // transition: all 0.2s ease;
-                
-                // &:hover {
-                //   background: #FFD1D3;
-                //   transform: scale(1.1);
-                // }
-                
+
+
+
+
+
+
+
                 i {
                   font-size: 14px;
                 }
               }
             }
-            
-            // Skill experience input styling
+
+
             .skill-experience-input {
               display: flex;
               height: 34px;
@@ -1530,15 +1533,15 @@
           font-weight: 500;
           line-height: 20px;
           text-align: center;
-          margin-top: 16px; // Add spacing above the button
-          height: 29px !important; // Fixed height for button
-          min-height: 29px !important; // Ensure minimum height is also enforced
-      max-height: 29px !important; // Ensure maximum height is also enforced
-      overflow: hidden !important; // Ensure center justification is enforced
-      display: flex !important; // Ensure flex display is enforced
-      align-items: center !important; // Ensure center alignment is enforced
-      justify-content: center !important; // Ensure center justification is enforced
-      font-weight: 500 !important; // Ensure font weight is enforced
+          margin-top: 16px;
+          height: 29px !important;
+          min-height: 29px !important;
+          max-height: 29px !important;
+          overflow: hidden !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          font-weight: 500 !important;
 
           &:hover {
             background: rgba(34, 189, 82, 0.05);
@@ -1623,29 +1626,29 @@
   }
 }
 
-// Responsive adjustments for the popup
+
 @media (max-width: 768px) {
   .edit-details-popup {
     width: 100%;
     height: 100%;
-    
+
     .popup-form {
       .form-row {
         flex-direction: column;
-        
+
         .form-group {
           width: 100%;
         }
       }
-      
+
       .skills-section {
         .skills-list {
           .skill-row {
             flex-wrap: wrap;
-            
+
             .skill-field {
               min-width: calc(50% - 8px);
-              
+
               &.action-field {
                 min-width: auto;
                 flex: none;
@@ -1655,76 +1658,80 @@
         }
       }
     }
-    
-    // Ensure the skills modal maintains fixed height
+
+
     &.skills-modal {
       height: 500px !important;
       max-height: 500px !important;
       min-height: 500px !important;
       overflow: hidden !important;
-      
+
       .popup-form {
         flex: 1;
         min-height: 0;
         overflow: hidden;
-        height: 340px !important; // Exactly calculated: 500px modal - 80px header - 80px footer = 340px
-        min-height: 340px !important; // Ensure minimum height is also enforced
-        max-height: 340px !important; // Ensure maximum height is also enforced
-        overflow: hidden !important; // Ensure overflow is hidden
-        display: flex !important; // Ensure flex display is enforced
-        flex-direction: column !important; // Ensure column direction is enforced
-        justify-content: flex-start !important; // Ensure content starts from top
-        align-items: stretch !important; // Ensure items stretch to fill width
-        box-sizing: border-box !important; // Ensure box sizing is enforced
-        
+        height: 340px !important;
+        min-height: 340px !important;
+        max-height: 340px !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        box-sizing: border-box !important;
+
         .skills-section {
-          height: 100%; // Take full height of available space
+          height: 100%;
           display: flex;
           flex-direction: column;
           min-height: 0;
-          
+
           .skills-list {
             display: flex;
             flex-direction: column;
             gap: 12px;
-            flex: 1; // Take remaining space
-            overflow-y: auto !important; // Make it scrollable with !important
-            max-height: 271px !important; // Exactly calculated: 500px modal - 80px header - 80px footer - 24px title - 45px button space = 271px
-            min-height: 271px !important; // Ensure minimum height is also enforced
-            height: 271px !important; // Ensure exact height is enforced
-            overflow: hidden !important; // Ensure overflow is hidden
-            display: flex !important; // Ensure flex display is enforced
-            flex-direction: column !important; // Ensure column direction is enforced
-            justify-content: flex-start !important; // Ensure content starts from top
-            align-items: stretch !important; // Ensure items stretch to fill width
-            padding-right: 8px; // Add some padding for scrollbar
-            
-            // Custom scrollbar styling
+            flex: 1;
+            overflow-y: auto !important;
+            max-height: 271px !important;
+            min-height: 271px !important;
+            height: 271px !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-start !important;
+            align-items: stretch !important;
+            padding-right: 8px;
+
+
+            scrollbar-width: thin;
+            scrollbar-color: #c1c1c1 #f1f1f1;
+
             &::-webkit-scrollbar {
+              -webkit-appearance: none;
               width: 6px;
             }
-            
+
             &::-webkit-scrollbar-track {
               background: #f1f1f1;
               border-radius: 3px;
             }
-            
+
             &::-webkit-scrollbar-thumb {
               background: #c1c1c1;
               border-radius: 3px;
-              
+
               &:hover {
                 background: #a8a8a8;
               }
             }
-            
-            // Ensure consistent spacing and scrolling
+
+
             .skill-row {
-              min-height: 50px; // Ensure consistent row height
+              min-height: 50px;
               align-items: center;
-              
+
               &:last-child {
-                margin-bottom: 0; // Remove margin from last row
+                margin-bottom: 0;
               }
             }
           }
@@ -1734,124 +1741,324 @@
   }
 }
 
-  // Add field button styling
-  .add-field-btn {
-    color: var(--Success-Primary, #0FBB00);
-    font-family: Poppins;
-    font-size: 11px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 150%;
-    text-decoration-line: underline;
-    text-decoration-style: solid;
-    text-decoration-skip-ink: auto;
-    text-decoration-thickness: auto;
-    text-underline-offset: auto;
-    text-underline-position: from-font;
-    background: none;
-    border: none;
-    cursor: pointer;
-    margin-left: 8px;
-    padding: 0;
-    
-    &:hover {
-      color: #0a8a00;
+
+.add-field-btn {
+  color: var(--Success-Primary, #0FBB00);
+  font-family: Poppins;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 150%;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: auto;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-left: 8px;
+  padding: 0;
+
+  &:hover {
+    color: #0a8a00;
+  }
+}
+
+
+.edit-field-btn {
+  color: var(--Primary-Green, #22BD52);
+  font-family: Poppins;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 150%;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: auto;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-left: 8px;
+  padding: 0;
+
+  &:hover {
+    color: #1a8f3f;
+  }
+}
+
+
+.field-edit-popup {
+  width: 100%;
+  height: 100%;
+  background: #FFF;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 500px !important;
+  min-height: 500px !important;
+
+  .popup-header {
+    padding: 24px 24px 0 24px;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+
+    &.popup-header-no-shrink {
+      flex-shrink: 0;
+    }
+
+    .popup-title {
+      color: #222;
+      font-family: Poppins;
+      font-size: 20px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 130%;
+      margin: 0;
     }
   }
 
-  // Edit field button styling
-  .edit-field-btn {
-    color: var(--Primary-Green, #22BD52);
-    font-family: Poppins;
-    font-size: 11px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 150%;
-    text-decoration-line: underline;
-    text-decoration-style: solid;
-    text-decoration-skip-ink: auto;
-    text-decoration-thickness: auto;
-    text-underline-offset: auto;
-    text-underline-position: from-font;
-    background: none;
-    border: none;
-    cursor: pointer;
-    margin-left: 8px;
-    padding: 0;
-    
-    &:hover {
-      color: #1a8f3f;
-    }
-  }
-
-  // Individual field edit popup styling
-  .field-edit-popup {
-    width: 100%;
-    height: 100%;
-    background: #FFF;
-    border-radius: 24px;
-    display: flex;
-    flex-direction: column;
+  .popup-form {
+    padding: 24px;
+    flex: 1;
     overflow: hidden;
-    max-height: 500px !important; // Ensure modal doesn't exceed this height
-    min-height: 500px !important; // Ensure modal doesn't shrink below this height
 
-          .popup-header {
-        padding: 24px 24px 0 24px;
-        flex-shrink: 0; // Prevent header from shrinking
-        height: 80px !important; // Fixed height for header
-        min-height: 80px !important; // Ensure minimum height is also enforced
-        max-height: 80px !important; // Ensure maximum height is also enforced
-        overflow: hidden !important; // Ensure overflow is hidden
-        display: flex !important; // Ensure flex display is enforced
-        flex-direction: column !important; // Ensure column direction is enforced
-        justify-content: center !important; // Ensure content is centered
-        align-items: flex-start !important; // Ensure content starts from left
-
-        .popup-title {
-          color: #222;
-          font-family: Poppins;
-          font-size: 20px;
-          font-style: normal;
-          font-weight: 500;
-          line-height: 130%;
-          margin: 0;
-        }
-      }
-
-    .popup-form {
-      padding: 24px;
+    &.popup-form-flex {
+      overflow: hidden;
       flex: 1;
-      overflow: hidden; // Prevent overflow
+      min-height: 0;
+    }
 
-      .form-group {
-        margin-bottom: 20px;
+    .form-group {
+      margin-bottom: 20px;
 
-        label {
-          color: var(--Gray-700, #344054);
+      label {
+        color: var(--Gray-700, #344054);
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 20px;
+        margin-bottom: 8px;
+        display: block;
+
+        .mandatory {
+          color: #FF0004;
           font-family: Poppins;
           font-size: 12px;
           font-style: normal;
           font-weight: 500;
           line-height: 20px;
-          margin-bottom: 8px;
-          display: block;
+        }
+      }
 
-          .mandatory {
-            color: #FF0004;
-            font-family: Poppins;
-            font-size: 12px;
-            font-style: normal;
-            font-weight: 500;
-            line-height: 20px;
-          }
+      .form-input,
+      ::ng-deep .p-dropdown,
+      ::ng-deep .p-calendar {
+        display: flex;
+        height: 40px;
+        padding: 8px 12px 8px 14px;
+        align-items: center;
+        gap: 8px;
+        flex: 1 0 0;
+        border: 1px solid #D0D5DD;
+        border-radius: 8px;
+        background: #FFF;
+        font-family: Poppins;
+        font-size: 14px;
+        line-height: 20px;
+
+        &:focus {
+          border-color: #22BD52;
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+        }
+      }
+
+      ::ng-deep .p-dropdown {
+        .p-dropdown-label {
+          padding: 0;
+        }
+      }
+
+      ::ng-deep .p-calendar {
+        .p-inputtext {
+          border: none;
+          padding: 0;
+          height: auto;
+          background: transparent;
+        }
+      }
+    }
+  }
+
+  .popup-footer {
+    padding: 0 24px 24px 24px;
+    display: flex;
+    flex-shrink: 0;
+    justify-content: space-between;
+    gap: 12px;
+    height: 80px !important;
+    min-height: 80px !important;
+    max-height: 80px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    &.popup-footer-no-shrink {
+      flex-shrink: 0;
+    }
+
+    .btn-cancel {
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      background: #FFF;
+      width: 128px;
+      height: 35px;
+      color: var(--Primary-Green, #22BD52);
+      font-family: Poppins;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: #f0fdf4;
+        border-color: #16a34a;
+      }
+    }
+
+    .btn-update {
+      border-radius: 34px;
+      border: 1px solid #22BD52;
+      background: #22BD52;
+      width: 138px;
+      height: 35px;
+      color: #FFF;
+      font-family: Poppins;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: #16a34a;
+        border-color: #15803d;
+      }
+    }
+  }
+}
+
+
+.skills-section {
+  .skills-title {
+    color: var(--Gray-700, #344054);
+    font-family: Poppins;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+    margin-bottom: 20px;
+  }
+
+  &.skills-section-flex {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .skill-loading-indicator {
+    padding: 10px;
+    text-align: center;
+    color: #666;
+
+    .pi-spinner {
+      margin-right: 8px;
+    }
+  }
+
+  .skills-list {
+    &.skills-list-scrollable {
+      overflow-y: auto;
+      max-height: 271px;
+      padding-right: 8px;
+      flex: 1;
+    }
+
+    .skill-label-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: center;
+
+      .form-label {
+        color: var(--Gray-700, #344054);
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 20px;
+        margin: 0;
+        flex: 1;
+
+        &.experience-label-flex {
+          flex: 1;
+        }
+
+        .mandatory {
+          color: #FF0004;
+          font-family: Poppins;
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: 20px;
+        }
+      }
+
+      .experience-label-flex {
+        flex: 1;
+      }
+
+      .experience-label-flex-03 {
+        flex: 0.3;
+      }
+    }
+
+    .skill-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: center;
+
+      .skill-field {
+        flex: 1;
+
+        &.skill-field-flex {
+          flex: 1;
+        }
+
+        &.skill-field-flex-03 {
+          flex: 0.3;
         }
 
         .form-input,
-        ::ng-deep .p-dropdown,
-        ::ng-deep .p-calendar {
+        .skill-experience-input {
           display: flex;
-          height: 40px;
+          height: 34px;
           padding: 8px 12px 8px 14px;
           align-items: center;
           gap: 8px;
@@ -1862,6 +2069,7 @@
           font-family: Poppins;
           font-size: 14px;
           line-height: 20px;
+          width: 100%;
 
           &:focus {
             border-color: #22BD52;
@@ -1870,136 +2078,11 @@
           }
         }
 
-        ::ng-deep .p-dropdown {
-          .p-dropdown-label {
-            padding: 0;
-          }
-        }
 
-        ::ng-deep .p-calendar {
-          .p-inputtext {
-            border: none;
-            padding: 0;
-            height: auto;
-            background: transparent;
-          }
-        }
-      }
-    }
-
-    .popup-footer {
-      padding: 0 24px 24px 24px;
-      display: flex;
-      flex-shrink: 0; // Prevent footer from shrinking
-      justify-content: space-between;
-      gap: 12px;
-      height: 80px !important; // Fixed height for footer
-      min-height: 80px !important; // Ensure minimum height is also enforced
-      max-height: 80px !important; // Ensure maximum height is also enforced
-      overflow: hidden !important; // Ensure overflow is hidden
-      display: flex !important; // Ensure flex display is enforced
-      flex-direction: row !important; // Ensure row direction is enforced
-      align-items: center !important; // Ensure content is centered
-      justify-content: space-between !important; // Ensure buttons are spaced apart
-
-      .btn-cancel {
-        border-radius: 34px;
-        border: 1px solid var(--Primary-Green, #22BD52);
-        background: #FFF;
-        width: 128px;
-        height: 35px;
-        color: var(--Primary-Green, #22BD52);
-        font-family: Poppins;
-        font-size: 14px;
-        font-style: normal;
-        font-weight: 500;
-        line-height: normal;
-        cursor: pointer;
-        transition: all 0.2s ease;
-
-        &:hover {
-          background: #f0fdf4;
-          border-color: #16a34a;
-        }
-      }
-
-      .btn-update {
-        border-radius: 34px;
-        border: 1px solid #22BD52;
-        background: #22BD52;
-        width: 138px;
-        height: 35px;
-        color: #FFF;
-        font-family: Poppins;
-        font-size: 14px;
-        font-style: normal;
-        font-weight: 500;
-        line-height: normal;
-        cursor: pointer;
-        transition: all 0.2s ease;
-
-        &:hover {
-          background: #16a34a;
-          border-color: #15803d;
-        }
-      }
-    }
-  }
-
-  // Skills section styling within modals
-  .skills-section {
-    .skills-title {
-      color: var(--Gray-700, #344054);
-      font-family: Poppins;
-      font-size: 16px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: 20px;
-      margin-bottom: 20px;
-    }
-
-    .skills-list {
-      .skill-label-row {
-        display: flex;
-        gap: 16px;
-        margin-bottom: 16px;
-        align-items: center;
-
-        .form-label {
-          color: var(--Gray-700, #344054);
-          font-family: Poppins;
-          font-size: 12px;
-          font-style: normal;
-          font-weight: 500;
-          line-height: 20px;
-          margin: 0;
-          flex: 1;
-
-          .mandatory {
-            color: #FF0004;
-            font-family: Poppins;
-            font-size: 12px;
-            font-style: normal;
-            font-weight: 500;
-            line-height: 20px;
-          }
-        }
-      }
-
-      .skill-row {
-        display: flex;
-        gap: 16px;
-        margin-bottom: 16px;
-        align-items: center;
-
-        .skill-field {
-          flex: 1;
-
-          // Style for input fields within skills
-          .form-input,
-          .skill-experience-input {
+        ::ng-deep app-custom-dropdown {
+          .p-dropdown {
             display: flex;
-            height: 34px;
+            height: 40px;
             padding: 8px 12px 8px 14px;
             align-items: center;
             gap: 8px;
@@ -2007,10 +2090,6 @@
             border: 1px solid #D0D5DD;
             border-radius: 8px;
             background: #FFF;
-            font-family: Poppins;
-            font-size: 14px;
-            line-height: 20px;
-            width: 100%;
 
             &:focus {
               border-color: #22BD52;
@@ -2018,109 +2097,90 @@
               box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
             }
           }
+        }
 
-          // Style for custom dropdown within skills
-          ::ng-deep app-custom-dropdown {
-            .p-dropdown {
-              display: flex;
-              height: 40px;
-              padding: 8px 12px 8px 14px;
-              align-items: center;
-              gap: 8px;
-              flex: 1 0 0;
-              border: 1px solid #D0D5DD;
-              border-radius: 8px;
-              background: #FFF;
+        &.checkbox-field {
+          display: flex;
+          align-items: center;
+          gap: 8px;
 
-              &:focus {
-                border-color: #22BD52;
-                outline: none;
-                box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
-              }
-            }
-          }
-
-          &.checkbox-field {
+          .primary-checkbox {
+            color: var(--Gray-700, #344054);
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 20px;
+            margin: 0;
             display: flex;
             align-items: center;
             gap: 8px;
+            cursor: pointer;
 
-            .primary-checkbox {
-              color: var(--Gray-700, #344054);
-              font-family: Poppins;
-              font-size: 12px;
-              font-style: normal;
-              font-weight: 400;
-              line-height: 20px;
-              margin: 0;
-              display: flex;
-              align-items: center;
-              gap: 8px;
+            input[type="checkbox"],
+            .checkbox-input {
+              margin: 10px;
               cursor: pointer;
-
-              input[type="checkbox"] {
-                margin: 0;
-                cursor: pointer;
-              }
             }
-          }
-
-          &.action-field {
-            flex: 0.3;
-            display: flex;
-            justify-content: center;
           }
         }
 
-        .delete-btn {
-          background: none;
-          border: none;
-          outline: none;
-          cursor: pointer;
-          color: #dc3545;
-          padding: 4px;
-          border-radius: 4px;
-          transition: all 0.2s ease;
-
-          &:hover {
-            background: #f8d7da;
-          }
-
-          i {
-            font-size: 14px;
-          }
+        &.action-field {
+          flex: 0.3;
+          display: flex;
+          justify-content: center;
         }
       }
 
-      .add-more-skill-btn {
-        border-radius: 34px;
-        border: 1px solid var(--Primary-Green, #22BD52);
-        background: #FFF;
-        width: 140px;
-        height: 29px;
-        color: var(--Primary-Green, #22BD52);
-        font-family: Poppins;
-        font-size: 12px;
-        font-style: normal;
-        font-weight: 500;
-        line-height: 20px;
+      .delete-btn {
+        background: none;
+        border: none;
+        outline: none;
         cursor: pointer;
+        color: #dc3545;
+        padding: 4px;
+        border-radius: 4px;
         transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        margin-top: 16px;
 
         &:hover {
-          background: #f0fdf4;
-          border-color: #16a34a;
+          background: #f8d7da;
+        }
+
+        i {
+          font-size: 14px;
         }
       }
     }
-  }
 
-// Filter Section Styling
+    .add-more-skill-btn {
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      background: #FFF;
+      width: 140px;
+      height: 29px;
+      color: var(--Primary-Green, #22BD52);
+      font-family: Poppins;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 16px;
+
+      &:hover {
+        background: #f0fdf4;
+        border-color: #16a34a;
+      }
+    }
+  }
+}
+
+
 .filters-section {
   display: flex;
   gap: 16px;
@@ -2134,9 +2194,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  
+
   &:last-child {
-    margin-left: auto; // Push the sort section to the right
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2154,7 +2214,7 @@
   white-space: nowrap;
 }
 
-// Custom Dropdown Styling to match the second image
+
 ::ng-deep app-custom-dropdown {
   .p-dropdown {
     border-radius: 24px;
@@ -2164,7 +2224,7 @@
     height: 29px;
     transition: all 0.2s ease;
     box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-    
+
     .p-dropdown-label {
       font-family: Poppins;
       font-size: 12px;
@@ -2173,30 +2233,30 @@
       line-height: 130%;
       color: var(--Gray-500, #667085);
       padding: 4px 12px;
-      
+
       &.p-placeholder {
         color: var(--Gray-500, #667085);
       }
     }
-    
+
     .p-dropdown-trigger {
       width: 20px;
       color: #000;
-      
+
       .p-dropdown-trigger-icon {
         font-size: 12px;
       }
     }
-    
+
     &:hover {
       border-color: var(--Primary-Green, #22BD52);
     }
-    
+
     &:focus {
       border-color: var(--Primary-Green, #22BD52);
       box-shadow: 0 0 0 2px rgba(34, 189, 82, 0.1);
     }
-    
+
     &.p-focus {
       border-color: var(--Primary-Green, #22BD52);
       box-shadow: 0 0 0 2px rgba(34, 189, 82, 0.1);
@@ -2204,7 +2264,7 @@
   }
 }
 
-// Original Pagination Container Styling
+
 .inline-pagination-container {
   display: flex;
   justify-content: center;
@@ -2212,7 +2272,7 @@
   padding: 16px;
 }
 
-// Save Button Footer Styles
+
 .fixed-footer-btns {
   position: fixed;
   left: 0;
@@ -2245,12 +2305,12 @@
   }
 }
 
-// Add bottom margin to prevent content from being hidden behind fixed footer
+
 .view-user-profile-container {
   margin-bottom: 4.5rem;
 }
 
-// Specific styles for the Save button
+
 .right-btns .btn.btn-success {
   width: 140px !important;
   min-height: 36px !important;
@@ -2263,7 +2323,7 @@
   }
 }
 
-// Calendar panel override to ensure it's visible outside modal
+
 ::ng-deep .calendar-panel-override {
   z-index: 9999 !important;
   position: fixed !important;
@@ -2277,7 +2337,7 @@
   max-height: none !important;
 }
 
-// Ensure the calendar popup is not constrained by parent containers
+
 ::ng-deep .p-datepicker {
   z-index: 9999 !important;
   position: fixed !important;
@@ -2287,7 +2347,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
 }
 
-// Override any parent overflow constraints
+
 ::ng-deep .p-dialog-content {
   overflow: visible !important;
 }
@@ -2304,27 +2364,27 @@
   overflow: visible !important;
 }
 
-// Calendar styling to ensure proper display
+
 ::ng-deep .p-calendar {
   width: 100%;
-  
+
   .p-inputtext {
     border-radius: 8px !important;
     padding: 8px 12px !important;
     font-family: Poppins !important;
     font-size: 14px !important;
-    
+
     &:focus {
       border-color: var(--Primary-Green, #22BD52) !important;
       box-shadow: 0 0 0 2px rgba(34, 189, 82, 0.1) !important;
     }
   }
-  
+
   .p-button {
     background: #FFF !important;
     color: var(--Primary-Green, #22BD52) !important;
     border-radius: 8px !important;
-    
+
     &:hover {
       background: var(--Primary-Green, #22BD52) !important;
       color: #FFF !important;
@@ -2332,31 +2392,31 @@
   }
 }
 
-// Calendar panel styling
+
 ::ng-deep .p-datepicker {
   z-index: 9999 !important;
   border: 1px solid #ddd !important;
   border-radius: 8px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
   background: #FFF !important;
-  
+
   .p-datepicker-header {
     border-bottom: 1px solid #eee !important;
     padding: 12px !important;
   }
-  
+
   .p-datepicker-calendar {
     padding: 12px !important;
-    
+
     th {
       padding: 8px !important;
       font-weight: 500 !important;
       color: #666 !important;
     }
-    
+
     td {
       padding: 4px !important;
-      
+
       .p-datepicker-day {
         border-radius: 4px !important;
         padding: 8px !important;
@@ -2365,11 +2425,11 @@
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        
+
         &:hover {
           background: #f0f0f0 !important;
         }
-        
+
         &.p-highlight {
           background: var(--Primary-Green, #22BD52) !important;
           color: #FFF !important;
@@ -2377,11 +2437,11 @@
       }
     }
   }
-  
+
   .p-datepicker-footer {
     border-top: 1px solid #eee !important;
     padding: 12px !important;
-    
+
     .p-button {
       margin: 0 4px !important;
       padding: 6px 12px !important;
@@ -2391,7 +2451,7 @@
   }
 }
 
-// Ensure modal content allows calendar to display
+
 ::ng-deep .p-dialog-content {
   overflow: visible !important;
 }
@@ -2408,7 +2468,7 @@
   overflow: visible !important;
 }
 
-// Ensure calendar popup is visible
+
 ::ng-deep .p-calendar-panel {
   z-index: 9999 !important;
   position: absolute !important;
@@ -2419,7 +2479,7 @@
   opacity: 1 !important;
 }
 
-// Override any PrimeNG calendar hiding
+
 ::ng-deep .p-datepicker {
   z-index: 9999 !important;
   position: absolute !important;
@@ -2432,24 +2492,24 @@
   border-radius: 8px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
   background: #FFF !important;
-  
+
   .p-datepicker-header {
     border-bottom: 1px solid #eee !important;
     padding: 12px !important;
   }
-  
+
   .p-datepicker-calendar {
     padding: 12px !important;
-    
+
     th {
       padding: 8px !important;
       font-weight: 500 !important;
       color: #666 !important;
     }
-    
+
     td {
       padding: 4px !important;
-      
+
       .p-datepicker-day {
         border-radius: 4px !important;
         padding: 8px !important;
@@ -2458,11 +2518,11 @@
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        
+
         &:hover {
           background: #f0f0f0 !important;
         }
-        
+
         &.p-highlight {
           background: var(--Primary-Green, #22BD52) !important;
           color: #FFF !important;
@@ -2470,11 +2530,11 @@
       }
     }
   }
-  
+
   .p-datepicker-footer {
     border-top: 1px solid #eee !important;
     padding: 12px !important;
-    
+
     .p-button {
       margin: 0 4px !important;
       padding: 6px 12px !important;
@@ -2484,23 +2544,25 @@
   }
 }
 
-// Skills section styling
+
 .skills-item {
   .detail-label-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 8px;
-    
+
     .detail-label {
       font-weight: 500;
       color: var(--Gray-700, #344054);
       font-family: Poppins;
       font-size: 14px;
     }
-    
+
     .detail-action {
-      .add-field-btn, .edit-field-btn {
+
+      .add-field-btn,
+      .edit-field-btn {
         color: var(--Success-Primary, #0FBB00);
         font-family: Poppins;
         font-size: 11px;
@@ -2516,14 +2578,14 @@
         border: none;
         cursor: pointer;
         padding: 0;
-        
+
         &:hover {
           color: var(--Primary-Green, #22BD52);
         }
       }
     }
   }
-  
+
   .skills-grid {
     display: flex;
     flex-wrap: wrap;
@@ -2533,7 +2595,7 @@
     max-width: 100%;
     margin: 0;
     padding: 0;
-    
+
     .skill-chip {
       display: flex;
       align-items: center;
@@ -2547,7 +2609,7 @@
       background: var(--Gray-Background, #F4F4F4);
       position: relative;
       padding-right: 50px;
-      
+
       .skill-name {
         color: var(--Text-Paragraph, #444);
         font-family: 'Poppins', sans-serif;
@@ -2558,7 +2620,7 @@
         white-space: nowrap;
         text-align: center;
       }
-      
+
       .skill-exp {
         width: 34px;
         height: 22px;
@@ -2583,4 +2645,3 @@
     }
   }
 }
-

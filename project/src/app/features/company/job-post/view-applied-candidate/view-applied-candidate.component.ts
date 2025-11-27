@@ -302,7 +302,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   ];
   pushToNextRoundTooltip: string = "Will be enabled for 'Reject' or 'Not Shortlisted' Candidates!";
   manuallyShortlistedUserIds: Set<string> = new Set();
-  private skillMap: Map<string, any> = new Map();
   expandedSkillsCandidates: Set<any> = new Set();
   currentMenuModel: any[] = [];
   isMenuOpen: boolean = false;
@@ -501,11 +500,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     });
     this.checkCreditBalance()
     this.confirmSchedule();
-    if (this.masterData?.skills) {
-      this.skillMap = new Map(
-        this.masterData.skills.map((s: any) => [s.skillName.toLowerCase().trim(), s])
-      );
-    }
+      // Skill mapping removed - now handled by SkillCacheService
   }
   ngOnChanges(changes: SimpleChanges) {
     if (changes['jobData'] && changes['jobData'].currentValue && this.masterData?.cities?.length > 0) {
@@ -1125,60 +1120,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }, 200);
     }
   }
-  private testSkillsMatching() {
-    const testSkills = [
-      'Angular', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Python',
-      'fu ad', 'presto', 'premiere pro', 'console', 'check', 'what', 'getting'
-    ];
-    testSkills.forEach(skill => {
-      let bestMatch: any = null;
-      let bestConfidence = 0;
-      for (const s of this.masterData?.skills || []) {
-        const masterSkillName = s.skillName?.toLowerCase() || '';
-        const parsedSkillName = skill.toLowerCase();
-        let confidence = 0;
-        if (masterSkillName === parsedSkillName) {
-          confidence = 100;
-        }
-        else if (confidence === 0) {
-          const cleanMasterName = masterSkillName.replace(/[^a-z0-9\s]/g, ' ').trim();
-          const cleanParsedName = parsedSkillName.replace(/[^a-z0-9\s]/g, ' ').trim();
-          if (cleanMasterName === cleanParsedName && cleanMasterName.length > 0) {
-            confidence = 95;
-          }
-        }
-        else if (confidence === 0) {
-          const lengthDiff = Math.abs(masterSkillName.length - parsedSkillName.length);
-          const maxLength = Math.max(masterSkillName.length, parsedSkillName.length);
-          const lengthRatio = lengthDiff / maxLength;
-          if (lengthRatio <= 0.3) {
-            if (masterSkillName.includes(parsedSkillName) || parsedSkillName.includes(masterSkillName)) {
-              confidence = Math.round(90 - (lengthRatio * 100));
-            }
-          }
-        }
-        else if (confidence === 0) {
-          const masterWords = masterSkillName.split(/\s+/).filter((w: string) => w.length > 2);
-          const parsedWords = parsedSkillName.split(/\s+/).filter((w: string) => w.length > 2);
-          if (masterWords.length > 1 || parsedWords.length > 1) {
-            const commonWords = masterWords.filter((mw: string) => parsedWords.some((pw: string) =>
-              mw === pw || (mw.length > 3 && pw.length > 3 && (mw.includes(pw) || pw.includes(mw)))
-            ));
-            if (commonWords.length > 0 && commonWords.length >= Math.min(masterWords.length, parsedWords.length) * 0.7) {
-              confidence = Math.round(60 + (commonWords.length / Math.max(masterWords.length, parsedWords.length)) * 20);
-            }
-          }
-        }
-        if (confidence > bestConfidence) {
-          bestConfidence = confidence;
-          bestMatch = s;
-        }
-      }
-      if (bestMatch && bestConfidence >= 60) {
-      } else {
-      }
-    });
-  }
   get countries() {
     return (this.masterData?.countries ?? [])
       .filter((c: any) => ALLOWED_COUNTRIES.includes(c.countryName))
@@ -1281,52 +1222,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       formArray.push(this.createKeySkillFormArray());
     }
   }
-  getFilteredSkills(index: number): { skillID: string; skillName: string }[] {
-    const formArray = this.keySkillsFormArray;
-    if (!formArray || !formArray.controls || index >= formArray.controls.length) {
-      return [];
-    }
-    const masterSkills = this.masterData?.skills || [];
-    const currentSkillControl = formArray.controls[index];
-    if (!currentSkillControl) {
-      return [];
-    }
-    const currentSkillID = currentSkillControl.get('skillID')?.value;
-    const currentSkillName = currentSkillControl.get('skillName')?.value;
-    const allSkills = masterSkills.map((skill: any) => ({
-      skillID: skill.skillID?.toString() || '',
-      skillName: skill.skillName?.trim() || ''
-    })).filter(skill => skill.skillName);
-    const customSkills: { skillID: string; skillName: string }[] = formArray.controls
-      .map((control, idx) => {
-        const skillID = control.get('skillID')?.value;
-        const skillName = control.get('skillName')?.value;
-        if (skillName && (skillID?.toString().startsWith('custom_') || !skillID)) {
-          return {
-            skillID: skillID?.toString().startsWith('custom_') ? skillID : `custom_${idx}`,
-            skillName: skillName
-          };
-        }
-        return null;
-      })
-      .filter((skill): skill is { skillID: string; skillName: string } => skill !== null);
-    const combinedSkills = [...allSkills, ...customSkills];
-    const selectedSkillIDs = formArray.controls
-      .map((control, idx) => idx !== index ? control.get('skillID')?.value : null)
-      .filter(id => id && id !== '');
-    let filteredSkills = combinedSkills.filter(skill =>
-      skill && (!selectedSkillIDs.includes(skill.skillID) || skill.skillID === currentSkillID)
-    );
-    if (currentSkillName && !filteredSkills.find(s => s && s.skillName === currentSkillName)) {
-      filteredSkills.unshift({
-        skillID: currentSkillID || `custom_${index}`,
-        skillName: currentSkillName
-      });
-    }
-    if (index < 3) {
-    }
-    return filteredSkills;
-  }
   getSkillDisplayName(skill: any): string {
     if (skill?.skillName) {
       return skill.skillName;
@@ -1361,15 +1256,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       formControl.setValue(e.target.valueAsNumber)
       formControl.updateValueAndValidity();
     }, 100)
-  }
-  private filterValidSkills(inputSkills: string): string[] {
-    const skillsArray = inputSkills.split(',').map(skill => skill.trim().toLowerCase());
-    return skillsArray.map(inputSkill => {
-      const match = this.masterData.skills.find(s =>
-        s.skillName.toLowerCase().includes(inputSkill)
-      );
-      return match ? match.skillName : null;
-    }).filter(skill => skill !== null) as any;
   }
   setCities(stateId: any): void {
     this.cities = this.masterData?.cities
@@ -1603,15 +1489,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         const skillName = skill.skillName || '';
         const yearsOfExperience = parseInt(skill.yearsOfExperience) || 0;
         const monthsOfExperience = parseInt(skill.monthsOfExperience) || 0;
-        if (skillID === 0 && skillName) {
-          const masterSkill = this.masterData?.skills?.find(s =>
-            s.skillName?.toLowerCase() === skillName.toLowerCase()
-          );
-          if (masterSkill) {
-            skillID = masterSkill.skillID;
-          } else {
-          }
-        }
+        // Skill ID resolution is now handled by hb-skill-dropdown component
         return {
           userSkillID: 0,
           skillName: skillName,
@@ -4560,44 +4438,22 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (!formArray || !formArray.controls[index]) {
       return;
     }
-    if (event?.isNew) {
-      try {
-        const newSkill = await this.newSkillUtilService.addSkillAndUpdateMasterData(event.label, this.loginData);
-        if (newSkill) {
-          const skillControl = formArray.controls[index];
-          const skillObject = {
-            skillID: newSkill.skillID.toString(),
-            skillName: newSkill.skillName
-          };
-          skillControl.get('skillID')?.setValue(skillObject);
-          skillControl.get('skillName')?.setValue(newSkill.skillName);
-          this.updateSkillsListWithNewSkill(newSkill);
-          this.cd.detectChanges();
-          setTimeout(() => {
-            this.cd.detectChanges();
-          }, 100);
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: `Skill "${newSkill.skillName}" added successfully.`,
-            life: 3000
-          });
-        }
-      } catch (error) {
-        console.error('Failed to add new skill:', error);
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to add new skill. Please try again.',
-          life: 3000
-        });
-      }
-    } else {
-      const skillName = event?.skillName || event?.label || '';
-      const skillID = event?.skillID || event?.value || '';
+    const skillName = event?.skillName || '';
+    const skillID = event?.skillID || event || '';
+    if (skillID && skillName) {
+      const skillObject = {
+        skillID: skillID.toString(),
+        skillName: skillName
+      };
+      formArray.controls[index].patchValue({
+        skillID: skillObject,
+        skillName: skillName
+      });
+      this.updateSkillsListWithNewSkill({ skillID: typeof skillID === 'number' ? skillID : parseInt(skillID), skillName });
+    } else if (skillID) {
       formArray.controls[index].patchValue({
         skillID: skillID,
-        skillName: skillName
+        skillName: event?.skillName || ''
       });
     }
   }

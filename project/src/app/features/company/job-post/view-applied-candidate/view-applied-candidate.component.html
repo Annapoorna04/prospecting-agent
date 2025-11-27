@@ -858,17 +858,15 @@
           </div>
           <div *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index" class="skill-row">
             <div class="skill-field" style="flex:1;">
-              <app-custom-dropdown [options]="getFilteredSkills(pointIndex)"
-                [formControl]="getSkillFormControl(data, 'skillID')" [optionLabel]="'skillName'"
-                [optionValue]="'skillID'" [placeholder]="'Skill type'" [searchable]="true" [allowAddNew]="true"
-                (selectionChange)="onSkillChange($event, pointIndex)"
-                [error]="!!(data.get('skillID')?.invalid && data.get('skillID')?.touched)">
-                <ng-template pTemplate="emptyfilter">
-                  <div class="no-results">
-                    <p>No skills found.</p>
-                  </div>
-                </ng-template>
-              </app-custom-dropdown>
+              <hb-skill-dropdown
+                [selectedOption]="getSkillFormControl(data, 'skillID')?.value"
+                [skillName]="getSkillFormControl(data, 'skillName')?.value"
+                [placeholder]="'Skill type'"
+                [allowAddNew]="true"
+                [createdBy]="loginData?.email || ''"
+                [error]="!!(data.get('skillID')?.invalid && data.get('skillID')?.touched)"
+                (selectionChange)="onSkillChange($event, pointIndex)">
+              </hb-skill-dropdown>
             </div>
 
             <div class="skill-field" style="flex:1;">

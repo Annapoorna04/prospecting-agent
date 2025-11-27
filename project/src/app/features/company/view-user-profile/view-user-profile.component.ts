@@ -76,9 +76,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   isPhoneValid = false;
   loginData: any;
   filter: boolean = true;
-  dropdownOpen = false;
   currentIndex: number | null = null;
-  searchTerm: string = '';
   keySkillsFormGroup: any;
   states?: IState[] = [];
   cities?: ICity[] = [];
@@ -112,7 +110,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
   interviewRounds: any[] = []
   isImageChanged: boolean = false;
   imageData: any;
-  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   interviewStatusList = [
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Not Shortlisted', value: 'NotShortlisted' },
@@ -156,7 +153,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
   genderModalVisible: boolean = false;
   dobModalVisible: boolean = false;
   skillsModalVisible: boolean = false;
-  isAddingNewSkill: boolean = false;
   locationFormGroup: FormGroup;
   genderFormGroup: FormGroup;
   dobFormGroup: FormGroup;
@@ -1118,27 +1114,27 @@ export class ViewUserProfileComponent implements AfterViewInit {
     let formObject = { ...this.filterForm.value }
     formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null ? [] : [ this.filterForm.value.interviewType ]
     formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null ? [] : [ this.filterForm.value.interviewRound ]
-    
+
     let interviewStatusValue = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [ this.filterForm.value.interviewStatus ]
     formObject.interviewStatus = interviewStatusValue
-    
+
     formObject.userID = this.loginData.userID
-    
+
     this.jobPostService.getInterviews(formObject).subscribe({
       next: (data: any) => {
         this.paginationArray = []
         let allInterviews = data.data.interviewSearchData || [];
-        
-        if (formObject.interviewStatus && formObject.interviewStatus.length > 0 && 
-            formObject.interviewStatus[0] === 'Rescheduled' && allInterviews.length === 0) {
+
+        if (formObject.interviewStatus && formObject.interviewStatus.length > 0 &&
+          formObject.interviewStatus[ 0 ] === 'Rescheduled' && allInterviews.length === 0) {
           const allDataPayload = { ...formObject, interviewStatus: [] };
           this.jobPostService.getInterviews(allDataPayload).subscribe({
             next: (allData: any) => {
               const allInterviewsData = allData.data.interviewSearchData || [];
               this.interviewsList = allInterviewsData.filter((interview: any) => {
                 const status = String(interview?.status || '').trim();
-                return status === 'Rescheduled' || status === 'Reschedule' || 
-                       status.toLowerCase() === 'rescheduled' || status.toLowerCase() === 'reschedule';
+                return status === 'Rescheduled' || status === 'Reschedule' ||
+                  status.toLowerCase() === 'rescheduled' || status.toLowerCase() === 'reschedule';
               });
               this.totalRecords = this.interviewsList.length;
               const totalPages = Math.ceil(this.totalRecords / (formObject.pageSize || 10));
@@ -1156,7 +1152,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
           });
           return;
         }
-        
+
         this.interviewsList = allInterviews;
         this.totalRecords = data.data.totalRecords;
         for (let i = 1; i <= data.data.totalPages; i++) {
@@ -1333,49 +1329,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.selectedCountry = isdcode;
     this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
   }
-  onDropdownOpen(): void {
-    setTimeout(() => {
-      this.dropdownOpen = true;
-    }, 0);
-  }
-  onFilter(event: any): void {
-    this.searchTerm = event?.filter || '';
-  }
-  @HostListener('document:click', [ '$event' ])
-  async onOutsideClick(event: MouseEvent): Promise<void> {
-    const targetElement = event.target as HTMLElement;
-    const isInsideDropdown =
-      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
-      !!targetElement.closest('p-dropdown');
-    if (!isInsideDropdown && this.dropdownOpen) {
-      this.dropdownOpen = false;
-      await this.onDropdownClose(this.basicDetailsFormGroup);
-    }
-  }
-  onDropdownClose(targetFormGroup: FormGroup): void {
-    const search = (this.searchTerm || '').trim();
-    if (!search) return;
-    const alreadyExists = this.masterData.skills?.some(
-      (s: ISkill) => s.skillName.trim().toLowerCase() === search.toLowerCase()
-    );
-    if (!alreadyExists) {
-      this.newSkillUtilService
-        .addSkillAndUpdateMasterData(search, this.loginData)
-        .then((skill) => {
-          if (skill) {
-            targetFormGroup.get('userSkills')?.setValue(skill.skillID);
-            this.searchTerm = '';
-          }
-        })
-        .catch(() => {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to add skill.',
-          });
-        });
-    }
-  }
   get safeUserSkills(): any[] {
     return this.userSkills || [];
   }
@@ -1430,18 +1383,18 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
   getStatusDisplayName(statusName: any): string {
     if (!statusName) return '';
-    
+
     const statusStr = String(statusName).trim();
-    
+
     if (statusStr === 'Rescheduled' || statusStr === 'Reschedule') {
       return 'Rescheduled';
     }
-    
+
     const statusLower = statusStr.toLowerCase().replace(/\s+/g, '').replace(/-/g, '');
     if (statusLower === 'rescheduled' || statusLower === 'reschedule' || statusStr.toLowerCase().includes('reschedule')) {
       return 'Rescheduled';
     }
-    
+
     switch (statusStr) {
       case 'AppShortlisted':
       case 'Shortlisted':
@@ -1602,165 +1555,15 @@ export class ViewUserProfileComponent implements AfterViewInit {
     }
   }
   onSkillChange(event: any, index: number) {
-    if (event && event.isNew) {
-      this.handleNewSkillCreation(event.label, index);
-    } else if (event && event.skillID) {
+    // hb-skill-dropdown emits full skill object with skillID and skillName
+    if (event && event.skillID) {
       const formArray = this.skillsFormArray;
       if (formArray && formArray.at(index)) {
         const skillControl = formArray.at(index);
         skillControl.get('skillID')?.setValue(event.skillID.toString());
-        skillControl.get('skillName')?.setValue(event.skillName || event.label || '');
-      }
-    } else if (event && typeof event === 'object' && event.value) {
-      const formArray = this.skillsFormArray;
-      if (formArray && formArray.at(index)) {
-        const skillControl = formArray.at(index);
-        skillControl.get('skillID')?.setValue(event.value.toString());
-        skillControl.get('skillName')?.setValue(event.label || '');
-      }
-    } else {
-      const formArray = this.skillsFormArray;
-      if (formArray && formArray.at(index)) {
-        const skillControl = formArray.at(index);
-        const skill = this.masterData?.skills?.find((s: any) => s.skillID === event);
-        if (skill) {
-          skillControl.get('skillID')?.setValue(skill.skillID.toString());
-          skillControl.get('skillName')?.setValue(skill.skillName);
-        } else {
-          skillControl.get('skillID')?.setValue(event.toString());
-        }
+        skillControl.get('skillName')?.setValue(event.skillName || '');
       }
     }
-  }
-  private handleNewSkillCreation(skillName: string, index: number) {
-    const search = skillName.trim();
-    if (!search) {
-      return;
-    }
-    const alreadyExists = this.masterData?.skills?.some(
-      (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-    );
-    const alreadyInFormArray = this.skillsFormArray.controls.some((control, i) => {
-      if (i === index) return false;
-      const skillID = control.get('skillID')?.value;
-      if (skillID) {
-        const skill = this.masterData?.skills?.find((s: any) => s.skillID === skillID);
-        return skill?.skillName?.toLowerCase() === search.toLowerCase();
-      }
-      return false;
-    });
-    if (alreadyInFormArray) {
-      this.toastService.add({
-        severity: 'warn',
-        summary: 'Duplicate Skill',
-        detail: `Skill "${search}" is already added. Please select a different skill.`,
-        life: 3000
-      });
-      return;
-    }
-    if (!alreadyExists) {
-      this.isAddingNewSkill = true;
-      this.saveNewSkill(search)
-        .then((newSkill) => {
-          if (newSkill) {
-            const skillControl = this.skillsFormArray.at(index);
-            if (skillControl) {
-              skillControl.get('skillID')?.setValue(newSkill.skillID.toString());
-              skillControl.get('skillName')?.setValue(newSkill.skillName);
-              if (this.masterData?.skills && !this.masterData.skills.find((s: any) => s.skillID === newSkill.skillID)) {
-                this.masterData.skills = [ ...(this.masterData.skills || []), {
-                  skillID: newSkill.skillID,
-                  skillName: newSkill.skillName
-                } ];
-              }
-            }
-            this.changeDetectorRef.detectChanges();
-            setTimeout(() => {
-              this.changeDetectorRef.detectChanges();
-            }, 100);
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: `Skill "${newSkill.skillName}" is now available.`,
-              life: 3000
-            });
-          }
-        })
-        .catch((error) => {
-          console.error('Error adding new skill:', error);
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: error || 'Add skill failed.',
-            life: 3000
-          });
-        })
-        .finally(() => {
-          this.isAddingNewSkill = false;
-        });
-      setTimeout(() => {
-        if (this.isAddingNewSkill) {
-          console.warn('Loading state timeout - forcing reset of isAddingNewSkill');
-          this.isAddingNewSkill = false;
-        }
-      }, 10000);
-    } else {
-      const existingSkill = this.masterData?.skills?.find(
-        (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-      );
-      if (existingSkill) {
-        const skillControl = this.skillsFormArray.at(index);
-        if (skillControl) {
-          skillControl.get('skillID')?.setValue(existingSkill.skillID.toString());
-          skillControl.get('skillName')?.setValue(existingSkill.skillName);
-        }
-        this.changeDetectorRef.detectChanges();
-      }
-    }
-  }
-  getFilteredSkills(index: number): { skillID: string; skillName: string }[] {
-    const formArray = this.skillsFormArray;
-    if (!formArray || !formArray.controls || index >= formArray.controls.length) {
-      return [];
-    }
-    const masterSkills = this.masterData?.skills || [];
-    const currentSkillControl = formArray.controls[ index ];
-    if (!currentSkillControl) {
-      return [];
-    }
-    const currentSkillID = currentSkillControl.get('skillID')?.value;
-    const currentSkillName = currentSkillControl.get('skillName')?.value;
-    const allSkills = masterSkills.map((skill: any) => ({
-      skillID: skill.skillID?.toString() || '',
-      skillName: skill.skillName?.trim() || ''
-    })).filter((skill: any) => skill.skillName);
-    const customSkills: { skillID: string; skillName: string }[] = formArray.controls
-      .map((control, idx) => {
-        const skillID = control.get('skillID')?.value;
-        const skillName = control.get('skillName')?.value;
-        if (skillName && (skillID?.toString().startsWith('custom_') || !skillID)) {
-          return {
-            skillID: skillID?.toString().startsWith('custom_') ? skillID : `custom_${idx}`,
-            skillName: skillName
-          };
-        }
-        return null;
-      })
-      .filter((skill): skill is { skillID: string; skillName: string } => skill !== null);
-    const combinedSkills = [ ...allSkills, ...customSkills ];
-    const selectedSkillIDs = formArray.controls
-      .map((control, idx) => idx !== index ? control.get('skillID')?.value : null)
-      .filter(id => id && id !== '');
-    let filteredSkills = combinedSkills.filter(skill =>
-      skill && (!selectedSkillIDs.includes(skill.skillID) || skill.skillID === currentSkillID)
-    );
-    if (currentSkillName && !filteredSkills.find(s => s && s.skillName === currentSkillName)) {
-      filteredSkills.unshift({
-        skillID: currentSkillID || `custom_${index}`,
-        skillName: currentSkillName
-      });
-    }
-    return filteredSkills;
   }
   initializeSkillsFormArray() {
     const formArray = this.skillsFormArray;
@@ -2218,23 +2021,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
       }
     });
   }
-  private refreshMasterDataForSkills(): void {
-    this.commonService.getMasterData().subscribe({
-      next: (masterData) => {
-        if (masterData?.skills) {
-          this.masterData.skills = masterData.skills;
-          this.store.dispatch(loadMasterDataAction({ masterData: { ...masterData } }));
-          this.initializeSkillsFormArray();
-          this.changeDetectorRef.detectChanges();
-        }
-      },
-      error: (error) => {
-        console.error('Error refreshing master data for skills:', error);
-      }
-    });
-  }
-  private ensureSkillNamesInFetchedData(): void {
-  }
+
   private ensureSkillNamesArePopulated(skills: any[]): any[] {
     return skills.map((skill: any) => {
       if (skill.skillName && skill.skillName.trim() !== '') {
@@ -2251,111 +2038,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
         ...skill,
         skillName: skill.skillName || `Unknown Skill (${skill.skillID})`
       };
-    });
-  }
-  async saveNewSkill(label: string): Promise<any> {
-    return new Promise((resolve, reject) => {
-      if (!label || !label.trim()) {
-        reject('Invalid skill name');
-        return;
-      }
-      const skillExists = this.masterData?.skills?.some(
-        (s: any) => s.skillName?.toLowerCase() === label.trim().toLowerCase()
-      );
-      if (skillExists) {
-        const existingSkill = this.masterData?.skills?.find(
-          (s: any) => s.skillName?.toLowerCase() === label.trim().toLowerCase()
-        );
-        resolve(existingSkill);
-        return;
-      }
-      const payload = {
-        skillName: label.trim(),
-        skillCategoryID: 0,
-        createdBy: this.loginData?.email || 'system',
-      };
-      this.loadingService.showLoading();
-      this.jobPostService.getAddSkill(payload).subscribe({
-        next: (response: any) => {
-          if (response?.success) {
-            if (response.data === false) {
-              this.commonService.getMasterData().subscribe({
-                next: (masterData) => {
-                  this.loadingService.hideLoading();
-                  const updatedSkills = masterData?.skills || [];
-                  const matchedSkill = updatedSkills.find(
-                    (e: any) => e?.skillName?.trim().toLowerCase() === label.trim().toLowerCase()
-                  );
-                  if (matchedSkill) {
-                    const skillWithName = {
-                      ...matchedSkill,
-                      skillName: matchedSkill.skillName || label.trim()
-                    };
-                    resolve(skillWithName);
-                  } else {
-                    const tempSkill = {
-                      skillID: Date.now(),
-                      skillName: label.trim(),
-                    };
-                    if (this.masterData?.skills) {
-                      this.masterData.skills = [ ...(this.masterData.skills || []), tempSkill ];
-                    }
-                    resolve(tempSkill);
-                  }
-                },
-                error: (error) => {
-                  this.loadingService.hideLoading();
-                  const tempSkill = {
-                    skillID: Date.now(),
-                    skillName: label.trim(),
-                  };
-                  resolve(tempSkill);
-                }
-              });
-              return;
-            }
-            const tempSkill = {
-              skillID: response.data?.skillID || Date.now(),
-              skillName: label.trim(),
-            };
-            if (this.masterData?.skills) {
-              this.masterData.skills = [ ...(this.masterData.skills || []), tempSkill ];
-            }
-            this.commonService.getMasterData().subscribe({
-              next: (masterData) => {
-                this.loadingService.hideLoading();
-                const updatedSkills = masterData?.skills || [];
-                const matchedSkill = updatedSkills.find(
-                  (e: any) => e?.skillName?.trim().toLowerCase() === label.trim().toLowerCase()
-                );
-                if (matchedSkill) {
-                  const skillWithName = {
-                    ...matchedSkill,
-                    skillName: matchedSkill.skillName || label.trim()
-                  };
-                  resolve(skillWithName);
-                } else {
-                  resolve(tempSkill);
-                }
-              },
-              error: (error) => {
-                this.loadingService.hideLoading();
-                console.error('Error refreshing master data:', error);
-                resolve(tempSkill);
-              }
-            });
-          } else {
-            this.loadingService.hideLoading();
-            console.error('saveNewSkill - API returned success: false:', response);
-            reject('Add skill failed.');
-          }
-        },
-        error: (error) => {
-          this.loadingService.hideLoading();
-          console.error('Error adding skill:', error);
-          reject(error?.error?.message || 'Failed to add skill.');
-        }
-      });
     });
   }
   onBack() {

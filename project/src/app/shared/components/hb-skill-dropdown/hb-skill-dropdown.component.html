@@ -1,0 +1,17 @@
+<app-custom-dropdown 
+  class="skill-dropdown" 
+  [ngClass]="{'error-border': error}"
+  [options]="getFilteredSkills()"
+  [selectedOption]="resolvedSelectedOption || selectedOption" 
+  [searchable]="true" 
+  [placeholder]="placeholder"
+  [optionLabel]="'skillName'" 
+  [optionValue]="'skillID'" 
+  [allowAddNew]="allowAddNew"
+  [customClass]="customClass"
+  [error]="error"
+  [disabled]="disabled"
+  (selectionChange)="onSelectionChange($event)"
+  (searchChange)="onSearchChange($event)">
+</app-custom-dropdown>
+

@@ -114,21 +114,27 @@
                            <div class="detail-row">
                               <div class="detail-label">Location:</div>
                               <div class="detail-value">
-                                 <ng-container *ngIf="fetchedData?.cityID || fetchedData?.stateID || fetchedData?.countryID">
+                                 <ng-container
+                                    *ngIf="fetchedData?.cityID || fetchedData?.stateID || fetchedData?.countryID">
                                     <ng-container *ngIf="fetchedData?.cityID">
-                                       {{ fetchedData.cityID | idToNamePipe : 'cityID' | async }}{{ fetchedData?.stateID ? ', ' : '' }}
+                                       {{ fetchedData.cityID | idToNamePipe : 'cityID' | async }}{{ fetchedData?.stateID
+                                       ? ', ' : '' }}
                                     </ng-container>
                                     <ng-container *ngIf="fetchedData?.stateID">
-                                       {{ fetchedData.stateID | idToNamePipe : 'stateID' | async }}{{ fetchedData?.countryID ? ', ' : '' }}
+                                       {{ fetchedData.stateID | idToNamePipe : 'stateID' | async }}{{
+                                       fetchedData?.countryID ? ', ' : '' }}
                                     </ng-container>
                                     <ng-container *ngIf="fetchedData?.countryID">
                                        {{ fetchedData.countryID | idToNamePipe : 'countryID' | async }}
                                     </ng-container>
                                  </ng-container>
-                                 <ng-container *ngIf="!fetchedData?.cityID && !fetchedData?.stateID && !fetchedData?.countryID">
-                                    <span *ngIf="fetchedData?.address; else locationAdd">{{ fetchedData?.address }}</span>
+                                 <ng-container
+                                    *ngIf="!fetchedData?.cityID && !fetchedData?.stateID && !fetchedData?.countryID">
+                                    <span *ngIf="fetchedData?.address; else locationAdd">{{ fetchedData?.address
+                                       }}</span>
                                     <ng-template #locationAdd>
-                                       <button type="button" class="add-field-btn" (click)="openLocationModal()">Add</button>
+                                       <button type="button" class="add-field-btn"
+                                          (click)="openLocationModal()">Add</button>
                                     </ng-template>
                                  </ng-container>
                               </div>
@@ -136,7 +142,8 @@
                            <div class="detail-row">
                               <div class="detail-label">Gender:</div>
                               <div class="detail-value">
-                                 <span *ngIf="fetchedData?.gender; else genderAdd">{{ getGenderDisplay(fetchedData?.gender) }}</span>
+                                 <span *ngIf="fetchedData?.gender; else genderAdd">{{
+                                    getGenderDisplay(fetchedData?.gender) }}</span>
                                  <ng-template #genderAdd>
                                     <button type="button" class="add-field-btn" (click)="openGenderModal()">Add</button>
                                  </ng-template>
@@ -145,7 +152,8 @@
                            <div class="detail-row">
                               <div class="detail-label">Date of Birth:</div>
                               <div class="detail-value">
-                                 <span *ngIf="fetchedData?.dateOfBirth; else dobAdd">{{ fetchedData?.dateOfBirth | date:'mediumDate' }}</span>
+                                 <span *ngIf="fetchedData?.dateOfBirth; else dobAdd">{{ fetchedData?.dateOfBirth |
+                                    date:'mediumDate' }}</span>
                                  <ng-template #dobAdd>
                                     <button type="button" class="add-field-btn" (click)="openDobModal()">Add</button>
                                  </ng-template>
@@ -156,16 +164,19 @@
                                  <div class="detail-label">Skills:</div>
                                  <div class="detail-action">
                                     <ng-container *ngIf="fetchedData?.userSkills?.length > 0; else skillsAdd">
-                                       <button type="button" class="edit-field-btn" (click)="openSkillsModal()">Edit</button>
+                                       <button type="button" class="edit-field-btn"
+                                          (click)="openSkillsModal()">Edit</button>
                                     </ng-container>
                                     <ng-template #skillsAdd>
-                                       <button type="button" class="add-field-btn" (click)="openSkillsModal()">Add</button>
+                                       <button type="button" class="add-field-btn"
+                                          (click)="openSkillsModal()">Add</button>
                                     </ng-template>
                                  </div>
                               </div>
                               <div class="skills-grid" *ngIf="fetchedData?.userSkills?.length > 0">
                                  <div *ngFor="let skill of fetchedData?.userSkills" class="skill-chip">
-                                    <span class="skill-name">{{ skill.skillName || (skill.skillID | idToNamePipe : "skillID" | async) || 'N/A' }}</span>
+                                    <span class="skill-name">{{ skill.skillName || (skill.skillID | idToNamePipe :
+                                       "skillID" | async) || 'N/A' }}</span>
                                     <span class="skill-exp">{{ getDisplayExperience(skill) }}</span>
                                  </div>
                               </div>
@@ -385,8 +396,7 @@
          <form [formGroup]="locationFormGroup" class="popup-form">
             <div class="form-group">
                <label for="location">Location<span class="mandatory">*</span></label>
-               <app-custom-dropdown [options]="formattedCity"
-                  [formControl]="locationIDControl" [optionLabel]="'name'"
+               <app-custom-dropdown [options]="formattedCity" [formControl]="locationIDControl" [optionLabel]="'name'"
                   [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true"
                   (selectionChange)="onLocationChange($event)">
                </app-custom-dropdown>
@@ -410,9 +420,8 @@
          <form [formGroup]="genderFormGroup" class="popup-form">
             <div class="form-group">
                <label for="gender">Gender<span class="mandatory">*</span></label>
-               <app-custom-dropdown [options]="gender" [formControl]="genderControl"
-                  [optionLabel]="'genderName'" [optionValue]="'genderName'" [placeholder]="'Select Gender'"
-                  [searchable]="false">
+               <app-custom-dropdown [options]="gender" [formControl]="genderControl" [optionLabel]="'genderName'"
+                  [optionValue]="'genderName'" [placeholder]="'Select Gender'" [searchable]="false">
                </app-custom-dropdown>
             </div>
          </form>
@@ -434,10 +443,10 @@
          <form [formGroup]="dobFormGroup" class="popup-form">
             <div class="form-group">
                <label for="dob">Date of Birth<span class="mandatory">*</span></label>
-               <p-calendar formControlName="dob" [showIcon]="true" dateFormat="dd/mm/yy"
-                  [showButtonBar]="true" [maxDate]="maxDate" placeholder="Select Date"
-                  [touchUI]="false" [inline]="false" (onShow)="onCalendarShow()" (onHide)="onCalendarHide()"
-                  [readonlyInput]="false" [showOnFocus]="true" [hideOnDateTimeSelect]="true">
+               <p-calendar formControlName="dob" [showIcon]="true" dateFormat="dd/mm/yy" [showButtonBar]="true"
+                  [maxDate]="maxDate" placeholder="Select Date" [touchUI]="false" [inline]="false"
+                  (onShow)="onCalendarShow()" (onHide)="onCalendarHide()" [readonlyInput]="false" [showOnFocus]="true"
+                  [hideOnDateTimeSelect]="true">
                </p-calendar>
             </div>
          </form>
@@ -449,85 +458,54 @@
    </p-dialog>
 
    <!-- Skills Modal -->
-   <p-dialog header="" [(visible)]="skillsModalVisible" [style]="{width: '800px', height: '500px'}"
+   <p-dialog header="" [(visible)]="skillsModalVisible" [style]="{width: '1100px', height: '500px'}"
       [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
       [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
-      <style>
-        .skills-modal .skills-list::-webkit-scrollbar {
-          width: 6px;
-        }
-        .skills-modal .skills-list::-webkit-scrollbar-track {
-          background: #f1f1f1;
-          border-radius: 3px;
-        }
-        .skills-modal .skills-list::-webkit-scrollbar-thumb {
-          background: #c1c1c1;
-          border-radius: 3px;
-        }
-        .skills-modal .skills-list::-webkit-scrollbar-thumb:hover {
-          background: #a8a8a8;
-        }
-        /* Ensure scrollbar is always visible */
-        .skills-modal .skills-list {
-          scrollbar-width: thin;
-          scrollbar-color: #c1c1c1 #f1f1f1;
-        }
-        /* Force scrollbar to show */
-        .skills-modal .skills-list::-webkit-scrollbar {
-          -webkit-appearance: none;
-          width: 6px;
-        }
-      </style>
-      <div class="field-edit-popup skills-modal" style="height: 500px; max-height: 500px; min-height: 500px; display: flex; flex-direction: column;">
-         <div class="popup-header" style="flex-shrink: 0;">
+      <div class="field-edit-popup skills-modal">
+         <div class="popup-header popup-header-no-shrink">
             <h2 class="popup-title">{{ fetchedData?.userSkills?.length > 0 ? 'Edit Skills' : 'Add Skills' }}</h2>
          </div>
-         <form [formGroup]="skillsFormGroup" class="popup-form" style="overflow: hidden; flex: 1; min-height: 0;">
-            <div class="skills-section" style="height: 100%; display: flex; flex-direction: column;">
+         <form [formGroup]="skillsFormGroup" class="popup-form popup-form-flex">
+            <div class="skills-section skills-section-flex">
                <h3 class="skills-title">Skills</h3>
-               
-               <!-- Loading indicator for adding new skills -->
-               <div *ngIf="isAddingNewSkill" class="skill-loading-indicator" style="padding: 10px; text-align: center; color: #666;">
-                  <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
-                  Adding new skill...
-               </div>
-               
-               <div class="skills-list" style="overflow-y: auto; max-height: 271px; padding-right: 8px; flex: 1;">
+
+               <div class="skills-list skills-list-scrollable">
                   <div class="skill-label-row skill-row">
-                     <label class="form-label experience-label" style="flex:1;">Skill Name<span class="mandatory">*</span></label>
-                     <label class="form-label experience-label" style="flex:1;">Experience (in years)<span class="mandatory">*</span></label>
-                     <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
-                     <span style="flex:1;"></span>
-                     <span style="flex:0.3;"></span>
+                     <label class="form-label experience-label experience-label-flex">Skill Name<span
+                           class="mandatory">*</span></label>
+                     <label class="form-label experience-label experience-label-flex">Experience (in years)<span
+                           class="mandatory">*</span></label>
+                     <label class="form-label experience-label experience-label-flex">Experience (in months)</label>
+                     <span class="experience-label-flex"></span>
+                     <span class="experience-label-flex-03"></span>
                   </div>
                   <div *ngFor="let skill of skillsFormArray.controls; let skillIndex = index" class="skill-row">
-                     <div class="skill-field" style="flex:1;">
-                        <app-custom-dropdown [options]="getFilteredSkills(skillIndex)"
-                           [formControl]="getSkillFormControl(skill, 'skillID')" [optionLabel]="'skillName'"
-                           [optionValue]="'skillID'" [placeholder]="'Skill type'" [searchable]="true"
-                           [allowAddNew]="true" (selectionChange)="onSkillChange($event, skillIndex)">
-                        </app-custom-dropdown>
+                     <div class="skill-field skill-field-flex">
+                        <hb-skill-dropdown [selectedOption]="getSkillFormControl(skill, 'skillID')?.value"
+                           [skillName]="getSkillFormControl(skill, 'skillName')?.value" [placeholder]="'Skill type'"
+                           [allowAddNew]="true" [createdBy]="loginData?.email || ''"
+                           (selectionChange)="onSkillChange($event, skillIndex)">
+                        </hb-skill-dropdown>
                      </div>
-                     <div class="skill-field" style="flex:1;">
+                     <div class="skill-field skill-field-flex">
                         <input type="number" [formControl]="getSkillFormControl(skill, 'yearsOfExperience')"
                            class="form-input skill-experience-input" appNumberRange [range]="'yearexperience'" [min]="0"
-                           [max]="80" (keypress)="setValue($event, skill.get('yearsOfExperience'))"
-                           placeholder="Years">
+                           [max]="80" (keypress)="setValue($event, skill.get('yearsOfExperience'))" placeholder="Years">
                      </div>
-                     <div class="skill-field" style="flex:1;">
+                     <div class="skill-field skill-field-flex">
                         <input type="number" [formControl]="getSkillFormControl(skill, 'monthsOfExperience')"
                            class="form-input skill-experience-input" appNumberRange [range]="'monthexperience'"
                            [min]="0" [max]="11" (keypress)="setValue($event, skill.get('monthsOfExperience'))"
                            placeholder="Months">
                      </div>
-                     <div class="skill-field checkbox-field" style="flex:1;">
+                     <div class="skill-field checkbox-field skill-field-flex">
                         <label class="primary-checkbox">
-                           <input type="checkbox" style="margin: 10px;"
+                           <input type="checkbox" class="checkbox-input"
                               [formControl]="getSkillFormControl(skill, 'isPrimary')" />
                            Primary skill
                         </label>
                      </div>
-                     <div class="skill-field action-field" style="flex:0.3;">
+                     <div class="skill-field action-field skill-field-flex-03">
                         <button type="button" class="delete-btn" (click)="removeSkillFromForm(skillIndex)"
                            *ngIf="skillsFormArray.length > 1">
                            <i class="pi pi-trash"></i>
@@ -538,7 +516,7 @@
                </div>
             </div>
          </form>
-         <div class="popup-footer" style="flex-shrink: 0;">
+         <div class="popup-footer popup-footer-no-shrink">
             <button type="button" class="btn-cancel" (click)="closeSkillsModal()">Cancel</button>
             <button type="button" class="btn-update" (click)="saveSkills()">Save</button>
          </div>

@@ -71,7 +71,7 @@
                            class="required">*</span></label>
                      <div class="p-inputgroup" style="display: flex; flex-direction: column; gap: 4px;">
                         <input id="street-address" class="w-100 input" placeholder="Enter street address"
-                           formControlName="address" (focus)="showSuggestionDropdown = true; handleAutoFillDetected()" 
+                           formControlName="address" (focus)="showSuggestionDropdown = true; handleAutoFillDetected()"
                            (blur)="hideDropdown(); handleAutoFillDetected()"
                            (input)="onInput($event, 'address'); onAddressAutoFill()" />
                         <div
@@ -120,7 +120,7 @@
                   <div class="form-group">
                      <label class="form-label">Pincode</label>
                      <input type="text" class="input" formControlName="postalCode" placeholder="Enter pincode"
-                        (input)="onInput($event, 'postalCode'); handleAutoFillDetected()" 
+                        (input)="onInput($event, 'postalCode'); handleAutoFillDetected()"
                         (focus)="handleAutoFillDetected()" (blur)="handleAutoFillDetected()" />
                   </div>
                </div>
@@ -149,11 +149,10 @@
                   <div *ngFor="let skill of userSkills; let i = index">
                      <div class="skill-row">
                         <div style="flex:1;">
-                           <app-custom-dropdown class="skill-dropdown" [options]="masterData?.skills ?? []"
-                              [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
-                              (selectionChange)="onSkillChange($event, i)" [allowAddNew]="true"
-                              [ngClass]="{'error-border': isSkillDuplicate(i)}">
-                           </app-custom-dropdown>
+                           <hb-skill-dropdown class="skill-dropdown" [selectedOption]="skill.skillID"
+                              [placeholder]="'Skill Name'" [allowAddNew]="true" [createdBy]="loginData?.email || ''"
+                              [error]="isSkillDuplicate(i)" (selectionChange)="onSkillChange($event, i)">
+                           </hb-skill-dropdown>
                         </div>
                         <div style="flex:1;">
                            <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions"

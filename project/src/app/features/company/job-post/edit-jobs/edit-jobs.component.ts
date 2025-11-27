@@ -5143,7 +5143,7 @@ export class EditJobsComponent implements OnInit {
     return duplicateCount > 1;
   }
   onRelevantSkillChange(event: any, index: number) {
-    const skillId = event?.skillID;
+    const skillId = event?.skillID || event;
     if (skillId) {
       const isDuplicate = this.relevantSkillsForRoundArray.controls.some((control, i) =>
         i !== index && control.get('skillID')?.value === skillId
@@ -5662,29 +5662,19 @@ export class EditJobsComponent implements OnInit {
     );
   }
   onRequiredSkillChange(event: any, index: number) {
-    if (event && event.isNew) {
-      this.addNewSkill('required', event.label, index).then(() => {
-        this.updateDuplicateErrorStates('required');
-      });
-    } else {
-      if (event && this.requiredSkills[ index ]) {
-        this.requiredSkills[ index ].skill.setValue(event);
-        this.clearDuplicateErrors('required', index);
-        this.updateDuplicateErrorStates('required');
-      }
+    if (event && this.requiredSkills[ index ]) {
+      const skillId = event?.skillID || event;
+      this.requiredSkills[ index ].skill.setValue(skillId);
+      this.clearDuplicateErrors('required', index);
+      this.updateDuplicateErrorStates('required');
     }
   }
   onDesiredSkillChange(event: any, index: number) {
-    if (event && event.isNew) {
-      this.addNewSkill('desired', event.label, index).then(() => {
-        this.updateDuplicateErrorStates('desired');
-      });
-    } else {
-      if (event && this.desiredSkills[ index ]) {
-        this.desiredSkills[ index ].skill.setValue(event);
-        this.clearDuplicateErrors('desired', index);
-        this.updateDuplicateErrorStates('desired');
-      }
+    if (event && this.desiredSkills[ index ]) {
+      const skillId = event?.skillID || event;
+      this.desiredSkills[ index ].skill.setValue(skillId);
+      this.clearDuplicateErrors('desired', index);
+      this.updateDuplicateErrorStates('desired');
     }
   }
   onNewSkillAdded(event: any, index: number) {

@@ -93,6 +93,7 @@ import { UserCertificateComponent } from './components/user-certificate/user-cer
 import { PostJobService } from '../features/company/job-post/post-job.service';
 import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
 import { CodingTestComponent } from './components/coding-test/coding-test.component';
+import { HbSkillDropdownComponent } from './components/hb-skill-dropdown/hb-skill-dropdown.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -166,7 +167,8 @@ import { CodingTestComponent } from './components/coding-test/coding-test.compon
     ChangePasswordComponent,
     AiHiringAssistantPopupComponent,
     UserCertificateComponent,
-    CodingTestComponent
+    CodingTestComponent,
+    HbSkillDropdownComponent
   ],
   imports: [
     FullCalendarModule,
@@ -279,7 +281,8 @@ import { CodingTestComponent } from './components/coding-test/coding-test.compon
     AiHiringAssistantPopupComponent,
     UserCertificateComponent,
     CodingTestComponent,
-    MonacoEditorModule
+    MonacoEditorModule,
+    HbSkillDropdownComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, PostJobService, provideNgxMask()]
 })

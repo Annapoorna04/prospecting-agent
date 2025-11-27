@@ -621,14 +621,14 @@
                                 <div class="skill-row">
                                     <div class="skill-column">
                                         <label class="form-label">Skill<span class="required">*</span></label>
-                                        <app-custom-dropdown [options]="getFilteredSkills(i, 'required')"
-                                            [selectedOption]="skill_ctrl.skill.value" [placeholder]="'Select Skill'"
-                                            [optionLabel]="'skillName'" [optionValue]="'skillID'" [searchable]="true"
-                                            [allowAddNew]="true" (selectionChange)="onRequiredSkillChange($event, i)"
-                                            (newValue)="onNewSkillAdded($event, i)"
-                                            (searchChange)="onSkillSearchChange($event, i, 'required')"
-                                            [ngClass]="{'error-border': isSkillDuplicate('required', i)}">
-                                        </app-custom-dropdown>
+                                        <hb-skill-dropdown
+                                            [selectedOption]="skill_ctrl.skill.value"
+                                            [placeholder]="'Select Skill'"
+                                            [allowAddNew]="true"
+                                            [createdBy]="loginData?.email || ''"
+                                            [error]="isSkillDuplicate('required', i)"
+                                            (selectionChange)="onRequiredSkillChange($event, i)">
+                                        </hb-skill-dropdown>
                                         <div *ngIf="isSkillDuplicate('required', i)" class="error-message">
                                             This skill is already added.
                                         </div>
@@ -682,14 +682,14 @@
                                 <div class="skill-row">
                                     <div class="skill-column">
                                         <label class="form-label">Skill<span class="required">*</span></label>
-                                        <app-custom-dropdown [options]="getFilteredSkills(i, 'desired')"
-                                            [selectedOption]="skill_ctrl.skill.value" [placeholder]="'Select Skill'"
-                                            [optionLabel]="'skillName'" [optionValue]="'skillID'" [searchable]="true"
-                                            [allowAddNew]="true" (selectionChange)="onDesiredSkillChange($event, i)"
-                                            (newValue)="onNewDesiredSkillAdded($event, i)"
-                                            (searchChange)="onSkillSearchChange($event, i, 'desired')"
-                                            [ngClass]="{'error-border': isSkillDuplicate('desired', i)}">
-                                        </app-custom-dropdown>
+                                        <hb-skill-dropdown
+                                            [selectedOption]="skill_ctrl.skill.value"
+                                            [placeholder]="'Select Skill'"
+                                            [allowAddNew]="true"
+                                            [createdBy]="loginData?.email || ''"
+                                            [error]="isSkillDuplicate('desired', i)"
+                                            (selectionChange)="onDesiredSkillChange($event, i)">
+                                        </hb-skill-dropdown>
                                         <div *ngIf="isSkillDuplicate('desired', i)" class="error-message">
                                             This skill is already added.
                                         </div>
@@ -897,13 +897,14 @@
                                         *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index"
                                         [formGroupName]="i">
                                         <td class="table-cell">
-                                            <app-custom-dropdown [options]="getFilteredRelevantSkills(i)"
+                                            <hb-skill-dropdown
                                                 [selectedOption]="skillRow.get('skillID')?.value"
+                                                [placeholder]="'Select Skill'"
+                                                [allowAddNew]="true"
+                                                [createdBy]="loginData?.email || ''"
+                                                [error]="hasDuplicateRelevantSkill(i)"
                                                 (selectionChange)="onRelevantSkillChange($event, i)"
-                                                [optionValue]="'skillID'" [optionLabel]="'skillName'"
-                                                [searchable]="true" placeholder="Select Skill"
-                                                [ngClass]="{'error-border': hasDuplicateRelevantSkill(i)}"
-                                                class="skill-dropdown-custom"></app-custom-dropdown>
+                                                class="skill-dropdown-custom"></hb-skill-dropdown>
                                             <small class="block text-danger" *ngIf="hasDuplicateRelevantSkill(i)">
                                                 This skill is already selected.
                                             </small>
@@ -1492,10 +1493,11 @@
                     (selectionChange)="onLocationFilterChange($event)" [clearOnSelect]="true"
                     styleClass="filter-dropdown">
                 </app-custom-dropdown>
-                <app-custom-dropdown [options]="skillOptions" [selectedOption]="null" [placeholder]="'Skills'"
-                    [optionLabel]="'skillName'" [optionValue]="'skillID'" [searchable]="true"
-                    (selectionChange)="onSkillFilterChange($event)" [clearOnSelect]="true" styleClass="filter-dropdown">
-                </app-custom-dropdown>
+                <hb-skill-dropdown [selectedOption]="null" [placeholder]="'Skills'"
+                    [allowAddNew]="false"
+                    [createdBy]="loginData?.email || ''"
+                    (selectionChange)="onSkillFilterChange($event)" styleClass="filter-dropdown">
+                </hb-skill-dropdown>
                 <app-custom-dropdown [options]="ratingFilters" [selectedOption]="null"
                     [placeholder]="'4 star and above'" [optionLabel]="'label'" [optionValue]="'value'"
                     (selectionChange)="onRatingFilterChange($event)" [clearOnSelect]="true"
