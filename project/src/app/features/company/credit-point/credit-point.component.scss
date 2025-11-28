@@ -365,7 +365,7 @@
 
 .date-range-container {
   position: relative !important;
-  z-index: 1001 !important;
+  z-index: 900 !important;
   display: inline-block !important;
   width: auto !important;
 }
@@ -599,7 +599,7 @@
     position: absolute !important;
     top: 100% !important;
     left: 0 !important;
-    z-index: 1000 !important;
+    z-index: 899 !important;
     margin-top: 4px !important;
   }
   
@@ -754,7 +754,7 @@
   top: 100% !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  z-index: 1000 !important;
+  z-index: 899 !important;
   margin-top: 4px !important;
   
   // Responsive positioning - if calendar would be cut off at bottom, show above
@@ -924,7 +924,7 @@
     top: 100% !important;
     left: 35% !important;
     transform: translateX(-50%) !important;
-    z-index: 1000 !important;
+    z-index: 899 !important;
     margin-top: 4px !important;
     
     .p-datepicker-calendar-container {

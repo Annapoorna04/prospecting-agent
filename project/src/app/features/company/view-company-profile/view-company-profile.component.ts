@@ -181,6 +181,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             if (this.headerCompnent) {
               this.headerCompnent.setUserImage();
             }
+            this.CommonService.notifyProfileImageUpdated();
             this.CommonService.getFiles(response?.data?.companyLogo).subscribe({
               next: (res: Blob) => {
                 const url = URL.createObjectURL(res);
@@ -487,6 +488,15 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.loadingService.hideLoading();
         if (res.success) {
+          if (res?.data?.companyLogo) {
+            let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
+            userData.companyLogoPath = res.data.companyLogo;
+            localStorage.setItem('loginData', JSON.stringify(userData));
+            if (this.headerCompnent) {
+              this.headerCompnent.setUserImage();
+            }
+            this.CommonService.notifyProfileImageUpdated();
+          }
           this.toastService.add({
             summary: 'Company Profile',
             severity: 'success',
