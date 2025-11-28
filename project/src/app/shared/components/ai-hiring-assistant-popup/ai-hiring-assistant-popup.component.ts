@@ -21,7 +21,7 @@ export class AiHiringAssistantPopupComponent implements OnInit {
   locationOptions: any[] = [];
   workModeOptions: any[] = [];
   showLocationField: boolean = false;
-  remoteWorkplaceCode: string = 'REMOTE';
+  remoteWorkplaceCode: number = 2; // Remote = 2 from workPlace enum
   isLoading: boolean = false;
   constructor(
     private fb: FormBuilder,
@@ -33,32 +33,27 @@ export class AiHiringAssistantPopupComponent implements OnInit {
       jobTitle: [ '', Validators.required ],
       yearsOfExperience: [ '', Validators.required ],
       location: [ '' ],
-      workMode: [ '', Validators.required ]
+      workMode: [ 2, Validators.required ] // Default to Remote (2)
     });
   }
   ngOnInit(): void {
+    // Set default work mode without checking master data
+    this.jobForm.get('workMode')?.setValue(2); // Remote = 2
+    this.showLocationField = false;
+    
     this.loadMasterData();
-    // Show location field initially based on default work mode
-    this.showLocationField = this.jobForm.get('workMode')?.value !== this.remoteWorkplaceCode;
+    this.loadLocationOptions();
     // Subscribe to form value changes to trigger validation
     this.jobForm.valueChanges.subscribe(() => {
       // Form values changed - this will trigger change detection for the button
     });
   }
   loadMasterData(): void {
+    // Load work mode options for dropdown
+    this.workModeOptions = this.postJobService.getWorkPlaceMasterData();
+    
     this.store.select(selectMasterData).subscribe((masterData) => {
       if (masterData) {
-        // Load work mode options
-        this.workModeOptions = this.postJobService.getWorkPlaceMasterData();
-        // Set default work mode to the first Remote option if available
-        const remoteOption = this.workModeOptions.find(option =>
-          option.workplaceType?.toLowerCase().includes('remote')
-        );
-        if (remoteOption) {
-          this.remoteWorkplaceCode = remoteOption.workplaceCode;
-          this.jobForm.get('workMode')?.setValue(remoteOption.workplaceCode);
-          this.showLocationField = false;
-        }
         // Load location options initially
         this.loadLocationOptions();
       }
@@ -79,8 +74,10 @@ export class AiHiringAssistantPopupComponent implements OnInit {
       // Use structured form data - call copilot API
       if (this.isFormValid()) {
         const formData = this.jobForm.value;
-        const workMode = formData.workMode === 'REMOTE' ? 'remote' : 'onsite';
-        const location = formData.workMode === 'REMOTE' ? '' : formData.location || '';
+        // Map workplace code to API format: Remote=2, Onsite=1, Hybrid=3, Others=4
+        const workModeCode = formData.workMode || 2;
+        const workMode = this.mapWorkModeCodeToApiFormat(workModeCode);
+        const location = workModeCode === this.remoteWorkplaceCode ? '' : formData.location || '';
         this.callCopilotAPI({
           jobDescription: null,
           title: formData.jobTitle || '',
@@ -202,5 +199,24 @@ export class AiHiringAssistantPopupComponent implements OnInit {
   closePopup(): void {
     this.visible = false;
     this.visibleChange.emit(false);
+  }
+
+  /**
+   * Maps workplace code to API format string
+   * Remote=2 -> 'remote', Onsite=1 -> 'onsite', Hybrid=3 -> 'hybrid', Others=4 -> 'others'
+   */
+  private mapWorkModeCodeToApiFormat(workplaceCode: number): string {
+    switch (workplaceCode) {
+      case 1:
+        return 'onsite';
+      case 2:
+        return 'remote';
+      case 3:
+        return 'hybrid';
+      case 4:
+        return 'others';
+      default:
+        return 'remote';
+    }
   }
 }
