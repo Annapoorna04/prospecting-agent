@@ -336,10 +336,11 @@
 
         <div *ngFor="let skill of userSkills; let i = index" class="skill-row" style="width: 1003px;">
           <div class="col-md-3">
-            <app-custom-dropdown class="skill-dropdown" [options]="masterData?.skills ?? []"
-              [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'" [optionLabel]="'label'"
-              [optionValue]="'value'" [allowAddNew]="true" (selectionChange)="onSkillChange($event, i)">
-            </app-custom-dropdown>
+            <hb-skill-dropdown class="skill-dropdown" 
+              [selectedOption]="skill.skillID === 0 ? {skillID: 0, skillName: skill.skillName} : skill.skillID"
+              [skillName]="skill.skillName || ''" [placeholder]="'Skill Name'" [allowAddNew]="true"
+              [createdBy]="loginData?.email || ''" (selectionChange)="onSkillChange($event, i)">
+            </hb-skill-dropdown>
           </div>
           <div class="col-md-3">
             <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions" [selectedOption]="skill.years"
