@@ -304,7 +304,8 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
             isExternalBusy: true,
             isReadOnly: true, 
             originalEventId: originalEventId, 
-            email: slot.email 
+            email: slot.email,
+            interviewScheduleID: busy.interviewScheduleID
           }
         });
       });

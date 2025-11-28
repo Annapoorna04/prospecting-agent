@@ -1326,12 +1326,13 @@ export class CompanyService {
     return this.http.post<any>(url, interviewData);
   }
 
-  cancelOutlookEvent(eventId: string, email?: string, startTime?: string, endTime?: string): Observable<any> {
+  cancelOutlookEvent(eventId: string, email?: string, startTime?: string, endTime?: string, interviewScheduleID?: number): Observable<any> {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/canceloutlookevent`;
     const body: any = { eventId };
     if (email) body.email = email;
     if (startTime) body.startTime = startTime;
     if (endTime) body.endTime = endTime;
+    if (interviewScheduleID) body.interviewScheduleID = interviewScheduleID;
     return this.http.post<any>(url, body);
   }
 

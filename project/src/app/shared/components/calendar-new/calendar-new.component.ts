@@ -77,7 +77,7 @@ export class CalendarNewComponent implements OnInit {
   private externalAvailabilityEventsInternal: EventInput[] = []
   private showExternalAvailabilityOnlyInternal = false;
   showCancelOutlookModal = false;
-  cancelOutlookEventData: { eventId?: string; email?: string; startTime?: string; endTime?: string; displayRange?: string } | null = null;
+  cancelOutlookEventData: { eventId?: string; email?: string; startTime?: string; endTime?: string; displayRange?: string; interviewScheduleID?: number } | null = null;
   @Input()
   set externalBusyEvents(value: EventInput[] | null) {
     this.externalBusyEventsInternal = value ?? [];
@@ -885,6 +885,18 @@ export class CalendarNewComponent implements OnInit {
     const end = event.end;
     const emailMatch = eventId?.match(/outlook-busy-(.+?)-/);
     const email = emailMatch ? emailMatch[1] : extendedProps['email'];
+    const interviewScheduleID = extendedProps['interviewScheduleID'];
+    
+    // Only allow cancellation if the slot has an interviewScheduleID
+    if (!interviewScheduleID) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Cannot cancel',
+        detail: 'This slot cannot be cancelled because it is not scheduled from HiperBrains.'
+      });
+      return;
+    }
+    
     if (!eventId || !start || !end) {
       this.toastService.add({
         severity: 'warn',
@@ -902,7 +914,8 @@ export class CalendarNewComponent implements OnInit {
       email: email,
       startTime: startTime,
       endTime: endTime,
-      displayRange: displayRange
+      displayRange: displayRange,
+      interviewScheduleID: interviewScheduleID
     };
     this.showCancelOutlookModal = true;
   }
@@ -910,8 +923,8 @@ export class CalendarNewComponent implements OnInit {
     if (!this.cancelOutlookEventData) {
       return;
     }
-    const { eventId, email, startTime, endTime } = this.cancelOutlookEventData;
-    this.companySerice.cancelOutlookEvent(eventId || '', email, startTime, endTime).subscribe({
+    const { eventId, email, startTime, endTime, interviewScheduleID } = this.cancelOutlookEventData;
+    this.companySerice.cancelOutlookEvent(eventId || '', email, startTime, endTime, interviewScheduleID).subscribe({
       next: () => {
         this.toastService.add({
           severity: 'success',
