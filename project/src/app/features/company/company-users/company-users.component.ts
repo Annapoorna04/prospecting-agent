@@ -21,7 +21,7 @@ import { isPlatformBrowser } from "@angular/common";
 @Component({
   selector: 'hb-company-users',
   templateUrl: './company-users.component.html',
-  styleUrls: ['./company-users.component.scss']
+  styleUrls: [ './company-users.component.scss' ]
 })
 export class CompanyUsersComponent implements OnDestroy {
 
@@ -30,7 +30,7 @@ export class CompanyUsersComponent implements OnDestroy {
   userListForm: FormGroup = new FormGroup({})
   public routerSubscription: Subscription | undefined;
 
-  selectedRoles: { [key: number]: any } = {};
+  selectedRoles: { [ key: number ]: any } = {};
   pendingUserRoles: any[] = [];
 
   constructor(
@@ -62,13 +62,13 @@ export class CompanyUsersComponent implements OnDestroy {
   companyRoles = roles.company.filter(d => d !== 'SUPER_ADMIN');
   currentCompany!: ICompany | null;
   gridColumns: any = [];
-  clonedUsers: { [s: string]: any; } = {};
+  clonedUsers: { [ s: string ]: any; } = {};
   users: any[] = []
   totalRecord: any = null
   currentPage: any = 1
   rowPerpage: any = 10
   totalPages: number = 1
-  
+
   // Cached privilege checks - evaluated once, not on every change detection
   canUpdate: boolean = false;
   canActivateDeactivate: boolean = false;
@@ -137,7 +137,7 @@ export class CompanyUsersComponent implements OnDestroy {
       { title: 'Name', field: 'fullName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Mobile', field: 'mobile', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Access level', field: 'roleName', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: this.companyRoles.map(d => { return { name: d, value: d } }) } },
-      { title: 'Active', field: 'isActive', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{ name: 'Active', value: 1 }, { name: 'Pending', value: 0 }] } },
+      { title: 'Active', field: 'isActive', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [ { name: 'Active', value: 1 }, { name: 'Pending', value: 0 } ] } },
     ];
 
     this.approvedgridActions = [
@@ -154,10 +154,10 @@ export class CompanyUsersComponent implements OnDestroy {
     this.editUserForm = this.companyService.editCompanyUserFormGroup();
 
     this.searchForm = this.fb.group({
-      searchStr: [null],
-      accessLevel: [null],
-      action: [null],
-      companyID: [this.loginData?.companyID],
+      searchStr: [ null ],
+      accessLevel: [ null ],
+      action: [ null ],
+      companyID: [ this.loginData?.companyID ],
     })
 
     if (isPlatformBrowser(this.platformId)) {
@@ -168,7 +168,7 @@ export class CompanyUsersComponent implements OnDestroy {
     }
     this.getCompanyUsers()
 
-    this.obs = this.searchForm.controls['searchStr'].valueChanges
+    this.obs = this.searchForm.controls[ 'searchStr' ].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
         this.getCompanyUsers()
@@ -218,8 +218,8 @@ export class CompanyUsersComponent implements OnDestroy {
   }
 
   clearRoleSelection(userId: number) {
-    if (this.selectedRoles[userId]) {
-      delete this.selectedRoles[userId];
+    if (this.selectedRoles[ userId ]) {
+      delete this.selectedRoles[ userId ];
     }
   }
 
@@ -266,6 +266,24 @@ export class CompanyUsersComponent implements OnDestroy {
         })
       )
       .subscribe((response: any) => {
+        // Check if the response indicates failure (e.g., access denied)
+        if (response && response.success === false) {
+          this.loadingService.hideLoading();
+          const errorMessage = response.message || 'User does not have access';
+          this.toastService.add({
+            severity: 'error',
+            detail: errorMessage,
+            summary: 'Access Denied',
+            life: 3000
+          });
+          // Clear users array to show empty state
+          this.users = [];
+          this.totalRecord = 0;
+          this.totalPages = 0;
+          this.clearSelectedRoles();
+          return;
+        }
+
         this.users = (response?.data?.companyUsers || []).map((user: any) => ({
           ...user,
           accessLevel: this.getAccessLevelForSorting(user),
@@ -298,7 +316,7 @@ export class CompanyUsersComponent implements OnDestroy {
     return 'Inactive';
   }
   onRoleSelectionChange(userId: number, selectedRole: any) {
-    this.selectedRoles[userId] = selectedRole;
+    this.selectedRoles[ userId ] = selectedRole;
   }
 
   needsRoleSelection(user: any): boolean {
@@ -318,21 +336,21 @@ export class CompanyUsersComponent implements OnDestroy {
   }
 
   getSelectedRole(userId: number): any {
-    return this.selectedRoles[userId] || null;
+    return this.selectedRoles[ userId ] || null;
   }
 
   canApproveUser(user: any): boolean {
     if (this.needsRoleSelection(user)) {
-      const hasSelectedRole = this.selectedRoles[user.userID] !== undefined && this.selectedRoles[user.userID] !== null;
+      const hasSelectedRole = this.selectedRoles[ user.userID ] !== undefined && this.selectedRoles[ user.userID ] !== null;
       return hasSelectedRole;
     }
     return true;
   }
 
   approveUser(index: any) {
-    const user = this.users[index];
+    const user = this.users[ index ];
 
-    if (this.needsRoleSelection(user) && !this.selectedRoles[user.userID]) {
+    if (this.needsRoleSelection(user) && !this.selectedRoles[ user.userID ]) {
       this.toastService.add({
         severity: 'error',
         summary: 'Role Required',
@@ -349,19 +367,19 @@ export class CompanyUsersComponent implements OnDestroy {
     formObject.action = "approve"
     formObject.modifiedBy = this.loginData.email
 
-    if (this.selectedRoles[user.userID]) {
-      formObject.roleId = this.selectedRoles[user.userID].companyRoleID;
-      formObject.roleName = this.selectedRoles[user.userID].companyRoleName;
+    if (this.selectedRoles[ user.userID ]) {
+      formObject.roleId = this.selectedRoles[ user.userID ].companyRoleID;
+      formObject.roleName = this.selectedRoles[ user.userID ].companyRoleName;
     }
 
-    if (this.selectedRoles[user.userID]) {
+    if (this.selectedRoles[ user.userID ]) {
       this.updateUserWithRole(user, formObject);
     } else {
       this.companyService.changeUserStatus(formObject).subscribe({
         next: (data: any) => {
           this.loadingService.hideLoading()
-          if (this.selectedRoles[user.userID]) {
-            delete this.selectedRoles[user.userID];
+          if (this.selectedRoles[ user.userID ]) {
+            delete this.selectedRoles[ user.userID ];
           }
           this.ngOnInit()
         },
@@ -381,7 +399,7 @@ export class CompanyUsersComponent implements OnDestroy {
   updateUserWithRole(user: any, formObject: any) {
     const updatePayload = {
       companyUserActivitiesModel: [],
-      companyRoleIDs: [formObject.roleId],
+      companyRoleIDs: [ formObject.roleId ],
       firstName: user.firstName,
       lastName: user.lastName,
       userID: user.userID,
@@ -429,8 +447,8 @@ export class CompanyUsersComponent implements OnDestroy {
     this.companyService.changeUserStatus(approvePayload).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();
-        if (this.selectedRoles[user.userID]) {
-          delete this.selectedRoles[user.userID];
+        if (this.selectedRoles[ user.userID ]) {
+          delete this.selectedRoles[ user.userID ];
         }
         this.ngOnInit();
         this.toastService.add({
@@ -455,8 +473,8 @@ export class CompanyUsersComponent implements OnDestroy {
     this.loadingService.showLoading()
 
     let formObject = <any>{}
-    formObject.email = this.users[index].email
-    formObject.userID = this.users[index].userID
+    formObject.email = this.users[ index ].email
+    formObject.userID = this.users[ index ].userID
     formObject.action = "reject"
     formObject.modifiedBy = this.loginData.email
 
@@ -464,9 +482,9 @@ export class CompanyUsersComponent implements OnDestroy {
       next: (data: any) => {
         this.loadingService.hideLoading()
 
-        const user = this.users[index];
-        if (this.selectedRoles[user.userID]) {
-          delete this.selectedRoles[user.userID];
+        const user = this.users[ index ];
+        if (this.selectedRoles[ user.userID ]) {
+          delete this.selectedRoles[ user.userID ];
         }
 
         this.ngOnInit()
@@ -492,8 +510,8 @@ export class CompanyUsersComponent implements OnDestroy {
   removeUser(index: any) {
     this.loadingService.showLoading()
     let formObject = <any>{}
-    formObject.email = this.users[index].email
-    formObject.userID = this.users[index].userID
+    formObject.email = this.users[ index ].email
+    formObject.userID = this.users[ index ].userID
     formObject.action = "delete"
     formObject.modifiedBy = this.loginData.email
 
@@ -510,7 +528,7 @@ export class CompanyUsersComponent implements OnDestroy {
   }
 
   updateUser(index: any) {
-    let temp = this.users[index]
+    let temp = this.users[ index ]
     this.editUser = temp;
     this.editUserModal = true;
     this.showRoleError = false;
@@ -528,7 +546,7 @@ export class CompanyUsersComponent implements OnDestroy {
           });
           // Set the selected role ID for the dropdown - use the first role if available
           if (this.userData.companyUserRoles && this.userData.companyUserRoles.length > 0) {
-            this.selectedRoleId = this.userData.companyUserRoles[0];
+            this.selectedRoleId = this.userData.companyUserRoles[ 0 ];
           }
           this.cloneRolePrevilage = this.userData.companyUserActivities.map((item: any) => ({
             featureID: item.featureID,
@@ -589,8 +607,8 @@ export class CompanyUsersComponent implements OnDestroy {
     this.disableDelete = true
     let formObject = <any>{}
     if (this.toDeleteIndex > -1) {
-      formObject.email = this.users[this.toDeleteIndex].email
-      formObject.userID = this.users[this.toDeleteIndex].userID
+      formObject.email = this.users[ this.toDeleteIndex ].email
+      formObject.userID = this.users[ this.toDeleteIndex ].userID
     }
     else {
       this.disableDelete = false
@@ -741,7 +759,7 @@ export class CompanyUsersComponent implements OnDestroy {
 
     if (input.files && input.files.length > 0) {
       this.fileSelected = true;
-      const file = input.files[0];
+      const file = input.files[ 0 ];
       this.selectedFile = file;
     } else {
       this.fileSelected = false;
@@ -755,13 +773,13 @@ export class CompanyUsersComponent implements OnDestroy {
 
   createUserListDaata(data?: any) {
     return new FormGroup({
-      FirstName: new FormControl(data?.FirstName ? data?.FirstName : '', { validators: [Validators.required] }),
-      LastName: new FormControl(data?.LastName ? data?.LastName : '', { validators: [Validators.required] }),
-      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax] }),
-      UserType: new FormControl(data?.UserType ? data?.UserType : '', { validators: [Validators.required] }),
+      FirstName: new FormControl(data?.FirstName ? data?.FirstName : '', { validators: [ Validators.required ] }),
+      LastName: new FormControl(data?.LastName ? data?.LastName : '', { validators: [ Validators.required ] }),
+      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [ Validators.required, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax ] }),
+      UserType: new FormControl(data?.UserType ? data?.UserType : '', { validators: [ Validators.required ] }),
       remarks: new FormControl(data?.remarks ? data?.remarks : ''),
       InvitationFrom: new FormControl(data?.InvitationFrom ? data?.InvitationFrom : null),
-      CompanyRoleIDs: new FormControl(data?.CompanyRoleIDs ? data?.CompanyRoleIDs : null, { validators: [Validators.required] })
+      CompanyRoleIDs: new FormControl(data?.CompanyRoleIDs ? data?.CompanyRoleIDs : null, { validators: [ Validators.required ] })
     })
   }
 
@@ -795,7 +813,7 @@ export class CompanyUsersComponent implements OnDestroy {
       let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData))
       temp1 = temp1.map((e: any) => {
         let fo = { ...e }
-        fo.CompanyRoleIDs = [fo.CompanyRoleIDs]
+        fo.CompanyRoleIDs = [ fo.CompanyRoleIDs ]
         return fo
       })
 
@@ -819,7 +837,7 @@ export class CompanyUsersComponent implements OnDestroy {
             let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData))
             temp1 = temp1.map((e: any) => {
               let fo = { ...e }
-              fo.CompanyRoleIDs = [fo.CompanyRoleIDs]
+              fo.CompanyRoleIDs = [ fo.CompanyRoleIDs ]
               return fo
             })
             this.companyService.bulkUploadNew(temp1).subscribe({
@@ -899,8 +917,8 @@ export class CompanyUsersComponent implements OnDestroy {
       reader.onload = (e) => {
         const data = reader.result;
         const workbook = XLSX.read(data, { type: 'binary' });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
+        const sheetName = workbook.SheetNames[ 0 ];
+        const worksheet = workbook.Sheets[ sheetName ];
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: true });
         resolve(jsonData);
       };
@@ -919,13 +937,13 @@ export class CompanyUsersComponent implements OnDestroy {
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
     buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
     mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    const blob = new Blob([buffer], { type: mimeType });
-    const file = new File([blob], fileName + '.xlsx', { type: mimeType });
+    const blob = new Blob([ buffer ], { type: mimeType });
+    const file = new File([ blob ], fileName + '.xlsx', { type: mimeType });
     return file;
   }
 
   convertJsonToCSV(jsonData: any[]): string {
-    const header = Object.keys(jsonData[0]).join(',');
+    const header = Object.keys(jsonData[ 0 ]).join(',');
     const rows = jsonData.map(obj => Object.values(obj).join(',')).join('\n');
     return header + '\n' + rows;
   }
@@ -954,7 +972,7 @@ export class CompanyUsersComponent implements OnDestroy {
         this.allRoles = res.data;
         // Ensure selectedRoleId is set after roles are loaded
         if (this.userData.companyUserRoles && this.userData.companyUserRoles.length > 0 && !this.selectedRoleId) {
-          this.selectedRoleId = this.userData.companyUserRoles[0];
+          this.selectedRoleId = this.userData.companyUserRoles[ 0 ];
         }
         this.fetchPrivilegeList();
       }, error: (err: Error) => {
@@ -989,8 +1007,8 @@ export class CompanyUsersComponent implements OnDestroy {
           e?.featurePrivilegeList.forEach((data: any) => {
             let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID);
             if (ind != -1) {
-              if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
-                this.featuresList[ind].privilage.push(data.companyActivityId);
+              if (!this.featuresList[ ind ].privilage.includes(data.companyActivityId)) {
+                this.featuresList[ ind ].privilage.push(data.companyActivityId);
               }
             }
           });
@@ -999,8 +1017,8 @@ export class CompanyUsersComponent implements OnDestroy {
         this.userData?.companyUserActivities.forEach((e: any) => {
           let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == e?.featureID);
           if (ind != -1) {
-            if (!this.featuresList[ind].privilage.includes(e.companyActivityId)) {
-              this.featuresList[ind].privilage.push(e.companyActivityId);
+            if (!this.featuresList[ ind ].privilage.includes(e.companyActivityId)) {
+              this.featuresList[ ind ].privilage.push(e.companyActivityId);
             }
           }
         });
@@ -1011,14 +1029,14 @@ export class CompanyUsersComponent implements OnDestroy {
 
   checkNoAccessTableData(e: any, val: any) {
     if (e?.itemValue?.companyActivityName == 'No Access') {
-      val.privilage = [e?.itemValue?.companyActivityId];
+      val.privilage = [ e?.itemValue?.companyActivityId ];
     } else {
       let noAccessIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
 
       let createIndex: any;
       if (val?.companyFeatureName == 'Job Posting') {
         if (noAccessIndex !== -1) {
-          noAccessIndex = val.featuresActivities[noAccessIndex]?.companyActivityId;
+          noAccessIndex = val.featuresActivities[ noAccessIndex ]?.companyActivityId;
           val.privilage = val.privilage.filter((id: any) => id !== noAccessIndex);
         }
       }
@@ -1030,13 +1048,13 @@ export class CompanyUsersComponent implements OnDestroy {
       if (val?.companyFeatureName == 'Interviewer Management') {
         createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Freelancer');
       }
-      const newActivityId = val.featuresActivities[createIndex].companyActivityId;
+      const newActivityId = val.featuresActivities[ createIndex ].companyActivityId;
       if (!val.privilage.includes(newActivityId)) {
         val.privilage.push(newActivityId);
       }
 
       if (noAccessIndex !== -1) {
-        noAccessIndex = val.featuresActivities[noAccessIndex]?.companyActivityId;
+        noAccessIndex = val.featuresActivities[ noAccessIndex ]?.companyActivityId;
         val.privilage = val.privilage.filter((id: any) => id !== noAccessIndex);
       }
     }
@@ -1047,23 +1065,23 @@ export class CompanyUsersComponent implements OnDestroy {
       // Handle both object and ID cases
       const roleId = selectedRole.companyRoleID || selectedRole;
       this.selectedRoleId = roleId;
-      
+
       // Check if role actually changed by comparing IDs
-      const previousRoleId = this.clonedUserRoles && this.clonedUserRoles.length > 0 ? this.clonedUserRoles[0] : null;
+      const previousRoleId = this.clonedUserRoles && this.clonedUserRoles.length > 0 ? this.clonedUserRoles[ 0 ] : null;
       const roleIdChanged = previousRoleId !== null && Number(roleId) !== Number(previousRoleId);
-      
+
       // If user had multiple roles and selected the same first role, preserve all original roles
       // Otherwise, replace with the newly selected role
       if (this.clonedUserRoles && this.clonedUserRoles.length > 1 && !roleIdChanged) {
         // User had multiple roles and selected the same first role - preserve all original roles
-        this.userData.companyUserRoles = [...this.clonedUserRoles];
+        this.userData.companyUserRoles = [ ...this.clonedUserRoles ];
         this.userRoleChanged = false;
       } else {
         // Single role or role changed - use the selected role
-        this.userData.companyUserRoles = [roleId];
+        this.userData.companyUserRoles = [ roleId ];
         this.userRoleChanged = roleIdChanged;
       }
-      
+
       this.showRoleError = false;
 
       this.featuresList.forEach((e: any) => {
@@ -1081,8 +1099,8 @@ export class CompanyUsersComponent implements OnDestroy {
         e?.featurePrivilegeList.forEach((data: any) => {
           let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID);
           if (ind != -1) {
-            if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
-              this.featuresList[ind].privilage.push(data.companyActivityId);
+            if (!this.featuresList[ ind ].privilage.includes(data.companyActivityId)) {
+              this.featuresList[ ind ].privilage.push(data.companyActivityId);
             }
           }
         });
@@ -1113,9 +1131,9 @@ export class CompanyUsersComponent implements OnDestroy {
   }
 
   onRoleClick(id: number) {
-    this.userData.companyUserRoles = [id];
+    this.userData.companyUserRoles = [ id ];
 
-    if (this.clonedUserRoles?.length <= 1 ? (this.userData.companyUserRoles.length == 1 && this.userData.companyUserRoles[0] != this.clonedUserRoles[0]) : this.userData.companyUserRoles.length == 1) {
+    if (this.clonedUserRoles?.length <= 1 ? (this.userData.companyUserRoles.length == 1 && this.userData.companyUserRoles[ 0 ] != this.clonedUserRoles[ 0 ]) : this.userData.companyUserRoles.length == 1) {
       this.userRoleChanged = true;
     } else {
       this.userRoleChanged = false;
@@ -1136,8 +1154,8 @@ export class CompanyUsersComponent implements OnDestroy {
       e?.featurePrivilegeList.forEach((data: any) => {
         let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID);
         if (ind != -1) {
-          if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
-            this.featuresList[ind].privilage.push(data.companyActivityId);
+          if (!this.featuresList[ ind ].privilage.includes(data.companyActivityId)) {
+            this.featuresList[ ind ].privilage.push(data.companyActivityId);
           }
         }
       });
@@ -1187,7 +1205,7 @@ export class CompanyUsersComponent implements OnDestroy {
     );
 
     for (let i = 0; i < sortedArr1.length; i++) {
-      if (JSON.stringify(sortedArr1[i]) !== JSON.stringify(sortedArr2[i])) {
+      if (JSON.stringify(sortedArr1[ i ]) !== JSON.stringify(sortedArr2[ i ])) {
         return false;
       }
     }
@@ -1250,7 +1268,7 @@ export class CompanyUsersComponent implements OnDestroy {
     }
 
     this.loadingService.showLoading();
-    const payload = this.preparePayload(isValueChange); 
+    const payload = this.preparePayload(isValueChange);
     this.companyService.updatecompanyuser(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
@@ -1277,7 +1295,7 @@ export class CompanyUsersComponent implements OnDestroy {
       userID: this.userData.userID,
       action: "approve",
       modifiedBy: this.loginData.email,
-      roleId: this.userData.companyUserRoles[0],
+      roleId: this.userData.companyUserRoles[ 0 ],
       roleName: roleName
     };
 
@@ -1294,7 +1312,7 @@ export class CompanyUsersComponent implements OnDestroy {
       }
     });
   }
-  
+
   restoreInactiveStatus() {
     const statusPayload = {
       email: this.userData.email,
@@ -1302,7 +1320,7 @@ export class CompanyUsersComponent implements OnDestroy {
       action: "inactive",
       modifiedBy: this.loginData.email
     };
-    
+
     this.companyService.changeUserStatus(statusPayload).subscribe({
       next: (data: any) => {
         this.finishUserUpdate();
@@ -1317,12 +1335,12 @@ export class CompanyUsersComponent implements OnDestroy {
     this.loadingService.hideLoading();
     this.toggleEditUserModal();
     this.getCompanyUsers();
-    
+
     // If updating own user, refresh localStorage with latest data
     if (this.loginData.email == this.userData?.email) {
       this.refreshLoginData();
     }
-    
+
     setTimeout(() => {
       if (this.loginData.email != this.userData?.email) {
         this.toastService.add({
@@ -1379,12 +1397,12 @@ export class CompanyUsersComponent implements OnDestroy {
     let IsPrivilegeModified = isValueChange;
     let roleName = null;
     if (companyRoleIDs && companyRoleIDs.length > 0) {
-      const selectedRole = this.allRoles.find((role: any) => role.companyRoleID === companyRoleIDs[0]);
+      const selectedRole = this.allRoles.find((role: any) => role.companyRoleID === companyRoleIDs[ 0 ]);
       if (selectedRole) {
         roleName = selectedRole.companyRoleName;
       }
     }
-    
+
     return {
       companyUserActivitiesModel,
       companyRoleIDs,
@@ -1420,7 +1438,7 @@ export class CompanyUsersComponent implements OnDestroy {
     const result: any = { error: false, successData: [], failureData: [], message: '', total: 0 };
     const loginData: any = this.userService.getLoginData();
     const emailData = loginData.email.split('@');
-    const mailFormat = emailData[emailData.length - 1];
+    const mailFormat = emailData[ emailData.length - 1 ];
     const emailRegex = /^[a-zA-Z0-9._%+-]*[a-zA-Z0-9]+[._%+-]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
     if (data.length > 100) {
@@ -1483,7 +1501,7 @@ export class CompanyUsersComponent implements OnDestroy {
     temp = temp.filter((e: any) => {
       return type == 'id' ? e.companyRoleName == data : e?.companyRoleID == data
     })
-    return type == 'id' ? temp[0]?.companyRoleID : temp[0]?.companyRoleName
+    return type == 'id' ? temp[ 0 ]?.companyRoleID : temp[ 0 ]?.companyRoleName
   }
 
   handleNavigation(targetUrl: string): void {
@@ -1506,13 +1524,13 @@ export class CompanyUsersComponent implements OnDestroy {
    */
   isCurrentUserCompanyAdmin(): boolean {
     if (!this.loginData) return false;
-    
+
     // Check userType (may be stale)
-    const userTypeIsAdmin = this.loginData.userType?.[0]?.toUpperCase() === 'COMPANY_ADMIN';
-    
+    const userTypeIsAdmin = this.loginData.userType?.[ 0 ]?.toUpperCase() === 'COMPANY_ADMIN';
+
     // Check userRoles (more reliable, updated by backend)
-    const userRolesIsAdmin = this.loginData.userRoles?.[0]?.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN';
-    
+    const userRolesIsAdmin = this.loginData.userRoles?.[ 0 ]?.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN';
+
     return userTypeIsAdmin || userRolesIsAdmin;
   }
 
