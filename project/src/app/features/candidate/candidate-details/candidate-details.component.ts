@@ -85,12 +85,12 @@ export class CandidateDetailsComponent implements OnInit {
   quillConfig = {
     toolbar: {
       container: [
-        ['bold', 'italic', 'underline', 'strike'],
-        ['code-block'],
-        [{ 'header': 1 }, { 'header': 2 }],
-        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-        ['clean'],
-        [{ 'color': ['#000000', '#e60000', '#ff9900', '#ffff00', '#008a00', '#006699', '#9933ff', '#ffffff', '#facccc', '#ffebcc', '#ffffcc', '#cce8cc', '#cce0f5', '#ebd6ff', '#bbbbbb', '#f06666', '#ffc266', '#ffff66', '#66b966', '#66a3e0', '#c285ff', '#888888', '#a10000', '#b26b00', '#b2b200', '#006100', '#0047b2', '#6b24b2', '#444444', '#5c0000', '#663d00', '#666600', '#003700', '#002966', '#3d1466'] }],
+        [ 'bold', 'italic', 'underline', 'strike' ],
+        [ 'code-block' ],
+        [ { 'header': 1 }, { 'header': 2 } ],
+        [ { 'list': 'ordered' }, { 'list': 'bullet' } ],
+        [ 'clean' ],
+        [ { 'color': [ '#000000', '#e60000', '#ff9900', '#ffff00', '#008a00', '#006699', '#9933ff', '#ffffff', '#facccc', '#ffebcc', '#ffffcc', '#cce8cc', '#cce0f5', '#ebd6ff', '#bbbbbb', '#f06666', '#ffc266', '#ffff66', '#66b966', '#66a3e0', '#c285ff', '#888888', '#a10000', '#b26b00', '#b2b200', '#006100', '#0047b2', '#6b24b2', '#444444', '#5c0000', '#663d00', '#666600', '#003700', '#002966', '#3d1466' ] } ],
       ],
     }
   };
@@ -230,7 +230,6 @@ export class CandidateDetailsComponent implements OnInit {
   private otpModalWasShown = false;
   private _buildSecondPageDataCallCount = 0;
   private _secondPageDataBuilt = false;
-  filteredSkillOptions: any[] = [];
   private preservedFormData: any = null;
   private isRestoringFormData: boolean = false;
   private isManuallySettingSection: boolean = false;
@@ -253,7 +252,7 @@ export class CandidateDetailsComponent implements OnInit {
     private countryService: CountryService,
     private location: Location,
     private fb: FormBuilder) {
-    this.items = [{
+    this.items = [ {
       label: 'Upload Document',
       icon: 'pi pi-fw pi-plus',
       command: () => {
@@ -272,7 +271,7 @@ export class CandidateDetailsComponent implements OnInit {
       command: () => {
         this.initiateIdCamera()
       }
-    }]
+    } ]
     this.keySkillsFormGroup = this.fb.group({
       keySkillData: this.fb.array([])
     });
@@ -335,7 +334,7 @@ export class CandidateDetailsComponent implements OnInit {
       !isFromSuccessfulSubmission &&
       this.activeSection !== 3;
     if (shouldRedirectToDashboard) {
-      this.router.navigate(['/jobseeker/candidate-dashboard']);
+      this.router.navigate([ '/jobseeker/candidate-dashboard' ]);
       return;
     }
     if (isFromSuccessfulSubmission) {
@@ -349,10 +348,10 @@ export class CandidateDetailsComponent implements OnInit {
       this.industry = masterData.industries;
       (this.masterData.cities || []).forEach((cityData: any) => {
         let stateTemp: any = (this.masterData.states || []).filter((stateData: any) => stateData.stateID == cityData.stateID);
-        if (!stateTemp[0]) return;
-        let counterTemp: any = (this.masterData.countries || []).filter((countryData: any) => countryData.countryID == stateTemp[0].countryID);
-        if (!counterTemp[0]) return;
-        this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName });
+        if (!stateTemp[ 0 ]) return;
+        let counterTemp: any = (this.masterData.countries || []).filter((countryData: any) => countryData.countryID == stateTemp[ 0 ].countryID);
+        if (!counterTemp[ 0 ]) return;
+        this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[ 0 ].stateName}-${counterTemp[ 0 ].countryName}`, id: cityData.cityID, city: cityData.cityName });
       });
       this.countries = this.getCountries();
       this.applyDefaultEmploymentTypeToExperiences();
@@ -383,7 +382,7 @@ export class CandidateDetailsComponent implements OnInit {
         this.setStates(formCountryID);
         const stateID = this.candidateFormGroup?.get('stateID')?.value;
         if (stateID) {
-      this.setCities(stateID);
+          this.setCities(stateID);
         }
       }
     });
@@ -471,7 +470,6 @@ export class CandidateDetailsComponent implements OnInit {
         }
       });
     }
-    this.filteredSkillOptions = this.skillOptions;
     this.router.events
       .pipe(filter((event: any) => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
@@ -479,7 +477,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.testPhoneNumberParsing();
   }
   addressDropdown() {
-    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
+    this.obs = this.candidateFormGroup?.controls[ 'address' ]?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
         if (this.currentSelectedLocation?.name === data) {
@@ -520,7 +518,7 @@ export class CandidateDetailsComponent implements OnInit {
           selectedCountryTemp = countryListTemp.filter((daat: any) => {
             return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
           })
-          if (selectedCountryTemp[0].countryID != this.loginData?.user.countryID) {
+          if (selectedCountryTemp[ 0 ].countryID != this.loginData?.user.countryID) {
             let originalCountry = countryListTemp.filter((daat: any) => {
               return daat.countryID == this.loginData?.user.countryID
             })
@@ -531,21 +529,21 @@ export class CandidateDetailsComponent implements OnInit {
             this.toastService.add({
               severity: 'error',
               summary: 'Location',
-              detail: `Please select address inside ${originalCountry[0].countryName}`,
+              detail: `Please select address inside ${originalCountry[ 0 ].countryName}`,
               life: 3000
             });
             this.candidateFormGroup.get('address')?.setValue('')
-            selectedCountryTemp[0].countryID = this.loginData?.user.countryID
+            selectedCountryTemp[ 0 ].countryID = this.loginData?.user.countryID
             return
           }
           if (selectedCountryTemp.length > 0) {
-            this.candidateFormGroup.get('countryID').setValue(selectedCountryTemp[0]?.countryID)
-            this.setStates(selectedCountryTemp[0]?.countryID)
+            this.candidateFormGroup.get('countryID').setValue(selectedCountryTemp[ 0 ]?.countryID)
+            this.setStates(selectedCountryTemp[ 0 ]?.countryID)
           }
         }
       })
       let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-        return dat?.countryID == selectedCountryTemp[0]?.countryID
+        return dat?.countryID == selectedCountryTemp[ 0 ]?.countryID
       })
       let selectedState: any
       temp.address_components.forEach((e: any) => {
@@ -554,13 +552,13 @@ export class CandidateDetailsComponent implements OnInit {
             return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
           })
           if (selectedState.length > 0) {
-            this.candidateFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
-            this.setCities(selectedState[0].stateID)
+            this.candidateFormGroup.get('stateID')?.setValue(selectedState[ 0 ].stateID)
+            this.setCities(selectedState[ 0 ].stateID)
           }
         }
       })
       let cityList: any = this.masterData?.cities?.filter((dat: any) => {
-        return dat?.stateID == selectedState[0]?.stateID
+        return dat?.stateID == selectedState[ 0 ]?.stateID
       })
       let selectedCity: any
       for (const e of temp.address_components) {
@@ -569,7 +567,7 @@ export class CandidateDetailsComponent implements OnInit {
             return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
           });
           if (selectedCity.length > 0) {
-            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
+            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[ 0 ].cityID);
             break;
           }
         }
@@ -609,7 +607,7 @@ export class CandidateDetailsComponent implements OnInit {
       if (this.resumeParsingCompleted) {
         clearInterval(this.animationTimer);
         if (this.visibleParsingSteps.length > 0) {
-          const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
+          const lastStep = this.visibleParsingSteps[ this.visibleParsingSteps.length - 1 ];
           if (lastStep) {
             lastStep.status = 'done';
           }
@@ -617,14 +615,14 @@ export class CandidateDetailsComponent implements OnInit {
         setTimeout(() => this.endParsingAnimation(), 1000);
         return;
       }
-      if (this.visibleParsingSteps[0].status === 'active') {
-        this.visibleParsingSteps[0].status = 'done';
+      if (this.visibleParsingSteps[ 0 ].status === 'active') {
+        this.visibleParsingSteps[ 0 ].status = 'done';
       }
       if (current < this.parsingSteps.length - 1) {
         this.visibleParsingSteps.shift();
         current++;
         if (current + 3 <= this.parsingSteps.length - 1) {
-          this.visibleParsingSteps.push({ ...this.parsingSteps[current + 3], status: 'upcoming' });
+          this.visibleParsingSteps.push({ ...this.parsingSteps[ current + 3 ], status: 'upcoming' });
         }
       }
       this.visibleParsingSteps.forEach((step, idx) => {
@@ -636,7 +634,7 @@ export class CandidateDetailsComponent implements OnInit {
       });
       if (current >= this.parsingSteps.length - 1 && !this.resumeParsingCompleted) {
         if (this.visibleParsingSteps.length > 0) {
-          const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
+          const lastStep = this.visibleParsingSteps[ this.visibleParsingSteps.length - 1 ];
           if (lastStep) {
             lastStep.status = 'active';
           }
@@ -732,8 +730,8 @@ export class CandidateDetailsComponent implements OnInit {
     this.cityOptions = [];
     this.stateOptions = [];
     this.selectedCity = null;
-    const originalStateOptions = [...this.stateOptions];
-    const originalCityOptions = [...this.cityOptions];
+    const originalStateOptions = [ ...this.stateOptions ];
+    const originalCityOptions = [ ...this.cityOptions ];
     this.stateOptions = [];
     this.cityOptions = [];
     this.cd.detectChanges();
@@ -801,14 +799,14 @@ export class CandidateDetailsComponent implements OnInit {
       userID: new FormControl(this.loginData?.user.userID),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID || 0),
       detailID: new FormControl(0),
-      firstName: new FormControl(this.loginData?.user?.firstName || '', { nonNullable: true, validators: [Validators.required] }),
-      lastName: new FormControl(this.loginData?.user?.lastname || '', { nonNullable: true, validators: [Validators.required] }),
-      email: new FormControl(this.loginData?.user?.email || '', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-      phoneNumber: new FormControl(this.loginData?.user?.phoneNumber || '', { nonNullable: true, validators: [Validators.required, this.phoneNumberValidator.bind(this)] }),
-      countryID: new FormControl(this.loginData?.user?.countryID || '', { validators: [Validators.required] }),
-      stateID: new FormControl('', { validators: [Validators.required] }),
-      cityID: new FormControl('', { validators: [Validators.required] }),
-      postalCode: new FormControl('', { validators: [Validators.minLength(1), Validators.maxLength(30)] }),
+      firstName: new FormControl(this.loginData?.user?.firstName || '', { nonNullable: true, validators: [ Validators.required ] }),
+      lastName: new FormControl(this.loginData?.user?.lastname || '', { nonNullable: true, validators: [ Validators.required ] }),
+      email: new FormControl(this.loginData?.user?.email || '', { nonNullable: true, validators: [ Validators.required, Validators.email ] }),
+      phoneNumber: new FormControl(this.loginData?.user?.phoneNumber || '', { nonNullable: true, validators: [ Validators.required, this.phoneNumberValidator.bind(this) ] }),
+      countryID: new FormControl(this.loginData?.user?.countryID || '', { validators: [ Validators.required ] }),
+      stateID: new FormControl('', { validators: [ Validators.required ] }),
+      cityID: new FormControl('', { validators: [ Validators.required ] }),
+      postalCode: new FormControl('', { validators: [ Validators.minLength(1), Validators.maxLength(30) ] }),
       overallExperience: new FormControl(0),
     });
     this.candidateFormGroup.get('stateID')?.valueChanges.subscribe((value: any) => {
@@ -947,10 +945,10 @@ export class CandidateDetailsComponent implements OnInit {
   }
   addEducationalQualification() {
     const eduGroup = this.fb.group({
-      school: [''],
-      degreeID: [''],
-      startDateYear: [''],
-      endDateYear: ['']
+      school: [ '' ],
+      degreeID: [ '' ],
+      startDateYear: [ '' ],
+      endDateYear: [ '' ]
     });
     this.EducationalQualificationArray.push(eduGroup);
   }
@@ -966,7 +964,7 @@ export class CandidateDetailsComponent implements OnInit {
       return;
     }
     this.experienceFormGroup = new FormGroup({
-      experienceData: new FormArray([this.createxperienceFormArray()])
+      experienceData: new FormArray([ this.createxperienceFormArray() ])
     })
     const firstExp = (this.experienceFormGroup.get('experienceData') as FormArray).at(0);
     if (firstExp) {
@@ -978,12 +976,12 @@ export class CandidateDetailsComponent implements OnInit {
   }
   buildEducationalQualificationFormGroup() {
     this.educationalQualificationFormGroup = new FormGroup({
-      educationalArrayData: new FormArray([this.createEducationalQualificationArray()])
+      educationalArrayData: new FormArray([ this.createEducationalQualificationArray() ])
     });
   }
   buildThirdPageData() {
     this.keySkillsFormGroup = this.fb.group({
-      keySkillData: this.fb.array([], [Validators.required, Validators.minLength(1)])
+      keySkillData: this.fb.array([], [ Validators.required, Validators.minLength(1) ])
     });
     if (!this.userSkills || this.userSkills.length === 0) {
       this.userSkills = [];
@@ -1011,10 +1009,10 @@ export class CandidateDetailsComponent implements OnInit {
   }
   createKeySkillFormArray() {
     return new FormGroup({
-      skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      skillID: new FormControl('', { nonNullable: true, validators: [ Validators.required ] }),
       userSkillID: new FormControl(0),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
-      years: new FormControl<number | null>(null, { nonNullable: true, validators: [Validators.required] }),
+      years: new FormControl<number | null>(null, { nonNullable: true, validators: [ Validators.required ] }),
       months: new FormControl(0),
       primary: new FormControl(true),
     })
@@ -1059,7 +1057,7 @@ export class CandidateDetailsComponent implements OnInit {
       employmentType: new FormControl(''),
       startDate: new FormControl<Date | null>(null, Validators.required),
       isWorkingCurrently: new FormControl(true),
-      noticePeriod: new FormControl(15, [Validators.pattern('^[0-9]+$'), Validators.max(200)]),
+      noticePeriod: new FormControl(15, [ Validators.pattern('^[0-9]+$'), Validators.max(200) ]),
       noticeType: new FormControl('days'),
       media: new FormControl(''),
       userProjects: new FormArray([])
@@ -1075,7 +1073,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
   addexperience() {
     this.experienceFormArray.push(this.createAdditionalExperienceFormArray())
-    this.experienceFormArray.controls[this.experienceFormArray.value.length - 1].get('endDate')?.enable()
+    this.experienceFormArray.controls[ this.experienceFormArray.value.length - 1 ].get('endDate')?.enable()
     const newExp = this.experienceFormArray.at(this.experienceFormArray.length - 1) as FormGroup;
     this.setDefaultEmploymentTypeForExperience(newExp);
   }
@@ -1101,11 +1099,11 @@ export class CandidateDetailsComponent implements OnInit {
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
   }
-  
+
   onExperienceTypeChange() {
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
     if (!experienceArray) return;
-    
+
     if (this.isFresher) {
       // When fresher is selected, disable all fields and clear validators
       for (let i = 0; i < experienceArray.length; i++) {
@@ -1121,28 +1119,28 @@ export class CandidateDetailsComponent implements OnInit {
       // When "I have experience" is selected, enable fields and restore validators
       for (let i = 0; i < experienceArray.length; i++) {
         const expGroup = experienceArray.at(i) as FormGroup;
-        
+
         // Enable all controls
         Object.keys(expGroup.controls).forEach(key => {
           const control = expGroup.get(key);
           control?.enable();
         });
-        
+
         // Restore validators for required fields
-        expGroup.get('companyName')?.setValidators([Validators.required]);
-        expGroup.get('jobTitle')?.setValidators([Validators.required]);
-        expGroup.get('startDate')?.setValidators([Validators.required]);
-        
+        expGroup.get('companyName')?.setValidators([ Validators.required ]);
+        expGroup.get('jobTitle')?.setValidators([ Validators.required ]);
+        expGroup.get('startDate')?.setValidators([ Validators.required ]);
+
         // Update validation
         Object.keys(expGroup.controls).forEach(key => {
           expGroup.get(key)?.updateValueAndValidity();
         });
       }
     }
-    
+
     this.experienceFormGroup.updateValueAndValidity();
   }
-  
+
   compareDate(date: any) {
     if (date) {
       const today = new Date();
@@ -1174,10 +1172,10 @@ export class CandidateDetailsComponent implements OnInit {
     }
     const parsedSkills = this.parserDetails?.skills || [];
     const skillControls = parsedSkills.map((skill: any) => this.fb.group({
-      skillID: [skill.skillID || null],
-      skillName: [skill.skillName || ''],
-      years: [skill.years || 0],
-      months: [skill.months || 0]
+      skillID: [ skill.skillID || null ],
+      skillName: [ skill.skillName || '' ],
+      years: [ skill.years || 0 ],
+      months: [ skill.months || 0 ]
     }));
     const formArray = this.fb.array(skillControls);
     this.keySkillsFormGroup.setControl('keySkillData', formArray);
@@ -1218,7 +1216,7 @@ export class CandidateDetailsComponent implements OnInit {
       ];
       for (const key of Object.keys(obj)) {
         if (!allowedKeys.includes(key)) continue;
-        let value = obj[key];
+        let value = obj[ key ];
         if (typeof value === 'string' && value.trim() === '') {
           value = null;
         }
@@ -1233,7 +1231,7 @@ export class CandidateDetailsComponent implements OnInit {
           const dateObj = new Date(value);
           value = isNaN(dateObj.getTime()) ? null : dateObj.toISOString();
         }
-        cleaned[key] = value;
+        cleaned[ key ] = value;
       }
       if (
         cleaned.hasOwnProperty('companyName') &&
@@ -1254,7 +1252,7 @@ export class CandidateDetailsComponent implements OnInit {
     const fullTimeType = jobTypes.find(
       (type: any) => typeof type?.jobTypeName === 'string' && type.jobTypeName.toLowerCase().includes('full')
     );
-    const selectedType = fullTimeType || jobTypes[0];
+    const selectedType = fullTimeType || jobTypes[ 0 ];
     if (!selectedType) {
       return null;
     }
@@ -1396,7 +1394,7 @@ export class CandidateDetailsComponent implements OnInit {
       ];
       for (const key of Object.keys(obj)) {
         if (!allowedKeys.includes(key)) continue;
-        let value = obj[key];
+        let value = obj[ key ];
         if (typeof value === 'string' && value.trim() === '') {
           value = null;
         }
@@ -1411,7 +1409,7 @@ export class CandidateDetailsComponent implements OnInit {
           const dateObj = new Date(value);
           value = isNaN(dateObj.getTime()) ? null : dateObj.toISOString();
         }
-        cleaned[key] = value;
+        cleaned[ key ] = value;
       }
       if (
         cleaned.hasOwnProperty('school') &&
@@ -1675,7 +1673,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.candidateFormGroup?.get('postalCode')?.setValue('')
   }
   selectedItems: any[] | undefined;
-  Languageitemss: any = ["Nepali", "English", "Spanish"];
+  Languageitemss: any = [ "Nepali", "English", "Spanish" ];
   clearValue() {
     this.Languageitemss = null;
   }
@@ -1740,14 +1738,14 @@ export class CandidateDetailsComponent implements OnInit {
   capture() {
     this.drawImageToCanvas(this.video.nativeElement);
     const base64Image = this.canvas.nativeElement.toDataURL("image/png");
-    const byteCharacters = atob(base64Image.split(',')[1]);
+    const byteCharacters = atob(base64Image.split(',')[ 1 ]);
     const byteNumbers = new Array(byteCharacters.length);
     for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
+      byteNumbers[ i ] = byteCharacters.charCodeAt(i);
     }
     const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: 'image/png' });
-    const file: any = new File([blob], 'capturedDocument.png', { type: 'image/png' });
+    const blob = new Blob([ byteArray ], { type: 'image/png' });
+    const file: any = new File([ blob ], 'capturedDocument.png', { type: 'image/png' });
     this.captures.push(file);
     this.isCaptured = true;
     this.verificationFromGroup.get('photo').setValue('face captured')
@@ -1775,7 +1773,7 @@ export class CandidateDetailsComponent implements OnInit {
   setPhoto(idx: number) {
     this.isCaptured = true;
     let image = new Image();
-    image.src = this.captures[idx];
+    image.src = this.captures[ idx ];
     this.drawImageToCanvas(image);
   }
   drawImageToCanvas(image: any) {
@@ -1836,7 +1834,7 @@ export class CandidateDetailsComponent implements OnInit {
   setPhotoid(idx: number) {
     this.isCapturedid = true;
     let image = new Image();
-    image.src = this.capturesid[idx];
+    image.src = this.capturesid[ idx ];
   }
   removeImageFromdCanves() {
     const canvas = this.canvasid.nativeElement;
@@ -1855,14 +1853,14 @@ export class CandidateDetailsComponent implements OnInit {
   actualUploadedImage: any = null
   getFormattedCityNames(selectedItems: any[]) {
     if (selectedItems) {
-      return selectedItems.map(item => item.name.split('-')[0]).join(', ')
+      return selectedItems.map(item => item.name.split('-')[ 0 ]).join(', ')
     }
     else {
       return ''
     }
   }
   getFormattedCityName(city: any): string {
-    return city.name.split('-')[0];
+    return city.name.split('-')[ 0 ];
   }
   ngOnDestroy() {
     this.closeFaceCamera()
@@ -1881,20 +1879,20 @@ export class CandidateDetailsComponent implements OnInit {
     userDetailObject.user.isIDVerified = true;
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.loginData = userDetailObject;
-    this.router.navigate(['/jobseeker/candidate-dashboard'])
+    this.router.navigate([ '/jobseeker/candidate-dashboard' ])
   }
   verifyExperience(e: any, formGrading?: any, index?: any) {
     if (e.target.value.endsWith('.0')) {
       if (formGrading) {
-        this.EducationalQualificationArray.controls[index].get('grade')?.setValue(e.target.value.split('.')[0])
+        this.EducationalQualificationArray.controls[ index ].get('grade')?.setValue(e.target.value.split('.')[ 0 ])
       }
       else {
-        this.candidateFormGroup.get('overallExperience')?.setValue(e.target.value.split('.')[0])
+        this.candidateFormGroup.get('overallExperience')?.setValue(e.target.value.split('.')[ 0 ])
       }
     }
-    else if (e.target.value.split('.')[1]?.endsWith('0')) {
+    else if (e.target.value.split('.')[ 1 ]?.endsWith('0')) {
       if (formGrading) {
-        this.EducationalQualificationArray.controls[index].get('grade')?.setValue(Number(e.target.value).toFixed(1))
+        this.EducationalQualificationArray.controls[ index ].get('grade')?.setValue(Number(e.target.value).toFixed(1))
       }
       else {
         this.candidateFormGroup.get('overallExperience')?.setValue(Number(e.target.value).toFixed(1))
@@ -1907,7 +1905,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.candidateFormGroup.get('overallExperience').clearValidators();
       this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
     } else {
-      this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
+      this.candidateFormGroup.get('overallExperience').setValidators([ Validators.required ]);
       this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
     }
   }
@@ -1923,8 +1921,8 @@ export class CandidateDetailsComponent implements OnInit {
     return this.masterData?.skills?.filter(skill => !selectedSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
   }
   onFileChange(pFileList: any) {
-    this.inputFileName = pFileList[0].name;
-    this.file = pFileList[0];
+    this.inputFileName = pFileList[ 0 ].name;
+    this.file = pFileList[ 0 ];
   }
   loadingResume = false;
   onFileUpload() {
@@ -1936,7 +1934,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.isParsing = false;
       return;
     }
-    if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
+    if (![ 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ].includes(mime)) {
       this.toastService.add({ summary: 'Error', severity: 'error', detail: 'Only PDF, DOC, and DOCX files are allowed.' });
       this.isParsing = false;
       return;
@@ -2164,9 +2162,9 @@ export class CandidateDetailsComponent implements OnInit {
     });
     const citiesForCountry = countryID
       ? availableCities.filter((city: any) => {
-          const state = statesById.get(city.stateID);
-          return state ? state.countryID === Number(countryID) : true;
-        })
+        const state = statesById.get(city.stateID);
+        return state ? state.countryID === Number(countryID) : true;
+      })
       : availableCities;
     if (parsedCityName && citiesForCountry.length) {
       const normalizedCity = normalizeValue(parsedCityName);
@@ -2196,8 +2194,8 @@ export class CandidateDetailsComponent implements OnInit {
       const normalizedState = normalizeValue(parsedStateName);
       const statesForCountry = countryID
         ? availableStates.filter(
-            (state: any) => state.countryID === Number(countryID)
-          )
+          (state: any) => state.countryID === Number(countryID)
+        )
         : availableStates;
       const matchedState =
         statesForCountry.find(
@@ -2250,7 +2248,7 @@ export class CandidateDetailsComponent implements OnInit {
     if (typeof basic.overallExperience === 'string') {
       const match = basic.overallExperience.match(/(\d+)(\.\d+)?/);
       if (match) {
-        overallExp = match[0];
+        overallExp = match[ 0 ];
       }
     } else if (typeof basic.overallExperience === 'number') {
       overallExp = basic.overallExperience.toString();
@@ -2298,28 +2296,17 @@ export class CandidateDetailsComponent implements OnInit {
     }, 0);
     if (this.parserDetails?.skills) {
       const matchedSkills = (this.parserDetails.skills || []).map((skill: any) => {
-        const skillNameLower = (skill.skill ?? '').toLowerCase().trim();
-        const matchedSkill = (this.masterData.skills || []).find(
-          (s: any) => s.skillName.toLowerCase().trim() === skillNameLower
-        );
-        if (matchedSkill) {
-          return {
-            skillID: String(matchedSkill.skillID),
-            years: Math.floor(skill.yearsOfExperience || 0),
-            months: Math.round(((skill.yearsOfExperience || 0) % 1) * 12),
-            primary: false
-          };
-        } else {
-          return {
-            skillID: '',
-            skillName: skill.skill,
-            years: Math.floor(skill.yearsOfExperience || 0),
-            months: Math.round(((skill.yearsOfExperience || 0) % 1) * 12),
-            primary: false,
-            unmatched: true
-          };
-        }
-      }).filter((x: any) => !!x);
+        const skillName = (skill.skill || skill.skillName || '').trim();
+        const skillID = skill.skillID || skill.id || 0;
+        return {
+          skillID: skillID || 0,
+          skillName: skillName,
+          years: Math.floor(skill.yearsOfExperience || 0),
+          months: Math.round(((skill.yearsOfExperience || 0) % 1) * 12),
+          primary: false,
+          unmatched: true
+        };
+      }).filter((x: any) => !!x && x.skillName);
       this.userSkills = matchedSkills.map((skill: any) => ({
         skillID: skill.skillID,
         skillName: skill.skillName,
@@ -2338,7 +2325,7 @@ export class CandidateDetailsComponent implements OnInit {
         } else if (edu.startDate) {
           const match = edu.startDate.match(/\d{4}/);
           if (match) {
-            startYearDate = new Date(parseInt(match[0]), 0, 1);
+            startYearDate = new Date(parseInt(match[ 0 ]), 0, 1);
           }
         }
         if (edu.endDateYear) {
@@ -2346,7 +2333,7 @@ export class CandidateDetailsComponent implements OnInit {
         } else if (edu.endDate) {
           const match = edu.endDate.match(/\d{4}/);
           if (match) {
-            endYearDate = new Date(parseInt(match[0]), 0, 1);
+            endYearDate = new Date(parseInt(match[ 0 ]), 0, 1);
           }
         }
         return {
@@ -2381,7 +2368,7 @@ export class CandidateDetailsComponent implements OnInit {
       expArray.push(emptyExpForm);
       this.setDefaultEmploymentTypeForExperience(emptyExpForm);
     } else {
-      for (const [i, exp] of experienceData.entries()) {
+      for (const [ i, exp ] of experienceData.entries()) {
         const expForm = i === 0 ? this.createxperienceFormArray(true) : this.createAdditionalExperienceFormArray();
         const cityID = exp?.city ? cityMap.get(exp.city.toLowerCase()) : null;
         let industryID: number | null = null;
@@ -2393,7 +2380,7 @@ export class CandidateDetailsComponent implements OnInit {
           industryID = matchedIndustry?.industryID ?? null;
         }
         if (exp.noticePeriod && i === 0) {
-          const [period, type] = exp.noticePeriod.split(' ');
+          const [ period, type ] = exp.noticePeriod.split(' ');
           expForm.get('endDate')?.disable();
           expForm.patchValue({
             noticePeriod: period || '',
@@ -2414,9 +2401,9 @@ export class CandidateDetailsComponent implements OnInit {
           exp?.startDateMonth ??
           (normalizedStartDate
             ? this.months.find(
-                (month: any) =>
-                  month.number === (normalizedStartDate as Date).getMonth() + 1
-              )?.name ?? ''
+              (month: any) =>
+                month.number === (normalizedStartDate as Date).getMonth() + 1
+            )?.name ?? ''
             : '');
         const derivedStartYear =
           exp?.startDateYear ??
@@ -2425,9 +2412,9 @@ export class CandidateDetailsComponent implements OnInit {
           exp?.endDateMonth ??
           (normalizedEndDate
             ? this.months.find(
-                (month: any) =>
-                  month.number === (normalizedEndDate as Date).getMonth() + 1
-              )?.name ?? ''
+              (month: any) =>
+                month.number === (normalizedEndDate as Date).getMonth() + 1
+            )?.name ?? ''
             : '');
         const derivedEndYear =
           exp?.endDateYear ??
@@ -2523,7 +2510,7 @@ export class CandidateDetailsComponent implements OnInit {
         if (!match) {
           return null;
         }
-        const year = parseInt(match[0], 10);
+        const year = parseInt(match[ 0 ], 10);
         if (isNaN(year) || year < 1900 || year > 2500) {
           return null;
         }
@@ -2567,82 +2554,33 @@ export class CandidateDetailsComponent implements OnInit {
       return;
     }
     this.userSkills = [];
-    const skillMap = new Map();
-    const masterSkills = this.masterData?.skills || [];
-    masterSkills.forEach((skill: any) => {
-      const skillName = skill.skillName.toLowerCase().trim();
-      skillMap.set(skillName, skill.skillID);
-      const cleanName = skillName.replace(/[^a-z0-9\s]/g, ' ').trim();
-      skillMap.set(cleanName, skill.skillID);
-      const words = skillName.split(/\s+/);
-      words.forEach((word: string) => {
-        if (word.length > 2) {
-          skillMap.set(word, skill.skillID);
-        }
-      });
-    });
-    const uniqueIDs = new Set<number>();
     const addedSkills: any[] = [];
     for (const skillObj of skills) {
-      const parsedSkillName = (skillObj.skill ?? '').toLowerCase().trim();
-      let skillID: number | null = null;
-      let matchedSkillName = '';
-      skillID = skillMap.get(parsedSkillName);
-      if (skillID) {
-        matchedSkillName = parsedSkillName;
-      }
-      if (!skillID) {
-        const cleanParsedName = parsedSkillName.replace(/[^a-z0-9\s]/g, ' ').trim();
-        skillID = skillMap.get(cleanParsedName);
-        if (skillID) {
-          matchedSkillName = cleanParsedName;
-        }
-      }
-      if (!skillID) {
-        for (const [mapSkillName, mapSkillID] of skillMap.entries()) {
-          if (parsedSkillName.includes(mapSkillName) || mapSkillName.includes(parsedSkillName)) {
-            skillID = mapSkillID;
-            matchedSkillName = mapSkillName;
-            break;
-          }
-        }
-      }
-      if (!skillID) {
-        const parsedWords = parsedSkillName.split(/\s+/);
-        for (const word of parsedWords) {
-          if (word.length > 2 && skillMap.has(word)) {
-            skillID = skillMap.get(word);
-            matchedSkillName = word;
-            break;
-          }
-        }
-      }
-      if (!skillID || uniqueIDs.has(skillID)) {
+      const parsedSkillName = (skillObj.skill || skillObj.skillName || '').trim();
+      if (!parsedSkillName) {
         continue;
       }
-      uniqueIDs.add(skillID);
+      const skillID = skillObj.skillID || skillObj.id || 0;
       const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
-      const [yPart, mPart] = expStr.split('.');
+      const [ yPart, mPart ] = expStr.split('.');
       const years = parseInt(yPart, 10) || 0;
       const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
-      const skillFromMaster = this.masterData?.skills?.find((s: any) => s.skillID === skillID);
-      if (skillFromMaster) {
-        this.userSkills.push({
-          skillID: { label: skillFromMaster.skillName, value: skillFromMaster.skillID },
-          years: years,
-          months: months,
-          yearsOfExperience: (years * 12) + months,
-          primary: true,
-          hasError: false,
-          errorMessage: ''
-        });
-        addedSkills.push({ original: parsedSkillName, matched: skillFromMaster.skillName, skillID });
-      }
+      addedSkills.push({
+        skillID: skillID || 0,
+        skillName: parsedSkillName,
+        years: years,
+        months: months,
+        yearsOfExperience: (years * 12) + months,
+        primary: false,
+        hasError: false,
+        errorMessage: '',
+        unmatched: true
+      });
     }
+    this.userSkills = addedSkills;
     if (this.userSkills.length === 0) {
       this.addSkillsRow();
     }
-    this.updateFilteredSkillOptions();
     this.syncUserSkillsToFormArray();
     this.cd.detectChanges();
   }
@@ -2650,13 +2588,6 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.parserDetails?.skills) {
       this.setPageThreeValuesFromParser(this.parserDetails);
     }
-  }
-  private updateFilteredSkillOptions() {
-    this.filteredSkillOptions = (this.masterData?.skills || []).map((skill: any) => ({
-      label: skill.skillName,
-      value: skill.skillID,
-      isCustom: false
-    }));
   }
   accept: any;
   removeFile() {
@@ -2666,7 +2597,7 @@ export class CandidateDetailsComponent implements OnInit {
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input?.files && input.files.length > 0) {
-      this.file = input.files[0];
+      this.file = input.files[ 0 ];
       this.uploadedResume = this.file;
       if (this.isParsing) {
         input.value = '';
@@ -2693,8 +2624,8 @@ export class CandidateDetailsComponent implements OnInit {
       this.cityOptions = [];
       this.stateOptions = [];
       this.selectedCity = null;
-      const originalStateOptions = [...this.stateOptions];
-      const originalCityOptions = [...this.cityOptions];
+      const originalStateOptions = [ ...this.stateOptions ];
+      const originalCityOptions = [ ...this.cityOptions ];
       this.stateOptions = [];
       this.cityOptions = [];
       this.cd.detectChanges();
@@ -2778,19 +2709,19 @@ export class CandidateDetailsComponent implements OnInit {
   isPhoneNumberInvalid(): boolean {
     const phoneControl = this.candidateFormGroup?.get('phoneNumber');
     if (!phoneControl) return false;
-    
+
     // Check if the phone number control has validation errors
     const errors = phoneControl.errors;
-    if (errors && errors['invalidPhoneNumber']) {
+    if (errors && errors[ 'invalidPhoneNumber' ]) {
       return true;
     }
-    
+
     // Also check if the phone number doesn't match any valid pattern
     const phoneNumber = phoneControl.value;
     if (!phoneNumber) return false;
-    
+
     const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
-    
+
     // Check against all valid patterns
     const validationRules = [
       { pattern: /^[6-9]\d{9}$/ }, // India
@@ -2798,7 +2729,7 @@ export class CandidateDetailsComponent implements OnInit {
       { pattern: /^[1-9]\d{9,10}$/ }, // UK
       { pattern: /^[2-9]\d{7,8}$/ }, // UAE
     ];
-    
+
     // If number doesn't match any pattern, it's invalid
     const isValid = validationRules.some(rule => rule.pattern.test(numberOnly));
     return !isValid;
@@ -2841,7 +2772,7 @@ export class CandidateDetailsComponent implements OnInit {
           .filter((edu: any) => edu !== null && edu !== undefined)
           .map((edu: any) => this.cleanEducationPayload(edu))
           .filter((edu: any) => edu !== null && (edu.school || edu.degreeID));
-        
+
         const basicDetailsPayload = {
           userID: this.candidateFormGroup.get('userID')?.value,
           firstName: this.candidateFormGroup.get('firstName')?.value,
@@ -2855,21 +2786,21 @@ export class CandidateDetailsComponent implements OnInit {
           overallExperience: this.candidateFormGroup.get('overallExperience')?.value,
           isKYC: true
         };
-        
+
         this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
           next: (res) => {
             // Map userProfileID from response
             if (res?.data?.userProfileID) {
               this.loginData.userDetail = this.loginData.userDetail || {};
               this.loginData.userDetail.userProfileID = res.data.userProfileID;
-              this.userProfileIDResponse = res.data.userProfileID;  
+              this.userProfileIDResponse = res.data.userProfileID;
               localStorage.setItem('loginData', JSON.stringify(this.loginData));
             }
             this.showBasicDetailsSuccess = true;
             setTimeout(() => {
               this.showBasicDetailsSuccess = false;
             }, 5000);
-            
+
             // Now map education data with the correct userProfileID from response
             if (rawEducationData.length > 0) {
               const userProfileIDFromResponse = res?.data?.userProfileID || 0;
@@ -2877,7 +2808,7 @@ export class CandidateDetailsComponent implements OnInit {
                 // Extract dates
                 const startDate = edu.startDateYear ? new Date(edu.startDateYear) : null;
                 const endDate = edu.endDateYear ? new Date(edu.endDateYear) : null;
-                
+
                 return {
                   userProfileID: Number(userProfileIDFromResponse),
                   school: edu.school || '',
@@ -2891,7 +2822,7 @@ export class CandidateDetailsComponent implements OnInit {
                   gradingSystemID: edu.gradingSystemID || 1
                 };
               });
-              
+
               const educationPayload = {
                 userSkills: [],
                 userEmployments: [],
@@ -2906,7 +2837,7 @@ export class CandidateDetailsComponent implements OnInit {
                 createdBy: this.loginData?.user?.email || '',
                 createdDate: new Date().toISOString()
               };
-              
+
               this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
                 next: (eduRes) => {
                   let educationDataToStore = cleanedEducation;
@@ -2916,7 +2847,7 @@ export class CandidateDetailsComponent implements OnInit {
                   if (educationDataToStore && educationDataToStore.length > 0) {
                     const userDetailObject = {
                       ...this.loginData,
-                      userEducation: [...educationDataToStore]
+                      userEducation: [ ...educationDataToStore ]
                     };
                     localStorage.setItem('loginData', JSON.stringify(userDetailObject));
                     this.loginData = userDetailObject;
@@ -3045,7 +2976,7 @@ export class CandidateDetailsComponent implements OnInit {
             endDate: cleanedExp.endDate || null,
             noticePeriod: noticePeriodNum,
             noticeType: 'days',
-            userProfileID: this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse 
+            userProfileID: this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse
           };
         })
         .filter((exp: any) => exp.companyName && exp.jobTitle);
@@ -3259,7 +3190,7 @@ export class CandidateDetailsComponent implements OnInit {
         detail: 'Please login again.',
         life: 3000
       });
-      this.router.navigate(['/login']);
+      this.router.navigate([ '/login' ]);
       return false;
     }
     return true;
@@ -3387,9 +3318,9 @@ export class CandidateDetailsComponent implements OnInit {
     }
     const locationParts = selectedLocation.name.split('-');
     if (locationParts.length >= 3) {
-      const cityName = locationParts[0].trim();
-      const stateName = locationParts[1].trim();
-      const countryName = locationParts[2].trim();
+      const cityName = locationParts[ 0 ].trim();
+      const stateName = locationParts[ 1 ].trim();
+      const countryName = locationParts[ 2 ].trim();
       const country = this.masterData?.countries?.find((c: any) => c.countryName === countryName);
       const state = this.masterData?.states?.find((s: any) => s.stateName === stateName && s.countryID === country?.countryID);
       const city = this.masterData?.cities?.find((c: any) => c.cityName === cityName && c.stateID === state?.stateID);
@@ -3403,154 +3334,100 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
   onSkillChange(event: any, i: number) {
-    if (event && event.isNew) {
-      this.handleNewSkillCreation(event.label, i);
-    } else if (event && event.label && event.value) {
-      this.handleExistingSkillSelection(event, i);
-    } else if (event && typeof event === 'object' && event.value) {
-      this.handleExistingSkillSelection(event, i);
-    } else {
-      const found = this.masterData.skills.find((s: any) => s.skillID === event);
-      if (found) {
-        this.userSkills[i].skillID = { label: found.skillName, value: found.skillID };
-      } else {
-        this.userSkills[i].skillID = { label: event, value: event };
-      }
-    }
-    this.syncUserSkillsToFormArray();
-    this.cd.detectChanges();
-  }
-  private handleNewSkillCreation(skillName: string, i: number) {
-    const currentYears = this.userSkills[i].years;
-    const currentMonths = this.userSkills[i].months;
-    const currentPrimary = this.userSkills[i].primary;
-    const search = skillName.trim();
-    if (!search) {
+    if (!event) {
+      this.userSkills[ i ].skillID = null;
+      this.userSkills[ i ].skillName = '';
+      this.userSkills[ i ].hasError = false;
+      this.userSkills[ i ].errorMessage = '';
+      this.syncUserSkillsToFormArray();
+      this.cd.detectChanges();
       return;
     }
-    const alreadyExists = this.masterData.skills?.some(
-      (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-    );
-    const alreadyInUserSkills = this.userSkills.some((skill: any, index: number) => {
+
+    // hb-skill-dropdown emits skill objects with skillID and skillName
+    const selectedSkillID = event.skillID || event.value || 0;
+    const selectedSkillName = event.skillName || event.label || '';
+
+    // Check for duplicates
+    const isDuplicate = this.userSkills.some((skill: any, index: number) => {
       if (index === i) return false;
-      const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
-      return skillName?.toLowerCase() === search.toLowerCase();
+      const existingSkillID = this.getSkillIDFromSkill(skill.skillID);
+      return existingSkillID && existingSkillID.toString() === selectedSkillID?.toString();
     });
-    if (alreadyInUserSkills) {
+
+    if (isDuplicate) {
+      this.userSkills[ i ].skillID = null;
+      this.userSkills[ i ].skillName = '';
+      this.userSkills[ i ].hasError = true;
+      this.userSkills[ i ].errorMessage = `Skill "${selectedSkillName}" is already selected`;
       this.toastService.add({
         severity: 'warn',
         summary: 'Duplicate Skill',
-        detail: `Skill "${search}" is already added. Please select a different skill.`,
-        life: 3000
-      });
-      return;
-    }
-    if (!alreadyExists) {
-      const skillExistsInMaster = this.masterData.skills?.some(
-        (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-      );
-      if (skillExistsInMaster) {
-        const existingSkill = this.masterData.skills.find(
-          (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-        );
-        if (existingSkill) {
-          this.userSkills[i] = {
-            ...this.userSkills[i],
-            skillID: { label: existingSkill.skillName, value: existingSkill.skillID },
-            years: currentYears,
-            months: currentMonths,
-            primary: currentPrimary
-          };
-          this.userSkills = [...this.userSkills];
-          this.cd.detectChanges();
-          this.syncUserSkillsToFormArray();
-          return;
-        }
-      }
-      this.saveNewSkill(search)
-        .then((newSkill) => {
-          if (newSkill) {
-            this.userSkills[i] = {
-              ...this.userSkills[i],
-              skillID: { label: newSkill.skillName, value: newSkill.skillID },
-              years: currentYears,
-              months: currentMonths,
-              primary: currentPrimary
-            };
-            this.userSkills = [...this.userSkills];
-            this.cd.detectChanges();
-            this.syncUserSkillsToFormArray();
-            setTimeout(() => {
-              this.cd.detectChanges();
-            }, 100);
-          }
-        })
-        .catch((error) => {
-          console.error('Error adding new skill:', error);
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to add new skill. Please try again.',
-            life: 3000
-          });
-        });
-    } else {
-      const existingSkill = this.masterData.skills.find(
-        (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-      );
-      if (existingSkill) {
-        this.userSkills[i] = {
-          ...this.userSkills[i],
-          skillID: { label: existingSkill.skillName, value: existingSkill.skillID },
-          years: currentYears,
-          months: currentMonths,
-          primary: currentPrimary
-        };
-        this.userSkills = [...this.userSkills];
-        this.cd.detectChanges();
-        this.syncUserSkillsToFormArray();
-      }
-    }
-  }
-  private handleExistingSkillSelection(event: any, i: number) {
-    const selectedSkillName = event?.label || event?.skillName;
-    const isDuplicate = this.userSkills.some((skill: any, index: number) => {
-      if (index === i) return false;
-      const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
-      return skillName?.toLowerCase() === selectedSkillName?.toLowerCase();
-    });
-    if (isDuplicate) {
-      this.userSkills[i].skillID = null;
-      this.userSkills[i].hasError = true;
-      this.userSkills[i].errorMessage = `Skill "${selectedSkillName}" is already selected`;
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Duplicate Skill',
         detail: `Skill "${selectedSkillName}" is already added. Please select a different skill.`,
-        life: 5000
+        life: 3000
       });
       this.cd.detectChanges();
       return;
     }
-    this.userSkills[i].hasError = false;
-    this.userSkills[i].errorMessage = '';
-    if (event && event.value !== undefined) {
-      this.userSkills[i].skillID = event;
-    } else {
-      const found = this.masterData.skills.find((s: any) => s.value === event);
-      this.userSkills[i].skillID = found || event;
+
+    // Set the skill - preserve skillName like interviewer-details component
+    this.userSkills[ i ].hasError = false;
+    this.userSkills[ i ].errorMessage = '';
+    this.userSkills[ i ].skillID = selectedSkillID || 0;
+    this.userSkills[ i ].skillName = selectedSkillName;
+    this.syncUserSkillsToFormArray();
+    this.cd.detectChanges();
+  }
+
+  getSkillIDFromSkill(skillID: any): any {
+    if (!skillID) return null;
+    if (typeof skillID === 'object' && skillID !== null) {
+      return skillID.skillID || skillID.value;
     }
+    return skillID;
+  }
+
+  getSkillNameForDropdown(skill: any): string {
+    if (!skill) return '';
+    if (skill.skillName) return skill.skillName;
+    if (skill.skillID && typeof skill.skillID === 'object' && skill.skillID.skillName) {
+      return skill.skillID.skillName;
+    }
+    if (skill.skillID && typeof skill.skillID === 'object' && skill.skillID.label) {
+      return skill.skillID.label;
+    }
+    return '';
+  }
+
+  getSelectedOptionForDropdown(skill: any): any {
+    if (!skill) return null;
+    // If skillID is 0 or null and we have skillName, return as object so hb-skill-dropdown can display it
+    if ((skill.skillID === 0 || skill.skillID === null) && skill.skillName) {
+      return {
+        skillID: skill.skillID || 0,
+        skillName: skill.skillName
+      };
+    }
+    // If skillID is a number and we have skillName, return as object
+    if (skill.skillID && typeof skill.skillID === 'number' && skill.skillName) {
+      return {
+        skillID: skill.skillID,
+        skillName: skill.skillName
+      };
+    }
+    // Otherwise return as-is
+    return skill.skillID;
   }
   onYearsChange(event: any, i: number) {
     const value = parseInt((event.target as HTMLInputElement)?.value || '0', 10);
-    this.userSkills[i].years = value;
-    this.userSkills[i].yearsOfExperience = this.calculateYearsOfExpInMonths(value, this.userSkills[i].months || 0);
+    this.userSkills[ i ].years = value;
+    this.userSkills[ i ].yearsOfExperience = this.calculateYearsOfExpInMonths(value, this.userSkills[ i ].months || 0);
     this.syncUserSkillsToFormArray();
   }
   onMonthsChange(event: any, i: number) {
     const value = parseInt((event.target as HTMLInputElement)?.value || '0', 10);
-    this.userSkills[i].months = value;
-    this.userSkills[i].yearsOfExperience = this.calculateYearsOfExpInMonths(this.userSkills[i].years || 0, value);
+    this.userSkills[ i ].months = value;
+    this.userSkills[ i ].yearsOfExperience = this.calculateYearsOfExpInMonths(this.userSkills[ i ].years || 0, value);
     this.syncUserSkillsToFormArray();
   }
   calculateYearsOfExpInMonths(years: any, months: any) {
@@ -3559,15 +3436,9 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return (years * 12) + (months || 0);
   }
-  get skillOptions() {
-    return (this.masterData.skills || []).map(skill => ({
-      label: skill.skillName,
-      value: String(skill.skillID)
-    }));
-  }
   parseDateString(dateStr: string): Date | null {
     if (!dateStr) return null;
-    const [year, month, day] = dateStr.split('-').map(Number);
+    const [ year, month, day ] = dateStr.split('-').map(Number);
     return new Date(year, month - 1, day);
   }
   ngAfterViewChecked() {
@@ -3599,43 +3470,6 @@ export class CandidateDetailsComponent implements OnInit {
     if (eduArray.length > 1) {
       eduArray.removeAt(eduArray.length - 1);
     }
-  }
-  getSkillOptionsForRow(skill: any, currentIndex?: number): any[] {
-    if (this.isParsingMode()) {
-      if (skill.unmatched && skill.skillName) {
-        return [
-          { label: skill.skillName, value: '', disabled: true },
-          ...this.skillOptions
-        ];
-      }
-      return this.skillOptions;
-    }
-    if (skill.unmatched && skill.skillName) {
-      return [
-        { label: skill.skillName, value: '', disabled: true },
-        ...this.getFilteredSkillOptionsForRow(currentIndex)
-      ];
-    }
-    return this.getFilteredSkillOptionsForRow(currentIndex);
-  }
-  getFilteredSkillOptionsForRow(currentIndex?: number): any[] {
-    const selectedSkillNames = this.userSkills
-      .map((s: any, index: number) => {
-        if (currentIndex !== undefined && index === currentIndex) return null;
-        if (s && s.skillID) {
-          if (typeof s.skillID === 'object' && s.skillID !== null) {
-            return s.skillID.label?.toLowerCase();
-          } else if (typeof s.skillID === 'string') {
-            return s.skillID.toLowerCase();
-          }
-        }
-        return null;
-      })
-      .filter((name: any) => name && name.trim() !== '');
-    return this.skillOptions.filter((option: any) => {
-      const optionLabel = option.label?.toLowerCase();
-      return !selectedSkillNames.includes(optionLabel);
-    });
   }
   constructBasicCandidatePayload(parsedResume: any) {
     return {
@@ -3734,7 +3568,7 @@ export class CandidateDetailsComponent implements OnInit {
                 if (educationDataToStore && educationDataToStore.length > 0) {
                   const userDetailObject = {
                     ...this.loginData,
-                    userEducation: [...educationDataToStore]
+                    userEducation: [ ...educationDataToStore ]
                   };
                   localStorage.setItem('loginData', JSON.stringify(userDetailObject));
                   this.loginData = userDetailObject;
@@ -3816,7 +3650,7 @@ export class CandidateDetailsComponent implements OnInit {
         userProfileID: this.loginData?.userDetail?.userProfileID || 0,
         userWorkPermits: null
       };
-      
+
       this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
         next: (response) => {
           this.isSubmittingStep2 = false;
@@ -3839,7 +3673,7 @@ export class CandidateDetailsComponent implements OnInit {
       });
       return;
     }
-    
+
     this.markAllAsTouched(this.experienceFormGroup);
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
     let isValid = true;
@@ -3909,7 +3743,7 @@ export class CandidateDetailsComponent implements OnInit {
         if (employmentDataToStore && employmentDataToStore.length > 0) {
           const userDetailObject = {
             ...this.loginData,
-            employments: [...employmentDataToStore]
+            employments: [ ...employmentDataToStore ]
           };
           localStorage.setItem('loginData', JSON.stringify(userDetailObject));
           this.loginData = userDetailObject;
@@ -3977,72 +3811,128 @@ export class CandidateDetailsComponent implements OnInit {
       console.error('No userID found in loginData:', this.loginData);
       return;
     }
-    const transformSkills = (skills: any) => {
-      const uniqueSkills = new Map();
-      skills.forEach((skill: any) => {
-        let skillID: string | number | null = null;
-        if (skill && skill.skillID) {
-          if (typeof skill.skillID === 'object' && skill.skillID !== null) {
-            skillID = skill.skillID.value;
-          } else if (typeof skill.skillID === 'string' || typeof skill.skillID === 'number') {
-            skillID = skill.skillID;
+    // Transform skills matching interviewer-details component pattern
+    const transformSkills = (skills: any[]) => {
+      return skills.map((skill: any) => {
+        let skillID = null;
+        if (skill.skillID !== undefined && skill.skillID !== null) {
+          if (typeof skill.skillID === 'object') {
+            if (skill.skillID.skillID !== undefined) {
+              skillID = skill.skillID.skillID;
+            } else if (skill.skillID.value !== undefined) {
+              skillID = skill.skillID.value;
+            }
+          } else if (typeof skill.skillID === 'number' || typeof skill.skillID === 'string') {
+            skillID = typeof skill.skillID === 'string' ? parseInt(skill.skillID) || 0 : skill.skillID;
           }
         }
-        if (skillID && String(skillID).trim() !== '') {
-          uniqueSkills.set(String(skillID), skill);
+        if (skillID === 0 && !skill.skillName) {
+          skillID = null;
         }
-      });
-      return Array.from(uniqueSkills.values()).map((skill: any) => {
-        let finalSkillID = null;
-        if (skill && skill.skillID) {
-          if (typeof skill.skillID === 'object' && skill.skillID !== null) {
-            finalSkillID = skill.skillID.value;
-          } else if (typeof skill.skillID === 'string' || typeof skill.skillID === 'number') {
-            finalSkillID = skill.skillID;
+        let years = 0;
+        let months = 0;
+        if (skill.years) {
+          if (typeof skill.years === 'object' && skill.years.value !== undefined) {
+            years = skill.years.value;
+          } else if (typeof skill.years === 'number') {
+            years = skill.years;
+          } else if (typeof skill.years === 'string') {
+            years = parseInt(skill.years) || 0;
           }
         }
+        if (skill.months) {
+          if (typeof skill.months === 'object' && skill.months.value !== undefined) {
+            months = skill.months.value;
+          } else if (typeof skill.months === 'number') {
+            months = skill.months;
+          } else if (typeof skill.months === 'string') {
+            months = parseInt(skill.months) || 0;
+          }
+        }
+        if (years === 0 && skill.yearsOfExperience !== undefined) {
+          years = typeof skill.yearsOfExperience === 'number' ? skill.yearsOfExperience : parseInt(skill.yearsOfExperience) || 0;
+        }
+        if (months === 0 && skill.monthsOfExperience !== undefined) {
+          months = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
+        }
+
         return {
-          skillID: finalSkillID,
+          skillID: skillID,
           userSkillID: skill.userSkillID || 0,
-          userID: Number(this.loginData?.user?.userID),
-          yearsOfExperience: (skill.years || 0) * 12 + (skill.months || 0),
-          isPrimary: !!skill.primary,
-          userProfileID: this.loginData?.userDetail?.userProfileID || 0,
+          userProfileID: skill.userProfileID || this.loginData?.userDetail?.userProfileID,
+          yearsOfExperience: years,
+          monthsOfExperience: months,
+          isPrimary: skill.primary || false
         };
+      }).filter((skill: any) => {
+        return skill.skillID !== null;
       });
     };
-    const skillsPayload = {
-      userQualifications: null,
-      overalLExperience: 0,
-      userCareerBreak: null,
-      userDetailID: 0,
-      userEducation: null,
-      userEmployments: null,
-      userProjects: [],
-      userProfileID: this.loginData?.userDetail?.userProfileID || 0,
-      userWorkPermits: null,
-      userSkills: transformSkills(this.userSkills),
-      userJobPreferences: null,
-      isKYC: true
-    };
-    this.candidateservice.candidateProfileAdditionalDetails(skillsPayload).subscribe({
-      next: (response) => {
+
+    const transformedSkills = transformSkills(this.userSkills);
+
+    // Map to include skillName from userSkills (matching interviewer-details component exactly)
+    const skillsPayload = transformedSkills.map((formSkill: any, index: number) => {
+      const userSkill = this.userSkills[ index ] || this.userSkills.find((us: any) => {
+        const usSkillID = typeof us.skillID === 'object' ? us.skillID?.skillID || us.skillID?.value : us.skillID;
+        const fsSkillID = formSkill.skillID;
+        return usSkillID === fsSkillID || (usSkillID === 0 && fsSkillID === 0);
+      });
+      // Include skillName when skillID is 0 or null (matching interviewer-details component)
+      if (userSkill && userSkill.skillName && (formSkill.skillID === 0 || formSkill.skillID === null)) {
+        return { ...formSkill, skillName: userSkill.skillName };
+      }
+      return formSkill;
+    }).filter((skill: any) => {
+      // Final filter matching interviewer-details component
+      const hasValidSkillID = skill.skillID !== null && skill.skillID !== undefined;
+      const hasSkillName = skill.skillName && skill.skillName.trim() !== '';
+      return hasValidSkillID || hasSkillName;
+    });
+
+    // Transform to postCandidateSkills API format (skillId, userProfileId, yearsOfExperience in months)
+    const apiPayload = skillsPayload.map((skill: any) => {
+      const totalExperienceInMonths = (skill.yearsOfExperience || 0) * 12 + (skill.monthsOfExperience || 0);
+      const payload: any = {
+        skillId: skill.skillID || 0,
+        userProfileId: skill.userProfileID || this.loginData?.userDetail?.userProfileID || 0,
+        yearsOfExperience: totalExperienceInMonths,
+        createdBy: this.loginData?.email || '',
+        createdDate: new Date().toISOString(),
+        isActive: true
+      };
+      // Include skillName when skillID is 0 or null (matching interviewer-details component)
+      if (skill.skillName && (skill.skillID === 0 || skill.skillID === null)) {
+        payload.skillName = skill.skillName;
+      }
+      return payload;
+    });
+
+    console.log('[submitSkills] Calling postCandidateSkills with payload:', apiPayload);
+
+    this.cs.postCandidateSkills(apiPayload).subscribe({
+      next: (response: any) => {
+        console.log('[submitSkills] Skills submission successful:', response);
         let skillsDataToStore = transformSkills(this.userSkills);
-        if (response?.data?.userSkills && response.data.userSkills.length > 0) {
+        if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
+          skillsDataToStore = response.data;
+        } else if (response?.data?.userSkills && response.data.userSkills.length > 0) {
           skillsDataToStore = response.data.userSkills;
         }
         if (skillsDataToStore && skillsDataToStore.length > 0) {
           const userDetailObject = {
             ...this.loginData,
-            skills: [...skillsDataToStore]
+            skills: [ ...skillsDataToStore ]
           };
           localStorage.setItem('loginData', JSON.stringify(userDetailObject));
           this.loginData = userDetailObject;
         }
-        if (response?.data?.userSkills && response.data.userSkills.length > 0) {
+        if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
+          const success = this.ensureDataPersistence('skills', response.data);
+        } else if (response?.data?.userSkills && response.data.userSkills.length > 0) {
           const success = this.ensureDataPersistence('skills', response.data.userSkills);
         } else {
-          const skillsData = transformSkills(this.keySkillArray.value);
+          const skillsData = transformSkills(this.userSkills);
           if (skillsData && skillsData.length > 0) {
             const success = this.ensureDataPersistence('skills', skillsData);
           }
@@ -4053,22 +3943,27 @@ export class CandidateDetailsComponent implements OnInit {
           this.showSkillsSuccess = false;
         }, 5000);
         this.clearPreservedFormData();
-        this.clearPreservedFormData();
         const loginDataRaw = localStorage.getItem('loginData');
         const loginData = loginDataRaw ? JSON.parse(loginDataRaw) : null;
         if (loginData) {
           loginData.isKYC = true;
           localStorage.setItem('loginData', JSON.stringify(loginData));
         }
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Skills Saved',
+          detail: response?.message || 'Skills have been saved successfully.',
+          life: 3000
+        });
         window.location.href = '/jobseeker/candidate-dashboard';
       },
       error: (error) => {
         this.isSubmittingStep3 = false;
-        console.error('Skills submission failed:', error);
+        console.error('[submitSkills] Skills submission failed:', error);
         this.toastService.add({
           severity: 'error',
           summary: 'Skills Submission Failed',
-          detail: 'Failed to save skills. Please try again.',
+          detail: error?.error?.message || 'Failed to save skills. Please try again.',
           life: 4000
         });
       }
@@ -4088,10 +3983,10 @@ export class CandidateDetailsComponent implements OnInit {
   }
   createKeySkillFormGroup() {
     return this.fb.group({
-      skillID: [null, Validators.required],
-      years: [null, [Validators.required, Validators.min(0)]],
-      months: [null, [Validators.required, Validators.min(0), Validators.max(11)]],
-      primary: [false]
+      skillID: [ null, Validators.required ],
+      years: [ null, [ Validators.required, Validators.min(0) ] ],
+      months: [ null, [ Validators.required, Validators.min(0), Validators.max(11) ] ],
+      primary: [ false ]
     });
   }
   addSkillsRow() {
@@ -4134,31 +4029,73 @@ export class CandidateDetailsComponent implements OnInit {
     exp.get('noticePeriod')?.setValue(value, { emitEvent: false });
   }
   get isSkillFormValid() {
+    console.log('[isSkillFormValid] Checking validation for skills:', JSON.stringify(this.userSkills, null, 2));
     const hasUserStartedFilling = this.userSkills.some((s: any) =>
       s && (s.skillID !== null || s.years !== null || s.months !== null)
     );
+    console.log('[isSkillFormValid] hasUserStartedFilling:', hasUserStartedFilling);
     if (!hasUserStartedFilling) {
+      console.log('[isSkillFormValid] No skills filled, returning true');
       return true;
     }
-    const hasValidSkills = this.userSkills.some((s: any) => s && s.skillID && s.years !== null && s.years !== undefined && s.years !== '');
+    // Allow skillID === 0 if skillName exists (for unmatched skills from resume parsing)
+    const hasValidSkills = this.userSkills.some((s: any) => {
+      // Check if skillID is valid: either a non-zero number, or 0 with skillName
+      const hasValidSkillID = s && (
+        (s.skillID !== null && s.skillID !== undefined && s.skillID !== 0) ||
+        (s.skillID === 0 && s.skillName && s.skillName.trim() !== '')
+      );
+      const hasValidYears = s.years !== null && s.years !== undefined && s.years !== '';
+      const isValid = hasValidSkillID && hasValidYears;
+      console.log('[isSkillFormValid] Skill validation:', {
+        skillID: s?.skillID,
+        skillName: s?.skillName,
+        years: s?.years,
+        hasValidSkillID,
+        hasValidYears,
+        isValid
+      });
+      return isValid;
+    });
+    console.log('[isSkillFormValid] hasValidSkills:', hasValidSkills);
     if (!hasValidSkills) {
+      console.log('[isSkillFormValid] No valid skills found, returning false');
       return false;
     }
-    const skillIDs = this.userSkills
-      .map((skill: any) => {
-        if (skill && skill.skillID) {
+    // For duplicate checking, we need to consider both skillID and skillName
+    // When skillID === 0, we should check skillName for duplicates
+    const skillIdentifiers = this.userSkills
+      .map((skill: any, index: number) => {
+        // Include skillID === 0 if skillName exists
+        const hasValidID = skill && (
+          (skill.skillID !== null && skill.skillID !== undefined && skill.skillID !== 0) ||
+          (skill.skillID === 0 && skill.skillName && skill.skillName.trim() !== '')
+        );
+        if (hasValidID) {
+          let skillID = null;
           if (typeof skill.skillID === 'object' && skill.skillID !== null) {
-            return skill.skillID.value;
+            skillID = skill.skillID.value;
           } else if (typeof skill.skillID === 'string' || typeof skill.skillID === 'number') {
-            return skill.skillID;
+            skillID = skill.skillID;
+          }
+
+          // For duplicate checking: use skillID if it's not 0, otherwise use skillName
+          if (skillID === 0 && skill.skillName) {
+            return `name:${skill.skillName.trim().toLowerCase()}`;
+          } else if (skillID !== null && skillID !== undefined) {
+            return `id:${skillID}`;
           }
         }
         return null;
       })
-      .filter((id: any) => id && id.toString().trim() !== '');
-    const uniqueSkillIDs = new Set(skillIDs);
-    const hasDuplicates = skillIDs.length !== uniqueSkillIDs.size;
+      .filter((id: any) => id !== null && id !== undefined);
+
+    console.log('[isSkillFormValid] skillIdentifiers after filter:', skillIdentifiers);
+    const uniqueIdentifiers = new Set(skillIdentifiers);
+    const hasDuplicates = skillIdentifiers.length !== uniqueIdentifiers.size;
+    console.log('[isSkillFormValid] hasDuplicates:', hasDuplicates, 'skillIdentifiers.length:', skillIdentifiers.length, 'uniqueIdentifiers.size:', uniqueIdentifiers.size);
     const result = !hasDuplicates;
+    console.log('[isSkillFormValid] Final result:', result);
     return result;
   }
   get isExperienceFormValid(): boolean {
@@ -4166,7 +4103,7 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.isFresher) {
       return true;
     }
-    
+
     if (!this.experienceFormGroup) {
       return false;
     }
@@ -4236,20 +4173,20 @@ export class CandidateDetailsComponent implements OnInit {
     if (!mobileNumber) return null;
     const match = mobileNumber.match(/^\+(\d+)-(.+)$/);
     if (match) {
-      const countryCode = `+${match[1]}`;
-      const number = match[2].replace(/[^0-9]/g, '');
+      const countryCode = `+${match[ 1 ]}`;
+      const number = match[ 2 ].replace(/[^0-9]/g, '');
       return { countryCode, number };
     }
     const spaceMatch = mobileNumber.match(/^\+(\d+)\s+(.+)$/);
     if (spaceMatch) {
-      const countryCode = `+${spaceMatch[1]}`;
-      const number = spaceMatch[2].replace(/[^0-9]/g, '');
+      const countryCode = `+${spaceMatch[ 1 ]}`;
+      const number = spaceMatch[ 2 ].replace(/[^0-9]/g, '');
       return { countryCode, number };
     }
     const noSeparatorMatch = mobileNumber.match(/^\+(\d{1,3})(.+)$/);
     if (noSeparatorMatch) {
-      const countryCode = `+${noSeparatorMatch[1]}`;
-      const number = noSeparatorMatch[2].replace(/[^0-9]/g, '');
+      const countryCode = `+${noSeparatorMatch[ 1 ]}`;
+      const number = noSeparatorMatch[ 2 ].replace(/[^0-9]/g, '');
       return { countryCode, number };
     }
     const numberOnly = mobileNumber.replace(/[^0-9]/g, '');
@@ -4302,34 +4239,34 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return null;
   }
-  phoneNumberValidator(control: AbstractControl): { [key: string]: any } | null {
+  phoneNumberValidator(control: AbstractControl): { [ key: string ]: any } | null {
     const phoneNumber = control.value;
     if (!phoneNumber) return null;
-    
+
     // Remove all non-digit characters
     const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
-    
+
     // First, try to validate using the existing validation logic
     const validationResult = this.validateNumberAgainstCountries(numberOnly);
     if (validationResult) {
       return null; // Valid phone number
     }
-    
+
     // If validation fails, check if it's a valid format for any supported country
     const validationRules = [
-      { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: ['India'] },
-      { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: ['United States', 'Canada'] },
-      { countryCode: '+44', pattern: /^[1-9]\d{9,10}$/, countries: ['United Kingdom'] },
-      { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: ['United Arab Emirates'] },
+      { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: [ 'India' ] },
+      { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: [ 'United States', 'Canada' ] },
+      { countryCode: '+44', pattern: /^[1-9]\d{9,10}$/, countries: [ 'United Kingdom' ] },
+      { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: [ 'United Arab Emirates' ] },
     ];
-    
+
     // Check if the number matches any valid pattern
     for (const rule of validationRules) {
       if (rule.pattern.test(numberOnly)) {
         return null; // Valid for at least one country
       }
     }
-    
+
     // If no pattern matches, it's invalid
     return { invalidPhoneNumber: { value: phoneNumber } };
   }
@@ -4339,15 +4276,15 @@ export class CandidateDetailsComponent implements OnInit {
     const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;
     const selectedStateID = this.candidateFormGroup?.get('stateID')?.value;
     const validationRules = [
-      { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: ['India'] },
-      { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: ['United States', 'Canada'] },
-      { countryCode: '+44', pattern: /^[1-9]\d{9,10}$/, countries: ['United Kingdom'] },
-      { countryCode: '+61', pattern: /^[2-9]\d{8}$/, countries: ['Australia'] },
-      { countryCode: '+49', pattern: /^[1-9]\d{10,11}$/, countries: ['Germany'] },
-      { countryCode: '+86', pattern: /^[1-9]\d{10}$/, countries: ['China'] },
-      { countryCode: '+81', pattern: /^[1-9]\d{9}$/, countries: ['Japan'] },
-      { countryCode: '+82', pattern: /^[1-9]\d{9}$/, countries: ['South Korea'] },
-      { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: ['United Arab Emirates'] },
+      { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: [ 'India' ] },
+      { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: [ 'United States', 'Canada' ] },
+      { countryCode: '+44', pattern: /^[1-9]\d{9,10}$/, countries: [ 'United Kingdom' ] },
+      { countryCode: '+61', pattern: /^[2-9]\d{8}$/, countries: [ 'Australia' ] },
+      { countryCode: '+49', pattern: /^[1-9]\d{10,11}$/, countries: [ 'Germany' ] },
+      { countryCode: '+86', pattern: /^[1-9]\d{10}$/, countries: [ 'China' ] },
+      { countryCode: '+81', pattern: /^[1-9]\d{9}$/, countries: [ 'Japan' ] },
+      { countryCode: '+82', pattern: /^[1-9]\d{9}$/, countries: [ 'South Korea' ] },
+      { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: [ 'United Arab Emirates' ] },
     ];
     for (const rule of validationRules) {
       if (rule.pattern.test(phoneNumber)) {
@@ -4593,7 +4530,7 @@ export class CandidateDetailsComponent implements OnInit {
     testNumbers.forEach(number => {
       const result = this.parsePhoneNumber(number);
     });
-    const numbersToValidate = ["3307483108", "9407454442", "1234567890"];
+    const numbersToValidate = [ "3307483108", "9407454442", "1234567890" ];
     numbersToValidate.forEach(number => {
       const result = this.validateNumberAgainstCountries(number);
     });
@@ -4757,18 +4694,18 @@ export class CandidateDetailsComponent implements OnInit {
       Array(lenB + 1).fill(0)
     );
     for (let i = 0; i <= lenA; i++) {
-      dp[i][0] = i;
+      dp[ i ][ 0 ] = i;
     }
     for (let j = 0; j <= lenB; j++) {
-      dp[0][j] = j;
+      dp[ 0 ][ j ] = j;
     }
     for (let i = 1; i <= lenA; i++) {
       for (let j = 1; j <= lenB; j++) {
-        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-        dp[i][j] = Math.min(
-          dp[i - 1][j] + 1,
-          dp[i][j - 1] + 1,
-          dp[i - 1][j - 1] + cost
+        const cost = a[ i - 1 ] === b[ j - 1 ] ? 0 : 1;
+        dp[ i ][ j ] = Math.min(
+          dp[ i - 1 ][ j ] + 1,
+          dp[ i ][ j - 1 ] + 1,
+          dp[ i - 1 ][ j - 1 ] + cost
         );
       }
     }
@@ -4776,7 +4713,7 @@ export class CandidateDetailsComponent implements OnInit {
     if (maxLen === 0) {
       return 0;
     }
-    const distance = dp[lenA][lenB];
+    const distance = dp[ lenA ][ lenB ];
     return (maxLen - distance) / maxLen;
   }
   private updatePhonePickerWithCountryCode(countryCode: string, phoneNumber: string, preferredCountry?: string) {
@@ -4862,16 +4799,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.keySkillsFormGroup?.reset();
     this.experienceFormGroup?.reset();
     this.educationalQualificationFormGroup?.reset();
-    this.router.navigate(['/']);
-  }
-  onSkillSearch(event: any) {
-    const searchTerm = (event && event.query) ? event.query.toLowerCase() : '';
-    this.filteredSkillOptions = this.skillOptions.filter(
-      skill => skill.label.toLowerCase().includes(searchTerm)
-    );
-    if (this.filteredSkillOptions.length === 0 && searchTerm.trim() !== '') {
-      this.filteredSkillOptions = [{ label: `Add "${searchTerm}" as new skill`, value: null, custom: true }];
-    }
+    this.router.navigate([ '/' ]);
   }
   onSkillDropdownSelect(option: any, i: number) {
     const skillControl = this.keySkillArray?.at(i);
@@ -4912,8 +4840,8 @@ export class CandidateDetailsComponent implements OnInit {
     try {
       const newSkill = await this.newSkillUtilService.addSkillAndUpdateMasterData(skillName, this.loginData);
       if (newSkill) {
-        if (this.userSkills[index]) {
-          this.userSkills[index].skillID = { label: newSkill.skillName, value: newSkill.skillID };
+        if (this.userSkills[ index ]) {
+          this.userSkills[ index ].skillID = { label: newSkill.skillName, value: newSkill.skillID };
         }
         const skillControl = this.keySkillArray?.at(index);
         if (skillControl) {
@@ -4934,16 +4862,6 @@ export class CandidateDetailsComponent implements OnInit {
     return new Promise((resolve, reject) => {
       if (!label || !label.trim()) {
         reject('Invalid skill name');
-        return;
-      }
-      const skillExists = this.masterData.skills?.some(
-        (s: any) => s.skillName?.toLowerCase() === label.trim().toLowerCase()
-      );
-      if (skillExists) {
-        const existingSkill = this.masterData.skills.find(
-          (s: any) => s.skillName?.toLowerCase() === label.trim().toLowerCase()
-        );
-        resolve(existingSkill);
         return;
       }
       const payload = {
@@ -5028,7 +4946,7 @@ export class CandidateDetailsComponent implements OnInit {
     Object.keys(formGroup.controls).forEach(key => {
       const control = formGroup.get(key);
       if (control && control.errors) {
-        errors[key] = control.errors;
+        errors[ key ] = control.errors;
       }
     });
     return errors;
@@ -5062,13 +4980,13 @@ export class CandidateDetailsComponent implements OnInit {
   private cleanEmploymentPayload(employment: any): any {
     const cleaned: any = {};
     Object.keys(employment).forEach(key => {
-      const value = employment[key];
+      const value = employment[ key ];
       if (
         value !== null &&
         value !== undefined &&
         !(typeof value === 'string' && value.trim() === '')
       ) {
-        cleaned[key] = value;
+        cleaned[ key ] = value;
       }
     });
     return cleaned;

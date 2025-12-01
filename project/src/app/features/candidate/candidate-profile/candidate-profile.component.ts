@@ -24,7 +24,6 @@ import { Store } from '@ngrx/store';
 import {
   ICity,
   IMasterData,
-  ISkill,
   IState,
 } from '../../../shared/models/master-data.model';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
@@ -41,7 +40,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { PostJobService } from '../../company/job-post/post-job.service';
-import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 export const WINDOW = new InjectionToken<Window>('Window', {
   factory: () => {
     const { defaultView } = inject(DOCUMENT);
@@ -66,8 +64,6 @@ export class CandidateProfileComponent implements OnInit {
   visible: boolean = false;
   number: string = '';
   isPhoneValid = false;
-  dropdownOpen = false;
-  currentIndex: number | null = null;
   isScreenSizeGreaterThan500: boolean = this.window.innerWidth > 500;
   skills = [ 'html', 'css', 'java', 'angular' ];
   showModal = false;
@@ -82,9 +78,6 @@ export class CandidateProfileComponent implements OnInit {
   showEmploymentAddModal = false;
   showWorkPermitEditModal = false;
   showWorkPermitAddModal = false;
-  showSkillsEditModal = false;
-  showSkillsAddModal = false;
-  isAddingNewSkill: boolean = false;
   jobTitleValue: string = '';
   jobTitleTouched: boolean = false;
   headlineValue: string = '';
@@ -114,7 +107,6 @@ export class CandidateProfileComponent implements OnInit {
   basicDetailsForm: any;
   showCertificateModal = false;
   selectedCertificate: any = null;
-  private isAddingSkill = false;
   loginData: any;
   languages: any[] = [];
   industry: any[] = [];
@@ -127,8 +119,6 @@ export class CandidateProfileComponent implements OnInit {
   masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
   imageData: any;
-  searchTerm: string = '';
-  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   @ViewChild('menu', { static: false }) menu: any;
   userProfile = {
     userProfile: 'dGVzdA==',
@@ -292,7 +282,6 @@ export class CandidateProfileComponent implements OnInit {
     private toastService: MessageService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
-    private newSkillUtilService: NewSkillUtilService,
     private candidateService: CandidateService,
     private store: Store<IAppState>,
     private companyService: CompanyService,
@@ -624,47 +613,6 @@ export class CandidateProfileComponent implements OnInit {
   resetBasicDetailsForm() {
     this.showBasicDetailsModal = false;
     this.basicDetailsForm.reset();
-  }
-  onDropdownOpen(index: number): void {
-    this.dropdownOpen = true;
-    this.currentIndex = index;
-  }
-  onFilter(event: any) {
-    this.searchTerm = event.filter.trim();
-  }
-  @HostListener('document:click', [ '$event' ])
-  async onOutsideClick(event: Event) {
-    const targetElement = event.target as HTMLElement;
-    const isInsideDropdown =
-      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
-      !!targetElement.closest('.p-dropdown-panel');
-    if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
-      this.dropdownOpen = false;
-      await this.onDropdownClose(this.currentIndex);
-      this.currentIndex = null;
-    }
-  }
-  onDropdownClose(index: number): void {
-    const search = (this.searchTerm || '').trim();
-    if (!search || this.isAddingSkill) return;
-    const alreadyExists = this.userSkills?.some(
-      (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-    );
-    if (alreadyExists) {
-      this.searchTerm = '';
-      return;
-    }
-    const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
-    this.isAddingSkill = true;
-    this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
-      .then(() => {
-        this.searchTerm = '';
-      })
-      .catch(() => {
-      })
-      .finally(() => {
-        this.isAddingSkill = false;
-      });
   }
   fetchState(): Promise<IState[]> {
     return new Promise((resolve, reject) => {
@@ -1092,6 +1040,7 @@ export class CandidateProfileComponent implements OnInit {
         nonNullable: true,
         validators: [ Validators.required ],
       }),
+      skillName: new FormControl(data?.skillName || ''),
       userSkillID: new FormControl(data?.userSkillID ? data?.userSkillID : 0),
       userProfileID: new FormControl(
         data?.userProfileID
@@ -2655,20 +2604,6 @@ export class CandidateProfileComponent implements OnInit {
       )
     );
   }
-  getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray?.value.map((skill: any) => skill?.skillID);
-    const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
-    const totalSkills = [ ...new Set([ ...selectedSkills, ...this.userSkills?.map((skill: any) => skill?.skillID) ]) ];
-    let uniqueSkills: any;
-    if (this.modalFunctionality == 'add') {
-      uniqueSkills = totalSkills;
-    } else {
-      uniqueSkills = selectedSkills;
-    }
-    return this.masterData?.skills?.filter(
-      (skill: ISkill) => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID
-    );
-  }
   updateExperience() {
     this.userSkills.forEach(skill => {
       const months = skill.yearsOfExperience;
@@ -3762,139 +3697,33 @@ export class CandidateProfileComponent implements OnInit {
       return '';
     }
   }
-  openSkillsEditModal(): void {
-    this.removekeySkillData(0);
-    this.userSkills.forEach((skill: any) => {
-      this.addKeySkill(skill);
-    });
-    this.showSkillsEditModal = true;
-  }
-  closeSkillsEditModal(): void {
-    this.showSkillsEditModal = false;
-    this.initializeDialogueFormGroups();
-  }
-  openSkillsAddModal(): void {
-    while (this.keySkillsFormArray.length > 0) {
-      this.keySkillsFormArray.removeAt(0);
-    }
-    this.addKeySkill();
-    this.showSkillsAddModal = true;
-  }
-  closeSkillsAddModal(): void {
-    this.showSkillsAddModal = false;
-    this.initializeDialogueFormGroups();
+  openSkillsModal(): void {
+    this.modalType = 'skills';
+    this.modalFunctionality = 'add';
+    this.showModal = true;
   }
   onSkillChangeInModal(event: any, index: number): void {
-    if (event && event.isNew) {
-      this.handleNewSkillCreationInModal(event.label, index);
-    } else if (event && event.skillID) {
+    if (!event) {
       const formArray = this.keySkillsFormArray;
       if (formArray && formArray.at(index)) {
         const skillControl = formArray.at(index);
-        skillControl.get('skillID')?.setValue(event.skillID);
+        skillControl.get('skillID')?.setValue(null);
+        skillControl.get('skillName')?.setValue('');
       }
-    }
-  }
-  private handleNewSkillCreationInModal(skillName: string, index: number): void {
-    const search = skillName.trim();
-    if (!search) {
       return;
     }
-    const alreadyExists = this.userSkills?.some(
-      (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-    );
-    const alreadyInFormArray = this.keySkillsFormArray.controls.some((control, i) => {
-      if (i === index) return false;
-      const skillID = control.get('skillID')?.value;
-      if (skillID) {
-        const skill = this.userSkills?.find((s: any) => s.skillID === skillID);
-        return skill?.skillName?.toLowerCase() === search.toLowerCase();
-      }
-      return false;
-    });
-    if (alreadyInFormArray) {
-      this.toastService.add({
-        severity: 'warn',
-        summary: 'Duplicate Skill',
-        detail: `Skill "${search}" is already added. Please select a different skill.`,
-        life: 3000
-      });
-      return;
-    }
-    if (!alreadyExists) {
-      this.isAddingNewSkill = true;
-      this.newSkillUtilService.addNewSkill(search, index, this.keySkillsFormArray, this.loginData)
-        .then(() => {
-          this.isAddingNewSkill = false;
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: `Skill "${search}" has been added successfully.`,
-            life: 3000
-          });
-        })
-        .catch(() => {
-          this.isAddingNewSkill = false;
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to add skill.',
-            life: 3000
-          });
-        });
-    } else {
-      const existingSkill = this.userSkills?.find(
-        (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
-      );
-      if (existingSkill) {
-        const skillControl = this.keySkillsFormArray.at(index);
-        if (skillControl) {
-          skillControl.get('skillID')?.setValue(existingSkill.skillID);
-        }
-      }
-    }
-  }
-  saveSkillsFromEditModal(): void {
-    if (this.keySkillsFormGroup.valid) {
-      this.saveData('skills');
-      this.closeSkillsEditModal();
-    } else {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please fill all required fields for skills.',
-        life: 3000
-      });
-    }
-  }
-  saveSkillsFromAddModal(): void {
-    if (this.keySkillsFormGroup.valid) {
-      this.saveData('skills');
-      this.closeSkillsAddModal();
-    } else {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please fill all required fields for skills.',
-        life: 3000
-      });
+    const selectedSkillID = event?.skillID || null;
+    const selectedSkillName = event?.skillName || '';
+    const formArray = this.keySkillsFormArray;
+    if (formArray && formArray.at(index)) {
+      const skillControl = formArray.at(index);
+      skillControl.get('skillID')?.setValue(selectedSkillID);
+      skillControl.get('skillName')?.setValue(selectedSkillName);
     }
   }
   getSkillFormControl(data: AbstractControl, controlName: string): FormControl {
     const control = data.get(controlName);
     return control as FormControl;
-  }
-  getSkillTooltip(index: number): string {
-    const control = this.keySkillsFormArray?.at(index);
-    if (!control) {
-      return '';
-    }
-    const skillId = control.get('skillID')?.value;
-    if (!skillId) {
-      return '';
-    }
-    const userSkill = this.userSkills?.find((skill: any) => skill?.skillID === skillId);
-    return userSkill?.skillName ?? '';
   }
   getDisplayExperience(skill: any): string {
     const years = skill.yearsOfExperience || 0;
@@ -3910,5 +3739,10 @@ export class CandidateProfileComponent implements OnInit {
       result += result ? ` ${months}m` : `${months}m`;
     }
     return result;
+  }
+  getSkillName(skillID: number | null | undefined): string {
+    if (!skillID) return '';
+    const userSkill = this.userSkills?.find((skill: any) => skill?.skillID === skillID);
+    return userSkill?.skillName || '';
   }
 }

@@ -280,12 +280,13 @@
                   </div>
                   <div class="section-actions">
                     <button *ngIf="userSkills && userSkills.length > 0" pButton type="button"
-                      class="p-button-primary p-button-rounded edit-button" (click)="openSkillsEditModal()" pInputText
-                      pTooltip="Edit" tooltipPosition="bottom">
+                      class="p-button-primary p-button-rounded edit-button"
+                      (click)="modalType = 'skills'; modalFunctionality = 'update'; setupUpdateFromGroup(); showModal = true"
+                      pInputText pTooltip="Edit" tooltipPosition="bottom">
                       <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
                     </button>
                     <button pButton type="button" class="p-button-success p-button-rounded add-button"
-                      (click)="openSkillsEditModal()" pInputText pTooltip="Add Skills" tooltipPosition="bottom">
+                      (click)="openSkillsModal()" pInputText pTooltip="Add Skills" tooltipPosition="bottom">
                       + Add New Skills
                     </button>
                   </div>
@@ -568,455 +569,16 @@
                 </div>
               </div>
             </div>
-
           </div>
         </div>
-
-
-        <!-- OLD PROFILE SECTIONS - COMMENTED OUT
-<div *ngIf="userDetails" class="p-2" style="background: white">
-          <div class="d-flex justify-content-between" style="background: #edf6ff">
-            <div class="d-flex flex-row left-padding-margin">
-              <img class="mt-1" height="45%" src="assets/images/person.png" alt="person" />
-              <h2 style="color: #22BD52">&nbsp;Basic details</h2>
-            </div>
-            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-              class="p-button-primary p-button-rounded view-details-rounded right-margin"
-              (click)="openBasicUpdateModal()" pInputText pTooltip="Edit" tooltipPosition="bottom"></button>
-          </div>
-          <div class="mt-4 basic-details-part" style="padding: 0rem 1.5rem">
-            <div class="grid-title">Phone Number</div>
-            <div class="grid-desc">
-              <span class="colon">:</span> {{ user.mobile }}
-      </div>
-            <div class="grid-title">Address</div>
-            <div class="grid-desc">
-              <span class="colon">:</span>{{ userDetails.address }}
-        </div>
-            <div class="grid-title">State</div>
-            <div class="grid-desc">
-              <span class="colon">:</span>
-              {{ userDetails.stateID | idToNamePipe : "stateID" | async }}
-      </div>
-            <div class="grid-title">Zip code / Postal Code</div>
-            <div class="grid-desc">
-              <span class="colon">:</span> {{ userDetails.postalCode }}
-            </div>
-            <div class="grid-title">Country</div>
-            <div class="grid-desc">
-              <span class="colon">:</span>
-              {{ user.countryID | idToNamePipe : "countryID" | async }}
-            </div>
-            <div class="grid-title">Overall Experience</div>
-            <div class="grid-desc">
-              <span class="colon">:</span>
-              {{ userDetails.overallExperience }} years
-        </div>
-
-            <div class="grid-title">Summary</div>
-            <div class="grid-desc">
-              <span class="colon">:</span>
-              <div class="p-inner-html" [innerHTML]="userDetails.professionalSummary"></div>
-        </div>
-        </div>
-      </div>
--->
-        <!--
-          
-        <div *ngIf="userDetails" class="mt-4 p-2" style="background: white">
-          <div class="d-flex justify-content-between" style="background: #edf6ff">
-            <div class="d-flex flex-row left-padding-margin">
-              <img class="mt-1" height="45%" src="assets/images/person.png" alt="person" />
-              <h2 style="color: #22BD52">&nbsp;Personal details</h2>
-    </div>
-            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-              class="p-button-primary p-button-rounded view-details-rounded right-margin"
-              (click)="modalType = 'Basic Details'" (click)="openBasicUpdateModal()" pInputText pTooltip="Edit"
-              tooltipPosition="bottom"></button>
-            </div>
-          <div class="mt-3 basic-details-part" style="padding: 0rem 1.5rem">
-            <div class="grid-title">Gender</div>
-            <div class="grid-desc">
-              <span class="colon">:</span> {{ userDetails.gender }}
-            </div>
-            <div class="grid-title">Date of Birth</div>
-            <div class="grid-desc">
-              <span class="colon">:</span>
-              {{ userDetails.dateOfBirth | date : "dd MMMM yyyy" }}
-            </div>
-            <div class="grid-title">Language</div>
-            <div class="grid-desc">
-              <span class="colon">:</span> {{ userDetails.language }}
-          </div>
-        </div>
-        </div>
--->
-
-        <!--
-        <div *ngIf="userQualifications" class="p-2 mt-4" style="background: white">
-          <div class="skillsBadge" style="background: #edf6ff">
-            <div class="mr-auto d-flex flex-row left-padding-margin">
-              <img class="mt-1" height="45%" src="assets/images/skills.png" alt="skill" />
-              <h2 style="color: #22BD52">&nbsp;Key Skills</h2>
-        </div>
-            <div class="badgeBuddy">
-              <!-- <button pButton pRipple style="border-radius: 30px" type="button"
-                class="mt-1 me-4 p-button-outlined p-button-success">
-                <svg width="25" height="31" viewBox="0 0 25 31" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    d="M2.80188 6.03003L3.74688 10.055L2.80188 14.0625L6.31938 16.2325L8.47188 19.75L12.4969 18.805L16.5219 19.75L18.6744 16.2325L22.1919 14.0625L21.2469 10.055L22.1919 6.03003L18.6919 3.86003L16.5219 0.342529L12.4969 1.30503L8.48938 0.360029L6.30188 3.86003L2.80188 6.03003ZM12.5144 17.125C10.6579 17.125 8.87738 16.3875 7.56463 15.0748C6.25187 13.762 5.51438 11.9815 5.51438 10.125C5.51438 8.26851 6.25187 6.48804 7.56463 5.17528C8.87738 3.86253 10.6579 3.12503 12.5144 3.12503C16.3644 3.12503 19.4969 6.25753 19.4969 10.1075C19.4969 13.9925 16.3644 17.125 12.5144 17.125ZM12.4794 15.375C9.57438 15.375 7.24688 13.03 7.24688 10.125C7.24688 7.23753 9.57438 4.87503 12.4794 4.87503C15.3844 4.87503 17.7469 7.23753 17.7469 10.125C17.7469 13.03 15.3844 15.375 12.4794 15.375ZM19.1994 17.3L16.9594 21.22L13.3194 20.3975L17.7469 30.6L20.1969 26.75H24.5719L19.1994 17.3ZM5.72438 17.4225L7.91188 21.36L11.6394 20.4675L7.24688 30.6L4.79688 26.75H0.421875L5.72438 17.4225Z"
-                    fill="#1BB50C" />
-                </svg><i>Badges earned</i>
-                <b class="ms-1">- {{ userQualifications.length }}</b>
-              </button> -->
-        <!-- 
-              <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
-
-              <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                class="p-button-primary p-button-rounded view-details-rounded right-margin"
-                (click)="modalType = 'skills'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-                tooltipPosition="bottom" (click)="menu.toggle($event)"></button>
-        </div>
-      </div>
-          <div class="pt-3 grid-title" style="padding: 0rem 1.5rem">
-            Skill sets with experience
-    </div>
-          <div *ngIf="userSkills" class="grid-comp-resp mt-2" style="padding: 0rem 1.5rem;overflow: clip;">
-            <div *ngFor="let userSkill of userSkills">
-
-              <div class="skillsSection" style="display: flex; flex-direction: row; align-items: flex-start;">
-                <div style="display: flex; flex-direction: column;">
-                  <span class="d-flex"
-                    style="padding-left: 5px; padding-top: 16px; display: flex; align-items: flex-start;">
-                    <button pButton type="button" icon="pi pi-check" iconPos="left"
-                      class="p-button-primary p-button-rounded skills-btn-check"></button>
-                    <p class="fw-medium" style="margin: 0; display: flex; flex-direction: column;">
-                      <span style="color: black">
-                        {{ userSkill.skillName }}
-                        <i class="fw-small">({{ userSkill.formatedYearsOfExperience }}&nbsp;of Experience)</i>
-                        <span *ngIf="userSkills.length > 1">
-                          <svg pTooltip="Remove key skill" style="cursor: pointer" (click)="modalType = 'skills'"
-                            (click)="dataToBeDeleted = userSkill" (click)="deleteModal = true" width="20" height="20"
-                            viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                              d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                              fill="#FF1925" />
-                          </svg>
-                        </span>
-                      </span>
-                    </p>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div> -->
-
-        <!--
-        <div *ngIf="currentCompanies" class="mt-4 p-2" style="background: white">
-          <div class="d-flex justify-content-between" style="background: #edf6ff">
-            <div class="d-flex flex-row left-padding-margin">
-              <img class="mt-1" height="45%" src="assets/images/employment.png" alt="employment" />
-              <h2 style="color: #22BD52">&nbsp;Employment</h2>
-          </div>
-          
-            <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
-
-            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-              class="p-button-primary p-button-rounded view-details-rounded right-margin"
-              (click)="modalType = 'Employment'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-              tooltipPosition="bottom" (click)="menu.toggle($event)"></button>
-                </div>
-          <div *ngFor="let currentCompany of currentCompanies" style="padding: 0rem 1.5rem">
-            <div class="d-flex justify-content-between">
-              <div class="mt-3 basic-details-part">
-                <div class="grid-title">Current company name</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span> {{ currentCompany.companyName | customtitlecase }}
-              </div>
-                <div class="grid-title">Title</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>{{ currentCompany.jobTitle | customtitlecase}}
-            </div>
-                <div class="grid-title">Employment Type</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  {{ currentCompany.employmentType }}
-                </div>
-                <div class="grid-title">Location</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  {{ currentCompany.cityID | idToNamePipe : "cityID" | async }},
-                </div>
-                <div class="grid-title">Start date</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  {{ currentCompany.startDate | date : "dd MMMM yyyy" }}
-                </div>
-                <div class="grid-title">Job description</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  <div [innerHTML]="currentCompany.jobDescription"></div>
-          </div>
-        </div>
-
-              <div style="
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
-                  height: 40px;
-                ">
-                <svg pTooltip="Remove key skill" style="cursor: pointer" (click)="modalType = 'Employment'"
-                  (click)="dataToBeDeleted = currentCompany" (click)="deleteModal = true" width="25" height="25"
-                  viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                    fill="#FF1925" />
-                </svg>
-              </div>
-          </div>
-          
-            <div class="d-flex flex-row gap-10">
-              <div *ngIf="currentCompany?.project?.length > 0">
-                <div style="
-                    text-decoration: underline;
-                    font-size: 16px;
-                    padding: 5px 0px;
-                  ">
-                  Projects
-              </div>
-                <div *ngFor="let projectData of currentCompany?.project" style="padding: 5px 0px">
-                  <div class="mt-3 basic-details-part">
-                    <div class="grid-title">Project title</div>
-                    <div class="grid-desc">
-                      <span class="colon">:</span>
-                      {{ projectData.projectTitle | customtitlecase}}
-            </div>
-
-                    <div class="grid-title">Project description</div>
-                    <div class="grid-desc">
-                      <span class="colon">:</span>
-                      <div [innerHTML]="projectData.description"></div>
-            </div>
-                    <div class="grid-title">Project role</div>
-                    <div class="grid-desc">
-                      <span class="colon">:</span> {{ projectData.role | customtitlecase}}
-                    </div>
-                  </div>
-            </div>
-          </div>
-        </div>
-
-            <p-divider *ngIf="currentCompanies.length > 1" type="solid" align="center"></p-divider>
-        </div>
-          </div>
--->
-        <!--
-          
-
-        <div *ngIf="userJobPreferences" class="mt-4 p-2" style="background: white">
-          <div class="d-flex justify-content-between" style="background: #edf6ff">
-            <div class="d-flex flex-row left-padding-margin">
-              <img class="mt-1" height="45%" src="assets/images/employment.png" alt="employment" />
-              <h2 style="color: #22BD52">&nbsp;Job Preference</h2>
-            </div>
-
-            <p-menu class="candidate-update-menu" #menu [model]="jobSeekerItems" [popup]="true"></p-menu>
-            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-              class="p-button-primary p-button-rounded view-details-rounded right-margin"
-              (click)="modalType = 'Job Preferance'" (click)="
-                modalFunctionality =
-                  userJobPreferences?.length == 0 ? 'add' : 'update'
-              " (click)="showModal = true" (click)="setupUpdateFromGroup()"
-              [pTooltip]="userJobPreferences?.length == 0 ? 'Add' : 'Update'" tooltipPosition="bottom"></button>
-            </div>
-          <ng-container *ngIf="userJobPreferences?.length > 0">
-            <div *ngFor="let jobPreferance of userJobPreferences" style="padding: 0rem 1.5rem">
-              <div class="d-flex justify-content-between">
-                <div class="mt-4 basic-details-part">
-                  <div class="grid-title">Expected Salary (per Annum)</div>
-                  <div class="grid-desc">
-                    <span class="colon">:</span>
-                    {{ jobPreferance?.expectedSalary }}
-            </div>
-                  <div class="grid-title">Preferred Job Type</div>
-                  <div class="grid-desc">
-                    <span class="colon">:</span>{{ jobPreferance?.preferredJobType }}
-            </div>
-                  <div class="grid-title">Preferred Employment Type</div>
-                  <div class="grid-desc">
-                    <span class="colon">:</span>
-                    {{ jobPreferance?.preferredEmploymentType | customtitlecase}}
-                  </div>
-                  <div class="grid-title">Preferred Location</div>
-                  <div class="grid-desc">
-                    <span class="colon">:</span>
-                    <ng-container *ngIf="jobPreferance?.cityIDs && jobPreferance.cityIDs.length > 0">
-                      <span *ngFor="let cityID of jobPreferance.cityIDs; let isLast = last" class="me-2">
-                        {{ getCityNameFromId(cityID) }}{{ !isLast ? ',' : '' }}
-                      </span>
-                    </ng-container>
-          </div>
-        </div>
-
-                <div style="
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    height: 40px;
-                  ">
-                  <svg pTooltip="Remove key skill" style="cursor: pointer" (click)="modalType = 'Job Preferance'"
-                    (click)="dataToBeDeleted = jobPreferance" (click)="deleteModal = true" width="25" height="25"
-                    viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                      fill="#FF1925" />
-                  </svg>
-        </div>
-        </div>
-
-              <p-divider *ngIf="userJobPreferences.length > 1" type="solid" align="center"></p-divider>
-      </div>
-          </ng-container>
-    </div>
--->
-
-        <!--
-        <div *ngIf="userEducations" class="mt-4 p-2" style="background: white">
-          <div class="d-flex justify-content-between" style="background: #edf6ff">
-            <div class="d-flex flex-row left-padding-margin">
-              <img height="70%" src="assets/images/qualificationicon.png" alt="qualification" />
-              <h2 style="color: #22BD52">&nbsp;Education</h2>
-            </div>
-
-            <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
-
-            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-              class="p-button-primary p-button-rounded view-details-rounded right-margin"
-              (click)="modalType = 'Education Qualification'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-              tooltipPosition="bottom" (click)="menu.toggle($event)"></button>
-          </div>
-          <div style="padding: 0rem 1.5rem" *ngFor="let userEducation of userEducations">
-            <div class="d-flex justify-content-between">
-              <div class="mt-3 basic-details-part">
-                <div class="grid-title">School</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span> {{ userEducation.school | customtitlecase}}
-                </div>
-                <div class="grid-title">Degree</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>{{
-                  userEducation.degreeID | idToNamePipe : "degreeID" | async
-                  }}
-                </div>
-                <div class="grid-title">Field of study</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span> {{ userEducation.fieldofStudy | customtitlecase}}
-                </div>
-                <div class="grid-title">Start Year</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  {{ userEducation.startDate | date : "yyyy" }}
-                </div>
-                <div class="grid-title">End Year</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  {{ userEducation.endDate | date : "yyyy" }}
-                </div>
-                <div class="grid-title">Grade</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span> {{ userEducation.grade }}
-                </div>
-              </div>
-
-              <div style="
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
-                  height: 40px;
-                ">
-                <svg pTooltip="Remove key skill" style="cursor: pointer" (click)="modalType = 'Education Qualification'"
-                  (click)="dataToBeDeleted = userEducation" (click)="deleteModal = true" width="25" height="25"
-                  viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                    fill="#FF1925" />
-                </svg>
-              </div>
-            </div>
-            <p-divider *ngIf="userEducations.length > 1" type="solid" align="center"></p-divider>
-          </div>
-        </div>
-
-        <div *ngIf="userWorkPermits" class="mt-4 p-2 mb-4" style="background: white">
-          <div class="d-flex justify-content-between" style="background: #edf6ff">
-            <div class="d-flex flex-row left-padding-margin">
-              <img class="mt-1" height="45%" src="assets/images/person.png" alt="person" />
-              <h2 style="color: #22BD52">&nbsp;Work Permits</h2>
-            </div>
-
-            <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
-
-            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-              class="p-button-primary p-button-rounded view-details-rounded right-margin"
-              (click)="modalType = 'Work Permit'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-              tooltipPosition="bottom" (click)="menu.toggle($event)"></button>
-          </div>
-          <div *ngFor="let userWorkPermit of userWorkPermits" style="padding: 0rem 1.5rem">
-            <div class="d-flex justify-content-between">
-              <div class="mt-3 basic-details-part">
-                <div class="grid-title">Work permit type</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  {{ userWorkPermit.workPermitType }}
-                </div>
-                <div class="grid-title">Country</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>{{
-                  userWorkPermit.countryID
-                  | idToNamePipe : "countryID"
-                  | async
-                  }}
-                </div>
-                <div class="grid-title">Expiry date</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  {{ userWorkPermit.expiryDate | date : "dd MMMM yyyy" }}
-                </div>
-                <div class="grid-title">Description</div>
-                <div class="grid-desc">
-                  <span class="colon">:</span>
-                  <div [innerHTML]="userWorkPermit.description"></div>
-                </div>
-              </div>
-
-              <div style="
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
-                  height: 40px;
-                ">
-                <svg pTooltip="Remove key skill" style="cursor: pointer" (click)="modalType = 'Work Permit'"
-                  (click)="dataToBeDeleted = userWorkPermit" (click)="deleteModal = true" width="25" height="25"
-                  viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                    fill="#FF1925" />
-                </svg>
-              </div>
-            </div>
-
-            <p-divider *ngIf="userWorkPermits.length > 1" type="solid" align="center"></p-divider>
-          </div>
-        </div>
--->
       </div>
     </div>
   </div>
   <hb-spinner></hb-spinner>
 
-  <p-dialog header="Title" header="Header" [(visible)]="showModal" [style]="{ width: '95vw' }" [modal]="true"
-    (onHide)="closeModal()" [contentStyle]="{ overflow: 'visible' }">
+  <p-dialog header="Title" header="Header" [(visible)]="showModal"
+    [style]="{width: modalType == 'skills' ? '850px' : '95vw'}" [modal]="true" (onHide)="closeModal()"
+    [contentStyle]="{ overflow: 'visible' }">
     <ng-template pTemplate="header">
       <div class="modal-header-content">
         <h2 class="modal-title">{{ modalFunctionality | customtitlecase }} {{ modalType | customtitlecase }}</h2>
@@ -1034,117 +596,62 @@
       </div>
     </ng-template>
     <div style="width: 100%" class="dialog-content">
-      <div class="mt-3 p-4" *ngIf="modalType == 'skills'">
+      <!-- ///////////////////////////////////////////////////////Key Skills /////////////////////////////////////////////// -->
+      <div *ngIf="modalType == 'skills'">
         <div [formGroup]="keySkillsFormGroup">
-          <div class="row pt-3">
-            <h3 class="inner-title mb-1 col-lg-6" style="font-weight: 600; font-size: 20px; color: #22BD52">
-              Key Skills
-            </h3>
+          <div class="modal-header-content">
+            <h2 class="modal-title" style="padding: 10px;">Key Skills</h2>
           </div>
 
-          <table aria-describedby="Key Skills" *ngIf="keySkillsFormArray.length >= 1" class="table key-skills-table">
-            <thead>
-              <tr>
-                <th scope="col" class="key-skill-header">
-                  Skill Set<span class="mandatory">*</span>
-                </th>
-                <th scope="col" class="key-skill-header">
-                  Year(s) of Experience<span class="mandatory">*</span>
-                </th>
-                <th scope="col" class="key-skill-header">
-                  Month(s) of Experience
-                </th>
-                <th scope="col" class="key-skill-header key-skill-header--center">Is Primary</th>
-                <th scope="col" class="key-skill-header key-skill-header--center"
-                  *ngIf="keySkillsFormArray.value.length > 1">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody formArrayName="keySkillData">
-              <ng-container *ngFor="
-                let data of keySkillsFormArray.controls;
-                let pointIndex = index
-              ">
-                <tr [formGroupName]="pointIndex">
-                  <td class="skill-select-cell key-skill-cell">
-                    <div class="inline-skill-dropdown-container">
-                      <p-dropdown [appendTo]="'body'" #newskilladded [attr.data-index]="pointIndex"
-                        (onShow)="onDropdownOpen(pointIndex)" (onHide)="onDropdownClose(pointIndex)"
-                        [options]="getFilteredSkills(pointIndex)" formControlName="skillID" [optionLabel]="'skillName'"
-                        [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="false"
-                        [resetFilterOnHide]="true" [filter]="true" (onFilter)="onFilter($event)"
-                        styleClass="skill-dropdown inline-skill-dropdown" [style]="{'width':'100%'}"
-                        [pTooltip]="getSkillTooltip(pointIndex)" tooltipPosition="top">
-                        <ng-template pTemplate="emptyfilter">
-                          <div class="no-results">
-                            <p>No skills found.</p>
-                          </div>
-                        </ng-template>
-                      </p-dropdown>
-                    </div>
-                    <small class="block text-danger" *ngIf="
-                                      keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid &&
-                                      keySkillsFormArray.controls[pointIndex].get('skillID')?.touched
-                                    ">
-                      Please select skill.
-                    </small>
-                  </td>
+          <div formArrayName="keySkillData">
+            <div *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index" [formGroupName]="pointIndex">
+              <div class="row mb-2" style="align-items: center;">
+                <div class="col-lg-4">
+                  <label for="skill">Skill Name<span class="mandatory">*</span></label>
+                  <hb-skill-dropdown class="skill-dropdown"
+                    [selectedOption]="keySkillsFormArray.controls[pointIndex].get('skillID')?.value"
+                    [skillName]="keySkillsFormArray.controls[pointIndex].get('skillName')?.value || ''"
+                    [placeholder]="'Skill'" [allowAddNew]="true" [createdBy]="loginData?.email || ''"
+                    [error]="!!(keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched)"
+                    (selectionChange)="onSkillChangeInModal($event, pointIndex)">
+                  </hb-skill-dropdown>
+                  <ng-container>
+                    <small class="block text-danger"
+                      *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">Please
+                      select skill.</small>
+                  </ng-container>
+                </div>
 
-                  <td class="key-skill-cell">
-                    <input type="number" formControlName="yearsOfExperience" pInputText appNumberRange
-                      [range]="'yearexperience'" [min]="0" [max]="1000" (keypress)="
-                      setValue(
-                        $event,
-                        keySkillsFormGroup
-                          .get('keySkillData')
-                          .controls[pointIndex].get('yearsOfExperience')
-                      )
-                    " />
-                    <small
-                      *ngIf="keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.errors?.['required'] && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched"
-                      class="block text-danger">
-                      Please enter years of experience.
-                    </small>
-                  </td>
-                  <td class="key-skill-cell">
-                    <input type="number" formControlName="monthsOfExperience" pInputText appNumberRange
-                      [range]="'monthexperience'" [min]="0" [max]="11" (keypress)="
-                      setValue(
-                        $event,
-                        keySkillsFormGroup
-                          .get('keySkillData')
-                          .controls[pointIndex].get('monthsOfExperience')
-                      )
-                    " />
-                  </td>
-                  <td class="key-skill-cell key-skill-cell--center">
-                    <div class="key-skill-cell__center-content">
-                      <p-checkbox formControlName="isPrimary" [binary]="true" inputId="binary"></p-checkbox>
-                    </div>
-                  </td>
-                  <td class="key-skill-cell key-skill-cell--center">
-                    <div class="key-skill-cell__center-content" *ngIf="keySkillsFormArray.value.length > 1">
-                      <svg pTooltip="Remove key skill" class="key-skill-delete-icon"
-                        (click)="removekeySkillData(pointIndex)" width="25" height="25" viewBox="0 0 25 25" fill="none"
-                        xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                          fill="#FF1925" />
-                      </svg>
-                    </div>
-                  </td>
-                </tr>
-              </ng-container>
-            </tbody>
-          </table>
+                <div class="col-lg-4">
+                  <label for="experienceYears">Experience (in years)<span class="mandatory">*</span></label>
+                  <input [type]="'number'" class="w-100"
+                    [ngClass]="{ 'ng-dirty ng-invalid': keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.invalid && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched }"
+                    pInputText formControlName="yearsOfExperience" [placeholder]="'Years'" [min]="0" [max]="50" />
+                  <ng-container>
+                    <small class="block text-danger"
+                      *ngIf="keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.errors?.['required']">Please
+                      enter experience.</small>
+                  </ng-container>
+                </div>
+                <div class="col-lg-3">
+                  <label for="experienceMonths">Experience (in months)</label>
+                  <input type="number" class="w-100" pInputText formControlName="monthsOfExperience"
+                    [placeholder]="'Months'" [min]="0" [max]="11" />
+                </div>
+                <div class="col-lg-1" style="display:flex; align-items:center; gap:8px;margin-top: 20px;">
+                  <button type="button" class="delete-btn" (click)="removekeySkillData(pointIndex)"
+                    *ngIf="keySkillsFormArray.length > 1" pTooltip="Remove skill" style="margin-left:auto;">
+                    <i class="pi pi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
 
-          <div class="key-skill-footer-actions">
-            <button pButton class="p-button-outlined p-button-success add-more-btn" [label]="
-              keySkillsFormArray.value.length >= 1
-                ? ' Add more skill'
-                : 'Add skill'
-            " (click)="addKeySkill()"></button>
+            <div style="display: flex;justify-content: start;width: 100%;">
+              <button class="btn btn-outline-success mt-2" label="Add more skills" (click)="addKeySkill()">
+                + Add More Skills
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -3153,182 +2660,5 @@
       <!-- Hidden file input -->
       <input type="file" hidden #userProfileArea (change)="handleProfilePhotoUpload($event)"
         accept=".png, .jpg, .jpeg, .webp" />
-    </div>
-  </p-dialog>
-
-  <!-- Skills Edit Modal -->
-  <p-dialog header="" [(visible)]="showSkillsEditModal" [style]="{width: '800px', height: '500px'}"
-    [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
-    [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
-    <style>
-      .skills-modal .skills-list::-webkit-scrollbar {
-        width: 6px;
-      }
-
-      .skills-modal .skills-list::-webkit-scrollbar-track {
-        background: #f1f1f1;
-        border-radius: 3px;
-      }
-
-      .skills-modal .skills-list::-webkit-scrollbar-thumb {
-        background: #c1c1c1;
-        border-radius: 3px;
-      }
-
-      .skills-modal .skills-list::-webkit-scrollbar-thumb:hover {
-        background: #a8a8a8;
-      }
-
-      /* Ensure scrollbar is always visible */
-      .skills-modal .skills-list {
-        scrollbar-width: thin;
-        scrollbar-color: #c1c1c1 #f1f1f1;
-      }
-
-      /* Force scrollbar to show */
-      .skills-modal .skills-list::-webkit-scrollbar {
-        -webkit-appearance: none;
-        width: 6px;
-      }
-    </style>
-    <div class="field-edit-popup skills-modal"
-      style="height: 500px; max-height: 500px; min-height: 500px; display: flex; flex-direction: column;">
-      <div class="popup-header" style="flex-shrink: 0;">
-        <h2 class="popup-title">Edit Skills</h2>
-      </div>
-      <form [formGroup]="keySkillsFormGroup" class="popup-form" style="overflow: hidden; flex: 1; min-height: 0;">
-        <div class="skills-section" style="height: 100%; display: flex; flex-direction: column;">
-
-          <!-- Loading indicator for adding new skills -->
-          <div *ngIf="isAddingNewSkill" class="skill-loading-indicator"
-            style="padding: 10px; text-align: center; color: #666;">
-            <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
-            Adding new skill...
-          </div>
-
-          <div class="skills-list" style="overflow-y: auto; max-height: 271px; padding-right: 8px; flex: 1;">
-            <div class="skill-label-row skill-row">
-              <label class="form-label experience-label" style="flex:1;">Skill Name<span
-                  class="mandatory">*</span></label>
-              <label class="form-label experience-label" style="flex:1;">Experience (in years)<span
-                  class="mandatory">*</span></label>
-              <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
-              <span style="flex:1;"></span>
-              <span style="flex:0.3;"></span>
-            </div>
-            <div formArrayName="keySkillData" *ngFor="let skill of keySkillsFormArray.controls; let skillIndex = index"
-              class="skill-row">
-              <div [formGroupName]="skillIndex" class="skill-field">
-                <p-dropdown [options]="getFilteredSkills(skillIndex)" formControlName="skillID"
-                  [optionLabel]="'skillName'" [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="false"
-                  [filter]="true" [filterBy]="'skillName'" [appendTo]="'body'" [style]="{'width': '100%'}"
-                  styleClass="skill-dropdown" [pTooltip]="getSkillTooltip(skillIndex)" tooltipPosition="top"
-                  (onChange)="onSkillChangeInModal($event, skillIndex)">
-                </p-dropdown>
-              </div>
-              <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
-                <input type="number" formControlName="yearsOfExperience" class="form-input skill-experience-input"
-                  appNumberRange [range]="'yearexperience'" [min]="0" [max]="80"
-                  (keypress)="setValue($event, skill.get('yearsOfExperience')!)" placeholder="Years">
-              </div>
-              <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
-                <input type="number" formControlName="monthsOfExperience" class="form-input skill-experience-input"
-                  appNumberRange [range]="'monthexperience'" [min]="0" [max]="11"
-                  (keypress)="setValue($event, skill.get('monthsOfExperience')!)" placeholder="Months">
-              </div>
-              <div [formGroupName]="skillIndex" class="skill-field checkbox-field" style="flex:1;">
-                <label class="primary-checkbox">
-                  <input type="checkbox" style="margin: 10px;" formControlName="isPrimary" />
-                  Primary skill
-                </label>
-              </div>
-              <div [formGroupName]="skillIndex" class="skill-field action-field" style="flex:0.3;">
-                <button type="button" class="delete-btn" (click)="removekeySkillData(skillIndex)"
-                  *ngIf="keySkillsFormArray.length > 1">
-                  <i class="pi pi-trash"></i>
-                </button>
-              </div>
-            </div>
-            <button type="button" class="add-more-skill-btn" (click)="addKeySkill()">Add More Skills</button>
-          </div>
-        </div>
-      </form>
-      <div class="popup-footer" style="flex-shrink: 0;">
-        <button type="button" class="btn-cancel" (click)="closeSkillsEditModal()">Cancel</button>
-        <button type="button" class="btn-update" (click)="saveSkillsFromEditModal()">Save</button>
-      </div>
-    </div>
-  </p-dialog>
-
-  <!-- Skills Add Modal -->
-  <p-dialog header="" [(visible)]="showSkillsAddModal" [style]="{width: '800px', height: '500px'}"
-    [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
-    [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
-    <div class="field-edit-popup skills-modal"
-      style="height: 500px; max-height: 500px; min-height: 500px; display: flex; flex-direction: column;">
-      <div class="popup-header" style="flex-shrink: 0;">
-        <h2 class="popup-title">Add Skills</h2>
-      </div>
-      <form [formGroup]="keySkillsFormGroup" class="popup-form" style="overflow: hidden; flex: 1; min-height: 0;">
-        <div class="skills-section" style="height: 100%; display: flex; flex-direction: column;">
-
-          <!-- Loading indicator for adding new skills -->
-          <div *ngIf="isAddingNewSkill" class="skill-loading-indicator"
-            style="padding: 10px; text-align: center; color: #666;">
-            <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
-            Adding new skill...
-          </div>
-
-          <div class="skills-list" style="overflow-y: auto; max-height: 271px; padding-right: 8px; flex: 1;">
-            <div class="skill-label-row skill-row">
-              <label class="form-label experience-label" style="flex:1;">Skill Name<span
-                  class="mandatory">*</span></label>
-              <label class="form-label experience-label" style="flex:1;">Experience (in years)<span
-                  class="mandatory">*</span></label>
-              <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
-              <span style="flex:1;"></span>
-              <span style="flex:0.3;"></span>
-            </div>
-            <div formArrayName="keySkillData" *ngFor="let skill of keySkillsFormArray.controls; let skillIndex = index"
-              class="skill-row">
-              <div [formGroupName]="skillIndex" class="skill-field">
-                <p-dropdown [options]="getFilteredSkills(skillIndex)" formControlName="skillID"
-                  [optionLabel]="'skillName'" [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="false"
-                  [filter]="true" [filterBy]="'skillName'" [appendTo]="'body'" [style]="{'width': '100%'}"
-                  styleClass="skill-dropdown" [pTooltip]="getSkillTooltip(skillIndex)" tooltipPosition="top"
-                  (onChange)="onSkillChangeInModal($event, skillIndex)">
-                </p-dropdown>
-              </div>
-              <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
-                <input type="number" formControlName="yearsOfExperience" class="form-input skill-experience-input"
-                  appNumberRange [range]="'yearexperience'" [min]="0" [max]="80"
-                  (keypress)="setValue($event, skill.get('yearsOfExperience')!)" placeholder="Years">
-              </div>
-              <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
-                <input type="number" formControlName="monthsOfExperience" class="form-input skill-experience-input"
-                  appNumberRange [range]="'monthexperience'" [min]="0" [max]="11"
-                  (keypress)="setValue($event, skill.get('monthsOfExperience')!)" placeholder="Months">
-              </div>
-              <div [formGroupName]="skillIndex" class="skill-field checkbox-field" style="flex:1;">
-                <label class="primary-checkbox">
-                  <input type="checkbox" style="margin: 10px;" formControlName="isPrimary" />
-                  Primary skill
-                </label>
-              </div>
-              <div [formGroupName]="skillIndex" class="skill-field action-field" style="flex:0.3;">
-                <button type="button" class="delete-btn" (click)="removekeySkillData(skillIndex)"
-                  *ngIf="keySkillsFormArray.length > 1">
-                  <i class="pi pi-trash"></i>
-                </button>
-              </div>
-            </div>
-            <button type="button" class="add-more-skill-btn" (click)="addKeySkill()">Add More Skills</button>
-          </div>
-        </div>
-      </form>
-      <div class="popup-footer" style="flex-shrink: 0;">
-        <button type="button" class="btn-cancel" (click)="closeSkillsAddModal()">Cancel</button>
-        <button type="button" class="btn-update" (click)="saveSkillsFromAddModal()">Save</button>
-      </div>
     </div>
   </p-dialog>
