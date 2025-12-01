@@ -250,7 +250,7 @@
                     </div>
                     <div class="points-badge">
                         <img src="assets/images-v2/CoinforGroup.svg" alt="Points" class="coin-icon" />
-                        <span class="points-text">{{feature.points}} point{{feature.points !== 1 ? 's' : ''}}</span>
+                        <span class="points-text">{{feature.points}} point{{feature.points !== 1 ? 's' : ''}}<ng-container *ngIf="(feature.id == 9 || feature.icon === 'assets/images-v2/Freelancer_group.svg' || feature.description?.toLowerCase().includes('professional interviewers')) && feature.icon !== 'assets/images-v2/Eyetracking.svg' && !feature.description?.toLowerCase().includes('advanced movement and behavior tracking')"><br>+ Freelancer Charge</ng-container></span>
                     </div>
                 </div>
                 <h3 class="feature-title">{{feature.title}}</h3>

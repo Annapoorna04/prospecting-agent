@@ -111,7 +111,7 @@
               <div class="skills-grid">
                 <div *ngFor="let skill of userSkills" class="skill-chip">
                   <span class="skill-name">{{ getSkillName(skill) }}</span>
-                  <span class="skill-exp">{{ skill.yearsOfExperience ? formatYearsOfExperience(skill.yearsOfExperience)
+                  <span class="skill-exp">{{ skill.yearsOfExperience ? applyMonthsToYearAndMonths(skill.yearsOfExperience)
                     : '' }}</span>
                 </div>
               </div>
@@ -193,7 +193,7 @@
               <div class="skills-grid">
                 <div *ngFor="let skill of userSkills" class="skill-chip">
                   <span class="skill-name">{{ getSkillName(skill) }}</span>
-                  <span class="skill-exp">{{ skill.yearsOfExperience ? formatYearsOfExperience(skill.yearsOfExperience)
+                  <span class="skill-exp">{{ skill.yearsOfExperience ? applyMonthsToYearAndMonths(skill.yearsOfExperience)
                     : '' }}</span>
                 </div>
               </div>
