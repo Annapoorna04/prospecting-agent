@@ -278,32 +278,17 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       if (!this.filterParams.status || this.filterParams.status.length === 0) {
         this.filterParams.status = [ 'OPEN' ];
       }
-      // Ensure companyID is always set correctly from loginData
-      if (this.loginData?.companyID) {
-        this.filterParams.companyID = this.loginData.companyID;
-      }
     } else {
       this.resetFilterParams();
       this.filterParams.status = ['OPEN'];
     }
     
-    // Ensure companyID is set even if it wasn't in stored filter
-    if (!this.filterParams.companyID && this.loginData?.companyID) {
-      this.filterParams.companyID = this.loginData.companyID;
-    }
-    
     if (this.fethedJobStatus !== undefined && this.fethedJobStatus !== null) {
       if (this.fethedJobStatus === '') {
-        // Don't set status to empty array, default to OPEN instead
-        this.filterParams.status = ['OPEN'];
+        this.filterParams.status = [];
       } else {
         this.filterParams.status = [this.fethedJobStatus];
       }
-    }
-    
-    // Ensure status is never empty
-    if (!this.filterParams.status || this.filterParams.status.length === 0) {
-      this.filterParams.status = ['OPEN'];
     }
     if (this.endDate && this.endDate != "") {
       this.filterParams.maxDate = new Date(this.endDate)
@@ -363,14 +348,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     });
   }
   resetFilterParams() {
-    // Ensure loginData is loaded before using companyID
-    if (isPlatformBrowser(this.platformId) && !this.loginData) {
-      let data = localStorage.getItem('loginData');
-      if (data) {
-        this.loginData = JSON.parse(data);
-      }
-    }
-    
     this.filterParams = {
       searchParameter: '',
       minDate: '',
@@ -381,37 +358,13 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       pageOffSet: 1,
       pageSize: 10,
       sortByNew: false,
-      companyID: this.loginData?.companyID || 0,
+      companyID: this.loginData.companyID,
       jobPostedByEmail: ''
     };
     this.selectDate = undefined;
     this.searchPostedBy = '';
   }
   getJobs() {
-    // Ensure loginData is loaded
-    if (isPlatformBrowser(this.platformId) && !this.loginData) {
-      let data = localStorage.getItem('loginData');
-      if (data) {
-        this.loginData = JSON.parse(data);
-      }
-    }
-    
-    // Ensure companyID is set before making API call
-    if (!this.filterParams.companyID && this.loginData?.companyID) {
-      this.filterParams.companyID = this.loginData.companyID;
-    }
-    
-    // Validate that companyID exists and is valid before proceeding
-    if (!this.filterParams.companyID || this.filterParams.companyID === 0) {
-      this.loadingService.hideLoading();
-      this.toastService.add({
-        summary: 'Error - Jobs Dashboard',
-        severity: 'error',
-        detail: 'Company ID is missing. Please refresh the page or log in again.',
-      });
-      return;
-    }
-    
     this.loadingService.showLoading();
     let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
     if (ind != -1 && !this.filterParams.status.includes("ACTIVE")) {

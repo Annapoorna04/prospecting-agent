@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, Observable, catchError, map, of } from 'rxjs';
@@ -484,15 +484,7 @@ export class CommonService {
   }
 
   getFiles(fileName: string) {
-    const token = this.userService.getToken();
-    let headers = new HttpHeaders();
-    if (token) {
-      headers = headers.set('Authorization', `Bearer ${token}`);
-    }
-    return this.http.get(`${environment.aggBaseUrl}/Candidate/downloadfile?filePath=${fileName}`, { 
-      responseType: 'blob',
-      headers: headers
-    })
+    return this.http.get(`${environment.aggBaseUrl}/Candidate/downloadfile?filePath=${fileName}`, { responseType: 'blob' })
   }
 
   getPaymentStatus(userID: number) {

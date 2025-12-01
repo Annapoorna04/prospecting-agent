@@ -61,10 +61,6 @@ export class AppComponent implements OnInit {
       if (loginData?.token) {
         localStorage.setItem('auth-token', loginData.token);
         sessionStorage.setItem('auth-token', loginData.token);
-        // Clear any stuck login flag if we have valid login data
-        if (sessionStorage.getItem('isLoggingIn') === 'true') {
-          sessionStorage.removeItem('isLoggingIn');
-        }
       }
       let temp = localStorage.getItem('errorPaymentApi');
       let paymentObject: any = localStorage.getItem(
@@ -132,19 +128,6 @@ export class AppComponent implements OnInit {
       const logdata = localStorage.getItem('loginData');
       let loginData: any = {};
       if (logdata) loginData = JSON.parse(logdata);
-      
-      // Only skip routing logic if user is currently logging in AND on login-related routes
-      // This prevents blocking normal navigation after login
-      const isLoggingIn = sessionStorage.getItem('isLoggingIn');
-      const isLoginRoute = data.startsWith('/login') || data.startsWith('/home') || data === '/';
-      if (isLoggingIn === 'true' && isLoginRoute && (!loginData || !loginData.userType)) {
-        return;
-      }
-      
-      // Clear the flag if we're not on login routes and have valid login data
-      if (isLoggingIn === 'true' && !isLoginRoute && loginData && loginData.userType) {
-        sessionStorage.removeItem('isLoggingIn');
-      }
       
 
       let afterLoginRestictedRoutes = [

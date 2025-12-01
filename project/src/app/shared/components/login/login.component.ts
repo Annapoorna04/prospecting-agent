@@ -130,21 +130,6 @@ export class LoginComponent {
 
   login() {
     if (this.loginForm.valid) {
-      // Clear old session data BEFORE starting login to prevent routing conflicts
-      // Preserve redirectAfterLogin and FCM_TOKEN
-      const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
-      const fcmToken = sessionStorage.getItem('FCM_TOKEN');
-      this.userService.clearLoginUser();
-      if (redirectUrl) {
-        sessionStorage.setItem('redirectAfterLogin', redirectUrl);
-      }
-      if (fcmToken) {
-        sessionStorage.setItem('FCM_TOKEN', fcmToken);
-      }
-      
-      // Set a flag to prevent app.component routing during login
-      sessionStorage.setItem('isLoggingIn', 'true');
-      
       // Set button loading state immediately
       this.isButtonLoading = true;
       
@@ -165,7 +150,6 @@ export class LoginComponent {
             if (this.pageType.toUpperCase().includes('COMPANY')) {
 
               if (!response.data?.usersData?.isEmailConfirmed) {
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 this.router.navigate(['/verify-email'], {
                   queryParams: { email },
                 });
@@ -180,7 +164,6 @@ export class LoginComponent {
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 this.router.navigate(['/changetemppassword'])
                 return;
               }
@@ -211,7 +194,6 @@ export class LoginComponent {
               ) {
                 // Check for stored redirect URL
                 const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 if (redirectUrl) {
                   sessionStorage.removeItem('redirectAfterLogin');
                   this.router.navigateByUrl(redirectUrl);
@@ -224,13 +206,11 @@ export class LoginComponent {
                 if (
                   !response?.data?.usersData?.walletPoints || response?.data?.usersData?.walletPoints == 0
                 ) {
-                  sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                   this.router.navigate(['/company/paymentPlan']);
                   return;
                 }
                 // Check for stored redirect URL
                 const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 if (redirectUrl) {
                   sessionStorage.removeItem('redirectAfterLogin');
                   this.router.navigateByUrl(redirectUrl);
@@ -238,7 +218,6 @@ export class LoginComponent {
                   this.router.navigate([`/${this.pageType}/dashboard`]);
                 }
               } else {
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 if (userType === userRoleConstants.companyAdmin)
                   this.router.navigate([`/${this.pageType}/profile`]);
                 else this.router.navigate([`/page-not-found`]);
@@ -246,7 +225,6 @@ export class LoginComponent {
             }
             else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
               if (!response.data?.isEmailConfirmed) {
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 this.router.navigate(['/verify-email'], {
                   queryParams: { email },
                 });
@@ -274,13 +252,11 @@ export class LoginComponent {
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
 
               this.candidateService.initializeVariables();
-              sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
               this.router.navigate([`/jobseeker/candidate-dashboard`])
             }
             else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {
 
               if (!response.data?.isEmailConfirmed) {
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 this.router.navigate(['/verify-email'], {
                   queryParams: { email },
                 });
@@ -295,7 +271,6 @@ export class LoginComponent {
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 this.router.navigate(['/changetemppassword'])
                 return;
               }
@@ -310,7 +285,6 @@ export class LoginComponent {
               if (
                 response?.data?.user?.userID > 0
               ) {
-                sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                 this.router.navigate(['/interviewer/dashboard']);
               }
             } else {
@@ -318,7 +292,6 @@ export class LoginComponent {
               if (response?.data) {
                 this.userService.saveToken(response.data.token);
                 if (response.data?.userID > 0) {
-                  sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
                   this.router?.navigate(['/superAdmin/dashboard']);
                 }
                 if (this.loginForm.controls.rememberMe.value) {
@@ -329,7 +302,7 @@ export class LoginComponent {
                 this.userService.setLoginUser(email);
                 if (response.data?.isTemporaryPassword === true) {
                   localStorage.setItem('TempPassword', JSON.stringify(true));
-                  sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
+
                   return;
                 }
                 localStorage.setItem(
@@ -344,11 +317,9 @@ export class LoginComponent {
             }
           }
           else if (response?.statusCode === 307) {
-            sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
             this.router.navigate([`/mfa-authenticator/${this.pageType}`]);
           }
           else {
-            sessionStorage.removeItem('isLoggingIn'); // Clear login flag before navigation
             this.router.navigate(['verify-email'], {
               queryParams: { email: this.loginForm.get('email')?.value },
             });
@@ -357,7 +328,6 @@ export class LoginComponent {
         error: (error) => {
           this.loadingService.hideLoading();
           this.isButtonLoading = false;
-          sessionStorage.removeItem('isLoggingIn'); // Clear login flag on error
           this.errorMassage = this.userService.getErrorMassage();
           this.toastService.add({
             summary: 'Login Failed',
