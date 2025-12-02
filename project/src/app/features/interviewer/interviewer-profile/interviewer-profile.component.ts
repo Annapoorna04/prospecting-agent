@@ -1253,7 +1253,7 @@ export class InterviewerProfileComponent implements OnInit {
         })
       }
       else {
-        this.candidateService.putInterviewerEducations(updateObject).subscribe({
+        this.candidateService.putCandidateEducations(updateObject).subscribe({
           next: (data: any) => {
             if (createObject.length > 0) {
               this.candidateService.postInterviewerEducations(createObject).subscribe({

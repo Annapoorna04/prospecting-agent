@@ -28,19 +28,14 @@ export class ErrorInterceptor implements HttpInterceptor {
         catchError((error: HttpErrorResponse) => {
           this.loadingService.hideLoading();
           let errorMessage = '';
-          // Skip auto-logout for token-based endpoints (URLs with ?token= query parameter)
-          // Component-level error handling will manage these cases
-          const isTokenBasedEndpoint = request.url?.includes('?token=');
           if(error.status === 401) {
-            if (!isTokenBasedEndpoint) {
-              this.toastService.add({
-                summary: 'Unauthorized',
-                severity: 'error',
-                detail: 'Session expired, please login again.'
-              });
-              this.userService.clearLoginUser();
-              this.router.navigate(['/home']);
-            }
+            this.toastService.add({
+              summary: 'Unauthorized',
+              severity: 'error',
+              detail: 'Session expired, please login again.'
+            });
+            this.userService.clearLoginUser();
+            this.router.navigate(['/home']);
             errorMessage = `Error: Invalid token`;
           }else if ( error.error instanceof ErrorEvent ) {
             const newError: IError = {
