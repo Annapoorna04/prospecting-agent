@@ -351,8 +351,12 @@ export class AppComponent implements OnInit {
       let route = this.COMPANY_MAIN_ROUTES.find((route: any) =>
         data.startsWith(route.route)
       );
+      
+      if (!route) {
+        return true;
+      }
 
-      if(route.giveAccess){
+      if(route?.giveAccess){
         return true
       }
       if (route.adminAccessible) {
@@ -430,9 +434,9 @@ export class AppComponent implements OnInit {
     { route: '/company/users/update-user', activityId: 10, featureId: 3 },
     { route: '/company/users/view-user', activityId: 10, featureId: 3 },
     { route: '/company/create-user', activityId: 6, featureId: 3 },
-    { route: '/company/job-seeker', activityId: 6, featureId: 4 },
+    { route: '/company/job-seeker-profile-tab', activityId: 6, featureId: 4, giveAccess: true },
     { route: '/company/job-seeker-profile', activityId: 6, featureId: 4 },
-    { route: '/company/job-seeker-profile-tab', activityId: 6, featureId: 4 },
+    { route: '/company/job-seeker', activityId: 6, featureId: 4 },
     { route: '/company/interviewer-profile', activityId: 9, featureId: 8 },
     { route: '/company/view-interview', activityId: 6, featureId: 5, giveAccess: true },
     { route: '/company/credit-point', activityId: 6, featureId: 6 },
