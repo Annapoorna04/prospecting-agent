@@ -2090,11 +2090,12 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         if (months === 0 && skill.monthsOfExperience !== undefined) {
           months = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
         }
+        const totalExperienceInMonths = this.calculateYearsOfExpInMonths(years, months);
         return {
           skillID: skillID,
           userSkillID: skill.userSkillID || 0,
           userProfileID: skill.userProfileID || this.loginData?.userDetail?.userProfileID,
-          yearsOfExperience: years,
+          yearsOfExperience: totalExperienceInMonths,
           monthsOfExperience: months,
           isPrimary: skill.primary || false
         };
@@ -2963,12 +2964,15 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         } else {
           skillIDValue = 0;
         }
+        const years = skill.years?.value || 0;
+        const months = skill.months?.value || 0;
+        const totalExperienceInMonths = this.calculateYearsOfExpInMonths(years, months);
         this.keySkillsFormArray.push(new FormGroup({
           skillID: new FormControl(skillIDValue),
           userSkillID: new FormControl(skill.userSkillID || 0),
           userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID || 0),
-          yearsOfExperience: new FormControl(skill.years?.value || 0),
-          monthsOfExperience: new FormControl(skill.months?.value || 0),
+          yearsOfExperience: new FormControl(totalExperienceInMonths),
+          monthsOfExperience: new FormControl(months),
           isPrimary: new FormControl(skill.primary || false),
         }));
       });
@@ -3041,11 +3045,12 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
           if (skillID === 0 && !skill.skillName) {
             skillID = null;
           }
+          const totalExperienceInMonths = this.calculateYearsOfExpInMonths(years, months);
           return {
             skillID: skillID,
             userSkillID: skill.userSkillID || 0,
             userProfileID: skill.userProfileID || this.loginData?.userDetail?.userProfileID,
-            yearsOfExperience: years,
+            yearsOfExperience: totalExperienceInMonths,
             monthsOfExperience: months,
             isPrimary: skill.primary || false
           };
