@@ -12,6 +12,14 @@ import { Observable, catchError, throwError } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { CompanyService } from '../services/company.service';
+import { ActivatedRoute, Router } from '@angular/router';
+
+declare global {
+  interface Window {
+    gapi: any;
+    google: any;
+  }
+}
 
 type AvailabilitySlot = {
   email: string;
@@ -25,7 +33,13 @@ type AvailabilitySlot = {
   styleUrls: ['./apps-integration.component.scss']
 })
 export class CompanyAppsIntegrationComponent implements OnInit {
-  loggedIn = false;
+  outlookLoggedIn = false;
+  googleLoggedIn = false;
+  connectedApp: 'outlook' | 'google' | null = null;
+
+  get loggedIn(): boolean {
+    return this.outlookLoggedIn || this.googleLoggedIn;
+  }
 
   candidateName = '';
   candidateEmail = '';
@@ -40,6 +54,11 @@ export class CompanyAppsIntegrationComponent implements OnInit {
   readonly scopes = environment.microsoftAuth?.scopes ?? ['User.Read', 'Calendars.ReadWrite'];
   private readonly calendarBaseUrl =
     environment.calendarApi?.baseUrl ?? `${environment.aggBaseUrl}/calendar`;
+  private readonly googleScopes = environment.googleAuth?.scopes ?? [
+    'https://www.googleapis.com/auth/calendar',
+    'https://www.googleapis.com/auth/calendar.events'
+  ];
+  private googleAuthInitialized = false;
 
   private myEvents: EventInput[] = [];
   private overlayEvents: EventInput[] = [];
@@ -74,11 +93,155 @@ export class CompanyAppsIntegrationComponent implements OnInit {
     private readonly messageService: MessageService,
     private readonly userService: UserService,
     private readonly commonService: CommonService,
-    private readonly companyService: CompanyService
+    private readonly companyService: CompanyService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
+    // Check integration status on init
     this.checkIntegrationStatus();
+    // Initialize Google Identity Services
+    this.initializeGoogleAuth();
+  }
+
+  loginOutlook(): void {
+    // Check if another app is connected
+    if (this.googleLoggedIn) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Another integration connected',
+        detail: 'Please disconnect Google Calendar before connecting Outlook.'
+      });
+      return;
+    }
+    this.login();
+  }
+
+  loginGoogle(): void {
+    // Check if another app is connected
+    if (this.outlookLoggedIn) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Another integration connected',
+        detail: 'Please disconnect Outlook before connecting Google Calendar.'
+      });
+      return;
+    }
+
+    // Initialize Google Auth if not already done
+    if (!this.googleAuthInitialized) {
+      this.initializeGoogleAuth().then(() => {
+        this.authenticateGoogle();
+      }).catch(error => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Initialization failed',
+          detail: 'Unable to initialize Google authentication. Please try again.'
+        });
+      });
+    } else {
+      this.authenticateGoogle();
+    }
+  }
+
+  private async initializeGoogleAuth(): Promise<void> {
+    if (this.googleAuthInitialized || typeof window === 'undefined') {
+      return;
+    }
+
+    return new Promise((resolve, reject) => {
+      // Load Google Identity Services script
+      if (window.google && window.google.accounts) {
+        this.googleAuthInitialized = true;
+        resolve();
+        return;
+      }
+
+      // Check if script is already loaded
+      const existingScript = document.querySelector('script[src*="accounts.google.com"]');
+      if (existingScript) {
+        existingScript.addEventListener('load', () => {
+          this.googleAuthInitialized = true;
+          resolve();
+        });
+        return;
+      }
+
+      // Load the script
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        this.googleAuthInitialized = true;
+        resolve();
+      };
+      script.onerror = () => {
+        reject(new Error('Failed to load Google Identity Services'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  private authenticateGoogle(): void {
+    if (typeof window === 'undefined' || !window.google || !window.google.accounts) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Google Auth not available',
+        detail: 'Google Identity Services is not loaded. Please refresh the page and try again.'
+      });
+      return;
+    }
+
+    const googleAuth = environment.googleAuth;
+    const clientId = googleAuth?.clientId;
+
+    if (!clientId) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Configuration error',
+        detail: 'Google Client ID is not configured.'
+      });
+      return;
+    }
+
+    // Initialize Google OAuth2 token client (similar to MSAL popup)
+    const tokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: this.googleScopes.join(' '),
+      callback: (response: any) => {
+        if (response.access_token) {
+          // Save integration with the access token
+          this.saveAppIntegration('google', true, response.access_token);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Connected',
+            detail: 'Google Calendar account connected successfully.'
+          });
+          // Check integration status after saving
+          setTimeout(() => {
+            this.checkIntegrationStatus();
+          }, 500);
+        } else if (response.error) {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Authentication failed',
+            detail: response.error_description || 'Unable to authenticate with Google. Please try again.'
+          });
+        }
+      },
+      error_callback: (error: any) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Authentication error',
+          detail: 'Unable to authenticate with Google. Please try again.'
+        });
+      }
+    });
+
+    // Request access token with consent prompt (opens popup-like dialog)
+    tokenClient.requestAccessToken({ prompt: 'consent' });
   }
 
   login(): void {
@@ -89,7 +252,7 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       .subscribe({
         next: (result: AuthenticationResult) => {
           this.msalService.instance.setActiveAccount(result.account);
-          this.saveAppIntegration(true, result.accessToken);
+          this.saveAppIntegration('outlook', true, result.accessToken);
           this.messageService.add({
             severity: 'success',
             summary: 'Connected',
@@ -111,10 +274,10 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       });
   }
 
-  logout(): void {
+  logoutOutlook(): void {
     this.acquireToken().subscribe({
       next: token => {
-        this.saveAppIntegration(false, token.accessToken);
+        this.saveAppIntegration('outlook', false, token.accessToken);
         this.msalService.instance.setActiveAccount(null);
         this.messageService.add({
           severity: 'success',
@@ -130,7 +293,7 @@ export class CompanyAppsIntegrationComponent implements OnInit {
         const loginData = this.userService.getLoginData() as any;
         const companyID = loginData?.companyID;
         if (companyID) {
-          this.saveAppIntegration(false, '');
+          this.saveAppIntegration('outlook', false, '');
         }
         this.msalService.instance.setActiveAccount(null);
         this.messageService.add({
@@ -144,6 +307,31 @@ export class CompanyAppsIntegrationComponent implements OnInit {
         }, 500);
       }
     });
+  }
+
+  logoutGoogle(): void {
+    const loginData = this.userService.getLoginData() as any;
+    const companyID = loginData?.companyID;
+
+    if (!companyID) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Company ID missing',
+        detail: 'Unable to disconnect Google Calendar. Please sign in again.'
+      });
+      return;
+    }
+
+    this.saveAppIntegration('google', false, '');
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Disconnected',
+      detail: 'Google Calendar account disconnected successfully.'
+    });
+    // Check integration status after logout
+    setTimeout(() => {
+      this.checkIntegrationStatus();
+    }, 500);
   }
 
   createEvent(): void {
@@ -364,7 +552,10 @@ export class CompanyAppsIntegrationComponent implements OnInit {
         summary: 'Sign in required',
         detail: 'Connect your Microsoft account to continue.'
       });
-      this.loggedIn = false;
+      this.outlookLoggedIn = false;
+      if (this.connectedApp === 'outlook') {
+        this.connectedApp = null;
+      }
       return throwError(() => new Error('NO_ACCOUNT'));
     }
 
@@ -388,7 +579,10 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       summary: 'Authentication error',
       detail: 'Unable to acquire Microsoft token. Please sign in again.'
     });
-    this.loggedIn = false;
+    this.outlookLoggedIn = false;
+    if (this.connectedApp === 'outlook') {
+      this.connectedApp = null;
+    }
   }
 
   private transformAvailability(slots: AvailabilitySlot[]): EventInput[] {
@@ -457,30 +651,58 @@ export class CompanyAppsIntegrationComponent implements OnInit {
     const companyID = loginData?.companyID;
 
     if (!companyID) {
-      this.loggedIn = false;
+      this.outlookLoggedIn = false;
+      this.googleLoggedIn = false;
+      this.connectedApp = null;
       return;
     }
 
     this.commonService.getAppIntegration(companyID).subscribe({
       next: (response: any) => {
         const integrationData = response?.data || response;
-        const outlookIntegration = Array.isArray(integrationData)
-          ? integrationData.find((item: any) => (item?.appName || item?.AppName)?.toLowerCase() === 'outlook')
-          : integrationData;
+        const integrations = Array.isArray(integrationData) ? integrationData : [integrationData];
 
-        const isActive = outlookIntegration?.isActive ?? outlookIntegration?.IsActive ?? false;
-        // Show connected if integration is active in the backend
-        this.loggedIn = isActive === true;
+        // Check Outlook integration
+        const outlookIntegration = integrations.find(
+          (item: any) => (item?.appName || item?.AppName)?.toLowerCase() === 'outlook'
+        );
+        const outlookActive = outlookIntegration?.isActive ?? outlookIntegration?.IsActive ?? false;
+        this.outlookLoggedIn = outlookActive === true;
+
+        // Check Google integration
+        const googleIntegration = integrations.find(
+          (item: any) => (item?.appName || item?.AppName)?.toLowerCase() === 'google' || 
+                         (item?.appName || item?.AppName)?.toLowerCase() === 'googlecalendar'
+        );
+        const googleActive = googleIntegration?.isActive ?? googleIntegration?.IsActive ?? false;
+        this.googleLoggedIn = googleActive === true;
+
+        // Set connected app (only one should be active)
+        if (this.outlookLoggedIn) {
+          this.connectedApp = 'outlook';
+          this.googleLoggedIn = false; // Ensure mutual exclusion
+        } else if (this.googleLoggedIn) {
+          this.connectedApp = 'google';
+          this.outlookLoggedIn = false; // Ensure mutual exclusion
+        } else {
+          this.connectedApp = null;
+        }
       },
       error: () => {
-        // On error, check MSAL account as fallback
+        // On error, check MSAL account as fallback for Outlook
         const account = this.msalService.instance.getActiveAccount();
-        this.loggedIn = !!account;
+        this.outlookLoggedIn = !!account;
+        if (this.outlookLoggedIn) {
+          this.connectedApp = 'outlook';
+          this.googleLoggedIn = false;
+        } else {
+          this.connectedApp = null;
+        }
       }
     });
   }
 
-  private saveAppIntegration(isActive: boolean, accessToken: string): void {
+  private saveAppIntegration(appName: 'outlook' | 'google', isActive: boolean, accessToken: string): void {
     const loginData = this.userService.getLoginData() as any;
     const companyID = loginData?.companyID;
 
@@ -493,13 +715,19 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       return;
     }
 
+    // If connecting a new app, disconnect the other one first
+    if (isActive) {
+      const otherApp = appName === 'outlook' ? 'google' : 'outlook';
+      this.disconnectOtherApp(companyID, otherApp);
+    }
+
     const credentialToken = accessToken
       ? JSON.stringify({ accessToken: accessToken })
       : '';
 
     const payload = {
       ClientID: companyID,
-      AppName: 'outlook',
+      AppName: appName,
       IsActive: isActive,
       CredentialToken: credentialToken
     };
@@ -507,10 +735,25 @@ export class CompanyAppsIntegrationComponent implements OnInit {
     this.commonService.saveAppIntegration(payload).subscribe({
       next: () => {
         // Update loggedIn status after saving
-        this.loggedIn = isActive;
+        if (appName === 'outlook') {
+          this.outlookLoggedIn = isActive;
+          if (isActive) {
+            this.googleLoggedIn = false;
+            this.connectedApp = 'outlook';
+          } else if (this.connectedApp === 'outlook') {
+            this.connectedApp = null;
+          }
+        } else {
+          this.googleLoggedIn = isActive;
+          if (isActive) {
+            this.outlookLoggedIn = false;
+            this.connectedApp = 'google';
+          } else if (this.connectedApp === 'google') {
+            this.connectedApp = null;
+          }
+        }
       },
       error: (error: unknown) => {
-        console.error('Save app integration failed', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Integration status failed',
@@ -518,6 +761,29 @@ export class CompanyAppsIntegrationComponent implements OnInit {
         });
         // Re-check integration status on error
         this.checkIntegrationStatus();
+      }
+    });
+  }
+
+  private disconnectOtherApp(companyID: number, appName: 'outlook' | 'google'): void {
+    const payload = {
+      ClientID: companyID,
+      AppName: appName,
+      IsActive: false,
+      CredentialToken: ''
+    };
+
+    this.commonService.saveAppIntegration(payload).subscribe({
+      next: () => {
+        if (appName === 'outlook') {
+          this.outlookLoggedIn = false;
+          this.msalService.instance.setActiveAccount(null);
+        } else {
+          this.googleLoggedIn = false;
+        }
+      },
+      error: () => {
+        // Silent fail - just try to proceed
       }
     });
   }

@@ -15,13 +15,29 @@
     <button
       type="button"
       class="app-card"
-      (click)="loggedIn ? logout() : login()"
-      [attr.aria-label]="loggedIn ? 'Disconnect Microsoft Outlook' : 'Connect Microsoft Outlook'"
+      [class.disabled]="googleLoggedIn && !outlookLoggedIn"
+      [attr.disabled]="googleLoggedIn && !outlookLoggedIn ? 'disabled' : null"
+      (click)="outlookLoggedIn ? logoutOutlook() : loginOutlook()"
+      [attr.aria-label]="outlookLoggedIn ? 'Disconnect Microsoft Outlook' : 'Connect Microsoft Outlook'"
     >
       <img src="assets/images-v2/outlook.svg" alt="Microsoft Outlook" />
       <span class="app-name">Microsoft Outlook</span>
-      <span *ngIf="loggedIn" class="app-status">Connected</span>
-      <span *ngIf="loggedIn" (click)="logout(); $event.stopPropagation()" class="disconnect-link">Click here to disconnect</span>
+      <span *ngIf="outlookLoggedIn" class="app-status">Connected</span>
+      <span *ngIf="outlookLoggedIn" (click)="logoutOutlook(); $event.stopPropagation()" class="disconnect-link">Click here to disconnect</span>
+    </button>
+
+    <button
+      type="button"
+      class="app-card"
+      [class.disabled]="outlookLoggedIn && !googleLoggedIn"
+      [attr.disabled]="outlookLoggedIn && !googleLoggedIn ? 'disabled' : null"
+      (click)="googleLoggedIn ? logoutGoogle() : loginGoogle()"
+      [attr.aria-label]="googleLoggedIn ? 'Disconnect Google Calendar' : 'Connect Google Calendar'"
+    >
+      <img src="assets/images-v2/Google_Calendar_icon.svg.png" alt="Google Calendar" />
+      <span class="app-name">Google Calendar</span>
+      <span *ngIf="googleLoggedIn" class="app-status">Connected</span>
+      <span *ngIf="googleLoggedIn" (click)="logoutGoogle(); $event.stopPropagation()" class="disconnect-link">Click here to disconnect</span>
     </button>
   </div>
 </div>

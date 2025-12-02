@@ -87,7 +87,18 @@
     }
   }
 
-  &:hover {
+  &.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: #f5f5f5;
+
+    &:hover {
+      transform: none;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
+  }
+
+  &:hover:not(.disabled) {
     transform: translateY(-2px);
     box-shadow: 0 16px 28px rgba(15, 23, 42, 0.12);
   }
