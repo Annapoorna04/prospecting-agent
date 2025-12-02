@@ -725,7 +725,46 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     const selectedInterviewerUserID = Object.keys(this.interviewerSelections)[0];
     const selectedInterviewerData = this.interviewerSelections[selectedInterviewerUserID];
     const hasSelectedInterviewers = this.selectedInterviewers.length > 0 || Object.keys(this.interviewerSelections || {}).length > 0 || (this.customPick?.length || 0) > 0;
-    const hasClientInterviewers = (this.clientInterviewers && this.clientInterviewers.length > 0) || (this.addedClients && this.addedClients.length > 0);
+    const hasClientInterviewers = (this.clientInterviewers && this.clientInterviewers.length > 0) || (this.addedClients && this.addedClients.length > 0) || (this.modalClientInterviewers && this.modalClientInterviewers.length > 0);
+
+    // Validate that all client interviewers have timezone info
+    const clientInterviewersWithoutTimezone: string[] = [];
+    
+    // Check addedClients (these don't have timezone info by default)
+    if (this.addedClients && this.addedClients.length > 0) {
+      this.addedClients.forEach(client => {
+        clientInterviewersWithoutTimezone.push(`${client.clientFirstName} ${client.clientLastName}`);
+      });
+    }
+    
+    // Check clientInterviewers
+    if (this.clientInterviewers && this.clientInterviewers.length > 0) {
+      this.clientInterviewers.forEach(ci => {
+        if (!ci.timezone || ci.timezone.trim() === '') {
+          clientInterviewersWithoutTimezone.push(ci.name);
+        }
+      });
+    }
+    
+    // Check modalClientInterviewers
+    if (this.modalClientInterviewers && this.modalClientInterviewers.length > 0) {
+      this.modalClientInterviewers.forEach(ci => {
+        if (!ci.timezone || ci.timezone.trim() === '') {
+          clientInterviewersWithoutTimezone.push(ci.name);
+        }
+      });
+    }
+    
+    if (clientInterviewersWithoutTimezone.length > 0) {
+      const names = clientInterviewersWithoutTimezone.join(', ');
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Timezone Required',
+        detail: `Please add timezone information for the following client interviewer(s): ${names}`,
+        life: 4000
+      });
+      return;
+    }
 
     if (!hasSelectedInterviewers) {
       const msg = hasClientInterviewers
@@ -1010,18 +1049,24 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
         if (email && !interviewerEmailList.includes(email)) interviewerEmailList.push(email);
       });
       const clientInterviewerList = [
-        ...((this.addedClients || []).map(client => ({
-          interviewerEmail: client.clientEmail,
-          interviewerName: `${client.clientFirstName} ${client.clientLastName}`
-        }))),
-        ...((this.clientInterviewers || []).map(ci => ({
-          interviewerEmail: ci.email,
-          interviewerName: ci.name
-        }))),
-        ...((this.modalClientInterviewers || []).map(ci => ({
-          interviewerEmail: ci.email,
-          interviewerName: ci.name
-        })))
+        ...((this.clientInterviewers || []).map(ci => {
+          const timezoneInfo = this.getTimezoneInfo(ci.timezone || '');
+          return {
+            interviewerEmail: ci.email,
+            interviewerName: ci.name,
+            timeZoneName: timezoneInfo.timeZoneName,
+            utcOffset: timezoneInfo.utcOffset
+          };
+        })),
+        ...((this.modalClientInterviewers || []).map(ci => {
+          const timezoneInfo = this.getTimezoneInfo(ci.timezone || '');
+          return {
+            interviewerEmail: ci.email,
+            interviewerName: ci.name,
+            timeZoneName: timezoneInfo.timeZoneName,
+            utcOffset: timezoneInfo.utcOffset
+          };
+        }))
       ];
 
       let dateToUse = this.selectedCandidateInterviewDate || this.getCurrentActiveDate();
@@ -1134,18 +1179,24 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       });
 
       const clientInterviewerList2 = [
-        ...((this.addedClients || []).map(client => ({
-          interviewerEmail: client.clientEmail,
-          interviewerName: `${client.clientFirstName} ${client.clientLastName}`
-        }))),
-        ...((this.clientInterviewers || []).map(ci => ({
-          interviewerEmail: ci.email,
-          interviewerName: ci.name
-        }))),
-        ...((this.modalClientInterviewers || []).map(ci => ({
-          interviewerEmail: ci.email,
-          interviewerName: ci.name
-        })))
+        ...((this.clientInterviewers || []).map(ci => {
+          const timezoneInfo = this.getTimezoneInfo(ci.timezone || '');
+          return {
+            interviewerEmail: ci.email,
+            interviewerName: ci.name,
+            timeZoneName: timezoneInfo.timeZoneName,
+            utcOffset: timezoneInfo.utcOffset
+          };
+        })),
+        ...((this.modalClientInterviewers || []).map(ci => {
+          const timezoneInfo = this.getTimezoneInfo(ci.timezone || '');
+          return {
+            interviewerEmail: ci.email,
+            interviewerName: ci.name,
+            timeZoneName: timezoneInfo.timeZoneName,
+            utcOffset: timezoneInfo.utcOffset
+          };
+        }))
       ];
 
       // Handle dateToUse type checking for the anonymous function
@@ -5146,6 +5197,45 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       || interviewer.userID
       || interviewer.id;
     return identifier !== undefined && identifier !== null ? String(identifier) : '';
+  }
+
+  private getTimezoneInfo(timezoneString: string): { timeZoneName: string; utcOffset: string } {
+    if (!timezoneString) {
+      return { timeZoneName: '', utcOffset: '' };
+    }
+    
+    // Find matching timezone in the timezones array
+    const timezoneObj = this.timezones.find(tz => 
+      tz.timeZoneName === timezoneString || 
+      tz.timeZoneName?.toLowerCase() === timezoneString?.toLowerCase()
+    );
+    
+    if (timezoneObj) {
+      return {
+        timeZoneName: timezoneObj.timeZoneName || '',
+        utcOffset: timezoneObj.utcOffset || ''
+      };
+    }
+    
+    // Fallback: try to resolve IANA and get from timezone service
+    try {
+      const ianaZone = this.timezoneService.resolveToIana(timezoneString);
+      const foundTz = this.timezones.find(tz => {
+        const tzIana = this.timezoneService.resolveToIana(tz.timeZoneName);
+        return tzIana === ianaZone;
+      });
+      
+      if (foundTz) {
+        return {
+          timeZoneName: foundTz.timeZoneName || '',
+          utcOffset: foundTz.utcOffset || ''
+        };
+      }
+    } catch (error) {
+      // Ignore errors
+    }
+    
+    return { timeZoneName: '', utcOffset: '' };
   }
 
   isFreelancerSelected(interviewer: Interviewer): boolean {
