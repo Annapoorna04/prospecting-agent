@@ -31,6 +31,11 @@ export const environment = {
     redirectUri: typeof window !== 'undefined' ? window.location.origin : 'https://qa.hiperbrains.com',
     scopes: ['User.Read', 'Calendars.ReadWrite']
   },
+  googleAuth: {
+    clientId: '155950413276-q99070ro748cbfb2o3b4g996iu6jptcs.apps.googleusercontent.com',
+    redirectUri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200',
+    scopes: ['https://www.googleapis.com/auth/calendar', 'https://www.googleapis.com/auth/calendar.events']
+  },
   calendarApi: {
     baseUrl: 'https://aggregatorqa.hiperbrains.com/api/calendar'
   }
