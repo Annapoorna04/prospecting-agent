@@ -20,7 +20,6 @@ import { CommonService } from "../../../shared/services/common.service";
 import moment from "moment";
 import { CandidateService } from "../../candidate/candidate.service";
 import { Subscription, debounceTime, distinctUntilChanged, Subject } from "rxjs";
-import { SuperAdminServiceService } from "../../superadmin/super-admin-service.service";
 @Component({
   selector: 'hb-interviews',
   templateUrl: './interviews.component.html',
@@ -263,18 +262,17 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     total: 0
   };
   currentSearchTerm: string = '';
-  // Tab and count fetching properties
-  previousTab: string = '';
-  private countFetchSubject = new Subject<void>();
-  private countFetchSubscription?: Subscription;
-  private cachedCounts: { [key: string]: { counts: { [key: string]: number }; timestamp: number } } = {};
-  private readonly COUNT_CACHE_TTL = 30000; // 30 seconds
-  private isFetchingCounts = false;
   
-  // SuperAdmin specific properties
+  // Missing properties
+  previousTab: string = '';
+  countFetchSubscription?: Subscription;
+  countFetchSubject = new Subject<void>();
+  isFetchingCounts: boolean = false;
   isSuperAdmin: boolean = false;
-  companyList: any[] = [];
-  selectedCompanyID: number | null = null;
+  selectedCompanyID?: number | null;
+  cachedCounts: { [key: string]: { counts: { [key: string]: number }; timestamp: number } } = {};
+  readonly COUNT_CACHE_TTL: number = 30000; // 30 seconds
+
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -290,8 +288,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     private interviewService: InterviewerService,
     private commonService: CommonService,
     private candidateService: CandidateService,
-    private cdr: ChangeDetectorRef,
-    private superAdminService: SuperAdminServiceService) {
+    private cdr: ChangeDetectorRef) {
     this.route.queryParams.subscribe((params: any) => {
       if (params?.interviewStatus) {
         this.fethedInterviewStatus = params?.interviewStatus
@@ -331,34 +328,11 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       if (data) {
         this.loginData = JSON.parse(data);
         if (!this.fromInnerTab) {
-          // Check if we're in superAdmin route or user is superAdmin
-          setTimeout(() => {
-            const isSuperAdminRoute = this.router.url.includes('/superAdmin/interviews');
-            const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
-            this.userType = storedData.userType?.[0] || [];
-            const isSuperAdminUser = this.userType?.toUpperCase() === 'SUPERADMIN' || 
-                                     this.userType?.toUpperCase() === 'ADMIN' ||
-                                     storedData.userType?.[0]?.toUpperCase() === 'SUPERADMIN' ||
-                                     storedData.userType?.[0]?.toUpperCase() === 'ADMIN';
-            
-            if (isSuperAdminRoute || isSuperAdminUser) {
-              // Don't filter by companyID for superAdmin - fetch all companies
-              this.isSuperAdmin = true;
-              this.companyID = null;
-              this.selectedCompanyID = null;
-              this.fetchCompanyList();
-              this.cdr.detectChanges(); // Force change detection to update UI
-            } else {
-              this.isSuperAdmin = false;
-              this.companyID = this.loginData.companyID;
-              this.selectedCompanyID = this.loginData.companyID;
-            }
-          }, 0);
+          this.companyID = this.loginData.companyID
         }
-      } else {
-        const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
-        this.userType = storedData.userType?.[0] || [];
       }
+      const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
+      this.userType = storedData.userType[0] || [];
     }
     this.clearCorruptedFilterData();
     this.resetPaginationState();
@@ -570,7 +544,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       interviewRound: [[]],
       minDate: [null],
       maxDate: [null],
-      companyID: [this.isSuperAdmin ? null : (this.companyID ? Number(this.companyID) : null)],
+      companyID: [Number(this.companyID)],
       userID: [Number(this.loginData?.userID)],
       isNoAccess: [false],
       IsSpecialRound: [this.isSpecial],
@@ -731,12 +705,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     this.showExtraStatus = false
     this.showExtraRounds = false
     this.showExtraType = false
-    // Reset company filter for superAdmin
-    if (this.isSuperAdmin) {
-      this.selectedCompanyID = null;
-      this.filterForm.patchValue({ companyID: null });
-    }
-    this.applyDateFilter();
     this.fetchAllInterviews()
   }
   onBulkAction() {
@@ -766,13 +734,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     const needsClientSideFiltering = searchTerm && searchTerm.length > 0;
     const sortByValue = this.filterForm.get('sortBy')?.value;
     const needsGlobalSorting = sortByValue !== undefined && sortByValue !== null;
+    const needsAllData = needsClientSideFiltering || needsGlobalSorting;
     
-    // For superAdmin, always use server-side pagination to avoid large payload issues
-    // Only use client-side filtering for search/sort when NOT superAdmin or when superAdmin has selected a specific company
-    const isSuperAdminWithAllCompanies = this.isSuperAdmin && !this.selectedCompanyID;
-    const needsAllData = (needsClientSideFiltering || needsGlobalSorting) && !isSuperAdminWithAllCompanies;
     const shouldApplySorting = needsGlobalSorting;
-    
     let apiPayload: any;
     if (needsAllData) {
       apiPayload = { ...this.filterForm.value, pageSize: 10000, pageOffSet: 1 };
@@ -780,11 +744,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         delete apiPayload.searchParameter;
       }
     } else {
-      apiPayload = { ...this.filterForm.value };
-      // For superAdmin fetching all companies, ensure reasonable page size for server-side pagination
-      if (isSuperAdminWithAllCompanies && (!apiPayload.pageSize || apiPayload.pageSize > 100)) {
-        apiPayload.pageSize = 50; // Use smaller page size for large datasets
-      }
+      apiPayload = this.filterForm.value;
     }
     
     // Fix date range filtering - always set end date to end of day to include all interviews
@@ -794,25 +754,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       endDate.setHours(23, 59, 59, 999);
       apiPayload.maxDate = endDate;
     }
-    
-    // For superAdmin, handle companyID: remove from payload if null to fetch all companies
-    // Or use selectedCompanyID if a company is selected in the filter
-    if (this.isSuperAdmin) {
-      if (this.selectedCompanyID) {
-        apiPayload.companyID = Number(this.selectedCompanyID);
-      } else {
-        // Remove companyID to fetch all companies (API will return all when companyID is not provided)
-        delete apiPayload.companyID;
-      }
-    } else if (apiPayload.companyID === null || apiPayload.companyID === undefined) {
-      // For non-superAdmin, ensure companyID is set
-      if (this.companyID) {
-        apiPayload.companyID = Number(this.companyID);
-      } else {
-        delete apiPayload.companyID;
-      }
-    }
-    
+
+    apiPayload.sortBy = null;
     this.service.getinterviewsforcompany(apiPayload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -842,8 +785,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
             return formData
           })
         }
-        // For superAdmin with all companies, always use server-side pagination
-        if (needsAllData && !isSuperAdminWithAllCompanies) {
+
+        if (needsAllData) {
           if (this.showSubTabs) {
             allInterviews = this.filterInterviewsByTab(allInterviews);
           }
@@ -866,8 +809,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           const endIndex = startIndex + pageSize;
           allInterviews = allInterviews.slice(startIndex, endIndex);
         } else {
-          // Use server-side pagination (for superAdmin with all companies or normal pagination)
-          if (shouldApplySorting && !isSuperAdminWithAllCompanies) {
+          if (shouldApplySorting) {
             this.applyGlobalSorting(allInterviews);
           }
           this.totalRecords = data.data.totalRecords || 0;
@@ -888,23 +830,21 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           this.fetchBotInterviewPercentage(interviewData);
         });
         
+        this.interviewList.forEach((interviewData: any) => {
+          this.fetchBotInterviewPercentage(interviewData);
+        });
+        
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.rows = this.filterForm.value.pageSize || 10;
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        let errorMessage: any = sessionStorage.getItem('errorMassage');
-        // Add specific error message for timeout/large payload issues (especially for superAdmin)
-        if (err.status === 0 || err.status === 504 || err.status === 408) {
-          errorMessage = this.isSuperAdmin 
-            ? 'Request timeout. The dataset is large. Try applying date filters or selecting a specific company to reduce the dataset.'
-            : 'Request timeout. Please try again or apply filters to reduce the dataset.';
-        }
+        let errorMessage: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',
-          detail: errorMessage || 'Error loading interviews',
-          summary: 'Interviews',
-          life: 5000
+          detail: errorMessage,
+          summary: 'User list',
+          life: 3000
         });
         this.loader.hideLoading()
       }
@@ -1219,26 +1159,14 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     formObject.modifiedDate = new Date()
   }
   redirectToCandidate(data: any) {
-    if (this.isSuperAdmin) {
-      this.router.navigateByUrl(`superAdmin/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
-    } else {
-      this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
-    }
+    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
   }
   redirectToJob(data: any) {
-    if (this.isSuperAdmin) {
-      this.router.navigateByUrl(`superAdmin/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
-    } else {
-      this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
-    }
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
   }
   redirectToInterviewer(interviewer: any) {
     if (interviewer?.userID && interviewer.userID !== 0) {
-      if (this.isSuperAdmin) {
-        this.router.navigateByUrl(`superAdmin/freelancer-profile/${interviewer.userID}`);
-      } else {
-        this.router.navigateByUrl(`company/interviewer-profile/${interviewer.userID}`);
-      }
+      this.router.navigateByUrl(`company/interviewer-profile/${interviewer.userID}`);
     } else {
       console.warn('Invalid or missing userID');
     }
@@ -1306,12 +1234,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
   onViewInterview(interviewData: InterviewSchedule) {
-    // Navigate to appropriate route based on context (superAdmin or company)
-    if (this.isSuperAdmin) {
-      this.router.navigate([ `superAdmin/view-interview/${interviewData.interviewScheduleID}` ])
-    } else {
-      this.router.navigate([ `company/view-interview/${interviewData.interviewScheduleID}` ])
-    }
+    this.router.navigate([`company/view-interview/${interviewData.interviewScheduleID}`])
   }
   onCancelInterview(interviewData: InterviewSchedule) {
     if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
@@ -2096,7 +2019,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (!this.showSubTabs || this.isFetchingCounts) {
       return;
     }
-    // For superAdmin, allow null companyID; for others, require companyID
     if (!this.filterForm || (!this.isSuperAdmin && !this.filterForm.value.companyID)) {
       setTimeout(() => this.fetchTabCountsOnLoad(), 100);
       return;
@@ -2205,7 +2127,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
     this.isFetchingCounts = true;
     const searchTermValue = this.filterForm.value.searchParameter?.trim() || '';
-    const basePayload: any = {
+    const basePayload = {
       ...this.filterForm.value,
       pageSize: 10000,
       pageOffSet: 1,
@@ -2213,28 +2135,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       minDate: null,
       maxDate: null
     };
-    
-    // Handle companyID for superAdmin
-    if (this.isSuperAdmin) {
-      basePayload.companyID = this.selectedCompanyID || null;
-      if (basePayload.companyID === null) {
-        delete basePayload.companyID;
-      }
-    }
-    
-    // Clean up empty values
-    Object.keys(basePayload).forEach((key: string) => {
-      const value = basePayload[key];
-      if (value === undefined || value === null ||
-        (Array.isArray(value) && value.length === 0)) {
-        // For superAdmin, keep companyID as null to fetch all companies (already handled above)
-        if (key === 'companyID' && this.isSuperAdmin && value === null) {
-          // Already handled, skip
-        } else {
-          delete basePayload[key];
-        }
-      }
-    });
 
     if (!searchTermValue) {
       delete basePayload.searchParameter;
@@ -2616,73 +2516,5 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       
       return true;
     });
-  }
-  
-  // SuperAdmin specific methods
-  fetchCompanyList(): void {
-    if (!this.isSuperAdmin) {
-      return;
-    }
-    this.loader.showLoading();
-    const payload = {
-      searchParameter: '',
-      startDate: '',
-      endDate: '',
-      status: [],
-      planType: [],
-      sortByNew: true,
-      pageOffSet: 1,
-      pageSize: 10000 // Get all companies
-    };
-    
-    this.superAdminService.getSuperAdminProfile(payload).subscribe({
-      next: (response: any) => {
-        this.loader.hideLoading();
-        if (response.success && response.data && response.data.companyProfiles) {
-          this.companyList = response.data.companyProfiles.map((company: any) => ({
-            companyID: company.companyID,
-            companyName: company.companyName || 'Unknown Company'
-          }));
-          // Add "All Companies" option at the beginning
-          this.companyList.unshift({ companyID: null, companyName: 'All Companies' });
-          this.cdr.detectChanges(); // Force change detection to update UI
-        } else {
-          this.companyList = [{ companyID: null, companyName: 'All Companies' }];
-          this.cdr.detectChanges();
-        }
-      },
-      error: (err: any) => {
-        this.loader.hideLoading();
-        this.companyList = [{ companyID: null, companyName: 'All Companies' }];
-        console.error('Error fetching company list:', err);
-        this.cdr.detectChanges();
-      }
-    });
-  }
-  
-  onCompanyFilterChange(selectedCompany: any): void {
-    if (!this.isSuperAdmin) {
-      return;
-    }
-    if (selectedCompany && selectedCompany.companyID !== undefined) {
-      this.selectedCompanyID = selectedCompany.companyID;
-      this.filterForm.patchValue({ companyID: selectedCompany.companyID });
-      this.filterForm.patchValue({ pageOffSet: 1 });
-      this.fetchAllInterviews();
-      if (this.showSubTabs) {
-        setTimeout(() => this.triggerCountFetch(), 100);
-      }
-    }
-  }
-  
-  getCompanyFilterValue(): any {
-    if (!this.isSuperAdmin) {
-      return null;
-    }
-    if (this.selectedCompanyID === null) {
-      return { companyID: null, companyName: 'All Companies' };
-    }
-    return this.companyList.find(c => c.companyID === this.selectedCompanyID) || 
-           { companyID: this.selectedCompanyID, companyName: 'Selected Company' };
   }
 }
