@@ -256,6 +256,17 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   fetchAllInterviewers() {
     this.loader.showLoading()
     const payload = { ...this.filterForm.value };
+    
+    // Fix timezone issue: Convert dates to UTC while preserving the selected date
+    if (payload.minDate) {
+      const minDate = new Date(payload.minDate);
+      payload.minDate = new Date(Date.UTC(minDate.getFullYear(), minDate.getMonth(), minDate.getDate(), 0, 0, 0, 0));
+    }
+    if (payload.maxDate) {
+      const maxDate = new Date(payload.maxDate);
+      payload.maxDate = new Date(Date.UTC(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 23, 59, 59, 999));
+    }
+    
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("interviewers-filter", JSON.stringify(this.filterForm.value));
     }
