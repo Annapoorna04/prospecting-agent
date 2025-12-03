@@ -995,4 +995,142 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     this.filterForm.patchValue({ interviewStatus: currentStatus });
     this.fetchAllInterviews();
   }
+  shouldShowJoinNowButton(interviewData: any): boolean {
+    // Check for both joinLink and meetingLink fields
+    const meetingUrl = interviewData?.joinLink || interviewData?.meetingLink;
+    
+    if (!meetingUrl) {
+      return false;
+    }
+    
+    if (interviewData?.status !== 'InterviewScheduled' && interviewData?.status !== 'FeedbackPending') {
+      return false;
+    }
+
+    try {
+      const now = new Date();
+      let interviewStartTime: Date;
+      let interviewEndTime: Date | null = null;
+      
+      if (interviewData.interviewType === 1 && interviewData.botScheduledTime) {
+        interviewStartTime = new Date(interviewData.botScheduledTime);
+      } else {
+        const dateToUse = interviewData.localDate || interviewData.inteviewDate;
+        const timeToUse = interviewData.localTime || interviewData.startTime;
+
+        if (!dateToUse || !timeToUse) {
+          return false;
+        }
+
+        const baseDate = new Date(dateToUse);
+        if (isNaN(baseDate.getTime())) {
+          return false;
+        }
+
+        const startTime = this.parseTimeString12Hour(timeToUse);
+        if (startTime === null) {
+          return false;
+        }
+        
+        interviewStartTime = new Date(
+          baseDate.getFullYear(),
+          baseDate.getMonth(),
+          baseDate.getDate(),
+          startTime.hours,
+          startTime.minutes,
+          0
+        );
+        
+        // Calculate end time based on start time + duration
+        if (interviewData.endTime && interviewData.startTime) {
+          // Parse original start and end times to calculate duration
+          const originalStart = this.parseTimeString12Hour(interviewData.startTime);
+          const originalEnd = this.parseTimeString12Hour(interviewData.endTime);
+          
+          if (originalStart && originalEnd) {
+            // Calculate duration in minutes
+            const startMinutes = originalStart.hours * 60 + originalStart.minutes;
+            const endMinutes = originalEnd.hours * 60 + originalEnd.minutes;
+            const durationMinutes = endMinutes - startMinutes;
+            
+            // Add duration to the converted start time
+            if (durationMinutes > 0) {
+              interviewEndTime = new Date(interviewStartTime.getTime() + (durationMinutes * 60 * 1000));
+            }
+          }
+        }
+      }
+
+      // For FeedbackPending status, be more lenient with time window
+      if (interviewData?.status === 'FeedbackPending') {
+        // Show button if end time hasn't passed yet (with 30 min buffer)
+        if (interviewEndTime) {
+          const hideTime = new Date(interviewEndTime.getTime() + (30 * 60 * 1000));
+          return now <= hideTime;
+        } else {
+          // If no end time, show for 90 minutes after start
+          const hideTime = new Date(interviewStartTime.getTime() + (90 * 60 * 1000));
+          return now <= hideTime;
+        }
+      }
+
+      // For InterviewScheduled status, use the standard time window
+      const bufferTimeMinutes = 15;
+      const showButtonTime = new Date(interviewStartTime.getTime() - (bufferTimeMinutes * 60 * 1000));
+
+      let hideButtonTime: Date;
+      if (interviewData.interviewType === 1) {
+        hideButtonTime = new Date(interviewStartTime.getTime() + (24 * 60 * 60 * 1000));
+      } else if (interviewEndTime) {
+        hideButtonTime = new Date(interviewEndTime.getTime() + (30 * 60 * 1000));
+      } else {
+        hideButtonTime = new Date(interviewStartTime.getTime() + (90 * 60 * 1000));
+      }
+
+      const shouldShow = now >= showButtonTime && now <= hideButtonTime;
+      return shouldShow;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  private parseTimeString12Hour(timeStr: string): { hours: number; minutes: number } | null {
+    if (!timeStr) return null;
+    
+    const time = timeStr.trim().toUpperCase();
+    
+    // Try 12-hour format first (e.g., "1:30 PM" or "01:30 PM")
+    const ampmMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+    
+    if (ampmMatch) {
+      let hours = parseInt(ampmMatch[1]);
+      const minutes = parseInt(ampmMatch[2]);
+      const ampm = ampmMatch[3];
+      
+      if (ampm === 'PM' && hours !== 12) {
+        hours += 12;
+      } else if (ampm === 'AM' && hours === 12) {
+        hours = 0;
+      }
+      
+      return { hours, minutes };
+    }
+    
+    // Try 24-hour format (e.g., "13:30" or "01:30")
+    const time24Match = time.match(/^(\d{1,2}):(\d{2})$/);
+    
+    if (time24Match) {
+      const hours = parseInt(time24Match[1]);
+      const minutes = parseInt(time24Match[2]);
+      
+      if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+        return { hours, minutes };
+      }
+    }
+    
+    return null;
+  }
+  openJoinLink(url: string) {
+    window.open(url, '_blank');
+  }
 }

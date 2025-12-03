@@ -1,9 +1,13 @@
 <footer>
-    <div class="color-bg" style="background-color: #ffffff !important;  border-top: 1px solid #E9E9E9;">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12 text-center">
-                    <p class="privacy mt-3">
+    <div class="color-bg" style="background-color: #ffffff !important; border-top: 1px solid #E9E9E9;">
+        <div class="container-fluid" style="padding-left: 20px; padding-right: 20px;">
+            <div class="footer-content mt-3" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <div class="footer-left" style="display: flex; align-items: center; gap: 8px;">
+                    <small style="font-size: 12px;">Powered by</small>
+                    <img [src]="images.logo" alt="HiperBrains Logo" style="height: 20px; width: auto;">
+                </div>
+                <div class="footer-right">
+                    <p class="privacy mb-0">
                         <small style="font-size: 12px;">Copyright © {{currentYear}} HiperBrains |
                             <a [routerLink]="loginData ? '/jobseeker/candidate-jobs': '/jobs'"
                                 class="forgot-password-link" style="font-size: 13px;">Careers</a> |

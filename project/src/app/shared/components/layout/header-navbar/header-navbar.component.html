@@ -12,8 +12,13 @@
                         <span class="navbar-toggler-icon"></span>
                     </button>
                 </div>
-                <div class="navbar-brand company-logo logo-clickable" (click)="onLogoClick()">
+                <div class="navbar-brand company-logo logo-clickable" (click)="onLogoClick()" *ngIf="userTypeString !== 'COMPANY_ADMIN' && userTypeString !== 'COMPANY_USER'">
                     <img [src]="images.logo" class="logo" alt="hiperbrains-log">
+                </div>
+                <div class="navbar-brand logo-clickable" (click)="onLogoClick()" *ngIf="userTypeString === 'COMPANY_ADMIN' || userTypeString === 'COMPANY_USER'">
+                    <div class="company-logo-circle">
+                        <img [src]="validCompanyLogo ? companyLogoUrl : images.dummy" alt="Company Logo" />
+                    </div>
                 </div>
                 <!-- <div *ngIf="temporaryPass !== 'true'">
                     <div class="d-flex">

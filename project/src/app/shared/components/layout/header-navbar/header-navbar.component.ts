@@ -239,6 +239,8 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     logo: `/assets/app-images/logo.png`,
     dummy: `./../../../../../assets/images/dummy-user.png`,
   }
+  companyLogoUrl: any;
+  validCompanyLogo: boolean = false;
   dashboardLink: string | null = null;
   page?: string;
   temporaryPass: string | null = null;
@@ -293,10 +295,12 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     }
 
     this.setUserImage();
+    this.setCompanyLogo();
 
     // Subscribe to profile image updates
     this.profileImageSubscription = this.commonService.profileImageUpdated$.subscribe(() => {
       this.setUserImage(true);
+      this.setCompanyLogo();
     });
 
   }
@@ -863,6 +867,35 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       } else {
         this.profileImage = "assets/images/dummy-user.png";
       }
+    }
+  }
+
+  public setCompanyLogo() {
+    let loginData: any = this.userService.getLoginData()
+    if (loginData?.companyID && loginData?.companyLogoPath) {
+      this.commonService.getFiles(loginData.companyLogoPath).subscribe({
+        next: (res: Blob) => {
+          const url = URL.createObjectURL(res);
+          const img = new Image();
+          img.src = url;
+          img.onload = () => {
+            this.companyLogoUrl = url;
+            this.validCompanyLogo = true;
+          };
+          img.onerror = () => {
+            this.companyLogoUrl = this.images.dummy;
+            this.validCompanyLogo = false;
+            URL.revokeObjectURL(url);
+          };
+        },
+        error: (err) => {
+          this.companyLogoUrl = this.images.dummy;
+          this.validCompanyLogo = false;
+        }
+      });
+    } else {
+      this.companyLogoUrl = this.images.dummy;
+      this.validCompanyLogo = false;
     }
   }
   toggleNotoficationOff() {

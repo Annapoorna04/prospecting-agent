@@ -11,6 +11,9 @@ export class EmailFooterComponent implements OnInit {
     this.visible = true;
   }
   loginData:any
+  images = {
+    logo: `/assets/app-images/logo.png`
+  }
   constructor(private userService: UserService) {
     this.loginData = this.userService.getLoginData()
   }
