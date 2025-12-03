@@ -397,6 +397,10 @@
   }
 
   .header-center {
+    flex: 1;
+  }
+
+  .header-right {
     .timer {
       display: flex;
       align-items: center;
