@@ -317,7 +317,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     return {
       ...job,
       formattedPostedDate: job.postedDate ? moment(job.postedDate).fromNow() : 'Unknown',
-      formattedSalary: this.formatSalary(job.compensation, job.payScalePeriod),
+      formattedSalary: this.formatSalary(job.minPay, job.maxPay, job.payScalePeriod),
       locationString: (job.location || job.jobPostLocations || []).length > 0 
         ? (job.location || job.jobPostLocations).join(', ') 
         : 'Location not specified',
@@ -377,10 +377,11 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatSalary(compensation: number, payScalePeriod: number): string {
-    if (!compensation) return 'Salary not specified';
+  formatSalary(minPay: number, maxPay: number, payScalePeriod: number): string {
+    if (!minPay && !maxPay) return 'Salary not specified';
     
-    const formattedAmount = `$${compensation.toLocaleString()}`;
+    // Map payScalePeriod to readable format
+    // 1 = Hourly, 2 = Daily, 3 = Monthly, 4 = Yearly
     const periodMap: { [key: number]: string } = {
       1: 'per hour',
       2: 'per day',
@@ -389,7 +390,16 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     };
     
     const period = periodMap[payScalePeriod] || '';
-    return period ? `${formattedAmount} ${period}` : formattedAmount;
+    
+    if (minPay && maxPay && minPay !== maxPay) {
+      const formattedMin = `$${minPay.toLocaleString()}`;
+      const formattedMax = `$${maxPay.toLocaleString()}`;
+      return period ? `${formattedMin}-${formattedMax} ${period}` : `${formattedMin}-${formattedMax}`;
+    } else {
+      const amount = minPay || maxPay;
+      const formattedAmount = `$${amount.toLocaleString()}`;
+      return period ? `${formattedAmount} ${period}` : formattedAmount;
+    }
   }
 
   getModeOfWorkLabel(modeOfWork: number): string {
@@ -685,9 +695,10 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     const maxSalary = formValues.maxSalary;
     if (minSalary > this.MIN_SALARY || maxSalary) {
       filtered = filtered.filter(job => {
-        const compensation = job.compensation || 0;
-        const matchesMin = compensation >= minSalary;
-        const matchesMax = maxSalary ? compensation <= maxSalary : true;
+        // Use maxPay for comparison if available, otherwise minPay
+        const jobSalary = job.maxPay || job.minPay || 0;
+        const matchesMin = jobSalary >= minSalary;
+        const matchesMax = maxSalary ? jobSalary <= maxSalary : true;
         return matchesMin && matchesMax;
       });
     }
@@ -723,8 +734,8 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
         aValue = a.matchPercentage || 0;
         bValue = b.matchPercentage || 0;
       } else if (sortBy === 'salary') {
-        aValue = a.compensation || 0;
-        bValue = b.compensation || 0;
+        aValue = a.maxPay || a.minPay || 0;
+        bValue = b.maxPay || b.minPay || 0;
       } else if (sortBy === 'postedDate') {
         aValue = a.postedDate ? moment(a.postedDate).valueOf() : 0;
         bValue = b.postedDate ? moment(b.postedDate).valueOf() : 0;

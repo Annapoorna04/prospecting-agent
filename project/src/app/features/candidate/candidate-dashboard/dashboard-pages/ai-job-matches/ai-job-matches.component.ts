@@ -72,7 +72,7 @@ export class AiJobMatchesComponent implements OnInit {
     this.jobMatches = top10Jobs.map((job: any) => ({
       ...job,
       formattedPostedDate: moment(job.postedDate).fromNow(),
-      formattedSalary: this.formatSalary(job.compensation, job.payScalePeriod),
+      formattedSalary: this.formatSalary(job.minPay, job.maxPay, job.payScalePeriod),
       locationString: job.location && job.location.length > 0 ? job.location.join(', ') : 'Location not specified',
       modeOfWorkLabel: this.getModeOfWorkLabel(job.modeOfWork),
       skills: job.jobSkills || [],
@@ -94,10 +94,8 @@ export class AiJobMatchesComponent implements OnInit {
     }));
   }
 
-  formatSalary(compensation: number, payScalePeriod: number): string {
-    if (!compensation) return 'Salary not specified';
-    
-    const formattedAmount = `$${compensation.toLocaleString()}`;
+  formatSalary(minPay: number, maxPay: number, payScalePeriod: number): string {
+    if (!minPay && !maxPay) return 'Salary not specified';
     
     // Map payScalePeriod to readable format
     // 1 = Hourly, 2 = Daily, 3 = Monthly, 4 = Yearly
@@ -109,7 +107,16 @@ export class AiJobMatchesComponent implements OnInit {
     };
     
     const period = periodMap[payScalePeriod] || '';
-    return period ? `${formattedAmount} ${period}` : formattedAmount;
+    
+    if (minPay && maxPay && minPay !== maxPay) {
+      const formattedMin = `$${minPay.toLocaleString()}`;
+      const formattedMax = `$${maxPay.toLocaleString()}`;
+      return period ? `${formattedMin}-${formattedMax} ${period}` : `${formattedMin}-${formattedMax}`;
+    } else {
+      const amount = minPay || maxPay;
+      const formattedAmount = `$${amount.toLocaleString()}`;
+      return period ? `${formattedAmount} ${period}` : formattedAmount;
+    }
   }
 
   getModeOfWorkLabel(modeOfWork: number): string {
