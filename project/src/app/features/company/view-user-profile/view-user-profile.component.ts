@@ -17,6 +17,8 @@ import { Renderer2, ElementRef, AfterViewInit } from '@angular/core';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 import { TimezoneService } from '../../../shared/services/timezone.service';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 @Component({
   selector: 'hb-view-user-profile',
   templateUrl: './view-user-profile.component.html',
@@ -171,7 +173,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
     private newSkillUtilService: NewSkillUtilService,
     private renderer: Renderer2, private el: ElementRef,
     private timezoneService: TimezoneService,
-    private changeDetectorRef: ChangeDetectorRef
+    private changeDetectorRef: ChangeDetectorRef,
+    private http: HttpClient
   ) {
     this.userImageUrl = this.images.dummy;
     this.maxDate.setFullYear(this.maxDate.getFullYear() - 18);
@@ -281,10 +284,16 @@ export class ViewUserProfileComponent implements AfterViewInit {
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
   }
-  fetchUserData(userId?: any) {
+  fetchUserData(userId?: any, clearCache: boolean = false) {
     this.loadingService.showLoading();
     const targetUserId = userId || this.fethedUser || this.loginData.userID;
-    this.service.getCompanyUser(targetUserId).subscribe({
+    
+    // If cache needs to be cleared, call API directly to bypass service cache
+    const apiCall = clearCache 
+      ? this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${targetUserId}`)
+      : this.service.getCompanyUser(targetUserId);
+    
+    apiCall.subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();
         this.fetchedData = data.data;
@@ -349,11 +358,22 @@ export class ViewUserProfileComponent implements AfterViewInit {
           this.selectedCountry = this.getIsdCodeByCountryId(this.fetchedData?.countryID)
         }
         try {
-          if (this.fetchedData?.countryID) {
+          if (this.fetchedData?.utcOffset) {
+            const rawOffset = String(this.fetchedData.utcOffset).trim();
+            const hasGmt = /GMT$/i.test(rawOffset);
+            const normalizedOffset = hasGmt ? rawOffset : `${rawOffset} GMT`;
+            this.fetchedData.timezone = normalizedOffset;
+          } else if (this.fetchedData?.countryID) {
             this.fetchedData.timezone = this.timezoneService.getTimezoneOffsetByCountryId(this.fetchedData.countryID);
+          } else {
+            this.fetchedData.timezone = null;
           }
         } catch (error) {
-          console.warn('Could not set timezone for country ID:', this.fetchedData?.countryID);
+          console.warn('Could not set timezone for user profile, falling back to null. Data:', {
+            countryID: this.fetchedData?.countryID,
+            timeZoneName: this.fetchedData?.timeZoneName,
+            utcOffset: this.fetchedData?.utcOffset
+          });
           this.fetchedData.timezone = null;
         }
         this.basicDetailsFormGroup.markAsPristine();
@@ -362,6 +382,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         if (this.skillsFormArray) {
           this.skillsFormArray.markAsPristine();
         }
+        this.changeDetectorRef.detectChanges();
         if (this.loginData?.companyID) {
           this.fetchAllInterviews();
         }
@@ -574,8 +595,24 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.loadingService.showLoading();
     this.service.updateCompanyUserNew(payload).subscribe({
       next: (res) => {
-        this.loadingService.hideLoading();
         if (res?.success) {
+          // Check if location was changed and refresh data
+          const currentCityID = this.basicDetailsFormGroup.value.cityID;
+          const currentStateID = this.basicDetailsFormGroup.value.stateID;
+          const currentCountryID = this.basicDetailsFormGroup.value.countryID;
+          const wasLocationChanged = (
+            currentCityID !== this.fetchedData?.cityID ||
+            currentStateID !== this.fetchedData?.stateID ||
+            currentCountryID !== this.fetchedData?.countryID
+          );
+          
+          if (wasLocationChanged) {
+            this.loadingService.hideLoading();
+            this.fetchUserData(undefined, true);
+          } else {
+            this.loadingService.hideLoading();
+          }
+          
           this.basicDetailsFormGroup.markAsPristine();
           this.skillsFormArray?.markAsPristine();
           this.isImageChanged = false;
@@ -595,6 +632,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
           });
           this.visible = false;
         } else {
+          this.loadingService.hideLoading();
           this.toastService.add({
             severity: 'error',
             summary: 'Save failed',
@@ -652,6 +690,11 @@ export class ViewUserProfileComponent implements AfterViewInit {
       return;
     }
     const locationID = this.basicDetailsFormGroup.get('locationID')?.value;
+    // Store original location values before update
+    const originalCityID = this.fetchedData?.cityID;
+    const originalStateID = this.fetchedData?.stateID;
+    const originalCountryID = this.fetchedData?.countryID;
+    
     if (locationID && typeof locationID === 'string' && locationID.includes('-')) {
       this.onLocationChange(locationID);
     } else if (locationID && typeof locationID === 'object' && (locationID as any).id) {
@@ -673,12 +716,25 @@ export class ViewUserProfileComponent implements AfterViewInit {
     if (this.skillsFormArray?.dirty) {
       this.fetchedData.userSkills = this.getSkillsFromFormArray();
     }
+    
+    const wasLocationChanged = (
+      this.fetchedData.cityID !== originalCityID ||
+      this.fetchedData.stateID !== originalStateID ||
+      this.fetchedData.countryID !== originalCountryID
+    );
+    
     this.visible = false;
     this.loadingService.showLoading();
     let temp = this.preparePayload();
     this.service.updateCompanyUserNew(temp).subscribe({
       next: (data: any) => {
-        this.loadingService.hideLoading();
+        if (wasLocationChanged) {
+          this.loadingService.hideLoading();
+          this.fetchUserData(undefined, true);
+        } else {
+          this.loadingService.hideLoading();
+        }
+        
         this.toastService.add({
           severity: 'success',
           summary: 'Profile Update',
@@ -1941,6 +1997,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
             }
             this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills));
           }
+          // After successful location update, call getCompanyUser to refresh data
+          if (fieldName === 'location') {
+            this.loadingService.hideLoading();
+            this.fetchUserData(undefined, true);
+          } else {
+            this.loadingService.hideLoading();
+          }
           this.refreshUIAfterUpdate(fieldName, value);
         } else {
           this.toastService.add({
@@ -1948,8 +2011,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
             summary: 'Error',
             detail: response.message || 'Failed to update profile'
           });
+          this.loadingService.hideLoading();
         }
-        this.loadingService.hideLoading();
       },
       error: (error: any) => {
         this.toastService.add({

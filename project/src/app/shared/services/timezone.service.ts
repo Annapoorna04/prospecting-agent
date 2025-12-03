@@ -702,10 +702,23 @@ export class TimezoneService {
     
     const offset = offsetMatch[1];
     
+    let normalizedOffset = offset;
+    try {
+      const sign = offset[0]; // '+' or '-'
+      const [rawHours, rawMinutes] = offset.slice(1).split(':');
+      const hoursNum = parseInt(rawHours, 10);
+      const minutesNum = parseInt(rawMinutes, 10);
+      if (!isNaN(hoursNum) && !isNaN(minutesNum)) {
+        normalizedOffset = `${sign}${hoursNum}:${minutesNum.toString().padStart(2, '0')}`;
+      }
+    } catch {
+      normalizedOffset = offset;
+    }
+    
     // Map timezone offset to short form using switch statement to avoid duplicate keys
     let timezoneName = 'Local';
     
-    switch (offset) {
+    switch (normalizedOffset) {
       // Asia & Pacific
       case '+5:30': timezoneName = 'IST'; break;      // India Standard Time
       case '+5:45': timezoneName = 'NPT'; break;      // Nepal Standard Time
@@ -748,7 +761,7 @@ export class TimezoneService {
       default: timezoneName = 'Local'; break;
     }
     
-    return `${timezoneName} (UTC${offset})`;
+    return `${timezoneName} (UTC${normalizedOffset})`;
   }
 
   /**

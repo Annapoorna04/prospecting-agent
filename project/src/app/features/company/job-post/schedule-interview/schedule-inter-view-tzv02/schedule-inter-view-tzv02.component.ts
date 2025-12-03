@@ -141,6 +141,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   requiredSlotMain = '';
   requiredSlotSecondary = '';
   timezones: any[] = [];
+  masterData: any = null;
   selectedTz = '';
   selectedTzMain = '';
   selectedTzSecondary = '';
@@ -1695,6 +1696,8 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   private loadTimezonesFromMasterData(): void {
     this.commonService.getMasterData().subscribe({
       next: (response: any) => {
+        this.masterData = response?.data || response;
+        
         let timeZones = null;
 
         if (response?.data?.timeZones && Array.isArray(response.data.timeZones)) {
@@ -2658,36 +2661,49 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     ).subscribe({
       next: (response: any) => {
         if (response && response.success && response.data) {
-          const zoneIana = this.resolveInterviewerIanaZone(response.data);
+          // Validate and correct timezone name and UTC offset
+          const correctedTimezone = this.validateAndCorrectTimezoneData(
+            response.data.timeZoneName,
+            response.data.utcOffset
+          );
+          
+          // Update response data with corrected timezone info
+          const correctedData = {
+            ...response.data,
+            timeZoneName: correctedTimezone.timeZoneName,
+            utcOffset: correctedTimezone.utcOffset
+          };
+          
+          const zoneIana = this.resolveInterviewerIanaZone(correctedData);
           const zoneAbbr = this.timezoneService.getTimezoneAbbreviation(zoneIana);
-          const zoneLabel = `${zoneIana} (${zoneAbbr})`;
+          const zoneLabel = this.createLocationAwareZoneLabel(zoneIana, zoneAbbr, correctedData);
 
           const fullInterviewer = {
-            id: response.data.userProfiles?.userProfileID || 0,
-            name: `${response.data.userProfiles?.user?.firstName || ''} ${response.data.userProfiles?.user?.lastname || ''}`.trim() || '',
-            avatar: response.data.userProfiles?.user?.resume || '',
-            timezone: response.data.userProfiles?.userDetails?.timezone || '',
-            rate: response.data.hourlyRate !== undefined && response.data.hourlyRate !== null ? `$${response.data.hourlyRate}/hr` : '',
-            score: response.data.score || 0,
-            rating: response.data.rating,
-            totalRatingCount: response.data.totalRatingCount,
-            badge: response.data.isExternalInterviewer ? 'Freelance Interviewer' : 'Internal Interviewer',
+            id: correctedData.userProfiles?.userProfileID || 0,
+            name: `${correctedData.userProfiles?.user?.firstName || ''} ${correctedData.userProfiles?.user?.lastname || ''}`.trim() || '',
+            avatar: correctedData.userProfiles?.user?.resume || '',
+            timezone: correctedData.userProfiles?.userDetails?.timezone || '',
+            rate: correctedData.hourlyRate !== undefined && correctedData.hourlyRate !== null ? `$${correctedData.hourlyRate}/hr` : '',
+            score: correctedData.score || 0,
+            rating: correctedData.rating,
+            totalRatingCount: correctedData.totalRatingCount,
+            badge: correctedData.isExternalInterviewer ? 'Freelance Interviewer' : 'Internal Interviewer',
             available: true,
             availableSlots: [],
             matchingSlots: [],
-            userProfiles: response.data.userProfiles,
-            hourlyRate: response.data.hourlyRate,
-            isExternalInterviewer: response.data.isExternalInterviewer,
-            timeZoneName: response.data.timeZoneName,
-            utcOffset: response.data.utcOffset,
+            userProfiles: correctedData.userProfiles,
+            hourlyRate: correctedData.hourlyRate,
+            isExternalInterviewer: correctedData.isExternalInterviewer,
+            timeZoneName: correctedTimezone.timeZoneName,
+            utcOffset: correctedTimezone.utcOffset,
             zoneLabel: zoneLabel,
-            userAvailabilityDateTime: response.data.userAvailabilityDateTime || [],
-            userAvailabilityDayTime: response.data.userAvailabilityDayTime || [],
+            userAvailabilityDateTime: correctedData.userAvailabilityDateTime || [],
+            userAvailabilityDayTime: correctedData.userAvailabilityDayTime || [],
             isAvailable: true,
             availabilityChecked: true,
             email: interviewer.email
           };
-          this.addInterviewerToMainList(fullInterviewer, response.data);
+          this.addInterviewerToMainList(fullInterviewer, correctedData);
         } else {
         }
       },
@@ -2717,14 +2733,20 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     ).subscribe({
       next: (response: any) => {
         if (response && response.success && response.data) {
+          // Validate and correct timezone name and UTC offset
+          const correctedTimezone = this.validateAndCorrectTimezoneData(
+            response.data.timeZoneName,
+            response.data.utcOffset
+          );
+          
           interviewer.userAvailabilityDateTime = response.data.userAvailabilityDateTime || [];
           interviewer.userAvailabilityDayTime = response.data.userAvailabilityDayTime || [];
-          interviewer.timeZoneName = response.data.timeZoneName || interviewer.timeZoneName;
-          interviewer.utcOffset = response.data.utcOffset || interviewer.utcOffset;
-          if (response.data.timeZoneName && response.data.utcOffset) {
-            const zoneIana = this.timezoneService.resolveToIana(response.data.timeZoneName);
+          interviewer.timeZoneName = correctedTimezone.timeZoneName || interviewer.timeZoneName;
+          interviewer.utcOffset = correctedTimezone.utcOffset || interviewer.utcOffset;
+          if (correctedTimezone.timeZoneName && correctedTimezone.utcOffset) {
+            const zoneIana = this.resolveInterviewerIanaZone(response.data);
             const zoneAbbr = this.timezoneService.getTimezoneAbbreviation(zoneIana);
-            interviewer.zoneLabel = `${zoneIana} (${zoneAbbr})`;
+            interviewer.zoneLabel = this.createLocationAwareZoneLabel(zoneIana, zoneAbbr, response.data);
           }
           const processedSlots = this.processInterviewerSlots(interviewer);
           const matchingSlots = this.findMatchingSlots(processedSlots, interviewer);          
@@ -2768,9 +2790,9 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       }
       
       if (availabilityData.timeZoneName && availabilityData.utcOffset) {
-        const zoneIana = this.timezoneService.resolveToIana(availabilityData.timeZoneName);
+        const zoneIana = this.resolveInterviewerIanaZone(availabilityData);
         const zoneAbbr = this.timezoneService.getTimezoneAbbreviation(zoneIana);
-        existingInterviewer.zoneLabel = `${zoneIana} (${zoneAbbr})`;
+        existingInterviewer.zoneLabel = this.createLocationAwareZoneLabel(zoneIana, zoneAbbr, availabilityData);
       }
       
       existingInterviewer.userAvailabilityDateTime = availabilityData.userAvailabilityDateTime || [];
@@ -2813,12 +2835,21 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     const processedSlots = this.processInterviewerSlots(tempInterviewer);
     const matchingSlots = this.findMatchingSlots(processedSlots, tempInterviewer);
     
+    // Ensure zoneLabel is set with location-aware label if not already set
+    let zoneLabel = interviewer.zoneLabel;
+    if (availabilityData.timeZoneName && availabilityData.utcOffset) {
+      const zoneIana = this.resolveInterviewerIanaZone(availabilityData);
+      const zoneAbbr = this.timezoneService.getTimezoneAbbreviation(zoneIana);
+      zoneLabel = this.createLocationAwareZoneLabel(zoneIana, zoneAbbr, availabilityData);
+    }
+    
     const processedInterviewer = {
       ...interviewer,
       userAvailabilityDateTime: availabilityData.userAvailabilityDateTime || [],
       userAvailabilityDayTime: availabilityData.userAvailabilityDayTime || [],
       timeZoneName: availabilityData.timeZoneName || interviewer.timeZoneName,
       utcOffset: availabilityData.utcOffset || interviewer.utcOffset,
+      zoneLabel: zoneLabel,
       isAvailable: true,
       availabilityChecked: true,
       isNewlyAddedFromSearch: true,
@@ -2827,6 +2858,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       rating: availabilityData.rating !== undefined ? availabilityData.rating : interviewer.rating,
       totalRatingCount: availabilityData.totalRatingCount !== undefined ? availabilityData.totalRatingCount : interviewer.totalRatingCount
     };
+    
     this.allInterviewers.unshift(processedInterviewer);
     this.refreshCurrentInterviewers();
     this.cdr.detectChanges();
@@ -4575,9 +4607,6 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
         const ivAbbr = ivStartParts.abbr;
         const zoneFull = `${interviewerZone} (${ivAbbr})`;
 
-        if (this.modalType === 'interview-preview') {
-        }
-
         return {
           ...iv,
           modalDisplaySlot: `${ivStartParts.time}–${ivEndParts.time}`,
@@ -4611,7 +4640,84 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     }
   }
 
+  private createLocationAwareZoneLabel(zoneIana: string, zoneAbbr: string, interviewer: any): string {
+    if (!this.masterData) {
+      return `${zoneIana} (${zoneAbbr})`;
+    }
+    
+    const stateID = interviewer?.userProfiles?.userDetails?.stateID;
+    const cityID = interviewer?.userProfiles?.userDetails?.cityID;
+    const countryID = interviewer?.userProfiles?.user?.countryID;
+    
+    if (!stateID && !cityID) {
+      return `${zoneIana} (${zoneAbbr})`;
+    }
+    
+    try {
+      let locationParts: string[] = [];
+      
+      // Get city name if available
+      if (cityID) {
+        const city = this.masterData.cities?.find((c: any) => c.cityID === cityID);
+        if (city?.cityName) {
+          locationParts.push(city.cityName);
+        }
+      }
+      
+      // Get state name if available
+      if (stateID) {
+        const state = this.masterData.states?.find((s: any) => s.stateID === stateID);
+        if (state?.stateName) {
+          locationParts.push(state.stateName);
+        }
+      }
+      
+      // Get country name if available
+      if (countryID) {
+        const country = this.masterData.countries?.find((c: any) => c.countryID === countryID);
+        if (country?.countryName) {
+          locationParts.push(country.countryName);
+        }
+      }
+      
+      if (locationParts.length > 0) {
+        const locationStr = locationParts.join(', ');
+        return `${locationStr} (${zoneAbbr})`;
+      }
+    } catch (error) {
+      // If error occurs, fall through to default label
+    }
+    
+    return `${zoneIana} (${zoneAbbr})`;
+  }
+
   private resolveInterviewerIanaZone(interviewer: any): string {
+    // Priority 1: Use location data (stateID + countryID) if available
+    const stateID = interviewer?.userProfiles?.userDetails?.stateID;
+    const countryID = interviewer?.userProfiles?.user?.countryID;
+    
+    if (stateID && countryID && this.masterData) {
+      try {
+        // Find state by stateID
+        const state = this.masterData.states?.find((s: any) => s.stateID === stateID);
+        
+        if (state?.stateCode) {
+          // Find country by countryID to get country short code (2-letter code like "US")
+          const country = this.masterData.countries?.find((c: any) => c.countryID === countryID);
+          
+          if (country?.countryShortCode) {
+            const locationBasedZone = this.timezoneService.getTimezoneFromState(country.countryShortCode, state.stateCode);
+            
+            if (locationBasedZone) {
+              return locationBasedZone;
+            }
+          }
+        }
+      } catch (error) {
+        // If validation fails, fall through to next priority
+      }
+    }
+    
     if (interviewer?.timeZoneName) {
       const ianaZone = this.timezoneService.resolveToIana(interviewer.timeZoneName);
       if (ianaZone && ianaZone !== 'UTC') {
@@ -4619,12 +4725,64 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       }
     }
     
-    const countryId = interviewer?.userProfiles?.user?.countryID;
-    if (countryId) {
-      return this.timezoneService.resolveToIana(this.timezoneService.getTimezoneByCountryId(countryId));
+    // Priority 3: Fall back to country-based timezone
+    if (countryID) {
+      return this.timezoneService.resolveToIana(this.timezoneService.getTimezoneByCountryId(countryID));
     }
     
     return 'UTC';
+  }
+
+
+  private validateAndCorrectTimezoneData(timeZoneName: string | undefined, utcOffset: string | undefined): { timeZoneName: string; utcOffset: string } {
+    if (!timeZoneName || !utcOffset) {
+      return { timeZoneName: timeZoneName || 'UTC', utcOffset: utcOffset || '+00:00' };
+    }
+
+    try {
+      // Resolve to IANA timezone (handles DST automatically)
+      const ianaZone = this.timezoneService.resolveToIana(timeZoneName);
+      
+      if (ianaZone && ianaZone !== 'UTC') {
+        // Get the actual current UTC offset for this IANA timezone
+        const now = DateTime.now().setZone(ianaZone);
+        const actualOffsetMinutes = now.offset;
+        const actualOffsetHours = Math.floor(Math.abs(actualOffsetMinutes) / 60);
+        const actualOffsetMins = Math.abs(actualOffsetMinutes) % 60;
+        const actualOffsetSign = actualOffsetMinutes >= 0 ? '+' : '-';
+        const actualOffset = `${actualOffsetSign}${String(actualOffsetHours).padStart(2, '0')}:${String(actualOffsetMins).padStart(2, '0')}`;
+        
+        // Parse API-provided offset
+        const apiOffsetMatch = utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+        if (apiOffsetMatch) {
+          const [, apiSign, apiHours, apiMins] = apiOffsetMatch;
+          const apiOffsetMinutes = (apiSign === '+' ? 1 : -1) * (parseInt(apiHours) * 60 + parseInt(apiMins));
+          
+          // If offsets don't match, use the actual current offset (handles DST correctly)
+          if (apiOffsetMinutes !== actualOffsetMinutes) {
+            // Determine the correct timezone name based on actual offset
+            let correctedTimezoneName = timeZoneName;
+            
+            // For US timezones, update the name to match DST status
+            if (ianaZone === 'America/Chicago') {
+              correctedTimezoneName = actualOffsetMinutes === -360 ? 'Central Standard Time' : 'Central Daylight Time';
+            } else if (ianaZone === 'America/New_York') {
+              correctedTimezoneName = actualOffsetMinutes === -300 ? 'Eastern Standard Time' : 'Eastern Daylight Time';
+            } else if (ianaZone === 'America/Los_Angeles') {
+              correctedTimezoneName = actualOffsetMinutes === -480 ? 'Pacific Standard Time' : 'Pacific Daylight Time';
+            } else if (ianaZone === 'America/Denver') {
+              correctedTimezoneName = actualOffsetMinutes === -420 ? 'Mountain Standard Time' : 'Mountain Daylight Time';
+            }
+            
+            return { timeZoneName: correctedTimezoneName, utcOffset: actualOffset };
+          }
+        }
+      }
+    } catch (error) {
+      // If validation fails, return original values
+    }
+    
+    return { timeZoneName, utcOffset };
   }
 
 
