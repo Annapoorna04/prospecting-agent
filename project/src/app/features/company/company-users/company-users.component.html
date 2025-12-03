@@ -50,6 +50,9 @@
                     <th scope="col" pSortableColumn="accessLevel">Access level
                         <p-sortIcon field="accessLevel"></p-sortIcon>
                     </th>
+                    <th scope="col" pSortableColumn="profilePercentage">Profile Completion %
+                        <p-sortIcon field="profilePercentage"></p-sortIcon>
+                    </th>
                     <th scope="col" pSortableColumn="status">Status
                         <p-sortIcon field="status"></p-sortIcon>
                     </th>
@@ -97,6 +100,23 @@
                                 {{user?.roleName}}
                             </ng-container>
                         </ng-container>
+                    </td>
+                    <td>
+                        <div class="profile-percentage-cell">
+                            <span *ngIf="user?.profilePercentage !== null && user?.profilePercentage !== undefined" 
+                                  class="profile-percentage"
+                                  [ngClass]="{
+                                    'percentage-low': user.profilePercentage < 50,
+                                    'percentage-medium': user.profilePercentage >= 50 && user.profilePercentage < 80,
+                                    'percentage-high': user.profilePercentage >= 80
+                                  }">
+                                {{ user.profilePercentage }}%
+                            </span>
+                            <span *ngIf="user?.profilePercentage === null || user?.profilePercentage === undefined" 
+                                  class="profile-percentage-na">
+                                N/A
+                            </span>
+                        </div>
                     </td>
                     <td>
                         <span>

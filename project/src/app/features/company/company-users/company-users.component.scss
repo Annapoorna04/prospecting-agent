@@ -642,6 +642,49 @@ tr {
     padding: 3px 7px;
 }
 
+.profile-percentage-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-percentage {
+    border-radius: 16px;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 130%;
+    padding: 3px 10px;
+    min-width: 45px;
+    display: inline-block;
+}
+
+.percentage-low {
+    background: #FFE9EA;
+    color: #9C080A;
+}
+
+.percentage-medium {
+    background: #FFF8CF;
+    color: #856404;
+}
+
+.percentage-high {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.profile-percentage-na {
+    color: #9CA3AF;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+}
+
 .actionButtons {
     padding: 0px 5px;
     font-size: 12px;

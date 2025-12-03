@@ -524,7 +524,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     const sID = this.basicDetailsFormGroup.value.stateID ?? undefined;
     const cID = this.basicDetailsFormGroup.value.cityID ?? undefined;
     const countryID = this.basicDetailsFormGroup.value.countryID ?? undefined;
-    return {
+    const payload = {
       ...this.fetchedData,
       firstName: this.basicDetailsFormGroup.value.firstName,
       lastName: this.basicDetailsFormGroup.value.lastName,
@@ -553,6 +553,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
       userProfileID: this.fetchedData.userProfileID ?? 0,
       overallExperience: this.basicDetailsFormGroup.controls.overallExperience.value ?? 0,
     };
+    payload.profilePercentage = this.calculateProfilePercentageForPayload(payload);
+    return payload;
   }
   onSave(): void {
     if (this.disableSaveButton()) { return; }
@@ -988,7 +990,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         countryID = parseInt(locationParts[ 2 ]);
       }
     }
-    return {
+    const payload = {
       ...this.fetchedData,
       firstName: this.basicDetailsFormGroup.value.firstName,
       lastName: this.basicDetailsFormGroup.value.lastName,
@@ -1017,6 +1019,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
       userProfileID: this.fetchedData.userProfileID ?? 0,
       overallExperience: this.basicDetailsFormGroup.controls.overallExperience.value ?? 0,
     };
+    payload.profilePercentage = this.calculateProfilePercentageForPayload(payload);
+    return payload;
   }
   setPhoneNumber() {
     let match = this.fetchedData?.mobile?.match(/\+(\d+)-(\d+)/);
@@ -1336,14 +1340,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
     let completedFields = 0;
     let totalFields = 0;
     if (this.fetchedData) {
-      totalFields += 8;
+      totalFields += 7;
       if (this.fetchedData.firstName) completedFields++;
       if (this.fetchedData.lastname) completedFields++;
       if (this.fetchedData.email) completedFields++;
       if (this.fetchedData.mobile) completedFields++;
       if (this.fetchedData.userRoles && this.fetchedData.userRoles.length > 0) completedFields++;
       if (this.fetchedData.departmentID) completedFields++;
-      if (this.fetchedData.address) completedFields++;
       if (this.fetchedData.dateOfBirth) completedFields++;
     }
     totalFields += 1;
@@ -1352,6 +1355,29 @@ export class ViewUserProfileComponent implements AfterViewInit {
     if (this.fetchedData?.cityID) completedFields++;
     if (this.fetchedData?.stateID) completedFields++;
     if (this.fetchedData?.countryID) completedFields++;
+    return totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
+  }
+  private calculateProfilePercentageForPayload(payload: any): number {
+    let completedFields = 0;
+    let totalFields = 0;
+    
+    if (payload) {
+      totalFields += 7;
+      if (payload.firstName) completedFields++;
+      if (payload.lastName || payload.lastname) completedFields++;
+      if (payload.email) completedFields++;
+      if (payload.mobile) completedFields++;
+      if (payload.userRoles && payload.userRoles.length > 0) completedFields++;
+      if (payload.departmentID) completedFields++;
+      if (payload.dateOfBirth) completedFields++;
+    }
+    totalFields += 1;
+    if (payload.userSkills && payload.userSkills.length > 0) completedFields++;
+    totalFields += 3;
+    if (payload.cityID) completedFields++;
+    if (payload.stateID) completedFields++;
+    if (payload.countryID) completedFields++;
+    
     return totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
   }
   getProgressOffset(): number {
@@ -1900,6 +1926,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     } else if (fieldName === 'dateOfBirth') {
       payload[ 'dateOfBirth' ] = value;
     }
+    payload.profilePercentage = this.calculateProfilePercentageForPayload(payload);
     this.service.updateCompanyUserNew(payload).subscribe({
       next: (response: any) => {
         if (response.success) {
