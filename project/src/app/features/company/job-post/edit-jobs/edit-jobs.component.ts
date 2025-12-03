@@ -5143,15 +5143,75 @@ export class EditJobsComponent implements OnInit {
     return duplicateCount > 1;
   }
   onRelevantSkillChange(event: any, index: number) {
-    const skillId = event?.skillID || event;
-    if (skillId) {
-      const isDuplicate = this.relevantSkillsForRoundArray.controls.some((control, i) =>
-        i !== index && control.get('skillID')?.value === skillId
-      );
-      if (!isDuplicate) {
-        this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(skillId);
+    if (event && event.isNew) {
+      this.addNewSkillForRelevantSkills(event.label, index);
+    } else {
+      const skillId = event?.skillID || event;
+      if (skillId) {
+        const isDuplicate = this.relevantSkillsForRoundArray.controls.some((control, i) =>
+          i !== index && control.get('skillID')?.value === skillId
+        );
+        if (!isDuplicate) {
+          this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(skillId);
+        }
       }
     }
+  }
+  addNewSkillForRelevantSkills(searchedSkill: string, index: number): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!searchedSkill || !searchedSkill.trim()) return resolve();
+      const lowerSearched = searchedSkill.toLowerCase();
+      const alreadyExists = this.skillOptions.some(
+        (skill: { skillName: string }) => skill.skillName.toLowerCase() === lowerSearched
+      );
+      if (alreadyExists) {
+        const existingSkill = this.skillOptions.find(
+          (skill: { skillName: string; skillID: number }) => 
+            skill.skillName.toLowerCase() === lowerSearched
+        );
+        if (existingSkill) {
+          this.relevantSkillsForRoundArray.controls[index].get('skillID')?.setValue(existingSkill.skillID);
+        }
+        return resolve();
+      }
+      this.loadingService.showLoading();
+      const payload = {
+        skillName: searchedSkill,
+        skillCategoryID: 0,
+        createdBy: this.loginData.email,
+      };
+      this.PostJobService.getAddSkill(payload).subscribe({
+        next: (response) => {
+          if (response?.success) {
+            const tempSkill = {
+              skillID: response.data?.skillID || Date.now(),
+              skillName: searchedSkill,
+            };
+            this.skillOptions.push(tempSkill);
+            this.relevantSkillsForRoundArray.controls[index].get('skillID')?.setValue(tempSkill.skillID);
+            this.loadingService.hideLoading();
+            resolve();
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: response?.message || 'Failed to add skill',
+            });
+            reject();
+          }
+        },
+        error: (err) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'An error occurred while adding the skill',
+          });
+          reject(err);
+        }
+      });
+    });
   }
   getSelectedRelevantSkills(): Array<{ skillName: string, requiredExperience: number }> {
     const selectedSkills: Array<{ skillName: string, requiredExperience: number }> = [];
@@ -5303,6 +5363,32 @@ export class EditJobsComponent implements OnInit {
         }
         return false;
       });
+      return false;
+    }
+    else if (
+      this.jobPostInterviewFormGroup.get('interviewType')?.value === 2 &&
+      this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical'
+    ) {
+      if (this.jobPostInterviewFormGroup.invalid) {
+        return true;
+      }
+      const relevantSkills = this.relevantSkillsForRoundArray.value;
+      if (!relevantSkills || relevantSkills.length === 0) {
+        return true;
+      }
+      const hasValidSkill = relevantSkills.some((skill: any) => 
+        skill.skillID && skill.requiredExperience && skill.requiredExperience > 0
+      );
+      if (!hasValidSkill) {
+        return true;
+      }
+      const hasIncompleteSkill = relevantSkills.some((skill: any) => 
+        (!skill.skillID || !skill.requiredExperience || skill.requiredExperience <= 0) &&
+        (skill.skillID || skill.requiredExperience)
+      );
+      if (hasIncompleteSkill) {
+        return true;
+      }
       return false;
     }
     else {

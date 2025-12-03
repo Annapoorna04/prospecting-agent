@@ -17,7 +17,14 @@
                 </div>
                 <div class="navbar-brand logo-clickable" (click)="onLogoClick()" *ngIf="userTypeString === 'COMPANY_ADMIN' || userTypeString === 'COMPANY_USER'">
                     <div class="company-logo-circle">
-                        <img [src]="validCompanyLogo ? companyLogoUrl : images.dummy" alt="Company Logo" />
+                        <ng-container *ngIf="validCompanyLogo && !showCompanyInitials; else companyInitialsAvatar">
+                            <img [src]="companyLogoUrl" alt="Company Logo" />
+                        </ng-container>
+                        <ng-template #companyInitialsAvatar>
+                            <div class="company-initials-avatar" [ngStyle]="{'background': companyAvatarColor}">
+                                {{ companyInitials }}
+                            </div>
+                        </ng-template>
                     </div>
                 </div>
                 <!-- <div *ngIf="temporaryPass !== 'true'">
@@ -252,8 +259,15 @@
                     </li> -->
                         <li class="nav-item">
                             <div class="navdropdown-head">
-                                <div class="usernav" (click)="op1.toggle($event);toggleNotoficationOff();"><img
-                                        [src]="profileImage" class="user-img" alt="dummy">
+                                <div class="usernav" (click)="op1.toggle($event);toggleNotoficationOff();">
+                                    <ng-container *ngIf="!showInitialsAvatar; else initialsAvatar">
+                                        <img [src]="profileImage" class="user-img" alt="profile">
+                                    </ng-container>
+                                    <ng-template #initialsAvatar>
+                                        <div class="initials-avatar" [ngStyle]="{'background': avatarColor}">
+                                            {{ userInitials }}
+                                        </div>
+                                    </ng-template>
                                 </div>
                                 <p-overlayPanel #op1 [appendTo]="'body'" [style]="{background: '#f9f9f9'}"
                                     [baseZIndex]="10000">

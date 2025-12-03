@@ -65,6 +65,12 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   activeTab: string = 'jobs';
   contactForm: FormGroup = new FormGroup({});
   profileImage: any;
+  showInitialsAvatar: boolean = false;
+  userInitials: string = '';
+  avatarColor: string = '#4F8A8B';
+  showCompanyInitials: boolean = false;
+  companyInitials: string = '';
+  companyAvatarColor: string = '#4F8A8B';
   toggleSidebar$!: Observable<boolean>;
   contactUsPopup: boolean = false;
   showChangePasswordModal: boolean = false;
@@ -798,52 +804,47 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   }
 
   public setUserImage(update?: boolean) {
-    let loginData: any = this.userService.getLoginData()
+    let loginData: any = this.userService.getLoginData();
+    let firstName = '';
+    let lastName = '';
+    
+    // Get firstName and lastName based on user type
     if (loginData?.companyID) {
-      if (loginData.userType[ 0 ] == 'COMPANY_USER') {
-        if (loginData.profilePhoto) {
-          this.commonService.getFiles(loginData.profilePhoto).subscribe({
-            next: (res: Blob) => {
-              const url = URL.createObjectURL(res);
-              const img = new Image();
-              img.src = url;
-              img.onload = () => {
-                this.profileImage = url;
-              };
-              img.onerror = () => {
-                this.profileImage = "assets/images/dummy-user.png";
-                URL.revokeObjectURL(url);
-              };
-            },
-            error: (err) => {
-              this.profileImage = "assets/images/dummy-user.png";
-            }
-          });
-        } else {
-          this.profileImage = "assets/images/dummy-user.png";
-        }
-      } else {
-        if (loginData.companyLogoPath) {
-          this.commonService.getFiles(loginData.companyLogoPath).subscribe({
-            next: (res: Blob) => {
-              const url = URL.createObjectURL(res);
-              const img = new Image();
-              img.src = url;
-              img.onload = () => {
-                this.profileImage = url;
-              };
-              img.onerror = () => {
-                this.profileImage = "assets/images/dummy-user.png";
-                URL.revokeObjectURL(url);
-              };
-            },
-            error: (err) => {
-              this.profileImage = "assets/images/dummy-user.png";
-            }
-          });
-        } else {
-          this.profileImage = "assets/images/dummy-user.png";
-        }
+      firstName = loginData?.firstName || '';
+      lastName = loginData?.lastName || '';
+    } else {
+      firstName = loginData?.user?.firstName || '';
+      lastName = loginData?.user?.lastname || loginData?.user?.lastName || '';
+    }
+    
+    // Set initials and avatar color
+    this.userInitials = this.getInitials(firstName, lastName);
+    this.avatarColor = this.getAvatarColor(firstName + ' ' + lastName);
+    
+    // Show initials by default until image loads
+    this.showInitialsAvatar = true;
+    
+    if (loginData?.companyID) {
+      // Always use user profile photo for both COMPANY_USER and COMPANY_ADMIN
+      if (loginData.profilePhoto) {
+        this.commonService.getFiles(loginData.profilePhoto).subscribe({
+          next: (res: Blob) => {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              this.profileImage = url;
+              this.showInitialsAvatar = false;
+            };
+            img.onerror = () => {
+              this.showInitialsAvatar = true;
+              URL.revokeObjectURL(url);
+            };
+          },
+          error: (err) => {
+            this.showInitialsAvatar = true;
+          }
+        });
       }
     } else {
       if (loginData?.user?.profilePhoto) {
@@ -854,24 +855,40 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
             img.src = url;
             img.onload = () => {
               this.profileImage = url;
+              this.showInitialsAvatar = false;
             };
             img.onerror = () => {
-              this.profileImage = "assets/images/dummy-user.png";
+              this.showInitialsAvatar = true;
               URL.revokeObjectURL(url);
             };
           },
           error: (err) => {
-            this.profileImage = "assets/images/dummy-user.png";
+            this.showInitialsAvatar = true;
           }
         });
-      } else {
-        this.profileImage = "assets/images/dummy-user.png";
       }
     }
   }
 
   public setCompanyLogo() {
-    let loginData: any = this.userService.getLoginData()
+    let loginData: any = this.userService.getLoginData();
+    
+    // Set company initials and color
+    const companyName = loginData?.companyName || '';
+    const nameParts = companyName.trim().split(' ');
+    if (nameParts.length >= 2) {
+      this.companyInitials = (nameParts[0].charAt(0) + nameParts[1].charAt(0)).toUpperCase();
+    } else if (nameParts.length === 1 && nameParts[0]) {
+      this.companyInitials = nameParts[0].charAt(0).toUpperCase();
+    } else {
+      this.companyInitials = '';
+    }
+    this.companyAvatarColor = this.getAvatarColor(companyName);
+    
+    // Show company initials by default until logo loads
+    this.showCompanyInitials = true;
+    this.validCompanyLogo = false;
+    
     if (loginData?.companyID && loginData?.companyLogoPath) {
       this.commonService.getFiles(loginData.companyLogoPath).subscribe({
         next: (res: Blob) => {
@@ -881,21 +898,19 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
           img.onload = () => {
             this.companyLogoUrl = url;
             this.validCompanyLogo = true;
+            this.showCompanyInitials = false;
           };
           img.onerror = () => {
-            this.companyLogoUrl = this.images.dummy;
+            this.showCompanyInitials = true;
             this.validCompanyLogo = false;
             URL.revokeObjectURL(url);
           };
         },
         error: (err) => {
-          this.companyLogoUrl = this.images.dummy;
+          this.showCompanyInitials = true;
           this.validCompanyLogo = false;
         }
       });
-    } else {
-      this.companyLogoUrl = this.images.dummy;
-      this.validCompanyLogo = false;
     }
   }
   toggleNotoficationOff() {
@@ -929,6 +944,23 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
 
   onChangePasswordModalClosed() {
     this.showChangePasswordModal = false;
+  }
+
+  getInitials(firstName: string, lastName: string): string {
+    if (!firstName && !lastName) return '';
+    const first = firstName ? firstName.charAt(0).toUpperCase() : '';
+    const last = lastName ? lastName.charAt(0).toUpperCase() : '';
+    return first + last;
+  }
+
+  getAvatarColor(name: string): string {
+    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52'];
+    let hash = 0;
+    const str = name || '';
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
   }
 
   ngOnDestroy(): void {
