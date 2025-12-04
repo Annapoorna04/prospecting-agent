@@ -260,6 +260,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   countFetchSubscription?: Subscription;
   countFetchSubject = new Subject<void>();
   isFetchingCounts: boolean = false;
+  isFetchingInterviews: boolean = false;
   isSuperAdmin: boolean = false;
   selectedCompanyID?: number | null;
   cachedCounts: { [ key: string ]: { counts: { [ key: string ]: number }; timestamp: number } } = {};
@@ -442,11 +443,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         if (searchValue !== null && searchValue !== undefined) {
           this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
           this.onApplyFilterClick();
-          if (this.showSubTabs) {
-            setTimeout(() => {
-              this.getAllTabCounts();
-            }, 500);
-          }
         }
       });
     this.routerSubscription = this.router.events.subscribe((event) => {
@@ -615,9 +611,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
   onApplyFilterClick() {
-    this.filterForm.get('pageOffSet')?.setValue(1);
-    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
-    this.filterForm.get('bulkAction')?.setValue('')
+    this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim(), { emitEvent: false });
+    this.filterForm.get('bulkAction')?.setValue('', { emitEvent: false })
     this.fetchAllInterviews()
   }
   paginateList(i: any) {
@@ -683,6 +679,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     this.fetchAllInterviews();
   }
   fetchAllInterviews() {
+    if (this.isFetchingInterviews) {
+      return;
+    }
+    this.isFetchingInterviews = true;
     this.loader.showLoading()
     if (this.isSpecial) {
       this.filterForm.value.IsSpecialRound = true
@@ -720,6 +720,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         let allInterviews = data.data.interviewSearchData || [];
         if (allInterviews.length === 0 && data.data.totalRecords > 0) {
           if (this.filterForm.value.pageOffSet > 1) {
+            this.isFetchingInterviews = false;
             this.filterForm.patchValue({ pageOffSet: 1 });
             this.fetchAllInterviews();
             return;
@@ -754,6 +755,12 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.rows = this.filterForm.value.pageSize || 10;
         this.loader.hideLoading()
+        this.isFetchingInterviews = false;
+        if (this.showSubTabs && !this.isFetchingCounts) {
+          setTimeout(() => {
+            this.getAllTabCounts();
+          }, 500);
+        }
       },
       error: (err: any) => {
         let errorMessage: any = sessionStorage.getItem('errorMassage')
@@ -764,6 +771,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           life: 3000
         });
         this.loader.hideLoading()
+        this.isFetchingInterviews = false;
       }
     })
   }
@@ -1431,7 +1439,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     } else {
       temp.splice(existingIndex, 1);
     }
-    this.filterForm.get('interviewStatus')?.setValue([ ...temp ]);
+    this.filterForm.get('interviewStatus')?.setValue([ ...temp ], { emitEvent: false });
     this.onApplyFilterClick();
   }
   getInitials(name: string): string {
@@ -2142,7 +2150,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }).length;
   }
   private applyTabBasedFiltering(): void {
-    this.filterForm.patchValue({ interviewStatus: [] });
     if (this.activeTab === 'today') {
       const today = new Date();
       today.setHours(0, 0, 0, 0);

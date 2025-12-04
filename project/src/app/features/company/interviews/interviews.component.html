@@ -5,31 +5,30 @@
          <!-- Main Heading with Search Result Count - Only show when showSubTabs is true -->
          <div *ngIf="showSubTabs" class="interviews-header-section">
             <h2 class="interviews-main-heading">
-               Interviews 
-               <span class="search-result-summary" *ngIf="getSearchResultSummary()">{{ getSearchResultSummary() }}</span>
+               Interviews
+               <span class="search-result-summary" *ngIf="getSearchResultSummary()">{{ getSearchResultSummary()
+                  }}</span>
             </h2>
          </div>
-         
+
          <!-- Interview Status Tabs - Only show when showSubTabs is true -->
          <div *ngIf="showSubTabs" class="interview-status-tabs d-flex align-items-center">
-            <span *ngFor="let tab of interviewTabs; let idx = index"
-               (click)="onInterviewTabClick(tab.value)"
-               [class.active-tab]="activeTab === tab.value"
-               class="interview-status-tab">
+            <span *ngFor="let tab of interviewTabs; let idx = index" (click)="onInterviewTabClick(tab.value)"
+               [class.active-tab]="activeTab === tab.value" class="interview-status-tab">
                {{ tab.label }}
                <span class="tab-count">{{ getTabCount(tab.value) }}</span>
             </span>
          </div>
-         
+
          <!-- Filter Bar - Below the separator line -->
          <div class="tile dashboard mt-2 filter-bar" [formGroup]="filterForm">
             <!-- Layout for Main Interviews page (showSubTabs = true) -->
             <div *ngIf="showSubTabs" class="d-flex justify-content-end align-items-center flex-wrap" style="gap: 20px;">
                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
                   <span style="white-space: nowrap;">Sort by:</span>
-                  <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl"
-                     [placeholder]="'Select'" [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'"
-                     [optionValue]="'value'" (selectionChange)="onSortByChange($event)" style="width: 178px;">
+                  <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl" [placeholder]="'Select'"
+                     [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'" [optionValue]="'value'"
+                     (selectionChange)="onSortByChange($event)" style="width: 178px;">
                   </app-custom-dropdown>
                   <div class="d-flex align-items-center gap-2 ms-3">
                      <label class="label-text mb-0">Special round only</label>
@@ -41,24 +40,26 @@
                   </div>
                </div>
             </div>
-            
+
             <!-- Layout for Job-specific Scheduled Interviews (showSubTabs = false) -->
-            <div *ngIf="!showSubTabs" class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+            <div *ngIf="!showSubTabs" class="d-flex justify-content-between align-items-center flex-wrap"
+               style="gap: 20px;">
                <!-- Search input on the left -->
                <div class="search-bar-container flex-grow-1" style="min-width: 250px;">
                   <div class="p-input-icon-right w-100">
                      <i class="pi pi-search" style="cursor:pointer" (click)="onApplyFilterClick()"></i>
-                     <input pInputText type="text" formControlName="searchParameter" placeholder="Search by candidate or interviewer"
-                        style="padding-right: 40px; border-radius: 50px !important;" 
+                     <input pInputText type="text" formControlName="searchParameter"
+                        placeholder="Search by candidate or interviewer"
+                        style="padding-right: 40px; border-radius: 50px !important;"
                         (keyup.enter)="onApplyFilterClick()" />
                   </div>
                </div>
                <!-- Sort dropdown and special round toggle on the right -->
                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
                   <span style="white-space: nowrap;">Sort by:</span>
-                  <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl"
-                     [placeholder]="'Select'" [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'"
-                     [optionValue]="'value'" (selectionChange)="onSortByChange($event)" style="width: 178px;">
+                  <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl" [placeholder]="'Select'"
+                     [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'" [optionValue]="'value'"
+                     (selectionChange)="onSortByChange($event)" style="width: 178px;">
                   </app-custom-dropdown>
                   <div class="d-flex align-items-center gap-2 ms-3">
                      <label class="label-text mb-0">Special round only</label>
@@ -210,23 +211,31 @@
                         </div>
 
                         <!-- Bot Round Logic: Show different content for bot rounds and coding test -->
-                        <ng-container *ngIf="interviewData?.interviewType === 1 || interviewData?.interviewType === 4; else regularInterviewInfo">
-                           <div [style.flex]="interviewData?.interviewType === 4 ? '1' : '0 0 auto'" [style.display]="interviewData?.interviewType === 4 ? 'flex' : 'block'" [style.flex-direction]="interviewData?.interviewType === 4 ? 'column' : 'row'" [style.align-items]="interviewData?.interviewType === 4 ? 'center' : 'flex-start'" [style.justify-content]="interviewData?.interviewType === 4 ? 'center' : 'flex-start'">
+                        <ng-container
+                           *ngIf="interviewData?.interviewType === 1 || interviewData?.interviewType === 4; else regularInterviewInfo">
+                           <div [style.flex]="interviewData?.interviewType === 4 ? '1' : '0 0 auto'"
+                              [style.display]="interviewData?.interviewType === 4 ? 'flex' : 'block'"
+                              [style.flex-direction]="interviewData?.interviewType === 4 ? 'column' : 'row'"
+                              [style.align-items]="interviewData?.interviewType === 4 ? 'center' : 'flex-start'"
+                              [style.justify-content]="interviewData?.interviewType === 4 ? 'center' : 'flex-start'">
                               <div style="font-size: 11px; color: #797979;">Scheduled on</div>
                               <div style="font-size: 12px;">
-                                 {{ interviewData?.botScheduledTime ? (interviewData.botScheduledTime | date:'MMM d, yyyy') : 'N/A' }}
+                                 {{ interviewData?.botScheduledTime ? (interviewData.botScheduledTime | date:'MMM d,
+                                 yyyy') : 'N/A' }}
                               </div>
                            </div>
-                           
+
                            <!-- Show Active From and Active Until only for active Bot interviews (not Coding Test) -->
-                           <ng-container *ngIf="interviewData?.interviewType === 1 && (interviewData?.botRemainingTime || (!isInterviewCompleted(interviewData?.status) && interviewData?.status && !interviewData?.status?.toLowerCase()?.includes('rejected') && !interviewData?.status?.toLowerCase()?.includes('selected')))">
+                           <ng-container
+                              *ngIf="interviewData?.interviewType === 1 && (interviewData?.botRemainingTime || (!isInterviewCompleted(interviewData?.status) && interviewData?.status && !interviewData?.status?.toLowerCase()?.includes('rejected') && !interviewData?.status?.toLowerCase()?.includes('selected')))">
                               <div>
                                  <div style="font-size: 11px; color: #797979;">
                                     <ng-container *ngIf="interviewData?.botRemainingTime">
                                        Link Active For
                                     </ng-container>
                                     <ng-container *ngIf="!interviewData?.botRemainingTime">
-                                       <ng-container *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActive">
+                                       <ng-container
+                                          *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActive">
                                           Active from
                                        </ng-container>
                                        <ng-template #noLinkActive>
@@ -246,7 +255,8 @@
                                        </ng-template>
                                     </ng-container>
                                     <ng-container *ngIf="!interviewData?.botRemainingTime">
-                                       <ng-container *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveValue">
+                                       <ng-container
+                                          *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveValue">
                                           {{ interviewData.activeFrom | date:'d MMM yyyy : HH:mm' }}
                                        </ng-container>
                                        <ng-template #noLinkActiveValue>
@@ -261,7 +271,8 @@
                                        Link Active For
                                     </ng-container>
                                     <ng-container *ngIf="!interviewData?.botRemainingTime">
-                                       <ng-container *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntil">
+                                       <ng-container
+                                          *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntil">
                                           Active untill
                                        </ng-container>
                                        <ng-template #noLinkActiveUntil>
@@ -281,7 +292,8 @@
                                        </ng-template>
                                     </ng-container>
                                     <ng-container *ngIf="!interviewData?.botRemainingTime">
-                                       <ng-container *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntilValue">
+                                       <ng-container
+                                          *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntilValue">
                                           {{ interviewData.activeUntil | date:'d MMM yyyy : HH:mm' }}
                                        </ng-container>
                                        <ng-template #noLinkActiveUntilValue>
@@ -291,19 +303,23 @@
                                  </div>
                               </div>
                            </ng-container>
-                           
+
                            <!-- Show Failed/Passed status for completed interviews with percentage -->
-                           <ng-container *ngIf="isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null && getBotInterviewPercentage(interviewData) !== undefined">
+                           <ng-container
+                              *ngIf="isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null && getBotInterviewPercentage(interviewData) !== undefined">
                               <div>
-                                 <div style="font-size: 11px; color: #797979;">{{ getBotInterviewOverallStatus(interviewData) || 'Failed' }}</div>
+                                 <div style="font-size: 11px; color: #797979;">{{
+                                    getBotInterviewOverallStatus(interviewData) || 'Failed' }}</div>
                                  <div style="font-size: 12px;">
-                                    <span [style.color]="getPercentageColor(getBotInterviewPercentage(interviewData))" style="font-weight: 500;">{{ getBotInterviewPercentage(interviewData) }}%</span>
+                                    <span [style.color]="getPercentageColor(getBotInterviewPercentage(interviewData))"
+                                       style="font-weight: 500;">{{ getBotInterviewPercentage(interviewData) }}%</span>
                                  </div>
                               </div>
                            </ng-container>
-                           
+
                            <!-- Show Rejected/Selected status for completed interviews without percentage -->
-                           <ng-container *ngIf="(interviewData?.status && (interviewData?.status?.toLowerCase()?.includes('rejected') || interviewData?.status?.toLowerCase()?.includes('selected'))) && (getBotInterviewPercentage(interviewData) === null || getBotInterviewPercentage(interviewData) === undefined)">
+                           <ng-container
+                              *ngIf="(interviewData?.status && (interviewData?.status?.toLowerCase()?.includes('rejected') || interviewData?.status?.toLowerCase()?.includes('selected'))) && (getBotInterviewPercentage(interviewData) === null || getBotInterviewPercentage(interviewData) === undefined)">
                               <div>
                                  <div style="font-size: 11px; color: #797979;">{{ interviewData?.status }}</div>
                                  <div style="font-size: 12px;">
@@ -318,7 +334,8 @@
                            <div>
                               <div style="font-size: 11px; color: #797979;">Scheduled Date & Time</div>
                               <div style="font-size: 12px;">
-                                 {{ !interviewData?.localDate ? 'N/A' : interviewData?.localDate | date:'MMM d, yyyy' }}; {{ interviewData?.localTime || 'N/A' }}
+                                 {{ !interviewData?.localDate ? 'N/A' : interviewData?.localDate | date:'MMM d, yyyy'
+                                 }}; {{ interviewData?.localTime || 'N/A' }}
                               </div>
                            </div>
                            <!-- Show Actual Start Time for interviewType: 2 -->
@@ -387,7 +404,8 @@
 
          <!-- Custom Pagination Component -->
          <div class="mt-3" *ngIf="totalPages > 1">
-            <app-custom-pagination [currentPage]="currentPage" [totalPages]="totalPages" (pageChange)="goToPage($event)">
+            <app-custom-pagination [currentPage]="currentPage" [totalPages]="totalPages"
+               (pageChange)="goToPage($event)">
             </app-custom-pagination>
          </div>
 
@@ -403,9 +421,9 @@
             <div *ngIf="showSubTabs" class="search-bar-above-filters" [formGroup]="filterForm">
                <div class="p-input-icon-right w-100">
                   <i class="pi pi-search" style="cursor:pointer" (click)="onApplyFilterClick()"></i>
-                  <input pInputText type="text" formControlName="searchParameter" 
+                  <input pInputText type="text" formControlName="searchParameter"
                      placeholder="Search by candidate or interviewer"
-                     style="padding-right: 40px; border-radius: 50px !important;" 
+                     style="padding-right: 40px; border-radius: 50px !important;"
                      (keyup.enter)="onApplyFilterClick()" />
                </div>
             </div>
