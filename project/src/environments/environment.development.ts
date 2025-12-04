@@ -32,7 +32,7 @@ export const environment = {
     scopes: ['User.Read', 'Calendars.ReadWrite']
   },
   googleAuth: {
-    clientId: '155950413276-q99070ro748cbfb2o3b4g996iu6jptcs.apps.googleusercontent.com',
+    clientId: '155950413276-lfieqv4lt22jifn8v0d2aj8qtu8edtt8.apps.googleusercontent.com',
     redirectUri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200',
     scopes: ['https://www.googleapis.com/auth/calendar', 'https://www.googleapis.com/auth/calendar.events']
   },
