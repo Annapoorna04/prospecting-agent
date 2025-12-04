@@ -1,5 +1,4 @@
-155950413276-lfieqv4lt22jifn8v0d2aj8qtu8edtt8.apps.googleusercontent.com
- export const environment = {
+export const environment = {
   production: false,
   apiUrl: 'https://aggregatordev.hiperbrains.com/api',
   aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
