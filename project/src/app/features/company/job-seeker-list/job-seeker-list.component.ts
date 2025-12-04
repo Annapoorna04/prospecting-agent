@@ -15,7 +15,7 @@ import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { NavigationStart, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
 import { isPlatformBrowser } from '@angular/common';
-import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
 @Component({
@@ -88,6 +88,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   private baseCandidateList: any[] = [];
   private filteredCandidateList: any[] = [];
   private companyID: number | null = null;
+  private skillSearchSubject = new Subject<string>();
+  private skillSearchSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -124,14 +126,9 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         return temp
       })
       this.skillsFilterList = []
-      this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.masterData.skills))
-      this.skillsFilterListMaster = this.skillsFilterListMaster.map((skill: any) => {
-        let temp = { ...skill }
-        temp.count = 0
-        temp.display = true
-        return temp
-      })
     })
+    // Load skills from API
+    this.loadSkillsFromAPI()
     // Get CompanyID from store
     this.store.select(selectCurrentCompany).subscribe(company => {
       if (company?.companyID) {
@@ -182,6 +179,61 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     });
     this.setupInlineFilterListeners();
     this.setupPaginationListeners();
+    this.setupSkillSearchListener();
+  }
+  setupSkillSearchListener() {
+    this.skillSearchSubscription = this.skillSearchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe((searchText: string) => {
+      if (searchText && searchText.trim().length > 0) {
+        this.commonService.getSkills(searchText.trim(), 20).subscribe({
+          next: (response: any) => {
+            let skills: any[] = [];
+            if (response?.data && Array.isArray(response.data)) {
+              skills = response.data;
+            } else if (response?.success && response?.data) {
+              skills = Array.isArray(response.data) ? response.data : [];
+            }
+            this.skillsFilterList = skills.map((skill: any) => ({
+              ...skill,
+              count: 0,
+              display: true
+            }));
+          },
+          error: (error: any) => {
+            console.error('Error searching skills:', error);
+            this.skillsFilterList = [];
+          }
+        });
+      } else {
+        this.skillsFilterList = [];
+      }
+    });
+  }
+  loadSkillsFromAPI() {
+    this.commonService.getSkills(undefined, 20).subscribe({
+      next: (response: any) => {
+        let skills: any[] = [];
+        if (response?.data && Array.isArray(response.data)) {
+          skills = response.data;
+        } else if (response?.success && response?.data) {
+          skills = Array.isArray(response.data) ? response.data : [];
+        }
+        this.skillsFilterListMaster = skills.map((skill: any) => {
+          let temp = { ...skill }
+          temp.count = 0
+          temp.display = true
+          return temp
+        })
+        this.skillsFilterList = []
+      },
+      error: (error: any) => {
+        console.error('Error loading skills from API:', error);
+        this.skillsFilterListMaster = []
+        this.skillsFilterList = []
+      }
+    })
   }
   buildForm() {
     this.filterForm = this.fb.group({
@@ -546,18 +598,8 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     this.fetchAllCandidate();
   }
   searchSkills(e: any) {
-    const searchValue = e?.target?.value?.toLowerCase() || '';
-    if (searchValue.length >= 1) {
-      const filtered = this.skillsFilterListMaster.filter((item: any) =>
-        item.skillName.toLowerCase().includes(searchValue)
-      );
-      this.skillsFilterList = filtered.map((item: any) => ({
-        ...item,
-        display: true
-      }));
-    } else {
-      this.skillsFilterList = [];
-    }
+    const searchValue = e?.target?.value || '';
+    this.skillSearchSubject.next(searchValue);
   }
   getCheckedSkills(id: any) {
     let temp = this.filterForm.value.skills || []
@@ -644,6 +686,10 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     if (this.searchSubscription) {
       this.searchSubscription.unsubscribe();
     }
+    if (this.skillSearchSubscription) {
+      this.skillSearchSubscription.unsubscribe();
+    }
+    this.skillSearchSubject.complete();
     this.filterSubscriptions.forEach(subscription => {
       subscription.unsubscribe();
     });
