@@ -162,44 +162,6 @@
                                 </button>
                             </div>
 
-                            <div class="date-posted-section">
-                                <label class="section-label">Date Posted</label>
-
-                                <div class="radio-options d-flex align-items-center gap-3 mt-2">
-                                    <div class="form-check">
-                                        <p-radioButton inputId="selectDateRadio" name="dateOption" class="form-check-input"
-                                            [value]="'range'" [(ngModel)]="dateOption"
-                                            [ngModelOptions]="{standalone: true}" (ngModelChange)="onChangeDate()"></p-radioButton>
-                                        <label for="selectDateRadio" class="form-check-label">Select a date</label>
-                                    </div>
-
-                                    <div class="form-check">
-                                        <p-radioButton inputId="dateRangeRadio" name="dateOption" class="form-check-input"
-                                            [value]="'single'" [(ngModel)]="dateOption"
-                                            [ngModelOptions]="{standalone: true}" (ngModelChange)="onChangeDate()"></p-radioButton>
-                                        <label for="dateRangeRadio" class="form-check-label">Date range</label>
-                                    </div>
-                                </div>
-
-                                <div *ngIf="dateOption === 'single'" [formGroup]="filterForm" class="d-flex gap-2 mt-2 flex-wrap">
-                                    <p-calendar placeholder="Start Date" formControlName="minDate" class="w-100"
-                                        [maxDate]="filterForm.value?.maxDate"
-                                        (onSelect)="filterForm.value?.maxDate ? onApplyFilterClick() : null"
-                                        (onInput)="filterForm.value?.maxDate ? onApplyFilterClick() : null"></p-calendar>
-
-                                    <p-calendar placeholder="End Date" class="end-date w-100" formControlName="maxDate"
-                                        [minDate]="filterForm.value?.minDate"
-                                        (onSelect)="filterForm.value?.minDate ? onApplyFilterClick() : null"
-                                        (onInput)="filterForm.value?.minDate ? onApplyFilterClick() : null"></p-calendar>
-                                </div>
-
-                                <div *ngIf="dateOption === 'range'" class="mt-2">
-                                    <app-custom-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
-                                        placeholder="Select Date" [ngModel]="selectDate" [ngModelOptions]="{ standalone: true }"
-                                        (ngModelChange)="onDateSelectionChange($event)"></app-custom-dropdown>
-                                </div>
-                            </div>
-
                             <div class="experience">
                                 <div class="mt-5 mb-3 bold d-flex justify-content-between flex-wrap" style="margin-top: 1rem !important;">
                                     <span style="font-size: 12px; font-weight: 500; color: #444;">Experience</span>
@@ -255,17 +217,18 @@
                                 </span>
 
                                 <div class="mt-2" [formGroup]="filterForm">
-                                    <p-multiSelect 
+                                    <app-custom-dropdown 
                                         [options]="skillsFilterList" 
-                                        formControlName="skillNames"
-                                        [placeholder]="'Select Skills'" 
-                                        optionLabel="skillName"
-                                        optionValue="skillName"
-                                        [filter]="true"
-                                        filterPlaceHolder="Search skills"
-                                        [showHeader]="false"
-                                        (onChange)="onSkillsChange($event)">
-                                    </p-multiSelect>
+                                        [selectedOption]="getSelectedSkillIds()"
+                                        [placeholder]="getSkillsPlaceholder()" 
+                                        [optionLabel]="'skillName'"
+                                        [optionValue]="'skillName'"
+                                        [searchable]="true"
+                                        [multiSelect]="true"
+                                        [allowAddNew]="false"
+                                        (selectionChange)="onSkillsSelectionChange($event)"
+                                        (searchChange)="onSkillSearchChange($event)">
+                                    </app-custom-dropdown>
                                 </div>
 
                                 <div class="selected-skills-container mt-2" *ngIf="filterForm.value.skillNames?.length > 0">

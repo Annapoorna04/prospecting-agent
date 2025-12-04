@@ -13,6 +13,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { isPlatformBrowser } from "@angular/common";
 import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
+import { SkillCacheService } from '../../../shared/services/skill-cache.service';
 @Component({
   selector: 'hb-interviewers',
   templateUrl: './interviewers.component.html',
@@ -82,15 +83,6 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   images = {
     dummy: `/assets/app-images/dummy-user.png`
   };
-  selectedDate: any = [
-    { label: 'Last 7 days' },
-    { label: 'Last 30 days' },
-    { label: 'Last 3 months' },
-    { label: 'Last 6 months' },
-    { label: 'Last 12 months' },
-    { label: 'Next 6 months' },
-    { label: 'Next 12 months' },
-  ];
   interviewerStatus = [
     { name: 'AppShortlisted', value: 'AppShortlisted' },
     { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
@@ -106,8 +98,6 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   ]
   totalRecords: number = 0;
   loginData: any
-  selectDate: string = '';
-  dateOption: string = 'range';
   currentDate: Date = new Date();
   interviewerType: any = []
   interviewerTypeMaster: any = []
@@ -124,11 +114,13 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     private router: Router,
     private store: Store<IAppState>,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private renderer: Renderer2, private el: ElementRef) {
+    private renderer: Renderer2, private el: ElementRef,
+    private skillCacheService: SkillCacheService) {
   }
   ngOnInit(): void {
     this.loginData = this.userService.getLoginData()
     this.experienceRange = [ 0, 100 ];
+    this.loadSkillsFromService()
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
@@ -152,14 +144,6 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
-      this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
-      this.skillsFilterList = this.skillsFilterList.map((city: any) => {
-        let temp = { ...city }
-        temp.count = 0
-        temp.display = true
-        return temp
-      })
-      this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
       this.interviewerType = JSON.parse(JSON.stringify(this.interviewerTypeList))
       this.interviewerType = this.interviewerType.map((interviewerstatus: any) => {
         let temp = { ...interviewerstatus }
@@ -172,19 +156,9 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       const filterForm = localStorage.getItem("interviewers-filter");
       if (filterForm) {
-        this.filterForm.setValue(JSON.parse(filterForm))
-        if (this.filterForm.value.minDate) {
-          this.filterForm.patchValue({ minDate: new Date(this.filterForm.value.minDate) });
-        }
-        if (this.filterForm.value.maxDate) {
-          this.filterForm.patchValue({ maxDate: new Date(this.filterForm.value.maxDate) });
-        }
-        if (new Date(this.filterForm.value.minDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()) {
-          this.filterForm.patchValue({ minDate: null });
-        }
-        if (new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()) {
-          this.filterForm.patchValue({ maxDate: null });
-        }
+        const savedForm = JSON.parse(filterForm);
+        const { minDate, maxDate, ...formWithoutDates } = savedForm;
+        this.filterForm.setValue(formWithoutDates);
         this.experienceRange = [];
         this.experienceRange.push(this.filterForm.value.minExp)
         this.experienceRange.push(this.filterForm.value.maxExp)
@@ -208,6 +182,23 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         this.fetchAllInterviewers();
       });
   }
+  loadSkillsFromService(): void {
+    this.skillCacheService.getSkills().subscribe({
+      next: (skills: any[]) => {
+        this.skillsFilterList = skills.map((skill: any) => {
+          let temp = { ...skill }
+          temp.count = 0
+          temp.display = true
+          return temp
+        })
+        this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
+      },
+      error: (error) => {
+        this.skillsFilterList = []
+        this.skillsFilterListMaster = []
+      }
+    })
+  }
   buildForm() {
     this.filterForm = this.fb.group({
       searchParameter: [ '' ],
@@ -216,15 +207,11 @@ export class InterviewersComponent implements OnInit, OnDestroy {
       pageOffSet: [ 1 ],
       pageSize: [ 10 ],
       interviewerStatus: [ 'all' ],
-      minDate: [],
-      maxDate: [],
       sortBy: [ 'Experience_Asc' ],
       companyID: [ this.loginData.companyID ],
       companyUserID: [ this.loginData.userID ],
       skillNames: [ [] ]
     })
-    this.selectDate = '';
-    this.dateOption = 'range';
   }
   vel = 1;
   ngAfterViewInit(): void {
@@ -248,24 +235,12 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.statusTemp = ''
     this.searchStatus('')
-    this.selectDate = '';
-    this.dateOption = 'range';
     this.fetchAllInterviewers()
     this.experienceRange = [ 0, 100 ];
   }
   fetchAllInterviewers() {
     this.loader.showLoading()
     const payload = { ...this.filterForm.value };
-    
-    // Fix timezone issue: Convert dates to UTC while preserving the selected date
-    if (payload.minDate) {
-      const minDate = new Date(payload.minDate);
-      payload.minDate = new Date(Date.UTC(minDate.getFullYear(), minDate.getMonth(), minDate.getDate(), 0, 0, 0, 0));
-    }
-    if (payload.maxDate) {
-      const maxDate = new Date(payload.maxDate);
-      payload.maxDate = new Date(Date.UTC(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 23, 59, 59, 999));
-    }
     
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("interviewers-filter", JSON.stringify(this.filterForm.value));
@@ -343,13 +318,17 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     }
     if (temp.startsWith('skill')) {
       data.forEach((element: any) => {
-        let indexTemp = this.skillsFilterList.findIndex((skill: any) => element.skillName === skill.skillName)
+        let indexTemp = this.skillsFilterListMaster.findIndex((skill: any) => element.skillName === skill.skillName)
         if (indexTemp != -1) {
-          let formObject: any = JSON.parse(JSON.stringify(this.skillsFilterList))
+          let formObject: any = JSON.parse(JSON.stringify(this.skillsFilterListMaster))
           formObject[ indexTemp ].count = element.count
           formObject[ indexTemp ].display = true
-          this.skillsFilterList = formObject
-          this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
+          this.skillsFilterListMaster = formObject
+          let currentIndex = this.skillsFilterList.findIndex((skill: any) => element.skillName === skill.skillName)
+          if (currentIndex != -1) {
+            this.skillsFilterList[currentIndex].count = element.count
+            this.skillsFilterList[currentIndex].display = true
+          }
         }
       });
     }
@@ -376,6 +355,57 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   }
   onSkillsChange(selected: any): void {
     this.onApplyFilterClick();
+  }
+  getSelectedSkillIds(): string[] {
+    const skillNames = this.filterForm.value.skillNames || [];
+    return skillNames.map((skillName: string) => {
+      const skill = this.skillsFilterList.find((s: any) => s.skillName === skillName);
+      return skill ? skill.skillName : skillName;
+    });
+  }
+  onSkillsSelectionChange(selected: any): void {
+    if (Array.isArray(selected)) {
+      const skillNames = selected.map((skillNameOrId: any) => {
+        const skill = this.skillsFilterList.find((s: any) => s.skillID === skillNameOrId || s.skillName === skillNameOrId);
+        return skill ? skill.skillName : skillNameOrId;
+      });
+      this.filterForm.patchValue({ skillNames: skillNames });
+      this.onApplyFilterClick();
+    }
+  }
+  onSkillSearchChange(searchText: string): void {
+    if (!searchText || searchText.trim() === '') {
+      this.skillCacheService.getSkills().subscribe({
+        next: (skills: any[]) => {
+          this.skillsFilterList = skills.map((skill: any) => {
+            let temp = { ...skill }
+            const existingSkill = this.skillsFilterListMaster.find((s: any) => s.skillID === skill.skillID)
+            temp.count = existingSkill ? existingSkill.count : 0
+            temp.display = existingSkill ? existingSkill.display : true
+            return temp
+          })
+        }
+      })
+      return
+    }
+    this.skillCacheService.searchSkills(searchText.trim()).subscribe({
+      next: (skills: any[]) => {
+        this.skillsFilterList = skills.map((skill: any) => {
+          let temp = { ...skill }
+          const existingSkill = this.skillsFilterListMaster.find((s: any) => s.skillID === skill.skillID)
+          temp.count = existingSkill ? existingSkill.count : 0
+          temp.display = existingSkill ? existingSkill.display : true
+          return temp
+        })
+      }
+    })
+  }
+  getSkillsPlaceholder(): string {
+    const selectedCount = this.filterForm.value.skillNames?.length || 0;
+    if (selectedCount > 0) {
+      return `${selectedCount} item${selectedCount > 1 ? 's' : ''} selected`;
+    }
+    return 'Select Skills';
   }
   removeSkill(skillName: string): void {
     const currentSkills = this.filterForm.value.skillNames || [];
@@ -440,61 +470,6 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     }
     this.filterForm.get('minExp')?.setValue(this.displayMinExperience)
     this.onApplyFilterClick();
-  }
-  onChangeDate() {
-    this.selectDate = '';
-    this.filterForm.patchValue({ minDate: null, maxDate: null });
-  }
-  onDateSelectionChange(selectedValue: any) {
-    const labelValue = typeof selectedValue === 'object' ? selectedValue.label : selectedValue;
-    this.selectDate = labelValue;
-    if (!labelValue || labelValue === '' || labelValue === 'Select Date' || labelValue === undefined) {
-      this.filterForm.patchValue({ minDate: null, maxDate: null });
-    } else {
-      this.onChangeSelectDate({ value: selectedValue });
-    }
-    setTimeout(() => {
-      this.onApplyFilterClick();
-    }, 100);
-  }
-  onChangeSelectDate(event: any) {
-    const selectedValue = typeof event.value === 'object' ? event.value.label : event.value;
-    if (selectedValue === 'Last 7 days') {
-      const maxDate = new Date();
-      const minDate = new Date();
-      minDate.setDate(minDate.getDate() - 7);
-      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
-    } else if (selectedValue === 'Last 30 days') {
-      const maxDate = new Date();
-      const minDate = new Date();
-      minDate.setDate(minDate.getDate() - 30);
-      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
-    } else if (selectedValue === 'Last 3 months') {
-      const maxDate = new Date();
-      const minDate = new Date();
-      minDate.setMonth(minDate.getMonth() - 3);
-      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
-    } else if (selectedValue === 'Last 6 months') {
-      const maxDate = new Date();
-      const minDate = new Date();
-      minDate.setMonth(minDate.getMonth() - 6);
-      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
-    } else if (selectedValue === 'Last 12 months') {
-      const maxDate = new Date();
-      const minDate = new Date();
-      minDate.setFullYear(minDate.getFullYear() - 1);
-      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
-    } else if (selectedValue === 'Next 6 months') {
-      const minDate = new Date();
-      const maxDate = new Date();
-      maxDate.setMonth(maxDate.getMonth() + 6);
-      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
-    } else if (selectedValue === 'Next 12 months') {
-      const minDate = new Date();
-      const maxDate = new Date();
-      maxDate.setFullYear(maxDate.getFullYear() + 1);
-      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
-    }
   }
   isImageValid(imageUrl: string): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
