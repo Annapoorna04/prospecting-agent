@@ -255,8 +255,10 @@
             <div class="action-buttons">
                 <button class="btn btn-primary mx-2" type="submit" (click)="reUploadData()"
                     [disabled]="userListArray.length === 0">Re-upload</button>
-                <button type="button" class="btn btn-danger" (click)="closeBulkErrorReport()">Close</button>
+                <button type="button"="btn btn-danger" (click)="closeBulkErrorReport()">Close</button>
             </div>
         </div>
     </ng-template>
 </p-dialog>
+
+<hb-email-footer></hb-email-footer>

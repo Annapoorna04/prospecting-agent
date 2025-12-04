@@ -15,8 +15,27 @@ header {
          gap: 12px;
 
          .logo {
-            height: 24px;
-            width: auto;
+            height: 35px;
+            width: 35px;
+            border-radius: 50% !important;
+            object-fit: cover;
+         }
+
+         .company-initials-avatar {
+            height: 35px;
+            width: 35px;
+            border-radius: 50% !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            text-transform: uppercase;
+            user-select: none;
+            overflow: hidden;
+            flex-shrink: 0;
          }
 
          .company-name {
@@ -235,8 +254,19 @@ header {
 
          .logo-section {
             .logo {
-               height: 40px;
-               width: auto;
+               height: 35px;
+               width: 35px;
+               border-radius: 50% !important;
+               object-fit: cover;
+            }
+
+            .company-initials-avatar {
+               height: 35px;
+               width: 35px;
+               font-size: 18px;
+               border-radius: 50% !important;
+               overflow: hidden;
+               flex-shrink: 0;
             }
          }
 
@@ -416,7 +446,7 @@ header {
 }
 
 
-footer {
+footer.footer-wrapper {
    position: fixed;
    bottom: 0;
    left: 0;
@@ -424,9 +454,35 @@ footer {
    width: 100%;
    background: #fff;
    z-index: 100;
-   display: flex;
    border-top: 1px solid #dedede;
-   padding: 10px 40px;
+   display: flex;
+   flex-direction: column;
+
+   .terms-footer {
+      padding: 10px 40px;
+      border-bottom: 1px solid #f0f0f0;
+   }
+
+   .powered-by-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      background: #f9fafb;
+      gap: 8px;
+
+      .powered-by-text {
+         font-family: 'Poppins', sans-serif;
+         font-size: 13px;
+         color: #6B7280;
+         font-weight: 400;
+      }
+
+      .hiperbrains-footer-logo {
+         height: 20px;
+         width: auto;
+      }
+   }
 
    .p-button-primary {
       border-radius: 40px !important;

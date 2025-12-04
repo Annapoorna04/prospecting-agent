@@ -32,6 +32,11 @@ export class BotInterviewComponent implements OnDestroy {
     hiperbrains_logo: `/assets/images-v2/HiperBrainsLogo.svg`,
     stopwatch_icon: `/assets/images-v2/stopwatch.svg`,
   }
+  companyLogoUrl: any;
+  validCompanyLogo: boolean = false;
+  showCompanyInitials: boolean = false;
+  companyInitials: string = '';
+  companyAvatarColor: string = '#4F8A8B';
   @ViewChild("videoElement") public videoElement!: ElementRef;
   @ViewChild("trackingIntegration") trackingIntegration!: any;
   
@@ -292,6 +297,8 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   ngOnInit(): void {
+    this.setCompanyLogo();
+    
     if (isPlatformBrowser(this.platformId)) {
       this.document.addEventListener('visibilitychange', this.handleBrowserEvents);
       window.addEventListener('keydown', this.handleBrowserEvents);
@@ -451,6 +458,9 @@ export class BotInterviewComponent implements OnDestroy {
   }
   fetchQuestionSet(apiresponse: any) {
     this.apiresponse = apiresponse
+    // Set company logo after apiresponse is available
+    this.setCompanyLogo();
+    
     if (isPlatformBrowser(this.platformId)) {
       this.loadingService.showLoading()
       this.questionset = this.apiresponse?.data?.skillGroups.filter((x: any) => x?.questions?.length)
@@ -2955,6 +2965,66 @@ export class BotInterviewComponent implements OnDestroy {
       this.startRecording();
     } else {
       this.startScreenRecordingIfNeeded();
+    }
+  }
+
+  getAvatarColor(name: string): string {
+    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52'];
+    let hash = 0;
+    const str = name || '';
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  public setCompanyLogo() {
+    // Company data comes from URL query parameters in bot interview
+    const queryParams = this.route.snapshot.queryParams;
+    const apiData = this.apiresponse?.data;
+    
+    // Try URL params first, then fall back to API response
+    const companyID = queryParams['companyID'] || apiData?.companyID;
+    const companyName = queryParams['companyName'] || apiData?.companyName || '';
+    const companyLogoPath = queryParams['companyLogoPath'] || apiData?.companyLogoPath;
+    
+    // Set company initials and color
+    const nameParts = companyName.trim().split(' ');
+    if (nameParts.length >= 2) {
+      this.companyInitials = (nameParts[0].charAt(0) + nameParts[1].charAt(0)).toUpperCase();
+    } else if (nameParts.length === 1 && nameParts[0]) {
+      this.companyInitials = nameParts[0].charAt(0).toUpperCase();
+    } else {
+      this.companyInitials = '';
+    }
+    this.companyAvatarColor = this.getAvatarColor(companyName);
+    
+    // Show company initials by default until logo loads
+    this.showCompanyInitials = true;
+    this.validCompanyLogo = false;
+    
+    if (companyID && companyLogoPath) {
+      this.commonService.getFiles(companyLogoPath).subscribe({
+        next: (res: Blob) => {
+          const url = URL.createObjectURL(res);
+          const img = new Image();
+          img.src = url;
+          img.onload = () => {
+            this.companyLogoUrl = url;
+            this.validCompanyLogo = true;
+            this.showCompanyInitials = false;
+          };
+          img.onerror = () => {
+            this.showCompanyInitials = true;
+            this.validCompanyLogo = false;
+            URL.revokeObjectURL(url);
+          };
+        },
+        error: (err) => {
+          this.showCompanyInitials = true;
+          this.validCompanyLogo = false;
+        }
+      });
     }
   }
 }

@@ -146,7 +146,7 @@ export class CompanyDashboardComponent implements OnInit {
 
 
   interviewCardData = {
-    FinalSelection: 0,
+    TodaysInterview: 0,
     Cancelled: 0,
     InterviewScheduled: 0,
     InterviewCompleted: 0,
@@ -351,8 +351,6 @@ export class CompanyDashboardComponent implements OnInit {
         });
 
         this.fetchAllInterviewCounts();
-
-        this.interviewCardData.FinalSelection = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'FinalSelection')
 
         this.jobCardData.ACTIVE = this.getCountByStatus(this.cardData?.totalJobPostStatusCount, 'ACTIVE')
         this.jobCardData.ONHOLD = this.getCountByStatus(this.cardData?.totalJobPostStatusCount, 'ONHOLD')
@@ -607,32 +605,26 @@ export class CompanyDashboardComponent implements OnInit {
         if (response?.success && response?.data?.interviewSearchData) {
           const allInterviews = response.data.interviewSearchData || [];
           
-          const scheduledStatuses = ['InterviewScheduled', 'Pending', 'Rescheduled', 'SpecialInterviewScheduled', 'LinkResent', 'RescheduleTriggered'];
           const cancelledStatuses = ['PositionCancelled', 'CancelledByCompany', 'CancelledByCandidate', 'CancelledByInterviewer'];
           const completedStatuses = ['Shortlisted', 'InterviewCompleted', 'FeedbackPending', 'Selected', 'Rejected', 'OnHold', 'FinalReview'];
           
           const today = new Date();
           today.setHours(0, 0, 0, 0);
+          const tomorrow = new Date(today);
+          tomorrow.setDate(tomorrow.getDate() + 1);
+          
           const scheduledCount = allInterviews.filter((interview: any) => {
-            const hasScheduledStatus = scheduledStatuses.includes(interview.status);
-            if (this.startDate && this.endDate) {
-              const interviewDate = interview.inteviewDate ? new Date(interview.inteviewDate) : null;
-              if (interviewDate) {
-                interviewDate.setHours(0, 0, 0, 0);
-                const start = new Date(this.startDate);
-                start.setHours(0, 0, 0, 0);
-                const end = new Date(this.endDate);
-                end.setHours(23, 59, 59, 999);
-                return hasScheduledStatus && interviewDate >= start && interviewDate <= end;
-              }
-            } else {
-              const interviewDate = interview.inteviewDate ? new Date(interview.inteviewDate) : null;
-              if (interviewDate) {
-                interviewDate.setHours(0, 0, 0, 0);
-                return hasScheduledStatus && interviewDate >= today;
-              }
+            let interviewDate: Date | null = null;
+            if (interview.interviewType === 1 && interview.botScheduledTime) {
+              interviewDate = new Date(interview.botScheduledTime);
+            } else if (interview.inteviewDate) {
+              interviewDate = new Date(interview.inteviewDate);
+            } else if (interview.localDate) {
+              interviewDate = new Date(interview.localDate);
             }
-            return hasScheduledStatus;
+            if (!interviewDate) return false;
+            interviewDate.setHours(0, 0, 0, 0);
+            return interviewDate >= tomorrow;
           }).length;
           const cancelledCount = allInterviews.filter((interview: any) => 
             cancelledStatuses.includes(interview.status)
@@ -641,9 +633,24 @@ export class CompanyDashboardComponent implements OnInit {
             completedStatuses.includes(interview.status)
           ).length;
           
+          const todaysInterviewCount = allInterviews.filter((interview: any) => {
+            let interviewDate: Date | null = null;
+            if (interview.interviewType === 1 && interview.botScheduledTime) {
+              interviewDate = new Date(interview.botScheduledTime);
+            } else if (interview.inteviewDate) {
+              interviewDate = new Date(interview.inteviewDate);
+            } else if (interview.localDate) {
+              interviewDate = new Date(interview.localDate);
+            }
+            if (!interviewDate) return false;
+            interviewDate.setHours(0, 0, 0, 0);
+            return interviewDate >= today && interviewDate < tomorrow;
+          }).length;
+          
           this.interviewCardData.InterviewScheduled = scheduledCount;
           this.interviewCardData.Cancelled = cancelledCount;
           this.interviewCardData.InterviewCompleted = completedCount;
+          this.interviewCardData.TodaysInterview = todaysInterviewCount;
         } else {
           const scheduledStatuses = ['InterviewScheduled', 'Pending', 'Rescheduled', 'SpecialInterviewScheduled', 'LinkResent', 'RescheduleTriggered'];
           const cancelledStatuses = ['PositionCancelled', 'CancelledByCompany', 'CancelledByCandidate', 'CancelledByInterviewer'];
@@ -661,6 +668,7 @@ export class CompanyDashboardComponent implements OnInit {
             this.cardData?.totalInterviewsStatusCount,
             completedStatuses
           );
+          this.interviewCardData.TodaysInterview = 0;
         }
       },
       error: (err: any) => {
@@ -680,6 +688,7 @@ export class CompanyDashboardComponent implements OnInit {
           this.cardData?.totalInterviewsStatusCount,
           completedStatuses
         );
+        this.interviewCardData.TodaysInterview = 0;
       }
     });
   }
@@ -1044,7 +1053,7 @@ export class CompanyDashboardComponent implements OnInit {
       }, 0);
     }
     // Fallback to summing individual card data if API data is not available
-    return this.interviewCardData.FinalSelection + this.interviewCardData.Cancelled +
+    return this.interviewCardData.Cancelled +
       this.interviewCardData.InterviewCompleted + this.interviewCardData.InterviewScheduled;
   }
 
@@ -1071,7 +1080,10 @@ export class CompanyDashboardComponent implements OnInit {
     };
 
     // Determine tab and status based on what was clicked
-    if (status === 'InterviewScheduled' || status === '') {
+    if (status === 'TodaysInterview') {
+      // Clicked on Today's Interview card - go to Today tab
+      queryParams.tab = 'today';
+    } else if (status === 'InterviewScheduled' || status === '') {
       // Scheduled interviews or Total Interviews
       if (status === 'InterviewScheduled') {
         // Clicked on Scheduled card - go to Scheduled tab

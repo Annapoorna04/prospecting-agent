@@ -8,7 +8,14 @@
       <header class="d-flex justify-between align-items-center">
          <div class="header-left">
             <div class="logo-section">
-               <img [src]="images.hiperbrains_logo" class="logo" alt="HiperBrains Logo">
+               <ng-container *ngIf="validCompanyLogo && !showCompanyInitials; else companyInitialsAvatar">
+                  <img [src]="companyLogoUrl" class="logo" alt="Company Logo">
+               </ng-container>
+               <ng-template #companyInitialsAvatar>
+                  <div class="company-initials-avatar" [ngStyle]="{'background': companyAvatarColor}">
+                     {{ companyInitials }}
+                  </div>
+               </ng-template>
             </div>
             <div class="welcome-message" *ngIf="!viewTermAndConditions">
                Welcome to the ebot interview
@@ -65,7 +72,14 @@
                   <div class="modal-interview-header">
                      <div class="header-left">
                         <div class="logo-section">
-                           <img [src]="images.hiperbrains_logo" class="logo" alt="HiperBrains Logo">
+                           <ng-container *ngIf="validCompanyLogo && !showCompanyInitials; else companyInitialsAvatarModal">
+                              <img [src]="companyLogoUrl" class="logo" alt="Company Logo">
+                           </ng-container>
+                           <ng-template #companyInitialsAvatarModal>
+                              <div class="company-initials-avatar" [ngStyle]="{'background': companyAvatarColor}">
+                                 {{ companyInitials }}
+                              </div>
+                           </ng-template>
                         </div>
                         <div class="welcome-message">
                            Welcome to the ebot interview
@@ -254,27 +268,36 @@
 
    </div>
 
-   <footer
-      *ngIf="viewTermAndConditions"
-      class="d-flex justify-content-between align-items-center"
-   >
-      <div class="d-flex align-items-center">
-         <p-checkbox [binary]="true" [(ngModel)]="TandCChecked" class="me-1"></p-checkbox>
-         <label for="temrsconfirm">
-            I confirm that I have read and accept the terms and conditions and privacy policy.
-         </label>
+   <footer class="footer-wrapper">
+      <!-- Terms acceptance section (only on T&C page) -->
+      <div
+         *ngIf="viewTermAndConditions"
+         class="terms-footer d-flex justify-content-between align-items-center"
+      >
+         <div class="d-flex align-items-center">
+            <p-checkbox [binary]="true" [(ngModel)]="TandCChecked" class="me-1"></p-checkbox>
+            <label for="temrsconfirm">
+               I confirm that I have read and accept the terms and conditions and privacy policy.
+            </label>
+         </div>
+         <div class="d-flex align-items-center">
+            <div>
+            <button pButton class="p-button-text me-2" label="Cancel"></button></div>
+            <div>
+            <button
+               pButton
+               class="p-button-primary"
+               label="Accept"
+               (click)="visible = true"
+               [disabled]="!TandCChecked"
+            ></button></div>
+         </div>
       </div>
-      <div class="d-flex align-items-center">
-         <div>
-         <button pButton class="p-button-text me-2" label="Cancel"></button></div>
-         <div>
-         <button
-            pButton
-            class="p-button-primary"
-            label="Accept"
-            (click)="visible = true"
-            [disabled]="!TandCChecked"
-         ></button></div>
+      
+      <!-- Powered by HiperBrains (always visible) -->
+      <div class="powered-by-footer">
+         <span class="powered-by-text">Powered by</span>
+         <img [src]="images.hiperbrains_logo" class="hiperbrains-footer-logo" alt="HiperBrains">
       </div>
    </footer>
 </div>
