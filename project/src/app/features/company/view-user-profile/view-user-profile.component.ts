@@ -155,6 +155,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   genderModalVisible: boolean = false;
   dobModalVisible: boolean = false;
   skillsModalVisible: boolean = false;
+  private interviewsLoaded: boolean = false;
   locationFormGroup: FormGroup;
   genderFormGroup: FormGroup;
   dobFormGroup: FormGroup;
@@ -248,9 +249,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
       }
       this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData?.interviewTypes || []));
       this.interviewRounds = this.generateArray();
-      if (this.loginData?.companyID) {
-        this.fetchAllInterviews();
-      }
     });
     this.routerSubscription = this.router.events.subscribe((event: Event) => {
       if (event instanceof NavigationStart && (event as any).url !== '/company/view-user') {
@@ -261,7 +259,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
       }
     });
     this.buildForm();
-    this.fetchAllInterviews();
     this.interviewRounds = this.generateArray();
     if (!!this.loginData?.mobile) {
       this.phoneNumAndISDCode();
@@ -287,12 +284,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
   fetchUserData(userId?: any, clearCache: boolean = false) {
     this.loadingService.showLoading();
     const targetUserId = userId || this.fethedUser || this.loginData.userID;
-    
-    // If cache needs to be cleared, call API directly to bypass service cache
-    const apiCall = clearCache 
+    const apiCall = clearCache
       ? this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${targetUserId}`)
       : this.service.getCompanyUser(targetUserId);
-    
     apiCall.subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();
@@ -383,7 +377,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
           this.skillsFormArray.markAsPristine();
         }
         this.changeDetectorRef.detectChanges();
-        if (this.loginData?.companyID) {
+        if (this.loginData?.companyID && !this.interviewsLoaded) {
+          this.interviewsLoaded = true;
           this.fetchAllInterviews();
         }
       },
@@ -596,7 +591,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.service.updateCompanyUserNew(payload).subscribe({
       next: (res) => {
         if (res?.success) {
-          // Check if location was changed and refresh data
           const currentCityID = this.basicDetailsFormGroup.value.cityID;
           const currentStateID = this.basicDetailsFormGroup.value.stateID;
           const currentCountryID = this.basicDetailsFormGroup.value.countryID;
@@ -605,14 +599,12 @@ export class ViewUserProfileComponent implements AfterViewInit {
             currentStateID !== this.fetchedData?.stateID ||
             currentCountryID !== this.fetchedData?.countryID
           );
-          
           if (wasLocationChanged) {
             this.loadingService.hideLoading();
             this.fetchUserData(undefined, true);
           } else {
             this.loadingService.hideLoading();
           }
-          
           this.basicDetailsFormGroup.markAsPristine();
           this.skillsFormArray?.markAsPristine();
           this.isImageChanged = false;
@@ -690,11 +682,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
       return;
     }
     const locationID = this.basicDetailsFormGroup.get('locationID')?.value;
-    // Store original location values before update
     const originalCityID = this.fetchedData?.cityID;
     const originalStateID = this.fetchedData?.stateID;
     const originalCountryID = this.fetchedData?.countryID;
-    
     if (locationID && typeof locationID === 'string' && locationID.includes('-')) {
       this.onLocationChange(locationID);
     } else if (locationID && typeof locationID === 'object' && (locationID as any).id) {
@@ -716,13 +706,11 @@ export class ViewUserProfileComponent implements AfterViewInit {
     if (this.skillsFormArray?.dirty) {
       this.fetchedData.userSkills = this.getSkillsFromFormArray();
     }
-    
     const wasLocationChanged = (
       this.fetchedData.cityID !== originalCityID ||
       this.fetchedData.stateID !== originalStateID ||
       this.fetchedData.countryID !== originalCountryID
     );
-    
     this.visible = false;
     this.loadingService.showLoading();
     let temp = this.preparePayload();
@@ -734,7 +722,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
         } else {
           this.loadingService.hideLoading();
         }
-        
         this.toastService.add({
           severity: 'success',
           summary: 'Profile Update',
@@ -1174,17 +1161,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
     let formObject = { ...this.filterForm.value }
     formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null ? [] : [ this.filterForm.value.interviewType ]
     formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null ? [] : [ this.filterForm.value.interviewRound ]
-
     let interviewStatusValue = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [ this.filterForm.value.interviewStatus ]
     formObject.interviewStatus = interviewStatusValue
-
     formObject.userID = this.loginData.userID
-
     this.jobPostService.getInterviews(formObject).subscribe({
       next: (data: any) => {
         this.paginationArray = []
         let allInterviews = data.data.interviewSearchData || [];
-
         if (formObject.interviewStatus && formObject.interviewStatus.length > 0 &&
           formObject.interviewStatus[ 0 ] === 'Rescheduled' && allInterviews.length === 0) {
           const allDataPayload = { ...formObject, interviewStatus: [] };
@@ -1212,7 +1195,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
           });
           return;
         }
-
         this.interviewsList = allInterviews;
         this.totalRecords = data.data.totalRecords;
         for (let i = 1; i <= data.data.totalPages; i++) {
@@ -1362,8 +1344,14 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
   setValue(e: any, formControl: AbstractControl | any, index?: any) {
     setTimeout(() => {
-      formControl?.setValue(e.target.valueAsNumber)
-    }, 100)
+      formControl?.setValue(e.target.valueAsNumber);
+      this.changeDetectorRef.detectChanges();
+    }, 100);
+  }
+  onExperienceInputChange(skillIndex: number, field: 'yearsOfExperience' | 'monthsOfExperience') {
+    setTimeout(() => {
+      this.changeDetectorRef.detectChanges();
+    }, 150);
   }
   changeIndex(index: any) {
     this.activeTabIndex = index.index
@@ -1416,7 +1404,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
   private calculateProfilePercentageForPayload(payload: any): number {
     let completedFields = 0;
     let totalFields = 0;
-    
     if (payload) {
       totalFields += 7;
       if (payload.firstName) completedFields++;
@@ -1433,7 +1420,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
     if (payload.cityID) completedFields++;
     if (payload.stateID) completedFields++;
     if (payload.countryID) completedFields++;
-    
     return totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
   }
   getProgressOffset(): number {
@@ -1465,18 +1451,14 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
   getStatusDisplayName(statusName: any): string {
     if (!statusName) return '';
-
     const statusStr = String(statusName).trim();
-
     if (statusStr === 'Rescheduled' || statusStr === 'Reschedule') {
       return 'Rescheduled';
     }
-
     const statusLower = statusStr.toLowerCase().replace(/\s+/g, '').replace(/-/g, '');
     if (statusLower === 'rescheduled' || statusLower === 'reschedule' || statusStr.toLowerCase().includes('reschedule')) {
       return 'Rescheduled';
     }
-
     switch (statusStr) {
       case 'AppShortlisted':
       case 'Shortlisted':
@@ -1637,13 +1619,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
     }
   }
   onSkillChange(event: any, index: number) {
-    // hb-skill-dropdown emits full skill object with skillID and skillName
     if (event && event.skillID) {
       const formArray = this.skillsFormArray;
       if (formArray && formArray.at(index)) {
         const skillControl = formArray.at(index);
         skillControl.get('skillID')?.setValue(event.skillID.toString());
         skillControl.get('skillName')?.setValue(event.skillName || '');
+        this.changeDetectorRef.detectChanges();
       }
     }
   }
@@ -1851,14 +1833,26 @@ export class ViewUserProfileComponent implements AfterViewInit {
       this.closeDobModal();
     }
   }
+  private skillsValueChangesSubscription?: Subscription;
   openSkillsModal(): void {
     this.skillsModalVisible = true;
     this.initializeSkillsFormArray();
     this.removeDuplicateSkillsFromFormArray();
     this.skillsFormArray.markAsPristine();
+    if (this.skillsValueChangesSubscription) {
+      this.skillsValueChangesSubscription.unsubscribe();
+    }
+    this.skillsValueChangesSubscription = this.skillsFormArray.valueChanges
+      .pipe(debounceTime(200))
+      .subscribe(() => {
+      });
   }
   closeSkillsModal(): void {
     this.skillsModalVisible = false;
+    if (this.skillsValueChangesSubscription) {
+      this.skillsValueChangesSubscription.unsubscribe();
+      this.skillsValueChangesSubscription = undefined;
+    }
     this.skillsFormArray.clear();
     this.skillsFormArray.markAsPristine();
   }
@@ -1888,6 +1882,52 @@ export class ViewUserProfileComponent implements AfterViewInit {
         life: 3000
       });
     }
+  }
+  disableSkillsSaveButton(): boolean {
+    const formArray = this.skillsFormArray;
+    if (!formArray || formArray.length === 0) {
+      return true;
+    }
+    let hasValidRow = false;
+    let hasInvalidRow = false;
+    let hasEmptyRow = false;
+    for (let i = 0; i < formArray.length; i++) {
+      const skillGroup = formArray.at(i) as FormGroup;
+      const skillID = skillGroup.get('skillID')?.value;
+      const skillName = skillGroup.get('skillName')?.value;
+      const yearsOfExperience = Number(skillGroup.get('yearsOfExperience')?.value ?? 0);
+      const monthsOfExperience = Number(skillGroup.get('monthsOfExperience')?.value ?? 0);
+      const hasSkillID = !!(skillID && skillID.toString().trim() !== '');
+      const hasSkillName = !!(skillName && skillName.toString().trim() !== '');
+      const hasSkill = hasSkillID || hasSkillName;
+      if (!hasSkill) {
+        hasEmptyRow = true;
+      } else {
+        if (yearsOfExperience > 0 || monthsOfExperience > 0) {
+          hasValidRow = true;
+        } else {
+          hasInvalidRow = true;
+        }
+      }
+    }
+    const shouldDisable = !hasValidRow || hasInvalidRow || hasEmptyRow;
+    return shouldDisable;
+  }
+  shouldHighlightYearsField(skillIndex: number): boolean {
+    const formArray = this.skillsFormArray;
+    if (!formArray || skillIndex >= formArray.length) {
+      return false;
+    }
+    const skillGroup = formArray.at(skillIndex) as FormGroup;
+    const skillID = skillGroup.get('skillID')?.value;
+    const skillName = skillGroup.get('skillName')?.value;
+    const yearsOfExperience = Number(skillGroup.get('yearsOfExperience')?.value ?? 0);
+    const monthsOfExperience = Number(skillGroup.get('monthsOfExperience')?.value ?? 0);
+    const hasSkillID = !!(skillID && skillID.toString().trim() !== '');
+    const hasSkillName = !!(skillName && skillName.toString().trim() !== '');
+    const hasSkill = hasSkillID || hasSkillName;
+    const shouldHighlight = hasSkill && yearsOfExperience === 0 && monthsOfExperience === 0;
+    return shouldHighlight;
   }
   saveSkills(): void {
     if (this.skillsFormArray.valid) {
@@ -1997,7 +2037,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
             }
             this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills));
           }
-          // After successful location update, call getCompanyUser to refresh data
           if (fieldName === 'location') {
             this.loadingService.hideLoading();
             this.fetchUserData(undefined, true);
@@ -2111,7 +2150,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
       }
     });
   }
-
   private ensureSkillNamesArePopulated(skills: any[]): any[] {
     return skills.map((skill: any) => {
       if (skill.skillName && skill.skillName.trim() !== '') {

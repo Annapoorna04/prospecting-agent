@@ -489,14 +489,17 @@
                      </div>
                      <div class="skill-field skill-field-flex">
                         <input type="number" [formControl]="getSkillFormControl(skill, 'yearsOfExperience')"
-                           class="form-input skill-experience-input" appNumberRange [range]="'yearexperience'" [min]="0"
-                           [max]="80" (keypress)="setValue($event, skill.get('yearsOfExperience'))" placeholder="Years">
+                           class="form-input skill-experience-input"
+                           [ngClass]="{'error-field': shouldHighlightYearsField(skillIndex)}" appNumberRange
+                           [range]="'yearexperience'" [min]="0" [max]="80"
+                           (keypress)="setValue($event, skill.get('yearsOfExperience'))"
+                           (input)="onExperienceInputChange(skillIndex, 'yearsOfExperience')" placeholder="Years">
                      </div>
                      <div class="skill-field skill-field-flex">
                         <input type="number" [formControl]="getSkillFormControl(skill, 'monthsOfExperience')"
                            class="form-input skill-experience-input" appNumberRange [range]="'monthexperience'"
                            [min]="0" [max]="11" (keypress)="setValue($event, skill.get('monthsOfExperience'))"
-                           placeholder="Months">
+                           (input)="onExperienceInputChange(skillIndex, 'monthsOfExperience')" placeholder="Months">
                      </div>
                      <div class="skill-field checkbox-field skill-field-flex">
                         <label class="primary-checkbox">
@@ -518,7 +521,9 @@
          </form>
          <div class="popup-footer popup-footer-no-shrink">
             <button type="button" class="btn-cancel" (click)="closeSkillsModal()">Cancel</button>
-            <button type="button" class="btn-update" (click)="saveSkills()">Save</button>
+            <button type="button" class="btn-update" (click)="saveSkills()" [disabled]="disableSkillsSaveButton()">
+               Save
+            </button>
          </div>
       </div>
    </p-dialog>
