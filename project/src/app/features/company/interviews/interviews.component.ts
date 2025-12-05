@@ -44,6 +44,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   statusTemp: any = null
   typesTemp: any = null
   interviewList: InterviewSchedule[] = []
+  isLoading: boolean = false;
   isChecked = false;
   dateOption: string = 'range';
   pageSize: any = 10
@@ -683,6 +684,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
     this.isFetchingInterviews = true;
+    this.isLoading = true;
     this.loader.showLoading()
     if (this.isSpecial) {
       this.filterForm.value.IsSpecialRound = true
@@ -754,6 +756,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         });
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.rows = this.filterForm.value.pageSize || 10;
+        this.isLoading = false;
         this.loader.hideLoading()
         this.isFetchingInterviews = false;
         if (this.showSubTabs && !this.isFetchingCounts) {
@@ -770,6 +773,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           summary: 'User list',
           life: 3000
         });
+        this.isLoading = false;
         this.loader.hideLoading()
         this.isFetchingInterviews = false;
       }

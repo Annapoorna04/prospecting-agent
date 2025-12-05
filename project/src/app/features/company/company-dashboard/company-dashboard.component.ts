@@ -30,6 +30,7 @@ import { PostJobService } from '../job-post/post-job.service';
 export class CompanyDashboardComponent implements OnInit {
   isMobileView: boolean = false;
   hasAnyData: boolean = false;
+  isInitialLoading: boolean = true;
 
   @ViewChild("mainFilterDiv") mainFilterDiv !: ElementRef;
 
@@ -316,6 +317,7 @@ export class CompanyDashboardComponent implements OnInit {
     this.loaderService.showLoading();
     this.childComponentsLoading = 0; 
     this.mainDashboardLoaded = false; // Reset main dashboard loaded flag
+    this.isInitialLoading = true; // Set loading flag
     
     
     setTimeout(() => {
@@ -323,6 +325,7 @@ export class CompanyDashboardComponent implements OnInit {
         this.loaderService.hideLoading();
         this.childComponentsLoading = 0;
         this.mainDashboardLoaded = true;
+        this.isInitialLoading = false;
       }
     }, 10000);
     
@@ -368,7 +371,7 @@ export class CompanyDashboardComponent implements OnInit {
           next: (gd: any) => {
             this.graphData = gd.data
             this.mainDashboardLoaded = true; 
-           
+            this.isInitialLoading = false; // Data loaded, stop showing loading state
             
             if (this.childComponentsLoading === 0) {
               this.loaderService.hideLoading();
@@ -386,6 +389,7 @@ export class CompanyDashboardComponent implements OnInit {
           },
           error: (err: any) => {
             this.loaderService.hideLoading();
+            this.isInitialLoading = false; // Error occurred, stop showing loading state
             let error: any = sessionStorage.getItem('errorMassage')
             this.toastService.add({
               severity: 'error',
@@ -398,6 +402,7 @@ export class CompanyDashboardComponent implements OnInit {
       },
       error: (err: any) => {
         this.loaderService.hideLoading();
+        this.isInitialLoading = false; // Error occurred, stop showing loading state
         let error: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',

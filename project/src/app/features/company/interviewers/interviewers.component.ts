@@ -26,6 +26,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   paginationArray: any[] = []
   displayMinExperience: any;
   displayMaxExperience: any;
+  isLoading: boolean = false;
   pageSize: any = 10
   pageSizeList = [
     { value: 10 },
@@ -239,6 +240,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     this.experienceRange = [ 0, 100 ];
   }
   fetchAllInterviewers() {
+    this.isLoading = true;
     this.loader.showLoading()
     const payload = { ...this.filterForm.value };
     
@@ -258,9 +260,11 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
+        this.isLoading = false;
         this.loader.hideLoading()
       },
       error: (err: any) => {
+        this.isLoading = false;
         this.loader.hideLoading()
       }
     })

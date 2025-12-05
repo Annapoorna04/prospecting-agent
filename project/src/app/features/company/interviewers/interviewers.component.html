@@ -42,11 +42,15 @@
                         </div>
                     </div>
                     <div style="display: flex;flex-direction: column;gap: 10px;">
-                        <div *ngIf="candidateList?.length == 0" style="text-align: center;margin-top: 20px;">
+                        <div *ngIf="isLoading" style="text-align: center;margin-top: 20px;">
+                            <div style="font-size: 16px; color: #666;">Loading data...</div>
+                        </div>
+
+                        <div *ngIf="!isLoading && candidateList?.length == 0" style="text-align: center;margin-top: 20px;">
                             No Data Found.
                         </div>
 
-                        <div *ngIf="candidateList.length > 0"
+                        <div *ngIf="!isLoading && candidateList.length > 0"
                             style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
 
                             <div *ngFor="let appliedListData of candidateList"

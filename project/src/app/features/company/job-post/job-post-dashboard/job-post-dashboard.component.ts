@@ -40,6 +40,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   closeJobForm: any;
   today = new Date();
   jobList: any[] = [];
+  isLoading: boolean = false;
   pageSizeOption: any[] = [
     { name: 10, value: 10 },
     { name: 20, value: 20 },
@@ -365,6 +366,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.searchPostedBy = '';
   }
   getJobs() {
+    this.isLoading = true;
     this.loadingService.showLoading();
     let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
     if (ind != -1 && !this.filterParams.status.includes("ACTIVE")) {
@@ -465,7 +467,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             }
           });
           this.jobList = jobData
+          this.isLoading = false;
         } else {
+          this.isLoading = false;
           this.loadingService.hideLoading();
           this.toastService.add({
             summary: 'Error - Jobs Dashboard',
@@ -475,6 +479,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         }
       },
       error: (response: any) => {
+        this.isLoading = false;
         this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Error - Jobs Dashboard',

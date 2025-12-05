@@ -53,10 +53,16 @@
                   </div>
                </div>
             </div>
-            <div *ngIf="!jobList?.length" class="mb-3 mt-3 nodata">
+            <div *ngIf="isLoading" class="mb-3 mt-3 nodata">
+               <div style="font-size: 16px; color: #666;">Loading data...</div>
+            </div>
+
+            <div *ngIf="!isLoading && !jobList?.length" class="mb-3 mt-3 nodata">
                No Data Found.
             </div>
-            <div *ngFor="let data of jobList;" class="tile job-card-layout" style="position:relative;">
+
+            <ng-container *ngIf="!isLoading">
+               <div *ngFor="let data of jobList;" class="tile job-card-layout" style="position:relative;">
                <div class="d-flex flex-row justify-content-between align-items-start w-100" style="gap: 0;">
                   <!-- Left: Title, code, meta info, share -->
                   <div class="job-card-left flex-grow-1" style="min-width: 0;">
@@ -161,7 +167,8 @@
 
                </div>
             </div>
-            <div class="d-flex justify-content-center mb-2">
+            </ng-container>
+            <div class="d-flex justify-content-center mb-2" *ngIf="!isLoading">
                <app-custom-pagination [currentPage]="jobDashboardResponse?.currentPage || filterParams.pageOffSet"
                   [totalPages]="jobDashboardResponse?.totalPages" (pageChange)="newPage($event)" style="width: 100%;">
                </app-custom-pagination>
