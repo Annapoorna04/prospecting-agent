@@ -853,6 +853,7 @@ export class PostJobService {
     mappedData.jobDescription = copilotResponse.description || '';
     mappedData.compensationMin = copilotResponse.minPay || 0;
     mappedData.compensationMax = copilotResponse.maxPay || copilotResponse.minPay || 0;
+    mappedData.currency = this.normalizeCurrencyValue(copilotResponse.currency) || CurrencyCode.USD;
     mappedData.payScalePeriod = copilotResponse.payScalePeriod || 1;
     mappedData.joiningPeriod = copilotResponse.joiningPeriod || null;
     mappedData.interviewRound = copilotResponse.rounds || 0;
@@ -1048,15 +1049,13 @@ export class PostJobService {
    * Maps work mode from API response to form value
    */
   private mapWorkModeFromResponse(modeOfWork: number, masterData: any): number {
-    // modeOfWork: 2 typically means Remote, 1 means Onsite
+    // modeOfWork mapping: 1=Onsite, 2=Remote, 3=Hybrid, 4=Others
     // Map directly to enum values
-    if (modeOfWork === 2) {
-      return 2; // Remote
-    } else if (modeOfWork === 1) {
-      return 1; // Onsite
+    if (modeOfWork === 1 || modeOfWork === 2 || modeOfWork === 3 || modeOfWork === 4) {
+      return modeOfWork;
     }
     
-    return 1; // Default to Onsite
+    return 1; // Default to Onsite if invalid value
   }
 
   /**
