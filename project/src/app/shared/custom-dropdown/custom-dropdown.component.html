@@ -1,4 +1,6 @@
-<div class="custom-dropdown" [ngClass]="[customClass, searchable ? 'searchable' : '', error ? 'error' : '', disabled ? 'disabled' : '']" [class.active]="isDropdownOpen">
+<div class="custom-dropdown"
+    [ngClass]="[customClass, searchable ? 'searchable' : '', error ? 'error' : '', disabled ? 'disabled' : '']"
+    [class.active]="isDropdownOpen">
     <div class="selected-option" *ngIf="!searchable" (click)="toggleDropdown()" [class.disabled]="disabled">
         <span [class.selected]="selectedObject">{{ selectedObject ? selectedObject[optionLabel] : placeholder }}</span>
         <i class="dropdown-arrow"></i>
@@ -6,21 +8,27 @@
     <div class="selected-option" *ngIf="searchable">
         <input type="text" class="dropdown-search-input" [placeholder]="placeholder" [(ngModel)]="searchText"
             (focus)="openDropdownOnInput()" (input)="onInputChange($event)" (keydown)="onSearchKeydown($event)"
-            (paste)="onPaste($event)" (blur)="onInputBlur()" autocomplete="off" [disabled]="disabled" [maxlength]="maxlength" 
-            data-lpignore="true" data-form-type="other" />
+            (paste)="onPaste($event)" (blur)="onInputBlur()" autocomplete="off" [disabled]="disabled"
+            [maxlength]="maxlength" data-lpignore="true" data-form-type="other" />
         <i class="dropdown-arrow" (mousedown)="toggleDropdown()"></i>
     </div>
     <div class="dropdown-menu" [class.show]="isDropdownOpen">
-        <div class="options-container" [style.max-height]="filteredOptions.length > 10 ? '250px' : 'auto'" [style.overflow-y]="filteredOptions.length > 10 ? 'auto' : 'visible'">
-            <div class="option" *ngFor="let option of filteredOptions; let i = index; trackBy: trackByOption"
+        <div class="options-container" [style.max-height]="displayedOptions.length > 10 ? '250px' : 'auto'"
+            [style.overflow-y]="displayedOptions.length > 10 ? 'auto' : 'visible'">
+            <div class="option" *ngFor="let option of displayedOptions; let i = index; trackBy: trackByOption"
                 (mousedown)="selectOption(option); $event.stopPropagation()"
                 [ngClass]="{'selected': isSelected(option), 'highlighted': i === highlightedOptionIndex, 'disabled': disabled}">
                 <ng-container *ngIf="multiSelect">
-                    <input type="checkbox" [checked]="isSelected(option)" (click)="$event.stopPropagation()" [disabled]="disabled" />
+                    <input type="checkbox" [checked]="isSelected(option)" (click)="$event.stopPropagation()"
+                        [disabled]="disabled" />
                 </ng-container>
                 <span>{{ option[optionLabel] }}</span>
                 <img *ngIf="showCheckmark && isSelected(option) && !multiSelect"
                     src="../../../../assets/images-v2/check.svg" alt="Selected" class="check-mark">
+            </div>
+            <div class="option more-results" *ngIf="hasMoreResults" [class.disabled]="true">
+                <span style="font-style: italic; color: #666;">Showing {{ displayedOptions.length }} of {{
+                    filteredOptions.length }} results. Type more to narrow down.</span>
             </div>
             <div class="option add-new" *ngIf="allowAddNew && searchText && !isSearchTextInOptions()"
                 (mousedown)="addNewValue(); $event.stopPropagation()" [class.disabled]="disabled">

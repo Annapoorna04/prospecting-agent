@@ -4,11 +4,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-
 @Component({
   selector: 'app-custom-dropdown',
   templateUrl: './custom-dropdown.component.html',
-  styleUrls: ['./custom-dropdown.component.scss'],
+  styleUrls: [ './custom-dropdown.component.scss' ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -34,75 +33,72 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   @Input() disabled: boolean = false;
   @Input() maxlength: number | null = null;
   @Input() inputValidation: 'months' | 'years' | null = null;
+  @Input() maxVisibleOptions: number | null = 100;
   @Output() selectionChange = new EventEmitter<any>();
   @Output() newValue = new EventEmitter<any>();
   @Output() searchChange = new EventEmitter<string>();
-
   isDropdownOpen = false;
   searchText: string = '';
   filteredOptions: any[] = [];
+  displayedOptions: any[] = [];
+  hasMoreResults: boolean = false;
   private clickListener: (() => void) | null = null;
   private onChange: any = () => { };
   private onTouched: any = () => { };
   isDisabled = false;
   highlightedOptionIndex: number = -1;
   private searchSubject = new Subject<string>();
-
+  private userClearedField: boolean = false;
   constructor(private elRef: ElementRef, private renderer: Renderer2) { }
-
   ngOnInit(): void {
-    this.filteredOptions = [...this.options];
-    if (!this.searchText && this.selectedObject) {
-      this.searchText = this.selectedObject[this.optionLabel];
+    this.filteredOptions = [ ...this.options ];
+    if (this.maxVisibleOptions && this.maxVisibleOptions > 0 && this.filteredOptions.length > this.maxVisibleOptions) {
+      this.displayedOptions = this.filteredOptions.slice(0, this.maxVisibleOptions);
+      this.hasMoreResults = true;
+    } else {
+      this.displayedOptions = [ ...this.filteredOptions ];
+      this.hasMoreResults = false;
     }
-    
-    // Setup debounced search for better performance
+    if (!this.searchText && this.selectedObject) {
+      this.searchText = this.selectedObject[ this.optionLabel ];
+    }
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()
     ).subscribe(searchText => {
       this.searchText = searchText;
       this.filterOptions();
-      // Emit search change event for parent component to handle API calls
       if (this.searchable && !this.inputValidation) {
         this.searchChange.emit(searchText);
       }
     });
   }
-
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['options']) {
-      // Only reset filtered options if there's no search text
+    if (changes[ 'options' ]) {
       if (!this.searchText) {
-        this.filteredOptions = [...this.options];
+        this.filteredOptions = [ ...this.options ];
+        this.displayedOptions = [ ...this.options ];
       } else {
-        // Re-filter with current search text
         this.filterOptions();
       }
     }
-    
-    // Handle selectedOption changes - this is crucial for searchable dropdowns
-    if (changes['selectedOption']) {
-      if (this.selectedObject && this.searchable) {
-        // For searchable dropdowns, update the searchText to show the selected value
-        this.searchText = this.selectedObject[this.optionLabel];
+    if (changes[ 'selectedOption' ]) {
+      if (this.selectedObject && this.searchable && !this.userClearedField) {
+        this.searchText = this.selectedObject[ this.optionLabel ];
+      } else if (!this.selectedObject || this.selectedObject === null) {
+        this.userClearedField = false;
       }
     }
-    
-    // Handle both selectedOption and options changes
-    if ((changes['selectedOption'] || changes['options']) && !this.searchText && this.selectedObject) {
-      this.searchText = this.selectedObject[this.optionLabel];
+    if ((changes[ 'selectedOption' ] || changes[ 'options' ]) && !this.searchText && this.selectedObject && !this.userClearedField) {
+      this.searchText = this.selectedObject[ this.optionLabel ];
     }
   }
-
   toggleDropdown() {
     this.isDropdownOpen = !this.isDropdownOpen;
     if (this.isDropdownOpen) {
-      // For numeric inputs (years/months), clear search text to show all options when dropdown opens
       if (this.inputValidation === 'years' || this.inputValidation === 'months') {
         this.searchText = '';
       } else if (!this.searchable) {
-        // For non-searchable inputs, also clear search text
         this.searchText = '';
       }
       this.filterOptions();
@@ -111,7 +107,6 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       this.removeClickOutsideListener();
     }
   }
-
   private addClickOutsideListener() {
     if (!this.clickListener) {
       this.clickListener = this.renderer.listen('document', 'click', (event: Event) => {
@@ -122,31 +117,29 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       });
     }
   }
-
   private removeClickOutsideListener() {
     if (this.clickListener) {
       this.clickListener();
       this.clickListener = null;
     }
   }
-
   ngOnDestroy(): void {
     this.removeClickOutsideListener();
     this.searchSubject.complete();
   }
-
   writeValue(value: any): void {
     this.selectedOption = value;
-
-    // For searchable dropdowns, also update the searchText to display the selected value
     if (this.searchable && value) {
       const selectedObj = this.selectedObject;
       if (selectedObj) {
-        this.searchText = selectedObj[this.optionLabel];
-      } else if (value && typeof value === 'object' && value[this.optionLabel]) {
-        // Handle case where value is already the object with label
-        this.searchText = value[this.optionLabel];
+        this.searchText = selectedObj[ this.optionLabel ];
+        this.userClearedField = false;
+      } else if (value && typeof value === 'object' && value[ this.optionLabel ]) {
+        this.searchText = value[ this.optionLabel ];
+        this.userClearedField = false;
       }
+    } else if (!value) {
+      this.userClearedField = false;
     }
   }
   registerOnChange(fn: any): void {
@@ -158,11 +151,10 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   setDisabledState(isDisabled: boolean): void {
     this.isDisabled = isDisabled;
   }
-
   selectOption(option: any) {
     if (this.multiSelect) {
-      let selectedArr = Array.isArray(this.selectedOption) ? [...this.selectedOption] : [];
-      const value = option[this.optionValue];
+      let selectedArr = Array.isArray(this.selectedOption) ? [ ...this.selectedOption ] : [];
+      const value = option[ this.optionValue ];
       const idx = selectedArr.indexOf(value);
       if (idx > -1) {
         selectedArr.splice(idx, 1);
@@ -175,85 +167,83 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       this.selectionChange.emit(selectedArr);
       this.searchText = '';
       this.filterOptions();
-      // Keep dropdown open for multi-select
+      this.userClearedField = false;
     } else {
       this.selectedOption = option;
       this.onChange(option);
       this.onTouched();
       this.selectionChange.emit(option);
-      this.searchText = this.clearOnSelect ? '' : option[this.optionLabel];
+      this.searchText = this.clearOnSelect ? '' : option[ this.optionLabel ];
       this.filterOptions();
       this.isDropdownOpen = false;
+      this.userClearedField = false;
     }
   }
-
   filterOptions() {
     if (!this.searchText) {
-      this.filteredOptions = [...this.options];
+      this.filteredOptions = [ ...this.options ];
     } else {
       const searchLower = this.searchText.toLowerCase();
       this.filteredOptions = this.options.filter(option => {
-        const optionLabel = option[this.optionLabel] || '';
+        const optionLabel = option[ this.optionLabel ] || '';
         return optionLabel.toLowerCase().includes(searchLower);
       });
     }
-    // Reset highlight if options change
-    this.highlightedOptionIndex = this.filteredOptions.length > 0 ? 0 : -1;
+    if (this.maxVisibleOptions && this.maxVisibleOptions > 0 && this.filteredOptions.length > this.maxVisibleOptions) {
+      this.displayedOptions = this.filteredOptions.slice(0, this.maxVisibleOptions);
+      this.hasMoreResults = true;
+    } else {
+      this.displayedOptions = [ ...this.filteredOptions ];
+      this.hasMoreResults = false;
+    }
+    this.highlightedOptionIndex = this.displayedOptions.length > 0 ? 0 : -1;
   }
-
   isSelected(option: any): boolean {
     if (this.multiSelect) {
-      return Array.isArray(this.selectedOption) && this.selectedOption.includes(option[this.optionValue]);
+      return Array.isArray(this.selectedOption) && this.selectedOption.includes(option[ this.optionValue ]);
     }
     if (this.compareWith) {
       return this.compareWith(this.selectedOption, option);
     }
-    // Default comparison by value
-    return this.selectedOption?.[this.optionValue] === option[this.optionValue];
+    return this.selectedOption?.[ this.optionValue ] === option[ this.optionValue ];
   }
-
   isSearchTextInOptions(): boolean {
-    return this.options.some(option => (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase());
+    return this.options.some(option => (option[ this.optionLabel ] || '').toLowerCase() === this.searchText.toLowerCase());
   }
-
   onSearchKeydown(event: KeyboardEvent) {
-    // Handle numeric validation for years and months input
     if (this.inputValidation === 'years' || this.inputValidation === 'months') {
-      const allowedKeys = ['Backspace', 'Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'Delete'];
+      const allowedKeys = [ 'Backspace', 'Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'Delete' ];
       if (!allowedKeys.includes(event.key) && !/^\d$/.test(event.key)) {
         event.preventDefault();
         return;
       }
     }
-
     if (event.key === 'ArrowDown') {
       if (!this.isDropdownOpen) {
         this.isDropdownOpen = true;
         this.highlightedOptionIndex = 0;
-      } else if (this.filteredOptions.length > 0) {
-        this.highlightedOptionIndex = (this.highlightedOptionIndex + 1) % this.filteredOptions.length;
+      } else if (this.displayedOptions.length > 0) {
+        this.highlightedOptionIndex = (this.highlightedOptionIndex + 1) % this.displayedOptions.length;
       }
       event.preventDefault();
     } else if (event.key === 'ArrowUp') {
-      if (this.filteredOptions.length > 0) {
-        this.highlightedOptionIndex = (this.highlightedOptionIndex - 1 + this.filteredOptions.length) % this.filteredOptions.length;
+      if (this.displayedOptions.length > 0) {
+        this.highlightedOptionIndex = (this.highlightedOptionIndex - 1 + this.displayedOptions.length) % this.displayedOptions.length;
       }
       event.preventDefault();
     } else if (event.key === 'Enter') {
-      if (this.isDropdownOpen && this.highlightedOptionIndex >= 0 && this.highlightedOptionIndex < this.filteredOptions.length) {
-        this.selectOption(this.filteredOptions[this.highlightedOptionIndex]);
+      if (this.isDropdownOpen && this.highlightedOptionIndex >= 0 && this.highlightedOptionIndex < this.displayedOptions.length) {
+        this.selectOption(this.displayedOptions[ this.highlightedOptionIndex ]);
         event.preventDefault();
       } else if (this.searchText && this.isSearchTextInOptions()) {
-        // If the typed text matches an option, select that option
-        const matchingOption = this.options.find(option => 
-          (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase()
+        const matchingOption = this.options.find(option =>
+          (option[ this.optionLabel ] || '').toLowerCase() === this.searchText.toLowerCase()
         );
         if (matchingOption) {
           this.selectOption(matchingOption);
         }
         event.preventDefault();
       } else if (this.searchText && !this.isSearchTextInOptions()) {
-        // If the typed text doesn't match any option, clear it and mark as invalid
         this.searchText = '';
         this.selectedOption = null;
         this.onChange(null);
@@ -262,25 +252,21 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       }
     }
   }
-
   onSearchBlur() {
     if (this.searchText && this.isSearchTextInOptions()) {
-      // If the typed text matches an option, select that option
-      const matchingOption = this.options.find(option => 
-        (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase()
+      const matchingOption = this.options.find(option =>
+        (option[ this.optionLabel ] || '').toLowerCase() === this.searchText.toLowerCase()
       );
       if (matchingOption) {
         this.selectOption(matchingOption);
       }
     } else if (this.searchText && !this.isSearchTextInOptions()) {
-      // If the typed text doesn't match any option, clear it and mark as invalid
       this.searchText = '';
       this.selectedOption = null;
       this.onChange(null);
       this.onTouched();
     }
   }
-
   addNewValue() {
     const newValue = { label: this.searchText, value: this.searchText, isNew: true };
     this.selectionChange.emit(newValue);
@@ -288,63 +274,58 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     this.searchText = '';
     this.filterOptions();
   }
-
   get selectedObject() {
     if (this.selectedOption && typeof this.selectedOption === 'object') {
       return this.selectedOption;
     }
-    let found = this.options.find(opt => opt[this.optionValue] === this.selectedOption);
+    let found = this.options.find(opt => opt[ this.optionValue ] === this.selectedOption);
     if (!found && this.selectedOption !== null && this.selectedOption !== undefined) {
       found = this.options.find(opt => {
-        const optValue = opt[this.optionValue];
+        const optValue = opt[ this.optionValue ];
         const selectedValue = this.selectedOption;
         return optValue == selectedValue || String(optValue) === String(selectedValue) || Number(optValue) === Number(selectedValue);
       });
     }
-
     return found || null;
   }
-
   openDropdownOnInput() {
     this.isDropdownOpen = true;
     this.filterOptions();
     this.highlightedOptionIndex = -1;
   }
-
   onInputBlur() {
     setTimeout(() => {
       this.isDropdownOpen = false;
       this.onTouched();
-      
-      // If the typed text matches an option, select that option
       if (this.searchText && this.isSearchTextInOptions()) {
-        const matchingOption = this.options.find(option => 
-          (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase()
+        const matchingOption = this.options.find(option =>
+          (option[ this.optionLabel ] || '').toLowerCase() === this.searchText.toLowerCase()
         );
         if (matchingOption) {
           this.selectOption(matchingOption);
+          this.userClearedField = false;
         }
       } else if (this.searchText && !this.isSearchTextInOptions()) {
-        // If the typed text doesn't match any option, clear it and mark as invalid
         this.searchText = '';
         this.selectedOption = null;
         this.onChange(null);
         this.onTouched();
+        this.userClearedField = true;
       } else {
-        // For numeric inputs, restore the selected value in the input field
         if ((this.inputValidation === 'years' || this.inputValidation === 'months') && this.selectedObject) {
-          this.searchText = this.selectedObject[this.optionLabel];
+          this.searchText = this.selectedObject[ this.optionLabel ];
+          this.userClearedField = false;
+        } else if (this.userClearedField || !this.searchText) {
+          this.selectedOption = null;
+          this.onChange(null);
+          this.userClearedField = true;
         }
       }
     }, 150);
   }
-
   validateInput(value: string): string {
     if (this.inputValidation === 'months') {
-      // Only allow numeric values for months
       const numericValue = value.replace(/[^0-9]/g, '');
-
-      // Handle leading zero case - if first digit is 0 and user types another digit, replace 0
       if (numericValue.length > 1 && numericValue.startsWith('0')) {
         const withoutLeadingZero = numericValue.substring(1);
         const numValue = parseInt(withoutLeadingZero, 10);
@@ -352,7 +333,6 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
           return withoutLeadingZero;
         }
       }
-
       const numValue = parseInt(numericValue, 10);
       if (isNaN(numValue) || numValue < 0 || numValue > 11) {
         return '';
@@ -360,10 +340,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       return numericValue;
     }
     if (this.inputValidation === 'years') {
-      // Only allow numeric values for years
       const numericValue = value.replace(/[^0-9]/g, '');
-
-      // Handle leading zero case - if first digit is 0 and user types another digit, replace 0
       if (numericValue.length > 1 && numericValue.startsWith('0')) {
         const withoutLeadingZero = numericValue.substring(1);
         const numValue = parseInt(withoutLeadingZero, 10);
@@ -371,7 +348,6 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
           return withoutLeadingZero;
         }
       }
-
       const numValue = parseInt(numericValue, 10);
       if (isNaN(numValue) || numValue < 0 || numValue > 100) {
         return '';
@@ -380,26 +356,24 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     }
     return value;
   }
-
   onInputChange(event: any) {
     const inputValue = event.target.value;
-
-    // Only apply validation for numeric inputs (years/months)
+    if (!inputValue || inputValue.trim() === '') {
+      this.userClearedField = true;
+    } else {
+      this.userClearedField = false;
+    }
     if (this.inputValidation === 'years' || this.inputValidation === 'months') {
       const validatedValue = this.validateInput(inputValue);
-
       if (validatedValue !== inputValue) {
         this.searchText = validatedValue;
         event.target.value = validatedValue;
       }
-      // For numeric inputs, filter immediately
       this.filterOptions();
     } else {
-      // For text inputs (like skills), use debounced search for better performance
       this.searchSubject.next(inputValue);
     }
   }
-
   onPaste(event: ClipboardEvent) {
     if (this.inputValidation === 'years' || this.inputValidation === 'months') {
       const pastedInput = event.clipboardData?.getData('text') || '';
@@ -408,8 +382,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       }
     }
   }
-
   trackByOption(index: number, option: any): any {
-    return option[this.optionValue] || index;
+    return option[ this.optionValue ] || index;
   }
-} 
+}

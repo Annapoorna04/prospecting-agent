@@ -483,7 +483,7 @@ export class PostJobComponent implements OnInit {
           const existingSkillIDs = new Set(this.skillOptions.map((s: any) => s.skillID));
           const newSkills = skillsFromResponse.filter((s: any) => !existingSkillIDs.has(s.skillID));
           if (newSkills.length > 0) {
-            this.skillOptions = [...this.skillOptions, ...newSkills];
+            this.skillOptions = [ ...this.skillOptions, ...newSkills ];
           }
           const requiredISkills = (this.requiredListSkills || []).map((s: any) => {
             const skillNameFromResponse = s.skill?.skillName || s.skillName;
@@ -494,26 +494,26 @@ export class PostJobComponent implements OnInit {
               experience: s.yearsOfExperience || 0,
             };
           });
-            this.reqSkillSelectionList = this.mapISkillsToSkillRows(requiredISkills);
-            this.desiredListSKills = res?.data.jobPostSkills?.filter(
-              (data: IJobPostSkill) => data?.isRequired === false
-            );
-            const desiredISkills = (this.desiredListSKills || []).map((s: any) => {
-              const skillNameFromResponse = s.skill?.skillName || s.skillName;
-              const skillObj = this.skillOptions.find((sk: any) => sk.skillID === s.skillID);
-              return {
-                skillID: s.skillID,
-                skillName: skillNameFromResponse || (skillObj ? skillObj.skillName : ''),
-                experience: s.yearsOfExperience || 0,
-              };
-            });
-            this.desSkillSelectionList = this.mapISkillsToSkillRows(desiredISkills);
-            const maxSelectionOrder1 = Math.max(
-              ...this.reqSkillSelectionList.map(row => row.selectionOrder || 0),
-              ...this.desSkillSelectionList.map(row => row.selectionOrder || 0),
-              0
-            );
-            this.globalSkillSelectionOrder = maxSelectionOrder1;
+          this.reqSkillSelectionList = this.mapISkillsToSkillRows(requiredISkills);
+          this.desiredListSKills = res?.data.jobPostSkills?.filter(
+            (data: IJobPostSkill) => data?.isRequired === false
+          );
+          const desiredISkills = (this.desiredListSKills || []).map((s: any) => {
+            const skillNameFromResponse = s.skill?.skillName || s.skillName;
+            const skillObj = this.skillOptions.find((sk: any) => sk.skillID === s.skillID);
+            return {
+              skillID: s.skillID,
+              skillName: skillNameFromResponse || (skillObj ? skillObj.skillName : ''),
+              experience: s.yearsOfExperience || 0,
+            };
+          });
+          this.desSkillSelectionList = this.mapISkillsToSkillRows(desiredISkills);
+          const maxSelectionOrder1 = Math.max(
+            ...this.reqSkillSelectionList.map(row => row.selectionOrder || 0),
+            ...this.desSkillSelectionList.map(row => row.selectionOrder || 0),
+            0
+          );
+          this.globalSkillSelectionOrder = maxSelectionOrder1;
           this.jobPostFormGroup.patchValue({
             requiredSkills: null,
             desiredSkills: null,
@@ -2082,11 +2082,11 @@ export class PostJobComponent implements OnInit {
       );
       if (alreadyExists) {
         const existingSkill = this.skillOptions.find(
-          (skill: { skillName: string; skillID: number }) => 
+          (skill: { skillName: string; skillID: number }) =>
             skill.skillName.toLowerCase() === lowerSearched
         );
         if (existingSkill) {
-          this.relevantSkillsForRoundArray.controls[index].get('skillID')?.setValue(existingSkill.skillID);
+          this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(existingSkill.skillID);
         }
         return resolve();
       }
@@ -2105,7 +2105,7 @@ export class PostJobComponent implements OnInit {
             };
             this.skillOptions.push(tempSkill);
             this.allSkills.push(tempSkill);
-            this.relevantSkillsForRoundArray.controls[index].get('skillID')?.setValue(tempSkill.skillID);
+            this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(tempSkill.skillID);
             this.loadingService.hideLoading();
             resolve();
           } else {
@@ -4857,13 +4857,13 @@ export class PostJobComponent implements OnInit {
       if (!relevantSkills || relevantSkills.length === 0) {
         return true;
       }
-      const hasValidSkill = relevantSkills.some((skill: any) => 
+      const hasValidSkill = relevantSkills.some((skill: any) =>
         skill.skillID && skill.requiredExperience && skill.requiredExperience > 0
       );
       if (!hasValidSkill) {
         return true;
       }
-      const hasIncompleteSkill = relevantSkills.some((skill: any) => 
+      const hasIncompleteSkill = relevantSkills.some((skill: any) =>
         (!skill.skillID || !skill.requiredExperience || skill.requiredExperience <= 0) &&
         (skill.skillID || skill.requiredExperience)
       );
