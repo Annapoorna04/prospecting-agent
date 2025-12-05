@@ -301,6 +301,11 @@ export class CandidateDetailsComponent implements OnInit {
   checkmarkStep: number = 0;
   resumeParsingCompleted = false;
   isFadingOut = false;
+  private animationCompleted: boolean = false;
+  showLoadingScreen = false;
+  loadingScreenMessage = 'Preparing form data, please wait...';
+  loadingScreenProgress = 0;
+  private loadingScreenTimer: any;
   ngOnInit() {
     if (this.router.url.includes('candidate-dashboard')) {
       return;
@@ -596,64 +601,194 @@ export class CandidateDetailsComponent implements OnInit {
   }
   startParsingAnimation(): void {
     if (this.animationTimer) clearInterval(this.animationTimer);
+    if (this.loadingScreenTimer) {
+      clearInterval(this.loadingScreenTimer);
+      this.loadingScreenTimer = null;
+    }
     this.visibleParsingSteps = [];
     this.isParsing = true;
     this.resumeParsingCompleted = false;
-    let current = 0;
-    this.visibleParsingSteps = this.parsingSteps.slice(0, 4).map((s, i) => ({
-      ...s,
-      status: i === 0 ? 'active' : 'upcoming'
-    }));
-    this.animationTimer = setInterval(() => {
-      if (this.resumeParsingCompleted) {
-        clearInterval(this.animationTimer);
-        if (this.visibleParsingSteps.length > 0) {
-          const lastStep = this.visibleParsingSteps[ this.visibleParsingSteps.length - 1 ];
-          if (lastStep) {
-            lastStep.status = 'done';
+    this.currentParsingStep = 0;
+    this.animationCompleted = false;
+    this.showLoadingScreen = false;
+    this.loadingScreenProgress = 0;
+    this.visibleParsingSteps = [];
+    this.cd.detectChanges();
+    this.animateNextStep();
+  }
+  private animateNextStep(): void {
+    const nextStepIndex = this.currentParsingStep;
+    if (nextStepIndex >= this.parsingSteps.length) {
+      this.completeAllSteps();
+      return;
+    }
+    const newStep = {
+      ...this.parsingSteps[ nextStepIndex ],
+      status: 'spawning',
+      position: 'pos4',
+      checkmarkFilled: false,
+      settled: false
+    };
+    this.visibleParsingSteps.push(newStep);
+    this.cd.detectChanges();
+    setTimeout(() => {
+      if (newStep) {
+        newStep.status = 'sliding-to-pos3';
+        newStep.position = 'pos3';
+        this.visibleParsingSteps.forEach((step, index) => {
+          if (index < this.visibleParsingSteps.length - 1) {
+            if (step.position === 'pos3') {
+              step.position = 'pos2';
+            } else if (step.position === 'pos2') {
+              step.position = 'pos1';
+            }
           }
-        }
-        setTimeout(() => this.endParsingAnimation(), 1000);
+        });
+        this.cd.detectChanges();
+      }
+    }, 50);
+    setTimeout(() => {
+      if (newStep) {
+        newStep.status = 'settled';
+        newStep.position = 'pos3';
+        newStep.settled = true;
+        newStep.checkmarkFilled = true;
+        this.cd.detectChanges();
+      }
+    }, 1200);
+    setTimeout(() => {
+      if (!this.isParsing || this.animationCompleted) {
         return;
       }
-      if (this.visibleParsingSteps[ 0 ].status === 'active') {
-        this.visibleParsingSteps[ 0 ].status = 'done';
-      }
-      if (current < this.parsingSteps.length - 1) {
-        this.visibleParsingSteps.shift();
-        current++;
-        if (current + 3 <= this.parsingSteps.length - 1) {
-          this.visibleParsingSteps.push({ ...this.parsingSteps[ current + 3 ], status: 'upcoming' });
-        }
-      }
-      this.visibleParsingSteps.forEach((step, idx) => {
-        if (idx === 0 && step.status !== 'done') step.status = 'done';
-        else if (idx === 0 && step.status === 'done') step.status = 'done';
-        else if (idx === 1) step.status = 'active';
-        else if (idx === 2) step.status = 'active';
-        else step.status = 'upcoming';
-      });
-      if (current >= this.parsingSteps.length - 1 && !this.resumeParsingCompleted) {
-        if (this.visibleParsingSteps.length > 0) {
-          const lastStep = this.visibleParsingSteps[ this.visibleParsingSteps.length - 1 ];
-          if (lastStep) {
-            lastStep.status = 'active';
+      if (this.visibleParsingSteps.length > 3) {
+        const pos1Row = this.visibleParsingSteps[ 0 ];
+        if (pos1Row && pos1Row.position === 'pos1') {
+          if (pos1Row.text === 'Finalizing your profile') {
+            pos1Row.status = 'fading-out';
+            this.cd.detectChanges();
+            setTimeout(() => {
+              if (!this.isParsing || this.animationCompleted) {
+                return;
+              }
+              if (this.visibleParsingSteps.length > 3) {
+                this.visibleParsingSteps.shift();
+                this.cd.detectChanges();
+              }
+              if (!this.showLoadingScreen && this.isParsing && !this.animationCompleted) {
+                this.showLoadingScreen = true;
+                this.loadingScreenProgress = 0;
+                this.cd.detectChanges();
+                this.loadingScreenTimer = setInterval(() => {
+                  if (!this.isParsing || this.animationCompleted) {
+                    if (this.loadingScreenTimer) {
+                      clearInterval(this.loadingScreenTimer);
+                      this.loadingScreenTimer = null;
+                    }
+                    this.showLoadingScreen = false;
+                    this.loadingScreenProgress = 0;
+                    this.cd.detectChanges();
+                    return;
+                  }
+                  this.loadingScreenProgress += Math.random() * 15;
+                  if (this.loadingScreenProgress >= 100) {
+                    this.loadingScreenProgress = 100;
+                  }
+                  this.cd.detectChanges();
+                }, 200);
+              } else {
+              }
+            }, 600);
+          } else {
+            pos1Row.status = 'fading-out';
+            setTimeout(() => {
+              if (!this.isParsing || this.animationCompleted) {
+                return;
+              }
+              if (this.visibleParsingSteps.length > 3) {
+                this.visibleParsingSteps.shift();
+                this.cd.detectChanges();
+              }
+            }, 600);
           }
         }
       }
-    }, 6000);
+    }, 1250);
+    setTimeout(() => {
+      if (!this.resumeParsingCompleted && this.isParsing && !this.animationCompleted) {
+        this.currentParsingStep++;
+        this.animateNextStep();
+      }
+    }, 2000);
+  }
+  private completeAllSteps(): void {
+    if (!this.isParsing || this.animationCompleted) {
+      return;
+    }
+    this.visibleParsingSteps.forEach(step => {
+      step.status = 'settled';
+      step.settled = true;
+      step.checkmarkFilled = true;
+    });
+    this.cd.detectChanges();
+    const finalizingStep = this.visibleParsingSteps.find(step => step.text === 'Finalizing your profile');
+    if (finalizingStep) {
+      finalizingStep.position = 'pos1';
+      finalizingStep.status = 'fading-out';
+      this.cd.detectChanges();
+      setTimeout(() => {
+        if (!this.isParsing || this.animationCompleted) {
+          return;
+        }
+        this.visibleParsingSteps = [];
+        this.cd.detectChanges();
+        if (!this.showLoadingScreen && this.isParsing && !this.animationCompleted) {
+          this.showLoadingScreen = true;
+          this.loadingScreenProgress = 0;
+          this.cd.detectChanges();
+          this.loadingScreenTimer = setInterval(() => {
+            if (!this.isParsing || this.animationCompleted) {
+              if (this.loadingScreenTimer) {
+                clearInterval(this.loadingScreenTimer);
+                this.loadingScreenTimer = null;
+              }
+              return;
+            }
+            this.loadingScreenProgress += Math.random() * 15;
+            if (this.loadingScreenProgress >= 100) {
+              this.loadingScreenProgress = 100;
+            }
+            this.cd.detectChanges();
+          }, 200);
+        }
+        setTimeout(() => {
+          if (this.isParsing && !this.animationCompleted) {
+            this.resumeParsingCompleted = true;
+            this.endParsingAnimation();
+          }
+        }, 100);
+      }, 600);
+    } else {
+      setTimeout(() => {
+        if (this.isParsing && !this.animationCompleted) {
+          this.resumeParsingCompleted = true;
+          this.endParsingAnimation();
+        }
+      }, 1000);
+    }
   }
   endParsingAnimation(showSuccess: boolean = true): void {
+    if (this.animationCompleted) {
+      return;
+    }
+    this.animationCompleted = true;
     if (this.animationTimer) {
       clearInterval(this.animationTimer);
     }
-    this.visibleParsingSteps.forEach(step => {
-      step.status = 'done';
-    });
-    this.isFadingOut = true;
     setTimeout(() => {
       this.isParsing = false;
-      this.isFadingOut = false;
+      this.visibleParsingSteps = [];
+      this.currentParsingStep = 0;
+      this.cd.detectChanges();
       if (showSuccess) {
         this.showResumeSuccess = true;
         this.toastService.add({
@@ -665,7 +800,20 @@ export class CandidateDetailsComponent implements OnInit {
         });
         setTimeout(() => this.showResumeSuccess = false, 3000);
       }
-    }, 1500);
+    }, 100);
+  }
+  hideLoadingScreen(): void {
+    if (this.loadingScreenTimer) {
+      clearInterval(this.loadingScreenTimer);
+      this.loadingScreenTimer = null;
+    }
+    this.loadingScreenProgress = 100;
+    this.cd.detectChanges();
+    setTimeout(() => {
+      this.showLoadingScreen = false;
+      this.loadingScreenProgress = 0;
+      this.cd.detectChanges();
+    }, 300);
   }
   viewResume(event?: Event): void {
     if (event) {
@@ -1940,6 +2088,7 @@ export class CandidateDetailsComponent implements OnInit {
         this.resumeParsingCompleted = true;
         this.filledFormPopup = true;
         this.endParsingAnimation();
+        this.hideLoadingScreen();
         this.loadingResume = false;
       },
       error: (error: any) => {
@@ -1961,18 +2110,26 @@ export class CandidateDetailsComponent implements OnInit {
         }
         console.error('Resume parse error:', error);
         console.error('Error message to display:', errorMessage);
+        this.resumeParsingCompleted = true;
         this.loadingResume = false;
         this.isParsing = false;
         if (this.animationTimer) {
           clearInterval(this.animationTimer);
+          this.animationTimer = null;
         }
+        if (this.loadingScreenTimer) {
+          clearInterval(this.loadingScreenTimer);
+          this.loadingScreenTimer = null;
+        }
+        this.showLoadingScreen = false;
+        this.loadingScreenProgress = 0;
         this.endParsingAnimation(false);
+        this.hideLoadingScreen();
         this.file = null;
         this.uploadedResume = null;
         this.inputFileName = '';
         this.parserDetails = null;
         this.isParsedResumeFlow = false;
-        this.resumeParsingCompleted = false;
         this.cd.detectChanges();
         setTimeout(() => {
           this.toastService.add({

@@ -434,7 +434,6 @@ select:focus,
 .custom-checkbox input[type="checkbox"]:checked+.checkbox-custom .check-icon {
   opacity: 1;
   filter: brightness(0) invert(1);
-  /* Make the icon white */
 }
 
 .custom-checkbox input[type="checkbox"]:focus+.checkbox-custom {
@@ -583,16 +582,12 @@ select:focus,
 
 .canvas-container {
   width: 80%;
-  /* Set container width to 100% */
   max-width: 600px;
-  /* Optionally set a max-width */
 }
 
 canvas {
   width: 70.2%;
-  /* Set canvas width to 100% of its parent container */
   height: 50vh;
-  /* Set canvas height to 50vh */
 }
 
 h3 {
@@ -621,8 +616,6 @@ h3 {
   color: #23272E;
   line-height: 1.4;
 }
-
-:host ::ng-deep .p-dialog-header {}
 
 :host ::ng-deep .candidate-details-page hb-dropdown .field {
   margin-bottom: 0px !important;
@@ -883,32 +876,93 @@ h3 {
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  pointer-events: auto;
 
   .parsing-steps-list {
     background: transparent;
     border-radius: 12px;
-    padding: 30px 50px;
     width: 320px;
+    height: 240px; // Fixed height for 3 rows (3 * 80px)
+    overflow: hidden; // Prevent jumping
+    position: relative;
+    margin-left: 55px;
   }
 
   .step {
     display: flex;
     align-items: center;
-    margin: 20px 0;
-    opacity: 0.5;
-    transition: all 0.8s ease-in-out;
+    height: 80px; // Fixed row height
+    position: absolute;
+    width: 100%;
+    transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1); // 1.2s duration for stretched timeline
 
-    &.active {
+    // Position mapping using fixed rowHeight
+    // pos1 = top (fading), pos2 = middle (active), pos3 = bottom (just arrived/settled)
+    // pos4+ = offscreen bottom
+
+    // Spawning at pos4 (offscreen bottom)
+    &.spawning {
+      opacity: 0.4;
+      transform: translateY(160px); // pos4: +2 * rowHeight (hidden)
+    }
+
+    // Sliding to pos3
+    &.sliding-to-pos3 {
       opacity: 1;
+      transform: translateY(80px); // pos3: +1 * rowHeight (bottom visible)
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
 
-    &.done {
-      opacity: 0.5;
+    // Settled at pos3
+    &.settled {
+      opacity: 1;
+      transform: translateY(80px); // pos3: +1 * rowHeight
+      transition: all 0.3s ease-in-out;
     }
 
-    &.upcoming {
-      opacity: 0.5;
+    // pos2 (middle row)
+    &.pos2 {
+      opacity: 1;
+      transform: translateY(0px); // pos2: 0 * rowHeight (middle)
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    // pos1 (top row)
+    &.pos1 {
+      opacity: 1;
+      transform: translateY(-80px); // pos1: -1 * rowHeight (top)
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    // Fading out from pos1
+    &.fading-out {
+      opacity: 0.38; // Fade to 0.38 opacity
+      transform: translateY(-80px); // pos1: -1 * rowHeight
+      transition: all 0.6s cubic-bezier(0.22, 0.61, 0.36, 1); // 0.6s fade duration for stretched timeline
+    }
+
+    // Position states for backward compatibility
+    &.pos4 {
+      transform: translateY(160px); // +2 * rowHeight
+    }
+
+    &.pos3 {
+      transform: translateY(80px); // +1 * rowHeight
+    }
+
+    &.bottom {
+      transform: translateY(160px); // pos4
+    }
+
+    &.sliding {
+      transform: translateY(80px); // pos3
+    }
+
+    &.resting {
+      transform: translateY(80px); // pos3
+    }
+
+    &.fading {
+      transform: translateY(-80px); // pos1
     }
 
     .circle {
@@ -921,43 +975,79 @@ h3 {
       margin-right: 12px;
     }
 
-    .step.active .circle svg circle {
+    // Circle styles for different states
+    .step.spawning .circle svg circle,
+    .step.sliding-to-pos3 .circle svg circle {
+      fill: transparent;
+      stroke: rgba(255, 255, 255, 0.4);
+      stroke-width: 1.6px;
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .step.spawning .circle svg path,
+    .step.sliding-to-pos3 .circle svg path {
+      fill: rgba(255, 255, 255, 0.4);
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    // Only fill checkmark when row has fully settled (animation complete)
+    .step.settled .circle svg circle,
+    .step.pos2 .circle svg circle,
+    .step.pos1 .circle svg circle {
       fill: #FFF;
       stroke: #FFF;
       stroke-width: 1.6px;
+      transition: all 0.3s ease-in-out;
     }
 
-    .step.active .circle svg path {
+    .step.settled .circle svg path,
+    .step.pos2 .circle svg path,
+    .step.pos1 .circle svg path {
       fill: #22BD52;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .step.fading-out .circle svg circle {
+      fill: rgba(255, 255, 255, 0.2);
+      stroke: rgba(255, 255, 255, 0.2);
+      stroke-width: 1.6px;
+      transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .step.fading-out .circle svg path {
+      fill: rgba(34, 189, 82, 0.2);
+      transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .text {
       color: #fff;
       font-family: 'Poppins', sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       font-weight: 500;
 
       .animated-dots::after {
         content: '...';
-        animation: blinkDots 1.2s infinite;
+        animation: blinkDots 1.8s infinite;
       }
     }
 
-    .step.upcoming:nth-child(4) .text {
-      background: linear-gradient(180deg, #FFF -145.83%, #595959 127.08%);
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    // Text styles for different states
+    .step.spawning .text,
+    .step.sliding-to-pos3 .text {
+      color: rgba(255, 255, 255, 0.4);
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
 
-    .step.upcoming:nth-child(2) .circle svg circle,
-    .step.upcoming:nth-child(3) .circle svg circle {
-      stroke: #FFFFFF !important;
+    .step.settled .text,
+    .step.pos2 .text,
+    .step.pos1 .text {
+      color: #fff;
+      transition: all 0.3s ease-in-out;
     }
 
-    .step.upcoming:nth-child(2) .circle svg path,
-    .step.upcoming:nth-child(3) .circle svg path {
-      fill: #FFFFFF !important;
+    .step.fading-out .text {
+      color: rgba(255, 255, 255, 0.38);
+      transition: all 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
   }
 
@@ -972,15 +1062,94 @@ h3 {
       opacity: 1;
     }
   }
+}
 
-  @keyframes pop {
-    0% {
-      transform: scale(0.5);
-    }
+// Loading Screen Styles
+.loading-screen-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+  animation: fadeIn 0.3s ease-in-out;
 
-    100% {
-      transform: scale(1);
+  .loading-screen-content {
+    text-align: center;
+    color: white;
+    max-width: 400px;
+    padding: 40px;
+  }
+
+  .loading-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 32px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .loading-progress {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(113deg, #22BD52 -4.01%, #0A6F69 42.99%, #004D73 78.24%);
+        border-radius: 3px;
+        transition: width 0.3s ease-out;
+        position: relative;
+
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          right: 0;
+          background: linear-gradient(90deg,
+              transparent,
+              rgba(255, 255, 255, 0.3),
+              transparent);
+          animation: shimmer 2s infinite;
+        }
+      }
     }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
   }
 }
 

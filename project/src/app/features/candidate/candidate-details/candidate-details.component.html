@@ -2,42 +2,48 @@
   <!-- Parsing Overlay Animation -->
   <div class="parsing-overlay" *ngIf="isParsing">
     <div class="parsing-steps-list">
-      <div class="step" *ngFor="let step of visibleParsingSteps" [ngClass]="step.status">
+      <div class="step" *ngFor="let step of visibleParsingSteps; let i = index" [ngClass]="[step.status, step.position]"
+        [style.z-index]="visibleParsingSteps.length - i">
         <div class="circle" [ngClass]="step.status">
-          <svg *ngIf="step.status === 'done'" width="32" height="32" viewBox="0 0 32 32">
-            <defs>
-              <linearGradient id="paint0_linear_504_5875" x1="24.2857" y1="48" x2="19.0666" y2="-18.606"
-                gradientUnits="userSpaceOnUse">
-                <stop stop-color="white" />
-                <stop offset="1" stop-color="#595959" />
-              </linearGradient>
-            </defs>
-            <circle cx="16" cy="16" r="16" fill="url(#paint0_linear_504_5875)" />
+          <!-- Filled checkmark (done state) -->
+          <svg *ngIf="step.checkmarkFilled" width="32" height="32" viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="16" fill="#FFF" />
             <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
               <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52" />
             </svg>
           </svg>
-          <svg *ngIf="step.status === 'active'" width="32" height="32" viewBox="0 0 32 32">
-            <circle cx="16" cy="16" r="15.2" stroke="#FFF" stroke-width="1.6" fill="#FFF" />
+
+          <!-- Spawning and sliding state (empty circle) -->
+          <svg *ngIf="step.status === 'spawning' || step.status === 'sliding-to-pos3'" width="32" height="32"
+            viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="15.2" stroke="rgba(255, 255, 255, 0.4)" stroke-width="1.6" fill="transparent" />
             <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
-              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52" />
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="rgba(255, 255, 255, 0.4)" />
             </svg>
           </svg>
-          <svg *ngIf="step.status === 'upcoming'" width="32" height="32" viewBox="0 0 32 32">
-            <defs>
-              <linearGradient id="paint0_linear_504_5890" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse">
-                <stop stop-color="white" />
-                <stop offset="1" stop-color="#595959" />
-              </linearGradient>
-            </defs>
-            <circle cx="16" cy="16" r="15.2" stroke="url(#paint0_linear_504_5890)" stroke-width="1.6"
-              fill="transparent" />
+
+          <!-- Fading out state -->
+          <svg *ngIf="step.status === 'fading-out'" width="32" height="32" viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="16" fill="rgba(255, 255, 255, 0.2)" />
             <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
-              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="url(#paint0_linear_504_5890)" />
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="rgba(34, 189, 82, 0.2)" />
             </svg>
           </svg>
         </div>
-        <div class="text">{{ step.text }}<span *ngIf="step.status==='active'" class="animated-dots"></span></div>
+        <div class="text">{{ step.text }}<span *ngIf="step.status==='sliding-to-pos3'" class="animated-dots"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Screen After Parsing -->
+  <div class="loading-screen-overlay" *ngIf="showLoadingScreen">
+    <div class="loading-screen-content">
+      <div class="loading-text">{{ loadingScreenMessage }}</div>
+      <div class="loading-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="loadingScreenProgress"></div>
+        </div>
       </div>
     </div>
   </div>
