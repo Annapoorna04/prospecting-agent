@@ -70,6 +70,7 @@ export class CandidateDetailsComponent implements OnInit {
   @ViewChild(QuillEditorComponent) editorComponent!: QuillEditorComponent;
   @ViewChild('fileUpload')
   fileUpload: ElementRef<any> = new ElementRef<any>(document.createElement('div'));
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
   file: any
   inputFileName: string = '';
   searchTerm: string = '';
@@ -642,7 +643,7 @@ export class CandidateDetailsComponent implements OnInit {
       }
     }, 6000);
   }
-  endParsingAnimation(): void {
+  endParsingAnimation(showSuccess: boolean = true): void {
     if (this.animationTimer) {
       clearInterval(this.animationTimer);
     }
@@ -653,15 +654,17 @@ export class CandidateDetailsComponent implements OnInit {
     setTimeout(() => {
       this.isParsing = false;
       this.isFadingOut = false;
-      this.showResumeSuccess = true;
-      this.toastService.add({
-        severity: 'success',
-        summary: 'Resume Parsed Successfully',
-        detail: 'Your resume has been successfully parsed and details have been auto-filled!',
-        life: 4000,
-        styleClass: 'resume-success-toast'
-      });
-      setTimeout(() => this.showResumeSuccess = false, 3000);
+      if (showSuccess) {
+        this.showResumeSuccess = true;
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Resume Parsed Successfully',
+          detail: 'Your resume has been successfully parsed and details have been auto-filled!',
+          life: 4000,
+          styleClass: 'resume-success-toast'
+        });
+        setTimeout(() => this.showResumeSuccess = false, 3000);
+      }
     }, 1500);
   }
   viewResume(event?: Event): void {
@@ -1099,13 +1102,10 @@ export class CandidateDetailsComponent implements OnInit {
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
   }
-
   onExperienceTypeChange() {
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
     if (!experienceArray) return;
-
     if (this.isFresher) {
-      // When fresher is selected, disable all fields and clear validators
       for (let i = 0; i < experienceArray.length; i++) {
         const expGroup = experienceArray.at(i) as FormGroup;
         Object.keys(expGroup.controls).forEach(key => {
@@ -1116,31 +1116,22 @@ export class CandidateDetailsComponent implements OnInit {
         });
       }
     } else {
-      // When "I have experience" is selected, enable fields and restore validators
       for (let i = 0; i < experienceArray.length; i++) {
         const expGroup = experienceArray.at(i) as FormGroup;
-
-        // Enable all controls
         Object.keys(expGroup.controls).forEach(key => {
           const control = expGroup.get(key);
           control?.enable();
         });
-
-        // Restore validators for required fields
         expGroup.get('companyName')?.setValidators([ Validators.required ]);
         expGroup.get('jobTitle')?.setValidators([ Validators.required ]);
         expGroup.get('startDate')?.setValidators([ Validators.required ]);
-
-        // Update validation
         Object.keys(expGroup.controls).forEach(key => {
           expGroup.get(key)?.updateValueAndValidity();
         });
       }
     }
-
     this.experienceFormGroup.updateValueAndValidity();
   }
-
   compareDate(date: any) {
     if (date) {
       const today = new Date();
@@ -1243,7 +1234,6 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return obj;
   }
-
   private getDefaultEmploymentTypeValue(): string | number | null {
     const jobTypes = this.masterData?.jobTypes || [];
     if (!jobTypes.length) {
@@ -1261,7 +1251,6 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return selectedType.jobTypeName ?? null;
   }
-
   private setDefaultEmploymentTypeForExperience(expGroup: AbstractControl | FormGroup): void {
     if (!(expGroup instanceof FormGroup)) {
       return;
@@ -1294,7 +1283,6 @@ export class CandidateDetailsComponent implements OnInit {
       employmentControl.setValue(defaultValue);
     }
   }
-
   private parseDateToDate(dateValue: any): Date | null {
     if (!dateValue) {
       return null;
@@ -1308,7 +1296,6 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return parsedDate;
   }
-
   private getMonthNumberFromValue(monthValue: any): number | null {
     if (monthValue === null || monthValue === undefined || monthValue === '') {
       return null;
@@ -1339,7 +1326,6 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return null;
   }
-
   private buildDateFromMonthYear(monthValue: any, yearValue: any): Date | null {
     const monthNumber = this.getMonthNumberFromValue(monthValue);
     const yearNumber = Number(yearValue);
@@ -1352,11 +1338,9 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return constructedDate;
   }
-
   private normalizeExperienceDateValue(dateValue: any, monthValue: any, yearValue: any): Date | null {
     return this.parseDateToDate(dateValue) ?? this.buildDateFromMonthYear(monthValue, yearValue);
   }
-
   private applyDefaultEmploymentTypeToExperiences(): void {
     if (!this.experienceFormGroup) {
       return;
@@ -1958,12 +1942,51 @@ export class CandidateDetailsComponent implements OnInit {
         this.endParsingAnimation();
         this.loadingResume = false;
       },
-      error: () => {
-        this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
+      error: (error: any) => {
+        let errorMessage = '';
+        if (typeof error === 'string') {
+          errorMessage = error;
+        }
+        else if (error?.error?.message) {
+          errorMessage = error.error.message;
+        }
+        else if (this.userService.getErrorMassage()) {
+          errorMessage = this.userService.getErrorMassage();
+        }
+        else if (error?.message) {
+          errorMessage = error.message;
+        }
+        else {
+          errorMessage = 'Failed to parse resume. Please upload a valid resume document.';
+        }
+        console.error('Resume parse error:', error);
+        console.error('Error message to display:', errorMessage);
         this.loadingResume = false;
         this.isParsing = false;
         if (this.animationTimer) {
           clearInterval(this.animationTimer);
+        }
+        this.endParsingAnimation(false);
+        this.file = null;
+        this.uploadedResume = null;
+        this.inputFileName = '';
+        this.parserDetails = null;
+        this.isParsedResumeFlow = false;
+        this.resumeParsingCompleted = false;
+        this.cd.detectChanges();
+        setTimeout(() => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Resume Parse Failed',
+            detail: errorMessage,
+            life: 5000,
+            closable: true,
+            styleClass: 'error-toast-high-z-index'
+          });
+          this.cd.detectChanges();
+        }, 100);
+        if (this.fileInput?.nativeElement) {
+          this.fileInput.nativeElement.value = '';
         }
       }
     });
@@ -2705,32 +2728,22 @@ export class CandidateDetailsComponent implements OnInit {
   isBasicDetailsInvalid(): boolean {
     return !this.candidateFormGroup.valid;
   }
-
   isPhoneNumberInvalid(): boolean {
     const phoneControl = this.candidateFormGroup?.get('phoneNumber');
     if (!phoneControl) return false;
-
-    // Check if the phone number control has validation errors
     const errors = phoneControl.errors;
     if (errors && errors[ 'invalidPhoneNumber' ]) {
       return true;
     }
-
-    // Also check if the phone number doesn't match any valid pattern
     const phoneNumber = phoneControl.value;
     if (!phoneNumber) return false;
-
     const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
-
-    // Check against all valid patterns
     const validationRules = [
-      { pattern: /^[6-9]\d{9}$/ }, // India
-      { pattern: /^[2-9]\d{9}$/ }, // US/Canada
-      { pattern: /^[1-9]\d{9,10}$/ }, // UK
-      { pattern: /^[2-9]\d{7,8}$/ }, // UAE
+      { pattern: /^[6-9]\d{9}$/ },
+      { pattern: /^[2-9]\d{9}$/ },
+      { pattern: /^[1-9]\d{9,10}$/ },
+      { pattern: /^[2-9]\d{7,8}$/ },
     ];
-
-    // If number doesn't match any pattern, it's invalid
     const isValid = validationRules.some(rule => rule.pattern.test(numberOnly));
     return !isValid;
   }
@@ -2767,12 +2780,10 @@ export class CandidateDetailsComponent implements OnInit {
       if (this.educationalQualificationFormGroup) {
         this.markAllAsTouched(this.educationalQualificationFormGroup);
         const educationArray = this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray;
-        // Prepare raw education data before mapping userProfileID
         const rawEducationData = (educationArray?.value || [])
           .filter((edu: any) => edu !== null && edu !== undefined)
           .map((edu: any) => this.cleanEducationPayload(edu))
           .filter((edu: any) => edu !== null && (edu.school || edu.degreeID));
-
         const basicDetailsPayload = {
           userID: this.candidateFormGroup.get('userID')?.value,
           firstName: this.candidateFormGroup.get('firstName')?.value,
@@ -2786,10 +2797,8 @@ export class CandidateDetailsComponent implements OnInit {
           overallExperience: this.candidateFormGroup.get('overallExperience')?.value,
           isKYC: true
         };
-
         this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
           next: (res) => {
-            // Map userProfileID from response
             if (res?.data?.userProfileID) {
               this.loginData.userDetail = this.loginData.userDetail || {};
               this.loginData.userDetail.userProfileID = res.data.userProfileID;
@@ -2800,15 +2809,11 @@ export class CandidateDetailsComponent implements OnInit {
             setTimeout(() => {
               this.showBasicDetailsSuccess = false;
             }, 5000);
-
-            // Now map education data with the correct userProfileID from response
             if (rawEducationData.length > 0) {
               const userProfileIDFromResponse = res?.data?.userProfileID || 0;
               const cleanedEducation = rawEducationData.map((edu: any) => {
-                // Extract dates
                 const startDate = edu.startDateYear ? new Date(edu.startDateYear) : null;
                 const endDate = edu.endDateYear ? new Date(edu.endDateYear) : null;
-
                 return {
                   userProfileID: Number(userProfileIDFromResponse),
                   school: edu.school || '',
@@ -2822,7 +2827,6 @@ export class CandidateDetailsComponent implements OnInit {
                   gradingSystemID: edu.gradingSystemID || 1
                 };
               });
-
               const educationPayload = {
                 userSkills: [],
                 userEmployments: [],
@@ -2837,7 +2841,6 @@ export class CandidateDetailsComponent implements OnInit {
                 createdBy: this.loginData?.user?.email || '',
                 createdDate: new Date().toISOString()
               };
-
               this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
                 next: (eduRes) => {
                   let educationDataToStore = cleanedEducation;
@@ -3343,18 +3346,13 @@ export class CandidateDetailsComponent implements OnInit {
       this.cd.detectChanges();
       return;
     }
-
-    // hb-skill-dropdown emits skill objects with skillID and skillName
     const selectedSkillID = event.skillID || event.value || 0;
     const selectedSkillName = event.skillName || event.label || '';
-
-    // Check for duplicates
     const isDuplicate = this.userSkills.some((skill: any, index: number) => {
       if (index === i) return false;
       const existingSkillID = this.getSkillIDFromSkill(skill.skillID);
       return existingSkillID && existingSkillID.toString() === selectedSkillID?.toString();
     });
-
     if (isDuplicate) {
       this.userSkills[ i ].skillID = null;
       this.userSkills[ i ].skillName = '';
@@ -3369,8 +3367,6 @@ export class CandidateDetailsComponent implements OnInit {
       this.cd.detectChanges();
       return;
     }
-
-    // Set the skill - preserve skillName like interviewer-details component
     this.userSkills[ i ].hasError = false;
     this.userSkills[ i ].errorMessage = '';
     this.userSkills[ i ].skillID = selectedSkillID || 0;
@@ -3378,7 +3374,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.syncUserSkillsToFormArray();
     this.cd.detectChanges();
   }
-
   getSkillIDFromSkill(skillID: any): any {
     if (!skillID) return null;
     if (typeof skillID === 'object' && skillID !== null) {
@@ -3386,7 +3381,6 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return skillID;
   }
-
   getSkillNameForDropdown(skill: any): string {
     if (!skill) return '';
     if (skill.skillName) return skill.skillName;
@@ -3398,24 +3392,20 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return '';
   }
-
   getSelectedOptionForDropdown(skill: any): any {
     if (!skill) return null;
-    // If skillID is 0 or null and we have skillName, return as object so hb-skill-dropdown can display it
     if ((skill.skillID === 0 || skill.skillID === null) && skill.skillName) {
       return {
         skillID: skill.skillID || 0,
         skillName: skill.skillName
       };
     }
-    // If skillID is a number and we have skillName, return as object
     if (skill.skillID && typeof skill.skillID === 'number' && skill.skillName) {
       return {
         skillID: skill.skillID,
         skillName: skill.skillName
       };
     }
-    // Otherwise return as-is
     return skill.skillID;
   }
   onYearsChange(event: any, i: number) {
@@ -3635,7 +3625,6 @@ export class CandidateDetailsComponent implements OnInit {
   }
   submitExperience(): void {
     this.isSubmittingStep2 = true;
-    // If user is a fresher, skip validation and submit with empty employments
     if (this.isFresher) {
       const finalPayload = {
         userSkills: [],
@@ -3650,7 +3639,6 @@ export class CandidateDetailsComponent implements OnInit {
         userProfileID: this.loginData?.userDetail?.userProfileID || 0,
         userWorkPermits: null
       };
-
       this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
         next: (response) => {
           this.isSubmittingStep2 = false;
@@ -3673,7 +3661,6 @@ export class CandidateDetailsComponent implements OnInit {
       });
       return;
     }
-
     this.markAllAsTouched(this.experienceFormGroup);
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
     let isValid = true;
@@ -3811,7 +3798,6 @@ export class CandidateDetailsComponent implements OnInit {
       console.error('No userID found in loginData:', this.loginData);
       return;
     }
-    // Transform skills matching interviewer-details component pattern
     const transformSkills = (skills: any[]) => {
       return skills.map((skill: any) => {
         let skillID = null;
@@ -3855,7 +3841,6 @@ export class CandidateDetailsComponent implements OnInit {
         if (months === 0 && skill.monthsOfExperience !== undefined) {
           months = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
         }
-
         return {
           skillID: skillID,
           userSkillID: skill.userSkillID || 0,
@@ -3868,29 +3853,22 @@ export class CandidateDetailsComponent implements OnInit {
         return skill.skillID !== null;
       });
     };
-
     const transformedSkills = transformSkills(this.userSkills);
-
-    // Map to include skillName from userSkills (matching interviewer-details component exactly)
     const skillsPayload = transformedSkills.map((formSkill: any, index: number) => {
       const userSkill = this.userSkills[ index ] || this.userSkills.find((us: any) => {
         const usSkillID = typeof us.skillID === 'object' ? us.skillID?.skillID || us.skillID?.value : us.skillID;
         const fsSkillID = formSkill.skillID;
         return usSkillID === fsSkillID || (usSkillID === 0 && fsSkillID === 0);
       });
-      // Include skillName when skillID is 0 or null (matching interviewer-details component)
       if (userSkill && userSkill.skillName && (formSkill.skillID === 0 || formSkill.skillID === null)) {
         return { ...formSkill, skillName: userSkill.skillName };
       }
       return formSkill;
     }).filter((skill: any) => {
-      // Final filter matching interviewer-details component
       const hasValidSkillID = skill.skillID !== null && skill.skillID !== undefined;
       const hasSkillName = skill.skillName && skill.skillName.trim() !== '';
       return hasValidSkillID || hasSkillName;
     });
-
-    // Transform to postCandidateSkills API format (skillId, userProfileId, yearsOfExperience in months)
     const apiPayload = skillsPayload.map((skill: any) => {
       const totalExperienceInMonths = (skill.yearsOfExperience || 0) * 12 + (skill.monthsOfExperience || 0);
       const payload: any = {
@@ -3901,15 +3879,12 @@ export class CandidateDetailsComponent implements OnInit {
         createdDate: new Date().toISOString(),
         isActive: true
       };
-      // Include skillName when skillID is 0 or null (matching interviewer-details component)
       if (skill.skillName && (skill.skillID === 0 || skill.skillID === null)) {
         payload.skillName = skill.skillName;
       }
       return payload;
     });
-
     console.log('[submitSkills] Calling postCandidateSkills with payload:', apiPayload);
-
     this.cs.postCandidateSkills(apiPayload).subscribe({
       next: (response: any) => {
         console.log('[submitSkills] Skills submission successful:', response);
@@ -4038,9 +4013,7 @@ export class CandidateDetailsComponent implements OnInit {
       console.log('[isSkillFormValid] No skills filled, returning true');
       return true;
     }
-    // Allow skillID === 0 if skillName exists (for unmatched skills from resume parsing)
     const hasValidSkills = this.userSkills.some((s: any) => {
-      // Check if skillID is valid: either a non-zero number, or 0 with skillName
       const hasValidSkillID = s && (
         (s.skillID !== null && s.skillID !== undefined && s.skillID !== 0) ||
         (s.skillID === 0 && s.skillName && s.skillName.trim() !== '')
@@ -4062,11 +4035,8 @@ export class CandidateDetailsComponent implements OnInit {
       console.log('[isSkillFormValid] No valid skills found, returning false');
       return false;
     }
-    // For duplicate checking, we need to consider both skillID and skillName
-    // When skillID === 0, we should check skillName for duplicates
     const skillIdentifiers = this.userSkills
       .map((skill: any, index: number) => {
-        // Include skillID === 0 if skillName exists
         const hasValidID = skill && (
           (skill.skillID !== null && skill.skillID !== undefined && skill.skillID !== 0) ||
           (skill.skillID === 0 && skill.skillName && skill.skillName.trim() !== '')
@@ -4078,8 +4048,6 @@ export class CandidateDetailsComponent implements OnInit {
           } else if (typeof skill.skillID === 'string' || typeof skill.skillID === 'number') {
             skillID = skill.skillID;
           }
-
-          // For duplicate checking: use skillID if it's not 0, otherwise use skillName
           if (skillID === 0 && skill.skillName) {
             return `name:${skill.skillName.trim().toLowerCase()}`;
           } else if (skillID !== null && skillID !== undefined) {
@@ -4089,7 +4057,6 @@ export class CandidateDetailsComponent implements OnInit {
         return null;
       })
       .filter((id: any) => id !== null && id !== undefined);
-
     console.log('[isSkillFormValid] skillIdentifiers after filter:', skillIdentifiers);
     const uniqueIdentifiers = new Set(skillIdentifiers);
     const hasDuplicates = skillIdentifiers.length !== uniqueIdentifiers.size;
@@ -4099,11 +4066,9 @@ export class CandidateDetailsComponent implements OnInit {
     return result;
   }
   get isExperienceFormValid(): boolean {
-    // If user is a fresher, always return true
     if (this.isFresher) {
       return true;
     }
-
     if (!this.experienceFormGroup) {
       return false;
     }
@@ -4242,35 +4207,24 @@ export class CandidateDetailsComponent implements OnInit {
   phoneNumberValidator(control: AbstractControl): { [ key: string ]: any } | null {
     const phoneNumber = control.value;
     if (!phoneNumber) return null;
-
-    // Remove all non-digit characters
     const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
-
-    // First, try to validate using the existing validation logic
     const validationResult = this.validateNumberAgainstCountries(numberOnly);
     if (validationResult) {
-      return null; // Valid phone number
+      return null;
     }
-
-    // If validation fails, check if it's a valid format for any supported country
     const validationRules = [
       { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: [ 'India' ] },
       { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: [ 'United States', 'Canada' ] },
       { countryCode: '+44', pattern: /^[1-9]\d{9,10}$/, countries: [ 'United Kingdom' ] },
       { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: [ 'United Arab Emirates' ] },
     ];
-
-    // Check if the number matches any valid pattern
     for (const rule of validationRules) {
       if (rule.pattern.test(numberOnly)) {
-        return null; // Valid for at least one country
+        return null;
       }
     }
-
-    // If no pattern matches, it's invalid
     return { invalidPhoneNumber: { value: phoneNumber } };
   }
-
   private validateNumberAgainstCountries(phoneNumber: string): { countryCode: string; number: string; preferredCountry?: string } | null {
     if (!this.masterData?.countries || !phoneNumber) return null;
     const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;

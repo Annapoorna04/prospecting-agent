@@ -5,7 +5,8 @@
   width: 100vw;
 }
 
-body, html {
+body,
+html {
   background: #F4F4F4 !important;
 }
 
@@ -15,15 +16,19 @@ body, html {
   padding-top: 0;
   padding-bottom: 0;
 }
-.candidate-profile-header h2, .candidate-profile-header p {
+
+.candidate-profile-header h2,
+.candidate-profile-header p {
   text-align: left;
 }
+
 .candidate-profile-header h2 {
   font-size: 20px;
   font-weight: 500;
   margin-bottom: 4px;
   margin-top: 0;
 }
+
 .candidate-profile-header p {
   font-size: 12px;
   margin-top: 0;
@@ -56,6 +61,7 @@ body, html {
   max-width: 320px;
   width: 100%;
 }
+
 .progress-bar {
   width: 64px;
   height: 6px;
@@ -63,6 +69,7 @@ body, html {
   background: #E0E0E0;
   transition: background 0.3s;
 }
+
 .progress-bar.active {
   background: #00496B;
 }
@@ -102,12 +109,14 @@ body, html {
   align-items: center;
   justify-content: flex-end;
 }
+
 .section-title {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 1.5rem;
 }
+
 .section-number {
   background: #22BD52;
   color: #fff;
@@ -127,12 +136,15 @@ body, html {
   gap: 1.5rem 2rem;
   margin-bottom: -2rem;
 }
+
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
-.input, select {
+
+.input,
+select {
   border: 1px solid #D0D5DD;
   border-radius: 8px;
   padding: 0.5rem 1rem;
@@ -140,10 +152,13 @@ body, html {
   font-family: 'Poppins', Arial, sans-serif;
   background: #fff;
 }
-.input:focus, select:focus {
+
+.input:focus,
+select:focus {
   outline: none;
   border-color: #22BD52;
 }
+
 .required {
   color: #FF4D4F;
   margin-left: 2px;
@@ -154,26 +169,30 @@ body, html {
   display: flex;
   gap: 0;
 }
+
 .country-code-select {
   width: 80px;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
   border-right: 0;
 }
+
 .input-group .input {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
   border-left: 0;
 }
 
-input.form-control[required], select.form-control[required] {
+input.form-control[required],
+select.form-control[required] {
   border: 1.5px solid #D0D5DD;
 }
-input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touched {
+
+input.form-control.ng-invalid.ng-touched,
+select.form-control.ng-invalid.ng-touched {
   border-color: #FF4D4F;
 }
 
-// Add error field styling for red border highlighting
 .error-field {
   border-color: #FF4D4F !important;
   border-width: 1.5px !important;
@@ -228,8 +247,8 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
 
 .education-row .form-group.degree-field {
   flex: 0 0 256px;
-  min-width: 256px; 
-  max-width: 256px; 
+  min-width: 256px;
+  max-width: 256px;
 }
 
 .education-row .form-group.institute-field {
@@ -238,7 +257,10 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   max-width: 255.6px;
 }
 
-.input, select, .p-inputtext, .p-calendar {
+.input,
+select,
+.p-inputtext,
+.p-calendar {
   width: 100%;
   height: 48px;
   font-size: 15px;
@@ -254,7 +276,10 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   margin: 0;
 }
 
-.input:focus, select:focus, .p-inputtext:focus, .p-calendar:focus-within {
+.input:focus,
+select:focus,
+.p-inputtext:focus,
+.p-calendar:focus-within {
   outline: none;
   border-color: #B0B7C3 !important;
 }
@@ -300,7 +325,9 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   padding: 0 18px;
   transition: background 0.2s, color 0.2s, border 0.2s;
 }
-.add-more-btn:hover, .add-more-btn:focus {
+
+.add-more-btn:hover,
+.add-more-btn:focus {
   background: #22BD52;
   color: #22BD52;
 }
@@ -310,11 +337,13 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
     grid-template-columns: repeat(5, 1fr);
   }
 }
+
 @media (max-width: 1200px) {
   .form-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
 @media (max-width: 700px) {
   .form-grid {
     grid-template-columns: 1fr;
@@ -328,6 +357,7 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   margin-bottom: 1rem;
   flex-wrap: wrap;
 }
+
 .delete-exp-btn {
   background: none;
   border: none;
@@ -341,6 +371,7 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   align-items: center;
   flex-wrap: wrap;
 }
+
 .delete-skill-btn {
   background: none;
   border: none;
@@ -395,17 +426,18 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   transition: opacity 0.2s ease;
 }
 
-.custom-checkbox input[type="checkbox"]:checked + .checkbox-custom {
+.custom-checkbox input[type="checkbox"]:checked+.checkbox-custom {
   background: #004D73;
   border-color: #004D73;
 }
 
-.custom-checkbox input[type="checkbox"]:checked + .checkbox-custom .check-icon {
+.custom-checkbox input[type="checkbox"]:checked+.checkbox-custom .check-icon {
   opacity: 1;
-  filter: brightness(0) invert(1); /* Make the icon white */
+  filter: brightness(0) invert(1);
+  /* Make the icon white */
 }
 
-.custom-checkbox input[type="checkbox"]:focus + .checkbox-custom {
+.custom-checkbox input[type="checkbox"]:focus+.checkbox-custom {
   outline: 2px solid #004D73;
   outline-offset: 2px;
 }
@@ -428,7 +460,9 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   cursor: pointer;
   transition: background 0.2s, color 0.2s, border 0.2s;
 }
-.btn-outline-success:hover, .btn-outline-success:focus {
+
+.btn-outline-success:hover,
+.btn-outline-success:focus {
   background: #22BD52;
   color: #22BD52;
 }
@@ -447,9 +481,11 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   box-shadow: 0px -2px 10px 5px rgba(0, 0, 0, 0.06);
   z-index: 100;
 }
+
 .left-btns {
   flex: 1;
 }
+
 .right-btns {
   flex: 1;
   display: flex;
@@ -457,64 +493,68 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
 }
 
 .btn {
-    display: flex;
-    width: 184px;
-    padding: 10px 18px;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    border-radius: 24px !important;
-    font-family: "Poppins", sans-serif !important;
-    font-size: 14px;
-    font-weight: 400;
-    box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
-    transition: background 0.2s, color 0.2s, border 0.2s;
-    cursor: pointer;
-    outline: none;
-    height: 34px;
+  display: flex;
+  width: 184px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px !important;
+  font-family: "Poppins", sans-serif !important;
+  font-size: 14px;
+  font-weight: 400;
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  transition: background 0.2s, color 0.2s, border 0.2s;
+  cursor: pointer;
+  outline: none;
+  height: 34px;
 }
 
 .btn-success {
-    color: #fff;
-    background: #198754;
-    border: 1px solid #198754;
+  color: #fff;
+  background: #198754;
+  border: 1px solid #198754;
 }
-.btn-success:hover, .btn-success:focus {
-    background: #157347;
-    border-color: #146c43;
-    color: #fff;
+
+.btn-success:hover,
+.btn-success:focus {
+  background: #157347;
+  border-color: #146c43;
+  color: #fff;
 }
+
 .btn-success:active {
-    background: #146c43;
-    border-color: #13653f;
-    color: #fff;
-    box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+  background: #146c43;
+  border-color: #13653f;
+  color: #fff;
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
 }
+
 .btn-success:disabled {
-    color: #fff;
-    background: #198754;
-    border-color: #198754;
-    opacity: 0.65;
-    cursor: not-allowed;
+  color: #fff;
+  background: #198754;
+  border-color: #198754;
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn-outline {
-    display: flex;
-    height: 34px;
-    padding: 10px 18px;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    border-radius: 24px;
-    border: 1px solid #22BD52;
-    color: #22BD52;
-    font-family: "Poppins", sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    background: transparent;
-    cursor: pointer;
-    transition: all 0.2s;
+  display: flex;
+  height: 34px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 24px;
+  border: 1px solid #22BD52;
+  color: #22BD52;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
 .snap-container {
@@ -541,23 +581,25 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   display: none;
 }
 
-
 .canvas-container {
-  width: 80%; /* Set container width to 100% */
-  max-width: 600px; /* Optionally set a max-width */
+  width: 80%;
+  /* Set container width to 100% */
+  max-width: 600px;
+  /* Optionally set a max-width */
 }
 
 canvas {
-  width: 70.2%; /* Set canvas width to 100% of its parent container */
-  height: 50vh; /* Set canvas height to 50vh */
+  width: 70.2%;
+  /* Set canvas width to 100% of its parent container */
+  height: 50vh;
+  /* Set canvas height to 50vh */
 }
 
-h3{
+h3 {
   display: flex;
   align-items: end;
 }
 
-// Styling for Experience and Education headings
 .location-title {
   font-family: 'Poppins', sans-serif !important;
   font-size: 14px !important;
@@ -567,7 +609,6 @@ h3{
   line-height: 1.4;
 }
 
-// Override Material Design typography for Experience and Education headings
 :host ::ng-deep .mat-h3,
 :host ::ng-deep .mat-subtitle-1,
 :host ::ng-deep .mat-typography .mat-h3,
@@ -581,10 +622,7 @@ h3{
   line-height: 1.4;
 }
 
-:host ::ng-deep .p-dialog-header{
-  // display: none;
-}
-
+:host ::ng-deep .p-dialog-header {}
 
 :host ::ng-deep .candidate-details-page hb-dropdown .field {
   margin-bottom: 0px !important;
@@ -600,7 +638,6 @@ h3{
   padding-right: 20px;
 }
 
-
 .field-radiobutton {
   margin: 0 10px;
   display: flex;
@@ -612,6 +649,7 @@ h3{
   flex-direction: row;
   column-gap: 14px;
 }
+
 .manual-entry-btn {
   height: 60px;
   width: 200px;
@@ -664,16 +702,25 @@ h3{
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes fadeIn {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
 }
 
-// Navigation Bar
 .nav-bar-v2 {
   display: flex;
   align-items: center;
@@ -687,14 +734,17 @@ h3{
   font-family: 'Poppins', sans-serif;
   margin-bottom: 2rem;
 }
+
 .nav-logo {
   display: flex;
   align-items: center;
 }
+
 .logo-icon {
   height: 28px;
   width: auto;
 }
+
 .btn-link-success {
   border: none;
   background: transparent;
@@ -704,29 +754,32 @@ h3{
   cursor: pointer;
   transition: color 0.2s;
 }
-.btn-link-success:hover, .btn-link-success:focus {
+
+.btn-link-success:hover,
+.btn-link-success:focus {
   color: #333;
 }
 
-// Resume Upload Box
 .resume-upload-box {
   width: 100%;
   height: 90px;
   flex-shrink: 0;
   border-radius: 24px;
   border: 1px solid #D8D8D8;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   padding: 8px;
   margin-bottom: 0px;
   display: flex;
   align-items: center;
 }
+
 .resume-upload-info {
   display: flex;
   align-items: center;
   width: 100%;
   justify-content: space-between;
 }
+
 .btn.btn-upload {
   display: inline-flex;
   align-items: center;
@@ -740,11 +793,13 @@ h3{
   cursor: pointer;
   margin-right: 1rem;
 }
+
 .resume-upload-hint {
   color: #888;
   font-size: 12px;
   margin-left: 1rem;
 }
+
 .uploaded-resume-details {
   display: flex;
   align-items: center;
@@ -756,9 +811,10 @@ h3{
   padding: 18px 24px;
   margin: 0;
   min-height: 56px;
-  box-shadow: 0 2px 8px rgba(16,24,40,0.03);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.03);
   width: 100%;
   max-width: 100%;
+
   .resume-icon {
     width: 24px;
     height: 24px;
@@ -766,6 +822,7 @@ h3{
     object-fit: contain;
     vertical-align: middle;
   }
+
   span {
     display: flex;
     align-items: center;
@@ -774,12 +831,14 @@ h3{
     font-weight: 500;
     color: #23272E;
   }
+
   .resume-size {
     color: #888;
     font-size: 14px;
     margin-left: 8px;
     font-weight: 400;
   }
+
   a {
     color: #0066CC;
     font-size: 16px;
@@ -788,27 +847,30 @@ h3{
     margin-left: 12px;
     transition: color 0.2s;
   }
+
   a:hover {
     color: #004080;
     text-decoration: underline;
   }
+
   .delete-resume {
     margin-left: 12px;
     display: flex;
     align-items: center;
+
     img {
       width: 20px;
       height: 20px;
       filter: none;
       transition: filter 0.2s;
     }
+
     &:hover img {
       filter: brightness(0) saturate(100%) invert(36%) sepia(99%) saturate(749%) hue-rotate(340deg) brightness(99%) contrast(101%);
     }
   }
 }
 
-// Parsing Overlay
 .parsing-overlay {
   position: fixed;
   top: 0;
@@ -821,6 +883,7 @@ h3{
   align-items: center;
   justify-content: center;
   z-index: 9999;
+  pointer-events: auto;
 
   .parsing-steps-list {
     background: transparent;
@@ -836,9 +899,17 @@ h3{
     opacity: 0.5;
     transition: all 0.8s ease-in-out;
 
-    &.active { opacity: 1; }
-    &.done { opacity: 0.5; }
-    &.upcoming { opacity: 0.5; }
+    &.active {
+      opacity: 1;
+    }
+
+    &.done {
+      opacity: 0.5;
+    }
+
+    &.upcoming {
+      opacity: 0.5;
+    }
 
     .circle {
       width: 32px;
@@ -872,7 +943,6 @@ h3{
       }
     }
 
-    // Special styling for 4th step when upcoming
     .step.upcoming:nth-child(4) .text {
       background: linear-gradient(180deg, #FFF -145.83%, #595959 127.08%);
       background-clip: text;
@@ -880,7 +950,6 @@ h3{
       -webkit-text-fill-color: transparent;
     }
 
-    // Keep white color for 2nd and 3rd upcoming steps
     .step.upcoming:nth-child(2) .circle svg circle,
     .step.upcoming:nth-child(3) .circle svg circle {
       stroke: #FFFFFF !important;
@@ -893,17 +962,28 @@ h3{
   }
 
   @keyframes blinkDots {
-    0%, 100% { opacity: 0; }
-    50% { opacity: 1; }
+
+    0%,
+    100% {
+      opacity: 0;
+    }
+
+    50% {
+      opacity: 1;
+    }
   }
 
   @keyframes pop {
-    0% { transform: scale(0.5); }
-    100% { transform: scale(1); }
+    0% {
+      transform: scale(0.5);
+    }
+
+    100% {
+      transform: scale(1);
+    }
   }
 }
 
-// Add More Button always visible
 .add-more-btn {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
@@ -911,16 +991,17 @@ h3{
   z-index: 10;
 }
 
-// Responsive
 @media (max-width: 1200px) {
   .form-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
 @media (max-width: 700px) {
   .form-grid {
     grid-template-columns: 1fr;
   }
+
   .nav-bar-v2 {
     flex-direction: column;
     align-items: flex-start;
@@ -928,14 +1009,12 @@ h3{
   }
 }
 
-// Add a main wrapper for the onboarding card
 .candidate-onboarding-wrapper {
   background: #f4f4f4;
   display: flex;
   flex-direction: column;
 }
 
-// Responsive: shrink width on small screens
 @media (max-width: 1400px) {
   .candidate-onboarding-wrapper {
     padding: 0 4rem;
@@ -981,19 +1060,29 @@ h3{
   border-radius: 50%;
 }
 
-// Remove spinner
-.spinner { display: none !important; }
+.spinner {
+  display: none !important;
+}
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+  from {
+    opacity: 0;
+  }
 
+  to {
+    opacity: 1;
+  }
+}
 
 /* Figma-based layout adjustments */
 .candidate-profile-container {
@@ -1012,11 +1101,11 @@ h3{
   border-radius: 16px;
   background: #fff;
   margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   border: 1px solid #D8D8D8;
 }
 
-.resume-upload-info > div:first-child {
+.resume-upload-info>div:first-child {
   flex: 1;
 }
 
@@ -1040,7 +1129,8 @@ h3{
   gap: 1rem;
 }
 
-input.input, select.input {
+input.input,
+select.input {
   height: 48px;
   padding: 0 14px;
   border-radius: 8px;
@@ -1090,7 +1180,8 @@ button.btn-outline-success {
 }
 
 .step.active {
-  color: #1f2937; /* dark gray */
+  color: #1f2937;
+  /* dark gray */
   font-weight: 500;
 }
 
@@ -1109,7 +1200,8 @@ button.btn-outline-success {
 }
 
 .step.active .circle {
-  background-color: #22c55e; /* green */
+  background-color: #22c55e;
+  /* green */
 }
 
 .dot {
@@ -1158,9 +1250,11 @@ button.btn-outline-success {
   width: 24px;
   height: 24px;
 }
+
 .resume-success-toast .toast-content {
   flex: 1;
 }
+
 .resume-success-toast .toast-title {
   color: var(--Light-Toast-title, #27303A);
   font-weight: 500;
@@ -1170,6 +1264,7 @@ button.btn-outline-success {
   text-transform: capitalize;
   font-family: Poppins;
 }
+
 .resume-success-toast .toast-message {
   color: var(--Light-Toast-messge, #2F3F53);
   font-family: Poppins;
@@ -1177,6 +1272,7 @@ button.btn-outline-success {
   font-style: normal;
   font-weight: 400;
 }
+
 .resume-success-toast .toast-close {
   background: none;
   border: none;
@@ -1186,6 +1282,7 @@ button.btn-outline-success {
   display: flex;
   align-items: center;
 }
+
 .resume-success-toast .toast-close img {
   width: 18px;
   height: 18px;
@@ -1198,6 +1295,7 @@ button.btn-outline-success {
   border: 1px solid #e5e7eb !important;
   opacity: 1 !important;
 }
+
 select.disabled-field {
   height: 34px !important;
   min-height: 34px !important;
@@ -1230,7 +1328,7 @@ select.disabled-field {
   align-items: center;
 }
 
-.education-section > .form-label {
+.education-section>.form-label {
   color: var(--Gray-700, #344054);
   font-family: Poppins, sans-serif;
   font-size: 16px;
@@ -1245,11 +1343,16 @@ select.disabled-field {
   position: fixed !important;
   top: 32px !important;
   right: 32px !important;
-  z-index: 9999 !important;
+  z-index: 10000 !important;
   width: auto !important;
   min-width: 320px;
   max-width: 420px;
   pointer-events: auto;
+}
+
+:host ::ng-deep .error-toast-high-z-index,
+:host ::ng-deep .p-toast-message-error {
+  z-index: 10001 !important;
 }
 
 .custom-uploaded-resume {
@@ -1269,6 +1372,7 @@ select.disabled-field {
   min-width: unset;
   max-width: unset;
 }
+
 .resume-file-details {
   display: flex;
   flex-direction: column;
@@ -1277,6 +1381,7 @@ select.disabled-field {
   min-width: 0;
   flex: 1 1 auto;
 }
+
 .resume-file-name {
   align-self: stretch;
   color: var(--Gray-700, #344054);
@@ -1286,6 +1391,7 @@ select.disabled-field {
   font-weight: 400;
   line-height: 20px;
 }
+
 .resume-size {
   color: #888;
   font-size: 12px;
@@ -1293,6 +1399,7 @@ select.disabled-field {
   margin: 0;
   line-height: 16px;
 }
+
 .custom-resume-view-link {
   color: #22BD52 !important;
   font-family: 'Poppins', sans-serif;
@@ -1324,7 +1431,6 @@ select.disabled-field {
   outline: none;
 }
 
-// ✅ NEW: Download icon styling for DOC/DOCX files
 .custom-resume-view-link .download-icon {
   width: 15px;
   height: 15px;
@@ -1389,19 +1495,23 @@ select.disabled-field {
 
 /* Fading state timing for proper transitions */
 .steps-vertical-center .step.fading:nth-child(1) {
-  animation-delay: 30.0s; /* 1st step fades much later */
+  animation-delay: 30.0s;
+  /* 1st step fades much later */
 }
 
 .steps-vertical-center .step.fading:nth-child(2) {
-  animation-delay: 36.0s; /* 2nd step fades much later */
+  animation-delay: 36.0s;
+  /* 2nd step fades much later */
 }
 
 .steps-vertical-center .step.fading:nth-child(3) {
-  animation-delay: 42.0s; /* 3rd step fades much later */
+  animation-delay: 42.0s;
+  /* 3rd step fades much later */
 }
 
 .steps-vertical-center .step.fading:nth-child(4) {
-  animation-delay: 48.0s; /* 4th step (Finalizing) fades at the very end */
+  animation-delay: 48.0s;
+  /* 4th step (Finalizing) fades at the very end */
 }
 
 .steps-vertical-center .step.active {
@@ -1415,34 +1525,41 @@ select.disabled-field {
 /* Special timing for steps becoming active */
 .steps-vertical-center .step.active:nth-child(2) {
   animation: stepActiveScroll 1.2s ease-out forwards;
-  animation-delay: 6.0s; /* 2nd step becomes active at 6s - much later */
+  animation-delay: 6.0s;
+  /* 2nd step becomes active at 6s - much later */
 }
 
 .steps-vertical-center .step.active:nth-child(3) {
   animation: stepActiveScroll 1.2s ease-out forwards;
-  animation-delay: 12.0s; /* 3rd step becomes active at 12s */
+  animation-delay: 12.0s;
+  /* 3rd step becomes active at 12s */
 }
 
 .steps-vertical-center .step.active:nth-child(4) {
   animation: stepActiveScroll 1.2s ease-out forwards;
-  animation-delay: 24.0s; /* 4th step (Finalizing) becomes active at 24s - much later */
+  animation-delay: 24.0s;
+  /* 4th step (Finalizing) becomes active at 24s - much later */
 }
 
 /* Synchronized movement when steps transition */
 .steps-vertical-center .step.sync-move:nth-child(1) {
-  animation-delay: 5.8s; /* Just before step 2 becomes active */
+  animation-delay: 5.8s;
+  /* Just before step 2 becomes active */
 }
 
 .steps-vertical-center .step.sync-move:nth-child(2) {
-  animation-delay: 11.8s; /* Just before step 3 becomes active */
+  animation-delay: 11.8s;
+  /* Just before step 3 becomes active */
 }
 
 .steps-vertical-center .step.sync-move:nth-child(3) {
-  animation-delay: 23.8s; /* Just before step 4 (Finalizing) becomes active */
+  animation-delay: 23.8s;
+  /* Just before step 4 (Finalizing) becomes active */
 }
 
 .steps-vertical-center .step.sync-move:nth-child(4) {
-  animation-delay: 29.8s; /* Just before animation ends */
+  animation-delay: 29.8s;
+  /* Just before animation ends */
 }
 
 @keyframes stepScrollUp {
@@ -1450,18 +1567,22 @@ select.disabled-field {
     transform: translateY(0);
     opacity: 1;
   }
+
   25% {
     transform: translateY(-10px);
     opacity: 0.8;
   }
+
   50% {
     transform: translateY(-20px);
     opacity: 0.6;
   }
+
   75% {
     transform: translateY(-25px);
     opacity: 0.3;
   }
+
   100% {
     transform: translateY(-30px);
     opacity: 0;
@@ -1475,18 +1596,22 @@ select.disabled-field {
     transform: translateY(40px);
     opacity: 0.3;
   }
+
   25% {
     transform: translateY(30px);
     opacity: 0.5;
   }
+
   50% {
     transform: translateY(20px);
     opacity: 0.7;
   }
+
   75% {
     transform: translateY(10px);
     opacity: 0.9;
   }
+
   100% {
     transform: translateY(0);
     opacity: 1;
@@ -1498,18 +1623,22 @@ select.disabled-field {
     transform: translateY(40px);
     opacity: 0.3;
   }
+
   25% {
     transform: translateY(30px);
     opacity: 0.4;
   }
+
   50% {
     transform: translateY(20px);
     opacity: 0.5;
   }
+
   75% {
     transform: translateY(10px);
     opacity: 0.55;
   }
+
   100% {
     transform: translateY(0);
     opacity: 0.6;
@@ -1521,10 +1650,12 @@ select.disabled-field {
     transform: translateY(0);
     opacity: 1;
   }
+
   50% {
     transform: translateY(0);
     opacity: 0.8;
   }
+
   100% {
     transform: translateY(0);
     opacity: 0.7;
@@ -1536,6 +1667,7 @@ select.disabled-field {
     opacity: 0;
     transform: translateY(20px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -1546,15 +1678,19 @@ select.disabled-field {
   0% {
     transform: translateY(0);
   }
+
   25% {
     transform: translateY(-8px);
   }
+
   50% {
     transform: translateY(-12px);
   }
+
   75% {
     transform: translateY(-8px);
   }
+
   100% {
     transform: translateY(0);
   }
@@ -1587,32 +1723,39 @@ select.disabled-field {
 
 /* All steps visible from start - no fade-in delays */
 .steps-vertical-center .step.fade-in:nth-child(2) {
-  animation-delay: 0s; /* 2nd step visible from start */
+  animation-delay: 0s;
+  /* 2nd step visible from start */
 }
 
 .steps-vertical-center .step.fade-in:nth-child(3) {
-  animation-delay: 0s; /* 3rd step visible from start */
+  animation-delay: 0s;
+  /* 3rd step visible from start */
 }
 
 .steps-vertical-center .step.fade-in:nth-child(4) {
-  animation-delay: 0s; /* 4th step visible from start */
+  animation-delay: 0s;
+  /* 4th step visible from start */
 }
 
 /* Staggered scrolling delays for step transitions */
 .steps-vertical-center .step.done:nth-child(1) {
-  animation-delay: 54.0s; /* Wait much longer before disappearing */
+  animation-delay: 54.0s;
+  /* Wait much longer before disappearing */
 }
 
 .steps-vertical-center .step.done:nth-child(2) {
-  animation-delay: 57.0s; /* Wait much longer before disappearing */
+  animation-delay: 57.0s;
+  /* Wait much longer before disappearing */
 }
 
 .steps-vertical-center .step.done:nth-child(3) {
-  animation-delay: 60.0s; /* Wait much longer before disappearing */
+  animation-delay: 60.0s;
+  /* Wait much longer before disappearing */
 }
 
 .steps-vertical-center .step.done:nth-child(4) {
-  animation-delay: 63.0s; /* Wait much longer before disappearing */
+  animation-delay: 63.0s;
+  /* Wait much longer before disappearing */
 }
 
 .steps-vertical-center .step.ng-enter {
@@ -1680,9 +1823,11 @@ select.disabled-field {
   0% {
     opacity: 0.7;
   }
+
   50% {
     opacity: 0.3;
   }
+
   100% {
     opacity: 0;
     visibility: hidden;
@@ -1731,6 +1876,7 @@ select.disabled-field {
     opacity: 0;
     transform: scale(0.8);
   }
+
   100% {
     opacity: 1;
     transform: scale(1);
@@ -1748,9 +1894,12 @@ select.disabled-field {
 }
 
 @keyframes circlePulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate(-50%, -50%) scale(1);
   }
+
   50% {
     transform: translate(-50%, -50%) scale(1.05);
   }
@@ -1776,10 +1925,12 @@ select.disabled-field {
     opacity: 0.7;
     filter: grayscale(0.3);
   }
+
   50% {
     opacity: 0.3;
     filter: grayscale(0.6);
   }
+
   100% {
     opacity: 0;
     filter: grayscale(1);
@@ -1810,10 +1961,12 @@ select.disabled-field {
     opacity: 0;
     transform: scale(0.8);
   }
+
   50% {
     opacity: 0.8;
     transform: scale(1.1);
   }
+
   100% {
     opacity: 1;
     transform: scale(1);
@@ -1825,10 +1978,12 @@ select.disabled-field {
     opacity: 0;
     transform: scale(0.8);
   }
+
   50% {
     opacity: 0.9;
     transform: scale(1.15);
   }
+
   100% {
     opacity: 1;
     transform: scale(1);
@@ -1874,10 +2029,12 @@ select.disabled-field {
     opacity: 0.7;
     filter: grayscale(0.3);
   }
+
   50% {
     opacity: 0.3;
     filter: grayscale(0.6);
   }
+
   100% {
     opacity: 0;
     filter: grayscale(1);
@@ -1899,19 +2056,25 @@ select.disabled-field {
 }
 
 @keyframes checkmarkGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: drop-shadow(0 0 2px #00E676);
   }
+
   50% {
     filter: drop-shadow(0 0 6px #00E676) drop-shadow(0 0 8px #00E676);
   }
 }
 
 @keyframes checkmarkPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate(-50%, -50%) scale(1);
     filter: drop-shadow(0 0 3px #00E676);
   }
+
   50% {
     transform: translate(-50%, -50%) scale(1.1);
     filter: drop-shadow(0 0 5px #00E676) drop-shadow(0 0 7px #00E676);
@@ -1919,10 +2082,13 @@ select.disabled-field {
 }
 
 @keyframes checkmarkFade {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.6;
     transform: translate(-50%, -50%) scale(1);
   }
+
   50% {
     opacity: 0.8;
     transform: translate(-50%, -50%) scale(1.05);
@@ -1949,15 +2115,19 @@ select.disabled-field {
   0% {
     opacity: 0.3;
   }
+
   25% {
     opacity: 0.6;
   }
+
   50% {
     opacity: 1;
   }
+
   75% {
     opacity: 0.6;
   }
+
   100% {
     opacity: 0.3;
   }
@@ -1970,9 +2140,12 @@ select.disabled-field {
 }
 
 @keyframes dotPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.3;
   }
+
   50% {
     opacity: 1;
   }
@@ -1983,17 +2156,17 @@ select.disabled-field {
     transform: translate(-50%, -50%) scale(0);
     opacity: 0;
   }
+
   50% {
     transform: translate(-50%, -50%) scale(1.2);
     opacity: 0.8;
   }
+
   100% {
     transform: translate(-50%, -50%) scale(1);
     opacity: 1;
   }
 }
-
-
 
 .skills-list {
   display: flex;
@@ -2111,6 +2284,7 @@ select.disabled-field {
   box-sizing: border-box;
   transition: border 0.2s;
 }
+
 .exp-dropdown:focus {
   border: 1.5px solid #22BD52;
 }
@@ -2125,7 +2299,6 @@ select.disabled-field {
   box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
 }
 
-// Error styling for custom dropdown components
 ::ng-deep app-custom-dropdown.error-field .custom-dropdown {
   border-color: #FF4D4F !important;
   border-width: 1.5px !important;
@@ -2136,7 +2309,6 @@ select.disabled-field {
   box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
 }
 
-// Error styling for calendar input components
 ::ng-deep hb-calendar-input.error-field .p-calendar {
   border-color: #FF4D4F !important;
   border-width: 1.5px !important;
@@ -2159,23 +2331,28 @@ select.disabled-field {
   margin-bottom: 24px;
   align-items: end;
 }
+
 .align-checkbox-bottom {
   display: flex;
   align-items: flex-end;
   height: 100%;
 }
+
 .experience-field {
   height: 34px !important;
   min-height: 34px !important;
   max-height: 34px !important;
   font-size: 14px;
 }
-.calendar-bordered .p-inputtext, .calendar-bordered input {
+
+.calendar-bordered .p-inputtext,
+.calendar-bordered input {
   border: 1px solid #ccc !important;
   border-radius: 6px !important;
   box-sizing: border-box;
   height: 34px !important;
 }
+
 .uploaded-resume-figma {
   display: flex;
   width: 290px;
@@ -2188,11 +2365,13 @@ select.disabled-field {
   border: 1px solid rgba(0, 77, 115, 0.53);
   background: var(--Base-White, #FFF);
 }
+
 .resume-pdf-icon {
   height: 28px;
   width: 20px;
   margin-right: -5px;
 }
+
 .resume-file-name {
   font-weight: 500;
   color: #222;
@@ -2202,11 +2381,13 @@ select.disabled-field {
   text-overflow: ellipsis;
   max-width: 140px;
 }
+
 .resume-size {
   color: #888;
   font-size: 13px;
   margin-right: 16px;
 }
+
 .resume-view-link {
   color: #007aff;
   font-weight: 500;
@@ -2214,6 +2395,7 @@ select.disabled-field {
   text-decoration: none;
   cursor: pointer;
 }
+
 .resume-delete-btn {
   background: none;
   border: none;
@@ -2223,16 +2405,19 @@ select.disabled-field {
   display: flex;
   align-items: center;
 }
+
 .resume-delete-btn img {
   height: 22px;
   width: 16px;
   filter: invert(32%) sepia(99%) saturate(7492%) hue-rotate(357deg) brightness(97%) contrast(119%);
 }
+
 @media (max-width: 1200px) {
   .experience-grid-4 {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
 @media (max-width: 700px) {
   .experience-grid-4 {
     grid-template-columns: 1fr;
@@ -2249,6 +2434,7 @@ select.disabled-field {
   display: block;
   margin-bottom: 2px;
 }
+
 .resume-upload-box .resume-upload-info p,
 .resume-upload-box .resume-upload-info .resume-upload-subheading {
   font-size: 14px;
@@ -2256,6 +2442,7 @@ select.disabled-field {
   color: #888;
   margin: 0;
 }
+
 .resume-upload-box .resume-upload-info .resume-upload-subheading {
   color: #717171;
   font-family: Poppins, sans-serif;
@@ -2279,45 +2466,53 @@ select.disabled-field {
 }
 
 /* --- Responsive Styles: Desktop & Mobile (modeled after create-profile-second-screen) --- */
-
 @media (max-width: 600px) {
   .candidate-profile-header {
     padding: 1rem 0.5rem;
   }
+
   .candidate-profile-header h2 {
     font-size: 18px;
   }
+
   .candidate-profile-header p {
     font-size: 11px;
   }
+
   .candidate-profile-container {
     margin: 0.5rem 0.5rem !important;
     padding: 16px 4px 90px 4px;
     box-sizing: border-box;
   }
+
   .form-grid {
     grid-template-columns: 1fr !important;
     gap: 12px;
   }
+
   .form-group {
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
   }
+
   .skills-list {
     margin-bottom: 0.5rem;
     margin-top: 0.5rem;
     gap: 0.5rem;
   }
+
   .skill-row {
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;
   }
+
   .skill-label-row {
     font-size: 12px;
     padding: 0 2px;
   }
+
   .next-btn-wrapper {
     padding: 0 0.5rem;
     height: 56px;
@@ -2325,30 +2520,38 @@ select.disabled-field {
     align-items: stretch;
     justify-content: center;
   }
-  .btn, .btn-success, .btn-outline-success {
+
+  .btn,
+  .btn-success,
+  .btn-outline-success {
     width: 100% !important;
     min-width: 0 !important;
     font-size: 14px;
     height: 36px;
     padding: 10px 8px;
   }
+
   .resume-upload-box {
     width: 100% !important;
     min-width: 0 !important;
     padding: 8px 4px;
   }
+
   .uploaded-resume-figma {
     width: 100% !important;
     min-width: 0 !important;
     padding: 8px 4px;
   }
+
   .candidate-onboarding-wrapper {
     width: 100vw;
     padding: 0 2px;
     min-width: 0;
     overflow-x: hidden;
   }
-  .p-toast, p-toast {
+
+  .p-toast,
+  p-toast {
     margin-top: 70px !important;
     left: 0 !important;
     right: 0 !important;
@@ -2369,9 +2572,11 @@ select.disabled-field {
     grid-template-columns: 1fr;
     gap: 12px;
   }
+
   .candidate-profile-header h2 {
     font-size: 18px;
   }
+
   .candidate-profile-header p {
     font-size: 11px;
   }
@@ -2382,9 +2587,11 @@ select.disabled-field {
     grid-template-columns: 1fr;
     gap: 8px;
   }
+
   .candidate-profile-header h2 {
     font-size: 16px;
   }
+
   .candidate-profile-header p {
     font-size: 10px;
   }
@@ -2409,9 +2616,11 @@ select.disabled-field {
   .candidate-profile-container {
     margin: 1rem 0rem !important;
   }
+
   .candidate-profile-header h2 {
     font-size: 26px;
   }
+
   .candidate-profile-header p {
     font-size: 14px;
   }
@@ -2421,12 +2630,12 @@ select.disabled-field {
   .candidate-profile-header h2 {
     font-size: 52px;
   }
+
   .candidate-profile-header p {
     font-size: 16px;
   }
 }
 
-// Prevent horizontal scroll on mobile
 :host {
   @media (max-width: 600px) {
     overflow-x: hidden;
@@ -2434,7 +2643,6 @@ select.disabled-field {
 }
 
 /* --- End Responsive Styles --- */
-
 .otp-modal-backdrop {
   position: fixed;
   top: 0;
@@ -2453,7 +2661,7 @@ select.disabled-field {
   height: 450px;
   border-radius: 24px;
   background: #FFF;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2486,13 +2694,13 @@ select.disabled-field {
       outline: none;
       padding: 0;
       box-shadow: none;
-    
+
       img {
         width: 24px;
         height: 24px;
         display: block;
       }
-    }       
+    }
   }
 }
 
@@ -2545,25 +2753,25 @@ select.disabled-field {
   transition: opacity 0.2s ease;
 }
 
-.custom-checkbox-small input[type="checkbox"]:checked + .checkbox-custom-small {
+.custom-checkbox-small input[type="checkbox"]:checked+.checkbox-custom-small {
   background: #004D73;
   border-color: #004D73;
 }
 
-.custom-checkbox-small input[type="checkbox"]:checked + .checkbox-custom-small .check-icon-small {
+.custom-checkbox-small input[type="checkbox"]:checked+.checkbox-custom-small .check-icon-small {
   opacity: 1;
-  filter: brightness(0) invert(1); /* Make the icon white */
+  filter: brightness(0) invert(1);
+  /* Make the icon white */
 }
 
-.custom-checkbox-small input[type="checkbox"]:focus + .checkbox-custom-small {
+.custom-checkbox-small input[type="checkbox"]:focus+.checkbox-custom-small {
   outline: 2px solid #004D73;
   outline-offset: 2px;
 }
 
-// Loading overlay styles for skill dropdown
 .skill-dropdown-container {
   position: relative;
-  
+
   .skill-error-message {
     position: absolute;
     top: 100%;
@@ -2577,7 +2785,7 @@ select.disabled-field {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  
+
   .loading-overlay {
     position: absolute;
     top: 0;
@@ -2590,7 +2798,7 @@ select.disabled-field {
     justify-content: center;
     border-radius: 8px;
     z-index: 10;
-    
+
     .loading-spinner {
       width: 20px;
       height: 20px;
@@ -2603,6 +2811,11 @@ select.disabled-field {
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }

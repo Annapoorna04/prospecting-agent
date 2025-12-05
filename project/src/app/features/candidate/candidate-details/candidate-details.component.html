@@ -1,5 +1,4 @@
 <div *ngIf="true" class="candidate-onboarding-wrapper">
-
   <!-- Parsing Overlay Animation -->
   <div class="parsing-overlay" *ngIf="isParsing">
     <div class="parsing-steps-list">
@@ -18,14 +17,12 @@
               <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52" />
             </svg>
           </svg>
-
           <svg *ngIf="step.status === 'active'" width="32" height="32" viewBox="0 0 32 32">
             <circle cx="16" cy="16" r="15.2" stroke="#FFF" stroke-width="1.6" fill="#FFF" />
             <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
               <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52" />
             </svg>
           </svg>
-
           <svg *ngIf="step.status === 'upcoming'" width="32" height="32" viewBox="0 0 32 32">
             <defs>
               <linearGradient id="paint0_linear_504_5890" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse">
@@ -44,7 +41,6 @@
       </div>
     </div>
   </div>
-
   <!-- Candidate Onboarding: 3 Steps (Basic Details, Experience, Skills) -->
   <div class="candidate-profile-header">
     <h2>Create your profile for seamless onboarding</h2>
@@ -57,7 +53,6 @@
     <div class="progress-bar" [ngClass]="{'active': activeSection >= 2}"></div>
     <div class="progress-bar" [ngClass]="{'active': activeSection >= 3}"></div>
   </div>
-
   <!-- Main Card: Resume Upload + Basic Details -->
   <div class="candidate-profile-container" *ngIf="activeSection === 1">
     <!-- Resume Upload Section -->
@@ -71,7 +66,7 @@
           <div *ngIf="!uploadedResume">
             <label class="btn btn-upload">
               Upload Resume
-              <input type="file" (change)="onFileSelected($event)" accept=".pdf,.docx" hidden />
+              <input #fileInput type="file" (change)="onFileSelected($event)" accept=".pdf,.docx" hidden />
             </label>
             <div class="resume-upload-hint">PDF or DOCX (max. 5MB)</div>
           </div>
@@ -128,7 +123,6 @@
               [isPhoneVerified]="isPhoneVerified" verifybutton="notverified" (updateValue)="updateMobileValue($event)"
               (mobileVerifiedStatus)="onMobileVerified($event)" maxlength="10">
             </app-country-picker>
-
           </div>
           <div class="form-group">
             <label for="country">Country<span class="required">*</span></label>
@@ -158,10 +152,8 @@
               placeholder="Pin Code" (input)="onPostalCodeInput($event)" />
           </div>
         </div>
-
       </div>
     </form>
-
     <!-- Educational Details Section -->
     <div class="education-section" style="margin-top: 3rem;">
       <div class="section-title">
@@ -228,7 +220,6 @@
       </div>
     </div>
   </div>
-
   <!-- Page 2: Experience -->
   <div class="candidate-profile-container" *ngIf="activeSection === 2">
     <form [formGroup]="experienceFormGroup" class="candidate-profile-form">
@@ -237,7 +228,6 @@
           <span class="section-number">2</span>
           <span>Experience</span>
         </div>
-
         <!-- Experience Type Selection -->
         <div class="experience-type-selection" style="margin-bottom: 2rem;">
           <div style="display: flex; gap: 2rem; align-items: center;">
@@ -253,7 +243,6 @@
             </label>
           </div>
         </div>
-
         <div formArrayName="experienceData" *ngIf="!isFresher">
           <div *ngFor="let exp of experienceFormArray.controls; let i = index" [formGroupName]="i"
             class="experience-entry">
@@ -332,7 +321,6 @@
         </div>
       </div>
     </form>
-
     <div class="next-btn-wrapper">
       <div class="left-btns">
         <button type="button" class="btn btn-outline" (click)="onBackClick()">Back</button>
@@ -349,7 +337,6 @@
       </div>
     </div>
   </div>
-
   <!-- Page 3: Skills -->
   <div class="candidate-profile-container" *ngIf="activeSection === 3">
     <div class="form-section">
@@ -418,7 +405,6 @@
       </div>
     </div>
   </div>
-
   <!-- Resume Success Notification (Figma Style) -->
   <div *ngIf="showResumeSuccess" class="resume-success-toast">
     <img src="assets/images-v2/Resume_Check.svg" alt="Success" class="toast-icon" />
@@ -433,7 +419,6 @@
       <img src="assets/images-v2/Close.svg" alt="Close" />
     </button>
   </div>
-
   <!-- Skills Success Notification -->
   <div *ngIf="showSkillsSuccess" class="resume-success-toast">
     <img src="assets/images-v2/Resume_Check.svg" alt="Success" class="toast-icon" />
@@ -448,4 +433,5 @@
       <img src="assets/images-v2/Close.svg" alt="Close" />
     </button>
   </div>
+  <p-toast></p-toast>
 </div>
