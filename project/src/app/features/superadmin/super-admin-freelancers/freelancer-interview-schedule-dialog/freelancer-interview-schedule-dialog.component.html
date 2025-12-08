@@ -1,0 +1,66 @@
+<!-- Simple Schedule Bot Interview Dialog - Similar to Candidate Bot Interview -->
+<div *ngIf="visible" class="bot-interview-popup-overlay" (click)="closeDialog()">
+  <div class="bot-interview-popup" (click)="$event.stopPropagation()">
+    <div class="bot-interview-header">
+      <h2 class="bot-interview-title">Schedule Bot Interview</h2>
+      <p class="bot-interview-scheduled-info" *ngIf="scheduledDateTime">
+        Interview Scheduled on: {{ scheduledDateTime | date: 'd MMM, y, HH:mm' }}
+      </p>
+    </div>
+
+    <div class="bot-interview-content">
+      <!-- Freelancer Info -->
+      <div class="freelancer-info-section">
+        <p><strong>Freelancer:</strong> {{ freelancer?.fullName || freelancer?.firstName + ' ' + freelancer?.lastName }}</p>
+        <p><strong>Email:</strong> {{ freelancer?.email }}</p>
+      </div>
+
+      <!-- Date Selection -->
+      <div class="date-section">
+        <label class="select-date-label">Select Date</label>
+        <p-calendar
+          [(ngModel)]="scheduledDateTime"
+          [showTime]="true"
+          [showSeconds]="false"
+          hourFormat="12"
+          [minDate]="minDate"
+          dateFormat="dd/mm/yy"
+          placeholder="Select date and time"
+          [style]="{'width': '100%'}"
+          [styleClass]="dateTimeError ? 'ng-invalid ng-dirty' : ''"
+          (onSelect)="onDateSelect($event)"
+          appendTo="body">
+        </p-calendar>
+        <small class="text-danger" *ngIf="dateTimeError">
+          <i class="pi pi-exclamation-circle"></i> Please select a date and time
+        </small>
+      </div>
+
+      <!-- Interview Info -->
+      <div class="interview-info-section" *ngIf="config && config.botInterview">
+        <h4>Interview Details:</h4>
+        <ul>
+          <li><strong>Skills:</strong> Will be tested based on freelancer's skills in profile</li>
+          <li><strong>Questions:</strong> 5 questions per skill 
+            ({{ config.botInterview.beginnerQuestions || config.botInterview.BeginnerQuestions || 1 }}B, 
+            {{ config.botInterview.intermediateQuestions || config.botInterview.IntermediateQuestions || 2 }}I, 
+            {{ config.botInterview.expertQuestions || config.botInterview.ExpertQuestions || 2 }}E)</li>
+          <li><strong>Pass Percentage:</strong> {{ config.botInterview.passPercentage || config.botInterview.PassPercentage || 50 }}%</li>
+          <li><strong>Interview Window:</strong> {{ config.botInterview.interviewWindowHours || config.botInterview.InterviewWindowHours || 72 }} hours to complete</li>
+          <li><strong>Facial Tracking:</strong> {{ (config.botInterview.facialTracking || config.botInterview.FacialTracking) ? 'Enabled' : 'Disabled' }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bot-interview-footer">
+      <button class="bot-interview-cancel-btn" (click)="closeDialog()" [disabled]="loading">
+        <span class="bot-interview-cancel-text">Cancel</span>
+      </button>
+      <button class="bot-interview-schedule-btn" (click)="onSubmit()" [disabled]="loading || !scheduledDateTime">
+        <span class="bot-interview-schedule-text" *ngIf="!loading">Schedule Interview</span>
+        <i class="pi pi-spin pi-spinner" *ngIf="loading"></i>
+        <span *ngIf="loading"> Scheduling...</span>
+      </button>
+    </div>
+  </div>
+</div>

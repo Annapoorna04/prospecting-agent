@@ -13,6 +13,7 @@ import { CommonService } from '../../../shared/services/common.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { isPlatformBrowser } from '@angular/common';
 import moment from "moment";
+import { FreelancerInterviewService } from '../services/freelancer-interview.service';
 
 interface IFreelancerCardData {
   paidAmount: number
@@ -86,6 +87,21 @@ export class SuperAdminFreelancersComponent {
       svg: `<svg width="20" height="20" viewBox="4 4 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ff0000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6.99486 7.00636C6.60433 7.39689 6.60433 8.03005 6.99486 8.42058L10.58 12.0057L6.99486 15.5909C6.60433 15.9814 6.60433 16.6146 6.99486 17.0051C7.38538 17.3956 8.01855 17.3956 8.40907 17.0051L11.9942 13.4199L15.5794 17.0051C15.9699 17.3956 16.6031 17.3956 16.9936 17.0051C17.3841 16.6146 17.3841 15.9814 16.9936 15.5909L13.4084 12.0057L16.9936 8.42059C17.3841 8.03007 17.3841 7.3969 16.9936 7.00638C16.603 6.61585 15.9699 6.61585 15.5794 7.00638L11.9942 10.5915L8.40907 7.00636C8.01855 6.61584 7.38538 6.61584 6.99486 7.00636Z" fill="#ff0000"></path> </g></svg>`,
   }
   items: any[] = [
+    {
+      label: 'Schedule Interview',
+      svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 2V6M16 2V6M3 10H21M5 4H19C20.1046 4 21 4.89543 21 6V20C21 21.1046 20.1046 22 19 22H5C3.89543 22 3 21.1046 3 20V6C3 4.89543 3.89543 4 5 4Z" stroke="#22BD52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      command: () => { },
+    },
+    {
+      label: 'View Bot Interview Result',
+      svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9 19C9 19.3949 9.0776 19.7841 9.22836 20.1481C9.37913 20.512 9.6001 20.8427 9.87868 21.1213C10.1573 21.3999 10.488 21.6209 10.8519 21.7716C11.2159 21.9224 11.6051 22 12 22C12.3949 22 12.7841 21.9224 13.1481 21.7716C13.512 21.6209 13.8427 21.3999 14.1213 21.1213C14.3999 20.8427 14.6209 20.512 14.7716 20.1481C14.9224 19.7841 15 19.3949 15 19C15 18.2044 14.6839 17.4413 14.1213 16.8787C13.5587 16.3161 12.7956 16 12 16C11.2044 16 10.4413 16.3161 9.87868 16.8787C9.31607 17.4413 9 18.2044 9 19Z" stroke="#0465CB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9 5H15M9 5C9 4.20435 9.31607 3.44129 9.87868 2.87868C10.4413 2.31607 11.2044 2 12 2C12.7956 2 13.5587 2.31607 14.1213 2.87868C14.6839 3.44129 15 4.20435 15 5M9 5C7.89543 5 7 5.89543 7 7V10C7 11.1046 7.89543 12 9 12H15C16.1046 12 17 11.1046 17 10V7C17 5.89543 16.1046 5 15 5" stroke="#0465CB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      command: () => { },
+    },
     {
       label: 'status',
       svg: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -167,6 +183,12 @@ export class SuperAdminFreelancersComponent {
   loginData: any;
   appliedFilters: any = {}; // Track applied filters separately from form state
 
+  // Freelancer interview dialogs
+  showScheduleDialog = false;
+  // Bot interview result popup
+  botResultPopup: boolean = false;
+  botResultData: any = {};
+
   constructor(
     private fb: FormBuilder,
     private sanitizer: DomSanitizer,
@@ -181,6 +203,7 @@ export class SuperAdminFreelancersComponent {
     private activatedRoute: ActivatedRoute,
     private availabilityService: AvailabilityService,
     private cdr: ChangeDetectorRef,
+    private freelancerInterviewService: FreelancerInterviewService,
     @Inject(PLATFORM_ID) private platformId: Object
   ){
     this.user = {
@@ -627,6 +650,10 @@ export class SuperAdminFreelancersComponent {
       }
       this.deactiveConfirmation = true;
       this.selectedFreelancer = data;
+    } else if(status == 'Schedule Interview') {
+      this.openScheduleDialog(data);
+    } else if(status == 'View Bot Interview Result') {
+      this.viewBotInterviewResult(data);
     } else if(status == 'Payment History') {
       this.router.navigateByUrl(`superAdmin/freelancers/payment-history?userID=${data.userID}&email=${data.email}`);
     } else if(status == 'Pay Now') {
@@ -877,6 +904,134 @@ export class SuperAdminFreelancersComponent {
     if(freelancer.hasOwnProperty('isApproved')){
       return true
     } else return false
+  }
+
+  // Open schedule interview dialog
+  openScheduleDialog(freelancer: any) {
+    this.selectedFreelancer = freelancer;
+    this.showScheduleDialog = true;
+  }
+
+  viewBotInterviewResult(freelancer: any): void {
+    this.loadingService.showLoading();
+    
+    this.freelancerInterviewService.getLatestCompletedBotInterviewScheduleId(freelancer.userID).subscribe({
+      next: (response: any) => {
+        const scheduleId = response.data || response;
+        
+        if (!scheduleId || scheduleId === 0 || scheduleId === null) {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Info',
+            severity: 'info',
+            detail: 'No completed bot interviews found for this freelancer'
+          });
+          return;
+        }
+
+        this.freelancerInterviewService.getBotInterviewDetails(scheduleId).subscribe({
+          next: (res: any) => {
+            this.loadingService.hideLoading();
+            this.botResultData = res.data || res;
+            this.botResultPopup = true;
+            this.cdr.detectChanges();
+          },
+          error: (err: Error) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: 'Info',
+              severity: 'info',
+              detail: 'No interview attended yet'
+            });
+          }
+        });
+      },
+      error: (error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Info',
+          severity: 'info',
+          detail: 'No interview attended yet'
+        });
+      }
+    });
+  }
+
+  // Bot interview result popup methods (reused from view-freelancer-interview)
+  closeBotResultPopup(): void {
+    this.botResultPopup = false;
+    this.botResultData = {};
+  }
+
+  hasViolations(): boolean {
+    return !!(this.botResultData?.botViolationTracking &&
+      this.botResultData.botViolationTracking.length > 0);
+  }
+
+  getFacialViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
+      ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight', 'LookingAway'].includes(violation.violation)
+    );
+  }
+
+  getKeyboardViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
+      ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(violation.violation)
+    );
+  }
+
+  getVoiceViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
+      ['VoiceDetected', 'MultipleVoiceDetected'].includes(violation.violation)
+    );
+  }
+
+  getViolationLabel(violation: string): string {
+    const labels: { [key: string]: string } = {
+      'NoFace': 'No face detected',
+      'MultipleFaces': 'Multi-face violations',
+      'LookingUp': 'Looked up',
+      'LookingDown': 'Looked down',
+      'LookingLeft': 'Looked left',
+      'LookingRight': 'Looked right',
+      'LookingAway': 'Looking away',
+      'VoiceDetected': 'Voice detected',
+      'MultipleVoiceDetected': 'Multiple voices detected',
+      'CopyingAttempt': 'Copy/Paste attempt',
+      'ScreenshotAttempt': 'Screenshot attempt',
+      'TabSwitching': 'Tab switching',
+      'ForbiddenKey': 'Forbidden key pressed'
+    };
+    return labels[violation] || violation;
+  }
+
+  getViolationProgressPercentage(value: number, threshold: number): number {
+    if (!threshold || threshold === 0) return 0;
+    return Math.min((value / threshold) * 100, 100);
+  }
+
+  getProgressBarClass(value: number, threshold: number): string {
+    const percentage = (value / threshold) * 100;
+    if (percentage === 0) return 'progress-green';
+    if (percentage <= 30) return 'progress-yellow';
+    if (percentage <= 70) return 'progress-orange';
+    return 'progress-red';
+  }
+
+  getScoreClass(value: number, threshold: number): string {
+    if (value === 0) return 'score-green';
+    if (value <= threshold * 0.5) return 'score-yellow';
+    if (value <= threshold * 0.8) return 'score-orange';
+    return 'score-red';
+  }
+
+  getSkillScoreClass(score: number, totalScore: number): string {
+    const percentage = (score / totalScore) * 100;
+    if (percentage < 50) return 'low-score';
+    return '';
   }
 
 }

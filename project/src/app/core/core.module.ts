@@ -27,7 +27,7 @@ import { ProctoringIntegrationComponent } from './components/bot-interview/track
 import { KeyboardtrackingComponent } from './components/bot-interview/keyboardtracking/keyboardtracking.component';
 import { VoicetrackingComponent } from './components/bot-interview/voicetracking/voicetracking.component';
 import { EyetrackingComponent } from './components/bot-interview/eyetracking/eyetracking.component';
-
+import { FreelancerBotInterviewComponent } from '../features/freelancer-interview/freelancer-bot-interview/freelancer-bot-interview.component';
 
 
 
@@ -50,6 +50,7 @@ import { EyetrackingComponent } from './components/bot-interview/eyetracking/eye
     SetPassword,
     BotInterviewComponent,
     CodingInterviewComponent,
+    FreelancerBotInterviewComponent,
     ProctoringIntegrationComponent,
     EyetrackingComponent,
     VoicetrackingComponent,

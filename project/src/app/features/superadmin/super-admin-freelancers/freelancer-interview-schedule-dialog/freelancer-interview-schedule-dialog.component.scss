@@ -1,0 +1,229 @@
+// Bot Interview Popup Styles - Similar to Candidate Bot Interview
+.bot-interview-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.bot-interview-popup {
+  background: white;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.bot-interview-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 24px;
+  border-radius: 12px 12px 0 0;
+
+  .bot-interview-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+  }
+
+  .bot-interview-scheduled-info {
+    font-size: 14px;
+    margin: 0;
+    opacity: 0.9;
+  }
+}
+
+.bot-interview-content {
+  padding: 24px;
+
+  .freelancer-info-section {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    padding: 16px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+
+    p {
+      margin: 8px 0;
+      font-size: 14px;
+
+      strong {
+        color: #495057;
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .date-section {
+    margin-bottom: 24px;
+
+    .select-date-label {
+      display: block;
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    ::ng-deep {
+      .p-calendar {
+        width: 100%;
+
+        .p-inputtext {
+          width: 100%;
+          padding: 12px;
+          border: 2px solid #e9ecef;
+          border-radius: 8px;
+          font-size: 14px;
+          transition: all 0.3s ease;
+
+          &:hover {
+            border-color: #667eea;
+          }
+
+          &:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+          }
+
+          &.ng-invalid.ng-dirty {
+            border-color: #dc3545;
+
+            &:focus {
+              box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+            }
+          }
+        }
+      }
+    }
+
+    small.text-danger {
+      display: block;
+      margin-top: 8px;
+      color: #dc3545;
+      font-size: 12px;
+
+      i {
+        margin-right: 4px;
+      }
+    }
+  }
+
+  .interview-info-section {
+    background: #e7f3ff;
+    border-left: 4px solid #0066cc;
+    padding: 16px;
+    border-radius: 4px;
+
+    h4 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0066cc;
+      margin: 0 0 12px 0;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+
+      li {
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #495057;
+
+        strong {
+          color: #212529;
+        }
+      }
+    }
+  }
+}
+
+.bot-interview-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid #e9ecef;
+  background: #f8f9fa;
+  border-radius: 0 0 12px 12px;
+
+  button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .bot-interview-cancel-btn {
+    background: #fff;
+    color: #6c757d;
+    border: 2px solid #e9ecef;
+
+    &:hover:not(:disabled) {
+      background: #f8f9fa;
+      border-color: #6c757d;
+    }
+  }
+
+  .bot-interview-schedule-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    i.pi-spinner {
+      font-size: 14px;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .bot-interview-popup {
+    width: 95%;
+    max-height: 95vh;
+  }
+
+  .bot-interview-header {
+    padding: 20px;
+
+    .bot-interview-title {
+      font-size: 20px;
+    }
+  }
+
+  .bot-interview-content {
+    padding: 20px;
+  }
+
+  .bot-interview-footer {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}

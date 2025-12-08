@@ -33,6 +33,7 @@ import { loadMasterDataAction } from '../../../core/store/master-data/master-dat
 import { ALLOWED_COUNTRIES } from '../../../shared/constants/shared.constants';
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
 import { CandidateService } from '../../candidate/candidate.service';
+import { FreelancerInterviewService, FreelancerInterviewCreateRequest } from '../../superadmin/services/freelancer-interview.service';
 @Component({
   selector: 'hb-interviewer-details',
   templateUrl: './interviewer-details.component.html',
@@ -257,6 +258,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     private jobPostService: PostJobService,
     private candidateService: CandidateSharedService,
     private candidateEducationService: CandidateService,
+    private freelancerInterviewService: FreelancerInterviewService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private toast: ToastrService,
     private sanitizer: DomSanitizer,
@@ -2126,6 +2128,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       const hasSkillName = skill.skillName && skill.skillName.trim() !== '';
       return hasValidSkillID || hasSkillName;
     });
+    
     this.interviewerservice.interviewerSkillsDetailsSubmit(skillsPayload).subscribe({
       next: (data: any) => {
         const userDetailObject = {
@@ -2137,6 +2140,10 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         };
         localStorage.setItem('loginData', JSON.stringify(userDetailObject));
         this.loginData = userDetailObject;
+        
+        // Schedule bot interview automatically after skills are created
+        this.scheduleBotInterviewForFreelancer(skillsPayload);
+        
         this.router.navigate([ '/interviewer/dashboard' ]);
       },
       error: (err: any) => {
@@ -2149,6 +2156,51 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       }
     });
   }
+
+  scheduleBotInterviewForFreelancer(skillsPayload: any[]): void {
+    try {
+      const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+      const freelancerUserId = loginData?.userID || loginData?.user?.userID;
+      
+      if (!freelancerUserId) {
+        return;
+      }
+
+      // Get unique skill IDs from the payload
+      const skillIDs = skillsPayload
+        .filter(skill => skill.skillID && skill.skillID !== null && skill.skillID !== 0)
+        .map(skill => skill.skillID)
+        .filter((id, index, self) => self.indexOf(id) === index); // Remove duplicates
+
+      if (skillIDs.length === 0) {
+        return;
+      }
+
+      // Schedule interview for current date/time
+      const now = new Date();
+      const startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0);
+
+      const interviewRequest: FreelancerInterviewCreateRequest = {
+        freelancerUserID: freelancerUserId,
+        interviewType: 1, // BotInterview
+        scheduledBy: freelancerUserId,
+        startTime: startTime, // Keep as Date object - HTTP client will serialize it
+        skillIDs: skillIDs
+      };
+
+      this.freelancerInterviewService.scheduleBoInterview(interviewRequest).subscribe({
+        next: (response: any) => {
+          
+        },
+        error: (error: any) => {
+         
+        }
+      });
+    } catch (error) {
+     
+    }
+  }
+
   submitBankDetails() {
     this.bankDetailsFromGroup.markAllAsTouched()
     if (this.bankDetailsFromGroup.invalid) return
@@ -2619,7 +2671,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         await lastValueFrom(this.candidateEducationService.postInterviewerEducations(createObject));
       }
     } catch (error: any) {
-      console.warn('Education details could not be saved:', error);
+      // Education details could not be saved
     }
   }
   onDOBChange() {

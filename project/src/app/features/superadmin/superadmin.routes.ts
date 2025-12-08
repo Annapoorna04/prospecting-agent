@@ -23,6 +23,7 @@ import { EnterpricePlanSetupComponent } from './enterprice-plan-setup/enterprice
 import { AddEnterpricePlanComponent } from './enterprice-plan-setup/add-enterprice-plan/add-enterprice-plan.component';
 import { InterviewsComponent } from '../company/interviews/interviews.component';
 import { SuperAdminChatComponent } from './super-admin-chat/super-admin-chat.component';
+import { ViewFreelancerInterviewComponent } from './super-admin-freelancers/view-freelancer-interview/view-freelancer-interview.component';
 
 
 export const routes: Routes = [
@@ -54,6 +55,7 @@ export const routes: Routes = [
       { path: 'enterprise-plansetup/edit-enterprise/:id', component: AddEnterpricePlanComponent },
       { path: 'interviews', component:InterviewsComponent},
       { path: 'view-interview/:id', component: ViewInterviewComponent },
+      { path: 'view-freelancer-interview/:id', component: ViewFreelancerInterviewComponent },
       { path: 'chat', component:SuperAdminChatComponent}
     ],
   },
