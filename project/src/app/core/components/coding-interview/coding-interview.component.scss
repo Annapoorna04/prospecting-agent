@@ -7,14 +7,57 @@
 }
 
 // Common Styles
+.logo-section {
+  display: flex;
+  align-items: center;
+}
+
 .logo {
-  width: 163px;
-  height: auto;
+  width: 35px;
+  height: 35px;
+  border-radius: 50% !important;
+  object-fit: cover;
 }
 
 .logo-small {
-  width: 120px;
-  height: auto;
+  width: 35px;
+  height: 35px;
+  border-radius: 50% !important;
+  object-fit: cover;
+}
+
+.company-initials-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50% !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.company-initials-avatar-small {
+  width: 35px;
+  height: 35px;
+  border-radius: 50% !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .btn-primary {
@@ -95,7 +138,7 @@
 .terms-content {
   background: white;
   border-radius: 16px;
-  padding: 40px;
+  padding: 40px 40px 20px 40px;
   max-width: 700px;
   width: 100%;
   max-height: 90vh;
@@ -104,11 +147,13 @@
 }
 
 .terms-header {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 15px;
   margin-bottom: 30px;
 
   img {
-    margin-bottom: 20px;
+    margin-bottom: 0;
   }
 
   h2 {
@@ -144,6 +189,25 @@
   flex-direction: column;
   gap: 20px;
   align-items: center;
+  
+  .powered-by-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    
+    .powered-by-text {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      color: #6B7280;
+      font-weight: 400;
+    }
+    
+    .hiperbrains-footer-logo {
+      height: 20px;
+      width: auto;
+    }
+  }
 }
 
 .checkbox-container {
@@ -179,18 +243,20 @@
 .setup-content {
   background: white;
   border-radius: 16px;
-  padding: 40px;
+  padding: 20px 40px;
   max-width: 800px;
   width: 100%;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }
 
 .setup-header {
-  text-align: center;
-  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 8px;
 
   img {
-    margin-bottom: 20px;
+    margin-bottom: 0;
   }
 
   h2 {
@@ -206,7 +272,7 @@
   background: #000;
   border-radius: 12px;
   overflow: hidden;
-  margin-bottom: 30px;
+  margin-bottom: 8px;
   height: 400px;
 
   .camera-preview {
@@ -238,6 +304,17 @@
       animation: pulse 2s infinite;
     }
   }
+
+  .setup-info {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 0;
+  }
 }
 
 @keyframes pulse {
@@ -259,17 +336,12 @@
 }
 
 .setup-info {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  margin-bottom: 30px;
-
   .info-item {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 10px 20px;
-    background: #f5f5f5;
+    background: rgba(255, 255, 255, 0.9);
     border-radius: 8px;
     color: #666;
 
@@ -279,7 +351,7 @@
     }
 
     &.active {
-      background: rgba(34, 189, 82, 0.1);
+      background: rgba(34, 189, 82, 0.2);
       color: #22BD52;
 
       i {
@@ -291,8 +363,32 @@
 
 .setup-actions {
   display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
   gap: 15px;
+  align-items: center;
   justify-content: center;
+  
+  .powered-by-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    width: 100%;
+    
+    .powered-by-text {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      color: #6B7280;
+      font-weight: 400;
+    }
+    
+    .hiperbrains-footer-logo {
+      height: 20px;
+      width: auto;
+    }
+  }
 }
 
 // Interview Screen
@@ -1282,6 +1378,53 @@
           font-size: 16px;
         }
       }
+      
+      .powered-by-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-left: auto;
+        
+        .powered-by-text {
+          font-family: 'Poppins', sans-serif;
+          font-size: 13px;
+          color: #9d9d9d;
+          font-weight: 400;
+        }
+        
+        .hiperbrains-brand {
+          display: flex;
+          align-items: center;
+          gap: 0;
+        }
+        
+        .logo-wrapper {
+          width: 20px;
+          height: 20px;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          margin-right: 4px;
+        }
+        
+        .hiperbrains-footer-logo {
+          height: 20px;
+          width: auto;
+          max-width: none;
+        }
+        
+        .hiperbrains-text {
+          font-family: 'Poppins', sans-serif;
+          font-size: 13px;
+          color: #ffffff;
+          font-weight: 400;
+          
+          .hiper-bold {
+            font-weight: 700;
+          }
+        }
+      }
     }
   }
 }
@@ -1308,11 +1451,13 @@
 }
 
 .results-header {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 15px;
   margin-bottom: 40px;
 
   img {
-    margin-bottom: 20px;
+    margin-bottom: 0;
   }
 
   h2 {
@@ -1456,10 +1601,31 @@
 
 .results-actions {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   width: 100%;
   margin-top: 20px;
+  gap: 20px;
+  
+  .powered-by-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    
+    .powered-by-text {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      color: #6B7280;
+      font-weight: 400;
+    }
+    
+    .hiperbrains-footer-logo {
+      height: 20px;
+      width: auto;
+    }
+  }
 }
 
 .btn-close {

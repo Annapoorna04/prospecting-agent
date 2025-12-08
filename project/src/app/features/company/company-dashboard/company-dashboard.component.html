@@ -3,12 +3,19 @@
         <hb-header-navbar feature="company" [notifications]="notifications"
             [notificationData]="notificationData"></hb-header-navbar>
         <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">
-            <ng-container *ngIf="!hasAnyData; else dashboardContent">
-                <!-- <div *ngIf="currentUser$ | async as user" class="mt-2">
-                    <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}!</span>
-                    <p class="inner-title-description">Manage all your job posting, interview scheduling and candidate search from one place.</p>
-                </div> -->
-                <div class="dashboard-empty-state">
+            <ng-container *ngIf="isInitialLoading; else dataLoaded">
+                <!-- Loading State -->
+                <div class="dashboard-loading-state" style="display: flex; justify-content: center; align-items: center; min-height: 400px; flex-direction: column;">
+                    <div style="font-size: 16px; color: #666;">Loading data...</div>
+                </div>
+            </ng-container>
+            <ng-template #dataLoaded>
+                <ng-container *ngIf="!hasAnyData; else dashboardContent">
+                    <!-- <div *ngIf="currentUser$ | async as user" class="mt-2">
+                        <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}!</span>
+                        <p class="inner-title-description">Manage all your job posting, interview scheduling and candidate search from one place.</p>
+                    </div> -->
+                    <div class="dashboard-empty-state">
                     <div class="empty-hero">
                         <div class="empty-art">
                             <img class="bg" src="assets/images-v2/empty-dashboard-bg.svg" alt="Cloud background" />
@@ -542,6 +549,7 @@
                         </div>
                     </div>
                 </div>
+            </ng-template>
             </ng-template>
         </div>
         <hb-email-footer></hb-email-footer>

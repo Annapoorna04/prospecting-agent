@@ -1277,13 +1277,12 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     }
   }
   refreshOverviewData() {
-    if (this.isTabRefreshing) {
-      return;
-    }
     if (!this.isRefreshing) {
       this.getJobSummaryData();
     }
-    this.isTabRefreshing = false;
+    setTimeout(() => {
+      this.isTabRefreshing = false;
+    }, 100);
   }
   refreshJobseekersAppliedData() {
     if (isPlatformBrowser(this.platformId)) {

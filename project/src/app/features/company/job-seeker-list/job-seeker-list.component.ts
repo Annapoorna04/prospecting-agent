@@ -28,6 +28,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   paginationArray: any[] = []
   totalPages: number = 1
   pageSize: any = 10
+  isLoading: boolean = false;
   pageSizeList = [
     { value: 10 },
     { value: 20 },
@@ -287,6 +288,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     this.fetchAllCandidate()
   }
   fetchAllCandidate() {
+    this.isLoading = true;
     this.loader.showLoading()
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seeker-filter", JSON.stringify(this.filterForm.value));
@@ -310,6 +312,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
         const totalPages = data.data.totalPages || 1;
         const mappedCandidates = this.mapCandidates(allCandidates);
         this.setCandidateList(mappedCandidates, false, totalRecords, totalPages);
+        this.isLoading = false;
         this.loader.hideLoading()
       },
       error: (err: any) => {
@@ -343,6 +346,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
               const totalPages = data.data.totalPages || 1;
               const mappedCandidates = this.mapCandidates(allCandidates);
               this.setCandidateList(mappedCandidates, false, totalRecords, totalPages);
+              this.isLoading = false;
               this.loader.hideLoading()
             },
             error: (fallbackErr: any) => {
@@ -355,6 +359,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
                 detail: 'There was an issue with the filter parameters. Please check your selections and try again.',
                 life: 5000
               });
+              this.isLoading = false;
               this.loader.hideLoading()
             }
           });
@@ -365,6 +370,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
             detail: 'Failed to load candidates. Please try again.',
             life: 5000
           });
+          this.isLoading = false;
           this.loader.hideLoading()
         }
       }

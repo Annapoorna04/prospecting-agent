@@ -4,7 +4,16 @@
 <div class="terms-container" *ngIf="viewTermAndConditions">
   <div class="terms-content">
     <div class="terms-header">
-      <img src="/assets/app-images/logo.png" alt="Logo" class="logo">
+      <div class="logo-section">
+        <ng-container *ngIf="validCompanyLogo && !showCompanyInitials; else companyInitialsAvatar">
+          <img [src]="companyLogoUrl" alt="Company Logo" class="logo">
+        </ng-container>
+        <ng-template #companyInitialsAvatar>
+          <div class="company-initials-avatar" [ngStyle]="{'background': companyAvatarColor}">
+            {{ companyInitials }}
+          </div>
+        </ng-template>
+      </div>
       <h2>Coding Interview - Terms & Conditions</h2>
     </div>
     
@@ -20,6 +29,11 @@
       <button class="btn-primary" (click)="acceptTerms()" [disabled]="!TandCChecked">
         Continue
       </button>
+      
+      <div class="powered-by-footer">
+        <span class="powered-by-text">Powered by</span>
+        <img [src]="images.hiperbrains_logo" class="hiperbrains-footer-logo" alt="HiperBrains">
+      </div>
     </div>
   </div>
 </div>
@@ -28,7 +42,16 @@
 <div class="setup-container" *ngIf="!viewTermAndConditions && !showInterviewModal">
   <div class="setup-content">
     <div class="setup-header">
-      <img src="/assets/app-images/logo.png" alt="Logo" class="logo">
+      <div class="logo-section">
+        <ng-container *ngIf="validCompanyLogo && !showCompanyInitials; else companyInitialsAvatar2">
+          <img [src]="companyLogoUrl" alt="Company Logo" class="logo">
+        </ng-container>
+        <ng-template #companyInitialsAvatar2>
+          <div class="company-initials-avatar" [ngStyle]="{'background': companyAvatarColor}">
+            {{ companyInitials }}
+          </div>
+        </ng-template>
+      </div>
       <h2>Setup Your Camera and Screen</h2>
     </div>
     
@@ -38,16 +61,15 @@
         <i class="pi pi-circle-fill"></i>
         <span>{{ isCameraOn && isScreenSharingActive ? 'Ready' : 'Setting up...' }}</span>
       </div>
-    </div>
-    
-    <div class="setup-info">
-      <div class="info-item" [ngClass]="{'active': isCameraOn}">
-        <i class="pi pi-camera"></i>
-        <span>Camera {{ isCameraOn ? 'Active' : 'Inactive' }}</span>
-      </div>
-      <div class="info-item" [ngClass]="{'active': isScreenSharingActive}">
-        <i class="pi pi-desktop"></i>
-        <span>Screen {{ isScreenSharingActive ? 'Active' : 'Inactive' }}</span>
+      <div class="setup-info">
+        <div class="info-item" [ngClass]="{'active': isCameraOn}">
+          <i class="pi pi-camera"></i>
+          <span>Camera {{ isCameraOn ? 'Active' : 'Inactive' }}</span>
+        </div>
+        <div class="info-item" [ngClass]="{'active': isScreenSharingActive}">
+          <i class="pi pi-desktop"></i>
+          <span>Screen {{ isScreenSharingActive ? 'Active' : 'Inactive' }}</span>
+        </div>
       </div>
     </div>
     
@@ -60,6 +82,11 @@
         <i class="pi pi-play"></i>
         Start Coding Interview
       </button>
+      
+      <div class="powered-by-footer">
+        <span class="powered-by-text">Powered by</span>
+        <img [src]="images.hiperbrains_logo" class="hiperbrains-footer-logo" alt="HiperBrains">
+      </div>
     </div>
   </div>
 </div>
@@ -75,7 +102,16 @@
   </div>
   <div class="interview-header">
     <div class="header-left">
-      <img src="/assets/app-images/logo.png" alt="Logo" class="logo-small">
+      <div class="logo-section">
+        <ng-container *ngIf="validCompanyLogo && !showCompanyInitials; else companyInitialsAvatar3">
+          <img [src]="companyLogoUrl" alt="Company Logo" class="logo-small">
+        </ng-container>
+        <ng-template #companyInitialsAvatar3>
+          <div class="company-initials-avatar-small" [ngStyle]="{'background': companyAvatarColor}">
+            {{ companyInitials }}
+          </div>
+        </ng-template>
+      </div>
       <span class="interview-title">Coding Interview</span>
     </div>
     
@@ -261,6 +297,16 @@
             <i class="pi pi-send"></i>
             Submit Test
           </button>
+          
+          <div class="powered-by-footer">
+            <span class="powered-by-text">Powered by</span>
+            <div class="hiperbrains-brand">
+              <div class="logo-wrapper">
+                <img [src]="images.hiperbrains_logo" class="hiperbrains-footer-logo" alt="HiperBrains">
+              </div>
+              <span class="hiperbrains-text"><span class="hiper-bold">Hiper</span>Brains</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -286,7 +332,16 @@
 <div class="results-container" *ngIf="interviewCompleted">
   <div class="results-content">
     <div class="results-header">
-      <img src="/assets/app-images/logo.png" alt="Logo" class="logo">
+      <div class="logo-section">
+        <ng-container *ngIf="validCompanyLogo && !showCompanyInitials; else companyInitialsAvatar4">
+          <img [src]="companyLogoUrl" alt="Company Logo" class="logo">
+        </ng-container>
+        <ng-template #companyInitialsAvatar4>
+          <div class="company-initials-avatar" [ngStyle]="{'background': companyAvatarColor}">
+            {{ companyInitials }}
+          </div>
+        </ng-template>
+      </div>
       <h2>Interview Completed!</h2>
     </div>
     
@@ -329,6 +384,11 @@
         <i class="pi pi-times"></i>
         Close
       </button>
+      
+      <div class="powered-by-footer">
+        <span class="powered-by-text">Powered by</span>
+        <img [src]="images.hiperbrains_logo" class="hiperbrains-footer-logo" alt="HiperBrains">
+      </div>
     </div>
   </div>
 </div>

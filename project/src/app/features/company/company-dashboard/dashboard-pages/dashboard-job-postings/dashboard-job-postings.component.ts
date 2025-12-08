@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, ViewChild, ElementRef, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, ViewChild, ElementRef, OnChanges, SimpleChanges, Output, EventEmitter, Inject, PLATFORM_ID } from '@angular/core';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { CompanyService } from '../../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-dashboard-job-postings',
@@ -119,7 +120,8 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     private companyService: CompanyService,
     private confirmationService: ConfirmationService,
     private toastService: MessageService,
-    private loadingService: LoadingSpinnerService
+    private loadingService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -478,13 +480,15 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
         this.openMenuIndex = null;
       }
     };
-    document.addEventListener('click', this.clickOutsideHandler);
+    if (isPlatformBrowser(this.platformId)) {
+      document.addEventListener('click', this.clickOutsideHandler);
+    }
     this.loadJobPostings();
   }
 
   ngOnDestroy(): void {
     
-    if (this.clickOutsideHandler) {
+    if (this.clickOutsideHandler && isPlatformBrowser(this.platformId)) {
       document.removeEventListener('click', this.clickOutsideHandler);
     }
   }

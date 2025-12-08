@@ -581,7 +581,39 @@ export class CalendarNewComponent implements OnInit {
         ? [...busyEvents, ...combinedEvents]
         : [...combinedEvents, ...busyEvents];
     }
-    return combinedEvents;
+    
+   
+    const uniqueEvents: EventInput[] = [];
+    const seenSlots = new Set<string>();
+    
+    combinedEvents.forEach(event => {
+      
+      if (event.extendedProps?.['isViewMoreButton']) {
+        uniqueEvents.push(event);
+        return;
+      }
+      
+
+      if (event.extendedProps?.['isExternalBusy']) {
+        uniqueEvents.push(event);
+        return;
+      }
+      
+
+      const eventStart = new Date(event.start as string | Date);
+      const eventEnd = new Date(event.end as string | Date);
+      const dateKey = eventStart.toISOString().split('T')[0]; 
+      const startTime = eventStart.toTimeString().substring(0, 5); 
+      const endTime = eventEnd.toTimeString().substring(0, 5);
+      const slotKey = `${dateKey}_${startTime}_${endTime}`;
+      
+      if (!seenSlots.has(slotKey)) {
+        seenSlots.add(slotKey);
+        uniqueEvents.push(event);
+      }
+    });
+    
+    return uniqueEvents;
   }
   handleEventMount(arg: EventMountArg): void {
     const subject = arg.event.extendedProps?.['subject'];

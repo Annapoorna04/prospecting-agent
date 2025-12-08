@@ -31,10 +31,16 @@
                 <div class="col-lg-9 candidate-list-wrapper">
 
                     <!-- Candidate cards -->
-                    <div *ngIf="!candidateList?.length" class="mb-3 mt-3 nodata">
+                    <div *ngIf="isLoading" class="mb-3 mt-3 nodata">
+                        <div style="font-size: 16px; color: #666;">Loading data...</div>
+                    </div>
+
+                    <div *ngIf="!isLoading && !candidateList?.length" class="mb-3 mt-3 nodata">
                         No Data Found.
                     </div>
-                    <div *ngFor="let appliedListData of candidateList; let indd = index;" class="applied-candidate-box">
+
+                    <ng-container *ngIf="!isLoading">
+                        <div *ngFor="let appliedListData of candidateList; let indd = index;" class="applied-candidate-box">
                         <div style="flex: 1; width: 100%;">
                             <div class="applied-jobs-head-group"
                                 style="display: flex; align-items: flex-start; width: 100%;">
@@ -173,6 +179,7 @@
                             </div>
                         </div>
                     </div>
+                    </ng-container>
 
                     <!-- Inline Pagination Component - Same width as candidate boxes -->
                     <div class="mt-3" *ngIf="totalPages > 1">

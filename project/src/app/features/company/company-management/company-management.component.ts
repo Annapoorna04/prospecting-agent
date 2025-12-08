@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CompanyService } from '../services/company.service';
 import { environment } from '../../../../environments/environment';
 import { MessageService } from 'primeng/api';
+import { UserService } from '../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-company-management',
@@ -20,7 +21,8 @@ export class CompanyManagementComponent implements OnInit {
 
   constructor(
     public companyService: CompanyService,
-    private toastService: MessageService
+    private toastService: MessageService,
+    private userService: UserService
   ) { }
 
   ngOnInit() {
@@ -35,7 +37,14 @@ export class CompanyManagementComponent implements OnInit {
     const hasUpdateDeleteAccess = this.companyService.getRoleManagementPrivilege(3, 'Update/Delete');
     this.hasAccessUserManagement = !hasNoAccess && (hasViewAccess || hasUpdateAccess || hasUpdateDeleteAccess);
     this.hasAccessCompanyProfile = !this.companyService.getRoleManagementPrivilege(7, 'No Access');
-    this.hasAccessAppsIntegration = !!environment.featureFlags?.twowaysyncupcalendar && this.companyService.hasUserManagementUpdateAndActivateDeactivate();
+    
+
+    const loginData = this.userService.getLoginData() as any;
+    const appIntegration = loginData?.appIntegration ?? false;
+    
+    this.hasAccessAppsIntegration = !!environment.featureFlags?.twowaysyncupcalendar && 
+                                     this.companyService.hasUserManagementUpdateAndActivateDeactivate() &&
+                                     appIntegration === true;
 
     this.setDefaultActiveTab();
   }

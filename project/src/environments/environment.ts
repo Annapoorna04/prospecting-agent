@@ -1,11 +1,11 @@
 export const environment = {
   production: false,
-  //apiUrl: 'https://localhost:7193/api',
-  //aggBaseUrl: 'https://localhost:7193/api',
-   //apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
-   //aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
+  // apiUrl: 'https://localhost:7193/api',
+  // aggBaseUrl: 'https://localhost:7193/api',
+  // apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
+  // aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
   apiUrl: 'https://aggregatordev.hiperbrains.com/api',
-   aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
+  aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',
   tokenHeaderKeyNode: 'x-access-token',
@@ -38,7 +38,7 @@ export const environment = {
   googleAuth: {
     clientId: '155950413276-q99070ro748cbfb2o3b4g996iu6jptcs.apps.googleusercontent.com',
     redirectUri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200',
-    scopes: ['https://www.googleapis.com/auth/calendar', 'https://www.googleapis.com/auth/calendar.events']
+    scopes: [ 'https://www.googleapis.com/auth/calendar', 'https://www.googleapis.com/auth/calendar.events' ]
   },
   calendarApi: {
     baseUrl: 'https://aggregatordev.hiperbrains.com/api/calendar'
