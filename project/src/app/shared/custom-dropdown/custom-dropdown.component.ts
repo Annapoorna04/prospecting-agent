@@ -34,6 +34,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   @Input() maxlength: number | null = null;
   @Input() inputValidation: 'months' | 'years' | null = null;
   @Input() maxVisibleOptions: number | null = 100;
+  @Input() minSearchLength: number = 0;
   @Output() selectionChange = new EventEmitter<any>();
   @Output() newValue = new EventEmitter<any>();
   @Output() searchChange = new EventEmitter<string>();
@@ -51,13 +52,19 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   private userClearedField: boolean = false;
   constructor(private elRef: ElementRef, private renderer: Renderer2) { }
   ngOnInit(): void {
-    this.filteredOptions = [ ...this.options ];
-    if (this.maxVisibleOptions && this.maxVisibleOptions > 0 && this.filteredOptions.length > this.maxVisibleOptions) {
-      this.displayedOptions = this.filteredOptions.slice(0, this.maxVisibleOptions);
-      this.hasMoreResults = true;
-    } else {
-      this.displayedOptions = [ ...this.filteredOptions ];
+    if (this.minSearchLength > 0 && (!this.searchText || this.searchText.length < this.minSearchLength)) {
+      this.filteredOptions = [];
+      this.displayedOptions = [];
       this.hasMoreResults = false;
+    } else {
+      this.filteredOptions = [ ...this.options ];
+      if (this.maxVisibleOptions && this.maxVisibleOptions > 0 && this.filteredOptions.length > this.maxVisibleOptions) {
+        this.displayedOptions = this.filteredOptions.slice(0, this.maxVisibleOptions);
+        this.hasMoreResults = true;
+      } else {
+        this.displayedOptions = [ ...this.filteredOptions ];
+        this.hasMoreResults = false;
+      }
     }
     if (!this.searchText && this.selectedObject) {
       this.searchText = this.selectedObject[ this.optionLabel ];
@@ -75,7 +82,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes[ 'options' ]) {
-      if (!this.searchText) {
+      if (this.minSearchLength > 0 && (!this.searchText || this.searchText.length < this.minSearchLength)) {
+        this.filteredOptions = [];
+        this.displayedOptions = [];
+        this.hasMoreResults = false;
+      } else if (!this.searchText) {
         this.filteredOptions = [ ...this.options ];
         this.displayedOptions = [ ...this.options ];
       } else {
@@ -94,6 +105,10 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     }
   }
   toggleDropdown() {
+    if (this.searchable && this.minSearchLength > 0 && (!this.searchText || this.searchText.length < this.minSearchLength)) {
+      this.isDropdownOpen = false;
+      return;
+    }
     this.isDropdownOpen = !this.isDropdownOpen;
     if (this.isDropdownOpen) {
       if (this.inputValidation === 'years' || this.inputValidation === 'months') {
@@ -180,6 +195,21 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     }
   }
   filterOptions() {
+    if (this.minSearchLength > 0 && (!this.searchText || this.searchText.length < this.minSearchLength)) {
+      this.filteredOptions = [];
+      this.displayedOptions = [];
+      this.hasMoreResults = false;
+      this.highlightedOptionIndex = -1;
+      if (this.isDropdownOpen) {
+        this.isDropdownOpen = false;
+        this.removeClickOutsideListener();
+      }
+      return;
+    }
+    if (this.minSearchLength > 0 && this.searchText && this.searchText.length >= this.minSearchLength && !this.isDropdownOpen) {
+      this.isDropdownOpen = true;
+      this.addClickOutsideListener();
+    }
     if (!this.searchText) {
       this.filteredOptions = [ ...this.options ];
     } else {
@@ -289,9 +319,17 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     return found || null;
   }
   openDropdownOnInput() {
-    this.isDropdownOpen = true;
-    this.filterOptions();
-    this.highlightedOptionIndex = -1;
+    if (this.minSearchLength > 0 && this.searchText && this.searchText.length >= this.minSearchLength) {
+      this.isDropdownOpen = true;
+      this.filterOptions();
+      this.addClickOutsideListener();
+      this.highlightedOptionIndex = -1;
+    } else if (this.minSearchLength === 0) {
+      this.isDropdownOpen = true;
+      this.filterOptions();
+      this.addClickOutsideListener();
+      this.highlightedOptionIndex = -1;
+    }
   }
   onInputBlur() {
     setTimeout(() => {

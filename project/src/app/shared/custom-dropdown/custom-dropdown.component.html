@@ -12,7 +12,8 @@
             [maxlength]="maxlength" data-lpignore="true" data-form-type="other" />
         <i class="dropdown-arrow" (mousedown)="toggleDropdown()"></i>
     </div>
-    <div class="dropdown-menu" [class.show]="isDropdownOpen">
+    <div class="dropdown-menu"
+        [class.show]="isDropdownOpen && (!minSearchLength || !searchable || (searchText && searchText.length >= minSearchLength))">
         <div class="options-container" [style.max-height]="displayedOptions.length > 10 ? '250px' : 'auto'"
             [style.overflow-y]="displayedOptions.length > 10 ? 'auto' : 'visible'">
             <div class="option" *ngFor="let option of displayedOptions; let i = index; trackBy: trackByOption"
@@ -25,10 +26,6 @@
                 <span>{{ option[optionLabel] }}</span>
                 <img *ngIf="showCheckmark && isSelected(option) && !multiSelect"
                     src="../../../../assets/images-v2/check.svg" alt="Selected" class="check-mark">
-            </div>
-            <div class="option more-results" *ngIf="hasMoreResults" [class.disabled]="true">
-                <span style="font-style: italic; color: #666;">Showing {{ displayedOptions.length }} of {{
-                    filteredOptions.length }} results. Type more to narrow down.</span>
             </div>
             <div class="option add-new" *ngIf="allowAddNew && searchText && !isSearchTextInOptions()"
                 (mousedown)="addNewValue(); $event.stopPropagation()" [class.disabled]="disabled">

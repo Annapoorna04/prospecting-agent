@@ -197,7 +197,7 @@
                   <div class="form-group">
                     <label class="form-label">Location/s<span class="required">*</span></label>
                     <app-custom-dropdown [options]="formattedCity" [selectedOption]="null" [placeholder]="'Select City'"
-                      [optionLabel]="'name'" [optionValue]="'id'" [searchable]="true"
+                      [optionLabel]="'name'" [optionValue]="'id'" [searchable]="true" [minSearchLength]="3"
                       [ngClass]="{'error-border': validationErrors['location'], 'disabled-field': isRemoteMode}"
                       (selectionChange)="addCity($event); clearFieldError('location')" [clearOnSelect]="true">
                     </app-custom-dropdown>
