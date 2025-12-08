@@ -19,6 +19,9 @@ import { FreelancerPaymentHistoryComponent } from './super-admin-freelancers/fre
 import { EnterpricePlanSetupComponent } from "./enterprice-plan-setup/enterprice-plan-setup.component";
 import { AddEnterpricePlanComponent } from "./enterprice-plan-setup/add-enterprice-plan/add-enterprice-plan.component";
 import { SuperAdminChatComponent } from './super-admin-chat/super-admin-chat.component';
+import { FreelancerInterviewScheduleDialogComponent } from './super-admin-freelancers/freelancer-interview-schedule-dialog/freelancer-interview-schedule-dialog.component';
+import { FreelancerInterviewResultsDialogComponent } from './super-admin-freelancers/freelancer-interview-results-dialog/freelancer-interview-results-dialog.component';
+import { ViewFreelancerInterviewComponent } from './super-admin-freelancers/view-freelancer-interview/view-freelancer-interview.component';
 
 @NgModule({
     declarations: [
@@ -39,7 +42,10 @@ import { SuperAdminChatComponent } from './super-admin-chat/super-admin-chat.com
         FreelancerPaymentHistoryComponent,
         EnterpricePlanSetupComponent,
         AddEnterpricePlanComponent,
-        SuperAdminChatComponent
+        SuperAdminChatComponent,
+        FreelancerInterviewScheduleDialogComponent,
+        FreelancerInterviewResultsDialogComponent,
+        ViewFreelancerInterviewComponent
     ],
     imports: [
         SharedModule,

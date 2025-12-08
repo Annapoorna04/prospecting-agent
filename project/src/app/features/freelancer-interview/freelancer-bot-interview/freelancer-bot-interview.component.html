@@ -1,0 +1,507 @@
+<div class="h-100 d-flex flex-col justify-content-between">
+   <!-- Top warning banner -->
+   <div *ngIf="showWarningPopup" class="warning-top-banner">
+      <span class="material-symbols-outlined warning-icon">warning</span>
+      <span class="warning-text">{{ warningMessage }}</span>
+   </div>
+   <div>
+      <header class="d-flex justify-between align-items-center">
+         <div class="header-left">
+            <div class="logo-section">
+               <img src="/assets/app-images/logo.png" class="logo" alt="Hiperbrains Logo">
+            </div>
+            <div class="welcome-message" *ngIf="!viewTermAndConditions">
+               Welcome to the ebot interview
+            </div>
+         </div>
+         <div class="text" *ngIf="!viewTermAndConditions">
+            <!-- <span class="me-3">Total Marks : {{apiresponse?.data?.totalMarks}}</span> <span>Pass Marks : {{apiresponse?.data?.passMarks}}</span> -->
+         </div>
+         <!-- Timer moved to top right corner -->
+         <div class="top-right-timer" *ngIf="!viewTermAndConditions && !isLoadingQuestions">
+            <div class="timer-container">
+               <div class="tag">
+                  <img [src]="images.stopwatch_icon" class="timer-icon" alt="Timer">
+                  <div class="timer-text">
+                     <span class="timer-label">Total timer</span>
+                     @if(!interviewStarted){
+                     <span class="timer-value">{{ getFormattedTime() }} Minutes</span>
+                     }@else {
+                     <span class="timer-value" [ngClass]="{'red': timeLeft < 10 * 60}">{{ getFormattedTime() }}</span>
+                     }
+                  </div>
+               </div>
+            </div>
+         </div>
+      </header>
+
+      <main class="mt-2">
+         @if(viewTermAndConditions){
+         <div class="terms">
+            <label for="term&conditions">Terms And Conditions</label><br>
+            <div class="agg my-2">Your Agreement</div>
+            <p [innerHTML]="termsContent"></p>
+         </div>
+         } @else if(isLoadingQuestions) {
+         <div class="loading-container">
+            <div class="loading-spinner">
+               <div class="spinner"></div>
+               <div class="loading-text">Loading Questions...</div>
+               <div class="loading-subtext">Please wait while we prepare your interview</div>
+            </div>
+         </div>
+         } @else {
+         <!-- Interview Modal Popup -->
+         <div *ngIf="showInterviewModal" class="interview-modal-overlay">
+            <div class="interview-modal">
+               <div class="interview-modal-header">
+                  <h3>eBot Interview</h3>
+                  <button class="close-btn" (click)="closeInterviewModal()" title="Close Interview">
+                     <span class="material-symbols-outlined">close</span>
+                  </button>
+               </div>
+               <div class="interview-modal-content">
+                  <!-- Modal Header with Timer -->
+                  <div class="modal-interview-header">
+                     <div class="header-left">
+                        <div class="logo-section">
+                           <img src="/assets/app-images/logo.png" class="logo" alt="Hiperbrains Logo">
+                        </div>
+                        <div class="welcome-message">
+                           Welcome to the ebot interview
+                        </div>
+                     </div>
+                     <!-- Timer in modal header -->
+                     <div class="top-right-timer">
+                        <div class="timer-container">
+                           <div class="tag">
+                              <img [src]="images.stopwatch_icon" class="timer-icon" alt="Timer">
+                              <div class="timer-text">
+                                 <span class="timer-label">Total timer</span>
+                                 @if(!interviewStarted){
+                                 <span class="timer-value">{{ getFormattedTime() }} Minutes</span>
+                                 }@else {
+                                 <span class="timer-value" [ngClass]="{'red': timeLeft < 10 * 60}">{{ getFormattedTime() }}</span>
+                                 }
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="main-body">
+            <div class="left-column">
+               <div class="video-container">
+               <video #videoElement id="videoElement" controls autoplay></video>
+               </div>               
+               <!-- Question Modules below video -->
+               <div class="question-modules-wrapper">
+                  <div class="question-modules-section" 
+                       [ngClass]="{'with-shadow': showQuestionModuleTooltip && showInterviewModal}">
+                     <h5>Question Modules</h5>
+                     <div class="question-modules">
+                        <ng-container *ngFor="let skillData of questionset; let skillIndex = index">
+                           <div class="question-module" 
+                                [ngClass]="{'active': selectedSkillIdIndex === skillIndex}"
+                                (click)="selectSkillAndStart(skillData.skillID)">
+                              <div class="module-content d-flex justify-content-between align-items-center">
+                                 <div class="skill-name">{{skillData.skillName}}</div>
+                                 <div class="progress-info">{{getAnsweredCount(skillData)}}/{{skillData.questions?.length}}</div>
+                              </div>
+                              <div class="arrow-icon">
+                                 <span class="material-symbols-outlined">chevron_right</span>
+                              </div>
+                           </div>
+                        </ng-container>
+                     </div>                  
+                  </div>
+                  <div *ngIf="showQuestionModuleTooltip && showInterviewModal" class="question-module-tooltip">
+                     <h6 class="tooltip-title">Select Question Module</h6>
+                     <p class="tooltip-text">
+                        Each skill module contains a set of questions. You can start with any module and attempt them in the order you prefer, but all skill modules must be completed.
+                     </p>
+                     <button class="tooltip-btn" (click)="dismissQuestionModuleTooltip()">
+                        Okay, Got it!
+                     </button>
+                  </div>
+               </div>
+            </div>
+
+            <div class="right-column">
+               <div *ngIf="selectedSkillId && getSelectedSkillQuestion()">
+                  
+                  <div class="question-container">
+                     
+                     <ng-container *ngFor="let data of this.getSelectedSkillQuestion()?.questions; let i = index; trackBy: trackByQuestionIndex">
+                        <div *ngIf="currentSelectedQuestion == i" 
+                             [attr.data-question-index]="i"
+                             class="question-block">
+                           <label for="qns" class="question-text">{{i+1}}. {{data?.questionText}}</label>
+                           <div class="answer-options">
+                              <div
+                                 *ngFor="let option of getAnswerOptions(data); let optionIndex = index"
+                                 [ngClass]="{
+                                   'selected-answer': data?.answer === option.id
+                                 }"
+                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                                 (click)="debugClick(data.questionID, option.id, data, $event)"
+                                 (mousedown)="debugClick(data.questionID, option.id, data, $event)"
+                                 [attr.data-option-id]="option.id"
+                                 [attr.data-question-id]="data.questionID">
+                                 <span class="name">{{option.text}}</span>
+                                 <img *ngIf="data?.answer === option.id" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
+                              </div>
+                           </div>
+                        </div>
+                     </ng-container>
+                  </div>
+
+                  <!-- Pagination -->
+                  <div class="pagination-container">
+                     <div class="pagination-buttons">
+                        <button class="pagination-btn previous-btn" 
+                                [disabled]="(currentSelectedQuestion == 0 && !isLastQuestion()) || interviewCompleted" 
+                                (click)="previous()">
+                           Previous question
+                        </button>
+                        
+                        <ng-container *ngIf="interviewStarted && !interviewCompleted">
+                           @if(!isLastQuestion()){
+                              <button class="pagination-btn next-btn"
+                                      (click)="currentSelectedQuestion == this.getSelectedSkillQuestion()?.questions?.length - 1 ? changeSkillIndex() : next()">
+                                 Next question
+                              </button>
+                           }
+                        </ng-container>
+                        <ng-container *ngIf="isLastQuestion() && !interviewCompleted">
+                           <button class="pagination-btn next-btn" 
+                                   (click)="finalSubmit()">
+                              Submit Answers
+                           </button>
+                        </ng-container>
+                     </div>
+                     
+                     <div class="question-status-section">
+                        <div class="question-status-header">
+                           <h4 class="question-status-title">Question Status</h4>
+                           <div class="question-status-legend">
+                              <div class="legend-item">
+                                 <div class="legend-dot answered"></div>
+                                 <span>Answered</span>
+                              </div>
+                              <div class="legend-item">
+                                 <div class="legend-dot unanswered"></div>
+                                 <span>Unanswered</span>
+                              </div>
+                              <div class="legend-item">
+                                 <div class="legend-dot not-attempted"></div>
+                                 <span>Not attempted</span>
+                              </div>
+                           </div>
+                        </div>
+                        
+                        <div class="pagination-dots">
+                           <ng-container *ngFor="let dot of getSmartPaginationDots(); let i = index; trackBy: trackByQuestionIndex">
+                              <div *ngIf="dot.type === 'number'" 
+                                   class="pagination-dot clickable" 
+                                   [ngClass]="getPaginationDotClass(dot.index)"
+                                   (click)="goToQuestion(dot.index)">
+                                 {{dot.value}}
+                              </div>
+                              <div *ngIf="dot.type === 'ellipsis'" 
+                                   class="pagination-ellipsis">
+                                 {{dot.value}}
+                              </div>
+                           </ng-container>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+
+               <!-- Show message when no skill is selected -->
+               <div *ngIf="!selectedSkillId" class="no-skill-selected">
+                  <div class="text-center">
+                     <span class="material-symbols-outlined no-skill-icon">quiz</span>
+                     <h4 class="mt-3">Select a skill to start answering questions</h4>
+                     <p class="text-muted">Choose a question module from the left to begin your interview</p>
+                  </div>
+               </div>
+
+               <!-- Tracking System Integration - HIDDEN -->
+               <hb-tracking-integration
+                  #trackingIntegration
+                  [userID]="candidateId"
+                  [candidateId]="candidateId"
+                  [interviewScheduleID]="interviewScheduleID?.toString() || ''"
+                  [sessionId]="sessionId || interviewScheduleID?.toString() || ''"
+                  [isFacialTracking]="isFacialTracking"
+                  [examDurationMinutes]="totalMinutes"
+                  [preloadedMediaPipe]="getPreloadedMediaPipe()"
+                  (violationDetected)="onTrackingViolation($event)"
+                  (warningTriggered)="onTrackingWarning($event)"
+                  (trackingStatusChanged)="onTrackingStatusChanged($event)"
+                  class="hidden-element">
+               </hb-tracking-integration>
+            </div>
+
+                  </div>
+               </div>
+            </div>
+         </div>
+         }
+      </main>
+
+   </div>
+
+   <footer class="footer-wrapper">
+      <!-- Terms acceptance section (only on T&C page) -->
+      <div
+         *ngIf="viewTermAndConditions"
+         class="terms-footer d-flex justify-content-between align-items-center"
+      >
+         <div class="d-flex align-items-center">
+            <p-checkbox [binary]="true" [(ngModel)]="TandCChecked" class="me-1"></p-checkbox>
+            <label for="temrsconfirm">
+               I confirm that I have read and accept the terms and conditions and privacy policy.
+            </label>
+         </div>
+         <div class="d-flex align-items-center">
+            <div>
+            <button pButton class="p-button-text me-2" label="Cancel"></button></div>
+            <div>
+            <button
+               pButton
+               class="p-button-primary"
+               label="Accept"
+               (click)="visible = true"
+               [disabled]="!TandCChecked"
+            ></button></div>
+         </div>
+      </div>
+      
+      <!-- Powered by HiperBrains (always visible) -->
+      <div class="powered-by-footer">
+         <span class="powered-by-text">Powered by</span>
+         <img [src]="images.hiperbrains_logo" class="hiperbrains-footer-logo" alt="HiperBrains">
+      </div>
+   </footer>
+</div>
+
+<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: 'auto' }"
+   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
+   [closable]="false">
+   <div class="signup-tc mt-3 dialog-content-padding">
+      <p>
+         To start the interview, you need to share your entire screen as well as open your camera. Please donot try to
+         stop recording manually. Please be seated in proper lightining place where your face is clearly visible.
+         In case of cheating, or any other disturbance, your test will be invalid. We will be recording your test for
+         validation.
+      </p>
+
+      <div class="signup-tc-btn mb-2">
+         <button pButton type="submit" (click)="acceptTandC()" class="hb-btn p-button-primary" label="I agree"></button>
+      </div>
+
+   </div>
+</p-dialog>
+
+<!-- Facial Tracking Terms and Conditions Dialog -->
+<p-dialog header="Consent and Guideline" [(visible)]="showFacialTrackingTerms" [style]="{ width: '55vw', height: '500px' } "
+   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
+   [closable]="false" (onHide)="onFacialTrackingTermsClose()">
+   <div class="facial-tracking-terms mt-1 facial-tracking-padding">
+      <div class="text-center mb-3">
+         <div class="document-icon mb-3">
+            <img src="assets/images-v2/document.svg" alt="Document Icon" class="document-svg-icon">
+         </div>
+         <h3 class="terms-title">Consent and Guideline</h3>
+         <p class="terms-subtitle">Before starting your interview, please read the following and confirm your consent</p>
+      </div>
+      <div class="terms-border mb-3">
+         <div class="border-line"></div>
+      </div>
+
+      <div class="terms-content mb-3">
+         <div class="rules-list" *ngIf="rules.length; else empty">
+            <div class="rule-item d-flex align-items-start mb-3" *ngFor="let r of rules; trackBy: trackByText">
+               <div class="term-icon me-3">
+                  <img [src]="r.icon" [alt]="r.alt" class="term-svg-icon">
+               </div>
+               <div class="term-text">
+                  {{ r.text }}
+               </div>
+            </div>
+         </div>
+         
+         <ng-template #empty>
+            <div class="state text-center">
+               <p>Terms and conditions are being loaded...</p>
+               <p class="text-muted">Please wait while we fetch the latest guidelines.</p>
+            </div>
+         </ng-template>
+      </div>
+
+      <div class="terms-border mb-4">
+         <div class="border-line"></div>
+      </div>
+
+      <div class="terms-checkbox mb-4">
+         <div class="d-flex align-items-center justify-center">
+            <p-checkbox [binary]="true" [(ngModel)]="facialTrackingTermsChecked" class="me-3"></p-checkbox>
+            <label for="facialTrackingTermsConfirm" class="terms-checkbox-label">
+               I agree to the above rules and give my consent to be monitored during the interview
+            </label>
+         </div>
+      </div>
+
+      <div class="terms-actions text-center">
+         <button type="submit"
+                 (click)="acceptFacialTrackingTerms()"
+                 class="hb-btn p-button-success continue-btn"
+                 [disabled]="!facialTrackingTermsChecked">
+            <span class="continue-btn-text">Continue</span>
+         </button>
+      </div>
+   </div>
+</p-dialog>
+
+@if(timerExpired) {
+<p-dialog [(visible)]="timerExpired" [style]="{ height: '350px' }"
+   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
+   [closable]="false">
+   <div class="timer-expired-dialog">
+      <div class="timer-expired-content">
+         <div class="timer-animation-container">
+            <div class="timer-animation">
+               <img src="assets/images-v2/timer-expired-animation.gif" alt="Timer Expired Animation" class="timer-gif" />
+            </div>
+         </div>
+         
+         <h3 class="timer-expired-title">Time's Up!</h3>
+         <p class="timer-expired-message">Your eBot interview has ended as the allotted time is over, your responses have been submitted for review.</p>
+         
+         <div class="timer-expired-button-container">
+            <button pButton type="button" 
+                    (click)="onTimeExpired()" 
+                    class="timer-expired-button"
+                    label="Exit">
+            </button>
+         </div>
+      </div>
+   </div>
+</p-dialog>
+}
+
+@if(interviewCompleted) {
+<p-dialog [(visible)]="interviewCompleted" [style]="{  height: '350px' }"
+   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
+   [closable]="false">
+   <div class="interview-completion-dialog">
+      <div class="success-animation-container">
+         <div class="success-animation">
+            <img src="assets/images-v2/success-animation.gif" alt="Success Animation" class="success-gif" />
+         </div>
+      </div>
+      
+      <div class="completion-content">
+         <h3 class="completion-title">Ebot Interview Successfully Completed</h3>
+         <p class="completion-message">Our team will review your responses and get back to you shortly.</p>
+         
+         <div class="completion-button-container">
+            <button pButton type="button" 
+                    (click)="onInterviewCompleted()" 
+                    class="exit-button"
+                    label="Exit">
+            </button>
+         </div>
+      </div>
+   </div>
+</p-dialog>
+}
+
+<!-- Submit Confirmation Dialog -->
+<p-dialog [(visible)]="showSubmitConfirmation"
+          header="Submit Answers"
+          [style]="{ width: '35vw' }"
+          [modal]="true"
+          [closable]="false"
+          [dismissableMask]="false"
+          [contentStyle]="{'text-align': 'center'}"
+>
+  <div class="submit-confirmation-dialog">
+    <p class="submit-confirmation-title">Submit Answers</p>
+    <p class="submit-confirmation-message">Are you sure you want to submit your answers for the ebot interview?</p>
+    <div class="submit-confirmation-buttons">
+      <button pButton type="button"
+              label="Cancel"
+              class="cancel-btn"
+              (click)="cancelSubmit()">
+      </button>
+      <button pButton type="button"
+              label="Confirm"
+              class="confirm-btn"
+              (click)="confirmSubmit()">
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Fullscreen Exit Warning Dialog -->
+<p-dialog [(visible)]="showFullscreenWarning"
+          header="Fullscreen Required"
+          [style]="{ width: '35vw' }"
+          [modal]="true"
+          [closable]="false"
+          [dismissableMask]="false"
+          [contentStyle]="{'text-align': 'center'}"
+>
+  <div class="fullscreen-warning-dialog">
+    <div class="warning-icon-container">
+      <span class="material-symbols-outlined warning-icon-large">fullscreen_exit</span>
+    </div>
+    <h3 class="warning-title">Fullscreen Mode Required</h3>
+    <p class="warning-message">
+      You must stay in fullscreen mode during the interview. 
+      Please return to fullscreen to continue answering questions.
+    </p>
+    <div class="warning-actions">
+      <button pButton type="button"
+              label="Return to Fullscreen"
+              class="return-fullscreen-btn"
+              (click)="returnToFullscreen()">
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Screen Permission Modal -->
+<p-dialog [(visible)]="showScreenPermissionModal"
+          header="Screen Sharing Required"
+          [style]="{ width: '40vw' }"
+          [modal]="true"
+          [closable]="false"
+          [dismissableMask]="false"
+          [contentStyle]="{'text-align': 'center'}"
+>
+  <div class="screen-permission-dialog">
+    <div class="permission-icon-container">
+      <span class="material-symbols-outlined permission-icon-large">screen_share</span>
+    </div>
+    <h3 class="permission-title">Screen Sharing Required</h3>
+    <p class="permission-message" [innerHTML]="screenPermissionMessage">
+    </p>
+    <div class="permission-actions">
+      <button pButton type="button"
+              label="Try Again"
+              class="retry-btn"
+              (click)="retryScreenSharing()">
+      </button>
+      <!-- Only show Cancel if interview hasn't started or is already completed -->
+      <button *ngIf="!interviewStarted || interviewCompleted"
+              pButton type="button"
+              label="Cancel"
+              class="cancel-btn"
+              (click)="closeScreenPermissionModal()">
+      </button>
+    </div>
+  </div>
+</p-dialog>
