@@ -16,28 +16,28 @@ import { errorAction } from '../store/errors/error.actions';
 import { UserService } from '../../shared/services/user.service';
 import { Router } from '@angular/router';
 import { LoadingSpinnerService } from '../../shared/services/loading-spinner.service';
-
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
-
-  constructor(private store: Store<IErrorState>,private userService: UserService, private router: Router, private toastService: MessageService, private loadingService:LoadingSpinnerService) {}
-
+  constructor(private store: Store<IErrorState>, private userService: UserService, private router: Router, private toastService: MessageService, private loadingService: LoadingSpinnerService) { }
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(request)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           this.loadingService.hideLoading();
           let errorMessage = '';
-          if(error.status === 401) {
-            this.toastService.add({
-              summary: 'Unauthorized',
-              severity: 'error',
-              detail: 'Session expired, please login again.'
-            });
-            this.userService.clearLoginUser();
-            this.router.navigate(['/home']);
+          if (error.status === 401) {
+            const currentUrl = this.router.url;
+            if (!currentUrl.includes('/home') && !currentUrl.includes('/login')) {
+              this.userService.clearLoginUser();
+              setTimeout(() => {
+                const newUrl = this.router.url;
+                if (!newUrl.includes('/home') && !newUrl.includes('/login')) {
+                  this.router.navigate([ '/home' ]);
+                }
+              }, 150);
+            }
             errorMessage = `Error: Invalid token`;
-          }else if ( error.error instanceof ErrorEvent ) {
+          } else if (error.error instanceof ErrorEvent) {
             const newError: IError = {
               name: error.name,
               message: error.message,
@@ -69,7 +69,6 @@ export class ErrorInterceptor implements HttpInterceptor {
       );
   }
 }
-
 export const errorInterceptorProviders = [
   { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true }
 ];
