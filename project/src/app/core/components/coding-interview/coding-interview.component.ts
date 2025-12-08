@@ -143,6 +143,18 @@ export class CodingInterviewComponent implements OnDestroy {
   roundNumber: number = 0;
   isFacialTracking: boolean = true;
   
+  // Company Logo
+  companyLogoUrl: any;
+  validCompanyLogo: boolean = false;
+  showCompanyInitials: boolean = false;
+  companyInitials: string = '';
+  companyAvatarColor: string = '#4F8A8B';
+  
+  // Images
+  images = {
+    hiperbrains_logo: `/assets/images-v2/HiperBrainsLogo.svg`,
+  }
+  
   // Debug mode
   private readonly DEBUG_MODE = false;
   private fullscreenReenableKeyHandler: ((event: KeyboardEvent) => void) | null = null;
@@ -228,6 +240,9 @@ export class CodingInterviewComponent implements OnDestroy {
   }
   
   ngOnInit(): void {
+    // Set company logo from URL params immediately
+    this.setCompanyLogo();
+    
     if (isPlatformBrowser(this.platformId)) {
       this.loadTermsAndConditions();
       this.generateCodingQuestion();
@@ -1788,6 +1803,65 @@ export class CodingInterviewComponent implements OnDestroy {
   // Start screen share from modal - for first time
   startScreenShare(): void {
     this.attemptScreenShare();
+  }
+
+  getAvatarColor(name: string): string {
+    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52'];
+    let hash = 0;
+    const str = name || '';
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  public setCompanyLogo(): void {
+    // Company data comes from URL query parameters
+    const queryParams = this.route.snapshot.queryParams;
+    
+    // Try URL params first
+    const companyID = queryParams['companyID'];
+    const companyName = queryParams['companyName'] || '';
+    const companyLogoPath = queryParams['companyLogoPath'];
+    
+    // Set company initials and color
+    const nameParts = companyName.trim().split(' ');
+    if (nameParts.length >= 2) {
+      this.companyInitials = (nameParts[0].charAt(0) + nameParts[1].charAt(0)).toUpperCase();
+    } else if (nameParts.length === 1 && nameParts[0]) {
+      this.companyInitials = nameParts[0].charAt(0).toUpperCase();
+    } else {
+      this.companyInitials = '';
+    }
+    this.companyAvatarColor = this.getAvatarColor(companyName);
+    
+    // Show company initials by default until logo loads
+    this.showCompanyInitials = true;
+    this.validCompanyLogo = false;
+    
+    if (companyID && companyLogoPath) {
+      this.commonService.getFiles(companyLogoPath).subscribe({
+        next: (res: Blob) => {
+          const url = URL.createObjectURL(res);
+          const img = new Image();
+          img.src = url;
+          img.onload = () => {
+            this.companyLogoUrl = url;
+            this.validCompanyLogo = true;
+            this.showCompanyInitials = false;
+          };
+          img.onerror = () => {
+            this.showCompanyInitials = true;
+            this.validCompanyLogo = false;
+            URL.revokeObjectURL(url);
+          };
+        },
+        error: (err) => {
+          this.showCompanyInitials = true;
+          this.validCompanyLogo = false;
+        }
+      });
+    }
   }
 }
 
