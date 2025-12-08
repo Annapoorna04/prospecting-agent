@@ -146,10 +146,13 @@ export const routes: Routes = [
     path: 'user-idverification', canActivate: [HomeGuard], loadChildren: () => import('./features/user-idverification/user-idverification.module').then(m => m.UserIdverificationModule)
   },
   {
+    path: 'chatbot/settings', loadComponent: () => import('./features/chatbot/chatbot-settings/chatbot-settings.component').then(m => m.ChatbotSettingsComponent)
+  },
+  {
     path: '404', component: A404PageComponent
   },
   {
     path: '**', redirectTo: '404', pathMatch: 'full'
   }
-  
+
 ];

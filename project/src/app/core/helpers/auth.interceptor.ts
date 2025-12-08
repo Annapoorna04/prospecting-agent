@@ -10,7 +10,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenData = userSrvc.getToken();
   const refreshToken = userSrvc.getRefreshToken();
   const router = inject(Router)
-  const authReq = req.url.includes('paypal')
+  const authReq = req.url.includes('paypal') || req.url.includes('openai.com')
     ? req
     : req.clone({
       setHeaders: {
@@ -19,23 +19,29 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
     });
   return next(authReq).pipe(
     catchError((err: any) => {
-      if (!req.url.includes('paypal') && err instanceof HttpErrorResponse && err.status === 401) {
+      if (!req.url.includes('paypal') && !req.url.includes('openai.com') && err instanceof HttpErrorResponse && err.status === 401) {
+        // If there's already a token refresh in progress, wait for it
         if (refreshToken) {
+
           if (!refreshingToken$) {
+            // If no refresh is in progress, initiate one
             refreshingToken$ = userSrvc.getNewToken(refreshToken).pipe(
               tap((newToken: any) => {
-                userSrvc.saveToken(newToken.data);
-                refreshingToken$ = null;
+                userSrvc.saveToken(newToken.data); // Save the new access token
+                refreshingToken$ = null; // Reset once completed
               }),
               catchError((refreshError) => {
+                // If token refresh fails, log out and notify the user
                 userSrvc.clearLoginUser('error', refreshError.error.message);
                 refreshingToken$ = null;
-                router.navigate([ '/home' ]);
+                router.navigate(['/home']);
                 return throwError(() => refreshError);
               }),
               shareReplay(1)
             );
           }
+
+          // Wait for the token refresh to complete, then retry the original request
           return refreshingToken$.pipe(
             switchMap((newToken: any) => {
               const clonedRequest = authReq.clone({
@@ -45,17 +51,10 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
             })
           );
         } else {
-          const currentUrl = router.url;
-          if (!currentUrl.includes('/home') && !currentUrl.includes('/login')) {
-            userSrvc.clearLoginUser()
-            setTimeout(() => {
-              if (!router.url.includes('/home') && !router.url.includes('/login')) {
-                router.navigate([ '/home' ]);
-              }
-            }, 100)
-          } else {
-            userSrvc.clearLoginUser()
-          }
+          userSrvc.clearLoginUser()
+          setTimeout(() => {
+            router.navigate(['/home']);
+          }, 100)
         }
       } else if (err instanceof HttpErrorResponse) {
         console.error('HTTP error:', err);
@@ -64,6 +63,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
         console.error('unknown error:', err);
         userSrvc.setErrorMassage(err.error.message);
       }
+
       return throwError(() => err);
     })
   );
