@@ -39,8 +39,6 @@ export class BotInterviewComponent implements OnDestroy {
   companyAvatarColor: string = '#4F8A8B';
   @ViewChild("videoElement") public videoElement!: ElementRef;
   @ViewChild("trackingIntegration") trackingIntegration!: any;
-  
-  // MediaPipe preloading properties
   private mediaPipeLoaded = false;
   private faceMesh: any;
   private stream: MediaStream | null = null;
@@ -56,6 +54,7 @@ export class BotInterviewComponent implements OnDestroy {
   facialTrackingTermsChecked: boolean = false;
   facialTrackingTermsContent: string = '';
   rules: RuleUI[] = [];
+  showProctoredTestWarning: boolean = false;
   private iconSeq = [
     { src: 'assets/images-v2/camera.svg', alt: 'Camera/Mic/Screen' },
     { src: 'assets/images-v2/multiple-face.svg', alt: 'Multiple faces / DevTools' },
@@ -84,8 +83,6 @@ export class BotInterviewComponent implements OnDestroy {
   private warningAutoHideTimer: any;
   interviewScheduleID: number = 0;
   showSubmitConfirmation: boolean = false;
-  
-  // Debug flag - set to true to enable F12 dev tools access
   private readonly DEBUG_MODE = false;
   isFacialTracking: boolean = false;
   candidateId: string = '';
@@ -100,58 +97,51 @@ export class BotInterviewComponent implements OnDestroy {
   showScreenPermissionModal: boolean = false;
   screenPermissionMessage: string = '';
   showQuestionModuleTooltip: boolean = true;
-  @HostListener('window:beforeunload', ['$event'])
+  @HostListener('window:beforeunload', [ '$event' ])
   unloadNotification($event: any): void {
     this.synchronousRecordingCapture();
     this.stopRecording();
   }
-
-  @HostListener('document:contextmenu', ['$event'])
+  @HostListener('document:contextmenu', [ '$event' ])
   onContextMenu(event: Event): void {
     if (this.showInterviewModal && this.interviewStarted) {
       event.preventDefault();
       event.stopPropagation();
     }
   }
-
-  @HostListener('document:mousedown', ['$event'])
+  @HostListener('document:mousedown', [ '$event' ])
   onMouseDown(event: MouseEvent): void {
     if (this.showInterviewModal && this.interviewStarted && event.button === 2) {
       event.preventDefault();
       event.stopPropagation();
     }
   }
-
-  @HostListener('document:keydown', ['$event'])
+  @HostListener('document:keydown', [ '$event' ])
   onKeyDownGlobal(event: KeyboardEvent): void {
     if (this.showInterviewModal && this.interviewStarted) {
-      // Allow F12 when debug mode is enabled
       if (this.DEBUG_MODE && event.key === 'F12') {
-        return; // Allow F12 in debug mode
+        return;
       }
-      
-      // Disable F12, F5, Ctrl+F5, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U (view source), Ctrl+S (save)
-      if (event.key === 'F12' || event.key === 'F5' || 
-          (event.ctrlKey && event.key === 'F5') ||
-          (event.ctrlKey && event.shiftKey && (event.key === 'I' || event.key === 'C')) ||
-          (event.ctrlKey && (event.key === 'U' || event.key === 'S'))) {
+      if (event.key === 'F12' || event.key === 'F5' ||
+        (event.ctrlKey && event.key === 'F5') ||
+        (event.ctrlKey && event.shiftKey && (event.key === 'I' || event.key === 'C')) ||
+        (event.ctrlKey && (event.key === 'U' || event.key === 'S'))) {
         event.preventDefault();
         event.stopPropagation();
       }
     }
   }
-
-  @HostListener('window:pagehide', ['$event'])
+  @HostListener('window:pagehide', [ '$event' ])
   onPageHide($event: any): void {
     this.synchronousRecordingCapture();
   }
-  @HostListener('window:visibilitychange', ['$event'])
+  @HostListener('window:visibilitychange', [ '$event' ])
   onVisibilityChange($event: any): void {
     if (document.hidden && this.isRecording) {
       this.synchronousRecordingCapture();
     }
   }
-  @HostListener('window:unload', ['$event'])
+  @HostListener('window:unload', [ '$event' ])
   onUnload($event: any): void {
     this.synchronousRecordingCapture();
   }
@@ -160,18 +150,13 @@ export class BotInterviewComponent implements OnDestroy {
       if (!this.isRecording || !this.mediaRecorder) {
         return;
       }
-      
-      // For refresh scenarios, attempt immediate upload regardless of size/time constraints
       if (this.bufferChunks.length > 0) {
         const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
         const recordingDuration = (Date.now() - this.recordingStartTime) / 1000;
-        
-        // Allow upload on refresh even if under 7MB or 30 seconds
         if (recordingBlob.size > 0) {
           this.uploadOnRefresh(recordingBlob, recordingDuration);
         }
       }
-      
       this.storeRecordingInSessionStorage();
     } catch (error) {
     }
@@ -235,21 +220,15 @@ export class BotInterviewComponent implements OnDestroy {
   }
   private async uploadOnRefresh(recordingBlob: Blob, recordingDuration: number): Promise<void> {
     try {
-      // Simple approach: just use the same beacon/sync methods as before
       const beaconSuccess = await this.sendRecordingViaBeacon();
       if (beaconSuccess) {
         return;
       }
-      
-      // Fallback to synchronous XHR
       await this.sendRecordingViaSyncXHR();
     } catch (error) {
-      // If both fail, store in session storage as backup
       this.storeRecordingInSessionStorage();
     }
   }
-
-
   private storeRecordingInSessionStorage(): void {
     try {
       if (this.bufferChunks.length === 0) {
@@ -283,22 +262,18 @@ export class BotInterviewComponent implements OnDestroy {
     private commonService: CommonService,
     private store: Store<IAppState>,
     private route: ActivatedRoute,
-    // @ts-ignore - Decorator syntax is valid here
     @Inject(PLATFORM_ID) private platformId: Object,
-    // @ts-ignore - Decorator syntax is valid here
     @Inject(DOCUMENT) private document: Document,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
     private mediaPipeService: MediaPipeService,
   ) {
-    // Debug mode notification
     if (this.DEBUG_MODE && isPlatformBrowser(this.platformId)) {
       console.log('🐛 DEBUG MODE ENABLED: F12 dev tools access is allowed');
     }
   }
   ngOnInit(): void {
     this.setCompanyLogo();
-    
     if (isPlatformBrowser(this.platformId)) {
       this.document.addEventListener('visibilitychange', this.handleBrowserEvents);
       window.addEventListener('keydown', this.handleBrowserEvents);
@@ -310,8 +285,6 @@ export class BotInterviewComponent implements OnDestroy {
       this.document.addEventListener('MSFullscreenChange', this.handleFullscreenChange);
       this.videoConversionService.preInitializeFFmpeg().catch(error => {
       });
-      
-      // Start MediaPipe preloading immediately when component loads
       this.initializeMediaPipeViaService();
     }
     this.commonService.getTermsAndConditions('Bot')
@@ -337,15 +310,15 @@ export class BotInterviewComponent implements OnDestroy {
       .map(s => s.replace(/^\s*[-•\d. )]+/, '').trim())
       .filter(Boolean);
     this.rules = lines.map((text, i) => {
-      const icon = this.iconSeq[i] ?? this.iconSeq[this.iconSeq.length - 1];
+      const icon = this.iconSeq[ i ] ?? this.iconSeq[ this.iconSeq.length - 1 ];
       return { text, icon: icon.src, alt: icon.alt };
     });
   }
   trackByText = (_: number, r: RuleUI) => r.text;
-  trackByQuestionIndex = (index: number, item: any) => index; 
+  trackByQuestionIndex = (index: number, item: any) => index;
   dismissQuestionModuleTooltip() {
     this.showQuestionModuleTooltip = false;
-  } 
+  }
   private processTermsIntoRules() {
     if (!this.facialTrackingTermsContent || this.facialTrackingTermsContent.trim() === '') {
       this.rules = [];
@@ -365,7 +338,7 @@ export class BotInterviewComponent implements OnDestroy {
       return;
     }
     this.rules = lines.map((text, i) => {
-      const icon = this.iconSeq[i] ?? this.iconSeq[this.iconSeq.length - 1];
+      const icon = this.iconSeq[ i ] ?? this.iconSeq[ this.iconSeq.length - 1 ];
       return { text, icon: icon.src, alt: icon.alt };
     });
   }
@@ -439,7 +412,6 @@ export class BotInterviewComponent implements OnDestroy {
   handleFullscreenChange = (event: Event): void => {
     const isCurrentlyFullscreen = this.isInFullscreen();
     this.isInFullscreenMode = isCurrentlyFullscreen;
-    
     if (!isCurrentlyFullscreen && this.preventFullscreenExit && this.interviewStarted) {
       this.showFullscreenWarning = true;
       setTimeout(() => {
@@ -453,14 +425,10 @@ export class BotInterviewComponent implements OnDestroy {
     this.isFullscreen = isCurrentlyFullscreen;
   };
   async ngAfterViewInit() {
-    // API call moved to acceptTandC method
-    // This method is now simplified since session starts only after terms acceptance
   }
   fetchQuestionSet(apiresponse: any) {
     this.apiresponse = apiresponse
-    // Set company logo after apiresponse is available
     this.setCompanyLogo();
-    
     if (isPlatformBrowser(this.platformId)) {
       this.loadingService.showLoading()
       this.questionset = this.apiresponse?.data?.skillGroups.filter((x: any) => x?.questions?.length)
@@ -480,9 +448,9 @@ export class BotInterviewComponent implements OnDestroy {
         }
         return dat;
       });
-      const lastSkill = this.questionset[this.questionset.length - 1];
+      const lastSkill = this.questionset[ this.questionset.length - 1 ];
       const questions = lastSkill.questions;
-      this.lastQuestion = questions[questions.length - 1];
+      this.lastQuestion = questions[ questions.length - 1 ];
       if (this.apiresponse?.data?.userName) {
         this.userName = this.apiresponse.data.userName;
       } else if (this.apiresponse?.data?.candidateName) {
@@ -495,7 +463,7 @@ export class BotInterviewComponent implements OnDestroy {
   allAnswerSubmitted = false
   checkAllAnswerSubmitted() {
     for (let index = 0; index < this.questionset.length; index++) {
-      const leftOutAnswer = this.questionset[index].questions.find((e: any) => e.answer == null);
+      const leftOutAnswer = this.questionset[ index ].questions.find((e: any) => e.answer == null);
       if (leftOutAnswer) {
         this.leftOutQuestionSkillsetIndex = index;
         this.allAnswerSubmitted = false;
@@ -512,7 +480,7 @@ export class BotInterviewComponent implements OnDestroy {
       this.selectedSkillIdIndex = this.leftOutQuestionSkillsetIndex
     }
     this.stepperClick(this.selectedSkillIdIndex)
-    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[ 0 ]?.questionID
   }
   async setupDevicesid() {
     let attempts = 0;
@@ -648,7 +616,7 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   private checkAndStartTrackingComponents(): void {
-    if (this.isFacialTracking ) {
+    if (this.isFacialTracking) {
       this.cdr.detectChanges();
       setTimeout(() => {
         if (this.trackingIntegration) {
@@ -773,7 +741,7 @@ export class BotInterviewComponent implements OnDestroy {
       return false;
     }
     const videoTracks = this.cameraStream.getVideoTracks();
-    const hasVideoTrack = videoTracks.length > 0 && videoTracks[0].readyState === 'live';
+    const hasVideoTrack = videoTracks.length > 0 && videoTracks[ 0 ].readyState === 'live';
     if (hasVideoTrack && this.videoElement?.nativeElement) {
       const video = this.videoElement.nativeElement;
       const hasVideoContent = video.videoWidth > 0 && video.videoHeight > 0;
@@ -896,7 +864,7 @@ export class BotInterviewComponent implements OnDestroy {
     this.interviewStarted = true
     this.preventFullscreenExit = true;
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId)
-    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[ 0 ]?.questionID
     this.submitAnswer();
     this.startRecording();
     if (this.isFacialTracking && this.interviewScheduleID) {
@@ -915,7 +883,7 @@ export class BotInterviewComponent implements OnDestroy {
     this.isLoadingQuestions = true;
     this.viewTermAndConditions = false;
     this.visible = false
-    this.token = this.route.snapshot.queryParams['token'];
+    this.token = this.route.snapshot.queryParams[ 'token' ];
     this.commonService.getbotquestions(this.token).subscribe({
       next: async (res: any) => {
         if (res.success) {
@@ -926,14 +894,8 @@ export class BotInterviewComponent implements OnDestroy {
           this.isFacialTracking = res.data.isFacialTracking || false;
           this.candidateId = res.data.candidateId || res.data.userID || this.userService.loggedInUser?.userID?.toString() || `candidate_${Date.now()}`;
           this.sessionId = res.data.sessionId || `session_${Date.now()}_${this.interviewScheduleID}`;
-          
           this.isLoadingQuestions = false;
           this.loadingService.hideLoading();
-          
-          setTimeout(async () => {
-            await this.setupDevicesid();
-          }, 2000);
-          
           if (this.isFacialTracking) {
             this.showFacialTrackingTerms = true;
             this.commonService.getTermsAndConditions('FacialTracking')
@@ -956,13 +918,12 @@ export class BotInterviewComponent implements OnDestroy {
       }, error: (err: any) => {
         this.isLoadingQuestions = false;
         this.loadingService.hideLoading();
-        
         if (isPlatformBrowser(this.platformId)) {
           if (err.status == 401) {
             if (isPlatformBrowser(this.platformId)) {
               window.location.href = '/home';
             } else {
-              this.rotuer.navigate(['/home']);
+              this.rotuer.navigate([ '/home' ]);
             }
             if (!this.isExpiredToastDisplayed) {
               setTimeout(() => {
@@ -986,83 +947,60 @@ export class BotInterviewComponent implements OnDestroy {
     });
   }
   private async proceedToInterview() {
-    this.showInterviewModal = true;
-    this.startScreenRecordingIfNeeded()
-    this.interviewStarted = true;
-    this.preventFullscreenExit = true;
-    
-    // Disable right-click and developer tools access
-    if (isPlatformBrowser(this.platformId)) {
-      this.document.body.style.userSelect = 'none';
-      this.document.body.style.webkitUserSelect = 'none';
-      (this.document.body.style as any).MozUserSelect = 'none';
-      (this.document.body.style as any).msUserSelect = 'none';
-      this.document.body.oncontextmenu = (event: Event) => {
-        event.preventDefault();
-        return false;
-      };
-    }
-    
-    // Enter fullscreen mode
-    setTimeout(() => {
-      this.enterFullscreen();
-    }, 100);
-    
-    if (!this.timerStarted) {
-      this.startCountdown();
-      this.timerStarted = true;
-    }
-    if (this.isFacialTracking) {
-      try {
-        this.startProctoringSystem();
-      } catch (error) {
-      }
-      try {
-        this.startTrackingComponentsWhenReady();
-      } catch (error) {
-      }
-    }
+    this.showProctoredTestWarning = true;
   }
   acceptFacialTrackingTerms() {
     if (this.facialTrackingTermsChecked) {
       this.showFacialTrackingTerms = false;
-      this.showInterviewModal = true;
-      if (!this.interviewStarted) {
-        this.interviewStarted = true;
-        this.showQuestionModuleTooltip = true;
-        this.preventFullscreenExit = true;
-        
-        // Disable right-click and developer tools access
-        if (isPlatformBrowser(this.platformId)) {
-          this.document.body.style.userSelect = 'none';
-          this.document.body.style.webkitUserSelect = 'none';
-          (this.document.body.style as any).MozUserSelect = 'none';
-          (this.document.body.style as any).msUserSelect = 'none';
-          this.document.body.oncontextmenu = (event: Event) => {
-            event.preventDefault();
-            return false;
-          };
+      this.showProctoredTestWarning = true;
+    }
+  }
+  onProctoredTestWarningShow() {
+    setTimeout(() => {
+      if (isPlatformBrowser(this.platformId)) {
+        const dialogContent = this.document.querySelector('.p-dialog-content');
+        if (dialogContent) {
+          dialogContent.scrollTop = 0;
         }
-        
-        // Enter fullscreen mode
-        setTimeout(() => {
-          this.enterFullscreen();
-        }, 100);
-        
-        if (!this.timerStarted) {
-          this.startCountdown();
-          this.timerStarted = true;
+      }
+    }, 100);
+  }
+  startProctoredTest() {
+    this.showProctoredTestWarning = false;
+    this.showInterviewModal = true;
+    if (!this.interviewStarted) {
+      this.interviewStarted = true;
+      this.showQuestionModuleTooltip = true;
+      this.preventFullscreenExit = true;
+      if (isPlatformBrowser(this.platformId)) {
+        this.document.body.style.userSelect = 'none';
+        this.document.body.style.webkitUserSelect = 'none';
+        (this.document.body.style as any).MozUserSelect = 'none';
+        (this.document.body.style as any).msUserSelect = 'none';
+        this.document.body.oncontextmenu = (event: Event) => {
+          event.preventDefault();
+          return false;
+        };
+      }
+      setTimeout(async () => {
+        await this.setupDevicesid();
+      }, 2000);
+      setTimeout(() => {
+        this.enterFullscreen();
+      }, 100);
+      if (!this.timerStarted) {
+        this.startCountdown();
+        this.timerStarted = true;
+      }
+      this.startScreenRecordingIfNeeded();
+      if (this.isFacialTracking) {
+        try {
+          this.startProctoringSystem();
+        } catch (error) {
         }
-        this.startScreenRecordingIfNeeded();
-        if (this.isFacialTracking) {
-          try {
-            this.startProctoringSystem();
-          } catch (error) {
-          }
-          try {
-            this.startTrackingComponentsWhenReady();
-          } catch (error) {
-          }
+        try {
+          this.startTrackingComponentsWhenReady();
+        } catch (error) {
         }
       }
     }
@@ -1090,7 +1028,7 @@ export class BotInterviewComponent implements OnDestroy {
     this.dismissQuestionModuleTooltip();
     this.selectedSkillId = skillId;
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId);
-    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[ 0 ]?.questionID;
     this.submitAnswer();
     setTimeout(() => {
       this.checkComponentStatus();
@@ -1139,12 +1077,9 @@ export class BotInterviewComponent implements OnDestroy {
       event.preventDefault();
       event.stopPropagation();
     }
-    
-    // Prevent answering if not in fullscreen
     if (!this.isInFullscreenMode && this.interviewStarted) {
       return;
     }
-    
     if (this.apiresponse?.data?.tokenUsedCount > 0 && data?.isViewed) {
       this.toastService.add({
         severity: 'error',
@@ -1175,11 +1110,11 @@ export class BotInterviewComponent implements OnDestroy {
     let ind: any = this.getSelectedSkillQuestion()?.questions.findIndex((e: any) => e?.questionID == questionid);
     const selectedSkillQuestion = this.getSelectedSkillQuestion();
     if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
-      selectedSkillQuestion.questions[ind].answer = answerid;
+      selectedSkillQuestion.questions[ ind ].answer = answerid;
       if (answerid) {
-        selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-answered';
+        selectedSkillQuestion.questions[ ind ].submissionStatus = 'submitted-answered';
       } else {
-        selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-null';
+        selectedSkillQuestion.questions[ ind ].submissionStatus = 'submitted-null';
       }
       this.cdr.detectChanges();
       this.ngZone.run(() => {
@@ -1219,7 +1154,7 @@ export class BotInterviewComponent implements OnDestroy {
   next() {
     if (this.currentSelectedQuestion == this.getSelectedSkillQuestion()?.questions?.length) return
     this.currentSelectedQuestion++
-    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions?.[this.currentSelectedQuestion]?.questionID;
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions?.[ this.currentSelectedQuestion ]?.questionID;
     this.checkAllAnswerSubmitted()
     this.calculateSelectedSkillQuestionSubmittedAnswer()
   }
@@ -1235,18 +1170,14 @@ export class BotInterviewComponent implements OnDestroy {
   }
   async submitInterviewAndStopRecording() {
     try {
-      this.loadingService.showLoading(); 
-      
-      // Show analyzing message instead of uploading message
+      this.loadingService.showLoading();
       this.toastService.add({
         severity: 'info',
         summary: 'Processing Interview',
         detail: 'Analyzing the interview...'
       });
-      
-      await new Promise(resolve => setTimeout(resolve, 3000));    
+      await new Promise(resolve => setTimeout(resolve, 3000));
       const multipartCompleteSuccess = await this.ensureAllChunksUploadedAndComplete();
-      
       if (multipartCompleteSuccess) {
         this.submitBotInterview();
         if (this.isFacialTracking) {
@@ -1258,19 +1189,15 @@ export class BotInterviewComponent implements OnDestroy {
         await this.stopRecording();
         this.interviewStarted = false;
         this.interviewCompleted = true;
-        
-        // Hide loading and navigate to homepage after upload
         this.loadingService.hideLoading();
         this.forceCleanupAndNavigateHome();
       } else {
-        // Still navigate to homepage even if upload fails (as requested)
         this.interviewStarted = false;
         this.interviewCompleted = true;
         this.loadingService.hideLoading();
         this.forceCleanupAndNavigateHome();
       }
     } catch (error) {
-      // Navigate to homepage even on error (as requested)
       this.interviewStarted = false;
       this.interviewCompleted = true;
       this.loadingService.hideLoading();
@@ -1294,7 +1221,7 @@ export class BotInterviewComponent implements OnDestroy {
         if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
           const completionSuccess = await this.attemptMultipartCompletion();
           if (completionSuccess) {
-            this.uploadCompleted = true; // Mark upload as completed
+            this.uploadCompleted = true;
             return true;
           } else {
             return false;
@@ -1319,8 +1246,8 @@ export class BotInterviewComponent implements OnDestroy {
   recordingStooppedByUser: boolean = false;
   private bufferChunks: Blob[] = [];
   private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
-  private readonly MIN_VIDEO_SIZE_FOR_UPLOAD = 7 * 1024 * 1024; // 7MB minimum for AWS S3
-  private readonly MIN_RECORDING_TIME_SECONDS = 30; // 30 seconds minimum recording time
+  private readonly MIN_VIDEO_SIZE_FOR_UPLOAD = 7 * 1024 * 1024;
+  private readonly MIN_RECORDING_TIME_SECONDS = 30;
   private uploadCompleted: boolean = false;
   async startRecording() {
     if (this.isScreenSharingActive && this.screenStream && this.screenStream.active) {
@@ -1346,11 +1273,11 @@ export class BotInterviewComponent implements OnDestroy {
           const micStream = await navigator.mediaDevices.getUserMedia({
             audio: true,
           });
-          const videoTrack = displayStream.getVideoTracks()[0];
+          const videoTrack = displayStream.getVideoTracks()[ 0 ];
           const surface = videoTrack.getSettings().displaySurface;
           const isEntireScreen = surface === 'monitor';
-          const displayAudioTrack = displayStream.getAudioTracks()[0];
-          const micAudioTrack = micStream.getAudioTracks()[0];
+          const displayAudioTrack = displayStream.getAudioTracks()[ 0 ];
+          const micAudioTrack = micStream.getAudioTracks()[ 0 ];
           const hasDisplayAudio = displayAudioTrack && displayAudioTrack.enabled && displayAudioTrack.readyState === 'live';
           const hasMicAudio = micAudioTrack && micAudioTrack.enabled && micAudioTrack.readyState === 'live';
           if (isEntireScreen && hasDisplayAudio && hasMicAudio) {
@@ -1364,48 +1291,44 @@ export class BotInterviewComponent implements OnDestroy {
               ...displayStream.getVideoTracks(),
               ...destination.stream.getAudioTracks()
             ]);
-          this.screenStream = combinedStream;
-          this.screenStream.getTracks().forEach(track => {
-            track.onended = async () => {
-              this.recordingStooppedByUser = true;
-              this.isScreenSharingActive = false;
-              
-              // Don't auto-restart during an active interview - let user manually restart
-              if (this.interviewStarted && !this.interviewCompleted) {
-                // Show warning but don't auto-restart to avoid disrupting the interview
-                this.toastService.add({
-                  severity: 'error',
-                  summary: 'Screen Sharing Stopped',
-                  detail: 'Screen sharing was interrupted. Please click "Try Again" in the modal to continue the interview.',
-                  sticky: true
-                });
-                this.showScreenPermissionModal = true;
-                this.screenPermissionMessage = '⚠️ Screen sharing was interrupted. Please click "Try Again" to resume the interview.';
-              } else {
-                // Only auto-restart if interview hasn't started yet
-                alert("⚠️ Screen sharing was stopped. Uploading previous session and restarting...");
-                await this.stopRecording();
-                this.startRecording();
-              }
-            };
-          });
-          this.isScreenSharingActive = true;
-          this.showScreenPermissionModal = false;
-          await this.setupDevicesid();
-          try {
-            await this.enterFullscreen();
-          } catch (error) {
-            this.toastService.add({
-              severity: 'info',
-              summary: 'Fullscreen Required',
-              detail: 'Please click anywhere on the page to enter fullscreen mode for the interview.',
-              life: 5000
+            this.screenStream = combinedStream;
+            this.screenStream.getTracks().forEach(track => {
+              track.onended = async () => {
+                this.recordingStooppedByUser = true;
+                this.isScreenSharingActive = false;
+                if (this.interviewStarted && !this.interviewCompleted) {
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Screen Sharing Stopped',
+                    detail: 'Screen sharing was interrupted. Please click "Try Again" in the modal to continue the interview.',
+                    sticky: true
+                  });
+                  this.showScreenPermissionModal = true;
+                  this.screenPermissionMessage = '⚠️ Screen sharing was interrupted. Please click "Try Again" to resume the interview.';
+                } else {
+                  alert("⚠️ Screen sharing was stopped. Uploading previous session and restarting...");
+                  await this.stopRecording();
+                  this.startRecording();
+                }
+              };
             });
-            this.setupFullscreenClickHandler();
+            this.isScreenSharingActive = true;
+            this.showScreenPermissionModal = false;
+            await this.setupDevicesid();
+            try {
+              await this.enterFullscreen();
+            } catch (error) {
+              this.toastService.add({
+                severity: 'info',
+                summary: 'Fullscreen Required',
+                detail: 'Please click anywhere on the page to enter fullscreen mode for the interview.',
+                life: 5000
+              });
+              this.setupFullscreenClickHandler();
+            }
+            break;
           }
-          break;
-          }
-          [...displayStream.getTracks(), ...micStream.getTracks()].forEach(track => track.stop());
+          [ ...displayStream.getTracks(), ...micStream.getTracks() ].forEach(track => track.stop());
           this.screenStream = null;
           if (!isEntireScreen) {
             this.screenPermissionMessage = "⚠️ Please select **'Entire Screen'** (not window or tab).";
@@ -1423,8 +1346,6 @@ export class BotInterviewComponent implements OnDestroy {
           attempts++;
         }
       }
-      
-      // Handle final state after retry loop
       if (this.screenStream && this.screenStream.active) {
         this.showScreenPermissionModal = false;
       } else {
@@ -1452,16 +1373,12 @@ export class BotInterviewComponent implements OnDestroy {
       });
       this.mediaRecorder.ondataavailable = (event) => {
         if (event.data && event.data.size > 0) {
-          const clonedData = new Blob([event.data], { type: 'video/webm' });
+          const clonedData = new Blob([ event.data ], { type: 'video/webm' });
           this.bufferChunks.push(clonedData);
           const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-          
-          // Check if we have enough data and recording time for upload
           const recordingDuration = (Date.now() - this.recordingStartTime) / 1000;
-          const canUpload = bufferedBlob.size >= this.MIN_VIDEO_SIZE_FOR_UPLOAD && 
-                           recordingDuration >= this.MIN_RECORDING_TIME_SECONDS;
-          
-          // For normal recording (not refresh), maintain the 7MB/30s threshold to prevent flickering
+          const canUpload = bufferedBlob.size >= this.MIN_VIDEO_SIZE_FOR_UPLOAD &&
+            recordingDuration >= this.MIN_RECORDING_TIME_SECONDS;
           if (canUpload) {
             this.uploadChunkToS3Async(bufferedBlob, this.chunkIndex++);
             this.bufferChunks = [];
@@ -1477,7 +1394,7 @@ export class BotInterviewComponent implements OnDestroy {
         await this.waitForAllChunksUploaded();
         const completeRes = await firstValueFrom(this.commonService
           .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts));
-        this.uploadCompleted = true; // Mark upload as completed
+        this.uploadCompleted = true;
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
           this.recordingStooppedByUser = false;
@@ -1545,7 +1462,7 @@ export class BotInterviewComponent implements OnDestroy {
       if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
         const completionSuccess = await this.attemptMultipartCompletion();
         if (completionSuccess) {
-          this.uploadCompleted = true; // Mark upload as completed
+          this.uploadCompleted = true;
         } else {
         }
       } else {
@@ -1589,7 +1506,6 @@ export class BotInterviewComponent implements OnDestroy {
     const uploadPromise = this.uploadChunkToS3(chunk, partNumber);
     this.pendingUploads.push(uploadPromise);
     uploadPromise.catch(error => {
-      // Hide upload error messages as requested
       console.error(`Failed to upload chunk ${partNumber}:`, error);
     });
   }
@@ -1598,12 +1514,9 @@ export class BotInterviewComponent implements OnDestroy {
       if (chunk.size === 0) {
         return;
       }
-      
-      // Prevent uploads after multipart upload is completed
       if (this.uploadCompleted) {
         return;
       }
-      
       let mp4Chunk: Blob;
       if (this.enableVideoConversion) {
         try {
@@ -1612,7 +1525,7 @@ export class BotInterviewComponent implements OnDestroy {
             const timeoutPromise = new Promise<Blob>((_, reject) =>
               setTimeout(() => reject(new Error('Conversion timeout')), 30000)
             );
-            mp4Chunk = await Promise.race([conversionPromise, timeoutPromise]);
+            mp4Chunk = await Promise.race([ conversionPromise, timeoutPromise ]);
           } else {
             mp4Chunk = chunk;
           }
@@ -1657,10 +1570,10 @@ export class BotInterviewComponent implements OnDestroy {
       skillIndex = event.index || 0;
     }
     this.selectedSkillIdIndex = skillIndex;
-    this.selectedSkillId = this.questionset[skillIndex]?.skillID;
+    this.selectedSkillId = this.questionset[ skillIndex ]?.skillID;
     this.currentSelectedQuestion = 0;
     this.calculateSelectedSkillQuestionSubmittedAnswer();
-    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[ 0 ]?.questionID;
     if (!this.canProceedWithInterview()) {
       if (this.isFacialTracking) {
         this.showFacialTrackingTerms = true;
@@ -1717,7 +1630,7 @@ export class BotInterviewComponent implements OnDestroy {
     }
     this.interviewStarted = true;
     this.showQuestionModuleTooltip = true;
-    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[ 0 ]?.questionID;
     this.submitAnswer();
     if (!this.timerStarted) {
       this.startCountdown();
@@ -1730,7 +1643,7 @@ export class BotInterviewComponent implements OnDestroy {
     return skillData.questions.filter((question: any) => question.answer !== null && question.answer !== undefined).length;
   }
   getPaginationDotClass(questionIndex: number): string {
-    const question = this.getSelectedSkillQuestion()?.questions[questionIndex];
+    const question = this.getSelectedSkillQuestion()?.questions[ questionIndex ];
     if (questionIndex === this.currentSelectedQuestion) {
       return 'current';
     } else if (question?.submissionStatus === 'submitted-answered' || (question?.answer && question?.submissionStatus !== 'submitted-null')) {
@@ -1822,14 +1735,14 @@ export class BotInterviewComponent implements OnDestroy {
   getCurrentQuestion(): any {
     const questions = this.getSelectedSkillQuestion()?.questions;
     if (questions && this.currentSelectedQuestion >= 0 && this.currentSelectedQuestion < questions.length) {
-      return questions[this.currentSelectedQuestion];
+      return questions[ this.currentSelectedQuestion ];
     }
     return null;
   }
   goToQuestion(questionIndex: number) {
     if (questionIndex >= 0 && questionIndex < this.getSelectedSkillQuestion()?.questions?.length) {
       this.currentSelectedQuestion = questionIndex;
-      this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[questionIndex]?.questionID;
+      this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[ questionIndex ]?.questionID;
       this.cdr.detectChanges();
       this.ngZone.run(() => {
         this.cdr.detectChanges();
@@ -1868,9 +1781,9 @@ export class BotInterviewComponent implements OnDestroy {
         const selectedSkillQuestion = this.getSelectedSkillQuestion();
         if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
           if (payload.answerID === null) {
-            selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-null';
+            selectedSkillQuestion.questions[ ind ].submissionStatus = 'submitted-null';
           } else {
-            selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-answered';
+            selectedSkillQuestion.questions[ ind ].submissionStatus = 'submitted-answered';
           }
           this.cdr.detectChanges();
         }
@@ -1882,7 +1795,7 @@ export class BotInterviewComponent implements OnDestroy {
               if (isPlatformBrowser(this.platformId)) {
                 window.location.href = '/home';
               } else {
-                this.rotuer.navigate(['/home']);
+                this.rotuer.navigate([ '/home' ]);
               }
               if (!this.isExpiredToastDisplayed) {
                 setTimeout(() => {
@@ -1920,7 +1833,6 @@ export class BotInterviewComponent implements OnDestroy {
           } else {
             this.selectedSkillId = null;
             this.currentSelectedQuestion = 0;
-            // Hide error messages as requested - just navigate to homepage
             this.forceCleanupAndNavigateHome();
           }
         },
@@ -1934,7 +1846,7 @@ export class BotInterviewComponent implements OnDestroy {
               if (isPlatformBrowser(this.platformId)) {
                 window.location.href = '/home';
               } else {
-                this.rotuer.navigate(['/home']);
+                this.rotuer.navigate([ '/home' ]);
               }
               if (!this.isExpiredToastDisplayed) {
                 setTimeout(() => {
@@ -1947,14 +1859,12 @@ export class BotInterviewComponent implements OnDestroy {
                 });
               }
             } else {
-              // Hide error messages as requested - just navigate to homepage
               this.forceCleanupAndNavigateHome();
             }
           }
         }
       });
     } catch (error) {
-      // Hide error messages as requested - just navigate to homepage
       this.forceCleanupAndNavigateHome();
     }
   }
@@ -2037,9 +1947,7 @@ export class BotInterviewComponent implements OnDestroy {
   onTrackingViolation(violation: any): void {
     if (violation && (violation.type || violation.violationType)) {
       const violationType = (violation.type || violation.violationType).toUpperCase();
-      
       switch (violationType) {
-        // Eye Tracking
         case 'FACE_NOT_VISIBLE':
         case 'NO_FACE':
           this.warningMessage = 'Warning! Your face is not visible. Please ensure your face is clearly visible in the camera.';
@@ -2057,8 +1965,6 @@ export class BotInterviewComponent implements OnDestroy {
         case 'EYE_TRACKING':
           this.warningMessage = 'Warning! Eye tracking violation detected. Please focus on the screen.';
           break;
-          
-        // Voice Tracking
         case 'VOICE_DETECTED':
           this.warningMessage = 'Warning! Voice detected. Please remain silent during the exam.';
           break;
@@ -2071,8 +1977,6 @@ export class BotInterviewComponent implements OnDestroy {
         case 'VOICE_TRACKING':
           this.warningMessage = 'Warning! Voice activity detected. Please remain silent.';
           break;
-          
-        // Keyboard Tracking
         case 'TAB_SWITCH':
         case 'TAB_SWITCHING':
           this.warningMessage = 'Warning! Tab switching detected. Please stay on the interview page.';
@@ -2094,9 +1998,7 @@ export class BotInterviewComponent implements OnDestroy {
         case 'FULLSCREEN_EXIT':
           this.warningMessage = 'Warning! Fullscreen mode exited. Please return to fullscreen.';
           break;
-          
         default:
-          // Use violation description if available
           if (violation.violationDescription) {
             this.warningMessage = `Warning! ${violation.violationDescription}`;
           } else {
@@ -2106,7 +2008,6 @@ export class BotInterviewComponent implements OnDestroy {
     } else {
       this.warningMessage = 'Warning! Please follow the interview guidelines.';
     }
-    
     this.triggerWarningBanner(this.warningMessage);
   }
   onTrackingWarning(warning: string): void {
@@ -2116,7 +2017,6 @@ export class BotInterviewComponent implements OnDestroy {
   }
   onTrackingStatusChanged(status: any): void {
   }
-
   private triggerWarningBanner(message: string): void {
     this.warningMessage = message;
     this.showWarningPopup = true;
@@ -2170,7 +2070,7 @@ export class BotInterviewComponent implements OnDestroy {
     this.timerExpired = true;
   }
   isLastQuestion(): boolean {
-    if (this.lastQuestion?.questionID == this.questionset[this.selectedSkillIdIndex]?.questions[this.currentSelectedQuestion]?.questionID) {
+    if (this.lastQuestion?.questionID == this.questionset[ this.selectedSkillIdIndex ]?.questions[ this.currentSelectedQuestion ]?.questionID) {
       return true;
     } else {
       return false
@@ -2276,7 +2176,6 @@ export class BotInterviewComponent implements OnDestroy {
       if (validParts.length !== this.uploadedParts.length) {
       }
       validParts.sort((a, b) => a.PartNumber - b.PartNumber);
-      
       const success = await this.tryDifferentPayloadFormats(validParts);
       if (success) {
         return true;
@@ -2338,18 +2237,14 @@ export class BotInterviewComponent implements OnDestroy {
         }
       }
     ];
-    
     for (const format of payloadFormats) {
       try {
-        // Add timeout to prevent hanging requests
         const completionPromise = firstValueFrom(this.commonService
           .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts));
-        
         const timeoutPromise = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('Completion timeout')), 30000)
         );
-        
-        const completeRes = await Promise.race([completionPromise, timeoutPromise]);
+        const completeRes = await Promise.race([ completionPromise, timeoutPromise ]);
         return true;
       } catch (error) {
         if (error && typeof error === 'object') {
@@ -2358,7 +2253,7 @@ export class BotInterviewComponent implements OnDestroy {
           }
         }
       }
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Increased delay between attempts
+      await new Promise(resolve => setTimeout(resolve, 1000));
     }
     return false;
   }
@@ -2443,7 +2338,7 @@ export class BotInterviewComponent implements OnDestroy {
   }
   public async testUploadProcess(): Promise<void> {
     try {
-      const testBlob = new Blob(['test data'], { type: 'video/webm' });
+      const testBlob = new Blob([ 'test data' ], { type: 'video/webm' });
       await this.uploadChunkToS3(testBlob, 999);
       this.toastService.add({
         severity: 'success',
@@ -2451,7 +2346,6 @@ export class BotInterviewComponent implements OnDestroy {
         detail: 'Upload process test completed successfully'
       });
     } catch (error) {
-      // Hide upload test error messages as requested
       console.error('Upload test failed:', error);
     }
   }
@@ -2472,14 +2366,11 @@ export class BotInterviewComponent implements OnDestroy {
     try {
       const success = await this.ensureAllChunksUploadedAndComplete();
       if (success) {
-        // Hide upload success messages as requested
         console.log('All uploads completed successfully');
       } else {
-        // Hide upload failure messages as requested
         console.error('Failed to complete uploads');
       }
     } catch (error) {
-      // Hide upload error messages as requested
       console.error('Failed to complete uploads:', error);
     }
   }
@@ -2487,7 +2378,6 @@ export class BotInterviewComponent implements OnDestroy {
     try {
       await this.submitInterviewAndStopRecording();
     } catch (error) {
-      // Hide retry error messages as requested
       console.error('Failed to retry submission process:', error);
     }
   }
@@ -2496,7 +2386,7 @@ export class BotInterviewComponent implements OnDestroy {
       const testPayload = {
         uploadId: 'test-upload-id',
         key: 'test-key',
-        parts: [{ PartNumber: 1, ETag: 'test-etag' }]
+        parts: [ { PartNumber: 1, ETag: 'test-etag' } ]
       };
       const response = await firstValueFrom(this.commonService
         .completeMultipartUpload(testPayload.uploadId, testPayload.key, testPayload.parts));
@@ -2522,7 +2412,7 @@ export class BotInterviewComponent implements OnDestroy {
         payload: {
           uploadId: 'test-upload-id',
           key: 'test-key',
-          parts: [{ PartNumber: 1, ETag: 'test-etag' }]
+          parts: [ { PartNumber: 1, ETag: 'test-etag' } ]
         }
       },
       {
@@ -2530,7 +2420,7 @@ export class BotInterviewComponent implements OnDestroy {
         payload: {
           uploadId: 'test-upload-id',
           key: 'test-key',
-          parts: [{ PartNumber: 1, ETag: 'test-etag' }],
+          parts: [ { PartNumber: 1, ETag: 'test-etag' } ],
           interviewScheduleID: this.interviewScheduleID
         }
       },
@@ -2539,7 +2429,7 @@ export class BotInterviewComponent implements OnDestroy {
         payload: {
           uploadId: 'test-upload-id',
           key: 'test-key',
-          parts: [{ PartNumber: 1, ETag: 'test-etag' }],
+          parts: [ { PartNumber: 1, ETag: 'test-etag' } ],
           token: this.token
         }
       },
@@ -2548,7 +2438,7 @@ export class BotInterviewComponent implements OnDestroy {
         payload: {
           uploadId: 'test-upload-id',
           key: 'test-key',
-          parts: [{ PartNumber: 1, ETag: 'test-etag' }]
+          parts: [ { PartNumber: 1, ETag: 'test-etag' } ]
         }
       }
     ];
@@ -2591,11 +2481,9 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   checkForOverlappingElements() {
-    // Check if running in browser context
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-    
     const answerOptions = document.querySelectorAll('.choiceTab');
     answerOptions.forEach((option, index) => {
       const rect = option.getBoundingClientRect();
@@ -2639,7 +2527,6 @@ export class BotInterviewComponent implements OnDestroy {
       }
     }
   }
-
   async requestFullscreenWithUserPrompt(): Promise<void> {
     try {
       this.toastService.add({
@@ -2648,7 +2535,6 @@ export class BotInterviewComponent implements OnDestroy {
         detail: 'The interview will start in fullscreen mode. You cannot exit fullscreen during the interview.',
         life: 4000
       });
-
       await this.enterFullscreen();
     } catch (error) {
       this.toastService.add({
@@ -2660,19 +2546,15 @@ export class BotInterviewComponent implements OnDestroy {
       this.setupFullscreenClickHandler();
     }
   }
-
   private setupFullscreenClickHandler(): void {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-
     const handleClick = async (event: Event) => {
       event.preventDefault();
       event.stopPropagation();
-
       this.document.removeEventListener('click', handleClick);
       this.document.removeEventListener('touchstart', handleClick);
-
       try {
         await this.enterFullscreen();
       } catch (error) {
@@ -2683,10 +2565,8 @@ export class BotInterviewComponent implements OnDestroy {
         });
       }
     };
-
     this.document.addEventListener('click', handleClick, { once: true });
     this.document.addEventListener('touchstart', handleClick, { once: true });
-
     const handleKeyPress = async (event: KeyboardEvent) => {
       this.document.removeEventListener('keydown', handleKeyPress);
       try {
@@ -2699,10 +2579,8 @@ export class BotInterviewComponent implements OnDestroy {
         });
       }
     };
-
     this.document.addEventListener('keydown', handleKeyPress, { once: true });
   }
-
   async exitFullscreen(): Promise<void> {
     try {
       if (!isPlatformBrowser(this.platformId)) {
@@ -2860,13 +2738,10 @@ export class BotInterviewComponent implements OnDestroy {
       });
     }
   }
-
-  // MediaPipe initialization via service (NO CDN)
   private async initializeMediaPipeViaService(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-
     try {
       await this.mediaPipeService.initialize({
         maxNumFaces: EYETRACKING_CONFIG.FACE_DETECTION.MAX_FACES,
@@ -2874,34 +2749,26 @@ export class BotInterviewComponent implements OnDestroy {
         minDetectionConfidence: MEDIAPIPE_CONFIG.BOT_INTERVIEW.MIN_DETECTION_CONFIDENCE,
         minTrackingConfidence: MEDIAPIPE_CONFIG.BOT_INTERVIEW.MIN_TRACKING_CONFIDENCE
       });
-      
       this.faceMesh = this.mediaPipeService.getInstance();
       this.mediaPipeLoaded = !!this.faceMesh;
-      
       if (this.mediaPipeLoaded) {
         console.log('MediaPipe initialized successfully via service');
       }
     } catch (error) {
       console.error('MediaPipe initialization failed:', error);
       this.mediaPipeLoaded = false;
-      
-      // Retry after 3 seconds
       setTimeout(() => {
         console.log('Retrying MediaPipe initialization...');
         this.initializeMediaPipeViaService();
       }, 3000);
     }
   }
-
-  // Public methods to access preloaded MediaPipe
   public getPreloadedMediaPipe(): any {
     return this.mediaPipeService.getInstance();
   }
-
   public isMediaPipePreloaded(): boolean {
     return this.mediaPipeService.isInitialized();
   }
-
   closeInterviewModal() {
     this.showInterviewModal = false;
     this.interviewCompleted = false;
@@ -2909,8 +2776,6 @@ export class BotInterviewComponent implements OnDestroy {
     this.interviewStarted = false;
     this.preventFullscreenExit = false;
     this.showFullscreenWarning = false;
-    
-    // Restore right-click and text selection
     if (isPlatformBrowser(this.platformId)) {
       this.document.body.style.userSelect = 'auto';
       this.document.body.style.webkitUserSelect = 'auto';
@@ -2918,10 +2783,7 @@ export class BotInterviewComponent implements OnDestroy {
       (this.document.body.style as any).msUserSelect = 'auto';
       this.document.body.oncontextmenu = null;
     }
-    
-    // Exit fullscreen mode
     this.exitFullscreen();
-    
     if (this.isFacialTracking) {
       try {
         this.stopProctoringSystem();
@@ -2933,16 +2795,12 @@ export class BotInterviewComponent implements OnDestroy {
     this.loadingService?.hideLoading?.();
     this.forceCleanupAndNavigateHome();
   }
-
   returnToFullscreen() {
     this.showFullscreenWarning = false;
     this.enterFullscreen().catch((error) => {
-      // Modal handles the message
     });
   }
-
   closeScreenPermissionModal() {
-    // Prevent closing modal during active interview without screen sharing
     if (this.interviewStarted && !this.interviewCompleted && !this.isScreenSharingActive) {
       this.toastService.add({
         severity: 'warn',
@@ -2950,59 +2808,45 @@ export class BotInterviewComponent implements OnDestroy {
         detail: 'You must restart screen sharing to continue the interview. Please click "Try Again".',
         life: 5000
       });
-      return; // Don't close the modal
+      return;
     }
-    
     this.showScreenPermissionModal = false;
     this.screenPermissionMessage = '';
   }
-
   retryScreenSharing() {
     this.closeScreenPermissionModal();
-    // If interview is active, just restart recording
-    // Otherwise, start from beginning
     if (this.interviewStarted && !this.interviewCompleted) {
       this.startRecording();
     } else {
       this.startScreenRecordingIfNeeded();
     }
   }
-
   getAvatarColor(name: string): string {
-    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52'];
+    const colors = [ '#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52' ];
     let hash = 0;
     const str = name || '';
     for (let i = 0; i < str.length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
-    return colors[Math.abs(hash) % colors.length];
+    return colors[ Math.abs(hash) % colors.length ];
   }
-
   public setCompanyLogo() {
-    // Company data comes from URL query parameters in bot interview
     const queryParams = this.route.snapshot.queryParams;
     const apiData = this.apiresponse?.data;
-    
-    // Try URL params first, then fall back to API response
-    const companyID = queryParams['companyID'] || apiData?.companyID;
-    const companyName = queryParams['companyName'] || apiData?.companyName || '';
-    const companyLogoPath = queryParams['companyLogoPath'] || apiData?.companyLogoPath;
-    
-    // Set company initials and color
+    const companyID = queryParams[ 'companyID' ] || apiData?.companyID;
+    const companyName = queryParams[ 'companyName' ] || apiData?.companyName || '';
+    const companyLogoPath = queryParams[ 'companyLogoPath' ] || apiData?.companyLogoPath;
     const nameParts = companyName.trim().split(' ');
     if (nameParts.length >= 2) {
-      this.companyInitials = (nameParts[0].charAt(0) + nameParts[1].charAt(0)).toUpperCase();
-    } else if (nameParts.length === 1 && nameParts[0]) {
-      this.companyInitials = nameParts[0].charAt(0).toUpperCase();
+      this.companyInitials = (nameParts[ 0 ].charAt(0) + nameParts[ 1 ].charAt(0)).toUpperCase();
+    } else if (nameParts.length === 1 && nameParts[ 0 ]) {
+      this.companyInitials = nameParts[ 0 ].charAt(0).toUpperCase();
     } else {
       this.companyInitials = '';
     }
     this.companyAvatarColor = this.getAvatarColor(companyName);
-    
-    // Show company initials by default until logo loads
     this.showCompanyInitials = true;
     this.validCompanyLogo = false;
-    
     if (companyID && companyLogoPath) {
       this.commonService.getFiles(companyLogoPath).subscribe({
         next: (res: Blob) => {
