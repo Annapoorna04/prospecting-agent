@@ -10,25 +10,27 @@
 .logo-section {
   display: flex;
   align-items: center;
+  width: fit-content;
+  height: fit-content;
 }
 
 .logo {
-  width: 35px;
-  height: 35px;
-  border-radius: 50% !important;
-  object-fit: cover;
+  max-height: 35px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
 .logo-small {
-  width: 35px;
-  height: 35px;
-  border-radius: 50% !important;
-  object-fit: cover;
+  max-height: 35px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
 .company-initials-avatar {
-  width: 35px;
-  height: 35px;
+  width: 35px !important;
+  height: 35px !important;
   border-radius: 50% !important;
   display: flex;
   align-items: center;
@@ -44,8 +46,8 @@
 }
 
 .company-initials-avatar-small {
-  width: 35px;
-  height: 35px;
+  width: 35px !important;
+  height: 35px !important;
   border-radius: 50% !important;
   display: flex;
   align-items: center;
