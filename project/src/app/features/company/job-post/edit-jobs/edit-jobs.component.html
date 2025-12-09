@@ -272,7 +272,8 @@
                                             jobInterviewRounds.interviewType,
                                             jobInterviewRounds.relevantSkillsForRound,
                                             jobInterviewRounds.interviewingType) }}</td>
-                                        <td class="interview-body-cell">{{ jobInterviewRounds.interviewType == 1 || jobInterviewRounds.interviewType == 4 ? '' :
+                                        <td class="interview-body-cell">{{ jobInterviewRounds.interviewType == 1 ||
+                                            jobInterviewRounds.interviewType == 4 ? '' :
                                             jobInterviewRounds.interviewerExperence }}</td>
                                         <td class="interview-body-cell">{{ jobInterviewRounds.includeExternalInterviewer
                                             ? 'Yes' : 'No' }}</td>
@@ -621,10 +622,8 @@
                                 <div class="skill-row">
                                     <div class="skill-column">
                                         <label class="form-label">Skill<span class="required">*</span></label>
-                                        <hb-skill-dropdown
-                                            [selectedOption]="skill_ctrl.skill.value"
-                                            [placeholder]="'Select Skill'"
-                                            [allowAddNew]="true"
+                                        <hb-skill-dropdown [selectedOption]="skill_ctrl.skill.value"
+                                            [placeholder]="'Select Skill'" [allowAddNew]="true"
                                             [createdBy]="loginData?.email || ''"
                                             [error]="isSkillDuplicate('required', i)"
                                             (selectionChange)="onRequiredSkillChange($event, i)">
@@ -638,6 +637,7 @@
                                         <input type="number" class="form-control" [formControl]="skill_ctrl.experience"
                                             placeholder="Enter years of experience" min="1" max="99" step="1"
                                             (input)="validateExperienceYears($event, skill_ctrl)"
+                                            (blur)="onExperienceYearsBlur($event, skill_ctrl)"
                                             (keypress)="onlyNumbers($event)">
                                     </div>
                                     <div class="experience-column">
@@ -646,6 +646,7 @@
                                             [formControl]="skill_ctrl.experienceMonths"
                                             placeholder="Enter months of experience" min="0" max="11" step="1"
                                             (input)="validateExperienceMonths($event, skill_ctrl)"
+                                            (blur)="onExperienceMonthsBlur($event, skill_ctrl)"
                                             (keypress)="onlyNumbers($event)">
                                     </div>
                                     <div class="delete-column">
@@ -682,10 +683,8 @@
                                 <div class="skill-row">
                                     <div class="skill-column">
                                         <label class="form-label">Skill<span class="required">*</span></label>
-                                        <hb-skill-dropdown
-                                            [selectedOption]="skill_ctrl.skill.value"
-                                            [placeholder]="'Select Skill'"
-                                            [allowAddNew]="true"
+                                        <hb-skill-dropdown [selectedOption]="skill_ctrl.skill.value"
+                                            [placeholder]="'Select Skill'" [allowAddNew]="true"
                                             [createdBy]="loginData?.email || ''"
                                             [error]="isSkillDuplicate('desired', i)"
                                             (selectionChange)="onDesiredSkillChange($event, i)">
@@ -699,6 +698,7 @@
                                         <input type="number" class="form-control" [formControl]="skill_ctrl.experience"
                                             placeholder="Enter years of experience" min="1" max="99" step="1"
                                             (input)="validateExperienceYears($event, skill_ctrl)"
+                                            (blur)="onExperienceYearsBlur($event, skill_ctrl)"
                                             (keypress)="onlyNumbers($event)">
                                     </div>
                                     <div class="experience-column">
@@ -707,6 +707,7 @@
                                             [formControl]="skill_ctrl.experienceMonths"
                                             placeholder="Enter months of experience" min="0" max="11" step="1"
                                             (input)="validateExperienceMonths($event, skill_ctrl)"
+                                            (blur)="onExperienceMonthsBlur($event, skill_ctrl)"
                                             (keypress)="onlyNumbers($event)">
                                     </div>
                                     <div class="delete-column">
@@ -897,10 +898,8 @@
                                         *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index"
                                         [formGroupName]="i">
                                         <td class="table-cell">
-                                            <hb-skill-dropdown
-                                                [selectedOption]="skillRow.get('skillID')?.value"
-                                                [placeholder]="'Select Skill'"
-                                                [allowAddNew]="true"
+                                            <hb-skill-dropdown [selectedOption]="skillRow.get('skillID')?.value"
+                                                [placeholder]="'Select Skill'" [allowAddNew]="true"
                                                 [createdBy]="loginData?.email || ''"
                                                 [error]="hasDuplicateRelevantSkill(i)"
                                                 (selectionChange)="onRelevantSkillChange($event, i)"
@@ -1493,10 +1492,9 @@
                     (selectionChange)="onLocationFilterChange($event)" [clearOnSelect]="true"
                     styleClass="filter-dropdown">
                 </app-custom-dropdown>
-                <hb-skill-dropdown [selectedOption]="null" [placeholder]="'Skills'"
-                    [allowAddNew]="false"
-                    [createdBy]="loginData?.email || ''"
-                    (selectionChange)="onSkillFilterChange($event)" styleClass="filter-dropdown">
+                <hb-skill-dropdown [selectedOption]="null" [placeholder]="'Skills'" [allowAddNew]="false"
+                    [createdBy]="loginData?.email || ''" (selectionChange)="onSkillFilterChange($event)"
+                    styleClass="filter-dropdown">
                 </hb-skill-dropdown>
                 <app-custom-dropdown [options]="ratingFilters" [selectedOption]="null"
                     [placeholder]="'4 star and above'" [optionLabel]="'label'" [optionValue]="'value'"

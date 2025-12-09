@@ -3575,27 +3575,56 @@ export class EditJobsComponent implements OnInit {
     }
   }
   validateExperienceYears(event: any, skillCtrl: any) {
-    const value = parseInt(event.target.value);
+    const inputValue = event.target.value;
+    if (inputValue === '' || inputValue === null || inputValue === undefined) {
+      return;
+    }
+    const value = parseInt(inputValue);
     if (isNaN(value)) {
-      skillCtrl.experience.setValue(1);
+      if (inputValue.trim() !== '') {
+        skillCtrl.experience.setValue(1);
+      }
       return;
     }
     if (value > 99) {
       skillCtrl.experience.setValue(99);
     } else if (value < 1) {
       skillCtrl.experience.setValue(1);
+    } else {
+      skillCtrl.experience.setValue(value);
     }
     this.updateInterviewRoundExperience(skillCtrl);
   }
+  onExperienceYearsBlur(event: any, skillCtrl: any) {
+    const inputValue = event.target.value;
+    if (inputValue === '' || inputValue === null || inputValue === undefined) {
+      skillCtrl.experience.setValue(1);
+      this.updateInterviewRoundExperience(skillCtrl);
+    }
+  }
   validateExperienceMonths(event: any, skillCtrl: any) {
-    const value = parseInt(event.target.value);
+    const inputValue = event.target.value;
+    if (inputValue === '' || inputValue === null || inputValue === undefined) {
+      return;
+    }
+    const value = parseInt(inputValue);
     if (isNaN(value)) {
-      skillCtrl.experienceMonths.setValue(0);
+      if (inputValue.trim() !== '') {
+        skillCtrl.experienceMonths.setValue(0);
+      }
       return;
     }
     if (value > 11) {
       skillCtrl.experienceMonths.setValue(11);
     } else if (value < 0) {
+      skillCtrl.experienceMonths.setValue(0);
+    } else {
+      skillCtrl.experienceMonths.setValue(value);
+    }
+  }
+  onExperienceMonthsBlur(event: any, skillCtrl: any) {
+    const inputValue = event.target.value;
+    if (inputValue === '' || inputValue === null || inputValue === undefined) {
       skillCtrl.experienceMonths.setValue(0);
     }
   }
@@ -5166,11 +5195,11 @@ export class EditJobsComponent implements OnInit {
       );
       if (alreadyExists) {
         const existingSkill = this.skillOptions.find(
-          (skill: { skillName: string; skillID: number }) => 
+          (skill: { skillName: string; skillID: number }) =>
             skill.skillName.toLowerCase() === lowerSearched
         );
         if (existingSkill) {
-          this.relevantSkillsForRoundArray.controls[index].get('skillID')?.setValue(existingSkill.skillID);
+          this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(existingSkill.skillID);
         }
         return resolve();
       }
@@ -5188,7 +5217,7 @@ export class EditJobsComponent implements OnInit {
               skillName: searchedSkill,
             };
             this.skillOptions.push(tempSkill);
-            this.relevantSkillsForRoundArray.controls[index].get('skillID')?.setValue(tempSkill.skillID);
+            this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(tempSkill.skillID);
             this.loadingService.hideLoading();
             resolve();
           } else {
@@ -5376,13 +5405,13 @@ export class EditJobsComponent implements OnInit {
       if (!relevantSkills || relevantSkills.length === 0) {
         return true;
       }
-      const hasValidSkill = relevantSkills.some((skill: any) => 
+      const hasValidSkill = relevantSkills.some((skill: any) =>
         skill.skillID && skill.requiredExperience && skill.requiredExperience > 0
       );
       if (!hasValidSkill) {
         return true;
       }
-      const hasIncompleteSkill = relevantSkills.some((skill: any) => 
+      const hasIncompleteSkill = relevantSkills.some((skill: any) =>
         (!skill.skillID || !skill.requiredExperience || skill.requiredExperience <= 0) &&
         (skill.skillID || skill.requiredExperience)
       );
@@ -5749,16 +5778,40 @@ export class EditJobsComponent implements OnInit {
   }
   onRequiredSkillChange(event: any, index: number) {
     if (event && this.requiredSkills[ index ]) {
-      const skillId = event?.skillID || event;
-      this.requiredSkills[ index ].skill.setValue(skillId);
+      if (event && typeof event === 'object' && event.skillID && event.skillName) {
+        this.requiredSkills[ index ].skill.setValue(event);
+      } else {
+        const skillId = event?.skillID || event;
+        let skillObject = this.skillOptions.find((s: any) => s.skillID === skillId);
+        if (!skillObject) {
+          skillObject = this.filteredSkillsRequired.find((s: any) => s.skillID === skillId);
+        }
+        if (skillObject) {
+          this.requiredSkills[ index ].skill.setValue(skillObject);
+        } else {
+          this.requiredSkills[ index ].skill.setValue(skillId);
+        }
+      }
       this.clearDuplicateErrors('required', index);
       this.updateDuplicateErrorStates('required');
     }
   }
   onDesiredSkillChange(event: any, index: number) {
     if (event && this.desiredSkills[ index ]) {
-      const skillId = event?.skillID || event;
-      this.desiredSkills[ index ].skill.setValue(skillId);
+      if (event && typeof event === 'object' && event.skillID && event.skillName) {
+        this.desiredSkills[ index ].skill.setValue(event);
+      } else {
+        const skillId = event?.skillID || event;
+        let skillObject = this.skillOptions.find((s: any) => s.skillID === skillId);
+        if (!skillObject) {
+          skillObject = this.filteredSkillsDesired.find((s: any) => s.skillID === skillId);
+        }
+        if (skillObject) {
+          this.desiredSkills[ index ].skill.setValue(skillObject);
+        } else {
+          this.desiredSkills[ index ].skill.setValue(skillId);
+        }
+      }
       this.clearDuplicateErrors('desired', index);
       this.updateDuplicateErrorStates('desired');
     }
