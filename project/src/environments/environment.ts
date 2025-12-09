@@ -10,7 +10,6 @@ export const environment = {
   // aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
   apiUrl: 'https://aggregatordev.hiperbrains.com/api',
   aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
-  aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',
   tokenHeaderKeyNode: 'x-access-token',
