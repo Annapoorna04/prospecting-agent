@@ -4,7 +4,7 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { MessageService } from 'primeng/api';
 import { UserData, UserDetails, UserSkill, UserEmployment, UserJobPreferences, UserEducation, UserWorkPermit, UserLocationPreference, UserQualification, CandidatePayload } from '../../candidate/candidate';
 import { CandidateService } from '../../candidate/candidate.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CommonService } from '../../../shared/services/common.service';
 import { PostJobService } from '../job-post/post-job.service';
@@ -111,6 +111,7 @@ export class CandidateProfileViewComponent implements OnInit {
     private toastService: MessageService,
     private candidateService: CandidateService,
     private route: ActivatedRoute,
+    private router: Router,
     private spinnerService: LoadingSpinnerService,
     private sanitizer: DomSanitizer,
     private commonService: CommonService,
@@ -174,6 +175,11 @@ export class CandidateProfileViewComponent implements OnInit {
     }
   }
   checkAllInterviewsPermissions(): boolean {
+    // Allow super admin access
+    if (this.router.url.includes('/superAdmin/job-seeker-profile')) {
+      return true;
+    }
+    
     const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
     if (loginData?.userType && loginData?.userType[0] == 'COMPANY_ADMIN') {
       return true;
