@@ -196,31 +196,198 @@
               <div class="detail-label">Payment Method</div>
               <div class="detail-value">{{ accountDetails?.paymentMethod || 'N/A' }}</div>
             </div>
+            <div class="detail-row">
+              <div class="detail-label">Credit History</div>
+              <div class="detail-value">Total Points: {{ accountDetails?.totalPoints || 0 }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Credits Used</div>
+              <div class="detail-value">{{ accountDetails?.creditsUsed || 0 }}</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Credits Remaining</div>
+              <div class="detail-value">{{ accountDetails?.creditsRemaining || 0 }}</div>
+            </div>
+          </div>
+          
+          <!-- Credits Meter -->
+          <div class="credits-meter-container" *ngIf="accountDetails?.totalPoints > 0">
+            <div class="credits-meter-header">
+              <h3 class="meter-title">Credit Usage Overview</h3>
+            </div>
+            <div class="credits-meter">
+              <div class="meter-stats">
+                <div class="stat-item">
+                  <span class="stat-label">Total Credits</span>
+                  <span class="stat-value">{{ accountDetails?.totalPoints || 0 }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Used</span>
+                  <span class="stat-value used">{{ accountDetails?.creditsUsed || 0 }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Remaining</span>
+                  <span class="stat-value remaining">{{ accountDetails?.creditsRemaining || 0 }}</span>
+                </div>
+              </div>
+              <div class="progress-container">
+                <div class="progress-bar-wrapper">
+                  <div class="progress-bar">
+                    <div 
+                      class="progress-fill" 
+                      [style.width.%]="(accountDetails?.creditsUsed || 0) / (accountDetails?.totalPoints || 1) * 100">
+                    </div>
+                  </div>
+                  <div class="progress-labels">
+                    <span class="progress-label-left">0</span>
+                    <span class="progress-label-right">{{ accountDetails?.totalPoints || 0 }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- Statistics Tab -->
         <div class="tab-content" *ngIf="activeTab === 4">
-          <div class="details-grid">
-            <div class="detail-row">
-              <div class="detail-label">Job Count</div>
-              <div class="detail-value">{{ statistics?.jobCount || 0 }}</div>
+          <div class="statistics-container">
+            <!-- Job Posts Section -->
+            <div class="statistics-section">
+              <h3 class="section-title">Job Posts</h3>
+              <div class="statistics-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Total Jobs</div>
+                  <div class="stat-value">{{ statistics?.jobCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Active Jobs</div>
+                  <div class="stat-value active">{{ statistics?.activeJobCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Closed Jobs</div>
+                  <div class="stat-value">{{ statistics?.closedJobCount || 0 }}</div>
+                </div>
+              </div>
             </div>
-            <div class="detail-row">
-              <div class="detail-label">Ebot</div>
-              <div class="detail-value">{{ statistics?.ebotCount || 0 }}</div>
+
+            <!-- Interviews Section -->
+            <div class="statistics-section">
+              <h3 class="section-title">Interviews</h3>
+              <div class="statistics-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Total Interviews</div>
+                  <div class="stat-value">{{ statistics?.totalInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Ebot Interview</div>
+                  <div class="stat-value">{{ statistics?.ebotCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Virtual Interview</div>
+                  <div class="stat-value">{{ statistics?.videoCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Coding Interview</div>
+                  <div class="stat-value">{{ statistics?.codingInterviewCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Completed (All Interview Types)</div>
+                  <div class="stat-value completed">{{ statistics?.completedInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Scheduled (All Interview Types)</div>
+                  <div class="stat-value scheduled">{{ statistics?.scheduledInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Cancelled (All Interview Types)</div>
+                  <div class="stat-value cancelled">{{ statistics?.cancelledInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">No Show</div>
+                  <div class="stat-value">{{ statistics?.noShowInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Rejected</div>
+                  <div class="stat-value rejected">{{ statistics?.rejectedInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Feedback Pending</div>
+                  <div class="stat-value">{{ statistics?.feedbackPendingCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">In Progress</div>
+                  <div class="stat-value inprogress">{{ statistics?.inProgressInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Shortlisted</div>
+                  <div class="stat-value shortlisted">{{ statistics?.shortlistedInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">On Hold</div>
+                  <div class="stat-value">{{ statistics?.onHoldInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Rescheduled</div>
+                  <div class="stat-value">{{ statistics?.rescheduledInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Final Review</div>
+                  <div class="stat-value">{{ statistics?.finalReviewInterviewsCount || 0 }}</div>
+                </div>
+                <div class="stat-card" *ngIf="(statistics?.otherInterviewsCount || 0) > 0">
+                  <div class="stat-label">Other Statuses</div>
+                  <div class="stat-value">{{ statistics?.otherInterviewsCount || 0 }}</div>
+                </div>
+              </div>
             </div>
-            <div class="detail-row">
-              <div class="detail-label">Video</div>
-              <div class="detail-value">{{ statistics?.videoCount || 0 }}</div>
+
+            <!-- Candidates Section -->
+            <div class="statistics-section">
+              <h3 class="section-title">Candidates</h3>
+              <div class="statistics-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Total Applications</div>
+                  <div class="stat-value">{{ statistics?.jobSeekersAppliedCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Shortlisted</div>
+                  <div class="stat-value shortlisted">{{ statistics?.shortlistedCandidatesCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Selected/Hired</div>
+                  <div class="stat-value selected">{{ statistics?.selectedCandidatesCount || 0 }}</div>
+                </div>
+              </div>
             </div>
-            <div class="detail-row">
-              <div class="detail-label">Job Seekers Applied</div>
-              <div class="detail-value">{{ statistics?.jobSeekersAppliedCount || 0 }}</div>
+
+            <!-- Team Section -->
+            <div class="statistics-section">
+              <h3 class="section-title">Team</h3>
+              <div class="statistics-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Total Company Users</div>
+                  <div class="stat-value">{{ statistics?.totalCompanyUsersCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Internal Interviewers</div>
+                  <div class="stat-value">{{ statistics?.internalInterviewersCount || 0 }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">External Interviewers</div>
+                  <div class="stat-value">{{ statistics?.externalInterviewersCount || 0 }}</div>
+                </div>
+              </div>
             </div>
-            <div class="detail-row">
-              <div class="detail-label">Internal Interviewers</div>
-              <div class="detail-value">{{ statistics?.internalInterviewersCount || 0 }}</div>
+
+            <!-- Financial Section -->
+            <div class="statistics-section">
+              <h3 class="section-title">Financial</h3>
+              <div class="statistics-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Total Transactions</div>
+                  <div class="stat-value">{{ statistics?.totalTransactionsCount || 0 }}</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
