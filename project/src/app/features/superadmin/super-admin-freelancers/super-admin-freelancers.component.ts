@@ -326,7 +326,7 @@ export class SuperAdminFreelancersComponent {
   }
 
   fetchAllFreelancers(){
-    this.loadingService.showLoading()
+  this.loadingService.showLoading()
     
     // Use applied filters if they exist, otherwise use current form values for pagination/sorting only
     const filtersToUse = Object.keys(this.appliedFilters).length > 0 
@@ -344,14 +344,33 @@ export class SuperAdminFreelancersComponent {
     const queryParams = {
       filter: encodeURIComponent(JSON.stringify(filtersToUse))
     }
-    this.service.getAllInterviewers(filtersToUse).subscribe({
+  this.service.getAllInterviewers(filtersToUse).subscribe({
       next: (res: any) => {
-        this.freelancerList = res.data.freelancers.map((freelancer: any) => {
+     this.freelancerList = res.data.freelancers.map((freelancer: any) => {
           let formData = { ...freelancer };
-          let utcTime = this.availabilityService.convertToUtc({ date: formData?.lastLoginTime, time: formData?.lastLoginDate });
-  
-          formData.localDate = moment.utc(formData?.lastLoginTime).local().format();
-          formData.localTime = utcTime.time;
+          
+          // Safely handle lastLoginTime - it might be a time string or date
+          try {
+            let utcTime = this.availabilityService.convertToUtc({ date: formData?.lastLoginTime, time: formData?.lastLoginDate });
+            formData.localTime = utcTime.time;
+            
+            // Only process as date if it's a valid date string/object
+            if (formData?.lastLoginTime && (formData.lastLoginTime instanceof Date || 
+                (typeof formData.lastLoginTime === 'string' && !formData.lastLoginTime.match(/^\d{1,2}:\d{2}\s?(AM|PM)$/i)))) {
+              formData.localDate = moment.utc(formData.lastLoginTime).local().format();
+              // Ensure lastLoginTime is a valid date for the template
+              formData.lastLoginTimeForDisplay = formData.lastLoginTime instanceof Date 
+                ? formData.lastLoginTime 
+                : new Date(formData.lastLoginTime);
+            } else {
+              formData.localDate = null;
+              formData.lastLoginTimeForDisplay = null;
+            }
+          } catch (error) {
+            formData.localDate = null;
+            formData.localTime = null;
+            formData.lastLoginTimeForDisplay = null;
+          }
           
           // Cap experience at 50 years for display
           if (formData.experience && formData.experience > 50) {
@@ -383,13 +402,13 @@ export class SuperAdminFreelancersComponent {
             freelancer.menuItemList.unshift(this.approveMenu); 
           }
         })
-        this.loadingService.hideLoading();
-        this.cdr.detectChanges();
-
+       this.loadingService.hideLoading();
+      this.cdr.detectChanges();
+ 
       }, error: (err: any) => {
-        this.loadingService.hideLoading();
+     this.loadingService.hideLoading();
         this.cdr.detectChanges();
-      }
+    }
     })
   }
 
