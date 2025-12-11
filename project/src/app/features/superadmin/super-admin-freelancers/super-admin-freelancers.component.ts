@@ -925,6 +925,44 @@ export class SuperAdminFreelancersComponent {
     } else return false
   }
 
+  /**
+   * Get bot interview status for a freelancer
+   * Returns: "Interview Scheduled", "Interview Passed", "Interview Failed", or null
+   */
+  getBotInterviewStatus(freelancer: any): string | null {
+    if (!freelancer.botInterviewStatus) {
+      return null;
+    }
+    
+    const status = freelancer.botInterviewStatus.toLowerCase();
+    if (status === 'scheduled') {
+      return 'Interview Scheduled';
+    } else if (status === 'passed') {
+      return 'Interview Passed';
+    } else if (status === 'failed') {
+      return 'Interview Failed';
+    }
+    
+    return null;
+  }
+
+  /**
+   * Get CSS class for bot interview status badge
+   */
+  getBotInterviewStatusClass(freelancer: any): string {
+    const status = this.getBotInterviewStatus(freelancer);
+    if (!status) return '';
+    
+    if (status === 'Interview Scheduled') {
+      return 'bot-interview-scheduled-badge';
+    } else if (status === 'Interview Passed') {
+      return 'bot-interview-passed-badge';
+    } else if (status === 'Interview Failed') {
+      return 'bot-interview-failed-badge';
+    }
+    return '';
+  }
+
   // Open schedule interview dialog
   openScheduleDialog(freelancer: any) {
     this.selectedFreelancer = freelancer;

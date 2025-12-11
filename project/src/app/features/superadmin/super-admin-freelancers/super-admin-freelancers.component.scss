@@ -522,6 +522,21 @@
       border-color: #CC0000;
     }
     
+    &.bot-interview-scheduled-badge {
+      background: linear-gradient(90deg, #4A90E2 0%, #2E5C8A 100%);
+      border-color: #2E5C8A;
+    }
+    
+    &.bot-interview-passed-badge {
+      background: linear-gradient(90deg, #22BD52 0%, #1A8A3E 100%);
+      border-color: #1A8A3E;
+    }
+    
+    &.bot-interview-failed-badge {
+      background: linear-gradient(90deg, #FF5B5B 0%, #CC0000 100%);
+      border-color: #CC0000;
+    }
+    
     .badge-text {
       color: #FFFFFF;
       font-family: Poppins;

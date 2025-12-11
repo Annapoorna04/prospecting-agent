@@ -246,6 +246,13 @@
                         <span class="badge-text">Approval Pending</span>
                       </div>
                     }
+                    @if(getBotInterviewStatus(freelancer)){
+                      <div class="verification-badge" [ngClass]="getBotInterviewStatusClass(freelancer)">
+                        <span class="badge-text">
+                          {{ getBotInterviewStatus(freelancer) }}
+                        </span>
+                      </div>
+                    }
                   </div>
                 </div>
                 <div class="freelancer-details">

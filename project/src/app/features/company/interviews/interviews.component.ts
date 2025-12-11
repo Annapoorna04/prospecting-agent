@@ -320,6 +320,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       }
       const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
       this.userType = storedData.userType[ 0 ] || [];
+      // Check if current route is superadmin
+      this.isSuperAdmin = this.router.url.includes('/superAdmin/interviews');
     }
     this.clearCorruptedFilterData();
     this.resetPaginationState();
@@ -1147,7 +1149,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
   onViewInterview(interviewData: InterviewSchedule) {
-    this.router.navigate([ `company/view-interview/${interviewData.interviewScheduleID}` ])
+    const isSuperAdminRoute = this.router.url.includes('/superAdmin/interviews');
+    const baseRoute = isSuperAdminRoute ? 'superAdmin' : 'company';
+    this.router.navigate([ `${baseRoute}/view-interview/${interviewData.interviewScheduleID}` ])
   }
   onCancelInterview(interviewData: InterviewSchedule) {
     if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {

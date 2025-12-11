@@ -1,6 +1,7 @@
 <div [ngClass]="fromInnerTab ? '' : 'page-container'">
-   <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
-   <div class="row m-0" [formGroup]="filterForm" style="padding:0rem 1.25rem 1.25rem 1.25rem;">
+   <div class="container-fluid">
+      <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
+      <div class="row m-0" [formGroup]="filterForm" style="padding:0rem 1.25rem 1.25rem 1.25rem;">
       <div class="col-lg-9" style="padding: 0px !important">
          <!-- Main Heading with Search Result Count - Only show when showSubTabs is true -->
          <div *ngIf="showSubTabs" class="interviews-header-section">
@@ -156,7 +157,7 @@
                            </button>
 
                            <button
-                              *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'View')"
+                              *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'View') || isSuperAdmin"
                               (click)="onViewInterview(interviewData)"
                               style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: white; color: #22BD52; font-size: 12px; height: 28px; display: flex; align-items: center;">
 
@@ -640,9 +641,7 @@
       </div>
 
    </div>
-
    <hb-email-footer *ngIf="!fromInnerTab"></hb-email-footer>
-
 </div>
 
 
