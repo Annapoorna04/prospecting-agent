@@ -490,8 +490,8 @@
 
                      <p-calendar placeholder="Start Date" formControlName="minDate" class="w-100"
                         [maxDate]="filterForm.value?.maxDate"
-                        (onSelect)="filterForm.value?.maxDate ? onApplyFilterClick() : null"
-                        (onInput)="filterForm.value?.maxDate ? onApplyFilterClick() : null"></p-calendar>
+                        (onSelect)="onStartDateSelect()"
+                        (onInput)="onStartDateInput()"></p-calendar>
 
 
 

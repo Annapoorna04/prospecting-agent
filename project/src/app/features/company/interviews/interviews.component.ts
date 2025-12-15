@@ -1097,6 +1097,16 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   onChangeDate() {
     this.selectDate = '';
   }
+  onStartDateSelect() {
+      if (this.filterForm.value?.maxDate) {
+      this.onApplyFilterClick();
+    }
+  }
+  onStartDateInput() {
+    if (this.filterForm.value?.maxDate) {
+      this.onApplyFilterClick();
+    }
+  }
   onDateSelectionChange(selectedValue: any) {
     const labelValue = typeof selectedValue === 'object' ? selectedValue.label : selectedValue;
     this.selectDate = labelValue;
@@ -2158,6 +2168,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }).length;
   }
   private applyTabBasedFiltering(): void {
+    if (this.dateOption === 'single' && this.filterForm.value?.minDate) {
+      return;
+    }
+    
     if (this.activeTab === 'today') {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -2181,10 +2195,12 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       today.setHours(0, 0, 0, 0);
       const yesterdayEnd = new Date(today);
       yesterdayEnd.setTime(yesterdayEnd.getTime() - 1);
-      this.filterForm.patchValue({
-        minDate: null,
-        maxDate: yesterdayEnd
-      }, { emitEvent: false });
+      if (!this.filterForm.value?.minDate) {
+        this.filterForm.patchValue({
+          minDate: null,
+          maxDate: yesterdayEnd
+        }, { emitEvent: false });
+      }
     }
   }
   private filterInterviewsByTab(interviews: any[]): any[] {
