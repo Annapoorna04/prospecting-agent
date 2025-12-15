@@ -44,13 +44,13 @@
         <ng-template pTemplate="body" let-transaction let-rowIndex="rowIndex">
           <tr>
             <td>{{ first +rowIndex + 1 }}</td>
-            <td>{{ transaction.providedServiceName }}</td>
+            <td>{{ transaction.providedServiceName || 'N/A' }}</td>
             <td>{{ transaction.description || 'N/A' }}</td>
-            <td>{{ transaction.startDate | date: 'mediumDate' }}</td>
-            <td>{{ transaction.endDate | date: 'mediumDate' }}</td>
-            <td>{{ transaction.serviceCategoryName }}</td>
-            <td>{{ transaction.deductionPoints }}</td>
-            <td>{{transaction.country}}</td>
+            <td>{{ transaction.startDate ? (transaction.startDate | date: 'mediumDate') : 'N/A' }}</td>
+            <td>{{ transaction.endDate ? (transaction.endDate | date: 'mediumDate') : 'N/A' }}</td>
+            <td>{{ transaction.serviceCategoryName || 'N/A' }}</td>
+            <td>{{ transaction.deductionPoints !== null && transaction.deductionPoints !== undefined ? transaction.deductionPoints : 'N/A' }}</td>
+            <td>{{ transaction.country || 'N/A' }}</td>
             <td>
               <span [ngClass]="transaction.isActive ? 'status-active' : 'status-inactive'">
                 {{ transaction.isActive ? 'Active' : 'Inactive' }}

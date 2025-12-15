@@ -292,13 +292,13 @@
                     </div>
                   </div>
                   <div class="freelancer-meta">
-                    <span class="meta-item">Joining Date: {{freelancer?.joiningDate | date:"mediumDate"}}</span>
+                    <span class="meta-item">Joining Date: {{freelancer?.joiningDate ? (freelancer?.joiningDate | date:"mediumDate") : 'N/A'}}</span>
                     <span class="meta-divider">|</span>
                     <span class="meta-item">Last Login: {{ freelancer?.lastLoginTimeForDisplay | date: "mediumDate" }}</span>
                     <span class="meta-divider">|</span>
                     <span class="meta-item location-item">
                       <span class="material-symbols-outlined location-icon">location_on</span>
-                      <span>{{freelancer?.city | customtitlecase}}@if(freelancer?.city){,} {{freelancer?.country | customtitlecase}}</span>
+                      <span>{{freelancer?.city ? (freelancer?.city | customtitlecase) : 'N/A'}}@if(freelancer?.city){,} {{freelancer?.country ? (freelancer?.country | customtitlecase) : ''}}</span>
                     </span>
                   </div>
                 </div>
