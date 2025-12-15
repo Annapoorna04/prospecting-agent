@@ -19,6 +19,7 @@ import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 import { TimezoneService } from '../../../shared/services/timezone.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { DateTime } from 'luxon';
 @Component({
   selector: 'hb-view-user-profile',
   templateUrl: './view-user-profile.component.html',
@@ -2133,6 +2134,40 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
   getFormattedTimezone(timezoneOffset: string | undefined | null): string {
     return this.timezoneService.formatTimezoneForDisplay(timezoneOffset);
+  }
+  convertUTCToUserTimezone(utcTime: string | null | undefined): string {
+    if (!utcTime) {
+      return 'N/A';
+    }
+    if (!this.fetchedData?.timezone) {
+      return utcTime;
+    }
+    try {
+      const timezoneOffset = this.fetchedData.timezone;
+      const offsetMatch = timezoneOffset.match(/^([+-])(\d{1,2}):(\d{2})\s*GMT$/);
+      if (!offsetMatch) {
+        return utcTime;
+      }
+      const sign = offsetMatch[1];
+      const hours = offsetMatch[2];
+      const minutes = offsetMatch[3];
+      const offsetString = `${sign}${hours.padStart(2, '0')}:${minutes}`;
+      const timeFormats = ['h:mm a', 'h:mm AM', 'h:mm PM', 'h:mm', 'h a', 'h AM', 'h PM', 'h'];
+      let parsedTime: DateTime | null = null;
+      for (const format of timeFormats) {
+        parsedTime = DateTime.fromFormat(utcTime.trim(), format, { zone: 'UTC' });
+        if (parsedTime.isValid) {
+          break;
+        }
+      }
+      if (!parsedTime || !parsedTime.isValid) {
+        return utcTime;
+      }
+      const convertedTime = parsedTime.setZone(offsetString);
+      return convertedTime.toFormat('h:mm a');
+    } catch (error) {
+      return utcTime;
+    }
   }
   goToPage(page: number): void {
     this.currentPage = page;

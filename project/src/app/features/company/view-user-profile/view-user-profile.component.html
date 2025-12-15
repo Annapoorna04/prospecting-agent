@@ -265,7 +265,7 @@
                                  {{appliedListData?.inteviewDate | date:'MMM d, yyyy'}}
                               </div>
                               <div class="table-cell time-cell">
-                                 {{appliedListData?.startTime}}
+                                 {{convertUTCToUserTimezone(appliedListData?.startTime)}}
                               </div>
                               <div class="table-cell round-cell">
                                  {{appliedListData?.currentRound}}
