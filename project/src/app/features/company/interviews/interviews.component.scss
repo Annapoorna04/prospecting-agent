@@ -1707,14 +1707,18 @@ input:checked+.slider .off {
         align-items: center;
         
         span {
-          font-size: 12px; // Normal size at 100% resolution
+          font-size: 12px;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
           line-height: 1.2;
           font-family: 'Poppins', sans-serif;
           
-          // Responsive font sizing only for smaller screens (not at 100% resolution)
+          // Responsive font sizing for Select Date dropdown text
+          @media screen and (max-width: 1920px) {
+            font-size: 12px;
+          }
+          
           @media screen and (max-width: 1600px) {
             font-size: 11px;
           }
@@ -1817,13 +1821,17 @@ input:checked+.slider .off {
 
 // Additional global styles for Select Date dropdown menu options (when menu is appended to body)
 ::ng-deep .select-date-dropdown .custom-dropdown .dropdown-menu.show .option span {
-  font-size: 12px !important; // Normal size at 100% resolution
+  font-size: 12px !important;
   font-family: 'Poppins', sans-serif !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   
-  // Responsive font sizing only for smaller screens (not at 100% resolution)
+  // Responsive font sizing for Select Date dropdown option text
+  @media screen and (max-width: 1920px) {
+    font-size: 12px !important;
+  }
+  
   @media screen and (max-width: 1600px) {
     font-size: 11px !important;
   }
