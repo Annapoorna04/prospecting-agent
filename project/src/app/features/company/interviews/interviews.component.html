@@ -26,10 +26,10 @@
             <!-- Layout for Main Interviews page (showSubTabs = true) -->
             <div *ngIf="showSubTabs" class="d-flex justify-content-end align-items-center flex-wrap" style="gap: 20px;">
                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-                  <span style="white-space: nowrap;">Sort by:</span>
+                  <span class="sort-by-label">Sort by:</span>
                   <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl" [placeholder]="'Select'"
                      [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'" [optionValue]="'value'"
-                     (selectionChange)="onSortByChange($event)" style="width: 178px;">
+                     (selectionChange)="onSortByChange($event)" class="sort-by-dropdown">
                   </app-custom-dropdown>
                   <div class="d-flex align-items-center gap-2 ms-3">
                      <label class="label-text mb-0">Special round only</label>
@@ -57,10 +57,10 @@
                </div>
                <!-- Sort dropdown and special round toggle on the right -->
                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-                  <span style="white-space: nowrap;">Sort by:</span>
+                  <span class="sort-by-label">Sort by:</span>
                   <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl" [placeholder]="'Select'"
                      [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'" [optionValue]="'value'"
-                     (selectionChange)="onSortByChange($event)" style="width: 178px;">
+                     (selectionChange)="onSortByChange($event)" class="sort-by-dropdown">
                   </app-custom-dropdown>
                   <div class="d-flex align-items-center gap-2 ms-3">
                      <label class="label-text mb-0">Special round only</label>
@@ -508,7 +508,7 @@
 
                      <app-custom-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
                         placeholder="Select Date" [ngModel]="selectDate" [ngModelOptions]="{ standalone: true }"
-                        (ngModelChange)="selectDate = $event; onChangeSelectDate({ value: $event }); onApplyFilterClick()"></app-custom-dropdown>
+                        (ngModelChange)="selectDate = $event; onChangeSelectDate({ value: $event }); onApplyFilterClick()" class="select-date-dropdown"></app-custom-dropdown>
 
                   </div>
 

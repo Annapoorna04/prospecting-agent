@@ -30,11 +30,11 @@
                             </div>
                             <div class="d-flex flex-row align-items-center gap-4 flex-wrap" style="gap: 1px !important;">
                                 <div class="sort-container">
-                                    <label class="sort-label">Sort by:</label>
+                                    <label class="sort-label sort-by-label">Sort by:</label>
                                     <div class="figma-sort-dropdown" style="min-width: 175px;">
                                         <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl"
                                             [placeholder]="'Select'" [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'"
-                                            [optionValue]="'value'" (selectionChange)="onSortByChange($event)">
+                                            [optionValue]="'value'" (selectionChange)="onSortByChange($event)" class="sort-by-dropdown">
                                         </app-custom-dropdown>
                                     </div>
                                 </div>

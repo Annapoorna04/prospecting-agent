@@ -44,11 +44,11 @@
                   </div>
                   <!-- Sort dropdown on the right -->
                   <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-                     <span style="white-space: nowrap;">Sort by:</span>
+                     <span class="sort-by-label">Sort by:</span>
                      <app-custom-dropdown [options]="sortByOption" [optionLabel]="'name'" [optionValue]="'value'"
                         [selectedOption]="filterFormGroup.controls.sortBy.value"
                         (selectionChange)="filterFormGroup.controls.sortBy.setValue($event); onChangeSortBy($event)"
-                        [placeholder]="'Sort by'" [showCheckmark]="true" [searchable]="false" style="width: 178px;">
+                        [placeholder]="'Sort by'" [showCheckmark]="true" [searchable]="false" class="sort-by-dropdown">
                      </app-custom-dropdown>
                   </div>
                </div>
@@ -203,7 +203,7 @@
                         <ng-container *ngIf="showDropdown">
                            <app-custom-dropdown [options]="selectedDate" [optionLabel]="'label'" [optionValue]="'label'"
                               [selectedOption]="selectDate" (selectionChange)="onChangeSelectDate($event)"
-                              [placeholder]="'Select Date'" [showCheckmark]="true" [searchable]="false">
+                              [placeholder]="'Select Date'" [showCheckmark]="true" [searchable]="false" class="select-date-dropdown">
                            </app-custom-dropdown>
                         </ng-container>
                      </div>
@@ -248,7 +248,7 @@
                                  type="checkbox" [checked]="checkedJobPosted[jobPostedBy.createdBy]"
                                  class="me-2 checkbox" (change)="onChangeJobPostedBy(jobPostedBy, $event)">
                               <div class="filter-fields d-flex justify-content-between w-100 align-items-center gap-2">
-                                 <span><label for="-email "
+                                 <span><label for="-email " class="job-postedby-email"
                                        style="word-break: break-all;">{{jobPostedBy?.createdBy}}</label></span>
                                  <span class="job-postedby-count">{{jobPostedBy?.count}}</span>
                               </div>

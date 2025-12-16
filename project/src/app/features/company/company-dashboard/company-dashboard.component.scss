@@ -140,8 +140,41 @@
 .dashboard-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 12px; // Normal gap at 100% resolution
   font-family: Poppins !important;
+  
+  // Responsive gaps - scale proportionally with resolution
+  @media screen and (max-width: 1600px) {
+    gap: 11px;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    gap: 10px;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    gap: 9px;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    gap: 8px;
+  }
+  
+  @media screen and (max-width: 960px) {
+    gap: 6px; // 50% resolution - reduced to match smaller screen
+  }
+  
+  @media screen and (max-width: 768px) {
+    gap: 5px;
+  }
+  
+  @media screen and (max-width: 640px) {
+    gap: 4px;
+  }
+  
+  @media screen and (max-width: 480px) {
+    gap: 3px;
+  }
 }
 
 .inner-title {
@@ -167,8 +200,41 @@
 .dashboard-cardlist-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 10px; // Normal gap at 100% resolution
   font-family: Poppins !important;
+  
+  // Responsive gaps - scale proportionally with resolution
+  @media screen and (max-width: 1600px) {
+    gap: 9px;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    gap: 8px;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    gap: 7px;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    gap: 6px;
+  }
+  
+  @media screen and (max-width: 960px) {
+    gap: 5px; // 50% resolution - reduced to match smaller screen
+  }
+  
+  @media screen and (max-width: 768px) {
+    gap: 4px;
+  }
+  
+  @media screen and (max-width: 640px) {
+    gap: 3px;
+  }
+  
+  @media screen and (max-width: 480px) {
+    gap: 2px;
+  }
 }
 
 .dashboard-graph-section {
@@ -176,8 +242,41 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 12px; // Normal gap at 100% resolution
   font-family: Poppins !important;
+  
+  // Responsive gaps - scale proportionally with resolution
+  @media screen and (max-width: 1600px) {
+    gap: 11px;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    gap: 10px;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    gap: 9px;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    gap: 8px;
+  }
+  
+  @media screen and (max-width: 960px) {
+    gap: 6px; // 50% resolution - reduced to match smaller screen
+  }
+  
+  @media screen and (max-width: 768px) {
+    gap: 5px;
+  }
+  
+  @media screen and (max-width: 640px) {
+    gap: 4px;
+  }
+  
+  @media screen and (max-width: 480px) {
+    gap: 3px;
+  }
 }
 
 .dashboard-summary-container {
@@ -194,8 +293,41 @@
   display: flex;
   justify-content: space-between;
   align-items: stretch;
-  gap: 12px;
+  gap: 12px; // Normal gap at 100% resolution
   font-family: Poppins !important;
+  
+  // Responsive gaps - scale proportionally with resolution
+  @media screen and (max-width: 1600px) {
+    gap: 11px;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    gap: 10px;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    gap: 9px;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    gap: 8px;
+  }
+  
+  @media screen and (max-width: 960px) {
+    gap: 6px; // 50% resolution - reduced to match smaller screen
+  }
+  
+  @media screen and (max-width: 768px) {
+    gap: 5px;
+  }
+  
+  @media screen and (max-width: 640px) {
+    gap: 4px;
+  }
+  
+  @media screen and (max-width: 480px) {
+    gap: 3px;
+  }
 }
 
 .dashboard-summary-col {
@@ -251,9 +383,42 @@
 .summary-status-row {
   display: flex;
   justify-content: center;
-  gap: 16px;
+  gap: 16px; // Normal gap at 100% resolution
   margin-bottom: 16px;
   width: 100%;
+  
+  // Responsive gaps - scale proportionally with resolution
+  @media screen and (max-width: 1600px) {
+    gap: 14px;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    gap: 12px;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    gap: 11px;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    gap: 10px;
+  }
+  
+  @media screen and (max-width: 960px) {
+    gap: 8px; // 50% resolution - reduced to match smaller screen
+  }
+  
+  @media screen and (max-width: 768px) {
+    gap: 7px;
+  }
+  
+  @media screen and (max-width: 640px) {
+    gap: 6px;
+  }
+  
+  @media screen and (max-width: 480px) {
+    gap: 5px;
+  }
 }
 
 .summary-status-card {
@@ -602,6 +767,41 @@
   align-items: flex-end;
   // margin-left: 20px;
   
+  // Responsive gaps for filter row - scale proportionally with resolution
+  gap: 16px; // Normal gap at 100% resolution
+  
+  @media screen and (max-width: 1600px) {
+    gap: 14px;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    gap: 12px;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    gap: 11px;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    gap: 10px;
+  }
+  
+  @media screen and (max-width: 960px) {
+    gap: 8px; // 50% resolution - reduced to match smaller screen
+  }
+  
+  @media screen and (max-width: 768px) {
+    gap: 7px;
+  }
+  
+  @media screen and (max-width: 640px) {
+    gap: 6px;
+  }
+  
+  @media screen and (max-width: 480px) {
+    gap: 5px;
+  }
+  
   .search-filter-container,
   .date-filter-container {
     flex-shrink: 0;
@@ -692,4 +892,277 @@
 
 .statistics-card{
   padding-left: 0px !important;
+}
+
+// Responsive gaps for Bootstrap utility classes used in dashboard
+.d-flex.gap-2 {
+  gap: 0.5rem !important; // Normal gap at 100% resolution (8px)
+  
+  @media screen and (max-width: 1600px) {
+    gap: 0.45rem !important;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    gap: 0.4rem !important;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    gap: 0.35rem !important;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    gap: 0.3rem !important;
+  }
+  
+  @media screen and (max-width: 960px) {
+    gap: 0.25rem !important; // 50% resolution - reduced to match smaller screen
+  }
+  
+  @media screen and (max-width: 768px) {
+    gap: 0.2rem !important;
+  }
+  
+  @media screen and (max-width: 640px) {
+    gap: 0.15rem !important;
+  }
+  
+  @media screen and (max-width: 480px) {
+    gap: 0.1rem !important;
+  }
+}
+
+.d-flex.gap-3 {
+  gap: 1rem !important; // Normal gap at 100% resolution (16px)
+  
+  @media screen and (max-width: 1600px) {
+    gap: 0.9rem !important;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    gap: 0.8rem !important;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    gap: 0.7rem !important;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    gap: 0.6rem !important;
+  }
+  
+  @media screen and (max-width: 960px) {
+    gap: 0.5rem !important; // 50% resolution - reduced to match smaller screen
+  }
+  
+  @media screen and (max-width: 768px) {
+    gap: 0.4rem !important;
+  }
+  
+  @media screen and (max-width: 640px) {
+    gap: 0.3rem !important;
+  }
+  
+  @media screen and (max-width: 480px) {
+    gap: 0.25rem !important;
+  }
+}
+
+// Responsive styles for View by duration dropdown
+.date-filter-container {
+  ::ng-deep app-custom-dropdown.view-duration-dropdown {
+    width: 200px; // Normal width at 100% resolution
+    
+    // Responsive width only for smaller screens (not at 100% resolution)
+    @media screen and (max-width: 1600px) {
+      width: 180px;
+    }
+    
+    @media screen and (max-width: 1366px) {
+      width: 170px;
+    }
+    
+    @media screen and (max-width: 1280px) {
+      width: 160px;
+    }
+    
+    @media screen and (max-width: 1024px) {
+      width: 150px;
+    }
+    
+    @media screen and (max-width: 960px) {
+      width: 140px;
+    }
+    
+    @media screen and (max-width: 768px) {
+      width: 130px;
+    }
+    
+    @media screen and (max-width: 640px) {
+      width: 120px;
+    }
+    
+    @media screen and (max-width: 480px) {
+      width: 100%;
+    }
+    
+    .custom-dropdown {
+      width: 100%;
+      min-height: 32px !important;
+      height: auto !important;
+      
+      .selected-option {
+        min-height: 32px !important;
+        padding: 4px 12px !important;
+        display: flex;
+        align-items: center;
+        
+        span {
+          font-size: 12px; // Normal size at 100% resolution
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          line-height: 1.2;
+          font-family: 'Poppins', sans-serif;
+          
+          // Responsive font sizing only for smaller screens (not at 100% resolution)
+          @media screen and (max-width: 1600px) {
+            font-size: 11px;
+          }
+          
+          @media screen and (max-width: 1366px) {
+            font-size: 11px;
+          }
+          
+          @media screen and (max-width: 1280px) {
+            font-size: 10px;
+          }
+          
+          @media screen and (max-width: 1024px) {
+            font-size: 10px;
+          }
+          
+          @media screen and (max-width: 960px) {
+            font-size: 9px;
+          }
+          
+          @media screen and (max-width: 768px) {
+            font-size: 9px;
+          }
+          
+          @media screen and (max-width: 640px) {
+            font-size: 8px;
+          }
+          
+          @media screen and (max-width: 480px) {
+            font-size: 8px;
+          }
+        }
+      }
+      
+      .dropdown-menu {
+        width: 100% !important;
+        
+        .option {
+          padding: 6px 12px;
+          
+          @media screen and (max-width: 1024px) {
+            padding: 5px 10px;
+          }
+          
+          @media screen and (max-width: 768px) {
+            padding: 4px 8px;
+          }
+          
+          @media screen and (max-width: 480px) {
+            padding: 3px 6px;
+          }
+          
+          span {
+            font-size: 12px !important; // Normal size at 100% resolution
+            font-family: 'Poppins', sans-serif !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            width: 100%;
+            
+            // Responsive font sizing only for smaller screens (not at 100% resolution)
+            @media screen and (max-width: 1600px) {
+              font-size: 11px !important;
+            }
+            
+            @media screen and (max-width: 1366px) {
+              font-size: 11px !important;
+            }
+            
+            @media screen and (max-width: 1280px) {
+              font-size: 10px !important;
+            }
+            
+            @media screen and (max-width: 1024px) {
+              font-size: 10px !important;
+            }
+            
+            @media screen and (max-width: 960px) {
+              font-size: 9px !important;
+            }
+            
+            @media screen and (max-width: 768px) {
+              font-size: 9px !important;
+            }
+            
+            @media screen and (max-width: 640px) {
+              font-size: 8px !important;
+            }
+            
+            @media screen and (max-width: 480px) {
+              font-size: 8px !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Additional global styles for dropdown menu options (when menu is appended to body)
+::ng-deep .view-duration-dropdown .custom-dropdown .dropdown-menu.show .option span {
+  font-size: 12px !important; // Normal size at 100% resolution
+  font-family: 'Poppins', sans-serif !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  
+  // Responsive font sizing only for smaller screens (not at 100% resolution)
+  @media screen and (max-width: 1600px) {
+    font-size: 11px !important;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    font-size: 11px !important;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    font-size: 10px !important;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    font-size: 10px !important;
+  }
+  
+  @media screen and (max-width: 960px) {
+    font-size: 9px !important;
+  }
+  
+  @media screen and (max-width: 768px) {
+    font-size: 9px !important;
+  }
+  
+  @media screen and (max-width: 640px) {
+    font-size: 8px !important;
+  }
+  
+  @media screen and (max-width: 480px) {
+    font-size: 8px !important;
+  }
 }

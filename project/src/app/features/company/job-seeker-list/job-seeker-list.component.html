@@ -12,11 +12,11 @@
                     <input type="text" class="search-field" formControlName="searchParameter"
                         placeholder="Search by name" />
                     <div class="sort-container d-flex align-items-center" style="gap: 8px;">
-                        <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
+                        <label class="sort-label sort-by-label" style="margin-bottom: 0;">Sort by:</label>
                         <div class="figma-sort-dropdown">
                             <app-custom-dropdown [options]="sortByList" [optionLabel]="'name'" [optionValue]="'value'"
                                 [placeholder]="'Select'" formControlName="sortBy"
-                                (selectionChange)="onSortByChange($event)">
+                                (selectionChange)="onSortByChange($event)" class="sort-by-dropdown">
                             </app-custom-dropdown>
                         </div>
                     </div>
