@@ -1,7 +1,7 @@
 <div class="page-container" style="overflow: unset;" *ngIf="jobPostData; else loading">
   <div [class]="user === 'company' ? 'page-content' : ''">
     <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
-    <div class="container-fluid" style="padding: 0 2rem;">
+    <div class="container-fluid" style="padding: 0 1rem;">
       <div class="job-header-row">
         <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="onBack()" />
         <div class="job-title-flex">

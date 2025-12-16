@@ -69,11 +69,11 @@
   </div>
 </div>
 
-<div class="row" [formGroup]="filterForm" style="height: 100%; margin-right: 0;">
+<div class="row" [formGroup]="filterForm" style="height: 100%;">
   <hb-spinner></hb-spinner>
-  <div class="col-lg-9 candidate-list-wrapper" style="padding-right: 0px;">
+  <div class="col-lg-9 candidate-list-wrapper">
     <!-- Top bar and candidate cards here -->
-    <div class="d-flex flex-row align-items-center topbar-bar" style="width: 98%; margin-bottom: 12px;">
+    <div class="d-flex flex-row align-items-center topbar-bar mb-3">
       <input type="text" class="search-field" formControlName="searchParameter"
         placeholder="Search by name, email, skills, location" />
       <div class="sort-container d-flex align-items-center" style="gap: 8px;">
@@ -253,13 +253,13 @@
                   [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)"></div>
               </ng-container>
             </div>
-            <div class="progress-bar-labels" [ngClass]="{'single-status': getRoundsArray(appliedListData).length === 1}">
-              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index; let isFirst = first; let isLast = last">
-                <div class="progress-label"
-                  [ngClass]="{'first-label': isFirst, 'last-label': isLast}"
+            <div class="progress-bar-labels"
+              [ngClass]="{'single-status': getRoundsArray(appliedListData).length === 1}">
+              <ng-container
+                *ngFor="let round of getRoundsArray(appliedListData); let i = index; let isFirst = first; let isLast = last">
+                <div class="progress-label" [ngClass]="{'first-label': isFirst, 'last-label': isLast}"
                   [style.left.%]="getLabelPosition(i, getRoundsArray(appliedListData).length)">
-                  <img *ngIf="round.icon && i > 0" [src]="round.icon" [alt]="round.name" 
-                    class="progress-label-icon" />
+                  <img *ngIf="round.icon && i > 0" [src]="round.icon" [alt]="round.name" class="progress-label-icon" />
                   <span>{{ round.name || round }}</span>
                 </div>
               </ng-container>
@@ -359,7 +359,7 @@
       </app-custom-pagination>
     </div>
   </div>
-  <div class="col-lg-3" style="margin-left: -16px;">
+  <div class="col-lg-3 pl-0">
     <!-- Filter box as a card -->
     <div class="custom-filter-box" [formGroup]="filterForm">
       <div class="filter-header">
@@ -514,7 +514,8 @@
 <div *ngIf="showConfirmationDialog" class="bot-interview-popup-overlay" (click)="closeBotInterviewPopup()">
   <div class="bot-interview-popup" (click)="$event.stopPropagation()">
     <div class="bot-interview-header">
-      <h2 class="bot-interview-title">{{ isCodingTest(selectedApplicantData) ? 'Schedule Coding Test' : 'Schedule Bot Interview' }}</h2>
+      <h2 class="bot-interview-title">{{ isCodingTest(selectedApplicantData) ? 'Schedule Coding Test' : 'Schedule Bot
+        Interview' }}</h2>
       <p class="bot-interview-scheduled-info">
         Interview Scheduled on : {{ scheduledDateTime | date: 'd MMM, y, HH:mm' }}
       </p>
@@ -619,7 +620,9 @@
       </div>
 
       <div class="info-message">
-        <i class="pi pi-info-circle info-icon"></i><span class="info-text">{{ isCodingTest(selectedApplicantData) ? 'The coding test link is only valid upto 72 hours from the scheduled time' : 'The Ebot interview link is only valid upto 72 hours from the scheduled time' }}</span>
+        <i class="pi pi-info-circle info-icon"></i><span class="info-text">{{ isCodingTest(selectedApplicantData) ? 'The
+          coding test link is only valid upto 72 hours from the scheduled time' : 'The Ebot interview link is only valid
+          upto 72 hours from the scheduled time' }}</span>
       </div>
     </div>
 
@@ -808,7 +811,9 @@
           <label>Email Address<span class="mandatory">*</span></label>
           <input type="email" formControlName="email" pInputText class="w-100" placeholder="Enter email address"
             [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && (candidateFormGroup.get('email')?.touched || candidateFormGroup.get('email')?.dirty || initialEmail)}">
-          <div *ngIf="candidateFormGroup.get('email')?.invalid && (candidateFormGroup.get('email')?.touched || candidateFormGroup.get('email')?.dirty || initialEmail)" class="error-message">
+          <div
+            *ngIf="candidateFormGroup.get('email')?.invalid && (candidateFormGroup.get('email')?.touched || candidateFormGroup.get('email')?.dirty || initialEmail)"
+            class="error-message">
             <span *ngIf="candidateFormGroup.get('email')?.errors?.['required']">Email address is required</span>
             <span *ngIf="candidateFormGroup.get('email')?.errors?.['email']">Please enter a valid email address</span>
           </div>
@@ -816,7 +821,8 @@
 
         <div class="col-lg-3">
           <label for="mobile">Mobile Number<span class="mandatory">*</span></label>
-          <div [ngClass]="{'error-field': candidateFormGroup.get('mobile')?.invalid && candidateFormGroup.get('mobile')?.touched}">
+          <div
+            [ngClass]="{'error-field': candidateFormGroup.get('mobile')?.invalid && candidateFormGroup.get('mobile')?.touched}">
             <app-country-picker [formControl]="candidateFormGroup.get('mobile')" [isRequired]="true"
               [hideVerifyForIndia]="true" [defaultCountry]="getStableCountryCode()"
               [defaultNumber]="candidateFormGroup?.get('mobile')?.value"
@@ -858,12 +864,9 @@
           </div>
           <div *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index" class="skill-row">
             <div class="skill-field" style="flex:1;">
-              <hb-skill-dropdown
-                [selectedOption]="getSkillFormControl(data, 'skillID')?.value"
-                [skillName]="getSkillFormControl(data, 'skillName')?.value"
-                [placeholder]="'Skill type'"
-                [allowAddNew]="true"
-                [createdBy]="loginData?.email || ''"
+              <hb-skill-dropdown [selectedOption]="getSkillFormControl(data, 'skillID')?.value"
+                [skillName]="getSkillFormControl(data, 'skillName')?.value" [placeholder]="'Skill type'"
+                [allowAddNew]="true" [createdBy]="loginData?.email || ''"
                 [error]="!!(data.get('skillID')?.invalid && data.get('skillID')?.touched)"
                 (selectionChange)="onSkillChange($event, pointIndex)">
               </hb-skill-dropdown>

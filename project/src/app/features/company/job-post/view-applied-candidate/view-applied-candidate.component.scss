@@ -424,6 +424,7 @@
 
   &:hover {
     background: #FF0004;
+
     .reject-text {
       color: #FFF;
     }
@@ -608,16 +609,16 @@
   }
 }
 
-  .reject-popup-reject-text {
-    color: #FFF;
-    -webkit-text-stroke-width: 0.1px;
-    -webkit-text-stroke-color: var(--Error-Primary, #FF0004);
-    font-family: Poppins;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-  }
+.reject-popup-reject-text {
+  color: #FFF;
+  -webkit-text-stroke-width: 0.1px;
+  -webkit-text-stroke-color: var(--Error-Primary, #FF0004);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
 
 // Bot Interview Popup Styles
 .bot-interview-popup-overlay {
@@ -1241,16 +1242,17 @@
 
 
 .custom-filter-box {
-  width: 300px;
   flex-shrink: 0;
   border-radius: 24px;
   border: 1px solid #E6E6E6;
   background: #FFF;
   box-shadow: 0px 2px 8px 2px rgba(0, 0, 0, 0.08);
-  padding: 24px 24px 16px 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  position: sticky;
+  top: 20px;
+  z-index: 50;
 }
 
 .filter-header {
@@ -1262,7 +1264,7 @@
 
 .filter-title {
   color: #101828;
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
@@ -1284,12 +1286,13 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-bottom: 6px;
 }
 
 .filter-label {
   color: #101828;
   font-family: 'Poppins', sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 500;
   line-height: normal;
@@ -1457,12 +1460,10 @@
 
 .applied-candidate-box {
   display: flex;
-  width: 98%;
   padding: 19px 20px;
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-
   border-radius: 24px;
   border: 5px solid #fff;
   background: #fff;
@@ -3303,7 +3304,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  
+
   img {
     max-width: 100%;
     height: auto;
@@ -3328,7 +3329,7 @@
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
-    line-height: 130%; 
+    line-height: 130%;
   }
 }
 
@@ -3360,7 +3361,7 @@
   .continue-existing-btn {
     background: transparent !important;
     border: none !important;
-    color:  #22BD52 !important;
+    color: #22BD52 !important;
     text-decoration: underline !important;
     padding: 8px 16px !important;
     font-family: Poppins !important;
@@ -3383,7 +3384,7 @@
   align-items: center;
   gap: 4px;
   justify-content: center;
-  
+
   .progress-label-icon {
     width: 16px;
     height: 16px;

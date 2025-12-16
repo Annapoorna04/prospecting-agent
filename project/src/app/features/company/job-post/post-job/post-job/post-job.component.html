@@ -815,7 +815,9 @@
               <tr class="relevant-skills-table-row"
                 *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index" [formGroupName]="i">
                 <td class="table-cell">
-                  <hb-skill-dropdown [selectedOption]="skillRow.get('skillID')?.value" [placeholder]="'Select Skill'"
+                  <hb-skill-dropdown [selectedOption]="skillRow.get('skillID')?.value" 
+                    [skillName]="getRelevantSkillName(skillRow.get('skillID')?.value)"
+                    [placeholder]="'Select Skill'"
                     [allowAddNew]="true" [createdBy]="loginData?.email || ''" [error]="hasDuplicateRelevantSkill(i)"
                     (selectionChange)="onRelevantSkillChange($event, i)"
                     class="skill-dropdown-custom"></hb-skill-dropdown>

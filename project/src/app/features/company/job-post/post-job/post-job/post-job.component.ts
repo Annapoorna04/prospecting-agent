@@ -2062,11 +2062,27 @@ export class PostJobComponent implements OnInit {
     if (event && event.isNew) {
       this.addNewSkillForRelevantSkills(event.label, index);
     } else {
-      const skillId = event?.skillID || event;
+      // Handle skill object from hb-skill-dropdown (after it adds new skill internally)
+      let skillId: any = null;
+      if (event && typeof event === 'object' && event.skillID !== undefined) {
+        skillId = event.skillID;
+        // Ensure the skill is in skillOptions for lookup
+        if (!this.skillOptions.find((s: any) => s.skillID === skillId)) {
+          this.skillOptions.push(event);
+        }
+        if (!this.allSkills.find((s: any) => s.skillID === skillId)) {
+          this.allSkills.push(event);
+        }
+      } else {
+        skillId = event?.skillID || event;
+      }
       if (skillId) {
-        const isDuplicate = this.relevantSkillsForRoundArray.controls.some((control, i) =>
-          i !== index && control.get('skillID')?.value === skillId
-        );
+        const skillIdStr = String(skillId);
+        const isDuplicate = this.relevantSkillsForRoundArray.controls.some((control, i) => {
+          if (i === index) return false;
+          const existingSkillId = control.get('skillID')?.value;
+          return existingSkillId && String(existingSkillId) === skillIdStr;
+        });
         if (!isDuplicate) {
           this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(skillId);
         }
@@ -2146,6 +2162,11 @@ export class PostJobComponent implements OnInit {
       }
     });
     return selectedSkills;
+  }
+  getRelevantSkillName(skillID: any): string {
+    if (!skillID) return '';
+    const skill = this.skillOptions.find((s: any) => s.skillID === skillID);
+    return skill?.skillName || '';
   }
   addInterviewRoundArray(data: any, isRequired: any) {
     this.interviewRoundFromArray.push(

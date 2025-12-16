@@ -14,7 +14,8 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
-              <div class="input-wrapper" [ngClass]="{'error': signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched}">
+              <div class="input-wrapper"
+                [ngClass]="{'error': signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched}">
                 <input type="text" id="firstName" class="form-control" formControlName="firstName"
                   placeholder="Enter first name" aria-required="true" autocomplete="given-name"
                   (keypress)="allowOnlyLetters($event)">
@@ -25,7 +26,8 @@
             </div>
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
-              <div class="input-wrapper" [ngClass]="{'error': signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched}">
+              <div class="input-wrapper"
+                [ngClass]="{'error': signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched}">
                 <input type="text" id="lastName" class="form-control" formControlName="lastName"
                   placeholder="Enter last name" aria-required="true" autocomplete="family-name"
                   (keypress)="allowOnlyLetters($event)">
@@ -36,9 +38,10 @@
             </div>
             <div class="col-md-12">
               <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
-              <div class="input-wrapper" [ngClass]="{'error': signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched}">
-                <input type="email" id="email" class="form-control" formControlName="email" placeholder="Enter your email"
-                  aria-required="true" autocomplete="email">
+              <div class="input-wrapper"
+                [ngClass]="{'error': signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched}">
+                <input type="email" id="email" class="form-control" formControlName="email"
+                  placeholder="Enter your email" aria-required="true" autocomplete="email">
               </div>
               <div
                 *ngIf="signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched"
@@ -48,7 +51,8 @@
             </div>
             <div class="col-md-6">
               <label for="companyName" class="form-label">Company<span class="text-danger">*</span></label>
-              <div class="input-wrapper" [ngClass]="{'error': signupForm.get('companyName') && signupForm.get('companyName')?.invalid && signupForm.get('companyName')?.touched}">
+              <div class="input-wrapper"
+                [ngClass]="{'error': signupForm.get('companyName') && signupForm.get('companyName')?.invalid && signupForm.get('companyName')?.touched}">
                 <input type="text" id="companyName" class="form-control" formControlName="companyName"
                   placeholder="Enter company name" aria-required="true" autocomplete="organization">
               </div>
@@ -70,8 +74,8 @@
             <div class="col-md-6">
               <label for="password" class="form-label">Password<span class="text-danger">*</span>
                 <hb-custom-tooltip>
-                  Password must include at least one each - uppercase letter, lowercase letter, number, and special
-                  character
+                  Password must be at least 8 characters long and include at least one each - uppercase letter,
+                  lowercase letter, number, and special character
                 </hb-custom-tooltip>
               </label>
               <div class="password-input-wrapper"
@@ -85,11 +89,14 @@
               </div>
               <div
                 *ngIf="signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
-                class="text-danger" style="font-size: 12px;">Please enter your password.</div>
+                class="text-danger" style="font-size: 12px;">
+                Invalid password. Please check the info icon for password requirements.
+              </div>
             </div>
             <div class="col-md-6">
               <label for="confirmPassword" class="form-label">Confirm Password<span class="text-danger">*</span></label>
-              <div class="password-input-wrapper" [ngClass]="{'error': signupForm.get('confirmPassword') && signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched}">
+              <div class="password-input-wrapper"
+                [ngClass]="{'error': signupForm.get('confirmPassword') && signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched}">
                 <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="form-control"
                   formControlName="confirmPassword" placeholder="Confirm password" aria-required="true"
                   autocomplete="new-password">
@@ -136,7 +143,8 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
-              <div class="input-wrapper" [ngClass]="{'error': signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched}">
+              <div class="input-wrapper"
+                [ngClass]="{'error': signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched}">
                 <input type="text" id="firstName" class="form-control" formControlName="firstName"
                   placeholder="Enter first name" aria-required="true" autocomplete="given-name"
                   (keypress)="allowOnlyLetters($event)">
@@ -147,7 +155,8 @@
             </div>
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
-              <div class="input-wrapper" [ngClass]="{'error': signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched}">
+              <div class="input-wrapper"
+                [ngClass]="{'error': signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched}">
                 <input type="text" id="lastName" class="form-control" formControlName="lastName"
                   placeholder="Enter last name" aria-required="true" autocomplete="family-name"
                   (keypress)="allowOnlyLetters($event)">
@@ -158,7 +167,8 @@
             </div>
             <div class="col-md-12">
               <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
-              <div class="input-wrapper" [ngClass]="{'error': signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched}">
+              <div class="input-wrapper"
+                [ngClass]="{'error': signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched}">
                 <input type="email" id="email" class="form-control" formControlName="email" placeholder="Enter email id"
                   aria-required="true" autocomplete="email">
               </div>
@@ -188,8 +198,8 @@
             <div class="col-md-6">
               <label for="password" class="form-label">Password<span class="text-danger">*</span>
                 <hb-custom-tooltip>
-                  Password must include at least one each - uppercase letter, lowercase letter, number, and special
-                  character
+                  Password must be at least 8 characters long and include at least one each - uppercase letter,
+                  lowercase letter, number, and special character
                 </hb-custom-tooltip>
               </label>
               <div class="password-input-wrapper"
@@ -203,11 +213,14 @@
               </div>
               <div
                 *ngIf="signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
-                class="text-danger" style="font-size: 12px;">Please enter your password.</div>
+                class="text-danger" style="font-size: 12px;">
+                Invalid password. Please check the info icon for password requirements.
+              </div>
             </div>
             <div class="col-md-6">
               <label for="confirmPassword" class="form-label">Confirm Password<span class="text-danger">*</span></label>
-              <div class="password-input-wrapper" [ngClass]="{'error': signupForm.get('confirmPassword') && signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched}">
+              <div class="password-input-wrapper"
+                [ngClass]="{'error': signupForm.get('confirmPassword') && signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched}">
                 <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="form-control"
                   formControlName="confirmPassword" placeholder="Confirm password" aria-required="true"
                   autocomplete="new-password">
@@ -240,7 +253,8 @@
 
 <!-- Terms & Conditions Dialog -->
 <p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }"
-  [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [closable]="true" [modal]="true">
+  [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [closable]="true"
+  [modal]="true">
   <div [innerHTML]="termsContent"></div>
   <div class="signup-tc-btn mb-2">
     <button pButton type="submit" (click)="agreeToTerms()" class="hb-btn p-button-primary" label="I agree"></button>
