@@ -10,7 +10,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenData = userSrvc.getToken();
   const refreshToken = userSrvc.getRefreshToken();
   const router = inject(Router)
-  const authReq = req.url.includes('paypal')
+  const authReq = req.url.includes('paypal') || req.url.includes('openai.com')
     ? req
     : req.clone({
       setHeaders: {
@@ -30,7 +30,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
               catchError((refreshError) => {
                 userSrvc.clearLoginUser('error', refreshError.error.message);
                 refreshingToken$ = null;
-                router.navigate([ '/home' ]);
+                router.navigate(['/home']);
                 return throwError(() => refreshError);
               }),
               shareReplay(1)
@@ -50,7 +50,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
             userSrvc.clearLoginUser()
             setTimeout(() => {
               if (!router.url.includes('/home') && !router.url.includes('/login')) {
-                router.navigate([ '/home' ]);
+                router.navigate(['/home']);
               }
             }, 100)
           } else {

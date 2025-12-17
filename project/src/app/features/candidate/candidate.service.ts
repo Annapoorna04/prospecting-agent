@@ -6,7 +6,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { ISetAvailability } from '../company/models/company.model';
 import { DateTime } from 'luxon';
-import moment from 'moment';
+
 import { UserService } from '../../shared/services/user.service';
 import { Store, select } from '@ngrx/store';
 import { selectMasterData } from '../../core/store/master-data/master-data.selectors';
@@ -199,7 +199,7 @@ export class CandidateService {
         return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
     }
 
-    
+
     // getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
     //     const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
     //     return this.http.get<SearchJobResponse>(url);
@@ -590,7 +590,7 @@ export class CandidateService {
                         data12: data12,
                         score: rdata.score,
                         hourlyRate: rdata.hourlyRate,
-                        isExternalInterviewer: rdata.isExternalInterviewer,  
+                        isExternalInterviewer: rdata.isExternalInterviewer,
                     })
                 })
                 return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };
@@ -664,37 +664,37 @@ export class CandidateService {
 
     mergeSameDateData(data: any) {
         const temp = { ...data?.data };
-      
+
         // Normalize date to 'YYYY-MM-DD'
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((entry: any) => {
-          const dateObj = new Date(entry.date);
-          const normalizedDate = dateObj.toISOString().split('T')[0]; // YYYY-MM-DD
-          return {
-            ...entry,
-            date: normalizedDate,
-          };
+            const dateObj = new Date(entry.date);
+            const normalizedDate = dateObj.toISOString().split('T')[0]; // YYYY-MM-DD
+            return {
+                ...entry,
+                date: normalizedDate,
+            };
         });
-      
+
         // Group by normalized date
         const grouped = this.groupObjectsByDate(temp.userAvailabilityDateTime) as any[][];
-      
+
         // Merge availabilityTimeDTO arrays for the same date
         temp.userAvailabilityDateTime = grouped.map((group: any[]) => {
             const [firstEntry] = group;
             return {
-              date: firstEntry.date,
-              availabilityTimeDTO: group.flatMap(e => e.availabilityTimeDTO),
+                date: firstEntry.date,
+                availabilityTimeDTO: group.flatMap(e => e.availabilityTimeDTO),
             };
-          });
-      
+        });
+
         // Apply time filtering
         temp.userAvailabilityDateTime.forEach((entry: any) => {
-          entry.availabilityTimeDTO = this.filterAvailabilityTimes(entry.availabilityTimeDTO);
+            entry.availabilityTimeDTO = this.filterAvailabilityTimes(entry.availabilityTimeDTO);
         });
-      
+
         return temp;
-      }
-      
+    }
+
 
     filterAvailabilityTimes(times: any): any {
         const timeMap = new Map<string, any>();
@@ -736,97 +736,101 @@ export class CandidateService {
 
     getCurrentTimezoneDateTime(data: any) {
         const temp = data.data ? data.data : data;
-      
+
         const result: any = {
-          userAvailabilityDateTime: [],
-          userAvailabilityDayTime: []
+            userAvailabilityDateTime: [],
+            userAvailabilityDayTime: []
         };
-      
+
         // Handle specific date-time availability
         temp.userAvailabilityDateTime?.forEach((e: any) => {
-          const baseDate = DateTime.fromISO(e.date); // assuming ISO string
-          const fo: any = { date: e.date, availabilityTimeDTO: [] };
-      
-          e.availabilityTimeDTO?.forEach((te: any) => {
-            if (te?.startTime === te?.endTime) return;
-      
-            let startTime = this.roundTime(this.convertToTargetTimeZone(te.startTime));
-            let endTime = this.roundTime(this.convertToTargetTimeZone(te.endTime));
-      
-            const innerFo: any = {
-              startTime,
-              isInterviewScheduled: te?.isInterviewScheduled,
-              interviewScheduleID: te?.interviewScheduleID,
-              interviewScheduleTitle: te?.interviewScheduleTitle,
-              companyName: te?.companyName,
-              interviewStatus: te?.interviewStatus,
-              interviewType: te?.interviewType,
-              jobPostTitle: te?.jobPostTitle
-            };
-      
-            if (te.endTime === '12:00 AM' || this.checkTime(startTime, endTime)) {
-              innerFo.endTime = startTime;
-      
-              const nextDay = baseDate.plus({ days: 1 }).toUTC().toISO();
-              result.userAvailabilityDateTime.push({
-                date: nextDay,
-                availabilityTimeDTO: [{ ...innerFo, startTime, endTime }]
-              });
-      
-            } else {
-              innerFo.endTime = endTime;
-              fo.availabilityTimeDTO.push(innerFo);
+            const baseDate = DateTime.fromISO(e.date); // assuming ISO string
+            const fo: any = { date: e.date, availabilityTimeDTO: [] };
+
+            e.availabilityTimeDTO?.forEach((te: any) => {
+                if (te?.startTime === te?.endTime) return;
+
+                let startTime = this.roundTime(this.convertToTargetTimeZone(te.startTime));
+                let endTime = this.roundTime(this.convertToTargetTimeZone(te.endTime));
+
+                const innerFo: any = {
+                    startTime,
+                    isInterviewScheduled: te?.isInterviewScheduled,
+                    interviewScheduleID: te?.interviewScheduleID,
+                    interviewScheduleTitle: te?.interviewScheduleTitle,
+                    companyName: te?.companyName,
+                    interviewStatus: te?.interviewStatus,
+                    interviewType: te?.interviewType,
+                    jobPostTitle: te?.jobPostTitle
+                };
+
+                if (te.endTime === '12:00 AM' || this.checkTime(startTime, endTime)) {
+                    innerFo.endTime = startTime;
+
+                    const nextDay = baseDate.plus({ days: 1 }).toUTC().toISO();
+                    result.userAvailabilityDateTime.push({
+                        date: nextDay,
+                        availabilityTimeDTO: [{ ...innerFo, startTime, endTime }]
+                    });
+
+                } else {
+                    innerFo.endTime = endTime;
+                    fo.availabilityTimeDTO.push(innerFo);
+                }
+            });
+
+            if (fo.availabilityTimeDTO.length > 0) {
+                result.userAvailabilityDateTime.push(fo);
             }
-          });
-      
-          if (fo.availabilityTimeDTO.length > 0) {
-            result.userAvailabilityDateTime.push(fo);
-          }
         });
-      
+
         // Handle recurring day-based availability
         temp.userAvailabilityDayTime?.forEach((e: any) => {
-          const fo: any = { day: e.day, availabilityTimeDTO: [] };
-          let dayIndex = this.weekDays.findIndex(day => day.name === e.day);
-          dayIndex = dayIndex === 6 ? 0 : dayIndex + 1; // Wrap Sunday to Monday
-      
-          e.availabilityTimeDTO?.forEach((te: any) => {
-            if (te?.startTime === te?.endTime) return;
-      
-            let startTime = this.roundTime(this.convertToTargetTimeZone(te.startTime));
-            let endTime = this.roundTime(this.convertToTargetTimeZone(te.endTime));
-      
-            const innerFo: any = { startTime };
-      
-            if (te.endTime === '12:00 AM' || this.checkTime(startTime, endTime)) {
-              innerFo.endTime = startTime;
-      
-              const nextDay = this.weekDays[dayIndex].name;
-              result.userAvailabilityDayTime.push({
-                day: nextDay,
-                availabilityTimeDTO: [{ startTime, endTime }]
-              });
-      
-            } else {
-              innerFo.endTime = endTime;
-              fo.availabilityTimeDTO.push(innerFo);
+            const fo: any = { day: e.day, availabilityTimeDTO: [] };
+            let dayIndex = this.weekDays.findIndex(day => day.name === e.day);
+            dayIndex = dayIndex === 6 ? 0 : dayIndex + 1; // Wrap Sunday to Monday
+
+            e.availabilityTimeDTO?.forEach((te: any) => {
+                if (te?.startTime === te?.endTime) return;
+
+                let startTime = this.roundTime(this.convertToTargetTimeZone(te.startTime));
+                let endTime = this.roundTime(this.convertToTargetTimeZone(te.endTime));
+
+                const innerFo: any = { startTime };
+
+                if (te.endTime === '12:00 AM' || this.checkTime(startTime, endTime)) {
+                    innerFo.endTime = startTime;
+
+                    const nextDay = this.weekDays[dayIndex].name;
+                    result.userAvailabilityDayTime.push({
+                        day: nextDay,
+                        availabilityTimeDTO: [{ startTime, endTime }]
+                    });
+
+                } else {
+                    innerFo.endTime = endTime;
+                    fo.availabilityTimeDTO.push(innerFo);
+                }
+            });
+
+            if (fo.availabilityTimeDTO.length > 0) {
+                result.userAvailabilityDayTime.push(fo);
             }
-          });
-      
-          if (fo.availabilityTimeDTO.length > 0) {
-            result.userAvailabilityDayTime.push(fo);
-          }
         });
-      
+
         return result;
-      }
-      
+    }
+
 
 
     roundTime(time: string): string {
-        const momentTime = moment(time, 'hh:mm A');
-        const roundedTime = momentTime.minute(Math.ceil(momentTime.minute() / 5) * 5);
-        return roundedTime.format('hh:mm A');
+        let dt = DateTime.fromFormat(time, 'h:mm a');
+        if (!dt.isValid) dt = DateTime.fromFormat(time, 'hh:mm a');
+        if (!dt.isValid) return time;
+
+        const roundedMinutes = Math.ceil(dt.minute / 5) * 5;
+        dt = dt.set({ minute: 0, second: 0, millisecond: 0 }).plus({ minutes: roundedMinutes });
+        return dt.toFormat('hh:mm a');
     }
 
     convertToTargetTimeZone(time: string) {
@@ -849,13 +853,18 @@ export class CandidateService {
         if (end.trim() === '12:00 AM') {
             return false;
         }
-        // Parse times using moment.js
-        const startTime = moment(start, 'HH:mm A');
-        const endTime = moment(end, 'HH:mm A');
-        // Check if startTime is after endTime (spans midnight)
-        const spansMidnight = startTime.isAfter(endTime);
 
-        return spansMidnight;
+        const parse = (t: string) => {
+            let d = DateTime.fromFormat(t, 'h:mm a');
+            if (!d.isValid) d = DateTime.fromFormat(t, 'hh:mm a');
+            if (!d.isValid) d = DateTime.fromFormat(t, 'HH:mm');
+            return d;
+        };
+        const startTime = parse(start);
+        const endTime = parse(end);
+
+        if (!startTime.isValid || !endTime.isValid) return false;
+        return startTime > endTime;
     }
 
     generateTimeArray(): { name: string, value: string }[] {
@@ -875,7 +884,10 @@ export class CandidateService {
 
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
-            fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
+            if (fo.date) {
+                const dt = typeof fo.date === 'string' ? DateTime.fromISO(fo.date) : DateTime.fromJSDate(fo.date);
+                fo.date = dt.isValid ? dt.toFormat("yyyy-MM-dd'T'HH:mm:ss'Z'") : fo.date;
+            }
             return fo
         })
         let result = this.getCurrentTimezoneDateTimeset(temp)
@@ -971,7 +983,10 @@ export class CandidateService {
 
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
-            fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
+            if (fo.date) {
+                const dt = typeof fo.date === 'string' ? DateTime.fromISO(fo.date) : DateTime.fromJSDate(fo.date);
+                fo.date = dt.isValid ? dt.toFormat("yyyy-MM-dd'T'HH:mm:ss'Z'") : fo.date;
+            }
             return fo
         })
 
@@ -1124,7 +1139,7 @@ export class CandidateService {
         return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbycandidate`, data)
     }
 
-    jobsuggestions(searchParam: string){
+    jobsuggestions(searchParam: string) {
         return this.http.get(`${environment.aggBaseUrl}/Candidate/jobsuggestions?searchParam=${searchParam}`)
     }
 
@@ -1197,7 +1212,7 @@ export class CandidateService {
                         data12: data12,
                         score: rdata.score,
                         hourlyRate: rdata.hourlyRate,
-                        isExternalInterviewer: rdata.isExternalInterviewer,  
+                        isExternalInterviewer: rdata.isExternalInterviewer,
                     })
                 })
                 return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };
@@ -1245,11 +1260,11 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Common/UserDeleteCertificate?certificateID=${certificateId}&userID=${userId}`;
         return this.http.delete<any>(url);
     }
-      
+
     // Get skill questions for quiz
     getSkillQuestions(payload: { skillName: string }): Observable<any> {
         const url = `${environment.aggBaseUrl}/Common/getskillquestions`;
-        return this.http.post<any>(url, payload );
+        return this.http.post<any>(url, payload);
     }
     updateUserDetail(body: any) {
         const url = `${environment.aggBaseUrl}/Candidate/update`;
@@ -1271,7 +1286,7 @@ export type TJobSeekerInterviewSchedule = {
             status?: string,
             maxExp: number,
             minExp: number,
-            joinLink:string
+            joinLink: string
         }
     >,
     upCommingInterview: Array<

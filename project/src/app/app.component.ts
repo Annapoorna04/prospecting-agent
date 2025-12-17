@@ -15,10 +15,11 @@ import { AvailabilityService } from './shared/components/weekly-hours/weekly-hou
 import { InterviewerService } from './features/interviewer/interviewer.service';
 import { Messaging, getToken, onMessage } from '@angular/fire/messaging';
 import { Observable, tap } from 'rxjs';
+import { ChatbotModule } from './features/chatbot/chatbot.module';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CoreModule],
+  imports: [RouterOutlet, CoreModule, ChatbotModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   providers: [
@@ -128,7 +129,7 @@ export class AppComponent implements OnInit {
       const logdata = localStorage.getItem('loginData');
       let loginData: any = {};
       if (logdata) loginData = JSON.parse(logdata);
-      
+
 
       let afterLoginRestictedRoutes = [
         '/signup',
@@ -172,9 +173,9 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/jobseeker/jobseeker-registration/2');
                 break;
 
-            //  case !loginData?.skills || loginData?.skills?.length < 1:
-            //    this.navigateTo('/jobseeker/jobseeker-registration/3');
-            //    break;
+              //  case !loginData?.skills || loginData?.skills?.length < 1:
+              //    this.navigateTo('/jobseeker/jobseeker-registration/3');
+              //    break;
 
               default:
                 if (
@@ -233,7 +234,7 @@ export class AppComponent implements OnInit {
                 loginData?.userEmployments?.length < 1:
                 this.navigateTo('/interviewer/registration/2');
                 break;
-            
+
               case !loginData.isKYC:
                 this.navigateTo('/interviewer/registration/3');
                 break;
@@ -282,7 +283,7 @@ export class AppComponent implements OnInit {
               this.navigateTo(data);
               return;
             }
-            
+
             if (
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))
             ) {
@@ -327,7 +328,7 @@ export class AppComponent implements OnInit {
         if (
           data.startsWith('/company') ||
           data.startsWith('/interviewer') ||
-          data.startsWith('/jobseeker') || 
+          data.startsWith('/jobseeker') ||
           data.startsWith('/superAdmin')
         ) {
           this.navigateTo('/home');
@@ -351,12 +352,12 @@ export class AppComponent implements OnInit {
       let route = this.COMPANY_MAIN_ROUTES.find((route: any) =>
         data.startsWith(route.route)
       );
-      
+
       if (!route) {
         return true;
       }
 
-      if(route?.giveAccess){
+      if (route?.giveAccess) {
         return true
       }
       if (route.adminAccessible) {

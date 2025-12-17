@@ -24,6 +24,10 @@ $progress-active: #004D73;
 html,
 body {
   height: 100%;
+  width: 100vw;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
 }
 
 :root {
@@ -1300,7 +1304,7 @@ button {
 }
 
 .cancel-btn {
-  border: 0px ;
+  border: 0px;
   background: none;
   color: #22BD52;
   font-size: 17px;
@@ -2771,15 +2775,15 @@ description-group {
   z-index: 11101 !important;
 }
 
-.p-dialog-mask + .p-toast,
-.p-dialog-mask ~ .p-toast,
-.p-dialog-mask + [class*="toast"],
-.p-dialog-mask ~ [class*="toast"] {
+.p-dialog-mask+.p-toast,
+.p-dialog-mask~.p-toast,
+.p-dialog-mask+[class*="toast"],
+.p-dialog-mask~[class*="toast"] {
   z-index: 999999 !important;
 }
 
-.p-dialog ~ .p-toast,
-.p-dialog + .p-toast {
+.p-dialog~.p-toast,
+.p-dialog+.p-toast {
   z-index: 999999 !important;
 }
 

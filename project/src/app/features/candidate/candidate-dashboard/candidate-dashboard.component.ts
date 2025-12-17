@@ -5,7 +5,7 @@ import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { RRule, RRuleSet } from 'rrule';
-import moment from 'moment';
+import { DateTime } from 'luxon';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { CommonService } from '../../../shared/services/common.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
@@ -65,7 +65,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
       if (data) {
         let loginData = JSON.parse(data);
         this.userID = loginData?.user?.userID;
-        this.user = {firstName: loginData?.user?.firstName,lastname: loginData?.user?.lastname};
+        this.user = { firstName: loginData?.user?.firstName, lastname: loginData?.user?.lastname };
         this.containerName = loginData?.user?.containerName;
 
         this.loadAllDashboardData();
@@ -75,7 +75,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
 
   loadAllDashboardData(startDate?: Date | null, endDate?: Date | null): void {
     this.loaderService.showLoading();
-    
+
     // Load all data in parallel
     forkJoin({
       availability: this.candidateService.getCandidateAvailability(this.userID),
@@ -87,10 +87,10 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
         this.candidateAvailability = results.availability;
         this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
         this.filteroutEventToCalendarDate(this.filterCandidateAvailability);
-        
+
         // Process application count data
         this.interviewDetail = results.applicationCount?.data || this.initialInterviewDetail;
-        
+
         // Process interviews data
         this.interviews = results.interviews?.data;
         this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
@@ -98,7 +98,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
           let utcTime = this.availabilityService.convertToUtc({ date: formObject?.scheduledDate, time: formObject?.startTime })
           formObject.localDate = utcTime.date
           formObject.localTime = utcTime.time
-          
+
           if (formObject?.profilePhoto) {
             this.commonService.getFiles(formObject.profilePhoto).subscribe({
               next: (res: Blob) => {
@@ -109,7 +109,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
                   formObject['profilePhoto'] = url
                 }
                 img.onerror = () => {
-                  URL.revokeObjectURL(url); 
+                  URL.revokeObjectURL(url);
                   const nameParts = formObject?.profilePhoto.trim().split(' ');
                   const firstInitial = nameParts[0][0];
                   const lastInitial = nameParts[nameParts.length - 1][0];
@@ -129,10 +129,10 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
             const lastInitial = nameParts[nameParts.length - 1][0];
             formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
           }
-          
+
           return formObject;
         });
-        
+
         this.loaderService.hideLoading();
       },
       error: (err) => {
@@ -206,24 +206,24 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
 
   highlightDates() {
     if (typeof document !== 'undefined') {
-    const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
-    allDates.forEach(dateElement => {
-      const dateString = dateElement?.textContent?.trim();
-      if (dateString) {
-        const day = parseInt(dateString, 10);
+      const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
+      allDates.forEach(dateElement => {
+        const dateString = dateElement?.textContent?.trim();
+        if (dateString) {
+          const day = parseInt(dateString, 10);
 
-        const cellDate = new Date(this.displayedYear, this.displayedMonth - 1, day);
-        const formattedDate = this.formatDate(cellDate);
+          const cellDate = new Date(this.displayedYear, this.displayedMonth - 1, day);
+          const formattedDate = this.formatDate(cellDate);
 
-        dateElement.classList.remove('available-date', 'scheduled-date', 'not-available-date');
-        if (this.availabilityDates.includes(formattedDate)) {
-          dateElement.classList.add('available-date');
-        } else if (this.scheduleDates.includes(formattedDate)) {
-          dateElement.classList.add('scheduled-date');
+          dateElement.classList.remove('available-date', 'scheduled-date', 'not-available-date');
+          if (this.availabilityDates.includes(formattedDate)) {
+            dateElement.classList.add('available-date');
+          } else if (this.scheduleDates.includes(formattedDate)) {
+            dateElement.classList.add('scheduled-date');
+          }
         }
-      }
-    });
-  }
+      });
+    }
   }
 
 
@@ -258,8 +258,8 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     let initialAvailibilityData: any = data.data;
     let currentMonth = month || Date.now();
 
-    const startOfMonth = moment(new Date(currentMonth)).startOf('month').format('YYYY-MM-DD hh:mm');
-    const endOfMonth = moment(new Date(currentMonth)).endOf('month').format('YYYY-MM-DD hh:mm');
+    const startOfMonth = DateTime.fromJSDate(new Date(currentMonth)).startOf('month').toFormat('yyyy-MM-dd HH:mm');
+    const endOfMonth = DateTime.fromJSDate(new Date(currentMonth)).endOf('month').toFormat('yyyy-MM-dd HH:mm');
 
     const rangeStartUTC = new Date(new Date(startOfMonth).toISOString());
     const rangeEndUTC = new Date(new Date(endOfMonth).toISOString());
@@ -339,7 +339,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
 
 
 
-  scheduleInterview(){
+  scheduleInterview() {
     this.router.navigate(['/jobseeker/interviews'], {
       queryParams: {
         status: 'scheduled',
@@ -349,7 +349,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     })
   }
 
-  appliedJobs(){
+  appliedJobs() {
     this.router.navigate(['/jobseeker/applied-jobs'], {
       queryParams: {
         from: this.startDate,

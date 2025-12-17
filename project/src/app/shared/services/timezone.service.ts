@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import moment from 'moment-timezone';
 import { DateTime } from 'luxon';
 
 export interface TimezoneInfo {
@@ -22,7 +21,15 @@ export class TimezoneService {
    * Get all available timezones with real-time data
    */
   getAllTimezones(): TimezoneInfo[] {
-    const timezones = moment.tz.names();
+    let timezones: string[] = [];
+    if (typeof Intl !== 'undefined' && 'supportedValuesOf' in Intl) {
+      // @ts-ignore
+      timezones = Intl.supportedValuesOf('timeZone');
+    } else {
+      console.warn('Intl.supportedValuesOf not found, falling back to basic list');
+      // Fallback list of key timezones if Intl not supported
+      timezones = ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo'];
+    }
     return timezones.map(timezone => this.getTimezoneInfo(timezone));
   }
 
@@ -77,20 +84,22 @@ export class TimezoneService {
    * Get timezone information for a specific timezone
    */
   getTimezoneInfo(timezone: string): TimezoneInfo {
-    const now = moment();
-    const tzMoment = now.tz(timezone);
-    const offset = tzMoment.utcOffset() / 60; // Convert to hours
-    const abbreviation = tzMoment.format('z');
-    
+    const now = DateTime.now().setZone(timezone);
+    const offset = now.offset / 60; // offset is in minutes
+    // Luxon doesn't support 'z' (short specific name like EST) universally reliably without browser support.
+    // 'ZZZZ' gives "Pacific Standard Time". 'ZZZ' gives "PST" (if available).
+    // optimizing for short abbreviation if possible, else fixed offset.
+    const abbreviation = now.toFormat('ZZZ'); // e.g. PST, EST or +05
+
     // Parse timezone name to extract country/region
     const parts = timezone.split('/');
     const region = parts.length > 1 ? parts[0] : '';
     const country = parts.length > 1 ? parts[parts.length - 1].replace(/_/g, ' ') : timezone;
-    
+
     // Create display name
     const offsetStr = this.formatOffset(offset);
     const displayName = `${country} (${abbreviation} ${offsetStr})`;
-    
+
     return {
       name: timezone,
       offset: offset,
@@ -107,7 +116,7 @@ export class TimezoneService {
   getTimezonesByRegion(): { [region: string]: TimezoneInfo[] } {
     const timezones = this.getAllTimezones();
     const grouped: { [region: string]: TimezoneInfo[] } = {};
-    
+
     timezones.forEach(tz => {
       const region = tz.region || 'Other';
       if (!grouped[region]) {
@@ -115,12 +124,12 @@ export class TimezoneService {
       }
       grouped[region].push(tz);
     });
-    
+
     // Sort regions and timezones within each region
     Object.keys(grouped).forEach(region => {
       grouped[region].sort((a, b) => a.offset - b.offset);
     });
-    
+
     return grouped;
   }
 
@@ -145,7 +154,7 @@ export class TimezoneService {
       'Australia/Melbourne',
       'Pacific/Auckland'
     ];
-    
+
     return popularTimezoneNames.map(name => this.getTimezoneInfo(name));
   }
 
@@ -154,7 +163,7 @@ export class TimezoneService {
    */
   getTimezonesByCountry(countryCode: string): TimezoneInfo[] {
     const timezones = this.getAllTimezones();
-    return timezones.filter(tz => 
+    return timezones.filter(tz =>
       tz.name.toLowerCase().includes(countryCode.toLowerCase()) ||
       tz.country?.toLowerCase().includes(countryCode.toLowerCase())
     );
@@ -174,22 +183,17 @@ export class TimezoneService {
   convertTime(time: string, fromTimezone: string, toTimezone: string): string {
     try {
       const [hours, minutes] = time.split(':').map(Number);
-      const now = moment();
-      // Create a wall-clock time in the source timezone (avoid local timezone influence)
-      const fromMoment = moment.tz(
-        {
-          year: now.year(),
-          month: now.month(),
-          day: now.date(),
-          hour: hours,
-          minute: minutes,
-          second: 0,
-          millisecond: 0,
-        },
-        fromTimezone
-      );
-      const toMoment = fromMoment.clone().tz(toTimezone);
-      return toMoment.format('HH:mm');
+
+      const now = DateTime.now().setZone(fromTimezone);
+      const fromDt = now.set({
+        hour: hours,
+        minute: minutes,
+        second: 0,
+        millisecond: 0
+      });
+
+      const toDt = fromDt.setZone(toTimezone);
+      return toDt.toFormat('HH:mm');
     } catch (error) {
       return time;
     }
@@ -200,8 +204,8 @@ export class TimezoneService {
    */
   getTimezoneOffset(timezone: string): number {
     try {
-      const tzMoment = moment().tz(timezone);
-      return tzMoment.utcOffset() / 60;
+      const now = DateTime.now().setZone(timezone);
+      return now.offset / 60;
     } catch (error) {
       return 0;
     }
@@ -212,8 +216,8 @@ export class TimezoneService {
    */
   getTimezoneAbbreviation(timezone: string): string {
     try {
-      const tzMoment = moment().tz(timezone);
-      return tzMoment.format('z');
+      const now = DateTime.now().setZone(timezone);
+      return now.toFormat('ZZZ');
     } catch (error) {
       return 'UTC';
     }
@@ -227,7 +231,7 @@ export class TimezoneService {
     const absOffset = Math.abs(offset);
     const hours = Math.floor(absOffset);
     const minutes = Math.round((absOffset - hours) * 60);
-    
+
     if (minutes === 0) {
       return `${sign}${hours.toString().padStart(2, '0')}`;
     } else {
@@ -241,8 +245,8 @@ export class TimezoneService {
   searchTimezones(query: string): TimezoneInfo[] {
     const timezones = this.getAllTimezones();
     const lowerQuery = query.toLowerCase();
-    
-    return timezones.filter(tz => 
+
+    return timezones.filter(tz =>
       tz.name.toLowerCase().includes(lowerQuery) ||
       tz.country?.toLowerCase().includes(lowerQuery) ||
       tz.region?.toLowerCase().includes(lowerQuery) ||
@@ -257,10 +261,10 @@ export class TimezoneService {
   getTimezoneSuggestions(): TimezoneInfo[] {
     const currentTz = this.getCurrentTimezone();
     const popularTzs = this.getPopularTimezones();
-    
+
     // Remove current timezone from popular list if it exists
     const filteredPopular = popularTzs.filter(tz => tz.name !== currentTz.name);
-    
+
     // Return current timezone first, then popular ones
     return [currentTz, ...filteredPopular];
   }
@@ -278,13 +282,13 @@ export class TimezoneService {
    */
   resolveToIana(timeZoneName: string | undefined | null): string {
     const fallback = 'UTC';
-    
+
     if (!timeZoneName || typeof timeZoneName !== 'string' || timeZoneName.trim() === '') {
       return fallback;
     }
-    
+
     const trimmed = this.sanitizeZoneName(timeZoneName);
-    
+
     try {
       // If Luxon accepts it directly, it's already IANA
       if (DateTime.local().setZone(trimmed).isValid) {
@@ -323,11 +327,11 @@ export class TimezoneService {
     };
 
     const mapped = windowsToIana[trimmed];
-    
+
     if (mapped) {
       return mapped;
     }
-    
+
     return fallback;
   }
 
@@ -494,12 +498,12 @@ export class TimezoneService {
    */
   toUtcIso(dateISO: string, localTime: string, zone: string): string {
     try {
-      
+
       const datePart = DateTime.fromISO(dateISO, { zone });
       if (!datePart.isValid) {
         return dateISO;
       }
-      
+
       const timeFormats = ['HH:mm:ss', 'HH:mm', 'h:mm a', 'h:mm:ss a'];
       let parsed: DateTime | null = null;
       for (const fmt of timeFormats) {
@@ -513,7 +517,7 @@ export class TimezoneService {
       if (!parsed) {
         return dateISO;
       }
-      
+
       const local = datePart.set({ hour: parsed.hour, minute: parsed.minute, second: parsed.second, millisecond: 0 });
       const result = local.toUTC().toISO();
       return result;
@@ -584,14 +588,14 @@ export class TimezoneService {
     timeFormat: string = 'HH:mm',
     dateFormat: string = 'dd MMM yyyy'
   ): { time: string; date: string; abbr: string } {
-    
+
     const zone = this.resolveToIana(targetZone);
-    
+
     const dt = DateTime.fromISO(utcIso, { zone: 'UTC' }).setZone(zone);
-    
+
     const abbr = this.getTimezoneAbbreviation(zone);
     const result = { time: dt.toFormat(timeFormat), date: dt.toFormat(dateFormat), abbr };
-    
+
     return result;
   }
 
@@ -606,7 +610,7 @@ export class TimezoneService {
       233: 'America/New_York',     // USA - EST/EDT
       124: 'America/Toronto',      // Canada - EST/EDT
       52: 'America/Mexico_City',   // Mexico - CST/CDT
-      
+
       // Europe
       44: 'Europe/London',         // UK - GMT/BST
       49: 'Europe/Berlin',         // Germany - CET/CEST
@@ -626,7 +630,7 @@ export class TimezoneService {
       32: 'Europe/Brussels',       // Belgium - CET/CEST
       351: 'Europe/Lisbon',        // Portugal - WET/WEST
       353: 'Europe/Dublin',        // Ireland - GMT/IST
-      
+
       // Asia
       86: 'Asia/Shanghai',         // China - CST
       81: 'Asia/Tokyo',            // Japan - JST
@@ -643,17 +647,17 @@ export class TimezoneService {
       966: 'Asia/Riyadh',          // Saudi Arabia - AST
       972: 'Asia/Jerusalem',       // Israel - IST
       90: 'Europe/Istanbul',       // Turkey - TRT
-      
+
       // Oceania
       61: 'Australia/Sydney',      // Australia - AEST/AEDT
       64: 'Pacific/Auckland',      // New Zealand - NZST/NZDT
-      
+
       // Africa
       27: 'Africa/Johannesburg',   // South Africa - SAST
       234: 'Africa/Lagos',         // Nigeria - WAT
       20: 'Africa/Cairo',          // Egypt - EET
       212: 'Africa/Casablanca',    // Morocco - WET
-      
+
       // South America
       55: 'America/Sao_Paulo',     // Brazil - BRT/BRST
       54: 'America/Argentina/Buenos_Aires', // Argentina - ART
@@ -661,7 +665,7 @@ export class TimezoneService {
       57: 'America/Bogota',        // Colombia - COT
       51: 'America/Lima',          // Peru - PET
       58: 'America/Caracas',       // Venezuela - VET
-      
+
       // Central America
       506: 'America/Costa_Rica',   // Costa Rica - CST
       502: 'America/Guatemala',    // Guatemala - CST
@@ -669,23 +673,23 @@ export class TimezoneService {
       504: 'America/Tegucigalpa',  // Honduras - CST
       505: 'America/Managua',      // Nicaragua - CST
       507: 'America/Panama',       // Panama - EST
-      
+
       // Caribbean
       1809: 'America/Santo_Domingo', // Dominican Republic - AST
       1876: 'America/Jamaica',     // Jamaica - EST
       1246: 'America/Barbados',    // Barbados - AST
-      
+
       // Pacific
       679: 'Pacific/Fiji',         // Fiji - FJT
       675: 'Pacific/Port_Moresby', // Papua New Guinea - PGT
       680: 'Pacific/Palau',        // Palau - PWT
     };
-    
+
     const timezone = countryTimezoneMap[countryId];
     if (timezone) {
       return timezone;
     }
-    
+
     return 'UTC';
   }
 
@@ -695,13 +699,13 @@ export class TimezoneService {
    */
   formatTimezoneForDisplay(timezoneOffset: string | undefined | null): string {
     if (!timezoneOffset || timezoneOffset === 'undefined' || timezoneOffset === 'null') return 'N/A';
-    
+
     // Extract the offset part (e.g., "+5:30" from "+5:30 GMT")
     const offsetMatch = timezoneOffset.match(/^([+-]\d{1,2}:\d{2})\s*GMT$/);
     if (!offsetMatch) return timezoneOffset;
-    
+
     const offset = offsetMatch[1];
-    
+
     let normalizedOffset = offset;
     try {
       const sign = offset[0]; // '+' or '-'
@@ -714,10 +718,10 @@ export class TimezoneService {
     } catch {
       normalizedOffset = offset;
     }
-    
+
     // Map timezone offset to short form using switch statement to avoid duplicate keys
     let timezoneName = 'Local';
-    
+
     switch (normalizedOffset) {
       // Asia & Pacific
       case '+5:30': timezoneName = 'IST'; break;      // India Standard Time
@@ -731,7 +735,7 @@ export class TimezoneService {
       case '+11:00': timezoneName = 'AEDT'; break;    // Australian Eastern Daylight Time
       case '+12:00': timezoneName = 'NZST'; break;    // New Zealand Standard Time
       case '+13:00': timezoneName = 'NZDT'; break;    // New Zealand Daylight Time
-      
+
       // Europe & Africa
       case '+0:00': timezoneName = 'GMT'; break;       // Greenwich Mean Time
       case '+1:00': timezoneName = 'CET'; break;      // Central European Time
@@ -740,7 +744,7 @@ export class TimezoneService {
       case '+4:00': timezoneName = 'GST'; break;      // Gulf Standard Time
       case '+4:30': timezoneName = 'AFT'; break;      // Afghanistan Time
       case '+5:00': timezoneName = 'PKT'; break;      // Pakistan Standard Time
-      
+
       // North America - US Timezones
       case '-5:00': timezoneName = 'EST'; break;       // Eastern Standard Time
       case '-6:00': timezoneName = 'CST'; break;      // Central Standard Time
@@ -749,18 +753,18 @@ export class TimezoneService {
       case '-9:00': timezoneName = 'AKST'; break;     // Alaska Standard Time
       case '-10:00': timezoneName = 'HST'; break;     // Hawaii Standard Time
       case '-4:00': timezoneName = 'EDT'; break;      // Eastern Daylight Time
-      
+
       // North America - Canadian Timezones
       case '-3:30': timezoneName = 'NST'; break;      // Newfoundland Standard Time
       case '-2:30': timezoneName = 'NDT'; break;      // Newfoundland Daylight Time
       case '-3:00': timezoneName = 'ADT'; break;      // Atlantic Daylight Time
-      
+
       // South America
       case '-2:00': timezoneName = 'BRST'; break;     // Brazil Summer Time
-      
+
       default: timezoneName = 'Local'; break;
     }
-    
+
     return `${timezoneName} (UTC${normalizedOffset})`;
   }
 
@@ -785,12 +789,12 @@ export class TimezoneService {
    */
   getTimezoneOffsetByCountryId(countryId: number): string {
     const timezoneName = this.getTimezoneByCountryId(countryId);
-    
+
     // Hardcoded mapping for accurate timezone offsets (including DST)
     const timezoneOffsetMap: { [key: string]: string } = {
       // India - No DST, always +5:30
       'Asia/Kolkata': '+5:30 GMT',
-      
+
       // USA - DST varies by region
       'America/New_York': this.getCurrentUSOffset('America/New_York'),      // Eastern Time (EST/EDT)
       'America/Los_Angeles': this.getCurrentUSOffset('America/Los_Angeles'), // Pacific Time (PST/PDT)
@@ -799,7 +803,7 @@ export class TimezoneService {
       'America/Phoenix': '-7:00 GMT',                                       // Arizona (no DST)
       'America/Anchorage': this.getCurrentUSOffset('America/Anchorage'),     // Alaska Time (AKST/AKDT)
       'Pacific/Honolulu': '-10:00 GMT',                                     // Hawaii (no DST)
-      
+
       // Additional US timezones for better coverage
       'America/Detroit': this.getCurrentUSOffset('America/Detroit'),         // Eastern Time (EST/EDT) - Michigan
       'America/Indiana/Indianapolis': this.getCurrentUSOffset('America/Indiana/Indianapolis'), // Eastern Time (EST/EDT)
@@ -815,7 +819,7 @@ export class TimezoneService {
       'America/North_Dakota/Center': this.getCurrentUSOffset('America/North_Dakota/Center'),   // Central Time (CST/CDT)
       'America/North_Dakota/New_Salem': this.getCurrentUSOffset('America/North_Dakota/New_Salem'), // Central Time (CST/CDT)
       'America/North_Dakota/Beulah': this.getCurrentUSOffset('America/North_Dakota/Beulah'),   // Central Time (CST/CDT)
-      
+
       // Canada - DST varies by region
       'America/Toronto': this.getCurrentUSOffset('America/Toronto'),         // Eastern Time (EST/EDT)
       'America/Vancouver': this.getCurrentUSOffset('America/Vancouver'),     // Pacific Time (PST/PDT)
@@ -823,7 +827,7 @@ export class TimezoneService {
       'America/Winnipeg': this.getCurrentUSOffset('America/Winnipeg'),       // Central Time (CST/CDT)
       'America/Halifax': this.getCurrentUSOffset('America/Halifax'),         // Atlantic Time (AST/ADT)
       'America/St_Johns': this.getCurrentUSOffset('America/St_Johns'),       // Newfoundland Time (NST/NDT)
-      
+
       // Additional Canadian timezones for better coverage
       'America/Montreal': this.getCurrentUSOffset('America/Montreal'),       // Eastern Time (EST/EDT) - Quebec
       'America/Ottawa': this.getCurrentUSOffset('America/Ottawa'),           // Eastern Time (EST/EDT) - Ontario
@@ -831,7 +835,7 @@ export class TimezoneService {
       'America/Whitehorse': this.getCurrentUSOffset('America/Whitehorse'),   // Pacific Time (PST/PDT) - Yukon
       'America/Yellowknife': this.getCurrentUSOffset('America/Yellowknife'), // Mountain Time (MST/MDT) - Northwest Territories
       'America/Iqaluit': this.getCurrentUSOffset('America/Iqaluit'),         // Eastern Time (EST/EDT) - Nunavut
-      
+
       // Asia - No DST
       'Asia/Dhaka': '+6:00 GMT',
       'Asia/Shanghai': '+8:00 GMT',
@@ -844,7 +848,7 @@ export class TimezoneService {
       'Asia/Dubai': '+4:00 GMT',
       'Asia/Riyadh': '+3:00 GMT',
       'Asia/Jerusalem': '+2:00 GMT',
-      
+
       // Europe - DST varies by region
       'Europe/London': this.getCurrentEUOffset('Europe/London'),             // GMT/BST
       'Europe/Berlin': this.getCurrentEUOffset('Europe/Berlin'),             // CET/CEST
@@ -865,17 +869,17 @@ export class TimezoneService {
       'Europe/Lisbon': this.getCurrentEUOffset('Europe/Lisbon'),             // WET/WEST
       'Europe/Dublin': this.getCurrentEUOffset('Europe/Dublin'),             // GMT/IST
       'Europe/Istanbul': '+3:00 GMT',                                       // Turkey (no DST)
-      
+
       // Oceania - DST varies by region
       'Australia/Sydney': this.getCurrentAUOffset('Australia/Sydney'),       // AEST/AEDT
       'Pacific/Auckland': this.getCurrentAUOffset('Pacific/Auckland'),       // NZST/NZDT
-      
+
       // Africa - No DST
       'Africa/Johannesburg': '+2:00 GMT',
       'Africa/Lagos': '+1:00 GMT',
       'Africa/Cairo': '+2:00 GMT',
       'Africa/Casablanca': '+0:00 GMT',
-      
+
       // South America - DST varies by region
       'America/Sao_Paulo': this.getCurrentSAOffset('America/Sao_Paulo'),     // BRT/BRST
       'America/Argentina/Buenos_Aires': '-3:00 GMT',                         // Argentina (no DST)
@@ -883,7 +887,7 @@ export class TimezoneService {
       'America/Bogota': '-5:00 GMT',                                         // Colombia (no DST)
       'America/Lima': '-5:00 GMT',                                           // Peru (no DST)
       'America/Caracas': '-4:00 GMT',                                        // Venezuela (no DST)
-      
+
       // Central America - No DST
       'America/Costa_Rica': '-6:00 GMT',
       'America/Guatemala': '-6:00 GMT',
@@ -891,23 +895,23 @@ export class TimezoneService {
       'America/Tegucigalpa': '-6:00 GMT',
       'America/Managua': '-6:00 GMT',
       'America/Panama': '-5:00 GMT',
-      
+
       // Caribbean - No DST
       'America/Santo_Domingo': '-4:00 GMT',
       'America/Jamaica': '-5:00 GMT',
       'America/Barbados': '-4:00 GMT',
-      
+
       // Pacific - No DST
       'Pacific/Fiji': '+12:00 GMT',
       'Pacific/Port_Moresby': '+10:00 GMT',
       'Pacific/Palau': '+9:00 GMT'
     };
-    
+
     const offset = timezoneOffsetMap[timezoneName];
     if (offset) {
       return offset;
     }
-    
+
     return 'UTC';
   }
 
@@ -919,16 +923,16 @@ export class TimezoneService {
       const now = new Date();
       const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
       const target = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
-      
+
       const diffMs = target.getTime() - utc.getTime();
       const diffHours = diffMs / (1000 * 60 * 60);
-      
+
       const sign = diffHours >= 0 ? '+' : '-';
       const absHours = Math.abs(diffHours);
-      
+
       return `${sign}${Math.round(absHours)}:00 GMT`;
     } catch (error) {
-     return 'UTC';
+      return 'UTC';
     }
   }
 
@@ -940,13 +944,13 @@ export class TimezoneService {
       const now = new Date();
       const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
       const target = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
-      
+
       const diffMs = target.getTime() - utc.getTime();
       const diffHours = diffMs / (1000 * 60 * 60);
-      
+
       const sign = diffHours >= 0 ? '+' : '-';
       const absHours = Math.abs(diffHours);
-      
+
       return `${sign}${Math.round(absHours)}:00 GMT`;
     } catch (error) {
       return 'UTC';
@@ -961,13 +965,13 @@ export class TimezoneService {
       const now = new Date();
       const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
       const target = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
-      
+
       const diffMs = target.getTime() - utc.getTime();
       const diffHours = diffMs / (1000 * 60 * 60);
-      
+
       const sign = diffHours >= 0 ? '+' : '-';
       const absHours = Math.abs(diffHours);
-      
+
       return `${sign}${Math.round(absHours)}:00 GMT`;
     } catch (error) {
       return 'UTC';
@@ -982,13 +986,13 @@ export class TimezoneService {
       const now = new Date();
       const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
       const target = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
-      
+
       const diffMs = target.getTime() - utc.getTime();
       const diffHours = diffMs / (1000 * 60 * 60);
-      
+
       const sign = diffHours >= 0 ? '+' : '-';
       const absHours = Math.abs(diffHours);
-      
+
       return `${sign}${Math.round(absHours)}:00 GMT`;
     } catch (error) {
       return 'UTC';

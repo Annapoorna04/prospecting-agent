@@ -13,16 +13,16 @@ import { MsalService } from '@azure/msal-angular';
 import { EventMessage, EventType } from '@azure/msal-browser';
 import { CalendarHeaderBadge } from '../../../shared/components/calendar-new/calendar-new.component';
 import { EventInput } from '@fullcalendar/core';
-import moment from 'moment-timezone';
+import { DateTime } from 'luxon';
 
 type AvailabilitySlot = {
   email: string;
   availabilityView?: string;
-  busy?: Array<{ 
-    start?: string; 
-    end?: string; 
-    subject?: string; 
-    id?: string; 
+  busy?: Array<{
+    start?: string;
+    end?: string;
+    subject?: string;
+    id?: string;
     eventId?: string;
     isOutlookSlot?: boolean | string | number;
     interviewScheduleID?: number;
@@ -77,10 +77,10 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
   private calendarRangeStart?: string;
   private calendarRangeEnd?: string;
   private readonly outlookDisplayTimezone = 'Asia/Kolkata';
-  
+
   // Store UTC offset from availability service for time conversion
   utcOffset: string = '+00:00';
-  
+
   // Global timezone data for calendar component
   apiTimezoneData: { timeZoneName?: string; utcOffset?: string } = {};
   constructor(private loaderService: LoadingSpinnerService,
@@ -237,13 +237,13 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
           // Transform and set Outlook busy slots
           this.outlookBusyEvents = this.transformOutlookBusySlots(response ?? []);
           this.outlookAvailabilityEvents = this.transformOutlookAvailableSlots(response ?? []);
-          
+
           // Show Outlook slots only when data is received, but don't hide database availability
           const hasExternalData = (this.outlookAvailabilityEvents.length + this.outlookBusyEvents.length) > 0;
-          
+
           // Set to false to ensure database availability is always shown (normal flow)
           this.showOutlookAvailabilityOnly = false;
-          
+
           // Force change detection to update the calendar
           // Note: Outlook slots are read-only and don't interfere with database availability
           if (hasExternalData) {
@@ -278,14 +278,14 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
 
         const displayRange = this.formatOutlookDisplayRange(startIso, endIso);
 
-      
+
         const originalEventId = busy.id || busy.eventId;
         const generatedId = `outlook-busy-${slot.email}-${busy.start}-${busy.end}`;
-        
-        
+
+
         const isOutlookSlot = busy.isOutlookSlot === true || busy.isOutlookSlot === 'true' || busy.isOutlookSlot === 1;
         const eventSubject = isOutlookSlot && busy.subject ? busy.subject : 'Busy';
-        
+
         events.push({
           id: generatedId,
           title: eventSubject,
@@ -293,17 +293,17 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
           end: endIso,
           allDay: false,
           classNames: ['outlook-busy-slot'],
-          editable: false, 
-          startEditable: false, 
-          durationEditable: false, 
-          resourceEditable: false, 
-          display: 'block', 
+          editable: false,
+          startEditable: false,
+          durationEditable: false,
+          resourceEditable: false,
+          display: 'block',
           extendedProps: {
             subject: eventSubject,
             displayRange,
             isExternalBusy: true,
-            isReadOnly: true, 
-            originalEventId: originalEventId, 
+            isReadOnly: true,
+            originalEventId: originalEventId,
             email: slot.email,
             interviewScheduleID: busy.interviewScheduleID
           }
@@ -371,18 +371,23 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
 
     try {
       const offsetMinutes = this.getTimezoneOffsetMinutes();
-      const date = moment.utc(iso);
-      if (!date.isValid()) {
+      let date = DateTime.fromISO(iso, { zone: 'utc' });
+      if (!date.isValid) {
         return '';
       }
       const targetTimezone = this.determineOutlookDisplayTimezone();
       if (targetTimezone) {
-        date.tz(targetTimezone);
+        date = date.setZone(targetTimezone);
       } else if (!isNaN(offsetMinutes)) {
-        date.utcOffset(offsetMinutes);
+        const sign = offsetMinutes >= 0 ? '+' : '-';
+        const abs = Math.abs(offsetMinutes);
+        const h = Math.floor(abs / 60).toString().padStart(2, '0');
+        const m = (abs % 60).toString().padStart(2, '0');
+        const zoneStr = `UTC${sign}${h}:${m}`;
+        date = date.setZone(zoneStr);
       }
 
-      return date.format('HH:mm');
+      return date.toFormat('HH:mm');
     } catch {
       const fallback = new Date(iso);
       if (isNaN(fallback.getTime())) {
@@ -398,14 +403,14 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
   private formatOutlookDisplayRange(startIso: string, endIso: string): string {
     try {
       const timezone = this.determineOutlookDisplayTimezone() ?? 'Asia/Kolkata';
-      const start = moment.utc(startIso).tz(timezone);
-      const end = moment.utc(endIso).tz(timezone);
+      const start = DateTime.fromISO(startIso, { zone: 'utc' }).setZone(timezone);
+      const end = DateTime.fromISO(endIso, { zone: 'utc' }).setZone(timezone);
 
-      if (!start.isValid() || !end.isValid()) {
+      if (!start.isValid || !end.isValid) {
         return '';
       }
 
-      return `${start.format('HH:mm')} - ${end.format('HH:mm')} IST`;
+      return `${start.toFormat('HH:mm')} - ${end.toFormat('HH:mm')} IST`;
     } catch {
       return '';
     }
@@ -418,11 +423,11 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
 
     try {
       const normalizedInput = value.endsWith('Z') ? value : `${value}Z`;
-      const date = moment.utc(normalizedInput);
-      if (!date.isValid()) {
+      const date = DateTime.fromISO(normalizedInput, { zone: 'utc' });
+      if (!date.isValid) {
         return null;
       }
-      return date.toISOString();
+      return date.toISO();
     } catch {
       return null;
     }
@@ -500,23 +505,23 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
     this.availabilitySrvc.getAvailabilityByUser().subscribe({
       next: (data: any) => {
         this.fetchedData = data;
-        
-        
+
+
         // Assign utcOffset to component variable for use in setAvailability
         this.utcOffset = this.availabilitySrvc.currentUtcOffset || '+00:00';
-        
+
         // Ensure utcOffset is included in fetchedData for calendar component
         if (data && !data.utcOffset) {
           data.utcOffset = this.utcOffset;
           data.timeZoneName = this.availabilitySrvc.currentTiemZone;
         }
-        
+
         // Set global timezone data for calendar component
         this.apiTimezoneData = {
           timeZoneName: this.availabilitySrvc.currentTiemZone,
           utcOffset: this.utcOffset
         };
-        
+
         // Also set in service for consistency
         this.availabilitySrvc.setTimezoneFromApi(this.apiTimezoneData);
 
@@ -532,7 +537,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
           queryParamsHandling: 'merge'
         });
         this.loaderService.hideLoading();
-        
+
         // Auto-load Outlook availability after database availability is loaded
         if (this.isOutlookConnected) {
           setTimeout(() => {
@@ -556,7 +561,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
     this.currentActiveYear = e.year
     this.calendarRangeStart = e.start;
     this.calendarRangeEnd = e.end;
-    
+
     // Auto-load Outlook availability when calendar range changes
     if (this.isOutlookConnected) {
       // Small delay to ensure calendar is ready
@@ -574,7 +579,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
 
   onBack() {
     const hasQueryParams = this.activatedRoute.snapshot.queryParams['type'];
-    
+
     if (hasQueryParams) {
       // Go back twice: once to remove query params, once to go to previous page
       this.location.back();
@@ -599,9 +604,9 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
         if (this.isRescheduled) {
           this.setAvailabilityForReschedule(ev, mode)
         }
-       
+
         // Calendar is now the default view, no need to refresh weekly component
-        
+
         // Refresh the page after successful availability save
         setTimeout(() => {
           window.location.reload();
@@ -670,15 +675,15 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
         console.warn('Invalid local time provided:', localTime);
         return '00:00';
       }
-      
+
       // Check if utcOffset is available
       if (!this.utcOffset) {
         console.warn('No UTC offset available, returning original time');
         return localTime;
       }
-      
+
       let hourNum: number, minuteNum: number;
-      
+
       // Handle 12-hour format with AM/PM first
       if (localTime.includes('AM') || localTime.includes('PM')) {
         const match = localTime.match(/(\d+):(\d+) (AM|PM)/);
@@ -686,7 +691,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
           const [hours, minutes, period] = match.slice(1);
           hourNum = parseInt(hours);
           minuteNum = parseInt(minutes);
-          
+
           // Convert to 24-hour format
           if (period === 'PM' && hourNum < 12) {
             hourNum += 12;
@@ -703,7 +708,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
           const [hours, minutes] = localTime.split(':').map(Number);
           hourNum = hours;
           minuteNum = minutes;
-          
+
           if (isNaN(hourNum) || isNaN(minuteNum) || hourNum < 0 || hourNum > 23 || minuteNum < 0 || minuteNum > 59) {
             console.warn('Invalid 24-hour time format:', localTime);
             return localTime;
@@ -736,32 +741,32 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
       } else {
         offsetMinutes = this.utcOffset;
       }
-      
+
       // Calculate UTC time by subtracting the offset
       // Formula: UTC = local time - utcOffset
       let utcHour = hourNum - Math.floor(offsetMinutes / 60);
       let utcMinute = minuteNum - (offsetMinutes % 60);
-      
+
       // Handle negative minutes (borrow from hours)
       if (utcMinute < 0) {
         utcHour -= 1;
         utcMinute += 60;
       }
-      
+
       // Handle negative hours (wrap around to previous day)
       if (utcHour < 0) {
         utcHour += 24;
       }
-      
+
       // Handle hours >= 24 (wrap around to next day)
       if (utcHour >= 24) {
         utcHour -= 24;
       }
-      
+
       const utcTimeString = `${utcHour.toString().padStart(2, '0')}:${utcMinute.toString().padStart(2, '0')}`;
-      
+
       return utcTimeString;
-      
+
     } catch (error) {
       console.error('Error converting local time to UTC:', error);
       return localTime;
@@ -775,12 +780,12 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
    */
   convertAvailabilityToUTC(availabilityData: ISetAvailability): ISetAvailability {
     const convertedData = { ...availabilityData };
-    
+
     // Skip conversion if data is already converted to UTC
     if (availabilityData.dataChangedToUtc) {
       return convertedData;
     }
-    
+
     // Convert date-wise availability times to UTC
     if (convertedData.userAvailabilityDateTime && convertedData.userAvailabilityDateTime.length > 0) {
       convertedData.userAvailabilityDateTime = convertedData.userAvailabilityDateTime.map((dateItem: any) => {
@@ -790,7 +795,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
               // Convert local times to UTC
               const utcStartTime = this.convertLocalTimeToUTC(timeSlot.startTime);
               const utcEndTime = this.convertLocalTimeToUTC(timeSlot.endTime);
-              
+
               return {
                 ...timeSlot,
                 startTime: utcStartTime,
@@ -799,7 +804,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
             }
             return timeSlot;
           });
-          
+
           return {
             ...dateItem,
             availabilityTimeDTO: utcTimeSlots
@@ -817,7 +822,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
             if (timeSlot.startTime && timeSlot.endTime) {
               // Convert local times to UTC (using a reference date)
               const utcStartTime = this.convertLocalTimeToUTC(timeSlot.startTime);
-              const utcEndTime = this.convertLocalTimeToUTC(timeSlot.endTime);  
+              const utcEndTime = this.convertLocalTimeToUTC(timeSlot.endTime);
               return {
                 ...timeSlot,
                 startTime: utcStartTime,
@@ -826,7 +831,7 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
             }
             return timeSlot;
           });
-          
+
           return {
             ...dayItem,
             availabilityTimeDTO: utcTimeSlots

@@ -12,6 +12,7 @@ import { loadMasterDataAction } from '../../../core/store/master-data/master-dat
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CommonService } from '../../../shared/services/common.service';
 import { Subscription } from 'rxjs';
+import { DateTime } from 'luxon';
 
 @Component({
   selector: 'hb-candidate-jobs',
@@ -22,7 +23,7 @@ export class CandidateJobsComponent {
   // Constants
   readonly MIN_SALARY = 0;
   readonly MAX_SALARY = 100000;
-  
+
   cities!: ICity[];
   jobs: any;
   countries!: ICountry[];
@@ -39,7 +40,7 @@ export class CandidateJobsComponent {
   searchJobResponse!: SearchJobResponse;
   pageOffSet!: number;
   isSortByNew!: boolean;
-  
+
   // Additional properties for AI job matches functionality
   loading: boolean = false;
   locationSearchQuery: string = '';
@@ -51,14 +52,14 @@ export class CandidateJobsComponent {
   selectedPostedTime: string = 'month';
   sortBy: string = 'matchPercentage';
   sortOrder: string = 'desc';
-  
+
   // New filter properties
   activeTab: string = 'all';
   selectedSortBy: string = 'ascending-date';
   experienceRange: [number, number] = [0, 30];
   selectedJobTypes: number[] = [];
   selectedWorkModes: number[] = [];
-  
+
   // Master data properties
   masterData: any;
   jobTypes: any[] = [];
@@ -113,7 +114,7 @@ export class CandidateJobsComponent {
         this.cities = masterData.cities || [];
         this.filteredCities = this.cities.slice(0, 10); // Show first 10 cities initially
         this.jobTypes = masterData.jobTypes || [];
-        
+
         // Salary range is already initialized in property declarations
       }
     });
@@ -127,7 +128,7 @@ export class CandidateJobsComponent {
     this.selectedJob = null;
     this.salaryRange = [0, 100];
     this.clonedSalaryRange = this.salaryRange,
-    this.experienceRange = [0, 30];
+      this.experienceRange = [0, 30];
     this.countries = this.candidateService.getCountries();
 
     this.jobSearcherPayload = {
@@ -155,19 +156,19 @@ export class CandidateJobsComponent {
     if (isPlatformBrowser(this.platformId)) {
       const filterForm = localStorage.getItem("candidate-jobs-filter");
       const salaryRange = localStorage.getItem("candidate-jobs-salaryRange-filter");
-      if(filterForm){
+      if (filterForm) {
         this.jobSearcherPayload = JSON.parse(filterForm);
         this.displayMaxExperience = this.jobSearcherPayload.maxExp;
         this.displayMinExperience = this.jobSearcherPayload.minExp;
         this.searchValue = this.jobSearcherPayload.searchParam;
         this.selectedCountry = this.jobSearcherPayload.countryID;
-        
+
         // Sync selectedLocations with loaded filter
         if (this.jobSearcherPayload.cityID && Array.isArray(this.jobSearcherPayload.cityID)) {
           this.selectedLocations = this.jobSearcherPayload.cityID.map((id: number | string) => Number(id));
         }
       }
-      if(salaryRange){
+      if (salaryRange) {
         this.salaryRange = JSON.parse(salaryRange);
       }
     }
@@ -175,10 +176,10 @@ export class CandidateJobsComponent {
 
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
-      this.handleNavigation(event.url);
+        this.handleNavigation(event.url);
       }
     });
-    
+
     // Listen for search events from header navbar
     if (isPlatformBrowser(this.platformId)) {
       window.addEventListener('jobSearch', this.handleJobSearchEvent);
@@ -197,7 +198,7 @@ export class CandidateJobsComponent {
     // this.salaryRange = this.clonedSalaryRange 
     const maxSalary = this.searchJobResponse.data.maxSalary;
     this.displayMinSalary = Math.ceil(this.salaryRange[0] / 100 * maxSalary);
-    if(this.salaryRange[1] == this.searchJobResponse.data.maxSalary){
+    if (this.salaryRange[1] == this.searchJobResponse.data.maxSalary) {
       this.displayMaxSalary = Math.ceil(maxSalary)
     } else {
       this.displayMaxSalary = Math.ceil(this.salaryRange[1] / 100 * maxSalary);
@@ -205,7 +206,7 @@ export class CandidateJobsComponent {
     // if (this.salaryRange[1] === 100) {
     //   this.jobSearcherPayload.maxSalary = null;
     // } else {
-      // }
+    // }
     this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
     this.jobSearcherPayload.minSalary = this.displayMinSalary;
   }
@@ -255,7 +256,7 @@ export class CandidateJobsComponent {
   onSearch(isManual: boolean) {
     this.loaderService.showLoading()
     this.loading = true;
-    
+
     // Update job searcher payload with current filter values
     this.jobSearcherPayload = {
       ...this.jobSearcherPayload,
@@ -273,17 +274,17 @@ export class CandidateJobsComponent {
       userID: this.candidateService.getUserID(),
       searchParam: this.searchValue ? this.searchValue : ''
     };
-    
+
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem("candidate-jobs-filter",JSON.stringify(this.jobSearcherPayload));
-      localStorage.setItem("candidate-jobs-salaryRange-filter",JSON.stringify(this.salaryRange));
+      localStorage.setItem("candidate-jobs-filter", JSON.stringify(this.jobSearcherPayload));
+      localStorage.setItem("candidate-jobs-salaryRange-filter", JSON.stringify(this.salaryRange));
     }
-    
+
     // Safely clone salaryRange with fallback
     this.clonedSalaryRange = this.salaryRange ? JSON.parse(JSON.stringify(this.salaryRange)) : [this.MIN_SALARY, this.MAX_SALARY];
-    
+
     console.log('Job Search Screen Payload:', this.jobSearcherPayload);
-    
+
     if (this.clientPage) {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
@@ -292,7 +293,7 @@ export class CandidateJobsComponent {
           this.salaryRange = this.clonedSalaryRange;
           this.configureSalaryRange();
           this.loaderService.hideLoading();
-          
+
           // Apply client-side location filtering
           this.applyLocationFilter();
         },
@@ -305,18 +306,18 @@ export class CandidateJobsComponent {
         next: (res: SearchJobResponse) => {
           console.log('Job Search Screen API Response:', res);
           console.log('Total jobs received:', res?.data?.searchJobDataList?.length);
-          console.log('First 3 jobs:', res?.data?.searchJobDataList?.slice(0, 3).map(j => ({ 
-            title: j.title, 
+          console.log('First 3 jobs:', res?.data?.searchJobDataList?.slice(0, 3).map(j => ({
+            title: j.title,
             postedDate: j.postedDate,
-            jobPostID: j.jobPostID 
+            jobPostID: j.jobPostID
           })));
-          
+
           this.searchJobResponse = res;
           this.loading = false;
           this.salaryRange = this.clonedSalaryRange;
           this.configureSalaryRange();
           this.loaderService.hideLoading();
-          
+
           // Apply client-side location filtering
           this.applyLocationFilter();
         },
@@ -336,22 +337,22 @@ export class CandidateJobsComponent {
         const city = this.cities.find(c => c.cityID === cityId);
         return city?.cityName?.toLowerCase();
       }).filter(name => name);
-      
+
       // Filter jobs to only include those from selected cities
       const filteredJobs = this.searchJobResponse.data.searchJobDataList.filter(job => {
         if (!job.location || job.location.length === 0) {
           return false;
         }
-        
+
         // Check if any job location matches any selected city name
         const jobLocationNames = job.location.map(loc => loc.toLowerCase());
-        return jobLocationNames.some(jobLocation => 
-          selectedCityNames.some(selectedCity => 
+        return jobLocationNames.some(jobLocation =>
+          selectedCityNames.some(selectedCity =>
             selectedCity && (jobLocation.includes(selectedCity) || selectedCity.includes(jobLocation))
           )
         );
       });
-      
+
       // Update the response with filtered jobs
       this.searchJobResponse.data.searchJobDataList = filteredJobs;
       this.searchJobResponse.data.totalRecords = filteredJobs.length;
@@ -359,21 +360,21 @@ export class CandidateJobsComponent {
   }
 
   onerror(err: any): void {
-    if(isPlatformBrowser(this.platformId)){
-    this.loaderService.hideLoading();
-    let errorSummary = 'Error Occurred';
-    let errorDetail = 'An unexpected error occurred. Please try again later.';
-    if (err?.error?.message) {
-      errorSummary = 'Error';
-      errorDetail = err.error.message;
+    if (isPlatformBrowser(this.platformId)) {
+      this.loaderService.hideLoading();
+      let errorSummary = 'Error Occurred';
+      let errorDetail = 'An unexpected error occurred. Please try again later.';
+      if (err?.error?.message) {
+        errorSummary = 'Error';
+        errorDetail = err.error.message;
+      }
+      this.toastService.add({
+        severity: 'error',
+        summary: errorSummary,
+        detail: errorDetail,
+        life: 2500
+      });
     }
-    this.toastService.add({
-      severity: 'error',
-      summary: errorSummary,
-      detail: errorDetail,
-      life: 2500
-    });
-  }
   }
   validateParams(): string {
     if (!this.selectedCountry) {
@@ -407,7 +408,7 @@ export class CandidateJobsComponent {
     checkboxes.forEach((checkbox: HTMLInputElement) => {
       checkbox.checked = false;
     });
-    
+
     // Reset all filter values
     this.searchValue = ''
     this.selectedLocations = [];
@@ -418,21 +419,21 @@ export class CandidateJobsComponent {
     this.maxSalary = this.MAX_SALARY;
     this.locationSearchQuery = '';
     this.filteredCities = this.cities.slice(0, 10);
-    
+
     this.jobSearcherPayload.modeOfWork = [];
     this.jobSearcherPayload.jobTypeID = [];
     this.selectedCountry = this.clientPage ? null : this.candidateService.getCountryID();
     this.salaryRange = [0, 100];
     localStorage.removeItem('candidate-jobs-filter');
     localStorage.removeItem('candidate-jobs-salaryRange-filter');
-    
+
     this.toastService.add({
       severity: 'success',
       summary: 'Clear Filter',
       detail: 'Filters are cleared.',
       life: 2000
     });
-    
+
     // Reload jobs with cleared filters
     this.onSearch(true);
   }
@@ -442,7 +443,7 @@ export class CandidateJobsComponent {
     this.onSearch(true);
   }
 
-  search(event: any){
+  search(event: any) {
     this.candidateService.jobsuggestions(event.query).subscribe({
       next: (res: any) => {
         this.suggestions = res.data;
@@ -522,18 +523,18 @@ export class CandidateJobsComponent {
       localStorage.removeItem('candidate-jobs-filter');
       localStorage.removeItem('candidate-jobs-salaryRange-filter');
     }
-}
+  }
 
   ngOnDestroy(): void {
-    if(isPlatformBrowser(this.platformId)){
+    if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem('candidate-jobs-filter');
       localStorage.removeItem('candidate-jobs-salaryRange-filter');
-      
+
       // Clean up event listener
       window.removeEventListener('jobSearch', this.handleJobSearchEvent);
     }
   }
-  
+
   private handleJobSearchEvent = (event: any) => {
     this.searchValue = event.detail.searchValue;
     this.onSearch(true);
@@ -547,7 +548,7 @@ export class CandidateJobsComponent {
   onLocationSearch(event: any): void {
     const query = event.target.value.toLowerCase();
     if (query.length > 0) {
-      this.filteredCities = this.cities.filter(city => 
+      this.filteredCities = this.cities.filter(city =>
         city.cityName.toLowerCase().includes(query)
       ).slice(0, 10);
     } else {
@@ -617,7 +618,7 @@ export class CandidateJobsComponent {
   switchTab(tab: string): void {
     this.activeTab = tab;
     this.loaderService.showLoading();
-    
+
     if (tab === 'applied') {
       this.loadAppliedJobs();
     } else if (tab === 'saved') {
@@ -635,7 +636,7 @@ export class CandidateJobsComponent {
       startDate: null,
       endDate: null
     };
-    
+
     this.candidateService.getAppliedJobs(payload).subscribe({
       next: (res: SearchJobResponse) => {
         this.searchJobResponse = res;
@@ -729,35 +730,34 @@ export class CandidateJobsComponent {
   // Helper methods for job card display
   formatPostedDate(postedDate: string | undefined): string {
     if (!postedDate) return 'Recently posted';
-    const moment = require('moment');
-    return moment(postedDate).fromNow();
+    return (typeof postedDate === 'string' ? DateTime.fromISO(postedDate).toRelative() : DateTime.fromJSDate(postedDate as unknown as Date).toRelative()) || 'Recently posted';
   }
 
   formatSalary(compensation: number | undefined, payScalePeriod: number | undefined): string {
     if (!compensation) return 'Salary not specified';
-    
+
     const formattedAmount = `$${compensation.toLocaleString()}`;
-    
+
     const periodMap: { [key: number]: string } = {
       1: 'per hour',
       2: 'per day',
       3: 'per month',
       4: 'per year'
     };
-    
+
     const period = payScalePeriod ? periodMap[payScalePeriod] || '' : '';
     return period ? `${formattedAmount} ${period}` : formattedAmount;
   }
 
   getModeOfWorkLabel(modeOfWork: number | undefined): string {
     if (!modeOfWork) return 'Mode not specified';
-    
+
     const modeMap: { [key: number]: string } = {
       1: 'On-site',
       2: 'Remote',
       3: 'Hybrid'
     };
-    
+
     return modeMap[modeOfWork] || 'Mode not specified';
   }
 
@@ -767,9 +767,9 @@ export class CandidateJobsComponent {
 
   getCompanyInitials(companyName: string | undefined): string {
     if (!companyName) return '?';
-    
+
     const words = companyName.trim().split(/\s+/);
-    
+
     if (words.length === 1) {
       return companyName.substring(0, 2).toUpperCase();
     } else {
@@ -780,7 +780,7 @@ export class CandidateJobsComponent {
   getCompanyInitialsAvatar(companyName: string | undefined): string {
     const initials = this.getCompanyInitials(companyName);
     const backgroundColor = this.getColorFromString(companyName);
-    
+
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
         <rect width="48" height="48" fill="${backgroundColor}" rx="6"/>
@@ -790,23 +790,23 @@ export class CandidateJobsComponent {
         </text>
       </svg>
     `;
-    
+
     return 'data:image/svg+xml;base64,' + btoa(svg);
   }
 
   getColorFromString(str: string | undefined): string {
     if (!str) return '#6366f1';
-    
+
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
-    
+
     const colors = [
       '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6',
       '#06b6d4', '#f97316', '#84cc16', '#a855f7', '#14b8a6', '#f43f5e'
     ];
-    
+
     return colors[Math.abs(hash) % colors.length];
   }
 
@@ -839,7 +839,7 @@ export class CandidateJobsComponent {
 
   saveJob(job: any): void {
     const newSavedState = !job.isSaved;
-    
+
     const payload = {
       userID: this.candidateService.getUserID(),
       jobPostID: job.jobPostID,

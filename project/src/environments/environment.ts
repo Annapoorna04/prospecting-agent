@@ -1,11 +1,11 @@
 export const environment = {
   production: false,
   // apiUrl: 'https://localhost:7193/api',
-   //aggBaseUrl: 'https://localhost:7193/api',
+  //aggBaseUrl: 'https://localhost:7193/api',
   // apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
   // aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
   apiUrl: 'https://aggregatordev.hiperbrains.com/api',
-   aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
+  aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',
   tokenHeaderKeyNode: 'x-access-token',
@@ -33,14 +33,15 @@ export const environment = {
     clientId: 'b86a6136-fdff-4e22-b8ff-4fc914e8f23a',
     authority: 'https://login.microsoftonline.com/d88524c5-2999-4aac-a82a-115ca2a19ad5',
     redirectUri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200',
-    scopes: [ 'User.Read', 'Calendars.ReadWrite' ]
+    scopes: ['User.Read', 'Calendars.ReadWrite']
   },
   googleAuth: {
     clientId: '155950413276-q99070ro748cbfb2o3b4g996iu6jptcs.apps.googleusercontent.com',
     redirectUri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200',
-    scopes: [ 'https://www.googleapis.com/auth/calendar', 'https://www.googleapis.com/auth/calendar.events' ]
+    scopes: ['https://www.googleapis.com/auth/calendar', 'https://www.googleapis.com/auth/calendar.events']
   },
   calendarApi: {
     baseUrl: 'https://aggregatordev.hiperbrains.com/api/calendar'
-  }
+  },
+  openaiApiKey: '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' // Replace with actual key
 };

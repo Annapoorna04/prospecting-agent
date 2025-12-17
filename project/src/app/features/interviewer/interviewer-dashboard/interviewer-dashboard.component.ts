@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { RRule, RRuleSet } from 'rrule';
-import moment from 'moment';
+import { DateTime } from 'luxon';
 import { MessageService } from 'primeng/api';
 import { CandidateService } from '../../candidate/candidate.service';
 import { CommonService } from '../../../shared/services/common.service';
@@ -26,8 +26,8 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 })
 export class InterviewerDashboardComponent implements OnInit {
   @ViewChild("op") poverlayPanel !: OverlayPanel;
-  availabilityDates = [ '2024-06-24', '2024-06-20' ];
-  scheduleDates = [ '2024-06-27', '2024-06-22' ];
+  availabilityDates = ['2024-06-24', '2024-06-20'];
+  scheduleDates = ['2024-06-27', '2024-06-22'];
   images = {
     oi: `/assets/app-images/oi-2.png`,
     pi: `/assets/app-images/pi.png`,
@@ -159,7 +159,7 @@ export class InterviewerDashboardComponent implements OnInit {
   }
   calendarOptions: CalendarOptions = {
     initialView: 'dayGridMonth',
-    plugins: [ dayGridPlugin ]
+    plugins: [dayGridPlugin]
   };
 
   onChangeEndDate(e: any) {
@@ -190,29 +190,29 @@ export class InterviewerDashboardComponent implements OnInit {
                   const img = new Image();
                   img.src = url;
                   img.onload = () => {
-                    x[ 'profileLink' ] = url
+                    x['profileLink'] = url
                   }
 
                   img.onerror = () => {
                     URL.revokeObjectURL(url);
                     const nameParts = x?.jobSeekerName.trim().split(' ');
-                    const firstInitial = nameParts[ 0 ][ 0 ];
-                    const lastInitial = nameParts[ nameParts.length - 1 ][ 0 ];
-                    x[ 'profileInitials' ] = (firstInitial + lastInitial).toUpperCase();
+                    const firstInitial = nameParts[0][0];
+                    const lastInitial = nameParts[nameParts.length - 1][0];
+                    x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
                   }
                 },
                 error: (err) => {
                   const nameParts = x?.jobSeekerName.trim().split(' ');
-                  const firstInitial = nameParts[ 0 ][ 0 ];
-                  const lastInitial = nameParts[ nameParts.length - 1 ][ 0 ];
-                  x[ 'profileInitials' ] = (firstInitial + lastInitial).toUpperCase();
+                  const firstInitial = nameParts[0][0];
+                  const lastInitial = nameParts[nameParts.length - 1][0];
+                  x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
                 }
               })
             } else {
               const nameParts = x?.jobSeekerName.trim().split(' ');
-              const firstInitial = nameParts[ 0 ][ 0 ];
-              const lastInitial = nameParts[ nameParts.length - 1 ][ 0 ];
-              x[ 'profileInitials' ] = (firstInitial + lastInitial).toUpperCase();
+              const firstInitial = nameParts[0][0];
+              const lastInitial = nameParts[nameParts.length - 1][0];
+              x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
             }
           })
         }
@@ -256,25 +256,25 @@ export class InterviewerDashboardComponent implements OnInit {
 
   onCardClick(type: string) {
     if (type === 'schedule') {
-      this.router.navigate([ `/interviewer/interviews` ], {
+      this.router.navigate([`/interviewer/interviews`], {
         queryParams: {
           interviewStatus: 'InterviewScheduled',
         },
       })
     } else if (type === 'completed') {
-      this.router.navigate([ `/interviewer/interviews` ], {
+      this.router.navigate([`/interviewer/interviews`], {
         queryParams: {
           interviewStatus: 'InterviewCompleted',
         },
       })
     } else if (type === 'pending') {
-      this.router.navigate([ `/interviewer/interviews` ], {
+      this.router.navigate([`/interviewer/interviews`], {
         queryParams: {
           interviewStatus: 'FeedbackRemaining',
         },
       })
     } else if (type === 'cancelled') {
-      this.router.navigate([ `/interviewer/interviews` ], {
+      this.router.navigate([`/interviewer/interviews`], {
         queryParams: {
           interviewStatus: 'Cancelled',
         },
@@ -343,20 +343,20 @@ export class InterviewerDashboardComponent implements OnInit {
     let initialAvailibilityData: any = data.data;
     let currentMonth = month ? month : Date.now()
 
-    const startOfMonth = moment(new Date(currentMonth)).startOf('month').format('YYYY-MM-DD hh:mm');
-    const endOfMonth = moment(new Date(currentMonth)).endOf('month').format('YYYY-MM-DD hh:mm');
+    const startOfMonth = DateTime.fromJSDate(new Date(currentMonth)).startOf('month').toFormat('yyyy-MM-dd HH:mm');
+    const endOfMonth = DateTime.fromJSDate(new Date(currentMonth)).endOf('month').toFormat('yyyy-MM-dd HH:mm');
 
     const rangeStartUTC = new Date(new Date(startOfMonth).toISOString());
     const rangeEndUTC = new Date(new Date(endOfMonth).toISOString());
     let availibilityRange: any = [];
 
     initialAvailibilityData?.userAvailabilityDayTime.forEach((avail: any) => {
-      let ruleDay = this.dayMap[ avail.day ];
+      let ruleDay = this.dayMap[avail.day];
       const rruleset = new RRuleSet();
 
       rruleset.rrule(new RRule({
         freq: RRule.WEEKLY,
-        byweekday: [ ruleDay ],
+        byweekday: [ruleDay],
         dtstart: new Date(Date.UTC(
           new Date(startOfMonth).getFullYear(),
           new Date(startOfMonth).getMonth(),
@@ -437,9 +437,9 @@ export class InterviewerDashboardComponent implements OnInit {
         })
 
         if (isInterviewScheduledcount > 0) {
-          this.scheduleDates.push(e?.date.split('T')[ 0 ])
+          this.scheduleDates.push(e?.date.split('T')[0])
         } else {
-          this.availabilityDates.push(e?.date.split('T')[ 0 ])
+          this.availabilityDates.push(e?.date.split('T')[0])
         }
       }
     })
@@ -514,9 +514,9 @@ export class InterviewerDashboardComponent implements OnInit {
   navigateToInterview(status: string): void {
 
     if (status) {
-      this.router.navigate([ '/interviewer/interviews' ], { queryParams: { status: status } });
+      this.router.navigate(['/interviewer/interviews'], { queryParams: { status: status } });
     } else {
-      this.router.navigate([ '/interviewer/interviews' ]);
+      this.router.navigate(['/interviewer/interviews']);
     }
   }
 

@@ -1,0 +1,32 @@
+<div class="settings-container">
+    <div class="settings-header">
+        <h3>Chatbot Settings</h3>
+        <button class="close-btn" (click)="close()">
+            <i class="pi pi-times"></i>
+        </button>
+    </div>
+
+    <div class="settings-section">
+        <h4>Navigation Targets</h4>
+        <div class="card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Label</th>
+                        <th>Route</th>
+                        <th>Keywords</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let target of targets">
+                        <td>{{target.id}}</td>
+                        <td>{{target.label}}</td>
+                        <td>{{target.route}}</td>
+                        <td>{{target.keywords.join(', ')}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
