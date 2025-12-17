@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CompanyService } from '../services/company.service';
 import { environment } from '../../../../environments/environment';
 import { MessageService } from 'primeng/api';
 import { UserService } from '../../../shared/services/user.service';
+import { ViewCompanyProfileComponent } from '../view-company-profile/view-company-profile.component';
 
 @Component({
   selector: 'hb-company-management',
@@ -11,6 +12,7 @@ import { UserService } from '../../../shared/services/user.service';
 })
 export class CompanyManagementComponent implements OnInit {
   activeTab: string = 'company-profile';
+  @ViewChild('viewCompanyProfile') viewCompanyProfileComponent!: ViewCompanyProfileComponent;
 
   // Cached privilege checks - evaluated once to avoid repeated localStorage reads
   hasAccessBilling: boolean = false;
@@ -129,5 +131,22 @@ export class CompanyManagementComponent implements OnInit {
       this.canAccessUserManagement() ||
       this.canAccessCompanyProfile() ||
       this.canAccessAppsIntegration();
+  }
+
+  onSaveCompanyProfile() {
+    if (this.viewCompanyProfileComponent) {
+      this.viewCompanyProfileComponent.onSave();
+    }
+  }
+
+  isSaveButtonDisabled(): boolean {
+    if (this.viewCompanyProfileComponent) {
+      return this.viewCompanyProfileComponent.disableSaveButton();
+    }
+    return true;
+  }
+
+  isSaveButtonEnabled(): boolean {
+    return !this.isSaveButtonDisabled();
   }
 }

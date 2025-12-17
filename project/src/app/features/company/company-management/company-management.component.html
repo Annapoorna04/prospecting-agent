@@ -71,7 +71,7 @@
     <!-- Company Profile Tab -->
     <div *ngIf="isActiveTab('company-profile') && canAccessCompanyProfile()" class="tab-panel">
       <div class="content-placeholder">
-        <hb-view-company-profile></hb-view-company-profile>
+        <hb-view-company-profile #viewCompanyProfile></hb-view-company-profile>
       </div>
     </div>
 
@@ -82,4 +82,11 @@
   </div>
 </div>
 
-<hb-email-footer></hb-email-footer>
+<div *ngIf="isActiveTab('company-profile') && canAccessCompanyProfile() && isSaveButtonEnabled()" class="combined-footer">
+  <div class="footer-actions">
+    <button type="submit" class="btn btn-success" id="save-profile-btn" 
+            (click)="onSaveCompanyProfile()">Save</button>
+  </div>
+  <hb-email-footer></hb-email-footer>
+</div>
+<hb-email-footer *ngIf="!isActiveTab('company-profile') || !canAccessCompanyProfile() || !isSaveButtonEnabled()"></hb-email-footer>
