@@ -27,7 +27,7 @@ export const environment = {
   },
   microsoftAuth: {
     clientId: 'b86a6136-fdff-4e22-b8ff-4fc914e8f23a',
-    authority: 'https://login.microsoftonline.com/d88524c5-2999-4aac-a82a-115ca2a19ad5',
+    authority: 'https://login.microsoftonline.com/organizations',
     redirectUri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200',
     scopes: ['User.Read', 'Calendars.ReadWrite']
   },
