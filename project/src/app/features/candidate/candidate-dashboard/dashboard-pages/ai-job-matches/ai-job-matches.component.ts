@@ -53,7 +53,12 @@ export class AiJobMatchesComponent implements OnInit {
         const response: any = await firstValueFrom(this.candidateService.searchBestMatchWithCache(payload));
         if (response?.success && response?.data?.searchJobDataList) {
           totalPages = response?.data?.totalPages || totalPages || 1;
-          const pageJobs = (response.data.searchJobDataList as any[]).filter(j => !j.isApplied);
+          // Filter out applied jobs, but check both API response and locally applied jobs
+          const pageJobs = (response.data.searchJobDataList as any[]).filter(j => {
+            // Don't filter out if it's locally applied (preserve it to show "Applied" button)
+            // Only filter out if API says it's applied AND it's not in our local tracking
+            return !(j.isApplied && !this.candidateService.isJobLocallyApplied(j.jobPostID));
+          });
           collected.push(...pageJobs);
         }
       } catch (err) {
@@ -81,7 +86,8 @@ export class AiJobMatchesComponent implements OnInit {
       moreSkillsCount: job.jobSkills ? job.jobSkills.length - 3 : 0,
       matchPercentage: Math.round(job.matchPercentage || 0),
       isSaved: job.isSaved || false,
-      isApplied: job.isApplied || false,
+      // Preserve locally applied state even if API returns stale data
+      isApplied: this.candidateService.isJobLocallyApplied(job.jobPostID) || job.isApplied || false,
       companyLogoUrl: this.getCompanyLogoUrl(job.companyName),
       jobTypeLabel: job.jobType,
       rounds: job.rounds,
@@ -317,6 +323,7 @@ export class AiJobMatchesComponent implements OnInit {
     this.candidateService.applyJob(payload).subscribe({
       next: (response) => {
         this.applyingJobIds.delete(job.jobPostID);
+        // Job is tracked in service (applied in applyJob method)
         job.isApplied = true;
         job.jobAppliedID = response.jobAppliedID;
         console.log('Applied to job successfully');
