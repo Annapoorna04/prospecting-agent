@@ -24,6 +24,9 @@ export class CandidateService {
     // Best-match cache (per user + filters + page)
     private bestMatchCache = new Map<string, { expiresAt: number; response: SearchJobResponse }>();
     private readonly BEST_MATCH_TTL_MS = 600000; // 10 minutes
+    
+    // Track locally applied jobs to preserve state across component recreations
+    private locallyAppliedJobIds = new Set<number>();
 
     weekDays = [
         { name: 'Monday', code: 'MON', value: 0 },
@@ -221,8 +224,29 @@ export class CandidateService {
     applyJob(jobStatus: JobStatus): Observable<JobStatus> {
         const url = `${environment.aggBaseUrl}/Candidate/createcandidatejobapplied`;
         return this.http.post<any>(url, jobStatus).pipe(
-            map(res => res.data)
+            map(res => {
+                // Track this job as locally applied to preserve state across component recreations
+                if (res?.data?.jobAppliedID && jobStatus.jobPostID) {
+                    this.locallyAppliedJobIds.add(jobStatus.jobPostID);
+                }
+                return res.data;
+            })
         );
+    }
+
+    /**
+     * Check if a job was applied locally (in this session)
+     * This helps preserve applied state even when API returns stale cached data
+     */
+    isJobLocallyApplied(jobPostID: number): boolean {
+        return this.locallyAppliedJobIds.has(jobPostID);
+    }
+
+    /**
+     * Clear locally applied jobs (useful for logout or session reset)
+     */
+    clearLocallyAppliedJobs(): void {
+        this.locallyAppliedJobIds.clear();
     }
     saveJob(jobStatus: JobStatus): Observable<any> {
         const url = `${environment.aggBaseUrl}/Candidate/createcandidatesavedjob`;
