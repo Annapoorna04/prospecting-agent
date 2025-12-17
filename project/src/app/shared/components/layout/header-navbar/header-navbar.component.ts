@@ -309,6 +309,15 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       this.setCompanyLogo();
     });
 
+    // Ensure company logo loads on initial login - try multiple times to handle timing issues
+    if (isPlatformBrowser(this.platformId)) {
+      setTimeout(() => {
+        this.ensureCompanyLogoLoaded();
+      }, 300);
+      setTimeout(() => {
+        this.ensureCompanyLogoLoaded();
+      }, 1000);
+    }
   }
 
   @HostListener('window:resize', [ '$event' ])
@@ -889,29 +898,96 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     this.showCompanyInitials = true;
     this.validCompanyLogo = false;
     
-    if (loginData?.companyID && loginData?.companyLogoPath) {
-      this.commonService.getFiles(loginData.companyLogoPath).subscribe({
-        next: (res: Blob) => {
-          const url = URL.createObjectURL(res);
-          const img = new Image();
-          img.src = url;
-          img.onload = () => {
-            this.companyLogoUrl = url;
-            this.validCompanyLogo = true;
-            this.showCompanyInitials = false;
-          };
-          img.onerror = () => {
-            this.showCompanyInitials = true;
-            this.validCompanyLogo = false;
-            URL.revokeObjectURL(url);
-          };
-        },
-        error: (err) => {
+    if (loginData?.companyID) {
+      // Always try to load from localStorage first (fast path)
+      if (loginData?.companyLogoPath) {
+        this.loadCompanyLogoFromPath(loginData.companyLogoPath);
+      } else {
+        this.fetchAndLoadCompanyLogo(loginData.companyID);
+      }
+    }
+  }
+
+  private ensureCompanyLogoLoaded(): void {
+    const loginData: any = this.userService.getLoginData();
+    
+    if (loginData?.companyID) {
+      // If logo is already loaded, don't fetch again
+      if (this.validCompanyLogo && this.companyLogoUrl) {
+        return;
+      }
+      
+      // If we have companyID but no logo path, or logo failed to load, fetch it
+      if (!loginData?.companyLogoPath || !this.validCompanyLogo) {
+        this.fetchAndLoadCompanyLogo(loginData.companyID);
+      } else if (loginData?.companyLogoPath && !this.validCompanyLogo) {
+        // If we have path but logo didn't load, try loading again
+        this.loadCompanyLogoFromPath(loginData.companyLogoPath);
+      }
+    }
+  }
+
+  private loadCompanyLogoFromPath(companyLogoPath: string): void {
+    if (!companyLogoPath) {
+      this.showCompanyInitials = true;
+      this.validCompanyLogo = false;
+      return;
+    }
+    this.commonService.getFiles(companyLogoPath).subscribe({
+      next: (res: Blob) => {
+        const url = URL.createObjectURL(res);
+        const img = new Image();
+        img.src = url;
+        img.onload = () => {
+          this.companyLogoUrl = url;
+          this.validCompanyLogo = true;
+          this.showCompanyInitials = false;
+        };
+        img.onerror = (error) => {
+          this.showCompanyInitials = true;
+          this.validCompanyLogo = false;
+          URL.revokeObjectURL(url);
+        };
+      },
+      error: (err) => {
+        let loginData: any = this.userService.getLoginData();
+        if (loginData?.companyID) {
+          this.fetchAndLoadCompanyLogo(loginData.companyID);
+        } else {
           this.showCompanyInitials = true;
           this.validCompanyLogo = false;
         }
-      });
+      }
+    });
+  }
+
+  private fetchAndLoadCompanyLogo(companyID: number): void {
+    if (!companyID) {
+      this.showCompanyInitials = true;
+      this.validCompanyLogo = false;
+      return;
     }
+    this.companyService.getcompany(companyID).subscribe({
+      next: (response: any) => {
+        
+        if (response?.success && response?.data?.companyLogo) {
+          // Update localStorage with companyLogoPath for all users
+          if (isPlatformBrowser(this.platformId)) {
+            let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
+            userData.companyLogoPath = response.data.companyLogo;
+            localStorage.setItem('loginData', JSON.stringify(userData));
+          }
+          this.loadCompanyLogoFromPath(response.data.companyLogo);
+        } else {
+          this.showCompanyInitials = true;
+          this.validCompanyLogo = false;
+        }
+      },
+      error: (err) => {
+        this.showCompanyInitials = true;
+        this.validCompanyLogo = false;
+      }
+    });
   }
   toggleNotoficationOff() {
     this.openNotification = false;
