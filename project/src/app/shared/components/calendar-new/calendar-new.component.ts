@@ -14,7 +14,8 @@ import { CandidateService } from '../../../features/candidate/candidate.service'
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { AvailabilityService } from '../weekly-hours/weekly-hour.service';
 import { ISetAvailability } from '../../../features/company/models/company.model';
-import { DateTime, Settings } from 'luxon';
+import moment from 'moment';
+import 'moment-timezone';
 import { ActivatedRoute } from '@angular/router';
 import { CompanyService } from '../../../features/company/services/company.service';
 import { NewCalendarConversionService } from './newCalendarConversion.service';
@@ -300,7 +301,7 @@ export class CalendarNewComponent implements OnInit {
   paramsData: any
   data12: any
   ngOnInit(): void {
-    this.configureTimezone();
+    this.configureMomentTimezone();
     this.setDateLimits()
     const data = localStorage.getItem('loginData');
     if (data) {
@@ -580,38 +581,38 @@ export class CalendarNewComponent implements OnInit {
         ? [...busyEvents, ...combinedEvents]
         : [...combinedEvents, ...busyEvents];
     }
-
-
+    
+   
     const uniqueEvents: EventInput[] = [];
     const seenSlots = new Set<string>();
-
+    
     combinedEvents.forEach(event => {
-
+      
       if (event.extendedProps?.['isViewMoreButton']) {
         uniqueEvents.push(event);
         return;
       }
-
+      
 
       if (event.extendedProps?.['isExternalBusy']) {
         uniqueEvents.push(event);
         return;
       }
-
+      
 
       const eventStart = new Date(event.start as string | Date);
       const eventEnd = new Date(event.end as string | Date);
-      const dateKey = eventStart.toISOString().split('T')[0];
-      const startTime = eventStart.toTimeString().substring(0, 5);
+      const dateKey = eventStart.toISOString().split('T')[0]; 
+      const startTime = eventStart.toTimeString().substring(0, 5); 
       const endTime = eventEnd.toTimeString().substring(0, 5);
       const slotKey = `${dateKey}_${startTime}_${endTime}`;
-
+      
       if (!seenSlots.has(slotKey)) {
         seenSlots.add(slotKey);
         uniqueEvents.push(event);
       }
     });
-
+    
     return uniqueEvents;
   }
   handleEventMount(arg: EventMountArg): void {
@@ -917,7 +918,7 @@ export class CalendarNewComponent implements OnInit {
     const emailMatch = eventId?.match(/outlook-busy-(.+?)-/);
     const email = emailMatch ? emailMatch[1] : extendedProps['email'];
     const interviewScheduleID = extendedProps['interviewScheduleID'];
-
+    
     // Only allow cancellation if the slot has an interviewScheduleID
     if (!interviewScheduleID) {
       this.toastService.add({
@@ -927,7 +928,7 @@ export class CalendarNewComponent implements OnInit {
       });
       return;
     }
-
+    
     if (!eventId || !start || !end) {
       this.toastService.add({
         severity: 'warn',
@@ -1112,7 +1113,7 @@ export class CalendarNewComponent implements OnInit {
       this.renderer.appendChild(container, span);
       this.renderer.appendChild(container, span2);
       this.renderer.appendChild(container, span3);
-      this.renderer.setProperty(span3, 'innerHTML', DateTime.fromJSDate(arg.date).setZone(this.getIANATimezone(this.apiTimezoneData?.timeZoneName || 'UTC')).toFormat('yyyyMMdd'));
+      this.renderer.setProperty(span3, 'innerHTML', moment(arg.date).tz(this.getIANATimezone(this.apiTimezoneData?.timeZoneName || 'UTC')).format('YYYYMMDD'));
       const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
       const localDate = new Date(date.getTime() + (offsetMinutes * 60000));
       if (localDate >= selectedStartDate && localDate <= selectedEndDate) {
@@ -2617,13 +2618,13 @@ export class CalendarNewComponent implements OnInit {
     }
     return result
   }
-  configureTimezone(): void {
+  configureMomentTimezone(): void {
     try {
       const apiTimezone = this.apiTimezoneData?.timeZoneName || 'UTC';
       const ianaTimezone = this.getIANATimezone(apiTimezone);
-      Settings.defaultZone = ianaTimezone;
+      moment.tz.setDefault(ianaTimezone);
     } catch (error) {
-      Settings.defaultZone = 'UTC';
+      moment.tz.setDefault('UTC');
     }
   }
   convertTimeToApiTimezone(time: string): string {

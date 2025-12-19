@@ -19,7 +19,7 @@ import { environment } from '../../../../environments/environment';
 import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
 import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup, ITopRecruiterResponse, ITopRecruiterItem, IClientConfiguration } from '../models/company.model';
 import { DateTime } from 'luxon';
-
+import moment from 'moment';
 import { isPlatformBrowser } from '@angular/common';
 
 export type IRoleAndPrivilege = {
@@ -92,14 +92,14 @@ export class CompanyService {
     try {
       const parsedData = JSON.parse(rawLoginData);
       const userType = parsedData?.userType?.[0];
-
+      
       // Check for COMPANY_ADMIN with either underscore or space
       const isCompanyAdmin = userType && (
-        userType.toUpperCase() === 'COMPANY_ADMIN' ||
+        userType.toUpperCase() === 'COMPANY_ADMIN' || 
         userType.toUpperCase() === 'COMPANY ADMIN' ||
         userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN'
       );
-
+      
       // Company Admin has access by default
       if (isCompanyAdmin) {
         return true;
@@ -112,16 +112,16 @@ export class CompanyService {
         if (userManagementFeatures.length === 0) {
           return false;
         }
-
+        
         const hasUpdate = userManagementFeatures.some((e: any) => e.activityName === 'Update');
         const hasActivateDeactivate = userManagementFeatures.some((e: any) => e.activityName === 'Activate/Deactivate');
-
+        
         return hasUpdate && hasActivateDeactivate;
       }
     } catch {
       return false;
     }
-
+    
     return false;
   }
 
@@ -131,14 +131,14 @@ export class CompanyService {
       if (temp) {
         const parsedData = JSON.parse(temp);
         const userType = parsedData?.userType?.[0];
-
+        
         // Check for COMPANY_ADMIN with either underscore or space
         const isCompanyAdmin = userType && (
-          userType.toUpperCase() === 'COMPANY_ADMIN' ||
+          userType.toUpperCase() === 'COMPANY_ADMIN' || 
           userType.toUpperCase() === 'COMPANY ADMIN' ||
           userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN'
         );
-
+        
         if (isCompanyAdmin && featurename != 'No Access') {
           return true;
         }
@@ -173,7 +173,7 @@ export class CompanyService {
         const userType = JSON.parse(temp)?.userType[0];
         // Check for COMPANY_ADMIN with either underscore or space
         const isCompanyAdmin = userType && (
-          userType.toUpperCase() === 'COMPANY_ADMIN' ||
+          userType.toUpperCase() === 'COMPANY_ADMIN' || 
           userType.toUpperCase() === 'COMPANY ADMIN' ||
           userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN'
         );
@@ -843,8 +843,7 @@ export class CompanyService {
 
     temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
       let fo = { ...e }
-      const dt = DateTime.fromISO(fo.date);
-      fo.date = dt.isValid ? dt.toFormat("yyyy-MM-dd'T'HH:mm:ss'Z'") : fo.date;
+      fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
       return fo
     })
 
@@ -1018,18 +1017,9 @@ export class CompanyService {
   }
 
   roundTime(time: string): string {
-    let dt = DateTime.fromFormat(time, 'h:mm a');
-    if (!dt.isValid) return time;
-
-    const minute = dt.minute;
-    const roundedMinute = Math.ceil(minute / 5) * 5;
-
-    if (roundedMinute >= 60) {
-      dt = dt.plus({ hours: 1 }).set({ minute: 0 });
-    } else {
-      dt = dt.set({ minute: roundedMinute });
-    }
-    return dt.toFormat('hh:mm a');
+    const momentTime = moment(time, 'hh:mm A');
+    const roundedTime = momentTime.minute(Math.ceil(momentTime.minute() / 5) * 5);
+    return roundedTime.format('hh:mm A');
   }
 
   convertToTargetTimeZone(time: string) {
@@ -1052,13 +1042,11 @@ export class CompanyService {
     if (end.trim() === '12:00 AM') {
       return false;
     }
-    const startTime = DateTime.fromFormat(start, 'h:mm a');
-    const endTime = DateTime.fromFormat(end, 'h:mm a');
-
-    if (!startTime.isValid || !endTime.isValid) return false;
-
+    // Parse times using moment.js
+    const startTime = moment(start, 'HH:mm A');
+    const endTime = moment(end, 'HH:mm A');
     // Check if startTime is after endTime (spans midnight)
-    const spansMidnight = startTime > endTime;
+    const spansMidnight = startTime.isAfter(endTime);
 
     return spansMidnight;
   }
@@ -1079,8 +1067,7 @@ export class CompanyService {
 
     temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
       let fo = { ...e }
-      const dt = DateTime.fromISO(fo.date);
-      fo.date = dt.isValid ? dt.toFormat("yyyy-MM-dd'T'HH:mm:ss'Z'") : fo.date;
+      fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
       return fo
     })
     let result = this.getCurrentTimezoneDateTimeset(temp)
@@ -1093,8 +1080,7 @@ export class CompanyService {
 
     temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
       let fo = { ...e }
-      const dt = DateTime.fromISO(fo.date);
-      fo.date = dt.isValid ? dt.toFormat("yyyy-MM-dd'T'HH:mm:ss'Z'") : fo.date;
+      fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
       return fo
     })
 
@@ -1366,13 +1352,13 @@ export class CompanyService {
   }
 
   exportBillingReportExcel(dateRange: string[], companyCode: string) {
-    const url = `${environment.aggBaseUrl}/Company/getbillingreportexcel`;
-    const body = {
-      dateRange: dateRange,
-      companyCode: companyCode
-    };
-    return this.http.post(url, body, { responseType: 'blob' });
-  }
+  const url = `${environment.aggBaseUrl}/Company/getbillingreportexcel`;
+  const body = {
+    dateRange: dateRange,
+    companyCode: companyCode
+  };
+  return this.http.post(url, body, { responseType: 'blob' });
+}
 
   sendOtpToEmail(firstName: string, lastName: string, email: string, consentGiven: boolean): Observable<any> {
     const url = `${environment.apiUrl}/Company/sendrecordingaccessotpemail`;
@@ -1439,7 +1425,7 @@ export class CompanyService {
   uploadBulkCandidatesFile(createdBy: string, file: File, clientId?: number) {
     const formData = new FormData();
     formData.append('file', file);
-
+  
     let url = `${environment.aggBaseUrl}/Company/uploadbulkcandidates?createdBy=${createdBy}`;
     if (clientId) {
       url += `&clientId=${clientId}`;
@@ -1476,7 +1462,7 @@ export class CompanyService {
     return this.http.get<{ success: boolean; statusCode: number; data: IClientConfiguration[]; message: string }>(url);
   }
 
-  sendJobBoardShareEmail(companyID: number, toEmail: string, jobBoardUrl: string, companyName?: string, invitedByName?: string) {
+  sendJobBoardShareEmail(companyID: number,toEmail: string,jobBoardUrl: string,companyName?: string,invitedByName?: string) {
     const url = `${environment.apiUrl}/Company/sendjobboardshareemail`;
     const body = { companyID, toEmail, jobBoardUrl, companyName, invitedByName };
     return this.http.post<any>(url, body);
@@ -1536,7 +1522,7 @@ export class CompanyService {
     // - Freelancer interviews: jobPostID === 1 → uses new endpoint /ScheduleInterview/getcodingtestresults
     // - Candidate interviews: jobPostID !== 1 (or undefined/null) → uses old endpoint /CodingTest/getcodingtestresults
     // This ensures candidate flow is NOT affected by the endpoint change
-    const baseUrl = jobPostID === 1
+    const baseUrl = jobPostID === 1 
       ? `${environment.aggBaseUrl}/ScheduleInterview/getcodingtestresults`
       : `${environment.aggBaseUrl}/CodingTest/getcodingtestresults`;
     const url = `${baseUrl}?interviewScheduleID=${interviewScheduleID}`;

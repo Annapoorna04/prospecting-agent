@@ -17,7 +17,7 @@ import { UserService } from "../../../shared/services/user.service";
 import { InterviewerService } from "../../interviewer/interviewer.service";
 import { AvailabilityService } from "../../../shared/components/weekly-hours/weekly-hour.service";
 import { CommonService } from "../../../shared/services/common.service";
-
+import moment from "moment";
 import { CandidateService } from "../../candidate/candidate.service";
 import { Subscription, debounceTime, distinctUntilChanged, Subject } from "rxjs";
 @Component({
@@ -235,7 +235,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   slotSelectionPopup = false;
   slotData: any;
   interviewData: any;
-  botInterviewData: { [key: number]: { percentage: number; overallStatus: string } } = {};
+  botInterviewData: { [ key: number ]: { percentage: number; overallStatus: string } } = {};
   userTimezone: {
     timeZoneName: string;
     utcOffset: string;
@@ -249,8 +249,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     { label: "Scheduled Interviews", value: "scheduled" },
     { label: "Interview History", value: "history" }
   ];
-  allInterviewTabCounts: { [key: string]: number } = {};
-  searchResultCounts: { [key: string]: number } = {
+  allInterviewTabCounts: { [ key: string ]: number } = {};
+  searchResultCounts: { [ key: string ]: number } = {
     today: 0,
     scheduled: 0,
     history: 0,
@@ -264,7 +264,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   isFetchingInterviews: boolean = false;
   isSuperAdmin: boolean = false;
   selectedCompanyID?: number | null;
-  cachedCounts: { [key: string]: { counts: { [key: string]: number }; timestamp: number } } = {};
+  cachedCounts: { [ key: string ]: { counts: { [ key: string ]: number }; timestamp: number } } = {};
   readonly COUNT_CACHE_TTL: number = 30000;
   private initialCountsFetched: boolean = false;
   constructor(private loader: LoadingSpinnerService,
@@ -287,10 +287,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       if (params?.interviewStatus) {
         this.fethedInterviewStatus = params?.interviewStatus
         if (this.fethedInterviewStatus == 'Cancelled') {
-          this.fethedInterviewStatus = ['CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany', 'PositionCancelled']
+          this.fethedInterviewStatus = [ 'CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany', 'PositionCancelled' ]
         }
         else {
-          this.fethedInterviewStatus = [this.fethedInterviewStatus]
+          this.fethedInterviewStatus = [ this.fethedInterviewStatus ]
         }
       }
       if (params?.cancelledStatuses) {
@@ -301,7 +301,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       }
       this.startDate = params?.startDate
       this.endDate = params?.endDate
-      if (params?.tab && ['today', 'scheduled', 'history'].includes(params.tab)) {
+      if (params?.tab && [ 'today', 'scheduled', 'history' ].includes(params.tab)) {
         this.activeTab = params.tab;
         if (!this.previousTab) {
           this.previousTab = params.tab;
@@ -319,7 +319,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         }
       }
       const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
-      this.userType = storedData.userType[0] || [];
+      this.userType = storedData.userType[ 0 ] || [];
       // Check if current route is superadmin
       this.isSuperAdmin = this.router.url.includes('/superAdmin/interviews');
     }
@@ -364,16 +364,16 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       this.buildForm();
     }
     const snapshotParams = this.route.snapshot.queryParams;
-    if (snapshotParams?.['cancelledStatuses']) {
-      this.fethedInterviewStatus = snapshotParams['cancelledStatuses'].split(',');
+    if (snapshotParams?.[ 'cancelledStatuses' ]) {
+      this.fethedInterviewStatus = snapshotParams[ 'cancelledStatuses' ].split(',');
       this.filterForm.patchValue({
-        interviewStatus: [...this.fethedInterviewStatus]
+        interviewStatus: [ ...this.fethedInterviewStatus ]
       });
     }
-    if (snapshotParams?.['completedStatuses']) {
-      this.fethedInterviewStatus = snapshotParams['completedStatuses'].split(',');
+    if (snapshotParams?.[ 'completedStatuses' ]) {
+      this.fethedInterviewStatus = snapshotParams[ 'completedStatuses' ].split(',');
       this.filterForm.patchValue({
-        interviewStatus: [...this.fethedInterviewStatus]
+        interviewStatus: [ ...this.fethedInterviewStatus ]
       });
     }
     if (this.startDate && this.startDate != "" && this.endDate && this.endDate != "") {
@@ -394,8 +394,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
             if (key === 'interviewSearch') {
               mappedKey = 'searchParameter';
             }
-            if (formControls[mappedKey]) {
-              validFormData[mappedKey] = storedData[key];
+            if (formControls[ mappedKey ]) {
+              validFormData[ mappedKey ] = storedData[ key ];
             }
           });
           this.filterForm.patchValue(validFormData);
@@ -426,9 +426,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     this.fetchUserTimezone();
     this.applyDateFilter();
     const queryParams = this.route.snapshot.queryParams;
-    if (queryParams?.['tab'] && ['today', 'scheduled', 'history'].includes(queryParams['tab'])) {
-      this.activeTab = queryParams['tab'];
-      this.previousTab = queryParams['tab'];
+    if (queryParams?.[ 'tab' ] && [ 'today', 'scheduled', 'history' ].includes(queryParams[ 'tab' ])) {
+      this.activeTab = queryParams[ 'tab' ];
+      this.previousTab = queryParams[ 'tab' ];
     }
     this.fetchAllInterviews();
     if (this.showSubTabs && !this.initialCountsFetched) {
@@ -506,23 +506,23 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   }
   buildForm() {
     this.filterForm = this.fb.group({
-      searchParameter: [''],
-      pageOffSet: [1],
-      pageSize: [10],
-      jobPostID: [this.jobPostID ? Number(this.jobPostID) : null],
-      sortBy: [false],
-      bulkAction: ['Reschedule'],
-      interviewType: [[]],
-      interviewStatus: [this.fethedInterviewStatus ? [...this.fethedInterviewStatus] : []],
-      interviewRound: [[]],
-      minDate: [null],
-      maxDate: [null],
-      companyID: [Number(this.companyID)],
-      userID: [Number(this.loginData?.userID)],
-      isNoAccess: [false],
-      IsSpecialRound: [this.isSpecial],
-      isJobSeekerProfileTab: [this.isJobSeekerProfileTab],
-      candidateId: [this.candidateID]
+      searchParameter: [ '' ],
+      pageOffSet: [ 1 ],
+      pageSize: [ 10 ],
+      jobPostID: [ this.jobPostID ? Number(this.jobPostID) : null ],
+      sortBy: [ false ],
+      bulkAction: [ 'Reschedule' ],
+      interviewType: [ [] ],
+      interviewStatus: [ this.fethedInterviewStatus ? [ ...this.fethedInterviewStatus ] : [] ],
+      interviewRound: [ [] ],
+      minDate: [ null ],
+      maxDate: [ null ],
+      companyID: [ Number(this.companyID) ],
+      userID: [ Number(this.loginData?.userID) ],
+      isNoAccess: [ false ],
+      IsSpecialRound: [ this.isSpecial ],
+      isJobSeekerProfileTab: [ this.isJobSeekerProfileTab ],
+      candidateId: [ this.candidateID ]
     })
   }
   private checkFeedbackPendingFilter() {
@@ -533,7 +533,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           const filter = JSON.parse(feedbackPendingFilter);
           if (filter.filterType === 'feedback_pending' && filter.jobPostID === this.jobPostID) {
             this.filterForm.patchValue({
-              interviewStatus: ['FeedbackPending']
+              interviewStatus: [ 'FeedbackPending' ]
             });
             localStorage.removeItem('feedbackPendingFilter');
             this.fetchAllInterviews();
@@ -544,9 +544,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         }
       }
       this.route.queryParams.subscribe((params: any) => {
-        if (params['filter'] === 'feedback_pending' && params['status'] === 'feedback_pending') {
+        if (params[ 'filter' ] === 'feedback_pending' && params[ 'status' ] === 'feedback_pending') {
           this.filterForm.patchValue({
-            interviewStatus: ['FeedbackPending']
+            interviewStatus: [ 'FeedbackPending' ]
           });
           this.fetchAllInterviews();
         }
@@ -561,7 +561,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           const filter = JSON.parse(finalReviewFilter);
           if (filter.filterType === 'final_review' && filter.jobPostID === this.jobPostID) {
             this.filterForm.patchValue({
-              interviewStatus: ['FinalReview']
+              interviewStatus: [ 'FinalReview' ]
             });
             localStorage.removeItem('finalReviewFilter');
             this.fetchAllInterviews();
@@ -572,9 +572,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         }
       }
       this.route.queryParams.subscribe((params: any) => {
-        if (params['filter'] === 'final_review' && params['status'] === 'final_review') {
+        if (params[ 'filter' ] === 'final_review' && params[ 'status' ] === 'final_review') {
           this.filterForm.patchValue({
-            interviewStatus: ['DecisionPending']
+            interviewStatus: [ 'DecisionPending' ]
           });
           this.fetchAllInterviews();
         }
@@ -624,7 +624,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     this.fetchAllInterviews()
   }
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['dateFilter'] && !changes['dateFilter'].firstChange) {
+    if (changes[ 'dateFilter' ] && !changes[ 'dateFilter' ].firstChange) {
       this.applyDateFilter();
       this.fetchAllInterviews();
     }
@@ -678,7 +678,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     this.fetchAllInterviews()
   }
   onBulkAction() {
-    this.filterForm.get('interviewStatus')?.setValue([this.filterForm.get('bulkAction')?.value?.toLowerCase()]);
+    this.filterForm.get('interviewStatus')?.setValue([ this.filterForm.get('bulkAction')?.value?.toLowerCase() ]);
     this.fetchAllInterviews();
   }
   fetchAllInterviews() {
@@ -717,8 +717,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     this.service.getinterviewsforcompany(apiPayload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
-          if (Array.isArray(data.data[key])) {
-            this.setValueCount(data.data[key])
+          if (Array.isArray(data.data[ key ])) {
+            this.setValueCount(data.data[ key ])
           }
         })
         let allInterviews = data.data.interviewSearchData || [];
@@ -837,14 +837,14 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   }
   setValueCount(data: any) {
     if (data.length == 0) return
-    let temp = Object.keys(data[0])[0]
+    let temp = Object.keys(data[ 0 ])[ 0 ]
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
         let indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewRoundList))
-          formObject[indexTemp].count = element.count
-          formObject[indexTemp].display = true
+          formObject[ indexTemp ].count = element.count
+          formObject[ indexTemp ].display = true
           this.interviewRoundList = formObject
           this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewRoundList))
         }
@@ -857,22 +857,22 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.value.toLowerCase())
         }
         if (indexTemp === -1) {
-          const statusVariations: { [key: string]: string } = {
+          const statusVariations: { [ key: string ]: string } = {
             'onhold': 'On Hold',
             'rescheduletriggered': 'Reschedule Triggered',
             'linkresent': 'Link Resent',
             'positioncancelled': 'Position Cancelled'
           };
           const normalizedApiStatus = element.interviewStatus.toLowerCase();
-          const mappedStatus = statusVariations[normalizedApiStatus];
+          const mappedStatus = statusVariations[ normalizedApiStatus ];
           if (mappedStatus) {
             indexTemp = this.interviewStatusList.findIndex((statusData: any) => statusData.name.toLowerCase() === mappedStatus.toLowerCase())
           }
         }
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
-          formObject[indexTemp].count = element.count
-          formObject[indexTemp].display = true
+          formObject[ indexTemp ].count = element.count
+          formObject[ indexTemp ].display = true
           this.interviewStatusList = formObject
           this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
         }
@@ -883,8 +883,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         let indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewTypesList))
-          formObject[indexTemp].count = element.count
-          formObject[indexTemp].display = true
+          formObject[ indexTemp ].count = element.count
+          formObject[ indexTemp ].display = true
           this.interviewTypesList = formObject
           this.interviewTypesListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
         }
@@ -985,7 +985,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     } else {
       temp.splice(index, 1);
     }
-    this.filterForm.get('interviewRound')?.setValue([...temp]);
+    this.filterForm.get('interviewRound')?.setValue([ ...temp ]);
     this.onApplyFilterClick();
   }
   openJoinLink(url: string) {
@@ -1034,7 +1034,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     } else {
       temp.splice(index, 1);
     }
-    this.filterForm.get('interviewType')?.setValue([...temp]);
+    this.filterForm.get('interviewType')?.setValue([ ...temp ]);
     this.onApplyFilterClick();
   }
   searchType(e: any) {
@@ -1098,7 +1098,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     this.selectDate = '';
   }
   onStartDateSelect() {
-    if (this.filterForm.value?.maxDate) {
+      if (this.filterForm.value?.maxDate) {
       this.onApplyFilterClick();
     }
   }
@@ -1161,7 +1161,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   onViewInterview(interviewData: InterviewSchedule) {
     const isSuperAdminRoute = this.router.url.includes('/superAdmin/interviews');
     const baseRoute = isSuperAdminRoute ? 'superAdmin' : 'company';
-    this.router.navigate([`${baseRoute}/view-interview/${interviewData.interviewScheduleID}`])
+    this.router.navigate([ `${baseRoute}/view-interview/${interviewData.interviewScheduleID}` ])
   }
   onCancelInterview(interviewData: InterviewSchedule) {
     if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
@@ -1340,7 +1340,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       return
     }
     let manual = interviewData.isSpecialRound ? 'special' : 'manual';
-    this.router.navigate([`/company/jobs/schedule-interview-tzv02`], {
+    this.router.navigate([ `/company/jobs/schedule-interview-tzv02` ], {
       queryParams: {
         userID: interviewData.candidateID,
         jobId: interviewData.jobPostID,
@@ -1393,7 +1393,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
     const parts = time.split(':').map(p => +p);
     if (parts.length === 3) {
-      const [h, m, s] = parts;
+      const [ h, m, s ] = parts;
       return h * 3600 + m * 60 + s;
     }
     return 0;
@@ -1402,13 +1402,13 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (!timeSpan) return { hours: 0, minutes: 0, totalMinutes: 0 };
     let days = 0, hours = 0, minutes = 0;
     if (timeSpan.includes('.')) {
-      const [daysPart, timePart] = timeSpan.split('.');
+      const [ daysPart, timePart ] = timeSpan.split('.');
       days = parseInt(daysPart, 10) || 0;
-      const [hh, mm] = timePart.split(':').map(v => parseInt(v, 10) || 0);
+      const [ hh, mm ] = timePart.split(':').map(v => parseInt(v, 10) || 0);
       hours = hh;
       minutes = mm;
     } else {
-      const [hh, mm] = timeSpan.split(':').map(v => parseInt(v, 10) || 0);
+      const [ hh, mm ] = timeSpan.split(':').map(v => parseInt(v, 10) || 0);
       hours = hh;
       minutes = mm;
     }
@@ -1457,30 +1457,30 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     } else {
       temp.splice(existingIndex, 1);
     }
-    this.filterForm.get('interviewStatus')?.setValue([...temp], { emitEvent: false });
+    this.filterForm.get('interviewStatus')?.setValue([ ...temp ], { emitEvent: false });
     this.onApplyFilterClick();
   }
   getInitials(name: string): string {
     if (!name) return '';
     const nameParts = name.trim().split(' ');
     if (nameParts.length === 1) {
-      return nameParts[0].charAt(0).toUpperCase();
+      return nameParts[ 0 ].charAt(0).toUpperCase();
     } else {
-      return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
+      return (nameParts[ 0 ].charAt(0) + nameParts[ nameParts.length - 1 ].charAt(0)).toUpperCase();
     }
   }
   getInitialsColor(data: any): string {
-    const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
+    const colors = [ '#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2' ];
     if (data?.candidate) {
       let hash = 0;
       for (let i = 0; i < data.candidate.length; i++) {
         hash = data.candidate.charCodeAt(i) + ((hash << 5) - hash);
       }
       const index = Math.abs(hash) % colors.length;
-      return colors[index];
+      return colors[ index ];
     }
     const index = data?.candidateID ? data.candidateID % colors.length : 0;
-    return colors[index];
+    return colors[ index ];
   }
   isInterviewDatePassed(interviewData: any): boolean {
     if (!interviewData?.localDate) {
@@ -1502,9 +1502,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (!utcOffset) return 0;
     const match = utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
     if (!match) return 0;
-    const sign = match[1] === '+' ? -1 : 1;
-    const hours = parseInt(match[2], 10);
-    const minutes = parseInt(match[3], 10);
+    const sign = match[ 1 ] === '+' ? -1 : 1;
+    const hours = parseInt(match[ 2 ], 10);
+    const minutes = parseInt(match[ 3 ], 10);
     return sign * (hours * 60 + minutes);
   }
   convertUtcToUserTimezone24Hr(interviewData: any): string {
@@ -1526,9 +1526,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       if (this.userTimezone.utcOffset) {
         const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
         if (match) {
-          const sign = match[1] === '+' ? 1 : -1;
-          const hours = parseInt(match[2], 10);
-          const minutes = parseInt(match[3], 10);
+          const sign = match[ 1 ] === '+' ? 1 : -1;
+          const hours = parseInt(match[ 2 ], 10);
+          const minutes = parseInt(match[ 3 ], 10);
           const offsetMinutes = sign * (hours * 60 + minutes);
           const localDateTime = new Date(utcDateTime.getTime() + offsetMinutes * 60 * 1000);
           const localHours = localDateTime.getUTCHours();
@@ -1608,9 +1608,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     const time = timeStr.trim().toUpperCase();
     const ampmMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
     if (ampmMatch) {
-      let hours = parseInt(ampmMatch[1]);
-      const minutes = parseInt(ampmMatch[2]);
-      const ampm = ampmMatch[3];
+      let hours = parseInt(ampmMatch[ 1 ]);
+      const minutes = parseInt(ampmMatch[ 2 ]);
+      const ampm = ampmMatch[ 3 ];
       if (ampm === 'PM' && hours !== 12) {
         hours += 12;
       } else if (ampm === 'AM' && hours === 12) {
@@ -1697,9 +1697,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     const time = timeStr.trim().toUpperCase();
     const ampmMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
     if (ampmMatch) {
-      let hours = parseInt(ampmMatch[1]);
-      const minutes = parseInt(ampmMatch[2]);
-      const ampm = ampmMatch[3];
+      let hours = parseInt(ampmMatch[ 1 ]);
+      const minutes = parseInt(ampmMatch[ 2 ]);
+      const ampm = ampmMatch[ 3 ];
       if (ampm === 'PM' && hours !== 12) {
         hours += 12;
       } else if (ampm === 'AM' && hours === 12) {
@@ -1710,8 +1710,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
     const timeMatch = time.match(/^(\d{1,2}):(\d{2})$/);
     if (timeMatch) {
-      const hours = parseInt(timeMatch[1]);
-      const minutes = parseInt(timeMatch[2]);
+      const hours = parseInt(timeMatch[ 1 ]);
+      const minutes = parseInt(timeMatch[ 2 ]);
       const result = hours * 60 + minutes;
       return result;
     }
@@ -1759,11 +1759,11 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   fetchBotInterviewPercentage(interviewData: any): void {
     if (interviewData.interviewType === 1 &&
       this.isInterviewCompleted(interviewData.status) &&
-      !this.botInterviewData[interviewData.interviewScheduleID]) {
+      !this.botInterviewData[ interviewData.interviewScheduleID ]) {
       this.companySerice.getbotinterviewdetails(interviewData.interviewScheduleID).subscribe({
         next: (res: any) => {
           if (res.success && res.data && res.data.percentage !== undefined) {
-            this.botInterviewData[interviewData.interviewScheduleID] = {
+            this.botInterviewData[ interviewData.interviewScheduleID ] = {
               percentage: res.data.percentage,
               overallStatus: res.data.overallStatus || 'N/A'
             };
@@ -1776,11 +1776,11 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
   getBotInterviewPercentage(interviewData: any): number | null {
-    const percentage = this.botInterviewData[interviewData.interviewScheduleID]?.percentage;
+    const percentage = this.botInterviewData[ interviewData.interviewScheduleID ]?.percentage;
     return percentage !== undefined && percentage !== null ? percentage : null;
   }
   getBotInterviewOverallStatus(interviewData: any): string | null {
-    return this.botInterviewData[interviewData.interviewScheduleID]?.overallStatus || null;
+    return this.botInterviewData[ interviewData.interviewScheduleID ]?.overallStatus || null;
   }
   getPercentageColor(percentage: number | null): string {
     if (percentage === null || percentage === undefined) {
@@ -1828,15 +1828,15 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   }
   getTabCount(tab: string): number {
     if (this.showSubTabs && this.currentSearchTerm) {
-      return this.searchResultCounts[tab] || 0;
+      return this.searchResultCounts[ tab ] || 0;
     }
-    return this.allInterviewTabCounts[tab] || 0;
+    return this.allInterviewTabCounts[ tab ] || 0;
   }
   getSearchResultSummary(): string {
-    if (!this.showSubTabs || !this.currentSearchTerm || this.searchResultCounts['total'] === 0) {
+    if (!this.showSubTabs || !this.currentSearchTerm || this.searchResultCounts[ 'total' ] === 0) {
       return '';
     }
-    const total = this.searchResultCounts['total'];
+    const total = this.searchResultCounts[ 'total' ];
     const resultText = total === 1 ? 'result' : 'results';
     return `(${total} Search ${resultText} for ${this.currentSearchTerm})`;
   }
@@ -1883,12 +1883,12 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       userID: this.filterForm.value.userID
     };
     Object.keys(basePayload).forEach((key: string) => {
-      const value = basePayload[key];
+      const value = basePayload[ key ];
       if (value === null || value === undefined ||
         (Array.isArray(value) && value.length === 0)) {
         if (key === 'companyID' && this.isSuperAdmin && value === null) {
         } else {
-          delete basePayload[key];
+          delete basePayload[ key ];
         }
       }
     });
@@ -1922,7 +1922,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       this.fetchCountForTabSimple('scheduled', scheduledPayload),
       this.fetchCountForTabSimple('history', historyPayload)
     ];
-    Promise.all(countPromises).then(([todayCount, scheduledCount, historyCount]) => {
+    Promise.all(countPromises).then(([ todayCount, scheduledCount, historyCount ]) => {
       this.allInterviewTabCounts = {
         today: todayCount,
         scheduled: scheduledCount,
@@ -1939,8 +1939,8 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     return new Promise((resolve, reject) => {
       const cleanPayload: any = { ...payload };
       Object.keys(cleanPayload).forEach((key: string) => {
-        if (cleanPayload[key] === undefined) {
-          delete cleanPayload[key];
+        if (cleanPayload[ key ] === undefined) {
+          delete cleanPayload[ key ];
         }
       });
       this.service.getinterviewsforcompany(cleanPayload).subscribe({
@@ -1962,7 +1962,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
     const cacheKey = this.getCountCacheKey();
-    const cached = this.cachedCounts[cacheKey];
+    const cached = this.cachedCounts[ cacheKey ];
     const now = Date.now();
     if (cached && (now - cached.timestamp) < this.COUNT_CACHE_TTL) {
       this.allInterviewTabCounts = { ...cached.counts };
@@ -2043,7 +2043,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           history: historyCount
         };
         const cacheKey = this.getCountCacheKey();
-        this.cachedCounts[cacheKey] = {
+        this.cachedCounts[ cacheKey ] = {
           counts: { ...this.allInterviewTabCounts },
           timestamp: Date.now()
         };
@@ -2171,7 +2171,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (this.dateOption === 'single' && this.filterForm.value?.minDate) {
       return;
     }
-
+    
     if (this.activeTab === 'today') {
       const today = new Date();
       today.setHours(0, 0, 0, 0);

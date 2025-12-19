@@ -15,7 +15,7 @@ import { validateEmailWithTwoDotsMax } from '../validators/email-validators';
 import { ICandidateSignUpFormGroup, ISignUpFormGroup } from '../models/signup-model';
 import { isPlatformBrowser } from '@angular/common';
 import { DateTime } from 'luxon';
-
+import moment from 'moment';
 
 @Injectable({
   providedIn: 'root'
@@ -176,7 +176,7 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/triggereamiltopoc?token=${token}`);
   }
 
-
+  
   candidatesubmitslots(data: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/candidatesubmitslots`, data);
   }
@@ -335,36 +335,20 @@ export class CommonService {
     if (end.trim() === '12:00 AM') {
       return false;
     }
-    // Parse times using luxon
-    // Note: 'HH:mm A' was used in legacy code, checking if inputs are 12hr or 24hr. 
-    // Assuming 12hr based on 'A' and '12:00 AM' check.
-    const startTime = DateTime.fromFormat(start, 'h:mm a');
-    const endTime = DateTime.fromFormat(end, 'h:mm a');
-
+    // Parse times using moment.js
+    const startTime = moment(start, 'HH:mm A');
+    const endTime = moment(end, 'HH:mm A');
     // Check if startTime is after endTime (spans midnight)
-    // If invalid parsing, returns false or handles gracefully
-    if (!startTime.isValid || !endTime.isValid) return false;
-
-    // DateTime comparison
-    const spansMidnight = startTime > endTime;
+    const spansMidnight = startTime.isAfter(endTime);
 
     return spansMidnight;
   }
 
 
   roundTime(time: string): string {
-    let dt = DateTime.fromFormat(time, 'h:mm a');
-    if (!dt.isValid) return time;
-
-    const minute = dt.minute;
-    const roundedMinute = Math.ceil(minute / 5) * 5;
-
-    if (roundedMinute >= 60) {
-      dt = dt.plus({ hours: 1 }).set({ minute: 0 });
-    } else {
-      dt = dt.set({ minute: roundedMinute });
-    }
-    return dt.toFormat('hh:mm a');
+    const momentTime = moment(time, 'hh:mm A');
+    const roundedTime = momentTime.minute(Math.ceil(momentTime.minute() / 5) * 5);
+    return roundedTime.format('hh:mm A');
   }
 
   GetPreferredSlotsForReschedulePopup(jobPostID: number, candidateUserID: number, interviewerUserID: number, calledByCandidate: boolean) {
@@ -515,7 +499,7 @@ export class CommonService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Common/getplaidverificationlink`, payload);
   }
 
-  checkKYCVerification(userProfileID: number) {
+  checkKYCVerification(userProfileID: number){
     return this.http.get(`${environment.aggBaseUrl}/Common/checkKYCVerification?userProfileID=${userProfileID}`)
   }
 
@@ -538,10 +522,10 @@ export class CommonService {
     return this.http.post(`${environment.aggBaseUrl}/Company/sendlowbalancealertemail`, requestDTO);
   }
 
-  uploadRcordingToS3(payload: any) {
+    uploadRcordingToS3(payload: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/uploadrcordingtoS3`, payload)
   }
-  initiateMultipartUpload(fileName: string, interviewScheduledID: number) {
+    initiateMultipartUpload(fileName: string,interviewScheduledID : number) {
     return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/initiate?fileName=${fileName}&interviewID=${interviewScheduledID}`)
   }
 
@@ -557,7 +541,7 @@ export class CommonService {
     console.log('🔄 CommonService: Initiating multipart upload completion...');
     console.log('📤 Request payload:', { uploadId, key, parts });
     console.log('🌐 API endpoint:', `${this.aggBaseUrl}/ScheduleInterview/complete`);
-
+    
     // Validate input parameters
     if (!uploadId || !key || !parts || !Array.isArray(parts) || parts.length === 0) {
       console.error('❌ CommonService: Invalid parameters for multipart completion');
@@ -570,7 +554,7 @@ export class CommonService {
       });
       throw new Error('Invalid parameters for multipart completion');
     }
-
+    
     // Log parts details for debugging
     parts.forEach((part, index) => {
       console.log(`Part ${index}:`, {
@@ -580,15 +564,15 @@ export class CommonService {
         isValid: part && typeof part.PartNumber === 'number' && part.PartNumber > 0 && part.ETag && typeof part.ETag === 'string' && part.ETag.length > 0
       });
     });
-
+    
     const payload = {
       uploadId,
       key,
       parts
     };
-
+    
     console.log('📤 Final payload:', payload);
-
+    
     return this.http.post<any>(`${this.aggBaseUrl}/ScheduleInterview/complete`, payload);
   }
 
@@ -597,7 +581,7 @@ export class CommonService {
    */
   testMultipartCompletionEndpoint(): Observable<any> {
     console.log('🧪 CommonService: Testing multipart completion endpoint...');
-
+    
     const testPayloads = [
       {
         name: 'Standard format',
@@ -616,15 +600,15 @@ export class CommonService {
         }
       }
     ];
-
+    
     // Return the first test payload for now
     const testPayload = testPayloads[0];
     console.log('🧪 Testing with payload:', testPayload);
-
+    
     return this.http.post<any>(`${this.aggBaseUrl}/ScheduleInterview/complete`, testPayload.payload);
   }
   getMaintenanceBanner() {
-    return this.http.post<{ isActive: boolean; data: any }>(`${environment.aggBaseUrl}/common/maintenance`, {});
+  return this.http.post<{ isActive: boolean; data: any }>(`${environment.aggBaseUrl}/common/maintenance`,{});
   }
   getTermsAndConditions(types: string) {
     return this.http.get(`${environment.aggBaseUrl}/common/checkTNCVerification?types=${types}`)
@@ -646,13 +630,13 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/Candidate/jobsuggestions?searchParam=${searchParam}`);
   }
 
-  // Get skill verification results
-  getSkillVerification(userID: number): Observable<any> {
+   // Get skill verification results
+   getSkillVerification(userID: number): Observable<any> {
     const url = `${environment.aggBaseUrl}/Common/getskillverification?userID=${userID}`;
     return this.http.get<any>(url);
   }
 
-  // Set skill verification results
+// Set skill verification results
   setSkillVerification(payload: { userID: number, skillName: string, skillScore: number, skillTestDate: string }): Observable<any> {
     const url = `${environment.aggBaseUrl}/Common/setskillverification`;
     return this.http.post<any>(url, payload);
