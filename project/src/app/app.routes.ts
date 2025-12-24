@@ -11,6 +11,7 @@ import { ConfirmEmailComponent } from './core/components/confirm-email/confirm-e
 import { ResetPasswordComponent } from './core/components/reset-password/reset-password.component';
 import { ChangeTempPasswordComponent } from './core/components/change-temp-password/change-temp-password.component';
 import { HomeGuard } from './core/guards/home.guard';
+import { Prevent404Guard } from './core/guards/prevent-404.guard';
 import { A404PageComponent } from './core/components/a404-page/a404-page.component';
 import { RedirectedSetAvailability } from './core/components/redirected-set-availability/redirected-availability.component';
 import { SlotSelectionComponent } from './core/components/slot-selection/slot-selection.component';
@@ -146,10 +147,13 @@ export const routes: Routes = [
     path: 'user-idverification', canActivate: [HomeGuard], loadChildren: () => import('./features/user-idverification/user-idverification.module').then(m => m.UserIdverificationModule)
   },
   {
-    path: '404', component: A404PageComponent
+    path: 'chatbot/settings', loadComponent: () => import('./features/chatbot/chatbot-settings/chatbot-settings.component').then(m => m.ChatbotSettingsComponent)
+  },
+  {
+    path: '404', component: A404PageComponent, canActivate: [Prevent404Guard]
   },
   {
     path: '**', redirectTo: '404', pathMatch: 'full'
   }
-  
+
 ];

@@ -38,5 +38,6 @@ export const environment = {
   },
   calendarApi: {
     baseUrl: 'https://aggregatorqa.hiperbrains.com/api/calendar'
-  }
+  },
+  openaiApiKey: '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' // Replace with actual key
 };

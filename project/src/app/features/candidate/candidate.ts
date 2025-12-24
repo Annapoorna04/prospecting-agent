@@ -69,6 +69,7 @@ export interface SearchJobDataList {
     appliedDate?: string;
     jobPostCode: string;
     isVerifiedCandidate: boolean;
+    matchPercentage?: number;
 }
 
 export interface CandidatePayload {

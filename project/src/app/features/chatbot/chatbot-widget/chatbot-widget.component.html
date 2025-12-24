@@ -1,0 +1,40 @@
+<div class="chatbot-container" [class.open]="isOpen" *ngIf="isLoggedIn">
+    <!-- Toggle Button -->
+    <button class="chatbot-toggle" (click)="toggle()">
+        <i class="pi" [class.pi-comments]="!isOpen" [class.pi-times]="isOpen"></i>
+    </button>
+
+    <!-- Chat Panel -->
+    <div class="chatbot-panel" *ngIf="isOpen">
+        <div class="chatbot-header">
+            <h3>AI Assistant</h3>
+            <button class="settings-icon" (click)="openSettings()" title="Settings">
+                <i class="pi pi-cog"></i>
+            </button>
+        </div>
+
+        <div class="chatbot-messages" #scrollContainer>
+            <div *ngFor="let msg of messages" class="message" [class.user]="msg.sender === 'user'"
+                [class.bot]="msg.sender === 'bot'">
+                <div class="message-content">
+                    {{ msg.text }}
+                </div>
+                <div class="message-suggestions" *ngIf="msg.suggestions?.length">
+                    <button *ngFor="let suggestion of msg.suggestions" (click)="handleSuggestion(suggestion)">
+                        {{ suggestion }}
+                    </button>
+                </div>
+            </div>
+            <div *ngIf="isLoading" class="message bot loading">
+                <span>.</span><span>.</span><span>.</span>
+            </div>
+        </div>
+
+        <div class="chatbot-input">
+            <input type="text" [(ngModel)]="userInput" (keyup.enter)="sendMessage()" placeholder="Type a message...">
+            <button (click)="sendMessage()" [disabled]="!userInput.trim()">
+                <i class="pi pi-send"></i>
+            </button>
+        </div>
+    </div>
+</div>

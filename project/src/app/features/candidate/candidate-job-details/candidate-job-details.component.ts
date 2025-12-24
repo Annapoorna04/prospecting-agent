@@ -325,6 +325,22 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
   }
 
   applyToJob() {
+    // Check if user is logged in
+    const userId = this.candidateService.getUserID();
+    
+    if (!userId) {
+      // User not logged in, redirect to login
+      sessionStorage.setItem('redirectLink', `/jobseeker/view-job-details/${this.jobPostID}`);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Login Required',
+        detail: 'Please login as candidate to apply to this job',
+        life: 2500
+      });
+      this.router.navigateByUrl(`/login/candidate`);
+      return;
+    }
+
     // Prevent duplicate clicks
     if (this.isApplied || this.isApplyingJob) {
       if (this.isApplied) {
@@ -339,11 +355,12 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
 
     this.isApplyingJob = true;
     const jobStatus: JobStatus = {
-      userID: this.candidateService.getUserID(),
+      userID: userId,
       jobPostID: this.jobPostID,
-      createdBy: this.candidateService.getUserID().toString(),
+      createdBy: this.candidateService.getUserEmail(),
       createdDate: new Date().toISOString(),
-      isActive: true
+      isActive: true,
+      status: 'Applied'
     };
 
     this.loadingService.showLoading();

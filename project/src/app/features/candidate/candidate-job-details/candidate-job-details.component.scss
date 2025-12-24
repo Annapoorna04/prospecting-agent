@@ -1022,6 +1022,42 @@
   }
 }
 
+.apply-now-btn {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  border-radius: 24px;
+  background: var(--Primary-Green, #22BD52);
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  border: none;
+  color: #FFF;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #1a9a3f;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(34, 189, 82, 0.3);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &.applied {
+    background: #64748b;
+    cursor: not-allowed;
+  }
+}
+
 // Loading State
 .loading-container {
   min-height: 100vh;

@@ -51,12 +51,14 @@
 }
 
 .posted-by-job {
-  width: 290px;
+  width: 100%;
+  max-width: 290px;
   border-right: 1px solid #92929D;
 }
 
 .posted-on-job {
-  width: 170px;
+  width: 100%;
+  max-width: 170px;
   border-right: 1px solid #92929D;
 }
 
@@ -84,7 +86,8 @@
   }
 
   .posted-by-job {
-    width: 212px;
+    width: 100%;
+    max-width: 212px;
   }
 
 }
@@ -1555,7 +1558,7 @@ body .p-dialog.share-job-board-modal .p-dialog-content {
   }
 }
 
-.tab-count{
+.tab-count {
   background-color: #E9E9E9;
   font-size: 11px;
   font-weight: 400;
