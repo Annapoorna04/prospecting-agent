@@ -1,0 +1,105 @@
+<div class="pdf-template-container">
+  <!-- Single Company Header: Profile Summary Card (ONLY when exactly 1 company) -->
+  <hb-pdf-profile-summary-card 
+    *ngIf="reportData?.companies?.length === 1"
+    [company]="reportData.companies[0]">
+  </hb-pdf-profile-summary-card>
+
+  <!-- Multiple Companies Header: Report Title (when more than 1 company OR no companies, show report type instead of profile card) -->
+  <div class="report-header" *ngIf="!reportData?.companies || reportData.companies.length !== 1">
+    <h1 class="report-title">{{ reportTitle }}</h1>
+    <p class="report-subtitle" *ngIf="timeInterval">Time Interval: {{ timeInterval }}</p>
+  </div>
+
+  <!-- Total Company Count - Only show for multiple companies -->
+  <div class="total-count-section" *ngIf="!isSingleCompany">
+    <h2>Total Companies: {{ reportData?.totalCompanyCount || 0 }}</h2>
+  </div>
+
+  <!-- Company Table -->
+  <hb-pdf-company-table 
+    *ngIf="reportData?.companies?.length > 0"
+    [companies]="reportData.companies">
+  </hb-pdf-company-table>
+
+  <!-- Multiple Companies: Grouped by Company -->
+  <ng-container *ngIf="hasMultipleCompanies">
+    <div *ngFor="let companyData of groupedCompanyData; let i = index" 
+         class="company-group-section pdf-no-break pdf-break-before" 
+         [attr.data-page-break]="'before'">
+      <!-- Page Break Marker (for html2pdf) -->
+      <div class="pdf-page-break-marker"></div>
+      
+      <!-- Company Name Header -->
+      <div class="company-name-header pdf-no-break pdf-no-break-after">
+        <h2 class="company-name-title">{{ companyData.company.companyName }}</h2>
+      </div>
+
+      <!-- Company Details - Simplified Table Layout -->
+      <div class="company-details-section pdf-keep-together pdf-no-break-before">
+        <h3 class="section-heading">Company Details</h3>
+        <table class="pdf-simple-table">
+          <tr>
+            <td class="table-label">Company ID</td>
+            <td class="table-value">{{ companyData.company.companyID }}</td>
+            <td class="table-label">Email</td>
+            <td class="table-value">{{ companyData.company.email || 'N/A' }}</td>
+          </tr>
+          <tr>
+            <td class="table-label">Status</td>
+            <td class="table-value" [class.status-active]="companyData.company.status === 'Active'" 
+                [class.status-inactive]="companyData.company.status === 'Inactive'">
+              {{ companyData.company.status || 'N/A' }}
+            </td>
+            <td class="table-label">Plan</td>
+            <td class="table-value">{{ companyData.company.plan || 'N/A' }}</td>
+          </tr>
+          <tr>
+            <td class="table-label">Registered Date</td>
+            <td class="table-value" colspan="3">{{ formatDate(companyData.company.registeredDate) }}</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Company Summary Report Content -->
+      <div *ngIf="reportType === 'CompanySummary'" class="pdf-keep-together">
+        <hb-pdf-company-statistics 
+          [statistics]="companyData.statistics?.statistics || null"
+          [companyName]="companyData.company.companyName"
+          [hideCompanyName]="true">
+        </hb-pdf-company-statistics>
+      </div>
+
+      <!-- Company Expenditure Report Content -->
+      <div *ngIf="reportType === 'CompanyFinancial'" class="pdf-keep-together">
+        <hb-pdf-company-financial 
+          [accountDetails]="companyData.financials?.accountDetails || null"
+          [pointsUsage]="companyData.financials?.pointsUsage || null"
+          [companyName]="companyData.company.companyName"
+          [hideCompanyName]="true">
+        </hb-pdf-company-financial>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Single Company: Original Layout (for backward compatibility) -->
+  <ng-container *ngIf="!hasMultipleCompanies">
+    <!-- Company Summary Report Content -->
+    <div *ngIf="reportType === 'CompanySummary'">
+      <hb-pdf-company-statistics 
+        [statistics]="reportData?.companyStatistics?.length > 0 ? reportData.companyStatistics[0].statistics : null"
+        [companyName]="reportData?.companyStatistics?.length > 0 ? reportData.companyStatistics[0].companyName : (reportData?.companies?.length > 0 ? reportData.companies[0].companyName : '')">
+      </hb-pdf-company-statistics>
+    </div>
+
+    <!-- Company Expenditure Report Content -->
+    <div *ngIf="reportType === 'CompanyFinancial'">
+      <hb-pdf-company-financial 
+        [accountDetails]="reportData?.companyFinancials?.length > 0 ? reportData.companyFinancials[0].accountDetails : null"
+        [pointsUsage]="reportData?.companyFinancials?.length > 0 ? reportData.companyFinancials[0].pointsUsage : null"
+        [companyName]="reportData?.companyFinancials?.length > 0 ? reportData.companyFinancials[0].companyName : (reportData?.companies?.length > 0 ? reportData.companies[0].companyName : '')">
+      </hb-pdf-company-financial>
+    </div>
+  </ng-container>
+</div>
+

@@ -1,0 +1,31 @@
+<div class="company-table-container" *ngIf="companies.length > 0">
+  <h3 class="table-title">Companies Details</h3>
+  <table class="pdf-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Company Name</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Plan</th>
+        <th>Registered</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let company of companies">
+        <td>{{ company.companyID }}</td>
+        <td>{{ company.companyName }}</td>
+        <td>{{ company.email }}</td>
+        <td>
+          <span [class.status-active]="company.status === 'Active'" 
+                [class.status-inactive]="company.status === 'Inactive'">
+            {{ company.status }}
+          </span>
+        </td>
+        <td>{{ company.plan || 'N/A' }}</td>
+        <td>{{ formatDate(company.registeredDate) }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+

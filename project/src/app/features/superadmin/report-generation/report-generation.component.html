@@ -1,0 +1,201 @@
+<hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
+<div class="container-fluid p-4">
+  <!-- Access Denied Message -->
+  <div class="card" *ngIf="!canView">
+    <div class="card-body text-center p-5">
+      <h2>Access Denied</h2>
+      <p class="text-muted">You don't have permission to view Generate Report.</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="card" *ngIf="canView">
+    <div class="card-header">
+      <h2>Generate Report</h2>
+      <p class="text-muted">Generate comprehensive reports based on time intervals and entity filters</p>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="reportForm" (ngSubmit)="generateReport()">
+        <div class="row">
+          <!-- Report Name (moved to first position) -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Report Name <span class="text-danger">*</span></label>
+            <p-dropdown 
+              formControlName="reportType"
+              [options]="reportTypes"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Report Name"
+              [style]="{'width':'100%'}">
+            </p-dropdown>
+          </div>
+
+          <!-- Time Interval Selection -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Time Interval <span class="text-danger">*</span></label>
+            <p-dropdown 
+              formControlName="timeInterval"
+              [options]="timeIntervals"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Time Interval"
+              [style]="{'width':'100%'}">
+            </p-dropdown>
+          </div>
+
+          <!-- Custom Date Range (shown when Custom Range is selected) -->
+          <div class="col-md-6 mb-3" *ngIf="showCustomDateRange">
+            <label class="form-label">Custom Date Range <span class="text-danger">*</span></label>
+            <div class="d-flex gap-2">
+              <p-calendar 
+                formControlName="startDate"
+                placeholder="Start Date"
+                [maxDate]="getMaxDateForStartDate()"
+                [appendTo]="'body'"
+                [style]="{'width':'100%'}">
+              </p-calendar>
+              <p-calendar 
+                formControlName="endDate"
+                placeholder="End Date"
+                [maxDate]="getCurrentDate()"
+                [minDate]="reportForm.get('startDate')?.value"
+                [appendTo]="'body'"
+                [style]="{'width':'100%'}">
+              </p-calendar>
+            </div>
+          </div>
+        </div>
+
+        <!-- Entity Selection Sections -->
+        <!-- Company Selection -->
+        <div class="row">
+          <div class="col-12 mb-3">
+            <label class="form-label">Company Selection</label>
+            <div class="mb-2">
+              <p-radioButton 
+                name="companySelection"
+                value="all"
+                formControlName="companySelection"
+                inputId="companyAll">
+              </p-radioButton>
+              <label for="companyAll" class="ms-2">All Companies</label>
+              
+              <p-radioButton 
+                name="companySelection"
+                value="selected"
+                formControlName="companySelection"
+                inputId="companySelected"
+                class="ms-4">
+              </p-radioButton>
+              <label for="companySelected" class="ms-2">Select Specific Companies</label>
+            </div>
+            <p-multiSelect 
+              *ngIf="reportForm.get('companySelection')?.value === 'selected'"
+              [(ngModel)]="selectedCompanies"
+              [options]="companies"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Companies"
+              [ngModelOptions]="{standalone: true}"
+              [style]="{'width':'100%'}">
+            </p-multiSelect>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="row" *ngIf="canUpdate">
+          <div class="col-12">
+            <p-button 
+              label="Generate Report"
+              icon="pi pi-file-pdf"
+              [loading]="isGenerating"
+              [disabled]="reportForm.invalid || isGenerating"
+              type="submit"
+              styleClass="p-button-primary">
+            </p-button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Progress Section for Async Report Generation -->
+  <div class="report-progress-card mt-4" *ngIf="canView && isGenerating && reportJobId">
+    <div class="progress-header">
+      <div class="progress-title-section">
+        <h3 class="progress-title">Report Generation in Progress</h3>
+        <!-- <span class="job-id-badge">Job #{{ reportJobId }}</span> -->
+      </div>
+      <p-button 
+        *ngIf="canDelete"
+        label="Cancel" 
+        icon="pi pi-times"
+        (onClick)="cancelReportGeneration()"
+        [disabled]="reportProgress.status !== 'Processing' && reportProgress.status !== 'Pending'"
+        styleClass="p-button-text p-button-danger p-button-sm">
+      </p-button>
+    </div>
+    
+    <div class="progress-content">
+      <!-- Status Badge -->
+      <div class="status-badge-container">
+        <span class="status-badge" [ngClass]="{
+          'status-pending': reportProgress.status === 'Pending',
+          'status-processing': reportProgress.status === 'Processing',
+          'status-completed': reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors',
+          'status-failed': reportProgress.status === 'Failed',
+          'status-cancelled': reportProgress.status === 'Cancelled'
+        }">
+          <i class="pi pi-clock" *ngIf="reportProgress.status === 'Pending'"></i>
+          <i class="pi pi-spin pi-spinner" *ngIf="reportProgress.status === 'Processing'"></i>
+          <i class="pi pi-check-circle" *ngIf="reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors'"></i>
+          <i class="pi pi-times-circle" *ngIf="reportProgress.status === 'Failed'"></i>
+          <i class="pi pi-ban" *ngIf="reportProgress.status === 'Cancelled'"></i>
+          {{ reportProgress.status || 'Initializing...' }}
+        </span>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="progress-bar-wrapper" *ngIf="reportProgress.status === 'Processing'">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="reportProgress.progressPercentage"></div>
+        </div>
+        <div class="progress-stats">
+          <span class="progress-count">
+            {{ reportProgress.processedCompanies }} of {{ reportProgress.totalCompanies }} companies
+          </span>
+          <span class="progress-percentage">{{ reportProgress.progressPercentage.toFixed(1) }}%</span>
+        </div>
+      </div>
+      
+      <!-- Completion Message -->
+      <div class="completion-message" *ngIf="reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors'">
+        <p class="message-text">
+          <i class="pi pi-check-circle"></i>
+          Report generation completed successfully. PDF will be displayed below.
+        </p>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- PDF Viewer Section -->
+  <div class="card mt-4" id="pdf-viewer-section" *ngIf="canView && pdfBlobUrl && !isGenerating">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h3>Generated Report</h3>
+      <p-button 
+        label="Download PDF"
+        icon="pi pi-download"
+        (onClick)="downloadPDF()"
+        styleClass="p-button-primary p-button-sm">
+      </p-button>
+    </div>
+    <div class="card-body p-0">
+      <iframe 
+        [src]="pdfSafeUrl" 
+        style="width: 100%; height: 800px; border: none;">
+      </iframe>
+    </div>
+  </div>
+</div>
+<hb-spinner></hb-spinner>

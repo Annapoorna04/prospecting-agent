@@ -134,14 +134,11 @@ export class ViewSuperAdminCompanyComponent {
       .subscribe();
       this.loadingService.showLoading();
     this.activatedRoute.queryParams.subscribe((params) => {
-      console.log('params', params);
       this.companyID = params['companyID'] || null;
       if (this.companyID) {
         this.getcompany(this.companyID);
         this.getStatistic(this.companyID);
         this.getAccountDeatails(this.companyID);
-      } else {
-        console.error('Company ID is missing in query parameters.');
       }
     });
   }
@@ -157,7 +154,6 @@ export class ViewSuperAdminCompanyComponent {
         this.companyBenefits =  [...response.data.companyBenefits];
         this.updateLocation();
         this.fetchedData = response.data.companyLogo
-        console.log("res", response)
 
         if (this.currentCompany?.companyLogo) {
           this.CommonService.getFiles(this.fetchedData).subscribe({
@@ -167,7 +163,6 @@ export class ViewSuperAdminCompanyComponent {
               img.src = url;
               img.onload = () => {
                 this.companyLogoUrl = url;
-                console.log(" this.userImageUrl", this.companyLogoUrl)
                 this.loadingService.hideLoading();
               };
               this.validImage = true;
@@ -193,7 +188,6 @@ export class ViewSuperAdminCompanyComponent {
   }
   getStatistic(companyId: string | undefined | null): void {
     if (!companyId) {
-      console.warn('Company ID is missing. Cannot fetch statistics.');
       return;
     }
     this.superAdminServiceService.getStatisticsData(companyId).subscribe({
@@ -201,13 +195,12 @@ export class ViewSuperAdminCompanyComponent {
         this.statistics = response.data
       },
       error: (error: any) => {
-        console.error('Error fetching statistics:', error);
+        // Error handled silently
       }
     })
   }
   getAccountDeatails(companyId: string | undefined | null): void {
     if (!companyId) {
-      console.warn('Company ID is missing. Cannot fetch account details.');
       return;
     }
     this.superAdminServiceService.getAccountDetails(companyId).subscribe({
@@ -215,13 +208,13 @@ export class ViewSuperAdminCompanyComponent {
         this.accountDetails = response.data
       },
       error: (error: any) => {
-        console.error('Error fetching account details:', error);
+        // Error handled silently
       }
     })
   }
 
   loadCompanyData(companyID: string): void {
-    console.log(`Loading data for company ID: ${companyID}`);
+    // Method placeholder
   }
 
   checkBasicDetails(clonedCompanyDetails: any, currentCompany: any): boolean {
@@ -415,20 +408,121 @@ export class ViewSuperAdminCompanyComponent {
       location: profile.address || 'Location Not Available',
     }));
   }
-  private formatDate(dateString: string): string {
-    if (!dateString) {
-      return 'Date Not Available'; // Handle missing dates gracefully
+  formatDate(date: string | Date | null | undefined): string {
+    if (!date) {
+      return 'N/A';
     }
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-
+    try {
+      const dateObj = typeof date === 'string' ? new Date(date) : date;
+      if (isNaN(dateObj.getTime())) {
+        return 'N/A';
+      }
+      return dateObj.toLocaleDateString('en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return 'N/A';
+    }
   }
   back() {
     window.history.back();
+  }
+
+  getCreditUsageByFeature(): any[] {
+    if (!this.accountDetails) return [];
+    // Handle both camelCase and PascalCase property names
+    return this.accountDetails.creditUsageByFeature || this.accountDetails.CreditUsageByFeature || [];
+  }
+
+  getFeaturePointsUsed(feature: any): number {
+    // Handle both camelCase and PascalCase, and ensure 0 is returned (not treated as falsy)
+    const pointsUsed = feature?.pointsUsed ?? feature?.PointsUsed ?? 0;
+    return pointsUsed;
+  }
+
+  getFeatureUsageCount(feature: any): number {
+    // Handle both camelCase and PascalCase, and ensure 0 is returned (not treated as falsy)
+    const usageCount = feature?.usageCount ?? feature?.UsageCount ?? 0;
+    return usageCount;
+  }
+
+  getFeatureUsagePercentage(feature: any): string {
+    const pointsUsed = this.getFeaturePointsUsed(feature);
+    const totalUsed = this.accountDetails?.creditsUsed ?? this.accountDetails?.CreditsUsed ?? 0;
+    
+    if (totalUsed === 0) {
+      return '0.0% of total usage';
+    }
+    
+    const percentage = (pointsUsed / totalUsed) * 100;
+    return `${percentage.toFixed(1)}% of total usage`;
+  }
+
+  getFeatureCostPerUse(feature: any): number {
+    return feature?.costPerUse ?? feature?.CostPerUse ?? 0;
+  }
+
+  getFeatureAveragePoints(feature: any): string {
+    const avg = feature?.averagePointsPerUse ?? feature?.AveragePointsPerUse ?? 0;
+    // Match calculation format: PointsUsed / UsageCount (same as backend)
+    if (avg > 0) {
+      return avg.toFixed(2);
+    }
+    return '0.00';
+  }
+
+  getSubscriptionPlanDetails(): any {
+    return this.accountDetails?.subscriptionPlanDetails || this.accountDetails?.SubscriptionPlanDetails;
+  }
+
+  getDaysRemaining(): number {
+    const details = this.getSubscriptionPlanDetails();
+    return details?.daysRemaining ?? details?.DaysRemaining ?? 0;
+  }
+
+  getAutoRenewal(): boolean {
+    const details = this.getSubscriptionPlanDetails();
+    return details?.autoRenewal ?? details?.AutoRenewal ?? false;
+  }
+
+  getOnHold(): boolean {
+    const details = this.getSubscriptionPlanDetails();
+    return details?.onHold ?? details?.OnHold ?? false;
+  }
+
+  getFeaturePercentage(feature: any): number {
+    const pointsUsed = this.getFeaturePointsUsed(feature);
+    const totalUsed = this.accountDetails?.creditsUsed ?? this.accountDetails?.CreditsUsed ?? 0;
+    
+    if (totalUsed === 0) {
+      return 0;
+    }
+    
+    return (pointsUsed / totalUsed) * 100;
+  }
+
+  getFeatureColor(index: number): string {
+    const colors = [
+      '#22BD52', // Green
+      '#3B82F6', // Blue
+      '#F59E0B', // Amber
+      '#8B5CF6', // Purple
+      '#EC4899', // Pink
+      '#10B981', // Emerald
+      '#F97316', // Orange
+      '#06B6D4', // Cyan
+    ];
+    return colors[index % colors.length];
+  }
+
+  // Get activity name - use FeatureName to match terminology from credit-point component's Activity column
+  // The credit-point component shows ProvidedServiceName which corresponds to FeatureName in the account details
+  getActivityName(activity: any): string {
+    // Use FeatureName directly (matches the terminology used in credit-point component's Activity column)
+    // FeatureName comes from the backend and maps to the same service names shown in credit-point usage
+    return activity.featureName || activity.FeatureName || activity.featureCode || activity.FeatureCode || 'Unknown Activity';
   }
 
 }

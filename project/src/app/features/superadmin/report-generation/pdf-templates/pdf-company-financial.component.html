@@ -1,0 +1,104 @@
+<div class="financial-container">
+  <!-- Account Details - Simplified Table Layout -->
+  <table class="pdf-simple-table">
+    <tr>
+      <td class="table-label">Current Plan</td>
+      <td class="table-value">{{ accountDetails?.currentPlan || 'N/A' }}</td>
+    </tr>
+    <tr>
+      <td class="table-label">Amount Paid</td>
+      <td class="table-value">{{ accountDetails?.amountPaid || 'N/A' }}</td>
+    </tr>
+    <tr>
+      <td class="table-label">Payment Method</td>
+      <td class="table-value">{{ accountDetails?.paymentMethod || 'N/A' }}</td>
+    </tr>
+  </table>
+
+  <!-- Credits Meter - Simplified Linear Layout -->
+  <div class="credits-section">
+    <h3 class="section-heading">Credit Usage Overview</h3>
+    <table class="pdf-simple-table">
+      <tr>
+        <td class="table-label">Total Credits</td>
+        <td class="table-value">{{ accountDetails?.totalPoints || 0 }}</td>
+      </tr>
+      <tr>
+        <td class="table-label">Used</td>
+        <td class="table-value used">{{ accountDetails?.creditsUsed || 0 }}</td>
+      </tr>
+      <tr>
+        <td class="table-label">Remaining</td>
+        <td class="table-value remaining">{{ accountDetails?.creditsRemaining || 0 }}</td>
+      </tr>
+    </table>
+    <div class="progress-simple">
+      <div class="progress-bar-simple">
+        <div class="progress-fill-simple" [style.width.%]="creditsUsedPercentage"></div>
+      </div>
+      <div class="progress-labels-simple">
+        <span>0</span>
+        <span>{{ accountDetails?.totalPoints || 0 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credit Usage by Activity - Simplified Table Layout -->
+  <div class="credit-usage-section" *ngIf="getCreditUsageByFeature() && getCreditUsageByFeature().length > 0">
+    <h3 class="section-heading">Credit Usage by Activity</h3>
+    <table class="pdf-simple-table">
+      <thead>
+        <tr>
+          <th>Activity</th>
+          <th>Code</th>
+          <th>Cost/Use</th>
+          <th>Points Used</th>
+          <th>Usage Count</th>
+          <th>% of Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let activity of getCreditUsageByFeature()">
+          <td class="table-value">{{ getActivityName(activity) }}</td>
+          <td class="table-value small">{{ activity.featureCode || activity.FeatureCode || 'N/A' }}</td>
+          <td class="table-value">{{ getFeatureCostPerUse(activity) === 0 ? 'Free' : getFeatureCostPerUse(activity) + ' pts' }}</td>
+          <td class="table-value">{{ getFeaturePointsUsed(activity) }}</td>
+          <td class="table-value">{{ getFeatureUsageCount(activity) }}</td>
+          <td class="table-value">{{ getFeatureUsagePercentage(activity) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Subscription Plan Details - Compact Grid Layout -->
+  <div class="subscription-section" *ngIf="getSubscriptionPlanDetails()">
+    <h3 class="section-heading">Subscription Plan Details</h3>
+    <div class="subscription-compact-grid">
+      <div class="subscription-item-compact">
+        <span class="subscription-label-compact">Plan Start Date</span>
+        <span class="subscription-value-compact">{{ formatDate(getSubscriptionPlanDetails()?.planStartDate || getSubscriptionPlanDetails()?.PlanStartDate) }}</span>
+      </div>
+      <div class="subscription-item-compact">
+        <span class="subscription-label-compact">Plan End Date</span>
+        <span class="subscription-value-compact">{{ formatDate(getSubscriptionPlanDetails()?.planEndDate || getSubscriptionPlanDetails()?.PlanEndDate) }}</span>
+      </div>
+      <div class="subscription-item-compact">
+        <span class="subscription-label-compact">Payment Cycle</span>
+        <span class="subscription-value-compact">{{ getSubscriptionPlanDetails()?.paymentCycle || getSubscriptionPlanDetails()?.PaymentCycle || 'N/A' }}</span>
+      </div>
+      <div class="subscription-item-compact">
+        <span class="subscription-label-compact">Days Remaining</span>
+        <span class="subscription-value-compact" [class.warning]="getDaysRemaining() <= 30">{{ getDaysRemaining() }} days</span>
+      </div>
+      <div class="subscription-item-compact">
+        <span class="subscription-label-compact">Auto Renewal</span>
+        <span class="subscription-value-compact">{{ getAutoRenewal() ? 'Enabled' : 'Disabled' }}</span>
+      </div>
+      <div class="subscription-item-compact">
+        <span class="subscription-label-compact">Status</span>
+        <span class="subscription-value-compact">{{ getOnHold() ? 'On Hold' : 'Active' }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+

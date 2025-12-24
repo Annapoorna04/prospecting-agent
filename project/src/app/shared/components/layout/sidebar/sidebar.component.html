@@ -14,7 +14,7 @@
 
     @if(this.loggedUser == 'SUPER_ADMIN'){
         <ul class="nav flex-column sidebar-nav">
-            <li class="nav-item">
+            <li *ngIf="canViewDashboard" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/dashboard'"
                    routerLinkActive="active"
@@ -23,7 +23,7 @@
                     <span class="nav-link-text">Dashboard</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewCompanies" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/company'"
                    routerLinkActive="active"
@@ -65,7 +65,7 @@
                     <span class="nav-link-text">Companies</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewFreelancers" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/freelancers'"
                    routerLinkActive="active"
@@ -80,7 +80,7 @@
                     <span class="nav-link-text">Freelancers</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewJobSeekers" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/jobseekers'"
                    routerLinkActive="active"
@@ -95,7 +95,7 @@
                     <span class="nav-link-text">Job Seekers</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewManageServices" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/manage-service'"
                    routerLinkActive="active"
@@ -117,7 +117,7 @@
                     <span class="nav-link-text">Manage Services</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewPlanConfiguration" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/plan-configuration'"
                    routerLinkActive="active"
@@ -132,7 +132,27 @@
                     <span class="nav-link-text">Plan Configuration</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewRoleManagement" class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="['/superAdmin/role-management']"
+                [queryParams]="{tab: 'role-management'}"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: false}" >
+                    <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Role Management'" class="pi pi-users"></i></span>
+                    <span class="nav-link-text">Role Management</span>
+                </a>
+            </li>
+            <li *ngIf="canViewUserManagement" class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="['/superAdmin/role-management']"
+                [queryParams]="{tab: 'user-management'}"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: false}">
+                    <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'User Management'" class="pi pi-user-edit"></i></span>
+                    <span class="nav-link-text">User Management</span>
+                </a>
+            </li>
+            <li *ngIf="canViewPointSetup" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/point-setup'"
                    routerLinkActive="active"
@@ -147,7 +167,7 @@
                     <span class="nav-link-text">Point Setup</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewEnterprisePlan" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/enterprise-plansetup'"
                    routerLinkActive="active"
@@ -163,7 +183,7 @@
                     <span class="nav-link-text">Enterprise Plan Setup</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewSupportManagement" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/support-management'"
                    routerLinkActive="active"
@@ -182,7 +202,7 @@
                     <span class="nav-link-text">Support Management</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewInquiryManagement" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/inquiry'"
                    routerLinkActive="active"
@@ -197,7 +217,16 @@
                     <span class="nav-link-text">Inquiry</span>
                 </a>
             </li>
-            <li class="nav-item">
+            <li *ngIf="canViewInterviews" class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/interviews'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Interviews'" class="pi pi-briefcase"></i></span>
+                    <span class="nav-link-text">Interviews</span>
+                </a>
+            </li>
+            <li *ngIf="canViewChat" class="nav-item">
                 <a class="nav-link" 
                 [routerLink]="'/superAdmin/chat'"
                    routerLinkActive="active"
@@ -213,6 +242,22 @@
                         </i>
                     </span>
                     <span class="nav-link-text">Chat</span>
+                </a>
+            </li>
+            <li *ngIf="canViewGenerateReport" class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/generate-report'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Generate Report'">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M17.5 4.16667H15V2.5C15 2.04167 14.625 1.66667 14.1667 1.66667H5.83333C5.375 1.66667 5 2.04167 5 2.5V4.16667H2.5C2.04167 4.16667 1.66667 4.54167 1.66667 5V16.6667C1.66667 17.125 2.04167 17.5 2.5 17.5H17.5C17.9583 17.5 18.3333 17.125 18.3333 16.6667V5C18.3333 4.54167 17.9583 4.16667 17.5 4.16667ZM6.66667 3.33333H13.3333V4.16667H6.66667V3.33333ZM16.6667 16.6667H3.33333V5.83333H5V6.66667C5 7.125 5.375 7.5 5.83333 7.5C6.29167 7.5 6.66667 7.125 6.66667 6.66667V5.83333H13.3333V6.66667C13.3333 7.125 13.7083 7.5 14.1667 7.5C14.625 7.5 15 7.125 15 6.66667V5.83333H16.6667V16.6667Z" fill="white"/>
+                                <path d="M7.5 10.8333H12.5V12.5H7.5V10.8333Z" fill="white"/>
+                            </svg>
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Generate Report</span>
                 </a>
             </li>
         </ul>

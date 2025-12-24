@@ -1,0 +1,52 @@
+<div class="page-wrapper">
+  <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
+  <div class="wrapper-container">
+    <div class="container-fluid p-4" style="background: #FCFCFC !important;">
+      <!-- Header -->
+      <div class="page-header">
+        <h1 class="page-title">User and Role Management</h1>
+      </div>
+
+      <!-- Access Denied Message -->
+      <div *ngIf="!hasAnyAccess()" class="access-denied-container">
+        <div class="access-denied-message">
+          <h3>Access Denied</h3>
+          <p>You don't have permission to access User Management or Role Management features.</p>
+          <p>Please contact your administrator for access.</p>
+        </div>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="tab-navigation-container" *ngIf="hasAnyAccess()">
+        <div class="tab-navigation">
+          <button class="tab-button" 
+                  [class.active]="isActiveTab('user-management')"
+                  (click)="setActiveTab('user-management')"
+                  *ngIf="canViewUserManagement">
+            User Management
+          </button>
+          <button class="tab-button" 
+                  [class.active]="isActiveTab('role-management')"
+                  (click)="setActiveTab('role-management')"
+                  *ngIf="canViewRoleManagement">
+            Role Management
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content" *ngIf="hasAnyAccess()">
+        <!-- User Management Tab -->
+        <div *ngIf="isActiveTab('user-management') && canViewUserManagement" class="tab-panel">
+          <hb-super-admin-user-management></hb-super-admin-user-management>
+        </div>
+        <!-- Role Management Tab -->
+        <div *ngIf="isActiveTab('role-management') && canViewRoleManagement" class="tab-panel">
+          <hb-superadmin-role-management></hb-superadmin-role-management>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+

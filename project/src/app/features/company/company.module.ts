@@ -159,7 +159,8 @@ import { CompanyAppsIntegrationComponent } from './twowaysyncupcalendar/apps-int
     DashboardAllInterviewsComponent,
     InterviewsUpcomingInterviewsComponent,
     PendingActionComponent,
-    PendingProfileInformationComponent
+    PendingProfileInformationComponent,
+    InviteModalComponent
   ],
   providers: [
     CompanyService,

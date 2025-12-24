@@ -264,19 +264,26 @@
 
 
                               <!-- Triple-dot Menu -->
-                              <div class="ms-auto">
+                              <div class="ms-auto" *ngIf="canViewCompanies">
                                 <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
 
                                   <ng-template pTemplate="items" let-item>
-                                    <div class="options" style="cursor: pointer;"
-                                      (click)="changeStatus(item.label, data)">
+                                    <!-- Show status change only if user has Update/Delete privilege -->
+                                    <div *ngIf="item.label === 'status' && (canUpdateCompanies || canDeleteCompanies)" 
+                                         class="options" style="cursor: pointer;"
+                                         (click)="changeStatus(item.label, data)">
                                       <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
                                       <div>
-                                        @if(item.label == 'status'){
                                         {{getStatus(data.status)}}
-                                        } @else {
+                                      </div>
+                                    </div>
+                                    <!-- Show other items (like transaction history) if user has View privilege -->
+                                    <div *ngIf="item.label !== 'status' && canViewCompanies" 
+                                         class="options" style="cursor: pointer;"
+                                         (click)="changeStatus(item.label, data)">
+                                      <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
+                                      <div>
                                         {{item.label}}
-                                        }
                                       </div>
                                     </div>
                                   </ng-template>
@@ -415,21 +422,26 @@
                               </div>
 
                               <!-- Triple-dot Menu -->
-                              <div class="ms-auto">
+                              <div class="ms-auto" *ngIf="canViewCompanies">
                                 <p-menu #menu [model]="data.menuList" [popup]="true" [appendTo]="block">
                                   <ng-template pTemplate="reminder" let-reminder>
-                                    <div class="options" style="cursor: pointer;"
-                                      (click)="changeStatusRegister( reminder.label, data)"
-                                      *ngIf="!(reminder.label === 'Send Reminder' && (data.status === 'Inactive'))">
+                                    <!-- Show status change only if user has Update/Delete privilege -->
+                                    <div *ngIf="reminder.label === 'status' && (canUpdateCompanies || canDeleteCompanies) && !(reminder.label === 'Send Reminder' && (data.status === 'Inactive'))"
+                                         class="options" style="cursor: pointer;"
+                                         (click)="changeStatusRegister(reminder.label, data)">
                                       <div [innerHTML]="getSvg(reminder.svg)" class="me-2"></div>
                                       <div>
-                                        <span *ngIf="reminder.label === 'status'">
-                                          {{ getStatus(data.status) }}
-                                        </span>
-                                        <span *ngIf="reminder.label !== 'status'">
-                                          {{ reminder.label }}
-
-                                        </span>
+                                        <span *ngIf="reminder.label === 'status'">{{ getStatus(data.status) }}</span>
+                                        <span *ngIf="reminder.label !== 'status'">{{ reminder.label }}</span>
+                                      </div>
+                                    </div>
+                                    <!-- Show other items (like Send Reminder) if user has View privilege -->
+                                    <div *ngIf="reminder.label !== 'status' && canViewCompanies && !(reminder.label === 'Send Reminder' && (data.status === 'Inactive'))"
+                                         class="options" style="cursor: pointer;"
+                                         (click)="changeStatusRegister(reminder.label, data)">
+                                      <div [innerHTML]="getSvg(reminder.svg)" class="me-2"></div>
+                                      <div>
+                                        <span>{{ reminder.label }}</span>
                                       </div>
                                     </div>
                                   </ng-template>
