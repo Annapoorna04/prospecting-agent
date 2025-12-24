@@ -246,6 +246,122 @@
               </div>
             </div>
           </div>
+
+          <!-- Credit Usage by Activity -->
+          <div class="credit-usage-breakdown" *ngIf="getCreditUsageByFeature() && getCreditUsageByFeature().length > 0">
+            <div class="breakdown-header">
+              <h3 class="breakdown-title">Credit Usage by Activity</h3>
+              <p class="breakdown-subtitle">Detailed breakdown of credit consumption across all activities</p>
+            </div>
+            <div class="usage-list">
+              <div class="usage-item" *ngFor="let activity of getCreditUsageByFeature()">
+                <div class="usage-item-left">
+                  <div class="feature-name">{{ getActivityName(activity) }}</div>
+                  <div class="feature-code" *ngIf="activity.featureCode || activity.FeatureCode">{{ activity.featureCode || activity.FeatureCode }}</div>
+                  <div class="feature-cost-info">
+                    <span class="cost-badge" [class.free]="getFeatureCostPerUse(activity) === 0">
+                      {{ getFeatureCostPerUse(activity) === 0 ? 'Free' : getFeatureCostPerUse(activity) + ' pts/use' }}
+                    </span>
+                    <span class="avg-points" *ngIf="getFeatureUsageCount(activity) > 0">
+                      Avg: {{ getFeatureAveragePoints(activity) }} pts/use
+                    </span>
+                  </div>
+                </div>
+                <div class="usage-item-right">
+                  <div class="usage-stats">
+                    <div class="usage-stat">
+                      <span class="usage-label">Total Points Used</span>
+                      <span class="usage-value">{{ getFeaturePointsUsed(activity) }}</span>
+                    </div>
+                    <div class="usage-stat">
+                      <span class="usage-label">Usage Count</span>
+                      <span class="usage-value">{{ getFeatureUsageCount(activity) }}</span>
+                    </div>
+                  </div>
+                  <div class="usage-percentage">
+                    {{ getFeatureUsagePercentage(activity) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Activity Usage Progress Bar -->
+            <div class="feature-usage-progress" *ngIf="getCreditUsageByFeature() && getCreditUsageByFeature().length > 0">
+              <div class="progress-bar-wrapper">
+                <div class="multi-segment-progress-bar">
+                  <div 
+                    *ngFor="let activity of getCreditUsageByFeature(); let i = index"
+                    class="progress-segment"
+                    [style.width.%]="getFeaturePercentage(activity)"
+                    [style.background-color]="getFeatureColor(i)"
+                    [attr.title]="getActivityName(activity) + ': ' + getFeaturePointsUsed(activity) + ' points (' + getFeatureUsagePercentage(activity) + ')'">
+                  </div>
+                </div>
+              </div>
+              <div class="progress-labels">
+                <span class="progress-label-left">0</span>
+                <span class="progress-label-right">{{ accountDetails?.creditsUsed || accountDetails?.CreditsUsed || 0 }} pts used</span>
+              </div>
+              <div class="feature-legend" *ngIf="getCreditUsageByFeature().length > 0">
+                <div class="legend-item" *ngFor="let activity of getCreditUsageByFeature(); let i = index">
+                  <span class="legend-color" [style.background-color]="getFeatureColor(i)"></span>
+                  <span class="legend-text">{{ getActivityName(activity) }}</span>
+                  <span class="legend-value">{{ getFeaturePointsUsed(activity) }} pts</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subscription Plan Details -->
+          <div class="subscription-details-container" *ngIf="accountDetails?.subscriptionPlanDetails || accountDetails?.SubscriptionPlanDetails">
+            <div class="subscription-header">
+              <h3 class="subscription-title">Subscription Plan Details</h3>
+            </div>
+            <div class="subscription-content">
+              <div class="subscription-grid">
+                <div class="subscription-item">
+                  <div class="subscription-label">Plan Start Date</div>
+                  <div class="subscription-value">
+                    {{ formatDate(getSubscriptionPlanDetails()?.planStartDate || getSubscriptionPlanDetails()?.PlanStartDate) }}
+                  </div>
+                </div>
+                <div class="subscription-item">
+                  <div class="subscription-label">Plan End Date</div>
+                  <div class="subscription-value">
+                    {{ formatDate(getSubscriptionPlanDetails()?.planEndDate || getSubscriptionPlanDetails()?.PlanEndDate) }}
+                  </div>
+                </div>
+                <div class="subscription-item">
+                  <div class="subscription-label">Payment Cycle</div>
+                  <div class="subscription-value">
+                    {{ getSubscriptionPlanDetails()?.paymentCycle || getSubscriptionPlanDetails()?.PaymentCycle || 'N/A' }}
+                  </div>
+                </div>
+                <div class="subscription-item">
+                  <div class="subscription-label">Days Remaining</div>
+                  <div class="subscription-value" [class.warning]="getDaysRemaining() <= 30">
+                    {{ getDaysRemaining() }} days
+                  </div>
+                </div>
+                <div class="subscription-item">
+                  <div class="subscription-label">Auto Renewal</div>
+                  <div class="subscription-value">
+                    <span class="status-badge" [class.active]="getAutoRenewal()" [class.inactive]="!getAutoRenewal()">
+                      {{ getAutoRenewal() ? 'Enabled' : 'Disabled' }}
+                    </span>
+                  </div>
+                </div>
+                <div class="subscription-item">
+                  <div class="subscription-label">Status</div>
+                  <div class="subscription-value">
+                    <span class="status-badge" [class.on-hold]="getOnHold()" [class.active]="!getOnHold()">
+                      {{ getOnHold() ? 'On Hold' : 'Active' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Statistics Tab -->
@@ -353,10 +469,6 @@
                   <div class="stat-label">Shortlisted</div>
                   <div class="stat-value shortlisted">{{ statistics?.shortlistedCandidatesCount || 0 }}</div>
                 </div>
-                <div class="stat-card">
-                  <div class="stat-label">Selected/Hired</div>
-                  <div class="stat-value selected">{{ statistics?.selectedCandidatesCount || 0 }}</div>
-                </div>
               </div>
             </div>
 
@@ -367,14 +479,6 @@
                 <div class="stat-card">
                   <div class="stat-label">Total Company Users</div>
                   <div class="stat-value">{{ statistics?.totalCompanyUsersCount || 0 }}</div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-label">Internal Interviewers</div>
-                  <div class="stat-value">{{ statistics?.internalInterviewersCount || 0 }}</div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-label">External Interviewers</div>
-                  <div class="stat-value">{{ statistics?.externalInterviewersCount || 0 }}</div>
                 </div>
               </div>
             </div>

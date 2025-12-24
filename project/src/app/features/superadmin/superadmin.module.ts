@@ -22,6 +22,13 @@ import { SuperAdminChatComponent } from './super-admin-chat/super-admin-chat.com
 import { FreelancerInterviewScheduleDialogComponent } from './super-admin-freelancers/freelancer-interview-schedule-dialog/freelancer-interview-schedule-dialog.component';
 import { FreelancerInterviewResultsDialogComponent } from './super-admin-freelancers/freelancer-interview-results-dialog/freelancer-interview-results-dialog.component';
 import { ViewFreelancerInterviewComponent } from './super-admin-freelancers/view-freelancer-interview/view-freelancer-interview.component';
+import { ReportGenerationComponent } from './report-generation/report-generation.component';
+import { ReportPdfContainerComponent } from './report-generation/pdf-templates/report-pdf-container.component';
+import { PdfProfileSummaryCardComponent } from './report-generation/pdf-templates/pdf-profile-summary-card.component';
+import { PdfCompanyStatisticsComponent } from './report-generation/pdf-templates/pdf-company-statistics.component';
+import { PdfCompanyFinancialComponent } from './report-generation/pdf-templates/pdf-company-financial.component';
+import { PdfCompanyTableComponent } from './report-generation/pdf-templates/pdf-company-table.component';
+import { CompanyModule } from '../company/company.module';
 
 @NgModule({
     declarations: [
@@ -45,11 +52,18 @@ import { ViewFreelancerInterviewComponent } from './super-admin-freelancers/view
         SuperAdminChatComponent,
         FreelancerInterviewScheduleDialogComponent,
         FreelancerInterviewResultsDialogComponent,
-        ViewFreelancerInterviewComponent
+        ViewFreelancerInterviewComponent,
+        ReportGenerationComponent,
+        ReportPdfContainerComponent,
+        PdfProfileSummaryCardComponent,
+        PdfCompanyStatisticsComponent,
+        PdfCompanyFinancialComponent,
+        PdfCompanyTableComponent
     ],
     imports: [
         SharedModule,
         SuperadminRoutingModule,
+        CompanyModule
     ]
 })
 export class SuperAdminModule { }

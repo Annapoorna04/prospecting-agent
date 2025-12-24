@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { RegisterCompany, sendReminderPayload, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse, } from './super-admin-company/super-admin-company.component';
 import {paymentHistoryPayload }from './super-admin-company/transaction-history/transaction-history.component'
@@ -9,6 +9,7 @@ import { activateDeactivatePayload } from './super-admin-jobseekers/super-admin-
 import { enquiryPayload, sendEnquiry } from './inquiry/inquiry.component';
 import { dashboardPayload } from './dashboard/dashboard.component';
 import {deactivateCompanyPayload} from './super-admin-company/super-admin-company.component';
+import { ReportGenerationRequestDTO, EmailReportRequestDTO } from './report-generation.models';
 
 @Injectable({
   providedIn: 'root'
@@ -234,6 +235,37 @@ export class SuperAdminServiceService {
     return this.httpClient.post<dashboardPayload>(url,payload)
   }
 
+  generateReport(payload: ReportGenerationRequestDTO): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/generate-report`;
+    // Set timeout to 10 minutes (600000ms) for long time intervals that require extensive data processing
+    // Note: This extends the timeout for the Observable, but the backend HttpClient timeout (100s) 
+    // is configured on the server side and needs to be adjusted there as well
+    return this.httpClient.post<any>(url, payload).pipe(
+      timeout(600000) // 10 minutes timeout for Observable
+    );
+  }
+
+  getSingleCompanyReportData(payload: any): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/get-single-company-report-data`;
+    return this.httpClient.post<any>(url, payload).pipe(
+      timeout(120000) // 2 minutes timeout for single company
+    );
+  }
+
+  getReportData(payload: ReportGenerationRequestDTO): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/get-report-data`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  emailReport(payload: EmailReportRequestDTO): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/email-report`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  getSuperAdminsForEmail(): Observable<any> {
+    // Reuse existing method
+    return this.getSupportUsers();
+  }
 }
   
 

@@ -1,0 +1,148 @@
+.pdf-template-container {
+  background: white;
+  font-family: 'Poppins', sans-serif;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.report-header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #E5E7EB;
+
+  .report-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: #101828;
+    margin: 0 0 8px 0;
+  }
+
+  .report-subtitle {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    color: #6B7280;
+    margin: 0;
+  }
+}
+
+.total-count-section {
+  margin: 24px 0;
+  padding: 16px;
+  background: #F9FAFB;
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+
+  h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #101828;
+    margin: 0;
+  }
+}
+
+.pdf-section {
+  margin-bottom: 32px;
+}
+
+// Company Group Section (for multiple companies)
+.company-group-section {
+  margin-bottom: 48px;
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+  orphans: 3;
+  widows: 3;
+
+  .company-name-header {
+    margin: 32px 0 24px 0;
+    padding-bottom: 16px;
+    border-bottom: 3px solid #101828;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+
+    .company-name-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #101828;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .company-details-section {
+    margin: 24px 0;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+    orphans: 3;
+    widows: 3;
+
+    .section-heading {
+      font-family: 'Poppins', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: #101828;
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #E5E7EB;
+      page-break-after: avoid !important;
+      break-after: avoid !important;
+    }
+  }
+  
+  // Simplified table styles for company details
+  .pdf-simple-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    
+    tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+      border-bottom: 1px solid #E5E7EB;
+      
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+    
+    td {
+      padding: 10px;
+      vertical-align: top;
+      
+      &.table-label {
+        font-weight: 500;
+        color: #6B7280;
+        font-size: 13px;
+        width: 25%;
+      }
+      
+      &.table-value {
+        font-weight: 600;
+        color: #101828;
+        font-size: 14px;
+        
+        &.status-active {
+          color: #22BD52;
+        }
+        
+        &.status-inactive {
+          color: #DC2626;
+        }
+      }
+    }
+  }
+}
+
+.page-break-before {
+  page-break-before: always !important;
+  break-before: page !important;
+}
+

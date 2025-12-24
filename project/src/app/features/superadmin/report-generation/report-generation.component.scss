@@ -1,0 +1,69 @@
+.card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+.card-header {
+  background-color: #f8f9fa;
+  padding: 1.5rem;
+  border-bottom: 1px solid #dee2e6;
+  border-radius: 8px 8px 0 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0.5rem 0 0 0;
+  }
+}
+
+.card-body {
+  padding: 2rem;
+}
+
+.form-label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.text-danger {
+  color: #dc3545;
+}
+
+.gap-2 {
+  gap: 0.5rem;
+}
+
+::ng-deep {
+  .p-multiselect,
+  .p-dropdown,
+  .p-calendar {
+    width: 100% !important;
+  }
+}
+
+#pdf-viewer-section {
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    h3 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+  }
+  
+  .card-body {
+    background-color: #f8f9fa;
+    
+    iframe {
+      display: block;
+    }
+  }
+}
