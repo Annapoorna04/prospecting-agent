@@ -93,36 +93,6 @@
           </div>
         </div>
 
-
-        <!-- Email Section -->
-        <div class="row">
-          <div class="col-12 mb-3">
-            <div class="form-check">
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
-                formControlName="enableEmail"
-                id="enableEmail">
-              <label class="form-check-label" for="enableEmail">
-                Send Report via Email
-              </label>
-            </div>
-          </div>
-
-          <div class="col-12 mb-3" *ngIf="reportForm.get('enableEmail')?.value">
-            <label class="form-label">Select Super Admins to Email</label>
-            <p-multiSelect 
-              [(ngModel)]="selectedSuperAdmins"
-              [options]="superAdmins"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Select Super Admins"
-              [ngModelOptions]="{standalone: true}"
-              [style]="{'width':'100%'}">
-            </p-multiSelect>
-          </div>
-        </div>
-
         <!-- Generate Button -->
         <div class="row">
           <div class="col-12">
@@ -140,8 +110,67 @@
     </div>
   </div>
 
+  <!-- Progress Section for Async Report Generation -->
+  <div class="report-progress-card mt-4" *ngIf="isGenerating && reportJobId">
+    <div class="progress-header">
+      <div class="progress-title-section">
+        <h3 class="progress-title">Report Generation in Progress</h3>
+        <!-- <span class="job-id-badge">Job #{{ reportJobId }}</span> -->
+      </div>
+      <p-button 
+        label="Cancel" 
+        icon="pi pi-times"
+        (onClick)="cancelReportGeneration()"
+        [disabled]="reportProgress.status !== 'Processing' && reportProgress.status !== 'Pending'"
+        styleClass="p-button-text p-button-danger p-button-sm">
+      </p-button>
+    </div>
+    
+    <div class="progress-content">
+      <!-- Status Badge -->
+      <div class="status-badge-container">
+        <span class="status-badge" [ngClass]="{
+          'status-pending': reportProgress.status === 'Pending',
+          'status-processing': reportProgress.status === 'Processing',
+          'status-completed': reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors',
+          'status-failed': reportProgress.status === 'Failed',
+          'status-cancelled': reportProgress.status === 'Cancelled'
+        }">
+          <i class="pi pi-clock" *ngIf="reportProgress.status === 'Pending'"></i>
+          <i class="pi pi-spin pi-spinner" *ngIf="reportProgress.status === 'Processing'"></i>
+          <i class="pi pi-check-circle" *ngIf="reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors'"></i>
+          <i class="pi pi-times-circle" *ngIf="reportProgress.status === 'Failed'"></i>
+          <i class="pi pi-ban" *ngIf="reportProgress.status === 'Cancelled'"></i>
+          {{ reportProgress.status || 'Initializing...' }}
+        </span>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="progress-bar-wrapper" *ngIf="reportProgress.status === 'Processing'">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="reportProgress.progressPercentage"></div>
+        </div>
+        <div class="progress-stats">
+          <span class="progress-count">
+            {{ reportProgress.processedCompanies }} of {{ reportProgress.totalCompanies }} companies
+          </span>
+          <span class="progress-percentage">{{ reportProgress.progressPercentage.toFixed(1) }}%</span>
+        </div>
+      </div>
+      
+      <!-- Completion Message -->
+      <div class="completion-message" *ngIf="reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors'">
+        <p class="message-text">
+          <i class="pi pi-check-circle"></i>
+          Report generation completed successfully. PDF will be displayed below.
+        </p>
+      </div>
+      
+    </div>
+  </div>
+
   <!-- PDF Viewer Section -->
-  <div class="card mt-4" id="pdf-viewer-section" *ngIf="pdfBlobUrl">
+  <div class="card mt-4" id="pdf-viewer-section" *ngIf="pdfBlobUrl && !isGenerating">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3>Generated Report</h3>
       <p-button 

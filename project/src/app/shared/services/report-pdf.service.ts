@@ -1,5 +1,6 @@
-import { Injectable, ComponentFactoryResolver, ApplicationRef, Injector, ComponentRef, NgZone } from '@angular/core';
-import html2pdf from 'html2pdf.js';
+import { Injectable, ComponentFactoryResolver, ApplicationRef, Injector, ComponentRef, NgZone, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, DOCUMENT } from '@angular/common';
+// html2pdf is dynamically imported to avoid SSR issues
 import { ReportPdfContainerComponent } from '../../features/superadmin/report-generation/pdf-templates/report-pdf-container.component';
 
 @Injectable({
@@ -11,10 +12,17 @@ export class ReportPdfService {
     private componentFactoryResolver: ComponentFactoryResolver,
     private applicationRef: ApplicationRef,
     private injector: Injector,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    @Inject(DOCUMENT) private document: Document
   ) { }
 
   async generateReportPDF(reportData: any, payload: any): Promise<Blob> {
+    // PDF generation requires browser environment
+    if (!isPlatformBrowser(this.platformId)) {
+      throw new Error('PDF generation is only supported in browser environment');
+    }
+    
     // Validate input data
     if (!reportData) {
       throw new Error('Report data is required');
@@ -41,7 +49,15 @@ export class ReportPdfService {
           const hostElement = await this.renderComponent(componentRef);
           
           // Give extra time for rendering and async content (like logos) to load
-          await new Promise(r => setTimeout(r, 1500));
+          // For large datasets, increase wait time significantly
+          const companyCount = reportData?.companies?.length || 0;
+          let waitTime = 1500; // Default 1.5 seconds
+          if (companyCount > 50) {
+            waitTime = 5000; // 5 seconds for very large datasets (50+ companies)
+          } else if (companyCount > 20) {
+            waitTime = 3000; // 3 seconds for large datasets (20-50 companies)
+          }
+          await new Promise(r => setTimeout(r, waitTime));
           
           // Wait for all images to load before PDF conversion
           const images = hostElement.querySelectorAll('img');
@@ -61,23 +77,78 @@ export class ReportPdfService {
             );
           }
           
-          // Verify content exists before converting - check for actual text content, not just HTML
-          const textContent = hostElement.textContent?.trim() || '';
-          const hasContent = textContent.length > 0;
+          // For large datasets, do multiple content checks with progressive wait times
+          let textContent = hostElement.textContent?.trim() || '';
+          let hasContent = textContent.length > 0;
+          // Check for both single and multiple company elements
+          let companyElementsCount = hostElement.querySelectorAll('.company-group-section, .company-name-title, .pdf-profile-summary-card, .statistics-container, .financial-container').length;
           
-          console.log('Content check:', {
-            hasContent,
+          // For very large datasets, wait longer and check multiple times
+          if (companyCount > 50) {
+            console.log(`Large dataset detected (${companyCount} companies). Performing extended render check...`);
+            
+            // Progressive wait: check every 2 seconds up to 15 seconds total
+            for (let attempt = 0; attempt < 8 && !hasContent; attempt++) {
+              await new Promise(r => setTimeout(r, 2000));
+              componentRef.changeDetectorRef.detectChanges();
+              textContent = hostElement.textContent?.trim() || '';
+              companyElementsCount = hostElement.querySelectorAll('.company-group-section, .company-name-title, .pdf-profile-summary-card, .statistics-container, .financial-container').length;
+              const minContentLength = isSingleCompany ? 50 : 100;
+              hasContent = textContent.length > minContentLength && companyElementsCount > 0; // Need substantial content
+              
+              console.log(`Render check attempt ${attempt + 1}/8: textLength=${textContent.length}, companyElements=${companyElementsCount}, hasContent=${hasContent}`);
+              
+              if (hasContent) break;
+            }
+          } else if (companyCount > 20) {
+            // Medium datasets: retry a few times
+            if (!hasContent) {
+              console.warn('Initial content check failed for medium dataset, retrying...');
+              for (let attempt = 0; attempt < 3; attempt++) {
+                await new Promise(r => setTimeout(r, 2000));
+                componentRef.changeDetectorRef.detectChanges();
+                textContent = hostElement.textContent?.trim() || '';
+                companyElementsCount = hostElement.querySelectorAll('.company-group-section, .company-name-title, .pdf-profile-summary-card, .statistics-container, .financial-container').length;
+                const minContentLength = isSingleCompany ? 50 : 100;
+                hasContent = textContent.length > minContentLength && companyElementsCount > 0;
+                
+                if (hasContent) break;
+              }
+            }
+          }
+          
+          // Final content verification - check for actual company data, not just layout
+          // For single company: check for profile card or statistics/financial sections
+          // For multiple companies: check for company-group-section or company-name-title
+          companyElementsCount = hostElement.querySelectorAll('.company-group-section, .company-name-title, .pdf-profile-summary-card, .statistics-container, .financial-container').length;
+          const hasCompanyData = companyElementsCount > 0;
+          // For single company, allow less content (50 chars), for multiple companies need more (100 chars)
+          const minContentLength = isSingleCompany ? 50 : 100;
+          const hasSubstantialContent = textContent.length > minContentLength;
+          
+          console.log('Final content verification:', {
             textLength: textContent.length,
-            innerHTML: hostElement.innerHTML.substring(0, 200) // First 200 chars for debugging
+            companyElementsFound: companyElementsCount,
+            expectedCompanies: companyCount,
+            isSingleCompany,
+            hasCompanyData,
+            hasSubstantialContent,
+            minContentLength,
+            sampleText: textContent.substring(0, 300)
           });
           
-          if (!hasContent) {
-            console.error('Component rendered but has no content');
-            console.log('Report Data:', JSON.stringify(reportData, null, 2));
-            console.log('Payload:', JSON.stringify(payload, null, 2));
-            console.log('Host Element HTML:', hostElement.innerHTML);
+          if (!hasCompanyData || !hasSubstantialContent) {
+            console.error('Component rendered but has insufficient content');
+            console.error('Expected companies:', companyCount, 'Found company elements:', companyElementsCount, 'isSingleCompany:', isSingleCompany);
+            console.error('Text content length:', textContent.length, 'Required minimum:', minContentLength);
+            console.error('Sample HTML structure:', hostElement.innerHTML.substring(0, 1000));
+            console.error('Report Data Summary:', {
+              companiesCount: reportData?.companies?.length || 0,
+              statisticsCount: reportData?.companyStatistics?.length || 0,
+              financialsCount: reportData?.companyFinancials?.length || 0
+            });
             this.destroyComponent(componentRef, hostElement);
-            reject(new Error('Component rendered but has no content. Please check console for details.'));
+            reject(new Error(`Component rendered but has insufficient content. Expected ${companyCount} companies, found ${companyElementsCount} company elements, text length: ${textContent.length} (minimum: ${minContentLength})`));
             return;
           }
           
@@ -110,8 +181,13 @@ export class ReportPdfService {
   }
 
   private async renderComponent(componentRef: ComponentRef<ReportPdfContainerComponent>): Promise<HTMLElement> {
+    // Only execute in browser - PDF generation requires DOM
+    if (!isPlatformBrowser(this.platformId)) {
+      throw new Error('PDF generation is only supported in browser environment');
+    }
+    
     // Create hidden container with proper styling - use absolute positioning that html2canvas can handle
-    const hostElement = document.createElement('div');
+    const hostElement = this.document.createElement('div');
     hostElement.style.position = 'absolute';
     hostElement.style.top = '0';
     hostElement.style.left = '0';
@@ -125,7 +201,7 @@ export class ReportPdfService {
     hostElement.style.zIndex = '-9999';
     hostElement.className = 'pdf-template-container';
     
-    document.body.appendChild(hostElement);
+    this.document.body.appendChild(hostElement);
     
     // Attach Angular view
     this.applicationRef.attachView(componentRef.hostView);
@@ -139,11 +215,30 @@ export class ReportPdfService {
     await new Promise(resolve => setTimeout(resolve, 100));
     componentRef.changeDetectorRef.detectChanges();
     
+    // Additional change detection cycles for large datasets
+    const companyCount = componentRef.instance.reportData?.companies?.length || 0;
+    if (companyCount > 20) {
+      await new Promise(resolve => setTimeout(resolve, 200));
+      componentRef.changeDetectorRef.detectChanges();
+      await new Promise(resolve => setTimeout(resolve, 200));
+      componentRef.changeDetectorRef.detectChanges();
+      await new Promise(resolve => setTimeout(resolve, 200));
+      componentRef.changeDetectorRef.detectChanges();
+    }
+    
     // Wait for images/assets to load
     await this.waitForImages(hostElement);
     
-    // Apply smart page break logic
+    // For very large datasets (50+ companies), disable smart page breaks
+    // They can cause issues with empty pages from spacers, html2pdf's default pagination handles large content better
+    const totalCompanyCount = componentRef.instance.reportData?.companies?.length || 0;
+    if (totalCompanyCount <= 50) {
+      // Apply smart page break logic only for smaller datasets
     this.applySmartPageBreaks(hostElement);
+      console.log(`Applied smart page breaks for ${totalCompanyCount} companies`);
+    } else {
+      console.log(`Skipping smart page breaks for large dataset (${totalCompanyCount} companies). Using html2pdf default pagination.`);
+    }
     
     return hostElement;
   }
@@ -153,17 +248,17 @@ export class ReportPdfService {
    * that should start on new pages, using html2pdf's pagebreak mode
    */
   private applySmartPageBreaks(container: HTMLElement): void {
-    // Add page-break-before class to company sections (except first)
+    // Add page-break-before class to all company sections (including first)
+    // Every company should start on a new page
     const companySections = container.querySelectorAll<HTMLElement>('.company-group-section');
     companySections.forEach((section, index) => {
-      if (index > 0) {
+      // Apply page break to all companies (including first)
         section.classList.add('pdf-break-before', 'page-break-before');
         // Also add data attribute for html2pdf pagebreak mode
         section.setAttribute('data-page-break', 'before');
         // Add inline style as fallback
         section.style.pageBreakBefore = 'always';
         section.style.breakBefore = 'page';
-      }
     });
     
     // Ensure protected sections have no-break classes
@@ -228,7 +323,7 @@ export class ReportPdfService {
         if (!hasSpacer) {
           // SIMPLE SHORTCUT: Add a tall spacer div that physically pushes content to next page
           // Since html2pdf converts to images, we use height to force page breaks
-          const spacer = document.createElement('div');
+            const spacer = this.document.createElement('div');
           spacer.className = 'pdf-page-break-spacer';
           spacer.setAttribute('data-page-break', 'before');
           
@@ -269,22 +364,47 @@ export class ReportPdfService {
     element.style.top = '0';
     element.style.left = '0';
     
-    const options = {
-      margin: [10, 10, 10, 10],
-      filename: 'company-report.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { 
+    // Calculate safe dimensions - html2canvas has limits (~16k pixels practical)
+    const MAX_SAFE_HEIGHT = 15000; // Safe limit for html2canvas (below 16k pixel limit)
+    const contentHeight = element.scrollHeight || 1123;
+    const contentWidth = element.scrollWidth || 794;
+    
+    // For very tall content, we need to let html2pdf handle pagination
+    // Don't set height if content exceeds safe limit - let html2pdf chunk it
+    const useExplicitHeight = contentHeight <= MAX_SAFE_HEIGHT;
+    
+    console.log('PDF Conversion - Content dimensions:', {
+      width: contentWidth,
+      height: contentHeight,
+      estimatedPages: Math.ceil(contentHeight / 1123), // Rough estimate
+      usingExplicitHeight: useExplicitHeight
+    });
+    
+    const html2canvasOptions: any = {
         scale: 2,
         useCORS: true,
-        logging: false,
+      logging: true, // Enable for debugging large PDFs
         letterRendering: true,
         backgroundColor: '#ffffff',
-        width: element.scrollWidth || 794,
-        height: element.scrollHeight || 1123,
-        windowWidth: element.scrollWidth || 794,
-        windowHeight: element.scrollHeight || 1123,
-        // Ensure page-break CSS is applied in cloned document and re-apply smart breaks
-        onclone: (clonedDoc: Document) => {
+      width: contentWidth,
+      windowWidth: contentWidth,
+    };
+    
+    // Only set height if content is within safe limits
+    // For larger content, html2pdf will handle pagination automatically
+    if (useExplicitHeight) {
+      html2canvasOptions.height = contentHeight;
+      html2canvasOptions.windowHeight = contentHeight;
+    } else {
+      // For very large content, use a reasonable viewport height
+      // html2pdf will automatically scroll and capture in chunks
+      html2canvasOptions.height = MAX_SAFE_HEIGHT;
+      html2canvasOptions.windowHeight = MAX_SAFE_HEIGHT;
+      console.warn(`Content height (${contentHeight}px) exceeds safe limit. Using chunked rendering.`);
+    }
+    
+    // Add onclone callback to html2canvas options
+    html2canvasOptions.onclone = (clonedDoc: Document, clonedElement: HTMLElement) => {
           const style = clonedDoc.createElement('style');
           style.textContent = `
             @media print {
@@ -356,22 +476,35 @@ export class ReportPdfService {
           `;
           clonedDoc.head.appendChild(style);
           
-          // Re-apply smart page breaks in cloned document
+          // Re-apply smart page breaks in cloned document ONLY for smaller datasets
+          // For large datasets, let html2pdf handle pagination naturally to avoid empty pages
           const clonedContainer = clonedDoc.querySelector('.pdf-template-container') as HTMLElement;
           if (clonedContainer) {
+            const companyElements = clonedContainer.querySelectorAll('.company-group-section').length;
+            if (companyElements <= 50) {
+              // Only apply smart breaks for smaller datasets
             this.applySmartPageBreaks(clonedContainer);
+            } else {
+              console.log(`Skipping smart page breaks in clone for large dataset (${companyElements} companies)`);
           }
         }
-      },
+        };
+    
+    const options: any = {
+      margin: [10, 10, 10, 10],
+      filename: 'company-report.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: html2canvasOptions,
       jsPDF: { 
         unit: 'mm', 
         format: 'a4', 
         orientation: 'portrait',
         compress: true
       },
-      // Use html2pdf's pagebreak mode for better control
+      // For large content, use css mode which handles pagination better
+      // For very large content (>50 companies), html2pdf will automatically split
       pagebreak: { 
-        mode: ['avoid-all', 'css', 'legacy'],
+        mode: useExplicitHeight ? ['avoid-all', 'css', 'legacy'] : ['css', 'legacy'],
         before: '.pdf-break-before, .page-break-before, .pdf-page-break-marker, .pdf-page-break-spacer, [data-page-break="before"], .company-group-section[data-page-break="before"]',
         after: '.pdf-break-after, .page-break-after',
         avoid: ['.pdf-no-break', '.pdf-keep-together', 
@@ -381,29 +514,46 @@ export class ReportPdfService {
                 '.subscription-compact-grid', '.subscription-item-compact',
                 '.company-name-header', '.company-details-section', 
                 '.statistics-section', '.interview-subsection']
-      }
+      },
+      // Enable enable-local-file-access for better rendering of local resources
+      enableLinks: false
     };
     
     try {
-      // Add timeout for large PDFs (5 minutes)
+      // For very large content, increase timeout (10 minutes for 80+ pages)
+      const timeoutDuration = contentHeight > MAX_SAFE_HEIGHT ? 600000 : 300000; // 10 min vs 5 min
+      
+      // Dynamically import html2pdf only in browser to avoid SSR issues
+      const html2pdf = (await import('html2pdf.js')).default;
+      
+      console.log(`Starting PDF conversion with ${timeoutDuration / 1000}s timeout...`);
+      
       const pdfBlob = await Promise.race([
         html2pdf().set(options).from(element).outputPdf('blob'),
         new Promise<Blob>((_, reject) => 
-          setTimeout(() => reject(new Error('PDF generation timeout: Content too large or processing took too long')), 300000)
+          setTimeout(() => reject(new Error(`PDF generation timeout after ${timeoutDuration / 1000}s: Content too large or processing took too long`)), timeoutDuration)
         )
       ]);
+      
+      console.log('PDF conversion completed successfully. Blob size:', (pdfBlob as Blob).size, 'bytes');
       
       // Restore original styles
       element.style.visibility = originalVisibility;
       element.style.position = originalPosition;
       
       return pdfBlob as Blob;
-    } catch (error) {
+    } catch (error: any) {
       // Restore original styles on error
       element.style.visibility = originalVisibility;
       element.style.position = originalPosition;
       console.error('Error converting to PDF:', error);
-      throw error;
+      console.error('Error details:', {
+        message: error?.message,
+        stack: error?.stack,
+        contentHeight: contentHeight,
+        contentWidth: contentWidth
+      });
+      throw new Error(`PDF generation failed: ${error?.message || 'Unknown error. Content may be too large for html2canvas.'}`);
     }
   }
 

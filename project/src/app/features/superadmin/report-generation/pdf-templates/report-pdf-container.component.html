@@ -1,18 +1,12 @@
 <div class="pdf-template-container">
-  <!-- Single Company Header: Profile Summary Card -->
+  <!-- Single Company Header: Profile Summary Card (ONLY when exactly 1 company) -->
   <hb-pdf-profile-summary-card 
-    *ngIf="isSingleCompany && reportData?.companies?.length > 0"
+    *ngIf="reportData?.companies?.length === 1"
     [company]="reportData.companies[0]">
   </hb-pdf-profile-summary-card>
 
-  <!-- Multiple Companies Header: Report Title -->
-  <div class="report-header" *ngIf="!isSingleCompany">
-    <h1 class="report-title">{{ reportTitle }}</h1>
-    <p class="report-subtitle" *ngIf="timeInterval">Time Interval: {{ timeInterval }}</p>
-  </div>
-
-  <!-- Always show header even if single company (without profile card) -->
-  <div class="report-header" *ngIf="isSingleCompany && (!reportData?.companies || reportData.companies.length === 0)">
+  <!-- Multiple Companies Header: Report Title (when more than 1 company OR no companies, show report type instead of profile card) -->
+  <div class="report-header" *ngIf="!reportData?.companies || reportData.companies.length !== 1">
     <h1 class="report-title">{{ reportTitle }}</h1>
     <p class="report-subtitle" *ngIf="timeInterval">Time Interval: {{ timeInterval }}</p>
   </div>
@@ -31,11 +25,10 @@
   <!-- Multiple Companies: Grouped by Company -->
   <ng-container *ngIf="hasMultipleCompanies">
     <div *ngFor="let companyData of groupedCompanyData; let i = index" 
-         class="company-group-section pdf-no-break" 
-         [class.pdf-break-before]="i > 0"
-         [attr.data-page-break]="i > 0 ? 'before' : null">
+         class="company-group-section pdf-no-break pdf-break-before" 
+         [attr.data-page-break]="'before'">
       <!-- Page Break Marker (for html2pdf) -->
-      <div *ngIf="i > 0" class="pdf-page-break-marker"></div>
+      <div class="pdf-page-break-marker"></div>
       
       <!-- Company Name Header -->
       <div class="company-name-header pdf-no-break pdf-no-break-after">
@@ -69,19 +62,19 @@
       </div>
 
       <!-- Company Summary Report Content -->
-      <div *ngIf="reportType === 'CompanySummary' && companyData.statistics" class="pdf-keep-together">
+      <div *ngIf="reportType === 'CompanySummary'" class="pdf-keep-together">
         <hb-pdf-company-statistics 
-          [statistics]="companyData.statistics.statistics"
+          [statistics]="companyData.statistics?.statistics || null"
           [companyName]="companyData.company.companyName"
           [hideCompanyName]="true">
         </hb-pdf-company-statistics>
       </div>
 
       <!-- Company Expenditure Report Content -->
-      <div *ngIf="reportType === 'CompanyFinancial' && companyData.financials" class="pdf-keep-together">
+      <div *ngIf="reportType === 'CompanyFinancial'" class="pdf-keep-together">
         <hb-pdf-company-financial 
-          [accountDetails]="companyData.financials.accountDetails"
-          [pointsUsage]="companyData.financials.pointsUsage"
+          [accountDetails]="companyData.financials?.accountDetails || null"
+          [pointsUsage]="companyData.financials?.pointsUsage || null"
           [companyName]="companyData.company.companyName"
           [hideCompanyName]="true">
         </hb-pdf-company-financial>
@@ -94,19 +87,17 @@
     <!-- Company Summary Report Content -->
     <div *ngIf="reportType === 'CompanySummary'">
       <hb-pdf-company-statistics 
-        *ngIf="reportData?.companyStatistics?.length > 0"
-        [statistics]="reportData.companyStatistics[0].statistics"
-        [companyName]="reportData.companyStatistics[0].companyName">
+        [statistics]="reportData?.companyStatistics?.length > 0 ? reportData.companyStatistics[0].statistics : null"
+        [companyName]="reportData?.companyStatistics?.length > 0 ? reportData.companyStatistics[0].companyName : (reportData?.companies?.length > 0 ? reportData.companies[0].companyName : '')">
       </hb-pdf-company-statistics>
     </div>
 
     <!-- Company Expenditure Report Content -->
     <div *ngIf="reportType === 'CompanyFinancial'">
       <hb-pdf-company-financial 
-        *ngIf="reportData?.companyFinancials?.length > 0"
-        [accountDetails]="reportData.companyFinancials[0].accountDetails"
-        [pointsUsage]="reportData.companyFinancials[0].pointsUsage"
-        [companyName]="reportData.companyFinancials[0].companyName">
+        [accountDetails]="reportData?.companyFinancials?.length > 0 ? reportData.companyFinancials[0].accountDetails : null"
+        [pointsUsage]="reportData?.companyFinancials?.length > 0 ? reportData.companyFinancials[0].pointsUsage : null"
+        [companyName]="reportData?.companyFinancials?.length > 0 ? reportData.companyFinancials[0].companyName : (reportData?.companies?.length > 0 ? reportData.companies[0].companyName : '')">
       </hb-pdf-company-financial>
     </div>
   </ng-container>

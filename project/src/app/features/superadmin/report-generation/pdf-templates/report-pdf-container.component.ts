@@ -29,20 +29,37 @@ export class ReportPdfContainerComponent implements OnInit {
   // Group companies with their statistics and financials
   get groupedCompanyData(): any[] {
     if (!this.reportData?.companies) {
+      console.warn('groupedCompanyData: No companies found');
       return [];
     }
 
-    return this.reportData.companies.map((company: any) => {
+    const result = this.reportData.companies.map((company: any) => {
       const companyID = company.companyID;
       
-      // Find matching statistics
+      // Find matching statistics - try multiple property name variations
       const statistics = this.reportData?.companyStatistics?.find(
-        (stat: any) => stat.companyID === companyID || stat.companyName === company.companyName
+        (stat: any) => {
+          const statID = stat.companyID ?? stat.CompanyID;
+          const companyIDNum = Number(companyID);
+          const statIDNum = Number(statID);
+          
+          return (statIDNum === companyIDNum) || 
+                 (stat.companyName === company.companyName) ||
+                 (stat.CompanyName === company.companyName);
+        }
       );
       
-      // Find matching financials
+      // Find matching financials - try multiple property name variations
       const financials = this.reportData?.companyFinancials?.find(
-        (fin: any) => fin.companyID === companyID || fin.companyName === company.companyName
+        (fin: any) => {
+          const finID = fin.companyID ?? fin.CompanyID;
+          const companyIDNum = Number(companyID);
+          const finIDNum = Number(finID);
+          
+          return (finIDNum === companyIDNum) || 
+                 (fin.companyName === company.companyName) ||
+                 (fin.CompanyName === company.companyName);
+        }
       );
 
       return {
@@ -51,6 +68,30 @@ export class ReportPdfContainerComponent implements OnInit {
         financials: financials
       };
     });
+    
+    // Debug logging for large datasets
+    if (this.reportData.companies.length > 10) {
+      const matchedCount = result.filter((r: any) => r.statistics || r.financials).length;
+      console.log('groupedCompanyData for large dataset:', {
+        totalCompanies: this.reportData.companies.length,
+        totalStatistics: this.reportData?.companyStatistics?.length || 0,
+        totalFinancials: this.reportData?.companyFinancials?.length || 0,
+        matchedCount: matchedCount,
+        unmatchedCount: result.length - matchedCount
+      });
+      
+      // Log first few mismatches for debugging
+      if (matchedCount < result.length) {
+        const unmatched = result.filter((r: any) => !r.statistics && !r.financials).slice(0, 3);
+        console.warn('Sample unmatched companies:', unmatched.map((u: any) => ({
+          companyID: u.company.companyID,
+          companyName: u.company.companyName,
+          availableStatIDs: this.reportData?.companyStatistics?.map((s: any) => s.companyID ?? s.CompanyID).slice(0, 5)
+        })));
+      }
+    }
+    
+    return result;
   }
 
   // Check if we have multiple companies

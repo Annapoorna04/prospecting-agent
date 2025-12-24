@@ -1,35 +1,35 @@
-<div class="financial-container" *ngIf="accountDetails">
+<div class="financial-container">
   <!-- Account Details - Simplified Table Layout -->
   <table class="pdf-simple-table">
     <tr>
       <td class="table-label">Current Plan</td>
-      <td class="table-value">{{ accountDetails.currentPlan || 'N/A' }}</td>
+      <td class="table-value">{{ accountDetails?.currentPlan || 'N/A' }}</td>
     </tr>
     <tr>
       <td class="table-label">Amount Paid</td>
-      <td class="table-value">{{ accountDetails.amountPaid || 'N/A' }}</td>
+      <td class="table-value">{{ accountDetails?.amountPaid || 'N/A' }}</td>
     </tr>
     <tr>
       <td class="table-label">Payment Method</td>
-      <td class="table-value">{{ accountDetails.paymentMethod || 'N/A' }}</td>
+      <td class="table-value">{{ accountDetails?.paymentMethod || 'N/A' }}</td>
     </tr>
   </table>
 
   <!-- Credits Meter - Simplified Linear Layout -->
-  <div class="credits-section" *ngIf="accountDetails.totalPoints > 0">
+  <div class="credits-section">
     <h3 class="section-heading">Credit Usage Overview</h3>
     <table class="pdf-simple-table">
       <tr>
         <td class="table-label">Total Credits</td>
-        <td class="table-value">{{ accountDetails.totalPoints || 0 }}</td>
+        <td class="table-value">{{ accountDetails?.totalPoints || 0 }}</td>
       </tr>
       <tr>
         <td class="table-label">Used</td>
-        <td class="table-value used">{{ accountDetails.creditsUsed || 0 }}</td>
+        <td class="table-value used">{{ accountDetails?.creditsUsed || 0 }}</td>
       </tr>
       <tr>
         <td class="table-label">Remaining</td>
-        <td class="table-value remaining">{{ accountDetails.creditsRemaining || 0 }}</td>
+        <td class="table-value remaining">{{ accountDetails?.creditsRemaining || 0 }}</td>
       </tr>
     </table>
     <div class="progress-simple">
@@ -38,7 +38,7 @@
       </div>
       <div class="progress-labels-simple">
         <span>0</span>
-        <span>{{ accountDetails.totalPoints || 0 }}</span>
+        <span>{{ accountDetails?.totalPoints || 0 }}</span>
       </div>
     </div>
   </div>

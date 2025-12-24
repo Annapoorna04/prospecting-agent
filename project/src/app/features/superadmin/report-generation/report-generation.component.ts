@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SuperAdminServiceService } from '../super-admin-service.service';
 import { MessageService } from 'primeng/api';
@@ -6,6 +6,7 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { ReportPdfService } from '../../../shared/services/report-pdf.service';
 import { ReportGenerationRequestDTO, EmailReportRequestDTO } from '../report-generation.models';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-report-generation',
@@ -42,13 +43,24 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   pdfSafeUrl: SafeResourceUrl | null = null;
   pdfFileName: string = '';
 
+  // Async job tracking
+  reportJobId: number | null = null;
+  reportProgress = {
+    status: '',
+    progressPercentage: 0,
+    totalCompanies: 0,
+    processedCompanies: 0
+  };
+  pollingInterval: any = null;
+
   constructor(
     private fb: FormBuilder,
     private superAdminService: SuperAdminServiceService,
     private messageService: MessageService,
     private spinnerService: LoadingSpinnerService,
     private reportPdfService: ReportPdfService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.reportForm = this.fb.group({
       timeInterval: ['1week', Validators.required],
@@ -204,9 +216,21 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     };
 
     this.isGenerating = true;
-    this.spinnerService.showLoading();
+    // No spinner needed - progress UI handles visual feedback
 
-    // Check if we need to fetch companies individually (all companies selected or large time interval)
+    // Check if we should use async approach (for large datasets)
+    const totalCompanies = formValue.companySelection === 'all' 
+      ? this.companies.length 
+      : this.selectedCompanies.length;
+    const shouldUseAsync = totalCompanies > 5 || 
+                          ['6months', '1year'].includes(formValue.timeInterval) ||
+                          formValue.companySelection === 'all';
+    
+    if (shouldUseAsync) {
+      // Use async job approach for large datasets
+      await this.startAsyncReportGeneration(payload, formValue);
+    } else {
+      // Use the original synchronous approach for smaller requests
     const isAllCompanies = formValue.companySelection === 'all';
     const isLargeTimeInterval = ['6months', '1year'].includes(formValue.timeInterval);
     
@@ -216,6 +240,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     } else {
       // Use the original approach for smaller requests
       this.generateReportOriginal(payload, formValue);
+      }
     }
   }
 
@@ -247,7 +272,6 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
           summary: 'No Data',
           detail: 'No companies found for the selected criteria'
         });
-        this.spinnerService.hideLoading();
         this.isGenerating = false;
         return;
       }
@@ -382,7 +406,6 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       this.generatePDFFromData(mergedData, payload, formValue);
 
     } catch (error: any) {
-      this.spinnerService.hideLoading();
       this.isGenerating = false;
       console.error('Error generating report:', error);
       this.messageService.add({
@@ -396,7 +419,6 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   private generateReportOriginal(payload: ReportGenerationRequestDTO, formValue: any): void {
     this.superAdminService.generateReport(payload).subscribe({
       next: (response: any) => {
-        this.spinnerService.hideLoading();
         this.isGenerating = false;
 
         if (response.success && response.data) {
@@ -410,7 +432,6 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         }
       },
       error: (error: any) => {
-        this.spinnerService.hideLoading();
         this.isGenerating = false;
         console.error('Error generating report (full error):', error);
         console.error('Error generating report (error.error):', error?.error);
@@ -449,8 +470,19 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
 
   private generatePDFFromData(reportData: any, payload: ReportGenerationRequestDTO, formValue: any): void {
     this.generatedReportData = reportData;
+    
+    // Log for debugging
+    console.log('generatePDFFromData called with:', {
+      reportDataKeys: Object.keys(reportData || {}),
+      companiesCount: reportData?.companies?.length || 0,
+      companyStatisticsCount: reportData?.companyStatistics?.length || 0,
+      companyFinancialsCount: reportData?.companyFinancials?.length || 0,
+      payload: payload
+    });
 
     this.reportPdfService.generateReportPDF(reportData, payload).then((pdfBlob: Blob) => {
+      // Only execute browser-specific code if running in browser
+      if (isPlatformBrowser(this.platformId)) {
       // Clean up previous PDF URL if exists
       if (this.pdfBlobUrl) {
         window.URL.revokeObjectURL(this.pdfBlobUrl);
@@ -463,12 +495,15 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       this.pdfFileName = `Hiperbrains_Report_${new Date().toISOString().split('T')[0]}.pdf`;
       
       // Scroll to PDF viewer section
+        if (isPlatformBrowser(this.platformId)) {
       setTimeout(() => {
         const pdfViewerElement = document.getElementById('pdf-viewer-section');
         if (pdfViewerElement) {
           pdfViewerElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }, 100);
+        }
+      }
 
       this.messageService.add({
         severity: 'success',
@@ -476,25 +511,29 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         detail: 'Report generated successfully'
       });
 
-      if (formValue.enableEmail && this.selectedSuperAdmins.length > 0) {
-        this.sendEmailReport(pdfBlob, this.pdfFileName, payload);
-      }
+      // Email sending temporarily disabled
+      // if (formValue.enableEmail && this.selectedSuperAdmins.length > 0) {
+      //   this.sendEmailReport(pdfBlob, this.pdfFileName, payload);
+      // }
 
-      this.spinnerService.hideLoading();
       this.isGenerating = false;
     }).catch((error) => {
       console.error('Error generating PDF:', error);
+     
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Error generating PDF report'
+        detail: error?.message || 'Error generating PDF report. Check console for details.'
       });
-      this.spinnerService.hideLoading();
       this.isGenerating = false;
     });
   }
 
   downloadPDF(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return; // Can't download on server
+    }
+    
     if (this.pdfBlobUrl && this.pdfFileName) {
       const a = document.createElement('a');
       a.href = this.pdfBlobUrl;
@@ -510,10 +549,232 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Clean up blob URL to prevent memory leaks
-    if (this.pdfBlobUrl) {
+    // Clean up blob URL to prevent memory leaks (only in browser)
+    if (isPlatformBrowser(this.platformId) && this.pdfBlobUrl) {
       window.URL.revokeObjectURL(this.pdfBlobUrl);
     }
+    // Stop polling if active
+    this.stopPolling();
+  }
+
+  private async startAsyncReportGeneration(payload: ReportGenerationRequestDTO, formValue: any): Promise<void> {
+    try {
+      // Start async job - get JobID immediately
+      const response = await this.superAdminService.startReportGeneration(payload).toPromise();
+      
+      if (!response?.success || !response?.data) {
+        throw new Error('Failed to start report generation');
+      }
+      
+      this.reportJobId = response.data;
+      
+      // Show job started message
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Report Generation Started',
+        detail: `Job ID: ${this.reportJobId}. Processing in background...`,
+        life: 5000
+      });
+      
+      // Start polling for status
+      await this.pollReportStatus(formValue);
+      
+    } catch (error: any) {
+      this.isGenerating = false;
+      console.error('Error starting async report generation:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.message || 'Error starting report generation. Please try again.'
+      });
+    }
+  }
+
+  private async pollReportStatus(formValue: any): Promise<void> {
+    if (!this.reportJobId) return;
+    
+    const maxPollTime = 15 * 60 * 1000; // 15 minutes max
+    const pollInterval = 3000; // Poll every 3 seconds
+    const startTime = Date.now();
+    
+    const poll = async (): Promise<void> => {
+      try {
+        // Check if we've exceeded max time
+        if (Date.now() - startTime > maxPollTime) {
+          throw new Error('Report generation timeout. Please check later or try with a smaller dataset.');
+        }
+        
+        // Get current status
+        const statusResponse = await this.superAdminService.getReportStatus(this.reportJobId!).toPromise();
+        
+        if (!statusResponse?.success || !statusResponse?.data) {
+          throw new Error('Failed to get report status');
+        }
+        
+        const status = statusResponse.data;
+        
+        // Update UI with progress
+        this.reportProgress = {
+          status: status.status,
+          progressPercentage: status.progressPercentage || 0,
+          totalCompanies: status.totalCompanies || 0,
+          processedCompanies: status.processedCompanies || 0
+        };
+        
+        // Check if completed
+        if (status.status === 'Completed' || status.status === 'CompletedWithErrors') {
+          // Download the report - don't set isGenerating to false here
+          // Let generatePDFFromData handle it after PDF is generated
+          this.stopPolling();
+          await this.downloadCompletedReport(formValue);
+          // isGenerating will be set to false in generatePDFFromData after PDF generation
+          return;
+        }
+        
+        // Check if failed
+        if (status.status === 'Failed') {
+          this.stopPolling();
+          this.isGenerating = false;
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Report Generation Failed',
+            detail: status.errorMessage || 'Unknown error occurred',
+            life: 5000
+          });
+          return;
+        }
+
+        // Check if cancelled
+        if (status.status === 'Cancelled') {
+          this.stopPolling();
+          this.isGenerating = false;
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Report Generation Cancelled',
+            detail: 'Report generation was cancelled',
+            life: 3000
+          });
+          return;
+        }
+        
+        // Still processing - poll again
+        setTimeout(() => poll(), pollInterval);
+        
+      } catch (error: any) {
+        this.stopPolling();
+        this.isGenerating = false;
+        console.error('Error polling report status:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error.message || 'Error checking report status',
+          life: 5000
+        });
+      }
+    };
+    
+    // Start polling
+    await poll();
+  }
+
+  private async downloadCompletedReport(formValue: any): Promise<void> {
+    if (!this.reportJobId) {
+      this.isGenerating = false;
+      return;
+    }
+    
+    try {
+      // Fetch the report data
+      const reportResponse = await this.superAdminService.downloadReport(this.reportJobId).toPromise();
+      
+      if (!reportResponse?.success || !reportResponse?.data) {
+        throw new Error('Failed to download report');
+      }
+      
+      const reportData = reportResponse.data;
+      
+      // Build proper payload object from form values (matching generateReport logic)
+      const formVal = this.reportForm.value;
+      let startDate: Date | null = null;
+      let endDate: Date | null = null;
+
+      if (formVal.timeInterval === 'custom') {
+        startDate = formVal.startDate;
+        endDate = formVal.endDate;
+      } else {
+        const dateRange = this.calculateDateRange(formVal.timeInterval);
+        startDate = dateRange.startDate;
+        endDate = dateRange.endDate;
+      }
+
+      const payload: ReportGenerationRequestDTO = {
+        startDate: startDate ? startDate.toISOString() : null,
+        endDate: endDate ? endDate.toISOString() : null,
+        timeInterval: formVal.timeInterval,
+        reportType: formVal.reportType,
+        companyIDs: formVal.companySelection === 'all' ? [] : this.selectedCompanies.map(c => c.value || c),
+        applyFilterToStats: false
+      };
+      
+      // Log the data structure for debugging
+      console.log('Downloaded report data:', {
+        companies: reportData?.companies?.length || 0,
+        companyStatistics: reportData?.companyStatistics?.length || 0,
+        companyFinancials: reportData?.companyFinancials?.length || 0,
+        totalCompanyCount: reportData?.totalCompanyCount || 0,
+        reportDataKeys: Object.keys(reportData || {})
+      });
+      
+      // Generate PDF from data (use existing method that properly handles the data)
+      // This method already handles email sending and success messages
+      // Note: generatePDFFromData sets isGenerating = false after PDF is generated
+      this.generatePDFFromData(reportData, payload, formValue);
+      
+    } catch (error: any) {
+      console.error('Error downloading completed report:', error);
+      this.isGenerating = false;
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: `Failed to download report: ${error.message || 'Unknown error'}`,
+        life: 5000
+      });
+    }
+  }
+
+  private stopPolling(): void {
+    if (this.pollingInterval) {
+      clearInterval(this.pollingInterval);
+      this.pollingInterval = null;
+    }
+  }
+
+  cancelReportGeneration(): void {
+    if (!this.reportJobId) return;
+    
+    this.superAdminService.cancelReportGeneration(this.reportJobId).subscribe({
+      next: (response: any) => {
+        if (response?.success) {
+          this.stopPolling();
+          this.isGenerating = false;
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Cancelled',
+            detail: 'Report generation cancelled successfully',
+            life: 3000
+          });
+        }
+      },
+      error: (error) => {
+        console.error('Error cancelling report:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to cancel report generation',
+          life: 3000
+        });
+      }
+    });
   }
 
   sendEmailReport(pdfBlob: Blob, fileName: string, payload: ReportGenerationRequestDTO): void {

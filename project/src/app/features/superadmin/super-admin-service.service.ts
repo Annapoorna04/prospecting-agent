@@ -266,6 +266,34 @@ export class SuperAdminServiceService {
     // Reuse existing method
     return this.getSupportUsers();
   }
+
+  startReportGeneration(payload: ReportGenerationRequestDTO): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/start-report-generation`;
+    return this.httpClient.post<any>(url, payload).pipe(
+      timeout(30000) // 30 seconds timeout for initial request
+    );
+  }
+
+  getReportStatus(jobId: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/get-report-status/${jobId}`;
+    return this.httpClient.get<any>(url).pipe(
+      timeout(10000) // 10 seconds timeout for status check
+    );
+  }
+
+  downloadReport(jobId: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/download-report/${jobId}`;
+    return this.httpClient.get<any>(url).pipe(
+      timeout(60000) // 60 seconds timeout for download
+    );
+  }
+
+  cancelReportGeneration(jobId: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/cancel-report/${jobId}`;
+    return this.httpClient.post<any>(url, {}).pipe(
+      timeout(10000)
+    );
+  }
 }
   
 

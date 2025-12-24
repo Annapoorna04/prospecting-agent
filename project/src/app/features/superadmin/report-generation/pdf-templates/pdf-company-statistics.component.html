@@ -1,4 +1,4 @@
-<div class="statistics-container" *ngIf="statistics">
+<div class="statistics-container">
   <div class="company-name-section" *ngIf="companyName && !hideCompanyName">
     <h2 class="company-name-title">{{ companyName }}</h2>
   </div>
@@ -16,15 +16,15 @@
       <tbody>
         <tr>
           <td class="table-label">Total Jobs</td>
-          <td class="table-value">{{ statistics.jobCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.jobCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Active Jobs</td>
-          <td class="table-value active">{{ statistics.activeJobCount || 0 }}</td>
+          <td class="table-value active">{{ statistics?.activeJobCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Closed Jobs</td>
-          <td class="table-value">{{ statistics.closedJobCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.closedJobCount || 0 }}</td>
         </tr>
       </tbody>
     </table>
@@ -43,19 +43,19 @@
       <tbody>
         <tr>
           <td class="table-label">Total Interviews</td>
-          <td class="table-value">{{ statistics.totalInterviewsCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.totalInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Ebot Interview</td>
-          <td class="table-value">{{ statistics.ebotCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.ebotCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Virtual Interview</td>
-          <td class="table-value">{{ statistics.videoCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.videoCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Coding Interview</td>
-          <td class="table-value">{{ statistics.codingInterviewCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.codingInterviewCount || 0 }}</td>
         </tr>
       </tbody>
     </table>
@@ -74,51 +74,51 @@
       <tbody>
         <tr>
           <td class="table-label">Completed</td>
-          <td class="table-value completed">{{ statistics.completedInterviewsCount || 0 }}</td>
+          <td class="table-value completed">{{ statistics?.completedInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Scheduled</td>
-          <td class="table-value scheduled">{{ statistics.scheduledInterviewsCount || 0 }}</td>
+          <td class="table-value scheduled">{{ statistics?.scheduledInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">In Progress</td>
-          <td class="table-value inprogress">{{ statistics.inProgressInterviewsCount || 0 }}</td>
+          <td class="table-value inprogress">{{ statistics?.inProgressInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Shortlisted</td>
-          <td class="table-value shortlisted">{{ statistics.shortlistedInterviewsCount || 0 }}</td>
+          <td class="table-value shortlisted">{{ statistics?.shortlistedInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Cancelled</td>
-          <td class="table-value cancelled">{{ statistics.cancelledInterviewsCount || 0 }}</td>
+          <td class="table-value cancelled">{{ statistics?.cancelledInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Rejected</td>
-          <td class="table-value rejected">{{ statistics.rejectedInterviewsCount || 0 }}</td>
+          <td class="table-value rejected">{{ statistics?.rejectedInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">No Show</td>
-          <td class="table-value">{{ statistics.noShowInterviewsCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.noShowInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Feedback Pending</td>
-          <td class="table-value">{{ statistics.feedbackPendingCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.feedbackPendingCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">On Hold</td>
-          <td class="table-value">{{ statistics.onHoldInterviewsCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.onHoldInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Rescheduled</td>
-          <td class="table-value">{{ statistics.rescheduledInterviewsCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.rescheduledInterviewsCount || 0 }}</td>
         </tr>
         <tr>
           <td class="table-label">Final Review</td>
-          <td class="table-value">{{ statistics.finalReviewInterviewsCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.finalReviewInterviewsCount || 0 }}</td>
         </tr>
-        <tr *ngIf="(statistics.otherInterviewsCount || 0) > 0">
+        <tr *ngIf="(statistics?.otherInterviewsCount || 0) > 0">
           <td class="table-label">Other Statuses</td>
-          <td class="table-value">{{ statistics.otherInterviewsCount || 0 }}</td>
+          <td class="table-value">{{ statistics?.otherInterviewsCount || 0 }}</td>
         </tr>
       </tbody>
     </table>
@@ -130,9 +130,9 @@
     <table class="pdf-simple-table">
       <tr>
         <td class="table-label">Total Applications</td>
-        <td class="table-value">{{ statistics.jobSeekersAppliedCount || 0 }}</td>
+        <td class="table-value">{{ statistics?.jobSeekersAppliedCount || 0 }}</td>
         <td class="table-label">Shortlisted</td>
-        <td class="table-value shortlisted">{{ statistics.shortlistedCandidatesCount || 0 }}</td>
+        <td class="table-value shortlisted">{{ statistics?.shortlistedCandidatesCount || 0 }}</td>
       </tr>
     </table>
   </div>
@@ -143,7 +143,7 @@
     <table class="pdf-simple-table">
       <tr>
         <td class="table-label">Total Company Users</td>
-        <td class="table-value">{{ statistics.totalCompanyUsersCount || 0 }}</td>
+        <td class="table-value">{{ statistics?.totalCompanyUsersCount || 0 }}</td>
       </tr>
     </table>
   </div>
@@ -154,7 +154,7 @@
     <table class="pdf-simple-table">
       <tr>
         <td class="table-label">Total Transactions</td>
-        <td class="table-value">{{ statistics.totalTransactionsCount || 0 }}</td>
+        <td class="table-value">{{ statistics?.totalTransactionsCount || 0 }}</td>
       </tr>
     </table>
   </div>
