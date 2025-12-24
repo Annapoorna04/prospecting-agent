@@ -7,6 +7,8 @@ import { ReportPdfService } from '../../../shared/services/report-pdf.service';
 import { ReportGenerationRequestDTO, EmailReportRequestDTO } from '../report-generation.models';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { isPlatformBrowser } from '@angular/common';
+import { SuperAdminPrivilegeService } from '../services/super-admin-privilege.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-report-generation',
@@ -53,6 +55,11 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   };
   pollingInterval: any = null;
 
+  // Privilege checks
+  canView: boolean = false;
+  canUpdate: boolean = false;
+  canDelete: boolean = false;
+
   constructor(
     private fb: FormBuilder,
     private superAdminService: SuperAdminServiceService,
@@ -60,6 +67,8 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     private spinnerService: LoadingSpinnerService,
     private reportPdfService: ReportPdfService,
     private sanitizer: DomSanitizer,
+    private privilegeService: SuperAdminPrivilegeService,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.reportForm = this.fb.group({
@@ -73,8 +82,32 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Check privileges
+    this.checkPrivileges();
+    
+    // If user doesn't have View permission, redirect or show access denied
+    if (!this.canView) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Access Denied',
+        detail: 'You do not have permission to view Generate Report.',
+        life: 5000
+      });
+      this.router.navigate(['/superAdmin/dashboard']);
+      return;
+    }
+
     this.loadSuperAdmins();
     this.setupFormWatchers();
+  }
+
+  /**
+   * Check user privileges for Generate Report feature
+   */
+  checkPrivileges(): void {
+    this.canView = this.privilegeService.hasPrivilege('Generate Report', 'View');
+    this.canUpdate = this.privilegeService.hasPrivilege('Generate Report', 'Update');
+    this.canDelete = this.privilegeService.hasPrivilege('Generate Report', 'Update/Delete');
   }
 
   setupFormWatchers(): void {
@@ -176,6 +209,17 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   }
 
   async generateReport(): Promise<void> {
+    // Check if user has Update permission
+    if (!this.canUpdate) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Access Denied',
+        detail: 'You do not have permission to generate reports.',
+        life: 5000
+      });
+      return;
+    }
+
     if (this.reportForm.invalid) {
       this.messageService.add({
         severity: 'warn',
@@ -750,6 +794,17 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   }
 
   cancelReportGeneration(): void {
+    // Check if user has Update/Delete permission
+    if (!this.canDelete) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Access Denied',
+        detail: 'You do not have permission to cancel report generation.',
+        life: 5000
+      });
+      return;
+    }
+
     if (!this.reportJobId) return;
     
     this.superAdminService.cancelReportGeneration(this.reportJobId).subscribe({

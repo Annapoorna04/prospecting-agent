@@ -1,0 +1,311 @@
+<div class="company-users-container">
+    <form [formGroup]="searchForm" class="header-section">
+        <div class="title-section">
+            <h2 class="page-title">SuperAdmin Users</h2>
+        </div>
+        <div class="filters-section">
+            <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                <!-- Search input on the left -->
+                <div class="search-bar-container flex-grow-1" style="min-width: 250px;">
+                    <div class="p-input-icon-left w-100">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" class="form-control" placeholder="Search by Name, Email..."
+                            [formControlName]="'searchStr'">
+                    </div>
+                </div>
+                <!-- Filters on the right -->
+                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                    <div class="filter-group">
+                        <app-custom-dropdown [formControlName]="'accessLevel'" [options]="featureOptions"
+                            [optionLabel]="'featureName'" [optionValue]="'featureName'"
+                            placeholder="Feature" [customClass]="'filter-select'"
+                            (selectionChange)="getSuperAdminUsers()">
+                        </app-custom-dropdown>
+                    </div>
+                    <div class="filter-group">
+                        <app-custom-dropdown [formControlName]="'action'" [options]="actionOptions"
+                            [optionLabel]="'label'" [optionValue]="'value'" placeholder="Status"
+                            [customClass]="'filter-select'" (selectionChange)="getSuperAdminUsers()">
+                        </app-custom-dropdown>
+                    </div>
+                    <button *ngIf="canUpdateUserManagement" type="button" class="btn btn-success" (click)="openAddUserDialog()">
+                        Invite new user
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '100%'}" class="custom-table">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th scope="col" pSortableColumn="firstName">First name
+                        <p-sortIcon field="firstName"></p-sortIcon>
+                    </th>
+                    <th scope="col" pSortableColumn="lastName">Last name
+                        <p-sortIcon field="lastName"></p-sortIcon>
+                    </th>
+                    <th scope="col" pSortableColumn="email">Email <p-sortIcon field="email"></p-sortIcon></th>
+                    <th scope="col" pSortableColumn="accessLevel">Access level
+                        <p-sortIcon field="accessLevel"></p-sortIcon>
+                    </th>
+                    <th scope="col" pSortableColumn="status">Status
+                        <p-sortIcon field="status"></p-sortIcon>
+                    </th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-user let-i="rowIndex">
+                <tr>
+                    <td>{{user?.firstName | customtitlecase}}</td>
+                    <td>{{user?.lastName | customtitlecase}}</td>
+                    <td>{{user?.email}}</td>
+                    <td>
+                        <!-- Role assignment for pending users -->
+                        <ng-container *ngIf="!user?.isApproved && !user?.isRejected && !user?.isDeleted">
+                            <div class="role-assignment-container">
+                                <app-custom-dropdown 
+                                    [options]="roleTemplates" 
+                                    [optionLabel]="'superAdminRoleName'" 
+                                    [optionValue]="'superAdminRoleID'"
+                                    [placeholder]="'Assign Role'"
+                                    [customClass]="'role-select-dropdown'"
+                                    [ngModel]="selectedUserRole[user.userID]?.superAdminRoleID"
+                                    (selectionChange)="onRoleTemplateChange(user.userID, $event, user, i)">
+                                </app-custom-dropdown>
+                            </div>
+                        </ng-container>
+                        
+                        <!-- Show role name for approved users -->
+                        <ng-container *ngIf="user?.isApproved || user?.isRejected || user?.isDeleted">
+                            <span class="role-name-display" [class.no-role]="getUserRoleName(user) === 'No Role'">
+                                {{ getUserRoleName(user) }}
+                            </span>
+                        </ng-container>
+                    </td>
+                    <td>
+                        <span>
+                            <span [ngClass]="{
+                                    'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected,
+                                    'active-status': user?.isActive && user?.isApproved && !user.isDeleted && !user.isRejected,
+                                    'rejected-status': user.isRejected && !user.isDeleted,
+                                    'inactive-status': !user?.isActive && user?.isApproved
+                                  }">
+                                {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' :
+                                !user?.isApproved ? 'Pending&nbsp;Review' : user?.isActive ? 'Active' :
+                                'Inactive' }}
+                            </span>
+                        </span>
+                    </td>
+                    <td>
+                        <div *ngIf="!user?.isDeleted && canViewUserManagement && (canUpdateUserManagement || canDeleteUserManagement)" class="actions-container">
+                            <!-- Approval buttons for pending users - only if user has Update or Delete access -->
+                            <div *ngIf="!user?.isApproved && !user?.isRejected && !user?.isDeleted && (user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review') && (canUpdateUserManagement || canDeleteUserManagement)"
+                                class="approval-buttons">
+                                <div class="approval-icon-custom"
+                                    [class.disabled]="needsFeatureActivitySelection(user) && !canApproveUser(user)"
+                                    [class.enabled]="!needsFeatureActivitySelection(user) || canApproveUser(user)"
+                                    (click)="canApproveUser(user) ? approveUser(i) : null"
+                                    [pTooltip]="needsFeatureActivitySelection(user) && !canApproveUser(user) ? 'Select permissions first' : (needsFeatureActivitySelection(user) && canApproveUser(user) ? 'Approve with selected permissions' : 'Approve')">
+                                    <img src="assets/images-v2/check-circle.svg" alt="Approve" width="30" height="30">
+                                </div>
+                                <div class="approval-icon-custom" (click)="rejectUser(i)" pTooltip="Reject">
+                                    <img src="assets/images-v2/x-circle.svg" alt="Reject" width="30" height="30">
+                                </div>
+                            </div>
+                            
+                            <!-- Edit and Activate buttons - only for approved/active users -->
+                            <div *ngIf="user?.userID > 0 && (user?.isApproved || user?.isRejected || user?.isDeleted || !(user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review'))"
+                                class="action-buttons-row">
+                                <button *ngIf="canUpdateUserManagement" class="action-btn edit-btn" type="button" (click)="updateUser(i)" pTooltip="Edit"
+                                    tooltipPosition="top">
+                                    Edit
+                                </button>
+
+                                <button *ngIf="canDeleteUserManagement && user?.userID !== loginData?.userID" 
+                                    [ngClass]="user.isActive ? 'action-btn deactivate-btn' : (user.isRejected ? 'action-btn reactivate-btn' : 'action-btn activate-btn')"
+                                    type="button"
+                                    (click)="deleteUser(i, user?.roleName == 'SUPER_ADMIN' ? true : false, user)">
+                                    {{ user.isActive ? 'Deactivate' : (user.isRejected ? 'Reactivate' : 'Activate') }}
+                                </button>
+                            </div>
+                        </div>
+                        <div *ngIf="user?.isDeleted" class="deleted-text">
+                            User Deleted
+                        </div>
+                        <div *ngIf="!user?.isDeleted && canViewUserManagement && !canUpdateUserManagement && !canDeleteUserManagement" class="no-actions-text">
+                            No actions available
+                        </div>
+                        <div *ngIf="!user?.isDeleted && !canViewUserManagement" class="no-access-text">
+                            No access
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+        <div class="pagination-container">
+            <app-custom-pagination [currentPage]="currentPage" [totalPages]="totalPages"
+                (pageChange)="onPageChange($event)">
+            </app-custom-pagination>
+        </div>
+    </div>
+</div>
+
+<p-dialog header="Edit User" [(visible)]="editUserModal" [modal]="true" [style]="{width: '55vw', 'max-height': '90vh'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="header">
+        <h2><i class="pi pi-pencil"></i>&nbsp;Edit User</h2>
+    </ng-template>
+
+    <ng-template pTemplate="body">
+        <div *ngIf="userData" class="edit-user-form">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="first-name" class="form-label">First Name</label>
+                        <input id="first-name" type="text" pInputText [(ngModel)]="userData.firstName"
+                            class="form-control" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="last-name" class="form-label">Last Name</label>
+                        <input id="last-name" type="text" pInputText [(ngModel)]="userData.lastName"
+                            class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-2">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="email-address" class="form-label">Email Address</label>
+                        <input id="email-address" type="text" pInputText [ngModel]="userData?.email" readonly disabled
+                            class="form-control disabled-email-field" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="access-level" class="form-label">Access Level<span class="required">*</span></label>
+                        <app-custom-dropdown 
+                            [options]="roleTemplates" 
+                            [optionLabel]="'superAdminRoleName'"
+                            [optionValue]="'superAdminRoleID'" 
+                            [placeholder]="'Select Access Level'" 
+                            [error]="showRoleError"
+                            [customClass]="'access-level-dropdown'" 
+                            [ngModel]="selectedRoleId"
+                            (selectionChange)="onRoleDropdownChange($event)">
+                        </app-custom-dropdown>
+                        <small class="error-message" *ngIf="showRoleError">Select an access level</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-2">
+                <div class="col-md-6">
+                    <div class="form-group m-0">
+                        <label for="status" class="form-label">Status</label>
+                        <div class="flex flex-wrap gap-3"
+                            style="display: flex;flex-direction: row;gap: 10px; align-items: center;">
+                            <div class="flex align-items-center" style="display: flex;gap: 4px;">
+                                <p-radioButton [value]="true"
+                                    [(ngModel)]="userData.isActive"></p-radioButton>
+                                <span for="ingredient1" class="ml-2">Active</span>
+                            </div>
+
+                            <div class="flex align-items-center" style="display: flex;gap: 4px;">
+                                <p-radioButton [value]="false"
+                                    [(ngModel)]="userData.isActive"></p-radioButton>
+                                <span for="ingredient2" class="ml-2">Inactive</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <div class="form-actions m-0">
+            <button type="button" class="btn btn-outline-secondary" (click)="toggleEditUserModal()">Cancel</button>
+            <button type="button" class="btn btn-success" (click)="onUpdateUser()">Update</button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<p-confirmDialog #cd [style]="{width: '40vw'}">
+    <ng-template pTemplate="message">
+        <div class="confirmation-content">
+            <h2>Confirmation</h2>
+            <p>Are you sure you want to perform this action?</p>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <div class="form-actions" style="margin-top: 0 !important;">
+            <button type="button" class="btn btn-outline-secondary" (click)="cd.reject()">No</button>
+            <button type="button" class="btn btn-success" (click)="cd.accept()">Yes</button>
+        </div>
+    </ng-template>
+</p-confirmDialog>
+
+<p-dialog header="Invite new user" [(visible)]="showAddUserDialog" [modal]="true" [style]="{width: '600px', 'max-height': '90vh'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false" [closable]="true">
+    <ng-template pTemplate="body">
+        <div class="invite-superadmin-container">
+            <hb-invite-modal 
+                [type]="'superadmin'" 
+                (formDataReady)="onInviteFormDataReady($event)" 
+                (cancel)="closeAddUserDialog()">
+                <div class="field">
+                    <label>User Role<span class="req">*</span></label>
+                    <app-custom-dropdown
+                        [options]="roleTemplates"
+                        [optionLabel]="'superAdminRoleName'"
+                        [optionValue]="'superAdminRoleID'"
+                        [placeholder]="'Select User Role'"
+                        [error]="showRoleError"
+                        [customClass]="'user-role-dropdown'"
+                        [ngModel]="selectedInviteRoleId"
+                        (selectionChange)="onInviteRoleChange($event)">
+                    </app-custom-dropdown>
+                    <small class="error-message" *ngIf="showRoleError">Select a user role</small>
+                    <div *ngIf="roleTemplates.length === 0" class="error-message p-3 mt-2">
+                        Unable to load roles. Please refresh the page or contact support.
+                    </div>
+                </div>
+            </hb-invite-modal>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- Feature-Activity Selection Dialog -->
+<p-dialog header="Select Feature-Activity Permissions" [(visible)]="showFeatureActivityDialog" [modal]="true" 
+    [style]="{width: '60vw', 'max-height': '80vh'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="body">
+        <div *ngIf="currentUserForFeatureActivity">
+            <p class="mb-3">Select permissions for: <strong>{{currentUserForFeatureActivity.firstName}} {{currentUserForFeatureActivity.lastName}}</strong></p>
+            <div *ngIf="allFeatures.length > 0">
+                <hb-feature-activity-selector 
+                    [features]="allFeatures"
+                    [selectedFeatureActivities]="selectedFeatureActivities[currentUserForFeatureActivity.userID] || []"
+                    (selectionChange)="onFeatureActivityDialogChange($event)">
+                </hb-feature-activity-selector>
+            </div>
+            <div *ngIf="allFeatures.length === 0" class="error-message p-3">
+                Unable to load features. Please refresh the page or contact support.
+            </div>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <div class="form-actions">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeFeatureActivityDialog()">Cancel</button>
+            <button type="button" class="btn btn-success" (click)="saveFeatureActivities()">Save</button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<hb-spinner></hb-spinner>
+
+

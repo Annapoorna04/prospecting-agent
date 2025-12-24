@@ -1,0 +1,16 @@
+<div class="feature-activity-selector">
+  <div *ngFor="let feature of features" class="feature-row">
+    <label class="feature-label">{{ feature.superAdminFeatureName }}:</label>
+    <p-dropdown 
+      [options]="feature.featuresActivities" 
+      optionLabel="superAdminActivityName" 
+      optionValue="superAdminActivityName"
+      [formControl]="getFormControl(feature.superAdminFeatureId)"
+      [placeholder]="'Select Activity'"
+      (onChange)="onActivityChange(feature, $event.value)"
+      [style]="{'width': '200px'}"
+      appendTo="body">
+    </p-dropdown>
+  </div>
+</div>
+

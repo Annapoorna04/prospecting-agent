@@ -379,10 +379,28 @@ export class LoginComponent {
 
                   return;
                 }
+                
+                // Store login data with privileges
+                const loginData = {
+                  ...response.data,
+                  // Ensure privilege arrays are present (default to empty arrays if not provided)
+                  userPrevilegeForCache: response.data?.userPrevilegeForCache || [],
+                  userFeatureActivityDTOs: response.data?.userFeatureActivityDTOs || []
+                };
+                
                 localStorage.setItem(
                   'loginData',
-                  JSON.stringify(response.data)
+                  JSON.stringify(loginData)
                 );
+                
+                // Also store privileges separately for easy access
+                if (loginData.userPrevilegeForCache && loginData.userPrevilegeForCache.length > 0) {
+                  localStorage.setItem('superAdminPrivileges', JSON.stringify({
+                    cache: loginData.userPrevilegeForCache,
+                    details: loginData.userFeatureActivityDTOs
+                  }));
+                }
+                
                 this.store.dispatch(
                   setCurrentSessionAction({ session: 'superAdmin' })
                 )

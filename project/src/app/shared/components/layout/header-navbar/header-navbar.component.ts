@@ -17,6 +17,7 @@ import { Messaging, onMessage } from '@angular/fire/messaging';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../services/loading-spinner.service';
+import { SuperAdminPrivilegeService } from '../../../../features/superadmin/services/super-admin-privilege.service';
 
 @Component({
   selector: 'hb-header-navbar',
@@ -101,7 +102,8 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     private msg: Messaging,
     private loadingService: LoadingSpinnerService,
     private elRef: ElementRef,
-    private renderer: Renderer2
+    private renderer: Renderer2,
+    private privilegeService: SuperAdminPrivilegeService
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
 
@@ -201,7 +203,23 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   onDocumentClick(event: Event) {
     const targetElement = event.target as HTMLElement;
     const clickedInside = this.elRef.nativeElement.contains(targetElement);
+    
     if (!clickedInside) {
+      this.openNotification = false;
+      this.closeDropdown();
+      return;
+    }
+    
+    // Check if click is inside dropdown wrapper (toggle or menu)
+    const clickedInDropdownWrapper = targetElement.closest('.dropdown-wrapper');
+    
+    // If click is outside dropdown wrapper, close the dropdown
+    if (!clickedInDropdownWrapper && this.activeDropdown) {
+      this.closeDropdown();
+    }
+    
+    // Close notification if clicking outside
+    if (!targetElement.closest('.navdropdown')) {
       this.openNotification = false;
     }
   }
@@ -240,6 +258,10 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     SUPER_ADMIN: []
   }
 
+  // Super Admin menu structure with categories
+  superAdminMenuCategories: any[] = [];
+  activeDropdown: string | null = null;
+
 
   images = {
     logo: `/assets/app-images/logo.png`,
@@ -254,7 +276,8 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   firstName: any
   lastName: any
   private firestore: Firestore = inject(Firestore);
-  rolePrivilageList: any
+  rolePrivilageList: any;
+  private privilegeRefreshHandler: (() => void) | null = null;
 
   ngOnInit(): void {
     this.toggleSidebar$ = this.store.select(selectShowSidebar);
@@ -302,6 +325,19 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
 
     this.setUserImage();
     this.setCompanyLogo();
+
+    // Initialize Super Admin menu if user is Super Admin
+    if (this.userTypeString === 'SUPER_ADMIN') {
+      this.initializeSuperAdminMenu();
+      
+      // Listen for privilege refresh events
+      if (isPlatformBrowser(this.platformId)) {
+        this.privilegeRefreshHandler = () => {
+          this.initializeSuperAdminMenu();
+        };
+        window.addEventListener('privileges-refreshed', this.privilegeRefreshHandler);
+      }
+    }
 
     // Subscribe to profile image updates
     this.profileImageSubscription = this.commonService.profileImageUpdated$.subscribe(() => {
@@ -434,13 +470,211 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       case 'EXTERNAL_INTERVIEWER':
         return this.RoleBasedMenu.EXTERNAL_INTERVIEWER;
       case 'SUPER_ADMIN':
-        return this.RoleBasedMenu.SUPER_ADMIN;
+        return this.superAdminMenuCategories;
       case 'COMPANY_ADMIN':
       case 'COMPANY_USER':
         return this.RoleBasedMenu.COMPANY;
       default:
         return this.RoleBasedMenu.COMPANY;
     }
+  }
+
+  /**
+   * Initialize Super Admin menu with categories and sub-items
+   */
+  initializeSuperAdminMenu() {
+    // Helper function to check if any item in a category has access
+    const hasAnyItemAccess = (items: any[]): boolean => {
+      return items.some(item => item.hasAccess);
+    };
+
+    const resourcesItems = [
+      {
+        name: 'Companies',
+        route: '/superAdmin/company',
+        featureName: 'Companies Management',
+        hasAccess: this.privilegeService.hasFeatureAccess('Companies Management')
+      },
+      {
+        name: 'Freelancers',
+        route: '/superAdmin/freelancers',
+        featureName: 'Freelancers Management',
+        hasAccess: this.privilegeService.hasFeatureAccess('Freelancers Management')
+      },
+      {
+        name: 'Job Seekers',
+        route: '/superAdmin/jobseekers',
+        featureName: 'Job Seekers Management',
+        hasAccess: this.privilegeService.hasFeatureAccess('Job Seekers Management')
+      },
+      {
+        name: 'Interviews',
+        route: '/superAdmin/interviews',
+        featureName: 'Interviews',
+        hasAccess: this.privilegeService.hasFeatureAccess('Interviews')
+      }
+    ];
+
+    const servicesItems = [
+      {
+        name: 'Manage Services',
+        route: '/superAdmin/manage-service',
+        featureName: 'Manage Services',
+        hasAccess: this.privilegeService.hasFeatureAccess('Manage Services')
+      },
+      {
+        name: 'Plan Configuration',
+        route: '/superAdmin/plan-configuration',
+        featureName: 'Plan Configuration',
+        hasAccess: this.privilegeService.hasFeatureAccess('Plan Configuration')
+      },
+      {
+        name: 'Enterprise Plan Setup',
+        route: '/superAdmin/enterprise-plansetup',
+        featureName: 'Enterprise Plan Setup',
+        hasAccess: this.privilegeService.hasFeatureAccess('Enterprise Plan Setup')
+      }
+    ];
+
+    const userConfigItems = [
+      {
+        name: 'Role Management',
+        route: '/superAdmin/role-management',
+        queryParams: { tab: 'role-management' },
+        featureName: 'Role Management',
+        hasAccess: this.privilegeService.hasFeatureAccess('Role Management')
+      },
+      {
+        name: 'User Management',
+        route: '/superAdmin/role-management',
+        queryParams: { tab: 'user-management' },
+        featureName: 'User Management',
+        hasAccess: this.privilegeService.hasFeatureAccess('User Management')
+      },
+      {
+        name: 'Point Setup',
+        route: '/superAdmin/point-setup',
+        featureName: 'Point Setup',
+        hasAccess: this.privilegeService.hasFeatureAccess('Point Setup')
+      }
+    ];
+
+    const communicationItems = [
+      {
+        name: 'Chat',
+        route: '/superAdmin/chat',
+        featureName: 'Chat',
+        hasAccess: this.privilegeService.hasFeatureAccess('Chat')
+      },
+      {
+        name: 'Inquiry',
+        route: '/superAdmin/inquiry',
+        featureName: 'Inquiry Management',
+        hasAccess: this.privilegeService.hasFeatureAccess('Inquiry Management')
+      },
+      {
+        name: 'Support Management',
+        route: '/superAdmin/support-management',
+        featureName: 'Support Management',
+        hasAccess: this.privilegeService.hasFeatureAccess('Support Management')
+      }
+    ];
+
+    const reportsItems = [
+      {
+        name: 'Generate Report',
+        route: '/superAdmin/generate-report',
+        featureName: 'Generate Report',
+        hasAccess: this.privilegeService.hasFeatureAccess('Generate Report')
+      }
+    ];
+
+    this.superAdminMenuCategories = [
+      {
+        name: 'Home',
+        route: '/superAdmin/dashboard',
+        hasAccess: this.privilegeService.hasFeatureAccess('Dashboard'),
+        isCategory: false
+      },
+      {
+        name: 'Resources',
+        isCategory: true,
+        hasAccess: hasAnyItemAccess(resourcesItems),
+        items: resourcesItems
+      },
+      {
+        name: 'Services & Plans',
+        isCategory: true,
+        hasAccess: hasAnyItemAccess(servicesItems),
+        items: servicesItems
+      },
+      {
+        name: 'User Configuration',
+        isCategory: true,
+        hasAccess: hasAnyItemAccess(userConfigItems),
+        items: userConfigItems
+      },
+      {
+        name: 'Communication',
+        isCategory: true,
+        hasAccess: hasAnyItemAccess(communicationItems),
+        items: communicationItems
+      },
+      {
+        name: 'Reports',
+        isCategory: true,
+        hasAccess: hasAnyItemAccess(reportsItems),
+        items: reportsItems
+      }
+    ];
+  }
+
+  /**
+   * Toggle dropdown for Super Admin categories
+   */
+  toggleDropdown(categoryName: string, event?: Event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this.activeDropdown = this.activeDropdown === categoryName ? null : categoryName;
+  }
+
+  /**
+   * Close dropdown
+   */
+  closeDropdown() {
+    this.activeDropdown = null;
+  }
+
+  /**
+   * Navigate to route for Super Admin menu items
+   */
+  navigateToSuperAdminRoute(item: any) {
+    if (item.route) {
+      if (item.queryParams) {
+        this.router.navigate([item.route], { queryParams: item.queryParams });
+      } else {
+        this.router.navigate([item.route]);
+      }
+      this.closeDropdown();
+    }
+  }
+
+  /**
+   * Check if route is active for Super Admin items
+   */
+  isSuperAdminRouteActive(item: any): boolean {
+    if (!item.route) return false;
+    const currentRoute = this.router.url;
+    
+    if (item.queryParams) {
+      const queryParams = this.router.parseUrl(currentRoute).queryParams;
+      return currentRoute.startsWith(item.route) && 
+             queryParams['tab'] === item.queryParams['tab'];
+    }
+    
+    return currentRoute === item.route || currentRoute.startsWith(item.route + '/');
   }
   toggleNotification(): void {
     this.openNotification = !this.openNotification;
@@ -1048,6 +1282,10 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     }
     if (this.clickListener) {
       this.clickListener();
+    }
+    // Clean up privilege refresh event listener
+    if (this.privilegeRefreshHandler) {
+      window.removeEventListener('privileges-refreshed', this.privilegeRefreshHandler);
     }
   }
 }

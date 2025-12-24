@@ -235,6 +235,89 @@ export class SuperAdminServiceService {
     return this.httpClient.post<dashboardPayload>(url,payload)
   }
 
+  // Feature & Activity Management
+  getallsuperadminfeaturesActivity() {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getallsuperadminfeatureactivity`;
+    return this.httpClient.get<any>(url)
+  }
+
+  getallsuperadminuserswithactivities() {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getallsuperadminuserswithactivities`;
+    return this.httpClient.get<any>(url)
+  }
+
+  updatesuperadminuseractivities(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updatesuperadminuseractivities`;
+    return this.httpClient.put<any>(url, body)
+  }
+
+  deletesuperadminuseractivity(userID: number, featureName: string) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/deletesuperadminuseractivity?userID=${userID}&featureName=${encodeURIComponent(featureName)}`;
+    return this.httpClient.delete<any>(url)
+  }
+
+  // User Management
+  getsuperadminusersbyfilter(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getsuperadminusersbyfilter`;
+    return this.httpClient.post<any>(url, body)
+  }
+
+  invitesuperadminuser(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/invitesuperadminuser`;
+    return this.httpClient.post<any>(url, body)
+  }
+
+  updatesuperadminuser(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updatesuperadminuser`;
+    return this.httpClient.put<any>(url, body)
+  }
+
+  approvesuperadminuser(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/approvesuperadminuser`;
+    return this.httpClient.put<any>(url, body)
+  }
+
+  rejectsuperadminuser(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/rejectsuperadminuser`;
+    return this.httpClient.put<any>(url, body)
+  }
+
+  changesuperadminuserstatus(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/changesuperadminuserstatus`;
+    return this.httpClient.put<any>(url, body)
+  }
+
+  getsuperadminuserdetails(userID: number) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getsuperadminuserdetails?userID=${userID}`;
+    return this.httpClient.get<any>(url)
+  }
+
+  // Role Management APIs
+  getallsuperadminrolesandprivilege() {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getallsuperadminrolesandprivilege`;
+    return this.httpClient.get<any>(url)
+  }
+
+  addsuperadminrole(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/addsuperadminrole`;
+    return this.httpClient.post<any>(url, body)
+  }
+
+  updatesuperadminroleprivileges(body: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updatesuperadminroleprivileges`;
+    return this.httpClient.put<any>(url, body)
+  }
+
+  deletesuperadminroles(roleID: number) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/deletesuperadminroles?superAdminRoleID=${roleID}`;
+    return this.httpClient.delete<any>(url)
+  }
+
+  getSuperAdminLoginDetails() {
+    const url = `${environment.aggBaseUrl}/Account/getSuperAdminLoginDetails`;
+    return this.httpClient.get<any>(url)
+  }
+
   generateReport(payload: ReportGenerationRequestDTO): Observable<any> {
     const url = `${environment.aggBaseUrl}/Report/generate-report`;
     // Set timeout to 10 minutes (600000ms) for long time intervals that require extensive data processing

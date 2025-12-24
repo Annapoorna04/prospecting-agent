@@ -1,0 +1,699 @@
+.company-users-container {
+    border-radius: 24px;
+    background: #FFF;
+    box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
+}
+
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+}
+
+.title-section {
+    .page-title {
+        color: #101828;
+        font-family: Poppins;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
+        margin: 0;
+    }
+}
+
+.filters-section {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 1rem 0 !important;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+}
+
+.filter-select {
+    min-width: 140px;
+
+    ::ng-deep .ng-select-container {
+        border: 1px solid #C6C6C6;
+        border-radius: 24px !important;
+        background: white;
+        font-family: "Poppins", sans-serif;
+        font-weight: 400;
+
+        &:hover {
+            border-color: #9ca3af;
+        }
+
+        &.ng-select-focused {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    }
+
+    ::ng-deep .ng-placeholder {
+        color: #9ca3af;
+        font-size: 14px;
+    }
+
+    ::ng-deep .ng-value {
+        color: #374151;
+        font-size: 14px;
+    }
+}
+
+.search-bar-container {
+    flex-grow: 1;
+    min-width: 250px;
+
+    input[type="text"],
+    .form-control {
+        background: #FFF;
+        border: 1px solid #C6C6C6;
+        font-family: "Poppins", sans-serif;
+        font-weight: 400;
+        padding-left: 36px;
+        color: #333;
+        box-shadow: none;
+        width: 100%;
+        min-width: 200px;
+        max-width: 300px;
+        border-radius: 24px !important;
+
+        &:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        &::placeholder {
+            color: #9ca3af;
+        }
+    }
+
+    .pi-search {
+        left: 11px;
+        top: 72%;
+        transform: translateY(-50%);
+        color: #C6C6C6;
+        font-size: 16px;
+        position: absolute;
+    }
+}
+
+::ng-deep .p-datatable .p-sortable-column .p-sortable-column-icon {
+    color: #667085;
+    width: 10px;
+}
+
+.table-container {
+    background: #FFF;
+    overflow: hidden;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+}
+
+::ng-deep .custom-table {
+    .p-datatable-thead>tr>th {
+        background-color: #F9FAFB;
+        border: none;
+        border-bottom: 1px solid #C6C6C6;
+        color: #667085;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
+        text-align: left;
+        padding: 16px 24px 16px 20px;
+    }
+
+    .p-datatable-tbody>tr {
+        border-bottom: 1px solid #f3f4f6;
+
+        &:hover {
+            background-color: #f9fafb;
+        }
+
+        >td {
+            border: none;
+            padding: 16px 24px 16px 20px;
+            text-align: left;
+            vertical-align: middle;
+            color: #101828;
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 130%;
+        }
+    }
+
+    .p-sortable-column {
+        cursor: pointer;
+
+        &:hover {
+            background-color: #f3f4f6;
+        }
+    }
+
+    .p-sorticon {
+        color: #9ca3af;
+        margin-left: 4px;
+    }
+}
+
+.pending-approval {
+    color: #AC9203;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    border-radius: 16px;
+    background: #FFF8CF;
+    padding: 3px 7px;
+}
+
+.active-status {
+    border-radius: 16px;
+    background: #F0F9FF;
+    color: #026AA2;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+}
+
+.rejected-status {
+    border-radius: 16px;
+    background: #FFE9EA;
+    color: #9C080A;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+}
+
+.inactive-status {
+    border-radius: 16px;
+    background: #EBFFFC;
+    color: #288174;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+}
+
+.actions-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-buttons-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.action-btn {
+    border: 1px solid;
+    border-radius: 24px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    background-color: white;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+
+    &.edit-btn {
+        border-radius: 24px;
+        border: 1px solid #22BD52;
+        box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+        color: #22BD52;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 24px;
+
+        &:hover {
+            background-color: #22BD52;
+            color: white;
+        }
+    }
+
+    &.activate-btn {
+        border-radius: 24px;
+        border: 1px solid #22BD52;
+        box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+        color: #22BD52;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 24px;
+
+        &:hover {
+            background-color: #22BD52;
+            color: white;
+        }
+    }
+
+    &.deactivate-btn {
+        color: #FF0004;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 24px;
+        border-radius: 24px;
+        border: 1px solid #FF0004;
+        box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+
+        &:hover {
+            background-color: #FF0004;
+            color: white;
+        }
+    }
+
+    &.reactivate-btn {
+        border-color: #22BD52;
+        color: #22BD52;
+
+        &:hover {
+            background-color: #22BD52;
+            color: white;
+        }
+    }
+}
+
+.approval-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.approval-icon-custom {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 4px;
+
+    &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+        transform: scale(1.05);
+    }
+
+    &.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+
+        &:hover {
+            background-color: transparent;
+            transform: none;
+        }
+    }
+
+    &.enabled {
+        opacity: 1;
+        cursor: pointer;
+    }
+
+    img {
+        width: 30px;
+        height: 30px;
+        pointer-events: none;
+    }
+}
+
+.deleted-text {
+    color: #6b7280;
+    font-style: italic;
+    text-align: center;
+}
+
+.pagination-container {
+    padding: 16px 0;
+    margin-top: 16px;
+}
+
+::ng-deep .custom-dropdown {
+    width: 155px !important;
+    border-radius: 24px !important;
+
+    &.role-selection-dropdown {
+        width: 140px !important;
+        min-width: 140px !important;
+
+        ::ng-deep .ng-select-container {
+            border: 1px solid #C6C6C6;
+            border-radius: 16px !important;
+            background: white;
+            font-family: "Poppins", sans-serif;
+            font-weight: 400;
+            font-size: 12px;
+            height: 32px;
+            min-height: 32px;
+
+            &:hover {
+                border-color: #9ca3af;
+            }
+
+            &.ng-select-focused {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+        }
+
+        ::ng-deep .ng-placeholder {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        ::ng-deep .ng-value {
+            color: #374151;
+            font-size: 12px;
+        }
+    }
+
+    &.access-level-dropdown {
+        width: 100% !important;
+        border-radius: 8px !important;
+    }
+}
+
+.role-selection-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+
+    &.role-selected {
+        .role-selection-dropdown {
+            ::ng-deep .ng-select-container {
+                border-color: #10b981;
+                background-color: #f0fdf4;
+
+                &:hover {
+                    border-color: #059669;
+                }
+            }
+        }
+    }
+}
+
+.edit-user-form {
+    .form-group {
+        margin-bottom: 1rem;
+
+        .form-label {
+            color: #344054;
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 500;
+            line-height: 20px;
+            margin-bottom: 8px;
+        }
+
+        label {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            display: block;
+
+            .required {
+                color: #ef4444;
+                margin-left: 2px;
+            }
+        }
+
+        .flex.align-items-center span {
+            font-size: 14px;
+            font-family: 'Poppins';
+            font-weight: 400;
+        }
+
+        .form-control {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+
+            &:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 4px;
+            display: block;
+        }
+    }
+}
+
+::ng-deep .p-dialog {
+    .p-dialog-header {
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 1rem 1.5rem;
+
+        h2 {
+            margin: 0;
+            color: #111827;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+    }
+
+    .p-dialog-content {
+        padding: 1.5rem;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    .p-dialog-footer {
+        background: #f9fafb;
+        border-top: 1px solid #e5e7eb;
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.disabled-email-field {
+    border-radius: 8px;
+    border: 1px solid var(--Gray-300, #D0D5DD);
+    background: var(--Gray-50, #F9FAFB);
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    color: #667085;
+    font-family: Poppins;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 24px;
+    cursor: not-allowed;
+    pointer-events: none;
+    
+    &:focus {
+        outline: none;
+        box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    }
+}
+
+::ng-deep .p-confirmdialog {
+    .p-dialog-footer {
+        display: flex !important;
+        justify-content: space-between !important;
+        gap: 0 !important;
+        padding: 1rem !important;
+        
+        .confirmation-content {
+            h2 {
+                color: #333 !important;
+                font-family: Poppins !important;
+                font-size: 20px !important;
+                font-style: normal !important;
+                font-weight: 500 !important;
+                margin-bottom: 0.5rem !important;
+            }
+
+            p {
+                color: #717171 !important;
+                text-align: center !important;
+                font-family: Poppins !important;
+                font-size: 14px !important;
+                font-style: normal !important;
+                font-weight: 400 !important;
+                line-height: normal !important;
+            }
+        }
+    }
+}
+
+.confirmation-content {
+    h2 {
+        color: #333;
+        font-family: Poppins !important;
+        font-size: 20px;
+        font-style: normal;
+        font-weight: 500;
+        margin-bottom: 16px;
+    }
+
+    p {
+        color: #717171;
+        text-align: center;
+        font-family: Poppins;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+    }
+}
+
+.btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    min-width: 100px;
+}
+
+.btn-outline-secondary {
+    background-color: transparent;
+    border: 1px solid #28a745;
+    color: #28a745;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #28a745;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.role-name-display {
+    font-weight: 500;
+    color: #101828;
+    
+    &.no-role {
+        color: #797979;
+        font-style: italic;
+    }
+}
+
+.role-assignment-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 200px;
+    
+    .role-select-dropdown {
+        width: 100%;
+    }
+    
+    .btn-sm {
+        padding: 4px 12px;
+        font-size: 12px;
+    }
+}
+
+.feature-activities-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.feature-activity-badge {
+  font-size: 12px;
+  color: #374151;
+  font-family: Poppins;
+}
+
+.no-permissions {
+  color: #9CA3AF;
+  font-style: italic;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .header-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .filters-section {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+
+    .filter-select {
+        width: 100%;
+    }
+}
+
+

@@ -312,22 +312,46 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
-      if (data) {
-        this.loginData = JSON.parse(data);
-        if (!this.fromInnerTab) {
-          this.companyID = this.loginData.companyID
+      if (data && data !== 'undefined' && data !== 'null') {
+        try {
+          this.loginData = JSON.parse(data);
+          if (!this.fromInnerTab) {
+            this.companyID = this.loginData?.companyID;
+          }
+        } catch (error) {
+          // Handle invalid JSON
+          this.loginData = null;
         }
       }
-      const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
-      this.userType = storedData.userType[ 0 ] || [];
+      try {
+        const loginDataStr = localStorage.getItem('loginData');
+        if (loginDataStr && loginDataStr !== 'undefined' && loginDataStr !== 'null') {
+          const storedData = JSON.parse(loginDataStr);
+          this.userType = storedData?.userType?.[0] || '';
+        } else {
+          this.userType = '';
+        }
+      } catch (error) {
+        // Handle JSON parse error
+        this.userType = '';
+      }
       // Check if current route is superadmin
       this.isSuperAdmin = this.router.url.includes('/superAdmin/interviews');
     }
     this.clearCorruptedFilterData();
     this.resetPaginationState();
     this.store.select(selectMasterData).subscribe(masterData => {
-      this.masterData = masterData
-      this.interviewTypesList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
+      this.masterData = masterData;
+      try {
+        if (this.masterData?.interviewTypes) {
+          this.interviewTypesList = JSON.parse(JSON.stringify(this.masterData.interviewTypes));
+        } else {
+          this.interviewTypesList = [];
+        }
+      } catch (error) {
+        // Handle JSON parse error
+        this.interviewTypesList = [];
+      }
       this.interviewTypesFilteresList = this.interviewTypesList.map((interviewTypes: any) => {
         let temp = { ...interviewTypes }
         temp.count = 0

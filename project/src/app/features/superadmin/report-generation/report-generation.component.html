@@ -1,6 +1,15 @@
 <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
 <div class="container-fluid p-4">
-  <div class="card">
+  <!-- Access Denied Message -->
+  <div class="card" *ngIf="!canView">
+    <div class="card-body text-center p-5">
+      <h2>Access Denied</h2>
+      <p class="text-muted">You don't have permission to view Generate Report.</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="card" *ngIf="canView">
     <div class="card-header">
       <h2>Generate Report</h2>
       <p class="text-muted">Generate comprehensive reports based on time intervals and entity filters</p>
@@ -94,7 +103,7 @@
         </div>
 
         <!-- Generate Button -->
-        <div class="row">
+        <div class="row" *ngIf="canUpdate">
           <div class="col-12">
             <p-button 
               label="Generate Report"
@@ -111,13 +120,14 @@
   </div>
 
   <!-- Progress Section for Async Report Generation -->
-  <div class="report-progress-card mt-4" *ngIf="isGenerating && reportJobId">
+  <div class="report-progress-card mt-4" *ngIf="canView && isGenerating && reportJobId">
     <div class="progress-header">
       <div class="progress-title-section">
         <h3 class="progress-title">Report Generation in Progress</h3>
         <!-- <span class="job-id-badge">Job #{{ reportJobId }}</span> -->
       </div>
       <p-button 
+        *ngIf="canDelete"
         label="Cancel" 
         icon="pi pi-times"
         (onClick)="cancelReportGeneration()"
@@ -170,7 +180,7 @@
   </div>
 
   <!-- PDF Viewer Section -->
-  <div class="card mt-4" id="pdf-viewer-section" *ngIf="pdfBlobUrl && !isGenerating">
+  <div class="card mt-4" id="pdf-viewer-section" *ngIf="canView && pdfBlobUrl && !isGenerating">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3>Generated Report</h3>
       <p-button 
