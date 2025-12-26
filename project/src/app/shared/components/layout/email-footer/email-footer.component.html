@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <p-dialog header="Privacy Policy" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }" [contentStyle]="{'overflow':'auto'}" >
+    <p-dialog header="Privacy Policy" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }" [contentStyle]="{'overflow':'auto'}" [closable]="true">
         <div class="signup-tc mt-3">
             <p>HiperBrains is a company that values the privacy of its users and is committed to ensuring that their
                 personal data is handled in compliance with the relevant laws and regulations. The collection,
@@ -49,5 +49,10 @@
                 protected through various technical and organizational measures. If users have any questions or
                 concerns, they can contact HiperBrains for more information.</p>
         </div>
+        <ng-template pTemplate="footer">
+            <div style="justify-items: center;">
+                <button pButton type="button" label="Close" (click)="visible = false" class="p-button-text"></button>
+            </div>
+        </ng-template>
     </p-dialog>
 </footer>
