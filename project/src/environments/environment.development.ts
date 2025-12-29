@@ -26,7 +26,7 @@ export const environment = {
     twowaysyncupcalendar: true
   },
   microsoftAuth: {
-    clientId: '75811b33-4fc6-4561-a17a-3a790e6c9974',
+    clientId: 'b86a6136-fdff-4e22-b8ff-4fc914e8f23a',
     authority: 'https://login.microsoftonline.com/organizations',
     redirectUri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200',
     scopes: ['User.Read', 'Calendars.ReadWrite']
