@@ -473,10 +473,13 @@ export class CompanyUsersComponent implements OnDestroy {
     this.loadingService.showLoading()
 
     let formObject = <any>{}
-    formObject.email = this.users[ index ].email
-    formObject.userID = this.users[ index ].userID
+    const user = this.users[ index ]
+    formObject.email = user.email
+    formObject.userID = user.userID
     formObject.action = "reject"
     formObject.modifiedBy = this.loginData.email
+    formObject.companyID = this.loginData.companyID
+    formObject.roleName = 'USER'
 
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
@@ -725,6 +728,9 @@ export class CompanyUsersComponent implements OnDestroy {
     formObject.userID = user.userID
     formObject.action = status
     formObject.modifiedBy = this.loginData.email
+    formObject.companyID = this.loginData.companyID
+    formObject.roleName = user?.designation || user?.companyUserRoles[0]?.companyRoleName
+    
 
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
