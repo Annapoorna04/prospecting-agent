@@ -120,7 +120,8 @@
   </div>
 
   <!-- Progress Section for Async Report Generation -->
-  <div class="report-progress-card mt-4" *ngIf="canView && isGenerating && reportJobId">
+  <!-- Show progress card during data fetching or PDF generation, hide once PDFs are ready -->
+  <div class="report-progress-card mt-4" *ngIf="canView && isGenerating && !(pdfBlobUrl || pdfBlobs.length > 0)">
     <div class="progress-header">
       <div class="progress-title-section">
         <h3 class="progress-title">Report Generation in Progress</h3>
@@ -141,46 +142,81 @@
       <div class="status-badge-container">
         <span class="status-badge" [ngClass]="{
           'status-pending': reportProgress.status === 'Pending',
-          'status-processing': reportProgress.status === 'Processing',
+          'status-processing': reportProgress.status === 'Processing' || reportProgress.status === 'GeneratingPDF',
           'status-completed': reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors',
           'status-failed': reportProgress.status === 'Failed',
           'status-cancelled': reportProgress.status === 'Cancelled'
         }">
           <i class="pi pi-clock" *ngIf="reportProgress.status === 'Pending'"></i>
-          <i class="pi pi-spin pi-spinner" *ngIf="reportProgress.status === 'Processing'"></i>
+          <i class="pi pi-spin pi-spinner" *ngIf="reportProgress.status === 'Processing' || reportProgress.status === 'GeneratingPDF'"></i>
           <i class="pi pi-check-circle" *ngIf="reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors'"></i>
           <i class="pi pi-times-circle" *ngIf="reportProgress.status === 'Failed'"></i>
           <i class="pi pi-ban" *ngIf="reportProgress.status === 'Cancelled'"></i>
-          {{ reportProgress.status || 'Initializing...' }}
+          {{ reportProgress.status === 'GeneratingPDF' ? 'Generating PDF' : (reportProgress.status || 'Initializing...') }}
         </span>
       </div>
       
-      <!-- Progress Bar -->
-      <div class="progress-bar-wrapper" *ngIf="reportProgress.status === 'Processing'">
+      <!-- Current Step Message -->
+      <div class="current-step-message" *ngIf="reportProgress.currentStep">
+        <p class="step-text">
+          <i class="pi pi-info-circle"></i>
+          {{ reportProgress.currentStep }}
+        </p>
+      </div>
+      
+      <!-- Progress Bar - Show for all cases -->
+      <div class="progress-bar-wrapper" *ngIf="reportProgress.status">
         <div class="progress-bar">
-          <div class="progress-fill" [style.width.%]="reportProgress.progressPercentage"></div>
+          <div class="progress-fill" [style.width.%]="reportProgress.progressPercentage" 
+               [ngClass]="{
+                 'progress-completed': reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors',
+                 'progress-failed': reportProgress.status === 'Failed',
+                 'progress-cancelled': reportProgress.status === 'Cancelled'
+               }"></div>
         </div>
         <div class="progress-stats">
-          <span class="progress-count">
+          <span class="progress-count" *ngIf="reportProgress.status === 'Processing' && reportProgress.totalCompanies > 0">
             {{ reportProgress.processedCompanies }} of {{ reportProgress.totalCompanies }} companies
+          </span>
+          <span class="progress-count" *ngIf="reportProgress.status === 'GeneratingPDF' && reportProgress.pdfGenerationProgress.totalChunks > 0">
+            PDF Part {{ reportProgress.pdfGenerationProgress.currentChunk }} of {{ reportProgress.pdfGenerationProgress.totalChunks }}
+          </span>
+          <span class="progress-count" *ngIf="reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors'">
+            {{ reportProgress.totalCompanies > 0 ? (reportProgress.processedCompanies || reportProgress.totalCompanies) + ' of ' + reportProgress.totalCompanies + ' companies' : 'Complete' }}
           </span>
           <span class="progress-percentage">{{ reportProgress.progressPercentage.toFixed(1) }}%</span>
         </div>
       </div>
       
-      <!-- Completion Message -->
-      <div class="completion-message" *ngIf="reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors'">
+      <!-- Completion Message - Only show when PDFs are actually ready -->
+      <div class="completion-message" *ngIf="(reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors') && (pdfBlobUrl || pdfBlobs.length > 0) && !isGenerating">
         <p class="message-text">
           <i class="pi pi-check-circle"></i>
-          Report generation completed successfully. PDF will be displayed below.
+          Report generation completed successfully. PDF{{ pdfBlobs.length > 1 ? 's are' : ' is' }} displayed below.
+        </p>
+      </div>
+      
+      <!-- Error Message -->
+      <div class="error-message" *ngIf="reportProgress.status === 'Failed'">
+        <p class="message-text">
+          <i class="pi pi-times-circle"></i>
+          {{ reportProgress.currentStep || 'An error occurred during report generation' }}
+        </p>
+      </div>
+      
+      <!-- Cancelled Message -->
+      <div class="cancelled-message" *ngIf="reportProgress.status === 'Cancelled'">
+        <p class="message-text">
+          <i class="pi pi-ban"></i>
+          {{ reportProgress.currentStep || 'Report generation was cancelled' }}
         </p>
       </div>
       
     </div>
   </div>
 
-  <!-- PDF Viewer Section -->
-  <div class="card mt-4" id="pdf-viewer-section" *ngIf="canView && pdfBlobUrl && !isGenerating">
+  <!-- PDF Viewer Section - Single PDF (only when no chunked PDFs) -->
+  <div class="card mt-4" id="pdf-viewer-section" *ngIf="canView && pdfBlobUrl && !isGenerating && pdfBlobs.length === 0">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3>Generated Report</h3>
       <p-button 
@@ -195,6 +231,61 @@
         [src]="pdfSafeUrl" 
         style="width: 100%; height: 800px; border: none;">
       </iframe>
+    </div>
+  </div>
+
+  <!-- PDF Viewer Section - Multiple PDFs (Chunked) -->
+  <div class="mt-4" id="pdf-viewer-section" *ngIf="canView && pdfBlobs.length > 0 && !isGenerating">
+    <!-- Merged PDF Section (if available) - Show only merged PDF when it exists -->
+    <div class="card mb-4" *ngIf="pdfBlobUrl && pdfSafeUrl">
+      <div class="card-header d-flex justify-content-between align-items-center bg-success text-white">
+        <h3 class="mb-0">
+          <i class="pi pi-file-pdf"></i> Generated Report
+        </h3>
+        <p-button 
+          label="Download PDF"
+          icon="pi pi-download"
+          (onClick)="downloadPDF()"
+          styleClass="p-button-light p-button-sm">
+        </p-button>
+      </div>
+      <div class="card-body p-0">
+        <iframe 
+          [src]="pdfSafeUrl" 
+          style="width: 100%; height: 800px; border: none;">
+        </iframe>
+      </div>
+    </div>
+    
+    <!-- Individual PDF Parts - Only show if merged PDF is NOT available -->
+    <div *ngIf="!pdfBlobUrl || !pdfSafeUrl">
+      <div class="card mb-3" *ngFor="let pdf of pdfBlobs; let i = index">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h3>Generated Report - Part {{ i + 1 }} of {{ pdfBlobs.length }}</h3>
+          <p-button 
+            [label]="'Download Part ' + (i + 1)"
+            icon="pi pi-download"
+            (onClick)="downloadPDF(i)"
+            styleClass="p-button-primary p-button-sm">
+          </p-button>
+        </div>
+        <div class="card-body p-0">
+          <iframe 
+            [src]="pdf.safeUrl" 
+            style="width: 100%; height: 800px; border: none;">
+          </iframe>
+        </div>
+      </div>
+      
+      <!-- Download All Button - Only show if merged PDF is NOT available -->
+      <div class="text-center mt-3" *ngIf="pdfBlobs.length > 1 && (!pdfBlobUrl || !pdfSafeUrl)">
+        <p-button 
+          label="Download All Individual PDFs"
+          icon="pi pi-download"
+          (onClick)="downloadAllIndividualPDFs()"
+          styleClass="p-button-secondary">
+        </p-button>
+      </div>
     </div>
   </div>
 </div>

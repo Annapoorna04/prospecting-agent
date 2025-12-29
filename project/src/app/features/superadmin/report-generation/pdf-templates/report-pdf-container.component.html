@@ -8,7 +8,13 @@
   <!-- Multiple Companies Header: Report Title (when more than 1 company OR no companies, show report type instead of profile card) -->
   <div class="report-header" *ngIf="!reportData?.companies || reportData.companies.length !== 1">
     <h1 class="report-title">{{ reportTitle }}</h1>
-    <p class="report-subtitle" *ngIf="timeInterval">Time Interval: {{ timeInterval }}</p>
+    <!-- Show part information with date interval if this is a chunk -->
+    <p class="report-subtitle" *ngIf="partNumber !== null && totalParts !== null && totalParts > 1">
+      Report Part {{ partNumber }} ({{ formattedDateInterval }})
+    </p>
+    <p class="report-subtitle" *ngIf="(partNumber === null || totalParts === null || totalParts <= 1) && timeInterval">
+      Time Interval: {{ timeInterval }}
+    </p>
   </div>
 
   <!-- Total Company Count - Only show for multiple companies -->

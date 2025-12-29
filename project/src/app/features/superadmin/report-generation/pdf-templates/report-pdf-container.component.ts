@@ -10,6 +10,10 @@ export class ReportPdfContainerComponent implements OnInit {
   @Input() reportType: 'CompanySummary' | 'CompanyFinancial' = 'CompanySummary';
   @Input() isSingleCompany: boolean = false;
   @Input() timeInterval: string = '';
+  @Input() partNumber: number | null = null;
+  @Input() totalParts: number | null = null;
+  @Input() startDate: string | null = null;
+  @Input() endDate: string | null = null;
 
   constructor(private cdr: ChangeDetectorRef) {}
 
@@ -19,11 +23,31 @@ export class ReportPdfContainerComponent implements OnInit {
   }
 
   get reportTitle(): string {
-    if (this.reportType === 'CompanySummary') {
-      return 'Company Summary Report';
-    } else {
-      return 'Company Expenditure Report';
+    const baseTitle = this.reportType === 'CompanySummary' 
+      ? 'Company Summary Report' 
+      : 'Company Expenditure Report';
+    
+    // Add part number if this is a chunk
+    if (this.partNumber !== null && this.totalParts !== null && this.totalParts > 1) {
+      return `${baseTitle} - Part ${this.partNumber}`;
     }
+    
+    return baseTitle;
+  }
+
+  get formattedDateInterval(): string {
+    if (this.startDate && this.endDate) {
+      try {
+        const start = new Date(this.startDate);
+        const end = new Date(this.endDate);
+        const startFormatted = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const endFormatted = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        return `${startFormatted} - ${endFormatted}`;
+      } catch {
+        return this.timeInterval || '';
+      }
+    }
+    return this.timeInterval || '';
   }
 
   // Group companies with their statistics and financials

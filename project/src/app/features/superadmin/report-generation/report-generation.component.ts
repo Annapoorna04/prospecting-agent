@@ -44,14 +44,22 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   pdfBlobUrl: string | null = null;
   pdfSafeUrl: SafeResourceUrl | null = null;
   pdfFileName: string = '';
+  // For multiple PDFs (chunked generation)
+  pdfBlobs: Array<{ url: string, safeUrl: SafeResourceUrl, fileName: string, blob: Blob }> = [];
 
   // Async job tracking
   reportJobId: number | null = null;
   reportProgress = {
-    status: '',
+    status: '', // 'Pending' | 'Processing' | 'GeneratingPDF' | 'Completed' | 'Failed' | 'Cancelled'
     progressPercentage: 0,
     totalCompanies: 0,
-    processedCompanies: 0
+    processedCompanies: 0,
+    currentStep: '', // Current step description
+    pdfGenerationProgress: {
+      currentChunk: 0,
+      totalChunks: 0,
+      message: ''
+    }
   };
   pollingInterval: any = null;
 
@@ -220,6 +228,27 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // RESET STATE: Stop any existing polling and clean up previous state
+    this.stopPolling();
+    this.reportJobId = null;
+    
+    // Clean up previous PDF URLs
+    if (isPlatformBrowser(this.platformId)) {
+      if (this.pdfBlobUrl) {
+        window.URL.revokeObjectURL(this.pdfBlobUrl);
+        this.pdfBlobUrl = null;
+        this.pdfSafeUrl = null;
+        this.pdfFileName = '';
+      }
+      this.pdfBlobs.forEach(pdf => {
+        window.URL.revokeObjectURL(pdf.url);
+      });
+      this.pdfBlobs = [];
+    }
+    
+    // Reset generated report data
+    this.generatedReportData = null;
+
     if (this.reportForm.invalid) {
       this.messageService.add({
         severity: 'warn',
@@ -260,6 +289,21 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     };
 
     this.isGenerating = true;
+    
+    // Initialize progress tracking
+    this.reportProgress = {
+      status: 'Pending',
+      progressPercentage: 0,
+      totalCompanies: formValue.companySelection === 'all' ? this.companies.length : this.selectedCompanies.length,
+      processedCompanies: 0,
+      currentStep: 'Initializing report generation...',
+      pdfGenerationProgress: {
+        currentChunk: 0,
+        totalChunks: 0,
+        message: ''
+      }
+    };
+    
     // No spinner needed - progress UI handles visual feedback
 
     // Check if we should use async approach (for large datasets)
@@ -275,15 +319,18 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       await this.startAsyncReportGeneration(payload, formValue);
     } else {
       // Use the original synchronous approach for smaller requests
-    const isAllCompanies = formValue.companySelection === 'all';
-    const isLargeTimeInterval = ['6months', '1year'].includes(formValue.timeInterval);
-    
-    if (isAllCompanies || isLargeTimeInterval) {
-      // Fetch companies first, then fetch individually
-      await this.generateReportWithIndividualFetch(payload, formValue);
-    } else {
-      // Use the original approach for smaller requests
-      this.generateReportOriginal(payload, formValue);
+      this.reportProgress.status = 'Processing';
+      this.reportProgress.currentStep = 'Fetching report data...';
+      
+      const isAllCompanies = formValue.companySelection === 'all';
+      const isLargeTimeInterval = ['6months', '1year'].includes(formValue.timeInterval);
+      
+      if (isAllCompanies || isLargeTimeInterval) {
+        // Fetch companies first, then fetch individually
+        await this.generateReportWithIndividualFetch(payload, formValue);
+      } else {
+        // Use the original approach for smaller requests
+        this.generateReportOriginal(payload, formValue);
       }
     }
   }
@@ -311,14 +358,16 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       const totalCompanies = companies.length;
 
       if (totalCompanies === 0) {
-        this.messageService.add({
-          severity: 'warn',
-          summary: 'No Data',
-          detail: 'No companies found for the selected criteria'
-        });
+        this.reportProgress.status = 'Failed';
+        this.reportProgress.currentStep = 'No companies found for the selected criteria';
         this.isGenerating = false;
         return;
       }
+      
+      // Update progress
+      this.reportProgress.status = 'Processing';
+      this.reportProgress.totalCompanies = totalCompanies;
+      this.reportProgress.currentStep = `Found ${totalCompanies} companies. Fetching detailed data...`;
 
       // Step 2: Fetch each company's data individually
       const mergedData: any = {
@@ -411,15 +460,12 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
             
             processedCount++;
             
-            // Show progress toast every 10 companies or at the end
-            if (processedCount % 10 === 0 || processedCount === totalCompanies) {
-              this.messageService.add({
-                severity: 'info',
-                summary: 'Progress',
-                detail: `Details fetched for ${processedCount} of ${totalCompanies} companies`,
-                life: 3000
-              });
-            }
+            // Update progress bar
+            // Progress range: Data fetching = 0-60%, PDF generation = 60-100%
+            this.reportProgress.processedCompanies = processedCount;
+            const dataFetchProgress = processedCount / totalCompanies; // 0 to 1
+            this.reportProgress.progressPercentage = Math.round(dataFetchProgress * 60); // Map to 0-60%
+            this.reportProgress.currentStep = `Fetching data for company ${processedCount} of ${totalCompanies}...`;
           } catch (error: any) {
             errors.push(`Company ${company.companyName} (ID: ${company.companyID}): ${error?.message || 'Unknown error'}`);
             processedCount++;
@@ -429,28 +475,20 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         await Promise.all(batchPromises);
       }
 
-      // Show completion message
+      // Update progress - data fetching complete
       if (errors.length > 0) {
-        this.messageService.add({
-          severity: 'warn',
-          summary: 'Partial Success',
-          detail: `Completed with ${errors.length} error(s). ${processedCount} of ${totalCompanies} companies processed.`,
-          life: 5000
-        });
+        this.reportProgress.currentStep = `Data fetched with ${errors.length} error(s). ${processedCount} of ${totalCompanies} companies processed. Preparing PDF...`;
       } else {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Success',
-          detail: `Details fetched for all ${processedCount} companies`,
-          life: 3000
-        });
+        this.reportProgress.currentStep = `Data fetched successfully for all ${totalCompanies} companies. Preparing PDF...`;
       }
-
+      
       // Step 3: Generate PDF with merged data
       this.generatePDFFromData(mergedData, payload, formValue);
 
     } catch (error: any) {
       this.isGenerating = false;
+      this.reportProgress.status = 'Failed';
+      this.reportProgress.currentStep = error?.message || 'Error fetching report data. Please try again.';
       console.error('Error generating report:', error);
       this.messageService.add({
         severity: 'error',
@@ -461,18 +499,18 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   }
 
   private generateReportOriginal(payload: ReportGenerationRequestDTO, formValue: any): void {
+    this.reportProgress.status = 'Processing';
+    this.reportProgress.currentStep = 'Fetching report data from server...';
+    
     this.superAdminService.generateReport(payload).subscribe({
       next: (response: any) => {
-        this.isGenerating = false;
-
         if (response.success && response.data) {
+          this.reportProgress.currentStep = 'Data received. Preparing PDF generation...';
           this.generatePDFFromData(response.data, payload, formValue);
         } else {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: response.message || 'Error generating report'
-          });
+          this.reportProgress.status = 'Failed';
+          this.reportProgress.currentStep = response.message || 'Error generating report';
+          this.isGenerating = false;
         }
       },
       error: (error: any) => {
@@ -503,11 +541,8 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
           errorDetail = 'Server error. Please try again later.';
         }
         
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: errorDetail
-        });
+        this.reportProgress.status = 'Failed';
+        this.reportProgress.currentStep = errorDetail;
       }
     });
   }
@@ -515,74 +550,182 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   private generatePDFFromData(reportData: any, payload: ReportGenerationRequestDTO, formValue: any): void {
     this.generatedReportData = reportData;
     
+    const companyCount = reportData?.companies?.length || 0;
+    const isChunked = companyCount > 5;
+    
+    // Update progress to show PDF generation has started
+    // Progress range: Data processing = 0-60%, PDF generation = 60-100%
+    this.reportProgress.status = 'GeneratingPDF';
+    this.reportProgress.currentStep = isChunked 
+      ? `Preparing to generate ${companyCount} companies in chunks...`
+      : 'Generating PDF report...';
+    // Start PDF generation at 60% (data processing is complete)
+    this.reportProgress.progressPercentage = 60;
+    
     // Log for debugging
     console.log('generatePDFFromData called with:', {
       reportDataKeys: Object.keys(reportData || {}),
-      companiesCount: reportData?.companies?.length || 0,
+      companiesCount: companyCount,
       companyStatisticsCount: reportData?.companyStatistics?.length || 0,
       companyFinancialsCount: reportData?.companyFinancials?.length || 0,
-      payload: payload
+      payload: payload,
+      isChunked: isChunked
     });
 
-    this.reportPdfService.generateReportPDF(reportData, payload).then((pdfBlob: Blob) => {
+    // Progress callback for PDF generation - update progress bar
+    // Progress range: Data processing = 0-60%, PDF generation = 60-100%
+    const progressCallback = isChunked ? (progress: { currentChunk: number, totalChunks: number, message: string }) => {
+      // Calculate chunk progress as percentage (0-100%)
+      const chunkProgress = progress.currentChunk / progress.totalChunks;
+      // Map to overall progress: 60% (start) + 40% (range) * chunkProgress
+      const overallProgress = 60 + Math.round(chunkProgress * 40);
+      this.reportProgress.pdfGenerationProgress = {
+        currentChunk: progress.currentChunk,
+        totalChunks: progress.totalChunks,
+        message: progress.message
+      };
+      this.reportProgress.currentStep = progress.message;
+      this.reportProgress.progressPercentage = Math.min(overallProgress, 99); // Cap at 99% until complete
+    } : undefined; // Single PDF doesn't use progress callback, will show 60% until complete
+
+    this.reportPdfService.generateReportPDF(reportData, payload, progressCallback).then((result: any) => {
       // Only execute browser-specific code if running in browser
       if (isPlatformBrowser(this.platformId)) {
-      // Clean up previous PDF URL if exists
-      if (this.pdfBlobUrl) {
-        window.URL.revokeObjectURL(this.pdfBlobUrl);
-      }
-      
-      // Create blob URL for viewing
-      const url = window.URL.createObjectURL(pdfBlob);
-      this.pdfBlobUrl = url;
-      this.pdfSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-      this.pdfFileName = `Hiperbrains_Report_${new Date().toISOString().split('T')[0]}.pdf`;
-      
-      // Scroll to PDF viewer section
-        if (isPlatformBrowser(this.platformId)) {
-      setTimeout(() => {
-        const pdfViewerElement = document.getElementById('pdf-viewer-section');
-        if (pdfViewerElement) {
-          pdfViewerElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Clean up previous PDF URLs if exist
+        if (this.pdfBlobUrl) {
+          window.URL.revokeObjectURL(this.pdfBlobUrl);
         }
-      }, 100);
+        this.pdfBlobs.forEach(pdf => {
+          window.URL.revokeObjectURL(pdf.url);
+        });
+        
+        // Check if result is object with individual and merged PDFs (new format)
+        if (result && typeof result === 'object' && 'individual' in result && 'merged' in result) {
+          // New format: { individual: Blob[], merged: Blob | null }
+          const { individual, merged } = result;
+          
+          // Handle individual PDFs
+          this.pdfBlobs = individual.map((blob: Blob, index: number) => {
+            const url = window.URL.createObjectURL(blob);
+            return {
+              url: url,
+              safeUrl: this.sanitizer.bypassSecurityTrustResourceUrl(url),
+              fileName: `Hiperbrains_Report_Part${index + 1}_${new Date().toISOString().split('T')[0]}.pdf`,
+              blob: blob
+            };
+          });
+          
+          // Handle merged PDF if available
+          if (merged) {
+            const mergedUrl = window.URL.createObjectURL(merged);
+            this.pdfBlobUrl = mergedUrl;
+            this.pdfSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(mergedUrl);
+            this.pdfFileName = `Hiperbrains_Report_Merged_${new Date().toISOString().split('T')[0]}.pdf`;
+          } else {
+            this.pdfBlobUrl = null;
+            this.pdfSafeUrl = null;
+            this.pdfFileName = '';
+          }
+          
+          // Update progress to completed
+          this.reportProgress.status = 'Completed';
+          this.reportProgress.currentStep = merged 
+            ? `Successfully generated ${individual.length} PDF parts and 1 merged PDF`
+            : `Successfully generated ${individual.length} PDF report(s)`;
+          this.reportProgress.progressPercentage = 100;
         }
+        // Check if result is array (multiple PDFs) - legacy format
+        else if (Array.isArray(result)) {
+          // Multiple PDFs - chunked generation (legacy)
+          this.pdfBlobs = result.map((blob, index) => {
+            const url = window.URL.createObjectURL(blob);
+            return {
+              url: url,
+              safeUrl: this.sanitizer.bypassSecurityTrustResourceUrl(url),
+              fileName: `Hiperbrains_Report_Part${index + 1}_${new Date().toISOString().split('T')[0]}.pdf`,
+              blob: blob
+            };
+          });
+          // Clear single PDF properties
+          this.pdfBlobUrl = null;
+          this.pdfSafeUrl = null;
+          this.pdfFileName = '';
+          
+          // Update progress to completed
+          this.reportProgress.status = 'Completed';
+          this.reportProgress.currentStep = `Successfully generated ${result.length} PDF report(s)`;
+          this.reportProgress.progressPercentage = 100;
+        } else {
+          // Single PDF
+          const url = window.URL.createObjectURL(result);
+          this.pdfBlobUrl = url;
+          this.pdfSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+          this.pdfFileName = `Hiperbrains_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+          // Clear multiple PDFs
+          this.pdfBlobs = [];
+          
+          // Update progress to completed
+          this.reportProgress.status = 'Completed';
+          this.reportProgress.currentStep = 'PDF report generated successfully';
+          this.reportProgress.progressPercentage = 100;
+        }
+        
+        // Scroll to PDF viewer section
+        setTimeout(() => {
+          const pdfViewerElement = document.getElementById('pdf-viewer-section');
+          if (pdfViewerElement) {
+            pdfViewerElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 100);
       }
-
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Report generated successfully'
-      });
 
       // Email sending temporarily disabled
       // if (formValue.enableEmail && this.selectedSuperAdmins.length > 0) {
-      //   this.sendEmailReport(pdfBlob, this.pdfFileName, payload);
+      //   const pdfToEmail = Array.isArray(result) ? result[0] : result;
+      //   this.sendEmailReport(pdfToEmail, this.pdfFileName, payload);
       // }
 
       this.isGenerating = false;
     }).catch((error) => {
       console.error('Error generating PDF:', error);
      
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: error?.message || 'Error generating PDF report. Check console for details.'
-      });
+      // Update progress to show error
+      this.reportProgress.status = 'Failed';
+      this.reportProgress.currentStep = error?.message || 'Error generating PDF report. Please try again.';
+      this.reportProgress.progressPercentage = 0;
+      
       this.isGenerating = false;
     });
   }
 
-  downloadPDF(): void {
+  downloadPDF(pdfIndex?: number): void {
     if (!isPlatformBrowser(this.platformId)) {
       return; // Can't download on server
     }
     
-    if (this.pdfBlobUrl && this.pdfFileName) {
+    // If pdfIndex is provided, download specific PDF from array
+    if (pdfIndex !== undefined && this.pdfBlobs[pdfIndex]) {
+      const pdf = this.pdfBlobs[pdfIndex];
+      const a = document.createElement('a');
+      a.href = pdf.url;
+      a.download = pdf.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: `Part ${pdfIndex + 1} downloaded successfully`
+      });
+    } else if (this.pdfBlobUrl && this.pdfFileName) {
+      // Merged PDF or single PDF download
       const a = document.createElement('a');
       a.href = this.pdfBlobUrl;
       a.download = this.pdfFileName;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       
       this.messageService.add({
         severity: 'success',
@@ -592,10 +735,42 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     }
   }
 
+  downloadAllIndividualPDFs(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return; // Can't download on server
+    }
+    
+    if (this.pdfBlobs.length > 0) {
+      // Download all PDFs (staggered to avoid browser blocking)
+      this.pdfBlobs.forEach((pdf, index) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = pdf.url;
+          a.download = pdf.fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }, index * 200); // Stagger downloads by 200ms
+      });
+      
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: `Downloading ${this.pdfBlobs.length} PDF report(s)...`
+      });
+    }
+  }
+
   ngOnDestroy(): void {
     // Clean up blob URL to prevent memory leaks (only in browser)
-    if (isPlatformBrowser(this.platformId) && this.pdfBlobUrl) {
-      window.URL.revokeObjectURL(this.pdfBlobUrl);
+    if (isPlatformBrowser(this.platformId)) {
+      if (this.pdfBlobUrl) {
+        window.URL.revokeObjectURL(this.pdfBlobUrl);
+      }
+      // Clean up multiple PDF URLs
+      this.pdfBlobs.forEach(pdf => {
+        window.URL.revokeObjectURL(pdf.url);
+      });
     }
     // Stop polling if active
     this.stopPolling();
@@ -612,13 +787,9 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       
       this.reportJobId = response.data;
       
-      // Show job started message
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Report Generation Started',
-        detail: `Job ID: ${this.reportJobId}. Processing in background...`,
-        life: 5000
-      });
+      // Update progress
+      this.reportProgress.status = 'Pending';
+      this.reportProgress.currentStep = `Report generation job started (ID: ${this.reportJobId}). Processing in background...`;
       
       // Start polling for status
       await this.pollReportStatus(formValue);
@@ -626,11 +797,8 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     } catch (error: any) {
       this.isGenerating = false;
       console.error('Error starting async report generation:', error);
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: error?.message || 'Error starting report generation. Please try again.'
-      });
+      this.reportProgress.status = 'Failed';
+      this.reportProgress.currentStep = error?.message || 'Error starting report generation. Please try again.';
     }
   }
 
@@ -657,16 +825,20 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         
         const status = statusResponse.data;
         
-        // Update UI with progress
-        this.reportProgress = {
-          status: status.status,
-          progressPercentage: status.progressPercentage || 0,
-          totalCompanies: status.totalCompanies || 0,
-          processedCompanies: status.processedCompanies || 0
-        };
-        
-        // Check if completed
+        // Check if completed - but don't show Completed status yet, PDF generation is next
         if (status.status === 'Completed' || status.status === 'CompletedWithErrors') {
+          // Backend processing is complete, but PDF generation hasn't started yet
+          // Reserve progress: Data processing = 0-60%, PDF generation = 60-100%
+          // Set to 60% to indicate data is ready, PDF generation is starting (will use 60-100%)
+          this.reportProgress.status = 'GeneratingPDF';
+          this.reportProgress.currentStep = 'Data processing complete. Generating PDF report...';
+          this.reportProgress.progressPercentage = 60; // Data processing complete, PDF generation will use 60-100%
+          this.reportProgress.pdfGenerationProgress = {
+            currentChunk: 0,
+            totalChunks: 0,
+            message: ''
+          };
+          
           // Download the report - don't set isGenerating to false here
           // Let generatePDFFromData handle it after PDF is generated
           this.stopPolling();
@@ -675,16 +847,34 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
           return;
         }
         
+        // Update UI with progress for other statuses
+        // Progress range: Data processing = 0-60%, PDF generation = 60-100%
+        // Map backend progress (0-100%) to data processing range (0-60%)
+        const backendProgress = status.progressPercentage || 0;
+        const mappedProgress = Math.round(backendProgress * 0.6); // Map 0-100% to 0-60%
+        
+        this.reportProgress = {
+          status: status.status,
+          progressPercentage: mappedProgress,
+          totalCompanies: status.totalCompanies || 0,
+          processedCompanies: status.processedCompanies || 0,
+          currentStep: status.status === 'Processing' 
+            ? `Processing ${status.processedCompanies || 0} of ${status.totalCompanies || 0} companies...`
+            : status.status === 'Pending'
+            ? 'Waiting for processing to start...'
+            : status.status || 'Processing...',
+          pdfGenerationProgress: {
+            currentChunk: 0,
+            totalChunks: 0,
+            message: ''
+          }
+        };
+        
         // Check if failed
         if (status.status === 'Failed') {
           this.stopPolling();
           this.isGenerating = false;
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Report Generation Failed',
-            detail: status.errorMessage || 'Unknown error occurred',
-            life: 5000
-          });
+          this.reportProgress.currentStep = status.errorMessage || 'Unknown error occurred';
           return;
         }
 
@@ -692,12 +882,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         if (status.status === 'Cancelled') {
           this.stopPolling();
           this.isGenerating = false;
-          this.messageService.add({
-            severity: 'warn',
-            summary: 'Report Generation Cancelled',
-            detail: 'Report generation was cancelled',
-            life: 3000
-          });
+          this.reportProgress.currentStep = 'Report generation was cancelled';
           return;
         }
         
@@ -708,12 +893,8 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         this.stopPolling();
         this.isGenerating = false;
         console.error('Error polling report status:', error);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: error.message || 'Error checking report status',
-          life: 5000
-        });
+        this.reportProgress.status = 'Failed';
+        this.reportProgress.currentStep = error.message || 'Error checking report status';
       }
     };
     
@@ -777,12 +958,8 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     } catch (error: any) {
       console.error('Error downloading completed report:', error);
       this.isGenerating = false;
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: `Failed to download report: ${error.message || 'Unknown error'}`,
-        life: 5000
-      });
+      this.reportProgress.status = 'Failed';
+      this.reportProgress.currentStep = `Failed to download report: ${error.message || 'Unknown error'}`;
     }
   }
 
