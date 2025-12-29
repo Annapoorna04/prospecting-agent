@@ -555,15 +555,24 @@ export class CandidateProfileComponent implements OnInit {
     if (!e.validNumber) {
       this.isVerified = '';
     }
-    this.selectedCountryName = e?.countryName;
+    this.selectedCountryName = e?.countryName ? e.countryName : this.masterData?.countries?.find((c: any) => c.countryID === this.candidateFormGroup?.get('countryID')?.value)?.countryName ?? '';
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
+    
+
+    let isValidPhone = e.validNumber;
+    if (e.countryCode == '+91') {
+      const phoneNumber = e.number?.toString().trim();
+      const indianPhonePattern = /^[6-9]\d{9}$/;
+      if (phoneNumber && !indianPhonePattern.test(phoneNumber)) {
+        isValidPhone = false;
+      }
+    }
+    
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
-    this.candidateFormGroup
-      ?.get('mobileISDCode')
-      ?.setValue(e?.countryCode);
-    this.selectedCountry = e?.countryCode?.substring(1);
+    this.candidateFormGroup?.get('mobileISDCode')?.setValue(e?.countryCode?.slice(1));
+    this.selectedCountry = e.countryCode.slice(1);
     this.number = e.countryCode + '-' + e.number;
-    this.isPhoneValid = e.validNumber;
+    this.isPhoneValid = isValidPhone;
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
