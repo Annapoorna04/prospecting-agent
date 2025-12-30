@@ -1105,6 +1105,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
         "isSpecialRound": this.isSpecialRound,
         "specialRoundReason": this.candidate?.note || this.reasonForSpecialRound,
         "createdBy": this.loginData?.email,
+        "companyID": this.loginData?.companyID || this.companyID,
         "isReschedule": this.interviewScheduleID > 0 ? true : false,
         "rescheduleInterviewID": this.interviewScheduleID,
       }
@@ -1238,6 +1239,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
         isSpecialRound: this.isSpecialRound,
         specialRoundReason: this.candidate?.note || this.reasonForSpecialRound || '',
         createdBy: this.loginData?.email,
+        companyID: this.loginData?.companyID || this.companyID,
         isReschedule: this.interviewScheduleID > 0 ? true : false,
         rescheduleInterviewID: this.interviewScheduleID
       };
