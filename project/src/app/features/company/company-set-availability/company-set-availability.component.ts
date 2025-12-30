@@ -228,7 +228,8 @@ export class CompanySetAvailabilityComponent implements OnInit, OnDestroy, CanCo
       start: startDate.toISOString(),
       end: endDate.toISOString(),
       timeZone: "",
-      intervalMinutes: 30
+      intervalMinutes: 30,
+      companyID: this.loginData?.companyID
     };
 
     this.companyService.getoutlookavailability(payload)

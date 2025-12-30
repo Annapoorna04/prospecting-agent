@@ -5485,7 +5485,8 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       start: startOfDay.toISOString(),
       end: endOfDay.toISOString(),
       timeZone: timeZone,
-      intervalMinutes: 60
+      intervalMinutes: 60,
+      companyID: this.loginData?.companyID || this.companyID
     };
 
     const finalize = () => {
