@@ -1224,17 +1224,29 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           this.loader.hideLoading();
           this.showReasonForCancelPopup = false;
           this.reasonForCancel = '';
+          this.isInvalidCancelReason = true;
           this.toastService.add({
             severity: 'success',
             summary: 'Success - Cancel Interview',
             detail: 'Interview cancelled successfully!'
           });
-          this.fetchAllInterviews();
+          this.isFetchingInterviews = false;
+          this.filterForm.patchValue({ pageOffSet: 1 }, { emitEvent: false });
+          setTimeout(() => {
+            this.fetchAllInterviews();
+            if (this.showSubTabs) {
+              setTimeout(() => {
+                this.getAllTabCounts();
+              }, 500);
+            }
+            this.cdr.detectChanges();
+          }, 300);
         }
       }, error: (err: any) => {
         this.loader.hideLoading();
         this.showReasonForCancelPopup = false;
         this.reasonForCancel = '';
+        this.isInvalidCancelReason = true;
         this.toastService.add({
           severity: 'error',
           summary: 'Error - Cancel Interview',

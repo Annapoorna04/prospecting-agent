@@ -2997,12 +2997,19 @@ export class EditJobsComponent implements OnInit {
       ) {
         err += 'Location, ';
       }
+      if (this.jobInterviewRounds.filter((x: any) => !x.isDeleted).length === 0) {
+        this.toastService.add({
+          summary: 'Required',
+          severity: 'info',
+          detail: 'please add interview round',
+        });
+        return;
+      }
       if (
         [
           this.jobPostData?.jobPostQualifications.length,
           this.requiredListSkills.length,
           this.desiredListSKills.length,
-          this.jobInterviewRounds.filter((x: any) => !x.isDeleted).length,
         ].includes(0)
       ) {
         this.toastService.add({
@@ -4619,12 +4626,19 @@ export class EditJobsComponent implements OnInit {
     ) {
       err += 'Location, ';
     }
+    if (this.jobInterviewRounds.filter((x: any) => !x.isDeleted).length === 0) {
+      this.toastService.add({
+        summary: 'Required',
+        severity: 'info',
+        detail: 'please add interview round',
+      });
+      return;
+    }
     if (
       [
         this.jobPostData?.jobPostQualifications.length,
         this.requiredListSkills.length,
         this.desiredListSKills.length,
-        this.jobInterviewRounds.filter((x: any) => !x.isDeleted).length,
       ].includes(0)
     ) {
       this.toastService.add({
