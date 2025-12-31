@@ -234,6 +234,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   verifiedPhoneNumber: string = '';
   verifiedCountryDetail: any = null;
   rescheduleBotPopup: boolean = false;
+  rescheduleCodingTestPopup: boolean = false;
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
   locationFilterList: any = []
@@ -3282,6 +3283,23 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     })
   }
+  reinitiateCodingTest(interviewID: number) {
+    this.loader.showLoading()
+    this.companySerice.reschedulecodinginterview(interviewID).subscribe({
+      next: (res: any) => {
+        this.loader.hideLoading();
+        this.rescheduleCodingTestPopup = true;
+      }, error: (err: Error) => {
+        this.loader.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          detail: error,
+          summary: 'Reinitiate Coding Test',
+        });
+      }
+    })
+  }
   onDateSelected(event: Date) {
     this.scheduledDateTime = event;
   }
@@ -3561,6 +3579,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
   onRescheduleBotInterview() {
     this.rescheduleBotPopup = false;
+    this.fetchAllCandidate();
+  }
+  onRescheduleCodingTestInterview() {
+    this.rescheduleCodingTestPopup = false;
     this.fetchAllCandidate();
   }
   fetchAllInterviewers(event: any) {

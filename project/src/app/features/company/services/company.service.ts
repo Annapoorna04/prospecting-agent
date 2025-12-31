@@ -1311,6 +1311,11 @@ export class CompanyService {
     return this.http.get(url);
   }
 
+  reschedulecodinginterview(interviewID: number) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/reschedulecodinginterview?interviewID=${interviewID}`;
+    return this.http.get(url);
+  }
+
   botManualSchedule(interviewData: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/schedulebotinterview`;
     return this.http.post(url, interviewData);
