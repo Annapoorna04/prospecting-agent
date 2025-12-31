@@ -652,6 +652,7 @@ export class CommonService {
     AppName: string;
     IsActive: boolean;
     CredentialToken: string;
+    TenantID: string;
   }): Observable<any> {
     const url = `${this.aggBaseUrl}/Common/saveappsintegration`;
     return this.http.post<any>(url, payload);

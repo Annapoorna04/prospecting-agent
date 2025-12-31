@@ -733,7 +733,8 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       ClientID: companyID,
       AppName: appName,
       IsActive: isActive,
-      CredentialToken: credentialToken
+      CredentialToken: credentialToken,
+      TenantID: ''
     };
 
     this.commonService.saveAppIntegration(payload).subscribe({
@@ -774,7 +775,8 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       ClientID: companyID,
       AppName: appName,
       IsActive: false,
-      CredentialToken: ''
+      CredentialToken: '',
+      TenantID: ''
     };
 
     this.commonService.saveAppIntegration(payload).subscribe({
