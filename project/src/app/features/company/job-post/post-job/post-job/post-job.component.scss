@@ -1127,6 +1127,25 @@
   border-color: #FF0004 !important;
 }
 
+::ng-deep hb-calendar-input.error-border {
+  .p-calendar {
+    border-color: #FF0004 !important;
+  }
+
+  .p-calendar:not(.p-disabled):hover {
+    border-color: #FF0004 !important;
+  }
+
+  .p-calendar:not(.p-disabled).p-focus {
+    border-color: #FF0004 !important;
+    box-shadow: 0 0 0 1px #FF0004 !important;
+  }
+
+  .p-inputtext {
+    border-color: #FF0004 !important;
+  }
+}
+
 ::ng-deep .p-icon {
   width: 15px;
   height: 15px;

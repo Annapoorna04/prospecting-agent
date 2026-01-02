@@ -647,6 +647,7 @@ export class PostJobComponent implements OnInit {
           );
           this.jobPostInterviewModel = data?.jobPostInterviewDetails || [];
           this.populateJobPostForm(data);
+          this.jobPostFormGroup.controls.expiryDate.setValue(null);
           this.jobPostFormGroup.controls.expiryDate.markAsTouched()
           const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
           this.pocIdPayload = selectedPOCIDs;
@@ -5441,6 +5442,10 @@ export class PostJobComponent implements OnInit {
       this.validationErrors[ 'jobDescription' ] = true;
       this.fieldErrorMessages[ 'jobDescription' ] = 'This field cannot be left blank.';
     }
+    if (missingFields.includes('Valid till')) {
+      this.validationErrors[ 'expiryDate' ] = true;
+      this.fieldErrorMessages[ 'expiryDate' ] = 'This field cannot be left blank.';
+    }
   }
   setPage1ValidationErrors(missingFields: string[]): void {
     if (missingFields.includes('Qualification(s)')) {
@@ -5475,6 +5480,7 @@ export class PostJobComponent implements OnInit {
       missing.push('Location');
     }
     if (!fg.jobDescription.value) missing.push('Job Description');
+    if (!fg.expiryDate.value) missing.push('Valid till');
     return missing;
   }
   getPage1MissingFields(): string[] {
