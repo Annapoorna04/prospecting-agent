@@ -9,6 +9,8 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { isPlatformBrowser } from '@angular/common';
 import { SuperAdminPrivilegeService } from '../services/super-admin-privilege.service';
 import { Router } from '@angular/router';
+import { Subject, interval } from 'rxjs';
+import { takeUntil, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'hb-report-generation',
@@ -17,6 +19,7 @@ import { Router } from '@angular/router';
 })
 export class ReportGenerationComponent implements OnInit, OnDestroy {
   reportForm: FormGroup;
+  
   timeIntervals = [
     { label: 'Last 1 Day', value: '1day' },
     { label: 'Last 1 Week', value: '1week' },
@@ -24,12 +27,21 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     { label: 'Last 3 Months', value: '3months' },
     { label: 'Last 6 Months', value: '6months' },
     { label: 'Last 1 Year', value: '1year' },
+    { label: 'All from Beginning', value: 'all' },
     { label: 'Custom Range', value: 'custom' }
   ];
 
   reportTypes = [
     { label: 'Company Summary Report', value: 'CompanySummary' },
-    { label: 'Company Expenditure Report', value: 'CompanyFinancial' }
+    { label: 'Company Expenditure Report', value: 'CompanyFinancial' },
+    { label: 'Total Interview Report', value: 'TotalInterview' }
+  ];
+
+  groupByOptions = [
+    { label: 'No Grouping', value: 'none' },
+    { label: 'By Subscription Plan', value: 'plan' },
+    { label: 'By Company Status', value: 'status' },
+    { label: 'By Location', value: 'location' }
   ];
 
   companies: any[] = [];
@@ -39,6 +51,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   selectedSuperAdmins: any[] = [];
 
   showCustomDateRange = false;
+  showStatsCustomDateRange = false;
   isGenerating = false;
   generatedReportData: any = null;
   pdfBlobUrl: string | null = null;
@@ -61,7 +74,8 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       message: ''
     }
   };
-  pollingInterval: any = null;
+  private destroy$ = new Subject<void>();
+  private pollingSubscription: any = null;
 
   // Privilege checks
   canView: boolean = false;
@@ -85,7 +99,16 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       endDate: [null],
       reportType: ['CompanySummary', Validators.required],
       enableEmail: [false],
-      companySelection: ['all']
+      companySelection: ['all'],
+      showAdvancedOptions: [false], // Toggle to show/hide advanced options
+      applyFilterToStats: [false], // Apply date filter to statistics (for CompanySummary)
+      statsTimeInterval: ['1week'], // Separate time interval for statistics filtering
+      statsStartDate: [null],
+      statsEndDate: [null],
+      applyFilterToFinancials: [false], // Apply date filter to financial data (for CompanyFinancial)
+      includeInactiveCompanies: [false], // Include inactive companies in report
+      groupBy: ['none'], // 'none', 'plan', 'status', 'location'
+      recipientEmail: [null] // Email address to send report to (optional)
     });
   }
 
@@ -119,12 +142,48 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   }
 
   setupFormWatchers(): void {
-    this.reportForm.get('timeInterval')?.valueChanges.subscribe(value => {
-      this.showCustomDateRange = value === 'custom';
-      if (value !== 'custom') {
-        this.reportForm.patchValue({ startDate: null, endDate: null }, { emitEvent: false });
-      }
-    });
+    this.reportForm.get('timeInterval')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(value => {
+        // Only show custom date range if not selecting specific companies
+        if (this.reportForm.get('companySelection')?.value !== 'selected') {
+          this.showCustomDateRange = value === 'custom';
+          if (value !== 'custom' && value !== 'all') {
+            this.reportForm.patchValue({ startDate: null, endDate: null }, { emitEvent: false });
+          } else if (value === 'all') {
+            // For "all", explicitly set dates to null
+            this.reportForm.patchValue({ startDate: null, endDate: null }, { emitEvent: false });
+          }
+        }
+      });
+
+    // Watch for company selection changes
+    this.reportForm.get('companySelection')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(value => {
+        if (value === 'selected') {
+          // When selecting specific companies, disable time interval
+          // Reset time interval to default and clear custom dates
+          this.reportForm.patchValue({ 
+            timeInterval: '1week',
+            startDate: null, 
+            endDate: null 
+          }, { emitEvent: false });
+          this.showCustomDateRange = false;
+        }
+      });
+
+    // Watch for statistics time interval changes
+    this.reportForm.get('statsTimeInterval')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(value => {
+        this.showStatsCustomDateRange = value === 'custom';
+        if (value !== 'custom' && value !== 'all') {
+          this.reportForm.patchValue({ statsStartDate: null, statsEndDate: null }, { emitEvent: false });
+        } else if (value === 'all') {
+          this.reportForm.patchValue({ statsStartDate: null, statsEndDate: null }, { emitEvent: false });
+        }
+      });
 
     // Load companies on init since we always need them
     this.loadCompanies();
@@ -208,6 +267,9 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       case '1year':
         startDate.setFullYear(startDate.getFullYear() - 1);
         break;
+      case 'all':
+        // For "all", return null dates to include all data from beginning
+        return { startDate: null, endDate: null };
       default:
         return { startDate: null, endDate: null };
     }
@@ -279,13 +341,42 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       endDate = dateRange.endDate;
     }
 
+    // Calculate statistics date range if applyFilterToStats is enabled
+    let statsStartDate: Date | null = null;
+    let statsEndDate: Date | null = null;
+    if (formValue.applyFilterToStats && formValue.reportType === 'CompanySummary') {
+      if (formValue.statsTimeInterval === 'custom') {
+        statsStartDate = formValue.statsStartDate;
+        statsEndDate = formValue.statsEndDate;
+        if (!statsStartDate || !statsEndDate) {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Validation Error',
+            detail: 'Please select custom date range for statistics filter'
+          });
+          return;
+        }
+      } else {
+        const statsDateRange = this.calculateDateRange(formValue.statsTimeInterval);
+        statsStartDate = statsDateRange.startDate;
+        statsEndDate = statsDateRange.endDate;
+      }
+    }
+
     const payload: ReportGenerationRequestDTO = {
       startDate: startDate ? startDate.toISOString() : null,
       endDate: endDate ? endDate.toISOString() : null,
       timeInterval: formValue.timeInterval,
       reportType: formValue.reportType,
       companyIDs: formValue.companySelection === 'all' ? [] : this.selectedCompanies.map(c => c.value || c),
-      applyFilterToStats: false
+      applyFilterToStats: formValue.reportType === 'CompanySummary' ? formValue.applyFilterToStats : false,
+      statsTimeInterval: formValue.applyFilterToStats && formValue.reportType === 'CompanySummary' ? formValue.statsTimeInterval : null,
+      statsStartDate: statsStartDate ? statsStartDate.toISOString() : null,
+      statsEndDate: statsEndDate ? statsEndDate.toISOString() : null,
+      applyFilterToFinancials: formValue.reportType === 'CompanyFinancial' ? formValue.applyFilterToFinancials : false,
+      includeInactiveCompanies: formValue.includeInactiveCompanies || false,
+      groupBy: formValue.groupBy || 'none',
+      recipientEmail: formValue.recipientEmail || null // Email address to send report to
     };
 
     this.isGenerating = true;
@@ -314,25 +405,8 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
                           ['6months', '1year'].includes(formValue.timeInterval) ||
                           formValue.companySelection === 'all';
     
-    if (shouldUseAsync) {
-      // Use async job approach for large datasets
-      await this.startAsyncReportGeneration(payload, formValue);
-    } else {
-      // Use the original synchronous approach for smaller requests
-      this.reportProgress.status = 'Processing';
-      this.reportProgress.currentStep = 'Fetching report data...';
-      
-      const isAllCompanies = formValue.companySelection === 'all';
-      const isLargeTimeInterval = ['6months', '1year'].includes(formValue.timeInterval);
-      
-      if (isAllCompanies || isLargeTimeInterval) {
-        // Fetch companies first, then fetch individually
-        await this.generateReportWithIndividualFetch(payload, formValue);
-      } else {
-        // Use the original approach for smaller requests
-        this.generateReportOriginal(payload, formValue);
-      }
-    }
+    // Always use backend PDF generation (async approach)
+    await this.generateReportWithBackendPdf(payload, formValue);
   }
 
   private async generateReportWithIndividualFetch(payload: ReportGenerationRequestDTO, formValue: any): Promise<void> {
@@ -762,6 +836,10 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    // Clean up all subscriptions
+    this.destroy$.next();
+    this.destroy$.complete();
+    
     // Clean up blob URL to prevent memory leaks (only in browser)
     if (isPlatformBrowser(this.platformId)) {
       if (this.pdfBlobUrl) {
@@ -772,6 +850,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         window.URL.revokeObjectURL(pdf.url);
       });
     }
+    
     // Stop polling if active
     this.stopPolling();
   }
@@ -789,7 +868,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       
       // Update progress
       this.reportProgress.status = 'Pending';
-      this.reportProgress.currentStep = `Report generation job started (ID: ${this.reportJobId}). Processing in background...`;
+      this.reportProgress.currentStep = `Report generation started. Processing in background...`;
       
       // Start polling for status
       await this.pollReportStatus(formValue);
@@ -964,10 +1043,172 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   }
 
   private stopPolling(): void {
-    if (this.pollingInterval) {
-      clearInterval(this.pollingInterval);
-      this.pollingInterval = null;
+    if (this.pollingSubscription) {
+      this.pollingSubscription.unsubscribe();
+      this.pollingSubscription = null;
     }
+  }
+
+  /**
+   * Generate report using backend PDF generation (QuestPDF)
+   * This method calls the backend endpoint that generates PDF server-side
+   */
+  private async generateReportWithBackendPdf(payload: ReportGenerationRequestDTO, formValue: any): Promise<void> {
+    try {
+      // Start async job
+      const response = await this.superAdminService.startReportGenerationWithQuest(payload).toPromise();
+      
+      if (!response?.success || !response?.data) {
+        throw new Error('Failed to start report generation');
+      }
+      
+      this.reportJobId = response.data;
+      this.reportProgress.status = 'Pending';
+      this.reportProgress.currentStep = `Report generation started. Processing in background...`;
+      this.reportProgress.progressPercentage = 0;
+      
+      // Start polling
+      await this.pollReportStatusForQuest(formValue);
+      
+    } catch (error: any) {
+      console.error('Error generating backend PDF:', error);
+      this.reportProgress.status = 'Failed';
+      this.reportProgress.currentStep = error?.message || 'Error generating backend PDF report. Please try again.';
+      this.reportProgress.progressPercentage = 0;
+      this.isGenerating = false;
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.message || 'Error generating backend PDF report. Please try again.'
+      });
+    }
+  }
+
+  private async pollReportStatusForQuest(formValue: any): Promise<void> {
+    if (!this.reportJobId) return;
+    
+    const maxPollTime = 15 * 60 * 1000; // 15 minutes max
+    const startTime = Date.now();
+    
+    // Use RxJS interval with takeUntil for proper cleanup
+    this.pollingSubscription = interval(3000) // Poll every 3 seconds
+      .pipe(
+        takeUntil(this.destroy$),
+        switchMap(async () => {
+          try {
+            if (Date.now() - startTime > maxPollTime) {
+              throw new Error('Report generation timeout. Please check later or try with a smaller dataset.');
+            }
+            
+            const statusResponse = await this.superAdminService.getReportStatus(this.reportJobId!).toPromise();
+            
+            if (!statusResponse?.success || !statusResponse?.data) {
+              throw new Error('Failed to get report status');
+            }
+            
+            const status = statusResponse.data;
+            
+            // Update progress
+            this.reportProgress.status = status.status;
+            this.reportProgress.progressPercentage = status.progressPercentage || 0;
+            this.reportProgress.currentStep = status.status === 'Processing' 
+              ? `Processing ${status.processedCompanies || 0} of ${status.totalCompanies || 0} companies...`
+              : status.status === 'GeneratingPDF'
+              ? 'Generating PDF report...'
+              : status.status === 'Completed'
+              ? 'PDF generation complete. Downloading...'
+              : status.status || 'Processing...';
+            
+            if (status.status === 'Completed') {
+              this.stopPolling();
+              
+              // Check if there's an error message (e.g., "No companies found")
+              if (status.errorMessage) {
+                this.isGenerating = false;
+                this.reportProgress.currentStep = status.errorMessage;
+                this.messageService.add({
+                  severity: 'warn',
+                  summary: 'No Companies Found',
+                  detail: status.errorMessage
+                });
+                return null;
+              }
+              
+              // Download PDF
+              const pdfBlob = await this.superAdminService.downloadReportPdf(this.reportJobId!).toPromise();
+              
+              if (pdfBlob) {
+                if (isPlatformBrowser(this.platformId)) {
+                  if (this.pdfBlobUrl) {
+                    window.URL.revokeObjectURL(this.pdfBlobUrl);
+                  }
+                  this.pdfBlobs = [];
+                  
+                  const url = window.URL.createObjectURL(pdfBlob);
+                  this.pdfBlobUrl = url;
+                  this.pdfSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+                  this.pdfFileName = `Hiperbrains_Report_Backend_${new Date().toISOString().split('T')[0]}.pdf`;
+                  
+                  this.reportProgress.status = 'Completed';
+                  this.reportProgress.currentStep = 'Backend PDF report generated successfully';
+                  this.reportProgress.progressPercentage = 100;
+                  
+                  setTimeout(() => {
+                    const pdfViewerElement = document.getElementById('pdf-viewer-section');
+                    if (pdfViewerElement) {
+                      pdfViewerElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                  }, 100);
+                }
+                
+                this.messageService.add({
+                  severity: 'success',
+                  summary: 'Success',
+                  detail: 'Report generated by backend and downloaded successfully'
+                });
+              }
+              
+              this.isGenerating = false;
+              return null; // Stop polling
+            }
+            
+            if (status.status === 'Failed' || status.status === 'Cancelled') {
+              this.stopPolling();
+              this.isGenerating = false;
+              this.reportProgress.currentStep = status.errorMessage || 'Report generation failed';
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: status.errorMessage || 'Report generation failed'
+              });
+              return null; // Stop polling
+            }
+            
+            // Continue polling
+            return status;
+          } catch (error: any) {
+            this.stopPolling();
+            this.isGenerating = false;
+            console.error('Error polling report status:', error);
+            this.reportProgress.status = 'Failed';
+            this.reportProgress.currentStep = error?.message || 'Error checking report status';
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: error?.message || 'Error checking report status'
+            });
+            throw error; // Stop polling on error
+          }
+        })
+      )
+      .subscribe({
+        next: (status) => {
+          // Polling continues if status is not null
+        },
+        error: (error) => {
+          // Error already handled in switchMap
+        }
+      });
   }
 
   cancelReportGeneration(): void {

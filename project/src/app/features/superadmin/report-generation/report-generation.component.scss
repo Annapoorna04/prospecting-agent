@@ -1,33 +1,108 @@
-.card {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-}
+// Modern Card Styles
+.modern-report-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  border-radius: 16px;
+  border: none;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease;
 
-.card-header {
-  background-color: #f8f9fa;
-  padding: 1.5rem;
-  border-bottom: 1px solid #dee2e6;
-  border-radius: 8px 8px 0 0;
-
-  h2 {
-    margin: 0;
-    font-size: 1.75rem;
-    font-weight: 600;
-  }
-
-  p {
-    margin: 0.5rem 0 0 0;
+  &:hover {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.12);
   }
 }
 
-.card-body {
+.modern-card-header {
+  background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);
   padding: 2rem;
+  border-bottom: none;
+  border-radius: 0;
+
+  .header-content {
+    .card-title {
+      margin: 0 0 8px 0;
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: #15803D;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      i {
+        font-size: 1.75rem;
+        color: #22BD52;
+      }
+    }
+
+    .card-subtitle {
+      margin: 0;
+      color: #166534;
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+  }
 }
 
-.form-label {
-  font-weight: 500;
-  margin-bottom: 0.5rem;
+.modern-card-body {
+  padding: 2rem;
+  background: #FFFFFF;
+}
+
+// Modern Form Styles
+.form-section {
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #EAECF0;
+
+  &:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+.modern-form-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #344054;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  i {
+    color: #86EFAC;
+    font-size: 1rem;
+  }
+
+  .text-danger {
+    color: #DC2626;
+  }
+}
+
+.form-hint {
   display: block;
+  margin-top: 6px;
+  color: #667085;
+  font-size: 0.875rem;
+}
+
+.company-selection-group {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 12px;
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .radio-label {
+      font-weight: 500;
+      color: #344054;
+      cursor: pointer;
+      margin: 0;
+    }
+  }
 }
 
 .text-danger {
@@ -43,6 +118,227 @@
   .p-dropdown,
   .p-calendar {
     width: 100% !important;
+  }
+}
+
+// Custom Date Range Picker Styling (matching company components)
+.custom-date-range-wrapper {
+  .date-picker-wrapper {
+    position: relative;
+    
+    .date-picker {
+      .p-inputtext {
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 24px !important;
+        padding: 6px 45px 7px 15px !important;
+        font-size: 14px !important;
+        font-family: 'Poppins', sans-serif !important;
+        background: white !important;
+        color: #333 !important;
+        min-height: 36px !important;
+        transition: all 0.3s ease !important;
+        width: 100% !important;
+        
+        &:focus {
+          border-color: #004D73 !important;
+          box-shadow: 0 0 0 3px rgba(0, 77, 115, 0.1) !important;
+          outline: none !important;
+        }
+        
+        &:hover {
+          border-color: #004D73 !important;
+        }
+        
+        &::placeholder {
+          color: var(--Text-Paragraph, #444) !important;
+          font-family: Poppins !important;
+          font-size: 12px !important;
+          font-style: normal !important;
+          font-weight: 400 !important;
+        }
+      }
+      
+      .p-calendar-w-btn {
+        display: none !important;
+      }
+    }
+    
+    .custom-calendar-icon {
+      position: absolute !important;
+      right: 12px !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      width: 18px !important;
+      height: 18px !important;
+      pointer-events: none !important;
+      opacity: 0.6 !important;
+      transition: opacity 0.3s ease !important;
+      z-index: 10 !important;
+      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(187deg) brightness(104%) contrast(97%) !important;
+    }
+    
+    &:hover .custom-calendar-icon {
+      opacity: 0.8 !important;
+    }
+    
+    &:focus-within .custom-calendar-icon {
+      opacity: 1 !important;
+    }
+  }
+  
+  // Datepicker positioning
+  ::ng-deep .p-datepicker {
+    width: 320px !important;
+    max-width: 90vw !important;
+    z-index: 1000 !important;
+    
+    .p-datepicker-calendar-container {
+      .p-datepicker-panel {
+        border: none !important;
+        background: white !important;
+      }
+    }
+  }
+  
+  // End date picker positioning
+  ::ng-deep .end-date .p-datepicker {
+    left: auto !important;
+    right: 0 !important;
+  }
+}
+
+// Advanced Options Toggle
+.advanced-options-toggle {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: #F9FAFB;
+  border: 1px solid #EAECF0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #F3F4F6;
+    border-color: #D1D5DB;
+  }
+
+  .advanced-options-label {
+    font-weight: 500;
+    color: #344054;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+
+    i {
+      color: #667085;
+      font-size: 14px;
+    }
+  }
+}
+
+// Advanced Options Section
+.advanced-options-section {
+  background: #FFFFFF;
+  border: 1px solid #EAECF0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  animation: slideDown 0.3s ease-out;
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .option-group {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #EAECF0;
+
+    &:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .option-label {
+      font-weight: 500;
+      color: #344054;
+      cursor: pointer;
+    }
+
+    small {
+      color: #667085;
+      line-height: 1.5;
+    }
+  }
+}
+
+// Generate Button Section - Modern Design
+.generate-button-section {
+  margin-top: 24px;
+  padding: 24px;
+  background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #D1FAE5;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 100%);
+    pointer-events: none;
+  }
+
+  ::ng-deep .generate-btn {
+    position: relative;
+    z-index: 1;
+    padding: 14px 40px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    background: #22BD52;
+    color: #FFFFFF;
+    border: none;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(34, 189, 82, 0.3);
+      background: #1db712;
+      color: #FFFFFF;
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .p-button-icon {
+      margin-right: 8px;
+    }
   }
 }
 
@@ -180,7 +476,7 @@
         
         .progress-fill {
           height: 100%;
-          background: linear-gradient(90deg, #2563EB 0%, #3B82F6 100%);
+          background: linear-gradient(90deg, #86EFAC 0%, #4ADE80 100%);
           border-radius: 8px;
           transition: width 0.3s ease-in-out;
           position: relative;

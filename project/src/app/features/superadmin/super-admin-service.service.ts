@@ -350,6 +350,32 @@ export class SuperAdminServiceService {
     return this.getSupportUsers();
   }
 
+  generateReportWithQuest(payload: ReportGenerationRequestDTO): Observable<Blob> {
+    const url = `${environment.aggBaseUrl}/Report/generate-report-with-quest`;
+    return this.httpClient.post(url, payload, {
+      responseType: 'blob',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+  }
+
+  startReportGenerationWithQuest(payload: ReportGenerationRequestDTO): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Report/start-report-generation-with-quest`;
+    return this.httpClient.post<any>(url, payload).pipe(
+      timeout(30000) // 30 seconds timeout for initial request
+    );
+  }
+
+  downloadReportPdf(jobId: number): Observable<Blob> {
+    const url = `${environment.aggBaseUrl}/Report/download-report-pdf/${jobId}`;
+    return this.httpClient.get(url, {
+      responseType: 'blob'
+    }).pipe(
+      timeout(60000) // 60 seconds timeout for download
+    );
+  }
+
   startReportGeneration(payload: ReportGenerationRequestDTO): Observable<any> {
     const url = `${environment.aggBaseUrl}/Report/start-report-generation`;
     return this.httpClient.post<any>(url, payload).pipe(
