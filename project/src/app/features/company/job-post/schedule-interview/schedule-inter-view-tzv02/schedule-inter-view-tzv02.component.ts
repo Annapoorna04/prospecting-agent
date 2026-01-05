@@ -296,11 +296,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       const result = this.timezoneService.resolveToIana(modalRaw);
       return result;
     } else if (this.showModal && this.modalType === 'interview-preview') {
-      const candidateRawTimezone = this.candidate.countryID !== null 
-        ? this.timezoneService.getTimezoneByCountryId(this.candidate.countryID)
-        : 'UTC';
-      const result = this.timezoneService.resolveToIana(candidateRawTimezone);
-      return result;
+      return this.getCandidateIanaTimezone();
     } else {
       const raw = this.selectedTimezoneMainOption?.value || this.selectedTzMain || this.selectedTz;
       const result = this.timezoneService.resolveToIana(raw);
@@ -4393,9 +4389,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   }
   private updateCandidateMainTime(utcStart: string, utcEnd: string): void {
     try {      
-      const candidateTimezone = this.timezoneService.resolveToIana(
-        this.timezoneService.getTimezoneByCountryId(this.candidate.countryID || 0)
-      );
+      const candidateTimezone = this.getCandidateIanaTimezone();
       const candidateStartParts = this.timezoneService.convertUtcIsoToZoneParts(
         utcStart,
         candidateTimezone,
@@ -4414,22 +4408,57 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       this.candidate.time = '';
     }
   }
+  private getCandidateIanaTimezone(): string {
+    const stateID = this.candidate.stateID;
+    const countryID = this.candidate.countryID;
+    
+    if (stateID && countryID && this.masterData) {
+      try {
+        const state = this.masterData.states?.find((s: any) => s.stateID === stateID);
+        
+        if (state?.stateCode) {
+          const country = this.masterData.countries?.find((c: any) => c.countryID === countryID);
+          
+          if (country?.countryShortCode) {
+            const locationBasedZone = this.timezoneService.getTimezoneFromState(country.countryShortCode, state.stateCode);
+            
+            if (locationBasedZone) {
+              return locationBasedZone;
+            }
+          }
+        }
+      } catch (error) {
+      }
+    }
+    
+    if (this.candidate.timeZoneName) {
+      const ianaZone = this.timezoneService.resolveToIana(this.candidate.timeZoneName);
+      if (ianaZone && ianaZone !== 'UTC') {
+        return ianaZone;
+      }
+    }
+    
+    if (countryID) {
+      return this.timezoneService.resolveToIana(this.timezoneService.getTimezoneByCountryId(countryID));
+    }
+    
+    return 'UTC';
+  }
+
   private updateCandidateModalTime(utcStart: string, utcEnd: string): void {
     try {
-      const candidateTimezone = this.timezoneService.resolveToIana(
-        this.timezoneService.getTimezoneByCountryId(this.candidate.countryID || 0)
-      );
+      const candidateTimezone = this.getCandidateIanaTimezone();
       const candidateStartParts = this.timezoneService.convertUtcIsoToZoneParts(
         utcStart,
         candidateTimezone,
         'HH:mm',
-        'dd MMM yyyy'
+        'd MMM yyyy'
       );
       const candidateEndParts = this.timezoneService.convertUtcIsoToZoneParts(
         utcEnd,
         candidateTimezone,
         'HH:mm',
-        'dd MMM yyyy'
+        'd MMM yyyy'
       );
       const timezoneAbbr = this.timezoneService.getTimezoneAbbreviation(candidateTimezone);
       this.candidate.time = `${candidateStartParts.time}–${candidateEndParts.time} | ${candidateStartParts.date}`;
@@ -4547,9 +4576,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
           return;
         }
 
-        const candidateZone = this.timezoneService.resolveToIana(
-          this.timezoneService.getTimezoneByCountryId(this.candidate.countryID || 0)
-        );
+        const candidateZone = this.getCandidateIanaTimezone();
         sourceZoneRaw = candidateZone;
         const selectedDate = this.activeTab === 'quick' ? this.selectedDateQuick : this.selectedDateCustom;
         let localDate: string;
