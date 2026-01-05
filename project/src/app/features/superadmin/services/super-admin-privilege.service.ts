@@ -28,6 +28,31 @@ export class SuperAdminPrivilegeService {
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
   /**
+   * Helper to check if current user is SUPER_ADMIN
+   */
+  private isSuperAdmin(): boolean {
+    if (isPlatformBrowser(this.platformId)) {
+      const loginData = localStorage.getItem('loginData');
+      if (loginData) {
+        try {
+          const parsedData = JSON.parse(loginData);
+          const roleName = parsedData?.roleName;
+          const userType = parsedData?.userType?.[0];
+          
+          return (roleName && (
+            roleName.toUpperCase() === 'SUPER_ADMIN' ||
+            roleName.toUpperCase() === 'SUPER ADMIN' ||
+            roleName.toUpperCase().replace(/\s+/g, '_') === 'SUPER_ADMIN'
+          )) || (userType && userType.toUpperCase() === 'SUPER_ADMIN');
+        } catch {
+          return false;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
    * Get privilege cache from localStorage
    */
   private getPrivilegeCache(): string[] {
@@ -74,6 +99,17 @@ export class SuperAdminPrivilegeService {
     if (activityName === 'No Access') {
       return false;
     }
+
+    // SUPER_ADMIN has full access by default
+    if (this.isSuperAdmin()) {
+      // But verify they don't have explicit "No Access"
+      const privilegeCache = this.getPrivilegeCache();
+      const noAccessKey = `${featureName}-No Access`;
+      if (privilegeCache.includes(noAccessKey)) {
+        return false;
+      }
+      return true;
+    }
     
     const privilegeCache = this.getPrivilegeCache();
     const privilegeKey = `${featureName}-${activityName}`;
@@ -94,6 +130,17 @@ export class SuperAdminPrivilegeService {
    * @returns boolean - True if user has any access to the feature (not "No Access")
    */
   hasFeatureAccess(featureName: string): boolean {
+    // SUPER_ADMIN has full access by default
+    if (this.isSuperAdmin()) {
+      // But verify they don't have explicit "No Access"
+      const privilegeCache = this.getPrivilegeCache();
+      const noAccessKey = `${featureName}-No Access`;
+      if (privilegeCache.includes(noAccessKey)) {
+        return false;
+      }
+      return true;
+    }
+
     const privilegeCache = this.getPrivilegeCache();
     const featurePrivileges = privilegeCache.filter(privilege => 
       privilege.startsWith(`${featureName}-`)
@@ -156,17 +203,11 @@ export class SuperAdminPrivilegeService {
         try {
           const parsedData = JSON.parse(loginData);
           
-          // Check if user is SUPER_ADMIN (similar to COMPANY_ADMIN check)
-          const roleName = parsedData?.roleName;
-          const userType = parsedData?.userType?.[0];
-          const isSuperAdmin = (roleName && (
-            roleName.toUpperCase() === 'SUPER_ADMIN' ||
-            roleName.toUpperCase() === 'SUPER ADMIN' ||
-            roleName.toUpperCase().replace(/\s+/g, '_') === 'SUPER_ADMIN'
-          )) || (userType && userType.toUpperCase() === 'SUPER_ADMIN');
+          // Check if user is SUPER_ADMIN
+          const isSuperAdminUser = this.isSuperAdmin();
           
           // SUPER_ADMIN has full access (except "No Access")
-          if (isSuperAdmin && activityName !== 'No Access') {
+          if (isSuperAdminUser && activityName !== 'No Access') {
             // But check if they have explicit "No Access" privilege
             const privilegeDetails = parsedData?.userFeatureActivityDTOs;
             if (privilegeDetails && Array.isArray(privilegeDetails)) {
