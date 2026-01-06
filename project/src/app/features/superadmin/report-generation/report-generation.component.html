@@ -1,8 +1,8 @@
 <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
-<div class="container-fluid p-4">
+<div class="container-fluid report-container">
   <!-- Access Denied Message -->
   <div class="card" *ngIf="!canView">
-    <div class="card-body text-center p-5">
+    <div class="card-body text-center p-4">
       <h2>Access Denied</h2>
       <p class="text-muted">You don't have permission to view Generate Report.</p>
     </div>
@@ -24,7 +24,7 @@
         <div class="form-section">
         <div class="row">
             <!-- Report Name -->
-            <div class="col-md-6 mb-4">
+            <div class="col-md-6 mb-3">
               <label class="modern-form-label">
                 <i class="pi pi-file-edit"></i> Report Name <span class="text-danger">*</span>
               </label>
@@ -39,7 +39,7 @@
           </div>
 
           <!-- Time Interval Selection -->
-            <div class="col-md-6 mb-4">
+            <div class="col-md-6 mb-3">
               <label class="modern-form-label">
                 <i class="pi pi-calendar"></i> Time Interval <span class="text-danger">*</span>
               </label>
@@ -57,7 +57,7 @@
           </div>
 
           <!-- Custom Date Range (shown when Custom Range is selected) -->
-            <div class="col-md-12 mb-4" *ngIf="showCustomDateRange && reportForm.get('companySelection')?.value !== 'selected'">
+            <div class="col-md-12 mb-3" *ngIf="showCustomDateRange && reportForm.get('companySelection')?.value !== 'selected'">
               <label class="modern-form-label">
                 <i class="pi pi-calendar-times"></i> Custom Date Range <span class="text-danger">*</span>
               </label>
@@ -128,14 +128,14 @@
               placeholder="Select Companies"
               [ngModelOptions]="{standalone: true}"
             [style]="{'width':'100%'}"
-            class="mt-3">
+            class="mt-2">
           </p-multiSelect>
         </div>
 
         <!-- Advanced Options Section -->
         <div class="row" *ngIf="canUpdate">
-          <div class="col-12 mb-3">
-            <div class="advanced-options-toggle mb-3">
+          <div class="col-12 mb-2">
+            <div class="advanced-options-toggle mb-2">
               <p-checkbox 
                 formControlName="showAdvancedOptions"
                 [binary]="true"
@@ -150,7 +150,7 @@
               
               <!-- Statistics Filter (for Company Summary reports) -->
               <div class="option-group" *ngIf="reportForm.get('reportType')?.value === 'CompanySummary'">
-                <div class="d-flex align-items-center gap-3 mb-2">
+                <!-- <!-- <div class="d-flex align-items-center gap-3 mb-2">
                   <p-checkbox 
                     formControlName="applyFilterToStats"
                     [binary]="true"
@@ -159,11 +159,11 @@
                   <label for="applyFilterToStats" class="option-label">
                     Apply Time Interval Filter to Statistics
                   </label>
-                </div>
-                <small class="text-muted d-block ms-5 mb-3">
+                </div> -->
+                <!-- <small class="text-muted d-block ms-5 mb-3">
                   Filter job posts, interviews, candidates, and team statistics by the selected time interval.
-                </small>
-                
+                </small> -->
+                 
                 <!-- Statistics Time Interval Dropdown -->
                 <div class="ms-5 mb-3" *ngIf="reportForm.get('applyFilterToStats')?.value">
                   <label class="modern-form-label mb-2">
@@ -212,7 +212,7 @@
               </div>
 
               <!-- Financial Activity Filter (for Company Financial reports) -->
-              <div class="option-group" *ngIf="reportForm.get('reportType')?.value === 'CompanyFinancial'">
+              <!-- <div class="option-group" *ngIf="reportForm.get('reportType')?.value === 'CompanyFinancial'">
                 <div class="d-flex align-items-center gap-3 mb-2">
                   <p-checkbox 
                     formControlName="applyFilterToFinancials"
@@ -226,10 +226,10 @@
                 <small class="text-muted d-block ms-5 mb-3">
                   Filter transactions, payments, and credit usage by the selected time interval.
                 </small>
-              </div>
+              </div> -->
 
               <!-- Include Inactive Companies -->
-              <div class="option-group">
+              <!-- <div class="option-group">
                 <div class="d-flex align-items-center gap-3 mb-2">
                   <p-checkbox 
                     formControlName="includeInactiveCompanies"
@@ -243,7 +243,7 @@
                 <small class="text-muted d-block ms-5 mb-3">
                   Include companies that are currently inactive in the report.
                 </small>
-              </div>
+              </div> -->
 
               <!-- Group By (for Company Summary reports) -->
               <div class="option-group" *ngIf="reportForm.get('reportType')?.value === 'CompanySummary'">
@@ -395,13 +395,19 @@
   <div class="card mt-4" id="pdf-viewer-section" *ngIf="canView && pdfBlobUrl && !isGenerating && pdfBlobs.length === 0">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3>Generated Report</h3>
-      <p-button 
-        label="Download PDF"
-        icon="pi pi-download"
-        (onClick)="downloadPDF()"
-        styleClass="p-button-primary p-button-sm">
-      </p-button>
-    </div>
+        <p-button 
+          label="Download PDF"
+          icon="pi pi-download"
+          (onClick)="downloadPDF()"
+          styleClass="p-button-primary p-button-sm">
+        </p-button>
+        <p-button 
+          label="Generate New Report"
+          icon="pi pi-plus"
+          (onClick)="generateNewReport()"
+          styleClass="p-button-primary p-button-sm ms-2">
+        </p-button>
+      </div>
     <div class="card-body p-0">
       <iframe 
         [src]="pdfSafeUrl" 
@@ -424,6 +430,12 @@
           (onClick)="downloadPDF()"
           styleClass="p-button-light p-button-sm">
         </p-button>
+        <p-button 
+          label="Generate New Report"
+          icon="pi pi-plus"
+          (onClick)="generateNewReport()"
+          styleClass="p-button-outlined p-button-light p-button-sm ms-2">
+        </p-button>
       </div>
       <div class="card-body p-0">
         <iframe 
@@ -443,6 +455,12 @@
             icon="pi pi-download"
             (onClick)="downloadPDF(i)"
             styleClass="p-button-primary p-button-sm">
+          </p-button>
+          <p-button 
+            label="Generate New Report"
+            icon="pi pi-plus"
+            (onClick)="generateNewReport()"
+            styleClass="p-button-outlined p-button-sm ms-2">
           </p-button>
         </div>
         <div class="card-body p-0">

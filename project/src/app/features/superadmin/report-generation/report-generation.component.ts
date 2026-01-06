@@ -19,7 +19,7 @@ import { takeUntil, switchMap } from 'rxjs/operators';
 })
 export class ReportGenerationComponent implements OnInit, OnDestroy {
   reportForm: FormGroup;
-  
+
   timeIntervals = [
     { label: 'Last 1 Day', value: '1day' },
     { label: 'Last 1 Week', value: '1week' },
@@ -115,7 +115,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Check privileges
     this.checkPrivileges();
-    
+
     // If user doesn't have View permission, redirect or show access denied
     if (!this.canView) {
       this.messageService.add({
@@ -164,10 +164,10 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         if (value === 'selected') {
           // When selecting specific companies, disable time interval
           // Reset time interval to default and clear custom dates
-          this.reportForm.patchValue({ 
+          this.reportForm.patchValue({
             timeInterval: '1week',
-            startDate: null, 
-            endDate: null 
+            startDate: null,
+            endDate: null
           }, { emitEvent: false });
           this.showCustomDateRange = false;
         }
@@ -293,7 +293,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     // RESET STATE: Stop any existing polling and clean up previous state
     this.stopPolling();
     this.reportJobId = null;
-    
+
     // Clean up previous PDF URLs
     if (isPlatformBrowser(this.platformId)) {
       if (this.pdfBlobUrl) {
@@ -307,7 +307,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       });
       this.pdfBlobs = [];
     }
-    
+
     // Reset generated report data
     this.generatedReportData = null;
 
@@ -380,7 +380,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     };
 
     this.isGenerating = true;
-    
+
     // Initialize progress tracking
     this.reportProgress = {
       status: 'Pending',
@@ -394,17 +394,17 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         message: ''
       }
     };
-    
+
     // No spinner needed - progress UI handles visual feedback
 
     // Check if we should use async approach (for large datasets)
-    const totalCompanies = formValue.companySelection === 'all' 
-      ? this.companies.length 
+    const totalCompanies = formValue.companySelection === 'all'
+      ? this.companies.length
       : this.selectedCompanies.length;
-    const shouldUseAsync = totalCompanies > 5 || 
-                          ['6months', '1year'].includes(formValue.timeInterval) ||
-                          formValue.companySelection === 'all';
-    
+    const shouldUseAsync = totalCompanies > 5 ||
+      ['6months', '1year'].includes(formValue.timeInterval) ||
+      formValue.companySelection === 'all';
+
     // Always use backend PDF generation (async approach)
     await this.generateReportWithBackendPdf(payload, formValue);
   }
@@ -423,7 +423,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       };
 
       const companiesResponse = await this.superAdminService.generateReport(companiesPayload).toPromise();
-      
+
       if (!companiesResponse?.success || !companiesResponse?.data?.companies) {
         throw new Error('Failed to fetch companies list');
       }
@@ -437,7 +437,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         this.isGenerating = false;
         return;
       }
-      
+
       // Update progress
       this.reportProgress.status = 'Processing';
       this.reportProgress.totalCompanies = totalCompanies;
@@ -458,7 +458,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       const batchSize = 5;
       for (let i = 0; i < companies.length; i += batchSize) {
         const batch = companies.slice(i, i + batchSize);
-        
+
         // Process batch in parallel
         const batchPromises = batch.map(async (company: any) => {
           try {
@@ -472,18 +472,18 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
             };
 
             const response = await this.superAdminService.getSingleCompanyReportData(singleCompanyPayload).toPromise();
-            
+
             if (response?.success && response?.data) {
               // Handle both camelCase and PascalCase property names
               const statistics = response.data.statistics || response.data.Statistics;
               const financial = response.data.financial || response.data.Financial;
-              
+
               if (payload.reportType === 'CompanySummary' && statistics) {
                 mergedData.companyStatistics.push(statistics);
               } else if (payload.reportType === 'CompanyFinancial' && financial) {
                 // Normalize property names to camelCase for consistency
                 const accountDetails = financial.accountDetails || financial.AccountDetails;
-                
+
                 const normalizedAccountDetails = accountDetails ? {
                   // Normalize top-level properties
                   currentPlan: accountDetails.currentPlan || accountDetails.CurrentPlan || '',
@@ -521,7 +521,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
                   creditUsageByFeature: [],
                   subscriptionPlanDetails: undefined
                 };
-                
+
                 const normalizedFinancial = {
                   companyID: financial.companyID || financial.CompanyID,
                   companyName: financial.companyName || financial.CompanyName,
@@ -531,9 +531,9 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
                 mergedData.companyFinancials.push(normalizedFinancial);
               }
             }
-            
+
             processedCount++;
-            
+
             // Update progress bar
             // Progress range: Data fetching = 0-60%, PDF generation = 60-100%
             this.reportProgress.processedCompanies = processedCount;
@@ -555,7 +555,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       } else {
         this.reportProgress.currentStep = `Data fetched successfully for all ${totalCompanies} companies. Preparing PDF...`;
       }
-      
+
       // Step 3: Generate PDF with merged data
       this.generatePDFFromData(mergedData, payload, formValue);
 
@@ -575,7 +575,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
   private generateReportOriginal(payload: ReportGenerationRequestDTO, formValue: any): void {
     this.reportProgress.status = 'Processing';
     this.reportProgress.currentStep = 'Fetching report data from server...';
-    
+
     this.superAdminService.generateReport(payload).subscribe({
       next: (response: any) => {
         if (response.success && response.data) {
@@ -591,11 +591,11 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         this.isGenerating = false;
         console.error('Error generating report (full error):', error);
         console.error('Error generating report (error.error):', error?.error);
-        
+
         // Show more detailed error message if available
         // Handle both HttpErrorResponse and string errors
         let errorDetail = 'Error generating report. Please try again.';
-        
+
         if (typeof error === 'string') {
           errorDetail = error;
         } else if (error?.error) {
@@ -614,7 +614,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         } else if (error?.status === 500) {
           errorDetail = 'Server error. Please try again later.';
         }
-        
+
         this.reportProgress.status = 'Failed';
         this.reportProgress.currentStep = errorDetail;
       }
@@ -623,19 +623,19 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
 
   private generatePDFFromData(reportData: any, payload: ReportGenerationRequestDTO, formValue: any): void {
     this.generatedReportData = reportData;
-    
+
     const companyCount = reportData?.companies?.length || 0;
     const isChunked = companyCount > 5;
-    
+
     // Update progress to show PDF generation has started
     // Progress range: Data processing = 0-60%, PDF generation = 60-100%
     this.reportProgress.status = 'GeneratingPDF';
-    this.reportProgress.currentStep = isChunked 
+    this.reportProgress.currentStep = isChunked
       ? `Preparing to generate ${companyCount} companies in chunks...`
       : 'Generating PDF report...';
     // Start PDF generation at 60% (data processing is complete)
     this.reportProgress.progressPercentage = 60;
-    
+
     // Log for debugging
     console.log('generatePDFFromData called with:', {
       reportDataKeys: Object.keys(reportData || {}),
@@ -672,12 +672,12 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         this.pdfBlobs.forEach(pdf => {
           window.URL.revokeObjectURL(pdf.url);
         });
-        
+
         // Check if result is object with individual and merged PDFs (new format)
         if (result && typeof result === 'object' && 'individual' in result && 'merged' in result) {
           // New format: { individual: Blob[], merged: Blob | null }
           const { individual, merged } = result;
-          
+
           // Handle individual PDFs
           this.pdfBlobs = individual.map((blob: Blob, index: number) => {
             const url = window.URL.createObjectURL(blob);
@@ -688,7 +688,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
               blob: blob
             };
           });
-          
+
           // Handle merged PDF if available
           if (merged) {
             const mergedUrl = window.URL.createObjectURL(merged);
@@ -700,10 +700,10 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
             this.pdfSafeUrl = null;
             this.pdfFileName = '';
           }
-          
+
           // Update progress to completed
           this.reportProgress.status = 'Completed';
-          this.reportProgress.currentStep = merged 
+          this.reportProgress.currentStep = merged
             ? `Successfully generated ${individual.length} PDF parts and 1 merged PDF`
             : `Successfully generated ${individual.length} PDF report(s)`;
           this.reportProgress.progressPercentage = 100;
@@ -724,7 +724,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
           this.pdfBlobUrl = null;
           this.pdfSafeUrl = null;
           this.pdfFileName = '';
-          
+
           // Update progress to completed
           this.reportProgress.status = 'Completed';
           this.reportProgress.currentStep = `Successfully generated ${result.length} PDF report(s)`;
@@ -737,13 +737,13 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
           this.pdfFileName = `Hiperbrains_Report_${new Date().toISOString().split('T')[0]}.pdf`;
           // Clear multiple PDFs
           this.pdfBlobs = [];
-          
+
           // Update progress to completed
           this.reportProgress.status = 'Completed';
           this.reportProgress.currentStep = 'PDF report generated successfully';
           this.reportProgress.progressPercentage = 100;
         }
-        
+
         // Scroll to PDF viewer section
         setTimeout(() => {
           const pdfViewerElement = document.getElementById('pdf-viewer-section');
@@ -762,12 +762,12 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       this.isGenerating = false;
     }).catch((error) => {
       console.error('Error generating PDF:', error);
-     
+
       // Update progress to show error
       this.reportProgress.status = 'Failed';
       this.reportProgress.currentStep = error?.message || 'Error generating PDF report. Please try again.';
       this.reportProgress.progressPercentage = 0;
-      
+
       this.isGenerating = false;
     });
   }
@@ -776,7 +776,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     if (!isPlatformBrowser(this.platformId)) {
       return; // Can't download on server
     }
-    
+
     // If pdfIndex is provided, download specific PDF from array
     if (pdfIndex !== undefined && this.pdfBlobs[pdfIndex]) {
       const pdf = this.pdfBlobs[pdfIndex];
@@ -786,7 +786,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      
+
       this.messageService.add({
         severity: 'success',
         summary: 'Success',
@@ -800,7 +800,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      
+
       this.messageService.add({
         severity: 'success',
         summary: 'Success',
@@ -809,11 +809,34 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     }
   }
 
+  generateNewReport(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      if (this.pdfBlobUrl) {
+        window.URL.revokeObjectURL(this.pdfBlobUrl);
+      }
+      this.pdfBlobs.forEach(pdf => {
+        window.URL.revokeObjectURL(pdf.url);
+      });
+    }
+    this.pdfBlobUrl = null;
+    this.pdfSafeUrl = null;
+    this.pdfBlobs = [];
+    this.reportJobId = null;
+    this.generatedReportData = null;
+
+    // Scroll to the top of the page
+    if (isPlatformBrowser(this.platformId)) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+   
+  }
+
   downloadAllIndividualPDFs(): void {
     if (!isPlatformBrowser(this.platformId)) {
       return; // Can't download on server
     }
-    
+
     if (this.pdfBlobs.length > 0) {
       // Download all PDFs (staggered to avoid browser blocking)
       this.pdfBlobs.forEach((pdf, index) => {
@@ -826,7 +849,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
           document.body.removeChild(a);
         }, index * 200); // Stagger downloads by 200ms
       });
-      
+
       this.messageService.add({
         severity: 'success',
         summary: 'Success',
@@ -839,7 +862,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     // Clean up all subscriptions
     this.destroy$.next();
     this.destroy$.complete();
-    
+
     // Clean up blob URL to prevent memory leaks (only in browser)
     if (isPlatformBrowser(this.platformId)) {
       if (this.pdfBlobUrl) {
@@ -850,7 +873,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         window.URL.revokeObjectURL(pdf.url);
       });
     }
-    
+
     // Stop polling if active
     this.stopPolling();
   }
@@ -859,20 +882,20 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     try {
       // Start async job - get JobID immediately
       const response = await this.superAdminService.startReportGeneration(payload).toPromise();
-      
+
       if (!response?.success || !response?.data) {
         throw new Error('Failed to start report generation');
       }
-      
+
       this.reportJobId = response.data;
-      
+
       // Update progress
       this.reportProgress.status = 'Pending';
       this.reportProgress.currentStep = `Report generation started. Processing in background...`;
-      
+
       // Start polling for status
       await this.pollReportStatus(formValue);
-      
+
     } catch (error: any) {
       this.isGenerating = false;
       console.error('Error starting async report generation:', error);
@@ -883,27 +906,27 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
 
   private async pollReportStatus(formValue: any): Promise<void> {
     if (!this.reportJobId) return;
-    
+
     const maxPollTime = 15 * 60 * 1000; // 15 minutes max
     const pollInterval = 3000; // Poll every 3 seconds
     const startTime = Date.now();
-    
+
     const poll = async (): Promise<void> => {
       try {
         // Check if we've exceeded max time
         if (Date.now() - startTime > maxPollTime) {
           throw new Error('Report generation timeout. Please check later or try with a smaller dataset.');
         }
-        
+
         // Get current status
         const statusResponse = await this.superAdminService.getReportStatus(this.reportJobId!).toPromise();
-        
+
         if (!statusResponse?.success || !statusResponse?.data) {
           throw new Error('Failed to get report status');
         }
-        
+
         const status = statusResponse.data;
-        
+
         // Check if completed - but don't show Completed status yet, PDF generation is next
         if (status.status === 'Completed' || status.status === 'CompletedWithErrors') {
           // Backend processing is complete, but PDF generation hasn't started yet
@@ -917,7 +940,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
             totalChunks: 0,
             message: ''
           };
-          
+
           // Download the report - don't set isGenerating to false here
           // Let generatePDFFromData handle it after PDF is generated
           this.stopPolling();
@@ -925,30 +948,30 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
           // isGenerating will be set to false in generatePDFFromData after PDF generation
           return;
         }
-        
+
         // Update UI with progress for other statuses
         // Progress range: Data processing = 0-60%, PDF generation = 60-100%
         // Map backend progress (0-100%) to data processing range (0-60%)
         const backendProgress = status.progressPercentage || 0;
         const mappedProgress = Math.round(backendProgress * 0.6); // Map 0-100% to 0-60%
-        
+
         this.reportProgress = {
           status: status.status,
           progressPercentage: mappedProgress,
           totalCompanies: status.totalCompanies || 0,
           processedCompanies: status.processedCompanies || 0,
-          currentStep: status.status === 'Processing' 
+          currentStep: status.status === 'Processing'
             ? `Processing ${status.processedCompanies || 0} of ${status.totalCompanies || 0} companies...`
             : status.status === 'Pending'
-            ? 'Waiting for processing to start...'
-            : status.status || 'Processing...',
+              ? 'Waiting for processing to start...'
+              : status.status || 'Processing...',
           pdfGenerationProgress: {
             currentChunk: 0,
             totalChunks: 0,
             message: ''
           }
         };
-        
+
         // Check if failed
         if (status.status === 'Failed') {
           this.stopPolling();
@@ -964,10 +987,10 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
           this.reportProgress.currentStep = 'Report generation was cancelled';
           return;
         }
-        
+
         // Still processing - poll again
         setTimeout(() => poll(), pollInterval);
-        
+
       } catch (error: any) {
         this.stopPolling();
         this.isGenerating = false;
@@ -976,7 +999,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         this.reportProgress.currentStep = error.message || 'Error checking report status';
       }
     };
-    
+
     // Start polling
     await poll();
   }
@@ -986,17 +1009,17 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
       this.isGenerating = false;
       return;
     }
-    
+
     try {
       // Fetch the report data
       const reportResponse = await this.superAdminService.downloadReport(this.reportJobId).toPromise();
-      
+
       if (!reportResponse?.success || !reportResponse?.data) {
         throw new Error('Failed to download report');
       }
-      
+
       const reportData = reportResponse.data;
-      
+
       // Build proper payload object from form values (matching generateReport logic)
       const formVal = this.reportForm.value;
       let startDate: Date | null = null;
@@ -1019,7 +1042,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         companyIDs: formVal.companySelection === 'all' ? [] : this.selectedCompanies.map(c => c.value || c),
         applyFilterToStats: false
       };
-      
+
       // Log the data structure for debugging
       console.log('Downloaded report data:', {
         companies: reportData?.companies?.length || 0,
@@ -1028,12 +1051,12 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
         totalCompanyCount: reportData?.totalCompanyCount || 0,
         reportDataKeys: Object.keys(reportData || {})
       });
-      
+
       // Generate PDF from data (use existing method that properly handles the data)
       // This method already handles email sending and success messages
       // Note: generatePDFFromData sets isGenerating = false after PDF is generated
       this.generatePDFFromData(reportData, payload, formValue);
-      
+
     } catch (error: any) {
       console.error('Error downloading completed report:', error);
       this.isGenerating = false;
@@ -1057,19 +1080,19 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     try {
       // Start async job
       const response = await this.superAdminService.startReportGenerationWithQuest(payload).toPromise();
-      
+
       if (!response?.success || !response?.data) {
         throw new Error('Failed to start report generation');
       }
-      
+
       this.reportJobId = response.data;
       this.reportProgress.status = 'Pending';
       this.reportProgress.currentStep = `Report generation started. Processing in background...`;
       this.reportProgress.progressPercentage = 0;
-      
+
       // Start polling
       await this.pollReportStatusForQuest(formValue);
-      
+
     } catch (error: any) {
       console.error('Error generating backend PDF:', error);
       this.reportProgress.status = 'Failed';
@@ -1086,10 +1109,10 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
 
   private async pollReportStatusForQuest(formValue: any): Promise<void> {
     if (!this.reportJobId) return;
-    
+
     const maxPollTime = 15 * 60 * 1000; // 15 minutes max
     const startTime = Date.now();
-    
+
     // Use RxJS interval with takeUntil for proper cleanup
     this.pollingSubscription = interval(3000) // Poll every 3 seconds
       .pipe(
@@ -1099,29 +1122,29 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
             if (Date.now() - startTime > maxPollTime) {
               throw new Error('Report generation timeout. Please check later or try with a smaller dataset.');
             }
-            
+
             const statusResponse = await this.superAdminService.getReportStatus(this.reportJobId!).toPromise();
-            
+
             if (!statusResponse?.success || !statusResponse?.data) {
               throw new Error('Failed to get report status');
             }
-            
+
             const status = statusResponse.data;
-            
+
             // Update progress
             this.reportProgress.status = status.status;
             this.reportProgress.progressPercentage = status.progressPercentage || 0;
-            this.reportProgress.currentStep = status.status === 'Processing' 
+            this.reportProgress.currentStep = status.status === 'Processing'
               ? `Processing ${status.processedCompanies || 0} of ${status.totalCompanies || 0} companies...`
               : status.status === 'GeneratingPDF'
-              ? 'Generating PDF report...'
-              : status.status === 'Completed'
-              ? 'PDF generation complete. Downloading...'
-              : status.status || 'Processing...';
-            
+                ? 'Generating PDF report...'
+                : status.status === 'Completed'
+                  ? 'PDF generation complete. Downloading...'
+                  : status.status || 'Processing...';
+
             if (status.status === 'Completed') {
               this.stopPolling();
-              
+
               // Check if there's an error message (e.g., "No companies found")
               if (status.errorMessage) {
                 this.isGenerating = false;
@@ -1133,26 +1156,26 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
                 });
                 return null;
               }
-              
+
               // Download PDF
               const pdfBlob = await this.superAdminService.downloadReportPdf(this.reportJobId!).toPromise();
-              
+
               if (pdfBlob) {
                 if (isPlatformBrowser(this.platformId)) {
                   if (this.pdfBlobUrl) {
                     window.URL.revokeObjectURL(this.pdfBlobUrl);
                   }
                   this.pdfBlobs = [];
-                  
+
                   const url = window.URL.createObjectURL(pdfBlob);
                   this.pdfBlobUrl = url;
                   this.pdfSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
                   this.pdfFileName = `Hiperbrains_Report_Backend_${new Date().toISOString().split('T')[0]}.pdf`;
-                  
+
                   this.reportProgress.status = 'Completed';
                   this.reportProgress.currentStep = 'Backend PDF report generated successfully';
                   this.reportProgress.progressPercentage = 100;
-                  
+
                   setTimeout(() => {
                     const pdfViewerElement = document.getElementById('pdf-viewer-section');
                     if (pdfViewerElement) {
@@ -1160,18 +1183,13 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
                     }
                   }, 100);
                 }
-                
-                this.messageService.add({
-                  severity: 'success',
-                  summary: 'Success',
-                  detail: 'Report generated by backend and downloaded successfully'
-                });
+
               }
-              
+
               this.isGenerating = false;
               return null; // Stop polling
             }
-            
+
             if (status.status === 'Failed' || status.status === 'Cancelled') {
               this.stopPolling();
               this.isGenerating = false;
@@ -1183,7 +1201,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
               });
               return null; // Stop polling
             }
-            
+
             // Continue polling
             return status;
           } catch (error: any) {
@@ -1224,7 +1242,7 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     }
 
     if (!this.reportJobId) return;
-    
+
     this.superAdminService.cancelReportGeneration(this.reportJobId).subscribe({
       next: (response: any) => {
         if (response?.success) {
