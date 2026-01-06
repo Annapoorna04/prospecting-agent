@@ -27,6 +27,7 @@ export interface JobSearcher {
     jobPostedTime?: string; // 'week' | '15days' | 'month' | '3months' | '6months'
     sortBy?: string; // 'matchPercentage' | 'postedDate' | 'salary'
     sortOrder?: string; // 'asc' | 'desc'
+    pageSize?: number;
 }
 export interface SearchJobResponse {
     data: SearchJobResponseData;
@@ -308,7 +309,7 @@ export interface CandidateFeedback {
 
 export interface CandidateInvitationResponse {
     userProfileID: 0;
-    userSkillID: 0; 
+    userSkillID: 0;
     countryID: number;
     mobile: string;
     companyID: number;
@@ -326,9 +327,9 @@ export interface CandidateInvitationResponse {
     invitationFrom: number;
     jobPostID: number;
     maritalStatus: string;
-    dateOfBirth: string; 
+    dateOfBirth: string;
     userSkills: UserSkill[];
-  }
+}
 
 
-  
+
