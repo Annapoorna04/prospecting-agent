@@ -53,8 +53,11 @@ export class ViewInterviewComponent implements AfterViewInit {
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
   botResultPopup: boolean = false;
   CodingTestPopup: boolean = false;
+  CodingTestReportPopup: boolean = false;
   parsedCodingFeedback: any[] = [];
+  parsedCodingFeedbackForReport: any[] = [];
   currentTestIndex: number = 0;
+  currentReportRoundIndex: number = -1;
   Math = Math;
   botResultData: any = {};
   codingTestViolationData: any = {};
@@ -829,7 +832,10 @@ export class ViewInterviewComponent implements AfterViewInit {
     const pageWidth = 210; // A4 width in mm
     const pageHeight = 297; // A4 height in mm
     let currentY = 15;
-    const codingFeedbackRaw = this.interviewRoundDetails?.codingFeedback;
+    // Use the current report round's data if available, otherwise fall back to interviewRoundDetails
+    const codingFeedbackRaw = this.currentReportRoundIndex >= 0 
+      ? this.allInterviewRoundDetails[this.currentReportRoundIndex]?.codingFeedback 
+      : this.interviewRoundDetails?.codingFeedback;
     if (!codingFeedbackRaw?.length) {
       this.toastService.add({ summary: 'Error', severity: 'warn', detail: 'No coding feedback found.' });
       this.isDownloadingPDF = false;
@@ -1843,6 +1849,46 @@ export class ViewInterviewComponent implements AfterViewInit {
     this.currentTestIndex = 0;
     this.CodingTestPopup = true;
     this.loadCodingTestViolationData(roundIndex);
+  }
+
+  viewCodingTestReport(roundIndex: number): void {
+    const codingFeedback = this.allInterviewRoundDetails[roundIndex]?.codingFeedback;
+    if (!codingFeedback || codingFeedback.length === 0) {
+      this.toastService.add({
+        summary: 'Information',
+        severity: 'info',
+        detail: 'No coding test results available.'
+      });
+      return;
+    }
+    this.currentReportRoundIndex = roundIndex;
+    this.parsedCodingFeedbackForReport = codingFeedback
+      .map((entry: any) => {
+        if (typeof entry === 'string') {
+          try {
+            const parsed = JSON.parse(entry);
+            parsed.userCode = parsed.userCode || 'N/A';
+            parsed.testCases = (parsed.testCases || []).map((tc: any) => ({
+              name: tc.name || 'N/A',
+              message: tc.message || `Input: ${tc.input || 'N/A'}, Expected Output: ${tc.expectedOutput || 'N/A'}, Actual Output: ${tc.actualOutput || 'N/A'}`
+            }));
+            return parsed;
+          } catch {
+            return null;
+          }
+        }
+        return entry;
+      })
+      .filter((entry: any) => entry);
+    if (!this.parsedCodingFeedbackForReport.length) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Failed to parse coding test results.'
+      });
+      return;
+    }
+    this.CodingTestReportPopup = true;
   }
   loadCodingTestViolationData(roundIndex: number): void {
     const roundData = this.allInterviewRoundDetails?.[ roundIndex ];

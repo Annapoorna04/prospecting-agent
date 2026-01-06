@@ -1301,6 +1301,14 @@
                 gap: 8px;
                 margin-top: -29px;
 
+                .button-separator {
+                  width: 0.8px;
+                  height: 30px;
+                  background: #C5C5C5;
+                  margin: 0 8px;
+                  flex-shrink: 0;
+                }
+
                 .feedback-btn {
                   cursor: pointer;
                   transition: all 0.3s;
@@ -3221,16 +3229,21 @@
   margin: auto;
 }
 
+.coding-test-report-container {
+  max-width: 900px; // 25% reduction from 1200px
+}
+
 .coding-test-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
-  position: sticky;
-  top: 0;
-  background: #FCFCFC;
-  z-index: 10001;
   padding-bottom: 8px;
+
+  .coding-test-header-left {
+    display: flex;
+    align-items: center;
+  }
 
   .coding-test-title {
     color: #222;
@@ -3281,6 +3294,80 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.coding-test-report-header {
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+
+  .coding-test-header-top-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .download-icon {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+      }
+
+      img {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  .coding-test-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .coding-test-header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+
+    .coding-icon-small {
+      width: 45px;
+      height: 26px;
+    }
+
+    .coding-test-title {
+      margin: 0;
+    }
+  }
+
+  .report-info-box {
+    background-color: #FFFBE6;
+    border-radius: 24px;
+    padding: 16px;
+    text-align: right;
+    display: inline-block;
+    margin-left: auto;
+  }
 }
 
 // Coding Results Card
