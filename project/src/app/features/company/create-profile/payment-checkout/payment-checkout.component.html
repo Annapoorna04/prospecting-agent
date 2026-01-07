@@ -1,76 +1,94 @@
 <hb-navbar></hb-navbar>
 
 <ng-container *ngIf="isBrowser">
-
-
-    <div class="tile" style="min-height: 90vh;">
-        <div style="padding: 30px;padding-bottom: 0px;">
-            <div class="payment-head">
-                <div class="head-title">
-                    Payment Option
-                </div>
-                <div
-                    style="font-size: 14px;font-weight: 600;color: #22BD52;display: flex; flex-direction: row; gap: 10px;">
-                </div>
+    <div class="checkout-container">
+        <!-- Left Section: Get Pro Plan Details -->
+        <div class="plan-details-section">
+            <div class="back-arrow-container" (click)="onBackClick()">
+                <i class="pi pi-arrow-left"></i>
             </div>
-            <div class="tile" style="margin: 20px 0px;">
-                <div class="payment-body-desc">
-                    You have choosen {{getPackageName(selectedSubscription?.name)}} plan - <span
-                        style="font-size: 12px;color:black">Your Credit Card will charge on
-                        {{this.planType| customtitlecase}} Basis</span>
-                </div>
-                <div class="payment-body-sub-body">
-                    <div>
-                        <div class="row mt-3 payment-body-sub-detai">
-                            <div class="col-lg-3">
-                                <img [src]="images.credit" alt="credit">
-                            </div>
-                            <div class="col-lg-9">
-                                <h5 class="h5-override">{{planType == 'monthly' ? selectedSubscription?.monthlyPoints : selectedSubscription?.yearlyPoints
-                                }} Credits +</h5>
-                                <p>
-                                    {{selectedSubscription?.freeCredit }}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="payment-body-content-amount">
-                        $&nbsp;{{planType == 'monthly' ? selectedSubscription?.monthlyCost : selectedSubscription?.yearlyCost
-                    }}&nbsp;/<span
-                            class="payment-body-sub-type">{{planType == 'monthly' ?
-                            'Month' :
-                            'Year'}}</span>
-                    </div>
-                </div>
+
+            <h1 class="plan-title">{{getPlanHeading()}}</h1>
+            <h2 class="plan-subtitle">With {{getPackageName(selectedSubscription?.name) || 'this plan'}} you get.</h2>
+
+            <ul class="plan-benefits">
+                <li class="benefit-item" *ngFor="let benefit of getPlanBenefits()">
+                    <img src="assets/images-v2/check-circle-12.svg" alt="check" class="checkmark-icon">
+                    <span>{{benefit.text}}</span>
+                </li>
+            </ul>
+
+            <div class="illustration-container">
+                <img src="assets/images-v2/payment-logo.svg" alt="Payment illustration" class="payment-logo">
             </div>
         </div>
 
-        <div class="payment-form-section">
+        <!-- Right Section: Billing Information -->
+        <div class="billing-card">
+            <div class="billing-section">
+                <h2 class="billing-title">Billing</h2>
 
-
-            <div style="padding: 30px; padding-top: 10px;">
-            <div>
-                <p-checkbox [(ngModel)]="autoRenew" label="Auto Renew" [binary]="true" inputId="binary"></p-checkbox>
-            </div>
-
-                <div class="row mt-3">
-                    <div class="container">
-                        <div class="row">
-                            <div style="display: flex;gap: 10px;">
-
-                                <button pButton type="button" label="Change Plan" class="p-button p-button-danger"
-                                    (click)="onBackClick()"></button>
-
-                                <button pButton [disabled]="!selectedSubscription" type="button"
-                                    label="Proceed to checkout" class="p-button-primary  me-2"
-                                    (click)="stripeCheckout()"></button>
-
-                            </div>
+                <div class="billing-toggle-section">
+                    <div class="toggle-container">
+                        <span class="toggle-label" [class.active]="planType === 'monthly'"
+                            (click)="togglePlanType('monthly')">Monthly</span>
+                        <div class="toggle-switch" [class.annually]="planType === 'yearly'"
+                            (click)="togglePlanType(planType === 'monthly' ? 'yearly' : 'monthly')">
+                            <div class="toggle-slider" [class.annually]="planType === 'yearly'"></div>
                         </div>
+                        <span class="toggle-label" [class.active]="planType === 'yearly'"
+                            (click)="togglePlanType('yearly')">Annually</span>
+                    </div>
+                    <div class="price-display">
+                        $ {{formatNumber(planType == 'monthly' ? selectedSubscription?.monthlyCost :
+                        selectedSubscription?.yearlyCost)}}/{{planType == 'monthly' ? 'month' : 'year'}}
                     </div>
                 </div>
-            </div>
-        </div>
 
+                <div class="divider"></div>
+
+                <div class="promo-section">
+                    <span class="promo-question">Have a promo code?</span>
+                    <div class="promo-input-group">
+                        <input type="text" class="promo-input" placeholder="Enter promo code">
+                        <a href="#" class="verify-link" (click)="$event.preventDefault()">Verify</a>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="total-section">
+                    <div class="total-header">
+                        <h3 class="total-title">Total billable amount</h3>
+                        <p class="tax-info">Taxes included - 18% on $ {{formatNumber(planType == 'monthly' ?
+                            selectedSubscription?.monthlyCost : selectedSubscription?.yearlyCost)}}</p>
+                    </div>
+                    <div class="total-amount">
+                        $ {{formatNumber(calculateTotal())}}/{{planType == 'monthly' ? 'month' : 'year'}}
+                    </div>
+                </div>
+
+                <button class="confirm-pay-button" [disabled]="!selectedSubscription" (click)="stripeCheckout()">
+                    Confirm & Pay
+                </button>
+
+                <p class="terms-text">
+                    By clicking "confirm and pay" you agree to our <a href="#" class="terms-link">Terms of use</a>.
+                </p>
+
+                <p class="renewal-info">
+                    <span class="renewal-title">Automatic annual renewal-</span> Your subscription will automatically
+                    renew every year. You'll be charged ${{formatNumber(calculateTotal())}} on renewal date.
+                </p>
+
+                <p class="cancel-info">
+                    <span class="cancel-title">Cancel-</span> You can cancel renewal anytime from Subscription > Plan.
+                </p>
+
+            </div>
+            <a href="#" class="change-plan-link mt-3" (click)="onBackClick(); $event.preventDefault()">Change Plan</a>
+
+        </div>
     </div>
 
     <p-dialog [(visible)]="visible" [closable]="false" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
@@ -145,7 +163,7 @@
                                 class="p-button-primary  me-2" style="margin: 10px;"></button>
                             <!-- <button pButton type="button" label="Go to Dashboard" class=" p-button-secondary"
                                 style="color: white !important;margin: 10px;" (click)="goTodashboard()"></button> -->
-                                <button pButton type="button" label="Proceed" class=" p-button-secondary"
+                            <button pButton type="button" label="Proceed" class=" p-button-secondary"
                                 style="color: white !important;margin: 10px;" (click)="goToCuponPage()"></button>
                         </div>
                     </div>
@@ -253,7 +271,7 @@
             </div>
         </div>
     </div>
-  
+
 
     <hb-spinner></hb-spinner>
     <p-toast></p-toast>
