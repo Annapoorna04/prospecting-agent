@@ -1531,6 +1531,17 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+
+  &:disabled {
+    border: 1px solid #CCCCCC;
+    background: #F5F5F5;
+    cursor: not-allowed;
+
+    .upload-resume-text {
+      color: #999999;
+      -webkit-text-stroke-color: #CCCCCC;
+    }
+  }
 }
 
 .upload-resume-text {

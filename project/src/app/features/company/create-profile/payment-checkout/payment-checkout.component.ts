@@ -123,15 +123,15 @@ export class PaymentCheckoutComponent implements OnInit {
   transactionStatus: any
   paymentId: any
   receivedSubriptionId: any
-  planType: any
+  planType: 'monthly' | 'yearly' = 'yearly'
   ngOnInit(): void {
     if (this.isBrowser) {
 
       this.route.params.subscribe((params: any) => {
         this.subscriptionId = params.id
-        this.planType = params?.planType
+        this.planType = params?.planType || 'yearly'
       })
-      
+
       this.loadingService.showLoading()
       this.paypalService.getsubscriptionpackage().subscribe({
         next: (response: any) => {
@@ -150,7 +150,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
           this.subscriptionDetail = response.data
           this.selectedSubscription = this.subscriptionDetail.find((plan: any) => plan.subscriptionID == this.subscriptionId)
-          
+
           if (!this.routeData?.payment_status) {
             this.loadingService.hideLoading()
           }
@@ -185,27 +185,27 @@ export class PaymentCheckoutComponent implements OnInit {
       paymentID: +this.routeData.paymentid
     }
 
-      this.paypalService.savePaymentDetails(savePyamentData).subscribe({
-        next: (res: any) => {
+    this.paypalService.savePaymentDetails(savePyamentData).subscribe({
+      next: (res: any) => {
 
-        }, error: (err: Error) => {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: this.userService.getErrorMassage()
-          })
-        }
-      })
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        })
+      }
+    })
 
     this.paypalService.getPaymentDetails(this.paymentId).subscribe({
       next: (data: any) => {
         let loginData: any = this.userService.getLoginData()
         this.fetchedPaymentDetails = data?.data
 
-        
 
-        
-        
+
+
+
 
         if (!this.payloadDetails || loginData?.companyCode != this.fetchedPaymentDetails?.paymentSubscription?.companyCode) {
           this.toastService.add({
@@ -260,7 +260,7 @@ export class PaymentCheckoutComponent implements OnInit {
                 }
               })
             }, error: (err: any) => {
-              
+
               this.toastService.add({
                 summary: 'Payment error',
                 severity: 'error',
@@ -294,8 +294,8 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   getSubName(data: any) {
-    
-    
+
+
     if (!data) return ''
     data = data.split('_')
     return data[0]
@@ -306,7 +306,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
       createOrder: (data: any, actions: any) => {
         // this.loadingService.showLoading()
-        
+
         ;
         this.count++
         this.userService.setCount(this.currentUser, this.count)
@@ -349,28 +349,28 @@ export class PaymentCheckoutComponent implements OnInit {
       onApprove: async (data: any, actions: any) => {
         try {
           this.loadingService.showLoading()
-          
+
           this.paymentDetails = data;
           this.updateSession()
-          
+
           const fetchedDetails = await actions.order.get();
           this.updateSession()
-          
+
           this.fetchedDetails = fetchedDetails;
           const captureDetails = await actions.order.capture();
           this.updateSession()
-          
+
           this.capturedDetails = captureDetails;
           this.loadingService.hideLoading();
           this.generateToken();
         } catch (err) {
-          
+
           this.loadingService.hideLoading();
           this.handlePaymentError(this.paymentDetails)
         }
       },
       onError: (err: any) => {
-        
+
         this.loadingService.hideLoading();
       }
     }).render(this.paymentRef.nativeElement);
@@ -380,8 +380,8 @@ export class PaymentCheckoutComponent implements OnInit {
     this.transactionDetail.transactionNumber = paymentDetails.orderID
     this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
     this.loadingService.showLoading()
-    
-    ;
+
+      ;
 
     this.paypalService.generateAccessToken().subscribe(
       async (response: any) => {
@@ -417,8 +417,8 @@ export class PaymentCheckoutComponent implements OnInit {
 
   generateToken() {
     this.loadingService.showLoading()
-    
-    ;
+
+      ;
 
     this.paypalService.generateAccessToken().subscribe(
       async (response: any) => {
@@ -436,8 +436,8 @@ export class PaymentCheckoutComponent implements OnInit {
 
   getOrderDetails() {
     this.loadingService.showLoading()
-    
-    ;
+
+      ;
 
     this.paypalService.generateOrderDetails(this.paymentDetails.orderID, this.loginDetails.access_token).subscribe(
       (response: any) => {
@@ -471,8 +471,8 @@ export class PaymentCheckoutComponent implements OnInit {
 
   updateSession(data?: any) {
     this.loadingService.showLoading()
-    
-    ;
+
+      ;
 
     let formObject = { ...this.loginData }
     formObject.subscriptionID = this.subscriptionId
@@ -525,8 +525,8 @@ export class PaymentCheckoutComponent implements OnInit {
 
   submitPayment(payload: any) {
     this.loadingService.showLoading()
-    
-    ;
+
+      ;
 
     this.paypalService.createPaymentIntent(payload).subscribe({
       next: (data: any) => {
@@ -576,7 +576,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
   }
 
-  goToCuponPage(){
+  goToCuponPage() {
     this.router.navigate(["/company/redeem-cupon"])
   }
 
@@ -632,7 +632,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
     if (roleWiseData.length > 0) {
       roleWiseData.forEach((e: any) => {
-        
+
         e.featurePrivilegeList.forEach((dat: any) => {
           let index = roleList.findIndex((daataa: any) => daataa.featureID == dat.featureID)
           if (index == -1) {
@@ -706,7 +706,7 @@ export class PaymentCheckoutComponent implements OnInit {
       fo.paymentStatus = 'Hiperbrain'
       fo.transactionFee = "0.0"
       fo.subscriptionStatus = 'Hiperbrain'
-      fo.subscriptionExpiryDate = this.convertToDateISOString(new Date(this.calculateNewDate(new Date(), this.planType.toLowerCase())))
+      fo.subscriptionExpiryDate = this.convertToDateISOString(new Date(this.calculateNewDate(new Date(), this.planType)))
       fo.transactionDate = this.convertToDateISOString(new Date())
       fo.planType = this.planType
       fo.paymentcycle = this.planType
@@ -716,7 +716,7 @@ export class PaymentCheckoutComponent implements OnInit {
       this.payloadDetails = JSON.parse(JSON.stringify(fo))
       sessionStorage.setItem('payloadDetails', JSON.stringify(this.payloadDetails))
 
-      
+
       this.loadingService.showLoading()
       this.paypalService.stripeCheckout(fo).subscribe({
         next: (data: any) => {
@@ -726,7 +726,7 @@ export class PaymentCheckoutComponent implements OnInit {
           }
         },
         error: (err: any) => {
-          
+
           this.loadingService.hideLoading()
         }
       })
@@ -764,5 +764,76 @@ export class PaymentCheckoutComponent implements OnInit {
     } else return ''
   }
 
+  togglePlanType(type: 'monthly' | 'yearly') {
+    this.planType = type;
+  }
+
+  calculateTotal(): number {
+    if (!this.selectedSubscription) return 0;
+    const baseAmount = this.planType == 'monthly' ? this.selectedSubscription?.monthlyCost : this.selectedSubscription?.yearlyCost;
+    if (!baseAmount) return 0;
+    const taxAmount = baseAmount * 0.18;
+    return Math.round(baseAmount + taxAmount);
+  }
+
+  formatNumber(num: number): string {
+    if (!num) return '0';
+    return num.toLocaleString('en-US');
+  }
+
+  getPlanHeading(): string {
+    if (!this.selectedSubscription) return 'Get Plan';
+    const planName = this.getPackageName(this.selectedSubscription?.name);
+    return `Get ${planName}`;
+  }
+
+  getPlanBenefits(): any[] {
+    if (!this.selectedSubscription) return [];
+
+    const subscriptionID = this.selectedSubscription?.subscriptionID;
+    const benefits: any[] = [];
+
+    if (subscriptionID == 8) {
+      // Pay-as-you-go
+      benefits.push({
+        text: 'No monthly commitment'
+      });
+      benefits.push({
+        text: '1 Point = $1 (US Dollar or local currency)'
+      });
+      benefits.push({
+        text: 'You can purchase points to your account using a credit card.'
+      });
+    } else if (subscriptionID == 9 || subscriptionID == 10) {
+      // Starter or Pro
+      benefits.push({
+        text: 'Medium size company'
+      });
+      const points = this.selectedSubscription?.monthlyPoints;
+      benefits.push({
+        text: `${points} points per month`
+      });
+      const discount = this.selectedSubscription?.topupDiscount || 0;
+      benefits.push({
+        text: `Gives you ${discount}% more points`
+      });
+      benefits.push({
+        text: `Additional points can be purchased with discount of ${discount}%`
+      });
+    } else if (subscriptionID == 11) {
+      // Enterprise
+      benefits.push({
+        text: 'This is for enterprise customer and reseller'
+      });
+      benefits.push({
+        text: '45% discount on our services'
+      });
+      benefits.push({
+        text: 'Minimum commitment of $2500/month from the client'
+      });
+    }
+
+    return benefits;
+  }
 
 }

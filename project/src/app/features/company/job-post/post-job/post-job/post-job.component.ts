@@ -43,6 +43,7 @@ import { ICompanyUser, IClientConfiguration } from '../../../models/company.mode
 import { ALLOWED_COUNTRIES, COUNTRY_NAME_TO_ID_MAP } from '../../../../../shared/constants/shared.constants';
 import { loadMasterDataAction } from '../../../../../core/store/master-data/master-data.actions';
 import { CommonService } from '../../../../../shared/services/common.service';
+import { SkillCacheService } from '../../../../../shared/services/skill-cache.service';
 import { CurrencyCode } from '../../enums/job-masters-enum';
 type SkillRow = {
   skillID: number | null | { skillID: number; skillName: string };
@@ -67,7 +68,7 @@ export class PostJobComponent implements OnInit {
   locations: IJobPostLocationControls[] = [];
   companyLocations: ILocation[] = [];
   qualifications: IJobPostQualificationControls[] = [];
-  skillOptions: any = []; // Kept for skill name lookups by ID
+  skillOptions: any = []; 
   pocIdPayload: number[] | null = null;
   jobPostData: any = [];
   reqSkillSelectionList: SkillRow[] = [];
@@ -317,7 +318,8 @@ export class PostJobComponent implements OnInit {
     @Inject(PLATFORM_ID) private platformId: Object,
     private activatedRoute: ActivatedRoute,
     private fb: FormBuilder,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private skillCacheService: SkillCacheService
   ) {
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
@@ -376,6 +378,19 @@ export class PostJobComponent implements OnInit {
     if (this.relevantSkillsForRoundArray.length === 0) {
       this.addRelevantSkillRow();
     }
+    this.skillCacheService.skills$.subscribe((skills: any[]) => { 
+      skills.forEach((cachedSkill: any) => {
+        if (cachedSkill && cachedSkill.skillID && cachedSkill.skillName) {
+          const existingSkill = this.skillOptions.find((s: any) => s.skillID === cachedSkill.skillID);
+          if (!existingSkill) {
+            this.skillOptions.push(cachedSkill);
+          } else if (!existingSkill.skillName && cachedSkill.skillName) {
+            existingSkill.skillName = cachedSkill.skillName;
+          }
+        }
+      });
+      this.cdr.detectChanges();
+    });
     this.bindMasterData();
     this.setValidators();
     this.checkForAIModeAndLoadData();
@@ -465,7 +480,6 @@ export class PostJobComponent implements OnInit {
           this.requiredListSkills = res?.data.jobPostSkills?.filter(
             (data: IJobPostSkill) => data?.isRequired === true
           );
-          // Extract skills from response for skillOptions lookup
           const skillsFromResponse: any[] = [];
           (res?.data.jobPostSkills || []).forEach((jobSkill: any) => {
             if (jobSkill.skill && jobSkill.skill.skillID && jobSkill.skill.skillName) {
@@ -617,6 +631,45 @@ export class PostJobComponent implements OnInit {
                 pairedArray.map(
                   (item: any) => item.jobPostBotInterviewRoundSkillDetails
                 );
+            }
+          });
+          
+          this.jobInterviewRounds.forEach((round: any) => {
+            if (round?.relevantSkillsForRound && Array.isArray(round.relevantSkillsForRound)) {
+              round.relevantSkillsForRound.forEach((skill: any) => {
+                if (skill?.skillID) {
+                  const existingSkill = this.skillOptions.find((s: any) => s.skillID === skill.skillID);
+                  if (!existingSkill) {
+                    // First, check if skillName is provided in the API response
+                    if (skill.skillName) {
+                      const skillObject = {
+                        skillID: skill.skillID,
+                        skillName: skill.skillName
+                      };
+                      // Add to cache
+                      this.skillCacheService.addSkillToCache(skillObject);
+                      this.skillOptions.push(skillObject);
+                    } else {
+                      // Fallback: check cache if skillName not in API response
+                      const cachedSkills = this.skillCacheService.getCachedSkills();
+                      const cachedSkill = cachedSkills.find((s: any) => s.skillID === skill.skillID);
+                      if (cachedSkill) {
+                        this.skillOptions.push(cachedSkill);
+                      } else {
+                        // If not found, add empty
+                        this.skillOptions.push({
+                          skillID: skill.skillID,
+                          skillName: '' 
+                        });
+                      }
+                    }
+                  } else if (skill.skillName && !existingSkill.skillName) {
+                    // Update existing skill with skillName from API if it's missing
+                    existingSkill.skillName = skill.skillName;
+                    this.skillCacheService.addSkillToCache(existingSkill);
+                  }
+                }
+              });
             }
           });
           this.countRound = this.jobInterviewRounds?.length;
@@ -991,21 +1044,33 @@ export class PostJobComponent implements OnInit {
               this.placeholderRequired = 'Select Skill';
               this.searchTerm = '';
               if (typeof i === 'number' && this.reqSkillSelectionList[ i ]) {
-                this.reqSkillSelectionList[ i ].skillID = tempSkill;
-                this.reqSkillSelectionList[ i ].isDuplicate = false;
-                if (this.reqSkillSelectionList[ i ].selectionOrder === undefined) {
-                  this.reqSkillSelectionList[ i ].selectionOrder = ++this.globalSkillSelectionOrder;
-                }
+                this.reqSkillSelectionList = this.reqSkillSelectionList.map((skill, idx) => {
+                  if (idx === i) {
+                    return {
+                      ...skill,
+                      skillID: tempSkill,
+                      isDuplicate: false,
+                      selectionOrder: skill.selectionOrder === undefined ? ++this.globalSkillSelectionOrder : skill.selectionOrder
+                    };
+                  }
+                  return skill;
+                });
               }
             } else {
               this.placeholderDesired = 'Select Skill';
               this.searchTermDesired = '';
               if (typeof i === 'number' && this.desSkillSelectionList[ i ]) {
-                this.desSkillSelectionList[ i ].skillID = tempSkill;
-                this.desSkillSelectionList[ i ].isDuplicate = false;
-                if (this.desSkillSelectionList[ i ].selectionOrder === undefined) {
-                  this.desSkillSelectionList[ i ].selectionOrder = ++this.globalSkillSelectionOrder;
-                }
+                this.desSkillSelectionList = this.desSkillSelectionList.map((skill, idx) => {
+                  if (idx === i) {
+                    return {
+                      ...skill,
+                      skillID: tempSkill,
+                      isDuplicate: false,
+                      selectionOrder: skill.selectionOrder === undefined ? ++this.globalSkillSelectionOrder : skill.selectionOrder
+                    };
+                  }
+                  return skill;
+                });
               }
             }
             this.skillOptions = [ ...this.skillOptions, tempSkill ];
@@ -2063,16 +2128,24 @@ export class PostJobComponent implements OnInit {
     if (event && event.isNew) {
       this.addNewSkillForRelevantSkills(event.label, index);
     } else {
-      // Handle skill object from hb-skill-dropdown (after it adds new skill internally)
       let skillId: any = null;
       if (event && typeof event === 'object' && event.skillID !== undefined) {
         skillId = event.skillID;
-        // Ensure the skill is in skillOptions for lookup
-        if (!this.skillOptions.find((s: any) => s.skillID === skillId)) {
-          this.skillOptions.push(event);
+        const skillObject = { skillID: event.skillID, skillName: event.skillName || '' };
+        const existingSkillIndex = this.skillOptions.findIndex((s: any) => s.skillID === skillId);
+        if (existingSkillIndex === -1) {
+          this.skillOptions.push(skillObject);
+          this.skillCacheService.addSkillToCache(skillObject);
+          this.newlyAddedSkills.add(skillId);
+        } else {
+          if (!this.skillOptions[existingSkillIndex].skillName && event.skillName) {
+            this.skillOptions[existingSkillIndex].skillName = event.skillName;
+            this.skillCacheService.addSkillToCache(this.skillOptions[existingSkillIndex]);
+            this.newlyAddedSkills.add(skillId);
+          }
         }
         if (!this.allSkills.find((s: any) => s.skillID === skillId)) {
-          this.allSkills.push(event);
+          this.allSkills.push(skillObject);
         }
       } else {
         skillId = event?.skillID || event;
@@ -2086,13 +2159,19 @@ export class PostJobComponent implements OnInit {
         });
         if (!isDuplicate) {
           this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(skillId);
+          this.cdr.detectChanges();
+          setTimeout(() => {
+            this.cdr.detectChanges();
+          }, 0);
         }
       }
     }
   }
   addNewSkillForRelevantSkills(searchedSkill: string, index: number): Promise<void> {
     return new Promise((resolve, reject) => {
-      if (!searchedSkill || !searchedSkill.trim()) return resolve();
+      if (!searchedSkill || !searchedSkill.trim()) {
+        return resolve();
+      }
       const lowerSearched = searchedSkill.toLowerCase();
       const alreadyExists = this.skillOptions.some(
         (skill: { skillName: string }) => skill.skillName.toLowerCase() === lowerSearched
@@ -2104,6 +2183,10 @@ export class PostJobComponent implements OnInit {
         );
         if (existingSkill) {
           this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(existingSkill.skillID);
+          this.cdr.detectChanges();
+          setTimeout(() => {
+            this.cdr.detectChanges();
+          }, 0);
         }
         return resolve();
       }
@@ -2120,9 +2203,18 @@ export class PostJobComponent implements OnInit {
               skillID: response.data?.skillID || Date.now(),
               skillName: searchedSkill,
             };
+            this.skillCacheService.addSkillToCache(tempSkill);
             this.skillOptions.push(tempSkill);
             this.allSkills.push(tempSkill);
+            this.newlyAddedSkills.add(tempSkill.skillID);
             this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(tempSkill.skillID);
+            this.cdr.detectChanges();
+            setTimeout(() => {
+              this.cdr.detectChanges();
+              setTimeout(() => {
+                this.cdr.detectChanges();
+              }, 50);
+            }, 100);
             this.loadingService.hideLoading();
             resolve();
           } else {
@@ -2153,8 +2245,32 @@ export class PostJobComponent implements OnInit {
       const skillID = control.get('skillID')?.value;
       const requiredExperience = control.get('requiredExperience')?.value;
       if (skillID && requiredExperience) {
-        const skill = this.skillOptions.find((s: any) => s.skillID === skillID);
-        if (skill) {
+        let skill = this.skillOptions.find((s: any) => s.skillID === skillID);
+        
+        if (!skill || !skill.skillName) {
+          const cachedSkills = this.skillCacheService.getCachedSkills();
+          const cachedSkill = cachedSkills.find((s: any) => s.skillID === skillID);
+          if (cachedSkill && cachedSkill.skillName) {
+            if (!skill) {
+              skill = cachedSkill;
+              this.skillOptions.push(cachedSkill);
+            } else {
+              skill.skillName = cachedSkill.skillName;
+            }
+          } else {     
+            const skillName = this.getRelevantSkillName(skillID);
+            if (skillName) {
+              if (!skill) {
+                skill = { skillID: skillID, skillName: skillName };
+                this.skillOptions.push(skill);
+              } else {
+                skill.skillName = skillName;
+              }
+            }
+          }
+        }
+        
+        if (skill && skill.skillName) {
           selectedSkills.push({
             skillName: skill.skillName,
             requiredExperience: requiredExperience
@@ -2165,9 +2281,125 @@ export class PostJobComponent implements OnInit {
     return selectedSkills;
   }
   getRelevantSkillName(skillID: any): string {
-    if (!skillID) return '';
-    const skill = this.skillOptions.find((s: any) => s.skillID === skillID);
+    if (!skillID) {
+      return '';
+    }
+    let skill = this.skillOptions.find((s: any) => s.skillID === skillID);
+    if (!skill) {
+      const skillIDStr = String(skillID);
+      skill = this.skillOptions.find((s: any) => String(s.skillID) === skillIDStr);
+    }
+    if (!skill && !isNaN(Number(skillID))) {
+      const skillIDNum = Number(skillID);
+      skill = this.skillOptions.find((s: any) => Number(s.skillID) === skillIDNum);
+    }
+    
+    if (skill && !skill.skillName) {
+      const cachedSkills = this.skillCacheService.getCachedSkills();
+      const cachedSkill = cachedSkills.find((s: any) => s.skillID === skillID);
+      if (cachedSkill && cachedSkill.skillName) {
+        skill.skillName = cachedSkill.skillName;
+        return cachedSkill.skillName;
+      }
+    }
+    
+    if (!skill) {
+      const cachedSkills = this.skillCacheService.getCachedSkills();
+      const cachedSkill = cachedSkills.find((s: any) => s.skillID === skillID);
+      if (cachedSkill && cachedSkill.skillName) {
+        
+        this.skillOptions.push(cachedSkill);
+        return cachedSkill.skillName;
+      }
+    }
     return skill?.skillName || '';
+  }
+  private fetchSkillNameIfMissing(skillID: any): void {
+    
+    const cachedSkills = this.skillCacheService.getCachedSkills();
+    const cachedSkill = cachedSkills.find((s: any) => s.skillID === skillID);
+    if (cachedSkill && cachedSkill.skillName) {
+      const existingSkill = this.skillOptions.find((s: any) => s.skillID === skillID);
+      if (existingSkill) {
+        existingSkill.skillName = cachedSkill.skillName;
+      } else {
+        this.skillOptions.push(cachedSkill);
+      }
+      return;
+    }
+    
+    
+    this.fetchMissingSkillNames([skillID]);
+  }
+  private fetchMissingSkillNames(skillIDs: any[]): void {
+    if (!skillIDs || skillIDs.length === 0) {
+      return;
+    }
+    
+    
+    this.commonService.getSkills(undefined, 1000).subscribe({
+      next: (response: any) => {
+        const skills = response?.data || [];
+        skillIDs.forEach((skillID: any) => {
+          const foundSkill = skills.find((s: any) => s.skillID === skillID);
+          if (foundSkill && foundSkill.skillName) {
+            
+            this.skillCacheService.addSkillToCache(foundSkill);
+            
+            const existingSkill = this.skillOptions.find((s: any) => s.skillID === skillID);
+            if (existingSkill) {
+              existingSkill.skillName = foundSkill.skillName;
+            } else {
+              this.skillOptions.push(foundSkill);
+            }
+          }
+        });
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error fetching skills:', error);
+      }
+    });
+  }
+  private newlyAddedSkills: Set<number> = new Set();
+  getRelevantSkillObject(skillID: any, index: number): any {
+    if (!skillID) {
+      return null;
+    }
+    let skill = this.skillOptions.find((s: any) => s.skillID === skillID);
+    
+    if (!skill || !skill.skillName) {
+      const cachedSkills = this.skillCacheService.getCachedSkills();
+      const cachedSkill = cachedSkills.find((s: any) => s.skillID === skillID);
+      if (cachedSkill && cachedSkill.skillName) {
+        if (!skill) {
+          skill = cachedSkill;
+          this.skillOptions.push(cachedSkill);
+        } else {
+          skill.skillName = cachedSkill.skillName;
+        }
+      }
+    }
+    if (skill) {
+      if (this.newlyAddedSkills.has(skillID)) {
+        const newObj = { skillID: skill.skillID, skillName: skill.skillName };
+        setTimeout(() => {
+          this.newlyAddedSkills.delete(skillID);
+        }, 500);
+        return newObj;
+      }
+      return skill;
+    }
+    const skillName = this.getRelevantSkillName(skillID);
+    if (skillName) {
+      const skillObj = { skillID: skillID, skillName: skillName };
+      
+      if (!this.skillOptions.find((s: any) => s.skillID === skillID)) {
+        this.skillOptions.push(skillObj);
+      }
+      return skillObj;
+    }
+    return skillID;
   }
   addInterviewRoundArray(data: any, isRequired: any) {
     this.interviewRoundFromArray.push(
@@ -2473,7 +2705,8 @@ export class PostJobComponent implements OnInit {
   }
   sortBotInterviewRoundArray() {
     let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving');
-    const psID = defaultSkills.find((x: any) => x.skillName == 'Problem Solving').skillID;
+    const problemSolvingSkill = defaultSkills.find((x: any) => x.skillName == 'Problem Solving');
+    const psID = problemSolvingSkill?.skillID;
     const sortedArray = this.botInterviewRoundFromArray.controls
       .map((control) => control as FormGroup)
       .sort((a: FormGroup, b: FormGroup) => {
@@ -2483,8 +2716,8 @@ export class PostJobComponent implements OnInit {
         const skillID_B = b.get('skillID')?.value;
         if (isRequired_A && !isRequired_B) return -1;
         if (!isRequired_A && isRequired_B) return 1;
-        if (skillID_A === psID) return 1;
-        if (skillID_B === psID) return -1;
+        if (psID && skillID_A === psID) return 1;
+        if (psID && skillID_B === psID) return -1;
         return 0;
       });
     this.botInterviewRoundFromArray.clear();
@@ -3020,6 +3253,70 @@ export class PostJobComponent implements OnInit {
             }
           );
         }
+        
+        if (existingRound?.interviewType === 2 && existingRound?.interviewingType === 'Non-Technical' && existingRound?.relevantSkillsForRound?.length > 0) {
+          this.relevantSkillsForRoundArray.clear();
+          const skillsToFetch: any[] = [];
+          existingRound.relevantSkillsForRound.forEach(
+            (skill: any) => {
+              this.relevantSkillsForRoundArray.push(this.createRelevantSkillRow({
+                skillID: skill.skillID,
+                requiredExperience: skill.requiredExperience
+              }));
+              
+              if (skill.skillID) {
+                const existingSkill = this.skillOptions.find((s: any) => s.skillID === skill.skillID);
+                
+                // First, check if skillName is provided in the API response
+                if (skill.skillName) {
+                  const skillObject = {
+                    skillID: skill.skillID,
+                    skillName: skill.skillName
+                  };
+                  
+                  // Add to cache
+                  this.skillCacheService.addSkillToCache(skillObject);
+                  
+                  // Update or add to skillOptions
+                  if (existingSkill) {
+                    existingSkill.skillName = skill.skillName;
+                  } else {
+                    this.skillOptions.push(skillObject);
+                  }
+                } else if (!existingSkill || !existingSkill.skillName) {
+                  // Fallback: check cache if skillName not in API response
+                  const cachedSkills = this.skillCacheService.getCachedSkills();
+                  const cachedSkill = cachedSkills.find((s: any) => s.skillID === skill.skillID);
+                  if (cachedSkill && cachedSkill.skillName) {
+                    if (!existingSkill) {
+                      this.skillOptions.push(cachedSkill);
+                    } else {
+                      existingSkill.skillName = cachedSkill.skillName;
+                    }
+                  } else {
+                    // If not found, add empty and fetch
+                    if (!existingSkill) {
+                      this.skillOptions.push({
+                        skillID: skill.skillID,
+                        skillName: '' 
+                      });
+                    }
+                    
+                    skillsToFetch.push(skill.skillID);
+                  }
+                }
+              }
+            }
+          );
+          
+          if (skillsToFetch.length > 0) {
+            this.fetchMissingSkillNames(skillsToFetch);
+          }
+          
+          setTimeout(() => {
+            this.cdr.detectChanges();
+          }, 0);
+        }
         this.populateFormForEdit(selectedFormGroup, selectedData);
         if (existingRound) {
           setTimeout(() => {
@@ -3467,7 +3764,6 @@ export class PostJobComponent implements OnInit {
     this.payScalePeriods = this.jobPostService.getPayScalePeriodMasterData();
     this.joiningPeriods = this.jobPostService.getJoiningPeriodMasterData();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
-    // Skills are now loaded by hb-skill-dropdown component
     this.allSkills = [];
     this.interviewTypes = this.jobPostService.getInterviewTypesMasterData();
     this.interviewingTypes =
@@ -3563,9 +3859,6 @@ export class PostJobComponent implements OnInit {
           });
         }
         if (jobData.expiryDate) {
-          console.log('Setting expiry date:', jobData.expiryDate);
-          console.log('Date type:', typeof jobData.expiryDate);
-          console.log('Date string:', jobData.expiryDate.toString());
           let expiryDate: Date;
           if (jobData.expiryDate instanceof Date) {
             expiryDate = jobData.expiryDate;
@@ -3573,41 +3866,27 @@ export class PostJobComponent implements OnInit {
             expiryDate = new Date(jobData.expiryDate);
           }
           if (isNaN(expiryDate.getTime())) {
-            console.log('Invalid date format, using default');
             expiryDate = new Date();
             expiryDate.setDate(expiryDate.getDate() + 30);
           }
           if (expiryDate < this.minDate) {
-            console.log('Date is before minimum date, using minimum date');
             expiryDate = new Date(this.minDate);
           }
           setTimeout(() => {
             const expiryControl = this.jobPostFormGroup.get('expiryDate');
-            console.log('Expiry control before setting:', expiryControl?.value);
-            console.log('Control valid:', expiryControl?.valid);
-            console.log('Control errors:', expiryControl?.errors);
-            console.log('Min date:', this.minDate);
-            console.log('Final expiry date:', expiryDate);
             expiryControl?.setValue(expiryDate);
-            console.log('Expiry date set in form:', expiryControl?.value);
-            console.log('Form expiry date:', this.jobPostFormGroup.get('expiryDate')?.value);
             expiryControl?.markAsTouched();
             expiryControl?.updateValueAndValidity();
             this.cdr.detectChanges();
           }, 500);
-        } else {
-          console.log('No expiry date to set');
         }
         if (jobData.requiredSkills && jobData.requiredSkills.length > 0) {
-          console.log('Mapping required skills:', jobData.requiredSkills);
           this.mapSkillsToForm(jobData.requiredSkills, 'required');
         }
         if (jobData.desiredSkills && jobData.desiredSkills.length > 0) {
-          console.log('Mapping desired skills:', jobData.desiredSkills);
           this.mapSkillsToForm(jobData.desiredSkills, 'desired');
         }
         if (jobData.jobPostLocations && jobData.jobPostLocations.length > 0) {
-          console.log('Mapping locations:', jobData.jobPostLocations);
           setTimeout(() => {
             this.mapLocationsToForm(jobData.jobPostLocations);
           }, 100);
@@ -3620,10 +3899,8 @@ export class PostJobComponent implements OnInit {
   }
   private mapSkillsToForm(skills: any[], type: 'required' | 'desired'): void {
     if (!skills || skills.length === 0) {
-      console.log(`No ${type} skills to map`);
       return;
     }
-    console.log(`Mapping ${type} skills:`, skills);
     skills.forEach(skill => {
       if (skill.skillID && skill.skillName) {
         const existingSkill = this.skillOptions.find((s: any) => s.skillID === skill.skillID);
@@ -3640,25 +3917,19 @@ export class PostJobComponent implements OnInit {
       skillName: skill.skillName || '',
       experience: skill.yearsOfExperience || 0
     }));
-    console.log(`Converted skills for mapping:`, skillsForMapping);
     const skillRows = this.mapISkillsToSkillRows(skillsForMapping);
-    console.log(`Generated skill rows:`, skillRows);
     if (type === 'required') {
       this.reqSkillSelectionList = skillRows;
-      console.log('Set reqSkillSelectionList:', this.reqSkillSelectionList);
     } else {
       this.desSkillSelectionList = skillRows;
-      console.log('Set desSkillSelectionList:', this.desSkillSelectionList);
     }
   }
   private mapLocationsToForm(locations: any[]): void {
     if (locations && locations.length > 0) {
-      console.log('Processing locations for form:', locations);
       this.locations = [];
       this.companyLocations = [];
       this.jobPostLocations = [];
-      locations.forEach((location, index) => {
-        console.log(`Processing location ${index + 1}:`, location);
+      locations.forEach((location) => {
         const newFormControlData: any = {
           country: new FormControl<number | null>(location.countryID || 0),
           state: new FormControl<number | null>(location.stateID || 0),
@@ -3669,14 +3940,10 @@ export class PostJobComponent implements OnInit {
           stateOptions: this.masterData?.states ?? [],
           cityOptions: this.masterData?.cities ?? [],
         };
-        console.log(`Created form control data for location ${index + 1}:`, newFormControlData);
         this.locations.push(newFormControlData);
         this.companyLocations.push(location);
         this.jobPostLocations.push(location);
       });
-      console.log('Final locations array:', this.locations);
-      console.log('Final companyLocations array:', this.companyLocations);
-      console.log('Final jobPostLocations array:', this.jobPostLocations);
     }
   }
   private mapQualificationsToForm(qualificationId: number, specializationId: number): void {
@@ -4962,16 +5229,22 @@ export class PostJobComponent implements OnInit {
   onChangeInterviewRound(event: any) {
     if (this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical') {
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
-      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.addValidators([ Validators.required, Validators.maxLength(5) ])
-      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
-    } else if (this.jobPostInterviewFormGroup.get('interviewType')?.value === 2 && this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical') {
-      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
-      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.updateValueAndValidity();
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.addValidators([ Validators.maxLength(5) ])
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.updateValueAndValidity();
+    } else if (this.jobPostInterviewFormGroup.get('interviewType')?.value === 2 && this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical') {
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.updateValueAndValidity();
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.updateValueAndValidity();
     } else {
       this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.updateValueAndValidity();
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.addValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.updateValueAndValidity();
     }
     if (event.value !== 'Technical') {
       this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
@@ -5616,16 +5889,29 @@ export class PostJobComponent implements OnInit {
       this.addNewSkill('required', event.label, i);
     } else {
       if (event && event.skillID !== undefined) {
-        this.reqSkillSelectionList[ i ].skillID = event;
-        if (this.reqSkillSelectionList[ i ].selectionOrder === undefined) {
-          this.reqSkillSelectionList[ i ].selectionOrder = ++this.globalSkillSelectionOrder;
-        }
+        this.reqSkillSelectionList = this.reqSkillSelectionList.map((skill, idx) => {
+          if (idx === i) {
+            return {
+              ...skill,
+              skillID: event,
+              selectionOrder: skill.selectionOrder === undefined ? ++this.globalSkillSelectionOrder : skill.selectionOrder
+            };
+          }
+          return skill;
+        });
       } else {
         const found = this.skillOptions.find((s: any) => s.skillID === event);
-        this.reqSkillSelectionList[ i ].skillID = found || event;
-        if (this.reqSkillSelectionList[ i ].selectionOrder === undefined) {
-          this.reqSkillSelectionList[ i ].selectionOrder = ++this.globalSkillSelectionOrder;
-        }
+        const skillToSet = found || event;
+        this.reqSkillSelectionList = this.reqSkillSelectionList.map((skill, idx) => {
+          if (idx === i) {
+            return {
+              ...skill,
+              skillID: skillToSet,
+              selectionOrder: skill.selectionOrder === undefined ? ++this.globalSkillSelectionOrder : skill.selectionOrder
+            };
+          }
+          return skill;
+        });
       }
       if (this.checkurl === 'clone-jobs' && this.reqSkillSelectionList[ i ].skillID) {
         this.addSkillToExistingRoundsForType2(this.reqSkillSelectionList[ i ], true);
@@ -5671,16 +5957,29 @@ export class PostJobComponent implements OnInit {
       this.addNewSkill('desired', event.label, i);
     } else {
       if (event && event.skillID !== undefined) {
-        this.desSkillSelectionList[ i ].skillID = event;
-        if (this.desSkillSelectionList[ i ].selectionOrder === undefined) {
-          this.desSkillSelectionList[ i ].selectionOrder = ++this.globalSkillSelectionOrder;
-        }
+        this.desSkillSelectionList = this.desSkillSelectionList.map((skill, idx) => {
+          if (idx === i) {
+            return {
+              ...skill,
+              skillID: event,
+              selectionOrder: skill.selectionOrder === undefined ? ++this.globalSkillSelectionOrder : skill.selectionOrder
+            };
+          }
+          return skill;
+        });
       } else {
         const found = this.skillOptions.find((s: any) => s.skillID === event);
-        this.desSkillSelectionList[ i ].skillID = found || event;
-        if (this.desSkillSelectionList[ i ].selectionOrder === undefined) {
-          this.desSkillSelectionList[ i ].selectionOrder = ++this.globalSkillSelectionOrder;
-        }
+        const skillToSet = found || event;
+        this.desSkillSelectionList = this.desSkillSelectionList.map((skill, idx) => {
+          if (idx === i) {
+            return {
+              ...skill,
+              skillID: skillToSet,
+              selectionOrder: skill.selectionOrder === undefined ? ++this.globalSkillSelectionOrder : skill.selectionOrder
+            };
+          }
+          return skill;
+        });
       }
       if (this.checkurl === 'clone-jobs' && this.desSkillSelectionList[ i ].skillID) {
         this.addSkillToExistingRoundsForType2(this.desSkillSelectionList[ i ], false);

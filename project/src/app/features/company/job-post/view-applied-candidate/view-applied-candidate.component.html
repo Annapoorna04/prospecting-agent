@@ -89,8 +89,8 @@
         <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
           <span class="excel-export-text">Export candidate list</span>
         </button>
-        <button pButton type="submit" [disabled]="isJobExpired" class="upload-resume-btn"
-          (click)="onUploadResumeClick()">
+        <button pButton type="submit" [disabled]="isJobExpired || (jobData?.status?.toUpperCase() === 'CLOSED')"
+          class="upload-resume-btn" (click)="onUploadResumeClick()">
           <span class="upload-resume-text">Upload Resume</span>
         </button>
         <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="onFileSelected($event)">
@@ -173,7 +173,8 @@
                 <!-- Reinitiate Coding Test Button - show only for Coding Test interviews with pending/noshow/interviewscheduled status -->
                 <button
                   *ngIf="isCodingTest(appliedListData) && ['pending', 'noshow', 'interviewscheduled'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
-                  class="schedule-bot-interview-btn" (click)="reinitiateCodingTest(appliedListData.interviewScheduleID)">
+                  class="schedule-bot-interview-btn"
+                  (click)="reinitiateCodingTest(appliedListData.interviewScheduleID)">
                   <span class="schedule-bot-interview-text">Reinitiate Coding Test</span>
                 </button>
 
@@ -462,7 +463,8 @@
     Coding test is re-triggered for this candidate. The link will be valid for next 72 hours.
   </div>
   <ng-template pTemplate="footer">
-    <button pButton class="p-button-primary" type="button" label="Okay" (click)="onRescheduleCodingTestInterview()"></button>
+    <button pButton class="p-button-primary" type="button" label="Okay"
+      (click)="onRescheduleCodingTestInterview()"></button>
   </ng-template>
 </p-dialog>
 }

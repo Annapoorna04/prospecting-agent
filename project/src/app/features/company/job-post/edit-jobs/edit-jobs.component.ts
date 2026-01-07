@@ -1298,6 +1298,17 @@ export class EditJobsComponent implements OnInit {
         const relevantSkillsData = JSON.parse(
           JSON.stringify(this.relevantSkillsForRoundArray.value)
         );
+        // Add skillName to each skill object for proper display
+        if (relevantSkillsData && relevantSkillsData.length > 0) {
+          relevantSkillsData.forEach((skill: any) => {
+            if (skill.skillID && !skill.skillName) {
+              const skillOption = this.skillOptions.find((s: any) => s.skillID === skill.skillID);
+              if (skillOption) {
+                skill.skillName = skillOption.skillName;
+              }
+            }
+          });
+        }
         data[ 'relevantSkillsForRound' ] = relevantSkillsData || [];
       }
       data.includeExternalInterviewer = this.ExternalInterviewer;
@@ -1395,7 +1406,19 @@ export class EditJobsComponent implements OnInit {
             (val: any) => this.applyMonthsToYearAndMonths(val.intRelExp * 12)
           );
         if (data.interviewType === 2 && data.interviewingType === 'Non-Technical') {
-          formObject.relevantSkillsForRound = data.relevantSkillsForRound || [];
+          // Ensure skillName is included in relevantSkillsForRound
+          const relevantSkillsData = data.relevantSkillsForRound || [];
+          if (relevantSkillsData.length > 0) {
+            relevantSkillsData.forEach((skill: any) => {
+              if (skill.skillID && !skill.skillName) {
+                const skillOption = this.skillOptions.find((s: any) => s.skillID === skill.skillID);
+                if (skillOption) {
+                  skill.skillName = skillOption.skillName;
+                }
+              }
+            });
+          }
+          formObject.relevantSkillsForRound = relevantSkillsData;
         }
         formObject.includeExternalInterviewer = this.ExternalInterviewer;
         formObject.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
@@ -4095,6 +4118,13 @@ export class EditJobsComponent implements OnInit {
         }
         if (selectedData.relevantSkillsForRound && selectedData.relevantSkillsForRound.length > 0) {
           selectedData.relevantSkillsForRound.forEach((skill: any) => {
+            // Ensure skillName is included when loading existing data
+            if (skill.skillID && !skill.skillName) {
+              const skillOption = this.skillOptions.find((s: any) => s.skillID === skill.skillID);
+              if (skillOption) {
+                skill.skillName = skillOption.skillName;
+              }
+            }
             this.relevantSkillsForRoundArray.push(this.createRelevantSkillRow(skill));
           });
         } else {
@@ -4476,7 +4506,7 @@ export class EditJobsComponent implements OnInit {
     });
     return formGroup;
   }
-  getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any, relevantSkillsForRound?: any, interviewingType?: any) {
+  getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any, relevantSkillsForRound?: any, interviewingType?: any, interviewRoundSkills?: any) {
     if (interviewType == 1 || interviewType == 4) {
       return '';
     }
@@ -4484,22 +4514,41 @@ export class EditJobsComponent implements OnInit {
     if (interviewType === 2 && interviewingType === 'Non-Technical' && relevantSkillsForRound?.length > 0) {
       relevantSkillsForRound.forEach((skill: any) => {
         if (skill.skillID && skill.requiredExperience) {
-          let skillName =
-            this.skillOptions.find((c: any) => c.skillID === skill.skillID)
+          // First try to use skillName from the skill object itself (saved data)
+          let skillName = skill.skillName;
+          // Fallback to looking up from skillOptions if skillName not found
+          if (!skillName) {
+            skillName = this.skillOptions.find((c: any) => c.skillID === skill.skillID)
               ?.skillName ?? '';
-          temp.push(`${skillName} (${skill.requiredExperience} yrs)`);
+          }
+          if (skillName) {
+            temp.push(`${skillName} (${skill.requiredExperience} yrs)`);
+          } else {
+            // If still no name found, at least show the years
+            temp.push(`(${skill.requiredExperience} yrs)`);
+          }
         }
       });
     } else if (skills?.length > 0 && mandatory?.length > 0 && exp?.length > 0) {
-      skills.forEach((skill: any, index: number) => {
+      skills.forEach((skillID: any, index: number) => {
         if (
           mandatory[ index ] &&
           exp[ index ] != 'null yrs' &&
           exp[ index ] != 'undefined yrs'
         ) {
-          let skillName =
-            this.skillOptions.find((c: any) => c.skillID === skills[ index ])
+          // First try to get skill name from interviewRoundSkills array (which has skillName property)
+          let skillName = '';
+          if (interviewRoundSkills && interviewRoundSkills.length > 0) {
+            const skillDetail = interviewRoundSkills.find((s: any) => s.skillID === skillID);
+            if (skillDetail && skillDetail.skillName) {
+              skillName = skillDetail.skillName;
+            }
+          }
+          // Fallback to looking up from skillOptions if skillName not found
+          if (!skillName) {
+            skillName = this.skillOptions.find((c: any) => c.skillID === skillID)
               ?.skillName ?? '';
+          }
           let experienceWithYrAndMonth: string;
           if (interviewType === 2 && typeof exp[ index ] === 'number') {
             experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[ index ] * 12);
@@ -4517,16 +4566,21 @@ export class EditJobsComponent implements OnInit {
   onChangeInterviewRound(event: any) {
     if (this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical') {
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
-      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.addValidators([ Validators.required, Validators.maxLength(5) ])
-      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
-    } else if (this.jobPostInterviewFormGroup.get('interviewType')?.value === 2 && this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical') {
-      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
-      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.updateValueAndValidity();
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.updateValueAndValidity();
+    } else if (this.jobPostInterviewFormGroup.get('interviewType')?.value === 2 && this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical') {
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.updateValueAndValidity();
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.updateValueAndValidity();
     } else {
       this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.updateValueAndValidity();
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.addValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.updateValueAndValidity();
     }
     if (event.value !== 'Technical') {
       this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
@@ -5145,7 +5199,8 @@ export class EditJobsComponent implements OnInit {
   createRelevantSkillRow(data?: any) {
     return new FormGroup({
       skillID: new FormControl(data?.skillID ?? null),
-      requiredExperience: new FormControl(data?.requiredExperience ?? null)
+      requiredExperience: new FormControl(data?.requiredExperience ?? null),
+      skillName: new FormControl(data?.skillName ?? null) // Store skillName for display purposes
     });
   }
   addRelevantSkillRow() {
@@ -5190,12 +5245,23 @@ export class EditJobsComponent implements OnInit {
       this.addNewSkillForRelevantSkills(event.label, index);
     } else {
       const skillId = event?.skillID || event;
+      const skillName = event?.skillName || (typeof event === 'object' ? event?.label : null);
       if (skillId) {
         const isDuplicate = this.relevantSkillsForRoundArray.controls.some((control, i) =>
           i !== index && control.get('skillID')?.value === skillId
         );
         if (!isDuplicate) {
           this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(skillId);
+          // Also store skillName if available
+          if (skillName) {
+            this.relevantSkillsForRoundArray.controls[ index ].get('skillName')?.setValue(skillName);
+          } else {
+            // Try to find skillName from skillOptions
+            const skill = this.skillOptions.find((s: any) => s.skillID === skillId);
+            if (skill) {
+              this.relevantSkillsForRoundArray.controls[ index ].get('skillName')?.setValue(skill.skillName);
+            }
+          }
         }
       }
     }
@@ -5214,6 +5280,7 @@ export class EditJobsComponent implements OnInit {
         );
         if (existingSkill) {
           this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(existingSkill.skillID);
+          this.relevantSkillsForRoundArray.controls[ index ].get('skillName')?.setValue(existingSkill.skillName);
         }
         return resolve();
       }
@@ -5232,6 +5299,7 @@ export class EditJobsComponent implements OnInit {
             };
             this.skillOptions.push(tempSkill);
             this.relevantSkillsForRoundArray.controls[ index ].get('skillID')?.setValue(tempSkill.skillID);
+            this.relevantSkillsForRoundArray.controls[ index ].get('skillName')?.setValue(tempSkill.skillName);
             this.loadingService.hideLoading();
             resolve();
           } else {
@@ -5262,13 +5330,24 @@ export class EditJobsComponent implements OnInit {
       const skillID = control.get('skillID')?.value;
       const requiredExperience = control.get('requiredExperience')?.value;
       if (skillID && requiredExperience) {
-        const skill = this.skillOptions.find((s: any) => s.skillID === skillID);
-        if (skill) {
-          selectedSkills.push({
-            skillName: skill.skillName,
-            requiredExperience: requiredExperience
-          });
+        // First try to get skillName from the form control (stored when skill is selected)
+        let skillName = control.get('skillName')?.value;
+        
+        // If not found in form control, try to find in skillOptions
+        if (!skillName) {
+          const skill = this.skillOptions.find((s: any) => s.skillID === skillID);
+          skillName = skill?.skillName;
         }
+        
+        // If still no name found, use a placeholder
+        if (!skillName) {
+          skillName = `Skill ${skillID}`;
+        }
+        
+        selectedSkills.push({
+          skillName: skillName,
+          requiredExperience: requiredExperience
+        });
       }
     });
     return selectedSkills;
