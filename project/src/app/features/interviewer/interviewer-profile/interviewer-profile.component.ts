@@ -1986,6 +1986,16 @@ export class InterviewerProfileComponent implements OnInit {
     this.paymentService.sucessIdVerificationPayment(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
+          this.user.isIDVerified = true;
+          let userDetailObject = {
+            ...this.loginData,
+            user: {
+              ...this.loginData.user,
+              isIDVerified: true
+            }
+          };
+          localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+          this.loginData = userDetailObject;
           setTimeout(() => {
             this.toastService.add({
               severity: 'success',
