@@ -604,15 +604,17 @@
 }
 
 ::ng-deep .message-text {
-  margin-bottom: 1.5rem;
-  font-size: 1rem;
-  color: #333;
+  color: #333 !important;
+  font-size: 16px !important;
+  padding: 18px !important;
+  margin: 0 !important;
+  font-family: 'Poppins' !important;
 }
 
 ::ng-deep .button-group {
   display: flex;
-  justify-content: left;
-  gap: 1rem;
+  justify-content: space-between;
+  padding: 15px;
 }
 
 ::ng-deep .pay-now-btn {

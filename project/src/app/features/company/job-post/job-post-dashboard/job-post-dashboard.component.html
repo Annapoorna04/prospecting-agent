@@ -114,9 +114,9 @@
                         <div style="width: 100%; display: flex; justify-content: flex-end;">
                            <button type="button" class="btn btn-outline-success" style="width: 130px;"
                               (click)="onJobTitleClick(data)">View details</button>
-                           <ng-container *ngIf="data?.menuItemList?.length > 0">
+                           <ng-container *ngIf="data?.hasJobPostingAccess && data?.menuItemList?.length > 0">
                               <div (click)="menu.toggle($event)" style="cursor: pointer; margin-top: 4px;">
-                                 <span class="material-symbols-outlined">more_vert</span>
+                                 <img src="assets/images-v2/3dots.svg" alt="Menu" style="width: 20px; height: 16px;" />
                               </div>
                               <p-menu #menu [model]="data?.menuItemList" [popup]="true">
                                  <ng-template pTemplate="item" let-item>
@@ -130,6 +130,10 @@
                                  </ng-template>
                               </p-menu>
                            </ng-container>
+                           <div *ngIf="!data?.hasJobPostingAccess || !data?.menuItemList?.length"
+                              (click)="onMenuClick($event, data)" style="cursor: pointer; margin-top: 4px;">
+                              <img src="assets/images-v2/3dots.svg" alt="Menu" style="width: 20px; height: 16px;" />
+                           </div>
                         </div>
                      </div>
                   </div>
@@ -206,7 +210,8 @@
                         <ng-container *ngIf="showDropdown">
                            <app-custom-dropdown [options]="selectedDate" [optionLabel]="'label'" [optionValue]="'label'"
                               [selectedOption]="selectDate" (selectionChange)="onChangeSelectDate($event)"
-                              [placeholder]="'Select Date'" [showCheckmark]="true" [searchable]="false" class="select-date-dropdown">
+                              [placeholder]="'Select Date'" [showCheckmark]="true" [searchable]="false"
+                              class="select-date-dropdown">
                            </app-custom-dropdown>
                         </ng-container>
                      </div>
