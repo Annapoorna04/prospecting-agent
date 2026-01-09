@@ -59,6 +59,8 @@
                                                 </button>
                                             </div>
 
+                                           
+
                                             <div class="profile-info">
                                                 <div class="info-item">
                                                     <span class="material-symbols-outlined info-icon">mail</span>
@@ -87,6 +89,15 @@
                                                     <span class="info-text">{{ userDetails.overallExperience }}+
                                                         years</span>
                                                 </div>
+                                            </div>
+                                            <div class="verification-status">
+                                                <div class="verified-badge" *ngIf="user?.isIDVerified">
+                                                    <img src="/assets/images-v2/Verified_Check.svg" alt="Verified" class="verified-icon" />
+                                                    <span class="verified-text">Verified account</span>
+                                                </div>
+                                                <button class="verify-button" *ngIf="!user?.isIDVerified" (click)="verifyProfile()">
+                                                    Verify your account
+                                                </button>
                                             </div>
                                         </div>
                                     </div>

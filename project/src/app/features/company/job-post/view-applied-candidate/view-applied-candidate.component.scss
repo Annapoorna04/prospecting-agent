@@ -1531,6 +1531,17 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+
+  &:disabled {
+    border: 1px solid #CCCCCC;
+    background: #F5F5F5;
+    cursor: not-allowed;
+
+    .upload-resume-text {
+      color: #999999;
+      -webkit-text-stroke-color: #CCCCCC;
+    }
+  }
 }
 
 .upload-resume-text {
@@ -2940,6 +2951,255 @@
   line-height: 20px;
   margin-bottom: 0rem;
   margin-top: 0.2rem;
+}
+
+// Match Analysis Styles
+.match-analysis-title {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  margin-bottom: 1rem;
+  margin-top: 0.2rem;
+}
+
+.match-analysis-container {
+  background: #F9FAFB;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 0.5rem;
+  border: 1px solid #E5E7EB;
+}
+
+.match-overall-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.match-overall-percentage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.match-percentage-value {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 48px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 56px;
+  transition: color 0.2s ease;
+
+  &.match-percentage-high {
+    color: #22BD52;
+  }
+
+  &.match-percentage-medium {
+    color: #F59E0B;
+  }
+
+  &.match-percentage-low {
+    color: #DC2626;
+  }
+}
+
+.match-percentage-label {
+  color: var(--Gray-600, #475467);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.match-breakdown-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #E5E7EB;
+  justify-items: center;
+  align-items: start;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.match-breakdown-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.match-breakdown-label {
+  color: var(--Gray-600, #475467);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.match-breakdown-value {
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 28px;
+  transition: color 0.2s ease;
+}
+
+.match-breakdown-value.match-percentage-high {
+  color: #22BD52;
+}
+
+.match-breakdown-value.match-percentage-medium {
+  color: #F59E0B;
+}
+
+.match-breakdown-value.match-percentage-low {
+  color: #DC2626;
+}
+
+.match-skills-section {
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.match-skills-label {
+  color: var(--Gray-700, #344054);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+  margin-bottom: 8px;
+}
+
+.match-skills-label.missing-skills-label {
+  color: #DC2626;
+}
+
+.match-skills-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.match-skill-tag {
+  display: inline-flex;
+  padding: 4px 12px;
+  background: #ECFDF5;
+  border: 1px solid #D1FADF;
+  border-radius: 16px;
+  color: #027A48;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.match-skill-tag.missing-skill-tag {
+  background: #FEF3F2;
+  border: 1px solid #FEE4E2;
+  color: #B42318;
+}
+
+@media (max-width: 768px) {
+  .match-percentage-value {
+    font-size: 36px;
+    line-height: 44px;
+  }
+}
+
+// Work Permits Section Styles
+.work-permits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.work-permit-item-row {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.work-permit-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.work-permit-number {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.delete-work-permit-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #F3F4F6;
+  }
+
+  .delete-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .work-permit-item-row {
+    padding: 12px;
+  }
+
+  .work-permit-header-row {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
 }
 
 .skills-list {

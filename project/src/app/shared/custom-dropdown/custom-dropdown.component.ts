@@ -94,8 +94,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       }
     }
     if (changes[ 'selectedOption' ]) {
-      if (this.selectedObject && this.searchable && !this.userClearedField) {
-        this.searchText = this.selectedObject[ this.optionLabel ];
+      if (this.selectedObject && this.selectedObject !== null) {
+        this.userClearedField = false;
+        if (this.searchable) {
+          this.searchText = this.selectedObject[ this.optionLabel ];
+        }
       } else if (!this.selectedObject || this.selectedObject === null) {
         this.userClearedField = false;
       }

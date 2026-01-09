@@ -820,7 +820,7 @@
               <tr class="relevant-skills-table-row"
                 *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index" [formGroupName]="i">
                 <td class="table-cell">
-                  <hb-skill-dropdown [selectedOption]="skillRow.get('skillID')?.value" 
+                  <hb-skill-dropdown [selectedOption]="getRelevantSkillObject(skillRow.get('skillID')?.value, i)" 
                     [skillName]="getRelevantSkillName(skillRow.get('skillID')?.value)"
                     [placeholder]="'Select Skill'"
                     [allowAddNew]="true" [createdBy]="loginData?.email || ''" [error]="hasDuplicateRelevantSkill(i)"
@@ -961,7 +961,12 @@
               <ng-container *ngFor="let data of interviewRoundFromArray.controls; let pointIndex = index">
                 <tr [formGroupName]="pointIndex">
                   <td style="padding: 10px;">
-                    {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async}}
+                    <ng-container *ngIf="interviewRoundFromArray.value[pointIndex].skillName; else skillNameFromPipe">
+                      {{interviewRoundFromArray.value[pointIndex].skillName}}
+                    </ng-container>
+                    <ng-template #skillNameFromPipe>
+                      {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async}}
+                    </ng-template>
                   </td>
                   <td style="padding: 10px;">
                     {{ applyMonthsToYearAndMonths(interviewRoundFromArray.value[pointIndex].candRelExperience) }}

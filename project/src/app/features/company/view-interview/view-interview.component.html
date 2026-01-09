@@ -7,6 +7,18 @@
     <div class="candidate-title-flex">
       <span class="candidate-title-figma">{{ candidateDetails.name }}</span>
     </div>
+    <div class="timeline-actions">
+      <button class="share-timeline-btn" (click)="showShareTimelineModal = true" 
+              [title]="'Share Interview Timeline PDF'">
+        <img src="assets/images-v2/share-04.svg" alt="Share" class="share-icon" />
+        <span>Share Timeline PDF</span>
+      </button>
+      <button class="download-timeline-btn" (click)="downloadInterviewTimelinePDF()" [disabled]="isDownloadingPDF" 
+              [title]="isDownloadingPDF ? 'Generating PDF...' : 'Download Interview Timeline as PDF'">
+        <img src="assets/images-v2/Download_Resume.svg" alt="Download" class="download-icon" />
+        <span>{{ isDownloadingPDF ? 'Generating...' : 'Download Timeline PDF' }}</span>
+      </button>
+    </div>
   </div>
 
   <!-- Main Content Container -->
@@ -1247,4 +1259,54 @@
     <button pButton type="button" label="Copy/Send Link" style="background-color: #1ba80f;"
       (click)="copyLinkOnly()"></button>
   </ng-template>
+</p-dialog>
+
+<!-- Share Interview Timeline PDF Modal -->
+<p-dialog [(visible)]="showShareTimelineModal" [modal]="true" [style]="{width: '600px'}" [baseZIndex]="10000"
+  [draggable]="false" [resizable]="false" [closable]="true" [header]="''" [styleClass]="'share-timeline-modal'">
+  <div class="share-timeline-content">
+    <button class="close-modal-btn" (click)="showShareTimelineModal = false">
+      <img src="assets/images-v2/x-close.svg" alt="Close" />
+    </button>
+
+    <div class="share-header">
+      <h3 class="share-title">Share Interview Timeline</h3>
+      <p class="share-subtitle">Share the interview timeline PDF with your team</p>
+    </div>
+
+    <div class="separator-line"></div>
+
+    <div class="candidate-info-section">
+      <div class="candidate-info-row">
+        <span class="candidate-info-label">Candidate:</span>
+        <span class="candidate-info-value">{{ candidateDetails?.name || 'N/A' }}</span>
+      </div>
+      <div class="candidate-info-row">
+        <span class="candidate-info-label">Job Post:</span>
+        <span class="candidate-info-value">{{ jobDetails?.title || 'N/A' }}</span>
+      </div>
+    </div>
+
+    <div class="shareable-link-section">
+      <div class="link-content-box">
+        <div class="link-text-content">
+          <h4 class="link-title">Invite people to view timeline via a sharable link</h4>
+          <p class="link-description">Anyone with the link can view</p>
+        </div>
+        <button class="copy-link-btn" (click)="copyTimelineLink()">
+          <img src="assets/images-v2/safearea.svg" alt="Safe Area" class="chain-icon" />
+          Copy link
+        </button>
+      </div>
+    </div>
+
+    <div class="email-sharing-section">
+      <h4 class="email-title">Send timeline PDF via email id</h4>
+      <div class="email-input-container">
+        <input type="email" class="email-input" placeholder="Enter email address" [(ngModel)]="shareTimelineEmail"
+          (keyup.enter)="sendTimelineEmail()" />
+        <button class="send-btn" (click)="sendTimelineEmail()">Send</button>
+      </div>
+    </div>
+  </div>
 </p-dialog>

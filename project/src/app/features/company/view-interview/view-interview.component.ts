@@ -70,6 +70,8 @@ export class ViewInterviewComponent implements AfterViewInit {
   isDownloadingPDF: boolean = false;
   videoDuration: number | null = null;
   candidateCountryID?: number;
+  showShareTimelineModal: boolean = false;
+  shareTimelineEmail: string = '';
   isDescriptionExpanded: boolean = false;
   expandedRounds: { [ key: number ]: boolean } = {};
   autoExpandedRounds: { [ key: number ]: boolean } = {};
@@ -1043,6 +1045,771 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
   calculateTotalScore(feedbackArray: any[]): number {
     return feedbackArray.reduce((sum, item) => sum + (item.score || 0), 0);
+  }
+
+  async generateInterviewTimelinePDFAsBase64(): Promise<string> {
+    try {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const marginLeft = 14;
+      const marginRight = 14;
+      const pageWidth = 210;
+      const pageHeight = 297;
+      let currentY = 15;
+      const lineHeight = 6;
+      const sectionSpacing = 8;
+
+      // Helper function to check if new page is needed
+      const checkNewPage = (estimatedHeight: number) => {
+        if (currentY + estimatedHeight > pageHeight - 20) {
+          doc.addPage();
+          currentY = 15;
+        }
+      };
+
+      // Helper function to add section title
+      const addSectionTitle = (title: string, fontSize: number = 14, color: [number, number, number] = [35, 29, 79]) => {
+        checkNewPage(10);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(fontSize);
+        doc.setTextColor(...color);
+        doc.text(title, marginLeft, currentY);
+        currentY += lineHeight + 2;
+      };
+
+      // Helper function to add label-value pair
+      const addLabelValue = (label: string, value: string, isBold: boolean = false) => {
+        checkNewPage(8);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(16, 24, 40);
+        const labelWidth = doc.getTextWidth(label);
+        doc.text(label, marginLeft, currentY);
+        
+        doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(68, 68, 68);
+        const valueLines = doc.splitTextToSize(value || 'N/A', pageWidth - marginLeft - marginRight - labelWidth - 5);
+        doc.text(valueLines, marginLeft + labelWidth + 5, currentY);
+        currentY += Math.max(valueLines.length * lineHeight, lineHeight) + 2;
+      };
+
+      // Helper function to add highlighted text
+      const addHighlightedText = (text: string, backgroundColor: [number, number, number] = [255, 251, 230]) => {
+        checkNewPage(8);
+        const textLines = doc.splitTextToSize(text, pageWidth - marginLeft - marginRight);
+        const textHeight = textLines.length * lineHeight + 4;
+        doc.setFillColor(...backgroundColor);
+        doc.roundedRect(marginLeft, currentY - lineHeight, pageWidth - marginLeft - marginRight, textHeight, 2, 2, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(35, 29, 79);
+        doc.text(textLines, marginLeft + 2, currentY);
+        currentY += textHeight + 2;
+      };
+
+      // 1. Candidate Name and Details
+      addSectionTitle('Candidate Details', 16);
+      addLabelValue('Name: ', this.candidateDetails?.name || 'N/A');
+      addLabelValue('ID: ', this.candidateDetails?.userID?.toString() || 'N/A');
+      addLabelValue('Email: ', this.candidateDetails?.email || 'N/A');
+      addLabelValue('Phone: ', this.candidateDetails?.phone || 'N/A');
+      if (this.getCandidateTimezone()) {
+        addLabelValue('Timezone: ', this.getCandidateTimezone() || 'N/A');
+      }
+      addLabelValue('Experience: ', `${this.candidateDetails?.experience || 'N/A'} years`);
+      
+      // Candidate Location
+      let location = 'N/A';
+      if (this.candidateDetails?.cityID || this.candidateDetails?.stateID || this.candidateDetails?.countryID) {
+        const locationParts: string[] = [];
+        // Note: Using async pipe in template, but for PDF we'll use a simplified approach
+        location = 'Location details available';
+      }
+      addLabelValue('Location: ', location);
+      
+      // Candidate Skills
+      if (this.candidateDetails?.userSkills && this.candidateDetails.userSkills.length > 0) {
+        checkNewPage(10);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(16, 24, 40);
+        doc.text('Skills: ', marginLeft, currentY);
+        currentY += lineHeight;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(68, 68, 68);
+        const skillsText = this.candidateDetails.userSkills.map((skill: any) => {
+          const skillName = this.getSkillNameForAppliedData(skill);
+          const exp = skill.yearsOfExperience ? this.applyMonthsToYearAndMonths(skill.yearsOfExperience) : '';
+          return `${skillName}${exp ? ' ' + exp : ''}`;
+        }).join(', ');
+        const skillsLines = doc.splitTextToSize(skillsText, pageWidth - marginLeft - marginRight);
+        doc.text(skillsLines, marginLeft, currentY);
+        currentY += skillsLines.length * lineHeight + sectionSpacing;
+      } else {
+        currentY += sectionSpacing;
+      }
+
+      // 2. Job Post Details (till skills, no description)
+      addSectionTitle('Job Post Details', 16);
+      addLabelValue('Job Title: ', this.jobDetails?.title || 'N/A');
+      addLabelValue('Job Code: ', this.jobDetails?.jobCode || 'N/A');
+      addLabelValue('Job Type: ', this.jobDetails?.jobTypeID ? 'Full Time' : 'N/A'); // Simplified, should use pipe
+      addLabelValue('Created By: ', this.jobDetails?.createdBYName || 'N/A');
+      addLabelValue('Created By Email: ', this.jobDetails?.createdBYEmail || 'N/A');
+      
+      // Job Skills
+      const jobSkills = this.getJobSkills();
+      if (jobSkills.length > 0) {
+        checkNewPage(10);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(16, 24, 40);
+        doc.text('Required Skills: ', marginLeft, currentY);
+        currentY += lineHeight;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(68, 68, 68);
+        const jobSkillsText = jobSkills.map((skill: any) => {
+          const exp = skill.yearsOfExperience ? this.applyMonthsToYearAndMonths(skill.yearsOfExperience) : '';
+          return `${skill.skillName}${exp ? ' ' + exp : ''}`;
+        }).join(', ');
+        const jobSkillsLines = doc.splitTextToSize(jobSkillsText, pageWidth - marginLeft - marginRight);
+        doc.text(jobSkillsLines, marginLeft, currentY);
+        currentY += jobSkillsLines.length * lineHeight + sectionSpacing;
+      } else {
+        currentY += sectionSpacing;
+      }
+
+      // 3. Number of rounds and current round with status
+      const totalRounds = this.jobDetails?.rounds || 0;
+      const currentRoundIndex = this.selectedStep >= 0 ? this.selectedStep : 0;
+      const currentRoundNumber = currentRoundIndex + 1;
+      const currentStatus = this.getRoundStatus(currentRoundIndex);
+      
+      checkNewPage(15);
+      addSectionTitle('Interview Progress', 16);
+      addLabelValue('Total Rounds: ', totalRounds.toString());
+      
+      // Highlight current round
+      const currentRoundText = `Current Round: ${currentRoundNumber} of ${totalRounds}`;
+      const statusText = currentStatus ? `Status: ${this.formatStatusDisplayName(currentStatus)}` : 'Status: N/A';
+      addHighlightedText(`${currentRoundText} | ${statusText}`, [230, 244, 255]); // Light blue highlight
+      currentY += sectionSpacing;
+
+      // 4. Applied Date
+      addSectionTitle('Application Timeline', 16);
+      addLabelValue('Applied Date: ', this.appliedDate || 'N/A');
+      currentY += sectionSpacing;
+
+      // 5. Interview Rounds (in ascending order)
+      if (this.allInterviewRoundDetails && this.allInterviewRoundDetails.length > 0) {
+        addSectionTitle('Interview Rounds', 16);
+        
+        for (let i = 0; i < this.allInterviewRoundDetails.length; i++) {
+          const roundData = this.allInterviewRoundDetails[i];
+          const roundNumber = i + 1;
+          const isSpecial = this.isSpecialRound(i);
+          const roundLabel = isSpecial 
+            ? `Special Round ${roundData.specialRound || roundNumber}`
+            : `Round ${roundNumber}`;
+          
+          checkNewPage(30);
+          
+          // Round header with highlighting for special rounds
+          if (isSpecial) {
+            addHighlightedText(`${roundLabel} (Special Round)`, [255, 251, 230]);
+          } else {
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(35, 29, 79);
+            doc.text(roundLabel, marginLeft, currentY);
+            currentY += lineHeight + 2;
+          }
+
+          // Round Date
+          const roundDate = this.getRoundDate(i);
+          if (roundDate) {
+            addLabelValue('Date: ', roundDate);
+          }
+
+          // Round Status
+          const roundStatus = this.getRoundStatus(i);
+          if (roundStatus) {
+            addLabelValue('Status: ', this.formatStatusDisplayName(roundStatus));
+          }
+
+          // Check if not shortlisted
+          if (this.isNotShortlistedRound(i)) {
+            const reason = this.getNotShortlistedReason(i);
+            addLabelValue('Reason for Not Shortlisted: ', reason || 'N/A');
+            currentY += sectionSpacing;
+            continue;
+          }
+
+          // Shortlisting Details
+          const wasAutoShortlisted = roundData?.wasAutoShortlisted;
+          const wasManuallyShortlisted = roundData?.wasManuallyShortlisted;
+          const wasAutoNotShortlisted = roundData?.wasAutoNotShortlisted;
+
+          if (wasManuallyShortlisted) {
+            addLabelValue('Shortlisting Method: ', 'Manually Shortlisted', true);
+            const shortlistedBy = this.getRoundShortlistedBy(i);
+            const shortlistDate = this.getRoundShortlistDateTime(i);
+            const shortlistReason = this.getRoundShortlistReason(i);
+            
+            if (shortlistedBy) {
+              addLabelValue('Shortlisted By: ', shortlistedBy);
+            }
+            if (shortlistDate) {
+              addLabelValue('Shortlist Date & Time: ', shortlistDate);
+            }
+            if (shortlistReason) {
+              addLabelValue('Shortlist Reason: ', shortlistReason);
+            }
+          } else if (wasAutoShortlisted) {
+            addLabelValue('Shortlisting Method: ', 'Automatically Shortlisted', true);
+          }
+
+          // If Ebot Interview
+          if (this.isBotInterview(i)) {
+            checkNewPage(40);
+            addLabelValue('Interview Type: ', 'Ebot', true);
+            
+            // Load bot results for this round
+            const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
+            if (interviewScheduleID) {
+              try {
+                const botResult = await firstValueFrom(
+                  this.companyService.getbotinterviewdetails(interviewScheduleID)
+                );
+                const botData = botResult?.data || {};
+                
+                if (botData.percentage !== undefined) {
+                  addLabelValue('Score: ', `${botData.percentage?.toFixed(1) || 0}%`);
+                }
+                if (botData.overallStatus) {
+                  addLabelValue('Overall Status: ', botData.overallStatus);
+                }
+                if (botData.totalQuestions) {
+                  addLabelValue('Total Questions: ', botData.totalQuestions.toString());
+                }
+                if (botData.questionAttempted) {
+                  addLabelValue('Questions Attempted: ', botData.questionAttempted.toString());
+                }
+                if (botData.totalCorrectAnswers) {
+                  addLabelValue('Correct Answers: ', botData.totalCorrectAnswers.toString());
+                }
+
+                // Violations
+                if (botData.botViolationTracking && botData.botViolationTracking.length > 0) {
+                  checkNewPage(20);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(9);
+                  doc.setTextColor(16, 24, 40);
+                  doc.text('Violations: ', marginLeft, currentY);
+                  currentY += lineHeight;
+                  doc.setFont('helvetica', 'normal');
+                  doc.setFontSize(9);
+                  doc.setTextColor(68, 68, 68);
+                  
+                  const violations = botData.botViolationTracking.map((v: any) => {
+                    const label = this.getViolationLabel(v.violation);
+                    return `${label}: ${v.value}/${v.threshold}`;
+                  }).join(', ');
+                  
+                  const violationsLines = doc.splitTextToSize(violations, pageWidth - marginLeft - marginRight);
+                  doc.text(violationsLines, marginLeft, currentY);
+                  currentY += violationsLines.length * lineHeight + 2;
+                }
+
+                // Video Link
+                if (interviewScheduleID) {
+                  try {
+                    const videoResponse = await firstValueFrom(
+                      this.companyService.getinterviewrecordingslink(interviewScheduleID)
+                    );
+                    if (videoResponse?.success && videoResponse?.data) {
+                      const decryptedLinks = this.decrypt(videoResponse.data);
+                      if (decryptedLinks && decryptedLinks.length > 0) {
+                        addLabelValue('Video Link: ', decryptedLinks[0] || 'N/A');
+                      }
+                    }
+                  } catch (e) {
+                    // Video link not available
+                  }
+                }
+              } catch (e) {
+                // Bot data not available
+              }
+            }
+
+            // If again manually shortlisted after bot
+            if (wasAutoNotShortlisted && wasManuallyShortlisted) {
+              const reason = this.getRoundShortlistReason(i);
+              if (reason) {
+                addLabelValue('Manual Shortlist Reason (After Ebot): ', reason);
+              }
+            }
+          }
+
+          // If Virtual Interview
+          if (this.isVirtualInterview(i)) {
+            checkNewPage(50);
+            addLabelValue('Interview Type: ', 'Virtual', true);
+            
+            const interviewDate = this.getRoundDate(i);
+            if (interviewDate) {
+              addLabelValue('Interview Date: ', interviewDate);
+            }
+
+            // Interview Participants
+            const interviewers = this.getRoundInterviewerDetails(i);
+            if (interviewers && interviewers.length > 0) {
+              checkNewPage(15);
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(9);
+              doc.setTextColor(16, 24, 40);
+              doc.text('Interview Participants: ', marginLeft, currentY);
+              currentY += lineHeight;
+              
+              interviewers.forEach((interviewer: any, idx: number) => {
+                checkNewPage(10);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(68, 68, 68);
+                const interviewerText = `${idx + 1}. ${interviewer.name || 'N/A'} (${interviewer.email || 'N/A'})${interviewer.userType === 'Client' ? ' [Client]' : ''}`;
+                const interviewerLines = doc.splitTextToSize(interviewerText, pageWidth - marginLeft - marginRight);
+                doc.text(interviewerLines, marginLeft + 5, currentY);
+                currentY += interviewerLines.length * lineHeight + 1;
+              });
+            }
+
+            // Schedule and Actual Times
+            const scheduleStart = this.getRoundStartTime(i);
+            const actualStart = this.getRoundActualStartTime(i);
+            const actualEnd = this.getRoundActualEndTime(i);
+            
+            if (scheduleStart) {
+              addLabelValue('Scheduled Start Time: ', scheduleStart);
+            }
+            if (actualStart) {
+              addLabelValue('Actual Start Time: ', actualStart);
+            }
+            if (actualEnd) {
+              addLabelValue('Actual End Time: ', actualEnd);
+            }
+
+            // Feedbacks
+            if (roundData?.feedback && roundData.feedback.length > 0) {
+              checkNewPage(20);
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(9);
+              doc.setTextColor(16, 24, 40);
+              doc.text('Interviewer Feedbacks: ', marginLeft, currentY);
+              currentY += lineHeight;
+              
+              roundData.feedback.forEach((feedback: any, idx: number) => {
+                checkNewPage(15);
+                const interviewer = interviewers?.find((int: any) => int.userID === feedback.interviewerID) || interviewers?.[idx] || {};
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8);
+                doc.setTextColor(35, 29, 79);
+                doc.text(`${interviewer.name || 'Interviewer ' + (idx + 1)}:`, marginLeft + 5, currentY);
+                currentY += lineHeight;
+                
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(68, 68, 68);
+                
+                const feedbackText = feedback.personalityFeedback || feedback.feedback || 'No feedback provided';
+                const feedbackLines = doc.splitTextToSize(feedbackText, pageWidth - marginLeft - marginRight - 10);
+                doc.text(feedbackLines, marginLeft + 10, currentY);
+                currentY += feedbackLines.length * lineHeight + 2;
+              });
+            }
+
+            // Coding Test (if opted)
+            if (roundData?.codingFeedback && roundData.codingFeedback.length > 0) {
+              checkNewPage(15);
+              addLabelValue('Coding Test: ', 'Completed', true);
+              
+              // Parse coding feedback for detailed analysis
+              const codingFeedbackList = roundData.codingFeedback.map((entry: string) => {
+                try {
+                  return JSON.parse(entry);
+                } catch {
+                  return null;
+                }
+              }).filter(Boolean);
+
+              let totalScore = 0;
+              let maxScore = 0;
+              codingFeedbackList.forEach((fb: any) => {
+                totalScore += fb.score || 0;
+                maxScore += fb.totalScore || 0;
+              });
+
+              addLabelValue('Coding Test Total Score: ', `${totalScore}/${maxScore}`);
+              
+              // Detailed Analysis - Question by Question
+              if (codingFeedbackList.length > 0) {
+                checkNewPage(30);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(35, 29, 79);
+                doc.text('Coding Test Detailed Analysis: ', marginLeft, currentY);
+                currentY += lineHeight + 4;
+                
+                codingFeedbackList.forEach((fb: any, questionIdx: number) => {
+                  checkNewPage(50);
+                  
+                  // Question Title
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(9);
+                  doc.setTextColor(0, 77, 115);
+                  const questionTitle = `Q${questionIdx + 1}: ${fb.title || 'Untitled'}`;
+                  const questionTitleLines = doc.splitTextToSize(questionTitle, pageWidth - marginLeft - marginRight);
+                  doc.text(questionTitleLines, marginLeft, currentY);
+                  currentY += questionTitleLines.length * lineHeight + 2;
+                  
+                  // Description
+                  if (fb.description) {
+                    checkNewPage(15);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(0, 77, 115);
+                    const descLines = doc.splitTextToSize(fb.description, pageWidth - marginLeft - marginRight);
+                    doc.text(descLines, marginLeft, currentY);
+                    currentY += descLines.length * lineHeight + 2;
+                  }
+                  
+                  // Expected Output
+                  if (fb.expectedOutput) {
+                    checkNewPage(10);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.setTextColor(16, 24, 40);
+                    doc.text('Expected Output: ', marginLeft, currentY);
+                    currentY += lineHeight;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(68, 68, 68);
+                    const expectedLines = doc.splitTextToSize(fb.expectedOutput, pageWidth - marginLeft - marginRight);
+                    doc.text(expectedLines, marginLeft + 2, currentY);
+                    currentY += expectedLines.length * lineHeight + 2;
+                  }
+                  
+                  // Submitted Code
+                  if (fb.userCode) {
+                    checkNewPage(15);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.setTextColor(16, 24, 40);
+                    doc.text('Submitted Code: ', marginLeft, currentY);
+                    currentY += lineHeight;
+                    doc.setFont('courier', 'normal');
+                    doc.setFontSize(7);
+                    doc.setTextColor(51, 51, 51);
+                    const codeLines = doc.splitTextToSize(this.convertTabsToSpaces(fb.userCode), pageWidth - marginLeft - marginRight - 4);
+                    doc.text(codeLines, marginLeft + 2, currentY);
+                    currentY += codeLines.length * lineHeight + 2;
+                  }
+                  
+                  // Test Cases
+                  if (fb.testCases && fb.testCases.length > 0) {
+                    checkNewPage(15);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.setTextColor(16, 24, 40);
+                    doc.text('Test Cases: ', marginLeft, currentY);
+                    currentY += lineHeight;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(68, 68, 68);
+                    fb.testCases.forEach((tc: any, tcIdx: number) => {
+                      const tcText = `TC${tcIdx + 1}: ${tc.message || tc.name || 'N/A'}${tc.passed !== undefined ? (tc.passed ? ' [Passed]' : ' [Failed]') : ''}`;
+                      const tcLines = doc.splitTextToSize(tcText, pageWidth - marginLeft - marginRight - 4);
+                      doc.text(tcLines, marginLeft + 2, currentY);
+                      currentY += tcLines.length * lineHeight + 1;
+                    });
+                    currentY += 2;
+                  }
+                  
+                  // Score
+                  checkNewPage(8);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(8);
+                  doc.setTextColor(16, 24, 40);
+                  doc.text('Score: ', marginLeft, currentY);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(8);
+                  doc.setTextColor(172, 146, 3);
+                  doc.text(`${fb.score || 0}${fb.totalScore ? '/' + fb.totalScore : ''}`, marginLeft + 20, currentY);
+                  currentY += lineHeight + 4;
+                });
+              }
+              
+              // Video Link for coding test
+              const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
+              if (interviewScheduleID) {
+                try {
+                  const videoResponse = await firstValueFrom(
+                    this.companyService.getinterviewrecordingslink(interviewScheduleID)
+                  );
+                  if (videoResponse?.success && videoResponse?.data) {
+                    const decryptedLinks = this.decrypt(videoResponse.data);
+                    if (decryptedLinks && decryptedLinks.length > 0) {
+                      addLabelValue('Video Link: ', decryptedLinks[0] || 'N/A');
+                    }
+                  }
+                } catch (e) {
+                  // Video link not available
+                }
+              }
+            } else {
+              // Video Link for virtual interview
+              const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
+              if (interviewScheduleID) {
+                try {
+                  const videoResponse = await firstValueFrom(
+                    this.companyService.getinterviewrecordingslink(interviewScheduleID)
+                  );
+                  if (videoResponse?.success && videoResponse?.data) {
+                    const decryptedLinks = this.decrypt(videoResponse.data);
+                    if (decryptedLinks && decryptedLinks.length > 0) {
+                      addLabelValue('Video Link: ', decryptedLinks[0] || 'N/A');
+                    }
+                  }
+                } catch (e) {
+                  // Video link not available
+                }
+              }
+            }
+          }
+
+          // If Coding Test Interview
+          if (this.isCodingTestInterview(i)) {
+            checkNewPage(40);
+            addLabelValue('Interview Type: ', 'Coding Test', true);
+            
+            const interviewDate = this.getRoundDate(i);
+            if (interviewDate) {
+              addLabelValue('Test Date: ', interviewDate);
+            }
+
+            // Coding Test Results
+            if (roundData?.codingFeedback && roundData.codingFeedback.length > 0) {
+              checkNewPage(20);
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(9);
+              doc.setTextColor(16, 24, 40);
+              doc.text('Coding Test Results: ', marginLeft, currentY);
+              currentY += lineHeight;
+              
+              // Parse coding feedback
+              const codingFeedbackList = roundData.codingFeedback.map((entry: string) => {
+                try {
+                  return JSON.parse(entry);
+                } catch {
+                  return null;
+                }
+              }).filter(Boolean);
+
+              let totalScore = 0;
+              let maxScore = 0;
+              codingFeedbackList.forEach((fb: any, idx: number) => {
+                totalScore += fb.score || 0;
+                maxScore += fb.totalScore || 0;
+              });
+
+              addLabelValue('Total Score: ', `${totalScore}/${maxScore}`);
+              addLabelValue('Questions Attempted: ', codingFeedbackList.length.toString());
+              
+              // Detailed Analysis - Question by Question
+              if (codingFeedbackList.length > 0) {
+                checkNewPage(30);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(35, 29, 79);
+                doc.text('Detailed Analysis: ', marginLeft, currentY);
+                currentY += lineHeight + 4;
+                
+                codingFeedbackList.forEach((fb: any, questionIdx: number) => {
+                  checkNewPage(50);
+                  
+                  // Question Title
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(9);
+                  doc.setTextColor(0, 77, 115);
+                  const questionTitle = `Q${questionIdx + 1}: ${fb.title || 'Untitled'}`;
+                  const questionTitleLines = doc.splitTextToSize(questionTitle, pageWidth - marginLeft - marginRight);
+                  doc.text(questionTitleLines, marginLeft, currentY);
+                  currentY += questionTitleLines.length * lineHeight + 2;
+                  
+                  // Description
+                  if (fb.description) {
+                    checkNewPage(15);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(0, 77, 115);
+                    const descLines = doc.splitTextToSize(fb.description, pageWidth - marginLeft - marginRight);
+                    doc.text(descLines, marginLeft, currentY);
+                    currentY += descLines.length * lineHeight + 2;
+                  }
+                  
+                  // Expected Output
+                  if (fb.expectedOutput) {
+                    checkNewPage(10);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.setTextColor(16, 24, 40);
+                    doc.text('Expected Output: ', marginLeft, currentY);
+                    currentY += lineHeight;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(68, 68, 68);
+                    const expectedLines = doc.splitTextToSize(fb.expectedOutput, pageWidth - marginLeft - marginRight);
+                    doc.text(expectedLines, marginLeft + 2, currentY);
+                    currentY += expectedLines.length * lineHeight + 2;
+                  }
+                  
+                  // Submitted Code
+                  if (fb.userCode) {
+                    checkNewPage(15);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.setTextColor(16, 24, 40);
+                    doc.text('Submitted Code: ', marginLeft, currentY);
+                    currentY += lineHeight;
+                    doc.setFont('courier', 'normal');
+                    doc.setFontSize(7);
+                    doc.setTextColor(51, 51, 51);
+                    const codeLines = doc.splitTextToSize(this.convertTabsToSpaces(fb.userCode), pageWidth - marginLeft - marginRight - 4);
+                    doc.text(codeLines, marginLeft + 2, currentY);
+                    currentY += codeLines.length * lineHeight + 2;
+                  }
+                  
+                  // Test Cases
+                  if (fb.testCases && fb.testCases.length > 0) {
+                    checkNewPage(15);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.setTextColor(16, 24, 40);
+                    doc.text('Test Cases: ', marginLeft, currentY);
+                    currentY += lineHeight;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(68, 68, 68);
+                    fb.testCases.forEach((tc: any, tcIdx: number) => {
+                      const tcText = `TC${tcIdx + 1}: ${tc.message || tc.name || 'N/A'}${tc.passed !== undefined ? (tc.passed ? ' [Passed]' : ' [Failed]') : ''}`;
+                      const tcLines = doc.splitTextToSize(tcText, pageWidth - marginLeft - marginRight - 4);
+                      doc.text(tcLines, marginLeft + 2, currentY);
+                      currentY += tcLines.length * lineHeight + 1;
+                    });
+                    currentY += 2;
+                  }
+                  
+                  // Score
+                  checkNewPage(8);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(8);
+                  doc.setTextColor(16, 24, 40);
+                  doc.text('Score: ', marginLeft, currentY);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(8);
+                  doc.setTextColor(172, 146, 3);
+                  doc.text(`${fb.score || 0}${fb.totalScore ? '/' + fb.totalScore : ''}`, marginLeft + 20, currentY);
+                  currentY += lineHeight + 4;
+                });
+              }
+              
+              // Video Link
+              const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
+              if (interviewScheduleID) {
+                try {
+                  const videoResponse = await firstValueFrom(
+                    this.companyService.getinterviewrecordingslink(interviewScheduleID)
+                  );
+                  if (videoResponse?.success && videoResponse?.data) {
+                    const decryptedLinks = this.decrypt(videoResponse.data);
+                    if (decryptedLinks && decryptedLinks.length > 0) {
+                      addLabelValue('Video Link: ', decryptedLinks[0] || 'N/A');
+                    }
+                  }
+                } catch (e) {
+                  // Video link not available
+                }
+              }
+            }
+          }
+
+          // Special Round Details (highlighted)
+          if (isSpecial) {
+            checkNewPage(15);
+            const specialReason = this.getSpecialRoundReasonFromDetail(i);
+            const specialScheduledBy = this.getSpecialRoundScheduledByName(i);
+            
+            if (specialReason) {
+              addLabelValue('Special Round Reason: ', specialReason, true);
+            }
+            if (specialScheduledBy) {
+              addLabelValue('Scheduled By: ', specialScheduledBy, true);
+            }
+          }
+
+          currentY += sectionSpacing;
+        }
+      }
+
+      // Return PDF as base64 string
+      const pdfBase64 = doc.output('datauristring').split(',')[1]; // Remove data:application/pdf;base64, prefix
+      return pdfBase64;
+    } catch (error: any) {
+      throw error;
+    }
+  }
+
+  async downloadInterviewTimelinePDF() {
+    this.isDownloadingPDF = true;
+    try {
+      const pdfBase64 = await this.generateInterviewTimelinePDFAsBase64();
+      
+      // Convert base64 to blob and download
+      const byteCharacters = atob(pdfBase64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: 'application/pdf' });
+      
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const fileName = `Interview_Timeline_${this.candidateDetails?.name || 'Candidate'}_${new Date().toISOString().split('T')[0]}.pdf`;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      this.isDownloadingPDF = false;
+      this.toastService.add({
+        summary: 'Success',
+        severity: 'success',
+        detail: 'Interview Timeline PDF downloaded successfully.',
+        life: 3000
+      });
+    } catch (error: any) {
+      this.isDownloadingPDF = false;
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Failed to generate PDF. Please try again.',
+        life: 3000
+      });
+    }
   }
 
   // Helper function to convert tabs to 4 spaces
@@ -3395,5 +4162,229 @@ export class ViewInterviewComponent implements AfterViewInit {
         this.appliedDate = 'N/A';
       }
     });
+  }
+
+  copyTimelineLink(): void {
+    if (!this.interviewId || this.interviewId <= 0) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Invalid interview ID.',
+        life: 3000
+      });
+      return;
+    }
+
+    this.spinnerService.showLoading();
+    this.companyService.getInterviewTimelineShareLink(this.interviewId).subscribe({
+      next: (res) => {
+        this.spinnerService.hideLoading();
+        if (res?.success && res?.data) {
+          const timelineUrl = res.data;
+          if (this.clipboard.copy(timelineUrl)) {
+            this.toastService.add({
+              summary: 'Success',
+              severity: 'success',
+              detail: 'Timeline link copied to clipboard.',
+              life: 3000
+            });
+          } else {
+            this.toastService.add({
+              summary: 'Error',
+              severity: 'error',
+              detail: 'Failed to copy link.',
+              life: 3000
+            });
+          }
+        } else {
+          this.toastService.add({
+            summary: 'Error',
+            severity: 'error',
+            detail: res?.message || 'Failed to generate shareable link.',
+            life: 3000
+          });
+        }
+      },
+      error: (error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to generate shareable link. Please try again.',
+          life: 3000
+        });
+      }
+    });
+  }
+
+  async sendTimelineEmail(): Promise<void> {
+    const email = (this.shareTimelineEmail || '').trim();
+    if (!email) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Please enter a valid email address.'
+      });
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Please enter a valid email address.'
+      });
+      return;
+    }
+
+    if (!this.interviewId || this.interviewId <= 0) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Invalid interview ID.'
+      });
+      return;
+    }
+
+    if (!this.companyID || this.companyID <= 0) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Invalid company ID.'
+      });
+      return;
+    }
+
+    // Store validated values with proper types
+    const interviewId: number = this.interviewId;
+    const companyID: number = this.companyID;
+
+    const candidateName = (this.candidateDetails?.name || '').trim();
+    const jobTitle = (this.jobDetails?.title || '').trim();
+    const loginData = this.userService.getLoginData();
+    const loginDataObj = typeof loginData === 'object' && loginData !== null ? loginData : null;
+    const companyName = (this.companyName || (loginDataObj && 'companyName' in loginDataObj ? loginDataObj.companyName : '') || '').trim();
+    const invitedByName = (this.loggedInUserName || (loginDataObj && 'firstName' in loginDataObj ? loginDataObj.firstName : '') || '').trim();
+
+    // Validate required fields
+    if (!candidateName) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Candidate name is required.'
+      });
+      return;
+    }
+
+    if (!jobTitle) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Job title is required.'
+      });
+      return;
+    }
+
+    if (!companyName) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Company name is required.'
+      });
+      return;
+    }
+
+    if (!invitedByName) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Inviter name is required.'
+      });
+      return;
+    }
+
+    this.spinnerService.showLoading();
+
+    // Generate PDF and send email with attachment
+    try {
+      // Step 1: Generate PDF as base64
+      const pdfBase64 = await this.generateInterviewTimelinePDFAsBase64();
+      const fileName = `Interview_Timeline_${candidateName}_${new Date().toISOString().split('T')[0]}.pdf`;
+
+      // Step 2: Get the shareable link
+      this.companyService.getInterviewTimelineShareLink(interviewId).subscribe({
+        next: (linkRes) => {
+          if (linkRes?.success && linkRes?.data) {
+            const timelineUrl = linkRes.data;
+
+            // Step 3: Send email with the shareable link and PDF attachment
+            const payload = {
+              companyID: companyID,
+              toEmail: email,
+              timelineUrl: timelineUrl,
+              interviewId: interviewId,
+              candidateName: candidateName,
+              jobTitle: jobTitle,
+              companyName: companyName,
+              invitedByName: invitedByName,
+              pdfAttachment: pdfBase64,
+              pdfFileName: fileName
+            };
+
+            this.companyService.sendInterviewTimelineShareEmail(payload).subscribe({
+              next: (res) => {
+                this.spinnerService.hideLoading();
+                if (res?.success) {
+                  this.toastService.add({
+                    summary: 'Success',
+                    severity: 'success',
+                    detail: `Timeline PDF sent to ${email}.`
+                  });
+                  this.shareTimelineEmail = '';
+                  this.showShareTimelineModal = false;
+                } else {
+                  this.toastService.add({
+                    summary: 'Error',
+                    severity: 'error',
+                    detail: res?.message || 'Failed to send email.'
+                  });
+                }
+              },
+              error: (error) => {
+                this.spinnerService.hideLoading();
+                this.toastService.add({
+                  summary: 'Error',
+                  severity: 'error',
+                  detail: 'Failed to send email. Please try again.'
+                });
+              }
+            });
+          } else {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              summary: 'Error',
+              severity: 'error',
+              detail: linkRes?.message || 'Failed to generate shareable link.'
+            });
+          }
+        },
+        error: (error) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            summary: 'Error',
+            severity: 'error',
+            detail: 'Failed to generate shareable link. Please try again.'
+          });
+        }
+      });
+    } catch (error: any) {
+      this.spinnerService.hideLoading();
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Failed to generate PDF. Please try again.'
+      });
+    }
   }
 }

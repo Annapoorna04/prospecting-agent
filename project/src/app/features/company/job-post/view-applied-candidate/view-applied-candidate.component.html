@@ -89,8 +89,8 @@
         <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
           <span class="excel-export-text">Export candidate list</span>
         </button>
-        <button pButton type="submit" [disabled]="isJobExpired" class="upload-resume-btn"
-          (click)="onUploadResumeClick()">
+        <button pButton type="submit" [disabled]="isJobExpired || (jobData?.status?.toUpperCase() === 'CLOSED')"
+          class="upload-resume-btn" (click)="onUploadResumeClick()">
           <span class="upload-resume-text">Upload Resume</span>
         </button>
         <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="onFileSelected($event)">
@@ -170,10 +170,11 @@
                   <span class="schedule-bot-interview-text">Reinitiate Bot Interview</span>
                 </button>
 
-                <!-- Reinitiate Coding Test Button - show only for Coding Test interviews with pending/noshow/interviewscheduled status -->
+                <!-- Reinitiate Coding Test Button - show only for Coding Test interviews with pending/noshow status -->
                 <button
-                  *ngIf="isCodingTest(appliedListData) && ['pending', 'noshow', 'interviewscheduled'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
-                  class="schedule-bot-interview-btn" (click)="reinitiateCodingTest(appliedListData.interviewScheduleID)">
+                  *ngIf="isCodingTest(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
+                  class="schedule-bot-interview-btn"
+                  (click)="reinitiateCodingTest(appliedListData.interviewScheduleID)">
                   <span class="schedule-bot-interview-text">Reinitiate Coding Test</span>
                 </button>
 
@@ -462,7 +463,8 @@
     Coding test is re-triggered for this candidate. The link will be valid for next 72 hours.
   </div>
   <ng-template pTemplate="footer">
-    <button pButton class="p-button-primary" type="button" label="Okay" (click)="onRescheduleCodingTestInterview()"></button>
+    <button pButton class="p-button-primary" type="button" label="Okay"
+      (click)="onRescheduleCodingTestInterview()"></button>
   </ng-template>
 </p-dialog>
 }
@@ -808,6 +810,7 @@
           <h3 class="upload-resume-title">Jobseeker Details</h3>
         </div>
       </div>
+
       <div class="row pt-3">
         <div class="col-md-12">
           <h3 class="basic-details-title">Basic Details</h3>
@@ -861,6 +864,62 @@
             [placeholder]="'Location'" [searchable]="true" (selectionChange)="onLocationChange($event)"
             [error]="!!(candidateFormGroup.get('locationID')?.invalid && candidateFormGroup.get('locationID')?.touched)">
           </app-custom-dropdown>
+        </div>
+      </div>
+
+      <!-- Match Analysis Section -->
+      <div *ngIf="parserDetails?.matchAnalysis" class="row pt-3 mt-3">
+        <div class="col-12">
+          <h3 class="match-analysis-title">Match Analysis</h3>
+          <div class="match-analysis-container">
+            <!-- Overall Match Percentage -->
+            <div class="match-overall-section">
+              <div class="match-overall-percentage">
+                <span class="match-percentage-value" [ngClass]="getMatchPercentageClass(parserDetails.matchAnalysis.overallMatchPercentage)">
+                  {{ parserDetails.matchAnalysis.overallMatchPercentage }}%
+                </span>
+                <span class="match-percentage-label">Overall Match</span>
+              </div>
+            </div>
+
+            <!-- Detailed Match Breakdown -->
+            <div class="match-breakdown-section">
+              <div class="match-breakdown-item">
+                <div class="match-breakdown-label">Skills Match</div>
+                <div class="match-breakdown-value" [ngClass]="getMatchPercentageClass(parserDetails.matchAnalysis.skillMatchPercentage)">
+                  {{ parserDetails.matchAnalysis.skillMatchPercentage }}%
+                </div>
+              </div>
+              <div class="match-breakdown-item">
+                <div class="match-breakdown-label">Experience Match</div>
+                <div class="match-breakdown-value" [ngClass]="getMatchPercentageClass(parserDetails.matchAnalysis.experienceMatchPercentage)">
+                  {{ parserDetails.matchAnalysis.experienceMatchPercentage }}%
+                </div>
+              </div>
+              <div class="match-breakdown-item">
+                <div class="match-breakdown-label">Location Match</div>
+                <div class="match-breakdown-value" [ngClass]="getMatchPercentageClass(parserDetails.matchAnalysis.locationMatchPercentage)">
+                  {{ parserDetails.matchAnalysis.locationMatchPercentage }}%
+                </div>
+              </div>
+            </div>
+
+            <!-- Matching Skills -->
+            <div class="match-skills-section" *ngIf="parserDetails.matchAnalysis.matchingSkills && parserDetails.matchAnalysis.matchingSkills.length > 0">
+              <div class="match-skills-label">Matching Skills:</div>
+              <div class="match-skills-tags">
+                <span class="match-skill-tag" *ngFor="let skill of parserDetails.matchAnalysis.matchingSkills">{{ skill }}</span>
+              </div>
+            </div>
+
+            <!-- Missing Skills -->
+            <div class="match-skills-section" *ngIf="parserDetails.matchAnalysis.missingSkills && parserDetails.matchAnalysis.missingSkills.length > 0">
+              <div class="match-skills-label missing-skills-label">Missing Skills:</div>
+              <div class="match-skills-tags">
+                <span class="match-skill-tag missing-skill-tag" *ngFor="let skill of parserDetails.matchAnalysis.missingSkills">{{ skill }}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -921,6 +980,56 @@
           <button type="button" class="add-more-skill-btn" (click)="addKeySkill()">
             + Add More Skill
           </button>
+        </div>
+      </div>
+
+      <!-- Work Permits Section -->
+      <div class="row pt-3 mt-3">
+        <div class="col-12">
+          <h3 class="skills-title">Work Permits</h3>
+          <div class="work-permits-list">
+            <div *ngFor="let workPermitControl of workPermitFormArray.controls; let i = index" [formGroup]="getWorkPermitFormGroup(i)" class="work-permit-item-row">
+              <div class="work-permit-header-row">
+                <span class="work-permit-number">Work Permit {{ i + 1 }}</span>
+                <button type="button" class="delete-work-permit-btn" (click)="removeWorkPermit(i)" *ngIf="workPermitFormArray.length > 0">
+                  <img src="assets/images-v2/delete.svg" alt="Delete" class="delete-icon" />
+                </button>
+              </div>
+              <div class="row gap-maintain-sm">
+                <div class="col-lg-3">
+                  <label>Permit Type</label>
+                  <app-custom-dropdown [options]="workPermitTypes" [optionLabel]="'name'" [optionValue]="'value'"
+                    [formControl]="getWorkPermitControl(i, 'workPermitType')" [placeholder]="'Select permit type'"
+                    [searchable]="true">
+                  </app-custom-dropdown>
+                </div>
+                <div class="col-lg-3">
+                  <label>Country of Residence</label>
+                  <app-custom-dropdown [options]="masterData?.countries || []" [optionLabel]="'countryName'" [optionValue]="'countryID'"
+                    [formControl]="getWorkPermitControl(i, 'countryID')" [placeholder]="'Select country'"
+                    [searchable]="true">
+                  </app-custom-dropdown>
+                </div>
+                <div class="col-lg-3">
+                  <label>Expiry Date</label>
+                  <p-calendar formControlName="expiryDate" [showIcon]="true" [yearRange]="'1950:2030'"
+                    dateFormat="mm/dd/yy" placeholder="Select expiry date">
+                  </p-calendar>
+                </div>
+              </div>
+              <div class="row gap-maintain-sm" style="margin-top: 8px;">
+                <div class="col-lg-12">
+                  <label>Description</label>
+                  <textarea formControlName="description" pInputTextarea placeholder="Enter description" rows="3"
+                    class="w-100">
+                  </textarea>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="add-more-skill-btn" (click)="addWorkPermit()">
+              + Add More
+            </button>
+          </div>
         </div>
       </div>
 

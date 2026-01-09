@@ -4,7 +4,13 @@
          <div class="welcome-header">
             <!-- <div class="good-morning">{{ currentTimeGreeting }}!</div> -->
             <div class="welcome-title-section">
-               <div class="welcome-title">{{ user.firstName | customtitlecase }}!</div>
+               <div class="welcome-title">
+                  {{ user.firstName | customtitlecase }}!
+                  <span class="id-verified-badge" *ngIf="user?.isIDVerified">
+                     <img src="/assets/images-v2/Verified_Check.svg" alt="Verified" class="verified-icon" />
+                     <span class="verified-text">verified</span>
+                  </span>
+               </div>
                <div class="open-to-work-badge" *ngIf="isOpenToWork">
                   <span class="badge-text">Open to work</span>
                </div>
@@ -20,7 +26,7 @@
             <button class="toggle-open-to-work-btn" (click)="toggleOpenToWork()">
                <span class="btn-text">{{ isOpenToWork ? 'Remove Open to work' : 'Open to work' }}</span>
             </button>
-            <button class="verify-profile-btn" (click)="handleVerifyProfile()">
+            <button class="verify-profile-btn" *ngIf="!user?.isIDVerified" (click)="handleVerifyProfile()">
                <span class="btn-text">Verify Profile</span>
             </button>
          </div>

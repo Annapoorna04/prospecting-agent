@@ -22,7 +22,7 @@ interface RuleUI {
 @Component({
   selector: 'hb-bot-interview',
   templateUrl: './bot-interview.component.html',
-  styleUrl: './bot-interview.component.scss'
+  styleUrls: ['./bot-interview.component.scss', './video-flicker-fix.scss']
 })
 export class BotInterviewComponent implements OnDestroy {
   apiresponse: any
@@ -519,6 +519,14 @@ export class BotInterviewComponent implements OnDestroy {
       });
       if (this.cameraStream && this.cameraStream.active) {
         const videoElement = this.videoElement.nativeElement;
+
+        // Set video attributes for optimal playback (prevent flickering)
+        videoElement.setAttribute('playsinline', ''); // Important for iOS/mobile
+        videoElement.setAttribute('webkit-playsinline', ''); // iOS Safari
+        videoElement.muted = true; // Must be before srcObject
+        videoElement.controls = false;
+
+        // Assign stream to video element
         videoElement.srcObject = this.cameraStream;
         await new Promise<void>((resolve, reject) => {
           const timeout = setTimeout(() => {
@@ -533,22 +541,64 @@ export class BotInterviewComponent implements OnDestroy {
             reject(new Error('Video element error'));
           };
         });
-        videoElement.play().catch((error: any) => {
-          this.toastService.add({
-            severity: 'warn',
-            summary: 'Camera Warning',
-            detail: 'Video playback failed, but camera is active. Please check browser permissions.'
+
+        // CRITICAL: Wait for video to have enough data (readyState 4) before starting tracking
+        // This prevents flickering caused by eyetracking accessing an unready video
+        await new Promise<void>((resolve) => {
+          const checkReadyState = () => {
+            if (videoElement.readyState >= 3) { // HAVE_FUTURE_DATA or HAVE_ENOUGH_DATA
+              console.log('✅ Video ready for tracking:', {
+                readyState: videoElement.readyState,
+                videoWidth: videoElement.videoWidth,
+                videoHeight: videoElement.videoHeight
+              });
+              resolve();
+            } else {
+              console.log('⏳ Waiting for video data...', {
+                readyState: videoElement.readyState,
+                videoWidth: videoElement.videoWidth,
+                videoHeight: videoElement.videoHeight
+              });
+              setTimeout(checkReadyState, 100);
+            }
+          };
+
+          // Start playing first
+          requestAnimationFrame(() => {
+            videoElement.play()
+              .then(() => {
+                console.log('▶️ Video playback started');
+                checkReadyState();
+              })
+              .catch((error: any) => {
+                console.warn('Video playback warning:', error);
+                this.toastService.add({
+                  severity: 'warn',
+                  summary: 'Camera Warning',
+                  detail: 'Video playback failed, but camera is active. Please check browser permissions.'
+                });
+                // Still check ready state even if play() failed
+                checkReadyState();
+              });
           });
         });
-        videoElement.controls = false;
-        videoElement.style.transform = 'scaleX(-1)';
-        videoElement.muted = true;
+
         this.isCameraOn = true;
-        this.cdr.detectChanges();
+
+        // Detach change detection during video setup to prevent flickering
+        this.cdr.detach();
+        setTimeout(() => {
+          this.cdr.reattach();
+          this.cdr.detectChanges();
+        }, 100);
+
+        // Only start tracking after video is fully ready
         if (this.isFacialTracking) {
           try {
+            console.log('🎯 Starting tracking with ready video');
             this.startTrackingComponentsWhenReady();
           } catch (error) {
+            console.error('Error starting tracking:', error);
           }
         }
       } else {

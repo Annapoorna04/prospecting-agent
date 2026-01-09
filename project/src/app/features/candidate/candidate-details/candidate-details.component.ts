@@ -102,6 +102,7 @@ export class CandidateDetailsComponent implements OnInit {
   candidateFormGroup: any
   keySkillsFormGroup: any
   experienceFormGroup: any
+  workPermitFormGroup: any
   educationalQualificationFormGroup: any;
   verificationFromGroup: any
   userProfileIDResponse: number = 0;
@@ -573,7 +574,7 @@ export class CandidateDetailsComponent implements OnInit {
             return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
           });
           if (selectedCity.length > 0) {
-            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[ 0 ].cityID);
+            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
             break;
           }
         }
@@ -1123,6 +1124,10 @@ export class CandidateDetailsComponent implements OnInit {
       firstExp.get('endDate')?.disable();
       this.setDefaultEmploymentTypeForExperience(firstExp);
     }
+    // Initialize work permit form group
+    this.workPermitFormGroup = new FormGroup({
+      workPermitData: new FormArray([this.createWorkPermitFormArray()])
+    });
     this._secondPageDataBuilt = true;
   }
   buildEducationalQualificationFormGroup() {
@@ -1249,6 +1254,53 @@ export class CandidateDetailsComponent implements OnInit {
   }
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
+  }
+  get workPermitFormArray() {
+    return this.workPermitFormGroup?.get('workPermitData') as FormArray;
+  }
+  createWorkPermitFormArray(data?: any) {
+    const userProfileID = this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse || 0;
+    return new FormGroup({
+      userProfileID: new FormControl(userProfileID),
+      userWorkPermitID: new FormControl(data?.userWorkPermitID ? data?.userWorkPermitID : 0),
+      workPermitType: new FormControl(
+        data?.workPermitType ? data?.workPermitType : ''
+      ),
+      countryID: new FormControl(data?.countryID ? data?.countryID : '', {
+        nonNullable: true,
+      }),
+      expiryDate: new FormControl(
+        data?.expiryDate ? new Date(data?.expiryDate) : ''
+      ),
+      description: new FormControl(data?.description ? data?.description : ''),
+    });
+  }
+  addWorkPermit() {
+    if (!this.workPermitFormGroup) {
+      this.workPermitFormGroup = new FormGroup({
+        workPermitData: new FormArray([])
+      });
+    }
+    this.workPermitFormArray.push(this.createWorkPermitFormArray());
+  }
+  removeWorkPermitData(index: any) {
+    this.workPermitFormArray.removeAt(index);
+  }
+  onWorkPermitCountryChange(event: any, index: number) {
+    const wpGroup = this.workPermitFormArray.at(index) as FormGroup;
+    if (event && typeof event === 'object' && event.countryID) {
+      wpGroup.get('countryID')?.setValue(event.countryID);
+    } else if (typeof event === 'number' || typeof event === 'string') {
+      wpGroup.get('countryID')?.setValue(event);
+    }
+  }
+  onWorkPermitTypeChange(event: any, index: number) {
+    const wpGroup = this.workPermitFormArray.at(index) as FormGroup;
+    if (event && typeof event === 'object' && event.value) {
+      wpGroup.get('workPermitType')?.setValue(event.value);
+    } else if (typeof event === 'string') {
+      wpGroup.get('workPermitType')?.setValue(event);
+    }
   }
   onExperienceTypeChange() {
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
@@ -1390,7 +1442,7 @@ export class CandidateDetailsComponent implements OnInit {
     const fullTimeType = jobTypes.find(
       (type: any) => typeof type?.jobTypeName === 'string' && type.jobTypeName.toLowerCase().includes('full')
     );
-    const selectedType = fullTimeType || jobTypes[ 0 ];
+    const selectedType = fullTimeType || jobTypes[0];
     if (!selectedType) {
       return null;
     }
@@ -1805,7 +1857,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.candidateFormGroup?.get('postalCode')?.setValue('')
   }
   selectedItems: any[] | undefined;
-  Languageitemss: any = [ "Nepali", "English", "Spanish" ];
+  Languageitemss: any = ["Nepali", "English", "Spanish"];
   clearValue() {
     this.Languageitemss = null;
   }
@@ -1905,7 +1957,7 @@ export class CandidateDetailsComponent implements OnInit {
   setPhoto(idx: number) {
     this.isCaptured = true;
     let image = new Image();
-    image.src = this.captures[ idx ];
+    image.src = this.captures[idx];
     this.drawImageToCanvas(image);
   }
   drawImageToCanvas(image: any) {
@@ -2011,7 +2063,7 @@ export class CandidateDetailsComponent implements OnInit {
     userDetailObject.user.isIDVerified = true;
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.loginData = userDetailObject;
-    this.router.navigate([ '/jobseeker/candidate-dashboard' ])
+    this.router.navigate(['/jobseeker/candidate-dashboard'])
   }
   verifyExperience(e: any, formGrading?: any, index?: any) {
     if (e.target.value.endsWith('.0')) {
@@ -2074,7 +2126,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.loadingResume = true;
     this.isParsedResumeFlow = true;
     this.currentParsingStep = 0;
-    this.candidateservice.parseResume(this.file).subscribe({
+    this.candidateservice.parseResume(this.file, '', '', '').subscribe({
       next: (res: any) => {
         this.parserDetails = res;
         this.loginData.userDetail = this.loginData.userDetail || {};
@@ -2505,7 +2557,7 @@ export class CandidateDetailsComponent implements OnInit {
         } else if (edu.startDate) {
           const match = edu.startDate.match(/\d{4}/);
           if (match) {
-            startYearDate = new Date(parseInt(match[ 0 ]), 0, 1);
+            startYearDate = new Date(parseInt(match[0]), 0, 1);
           }
         }
         if (edu.endDateYear) {
@@ -2513,7 +2565,7 @@ export class CandidateDetailsComponent implements OnInit {
         } else if (edu.endDate) {
           const match = edu.endDate.match(/\d{4}/);
           if (match) {
-            endYearDate = new Date(parseInt(match[ 0 ]), 0, 1);
+            endYearDate = new Date(parseInt(match[0]), 0, 1);
           }
         }
         return {
@@ -2560,7 +2612,7 @@ export class CandidateDetailsComponent implements OnInit {
           industryID = matchedIndustry?.industryID ?? null;
         }
         if (exp.noticePeriod && i === 0) {
-          const [ period, type ] = exp.noticePeriod.split(' ');
+          const [period, type] = exp.noticePeriod.split(' ');
           expForm.get('endDate')?.disable();
           expForm.patchValue({
             noticePeriod: period || '',
@@ -2889,7 +2941,7 @@ export class CandidateDetailsComponent implements OnInit {
     const phoneControl = this.candidateFormGroup?.get('phoneNumber');
     if (!phoneControl) return false;
     const errors = phoneControl.errors;
-    if (errors && errors[ 'invalidPhoneNumber' ]) {
+    if (errors && errors['invalidPhoneNumber']) {
       return true;
     }
     const phoneNumber = phoneControl.value;
@@ -3375,6 +3427,11 @@ export class CandidateDetailsComponent implements OnInit {
       .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName))
       .map((c: any) => ({ label: c.countryName, value: c.countryID, ...c }));
   }
+  getSelectedWorkPermitCountry(index: number) {
+    const wp = this.workPermitFormArray.at(index);
+    const countryID = wp?.get('countryID')?.value;
+    return this.countryOptions.find(opt => opt.value === countryID) || null;
+  }
   get selectedCountry() {
     const countryID = this.candidateFormGroup?.get('countryID')?.value;
     return this.countryOptions.find(c => c.value === countryID) || null;
@@ -3495,10 +3552,10 @@ export class CandidateDetailsComponent implements OnInit {
   }
   onSkillChange(event: any, i: number) {
     if (!event) {
-      this.userSkills[ i ].skillID = null;
-      this.userSkills[ i ].skillName = '';
-      this.userSkills[ i ].hasError = false;
-      this.userSkills[ i ].errorMessage = '';
+      this.userSkills[i].skillID = null;
+      this.userSkills[i].skillName = '';
+      this.userSkills[i].hasError = false;
+      this.userSkills[i].errorMessage = '';
       this.syncUserSkillsToFormArray();
       this.cd.detectChanges();
       return;
@@ -3783,6 +3840,26 @@ export class CandidateDetailsComponent implements OnInit {
   submitExperience(): void {
     this.isSubmittingStep2 = true;
     if (this.isFresher) {
+      // Prepare work permit data for fresher
+      let cleanedWorkPermitPayload: any[] = [];
+      if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
+        cleanedWorkPermitPayload = this.workPermitFormArray.value
+          .map((wp: any) => {
+            if (!wp.workPermitType || !wp.countryID || !wp.expiryDate) {
+              return null;
+            }
+            const currentUserProfileID = this.loginData?.userDetail?.userProfileID || 0;
+            return {
+              userProfileID: wp.userProfileID || currentUserProfileID,
+              userWorkPermitID: wp.userWorkPermitID || 0,
+              workPermitType: wp.workPermitType,
+              countryID: wp.countryID,
+              expiryDate: wp.expiryDate ? new Date(wp.expiryDate).toISOString() : null,
+              description: wp.description || ''
+            };
+          })
+          .filter((wp: any) => wp !== null);
+      }
       const finalPayload = {
         userSkills: [],
         userQualifications: null,
@@ -3794,7 +3871,7 @@ export class CandidateDetailsComponent implements OnInit {
         userProjects: [],
         userJobPreferences: null,
         userProfileID: this.loginData?.userDetail?.userProfileID || 0,
-        userWorkPermits: null
+        userWorkPermits: cleanedWorkPermitPayload
       };
       this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
         next: (response) => {
@@ -3850,6 +3927,32 @@ export class CandidateDetailsComponent implements OnInit {
       this.toastService.add({ severity: 'error', summary: 'Please fill all required fields in Experience section.' });
       return;
     }
+    // Validate work permits if any are added
+    if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
+      for (let i = 0; i < this.workPermitFormArray.length; i++) {
+        const wpGroup = this.workPermitFormArray.at(i) as FormGroup;
+        const workPermitTypeControl = wpGroup.get('workPermitType');
+        const countryIDControl = wpGroup.get('countryID');
+        const expiryDateControl = wpGroup.get('expiryDate');
+        if (!workPermitTypeControl?.value || workPermitTypeControl.value.trim() === '') {
+          isValid = false;
+          workPermitTypeControl?.setErrors({ required: true });
+        }
+        if (!countryIDControl?.value) {
+          isValid = false;
+          countryIDControl?.setErrors({ required: true });
+        }
+        if (!expiryDateControl?.value) {
+          isValid = false;
+          expiryDateControl?.setErrors({ required: true });
+        }
+      }
+      if (!isValid) {
+        this.isSubmittingStep2 = false;
+        this.toastService.add({ severity: 'error', summary: 'Please fill all required fields in Work Permit section.' });
+        return;
+      }
+    }
     const experienceFormValue = this.experienceFormGroup.value;
     const cleanedExperiencePayload = this.cleanPayload(experienceFormValue.experienceData);
     const userID = Number(this.loginData?.user?.userID);
@@ -3865,6 +3968,25 @@ export class CandidateDetailsComponent implements OnInit {
       employment.userID = userID;
       employment.userProfileID = currentUserProfileID;
     });
+    // Prepare work permit data
+    let cleanedWorkPermitPayload: any[] = [];
+    if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
+      cleanedWorkPermitPayload = this.workPermitFormArray.value
+        .map((wp: any) => {
+          if (!wp.workPermitType || !wp.countryID || !wp.expiryDate) {
+            return null;
+          }
+          return {
+            userProfileID: wp.userProfileID || currentUserProfileID,
+            userWorkPermitID: wp.userWorkPermitID || 0,
+            workPermitType: wp.workPermitType,
+            countryID: wp.countryID,
+            expiryDate: wp.expiryDate ? new Date(wp.expiryDate).toISOString() : null,
+            description: wp.description || ''
+          };
+        })
+        .filter((wp: any) => wp !== null);
+    }
     const finalPayload = {
       userSkills: [],
       userQualifications: null,
@@ -3876,7 +3998,7 @@ export class CandidateDetailsComponent implements OnInit {
       userProjects: [],
       userJobPreferences: null,
       userProfileID: this.loginData?.userDetail?.userProfileID || 0,
-      userWorkPermits: null
+      userWorkPermits: cleanedWorkPermitPayload
     };
     this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
       next: (response) => {
@@ -3887,7 +4009,7 @@ export class CandidateDetailsComponent implements OnInit {
         if (employmentDataToStore && employmentDataToStore.length > 0) {
           const userDetailObject = {
             ...this.loginData,
-            employments: [ ...employmentDataToStore ]
+            employments: [...employmentDataToStore]
           };
           localStorage.setItem('loginData', JSON.stringify(userDetailObject));
           this.loginData = userDetailObject;
@@ -4361,7 +4483,7 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return null;
   }
-  phoneNumberValidator(control: AbstractControl): { [ key: string ]: any } | null {
+  phoneNumberValidator(control: AbstractControl): { [key: string]: any } | null {
     const phoneNumber = control.value;
     if (!phoneNumber) return null;
     const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
@@ -4641,7 +4763,7 @@ export class CandidateDetailsComponent implements OnInit {
     testNumbers.forEach(number => {
       const result = this.parsePhoneNumber(number);
     });
-    const numbersToValidate = [ "3307483108", "9407454442", "1234567890" ];
+    const numbersToValidate = ["3307483108", "9407454442", "1234567890"];
     numbersToValidate.forEach(number => {
       const result = this.validateNumberAgainstCountries(number);
     });
@@ -4824,7 +4946,7 @@ export class CandidateDetailsComponent implements OnInit {
     if (maxLen === 0) {
       return 0;
     }
-    const distance = dp[ lenA ][ lenB ];
+    const distance = dp[lenA][lenB];
     return (maxLen - distance) / maxLen;
   }
   private updatePhonePickerWithCountryCode(countryCode: string, phoneNumber: string, preferredCountry?: string) {
@@ -4910,7 +5032,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.keySkillsFormGroup?.reset();
     this.experienceFormGroup?.reset();
     this.educationalQualificationFormGroup?.reset();
-    this.router.navigate([ '/' ]);
+    this.router.navigate(['/']);
   }
   onSkillDropdownSelect(option: any, i: number) {
     const skillControl = this.keySkillArray?.at(i);
