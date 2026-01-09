@@ -1483,6 +1483,29 @@ export class CompanyService {
     return this.http.post(`${environment.aggBaseUrl}/company/sendrecordingshareemail`, payload);
   }
 
+  // Get shareable link for interview timeline PDF
+  getInterviewTimelineShareLink(interviewId: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/company/getInterviewTimelineShareLink?interviewId=${interviewId}`;
+    return this.http.get<any>(url);
+  }
+
+  // Send interview timeline PDF link via email
+  sendInterviewTimelineShareEmail(payload: {
+    companyID: number;
+    toEmail: string;
+    timelineUrl: string;
+    interviewId: number;
+    candidateName: string;
+    jobTitle: string;
+    companyName: string;
+    invitedByName: string;
+    pdfAttachment: string;
+    pdfFileName: string;
+  }): Observable<any> {
+    const url = `${environment.aggBaseUrl}/company/sendInterviewTimelineShareEmail`;
+    return this.http.post<any>(url, payload);
+  }
+
   // Coding Test API Methods
   getcodingquestions(difficulty: string, numberOfQuestions: number, programmingLanguage?: string, jobDescription?: string): Observable<any> {
     const url = `${environment.aggBaseUrl}/Common/getcodingquestions`;
