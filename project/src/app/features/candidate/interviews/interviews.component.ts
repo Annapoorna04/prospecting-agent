@@ -682,7 +682,7 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     this.router.navigateByUrl(`jobseeker/view-interview/${interviewData.interviewScheduleID}`, { state: { login: 'candidate' } })
   }
   onCancelInterview(interviewData: InterviewSchedule) {
-    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (this.isCodingTestInterview(interviewData) || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
@@ -743,7 +743,7 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     this.router.navigateByUrl(`jobseeker/view-feedback/${interViewData.interviewScheduleID}`, { state: interViewData });
   }
   rescheduleInterview(interviewData: InterviewSchedule) {
-    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (this.isCodingTestInterview(interviewData) || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
@@ -870,7 +870,7 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     }
   }
   rescheduleInterviewSlotSelection(interviewData: InterviewSchedule) {
-    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (this.isCodingTestInterview(interviewData) || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, true).subscribe({
@@ -946,6 +946,23 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     this.currentPage = page;
     this.filterForm.patchValue({ pageOffSet: page });
     this.fetchAllInterviews();
+  }
+  isCodingTestInterview(interviewData: any): boolean {
+    if (!interviewData) return false;
+    // Check if interviewType is 1 (bot/Coding Test) or check interview type name
+    if (interviewData.interviewType == 1) {
+      return true;
+    }
+    // Check if interview type name contains "Coding Test"
+    if (this.masterData?.interviewTypes) {
+      const interviewType = this.masterData.interviewTypes.find(
+        (type: any) => type.interviewTypeID === interviewData.interviewType
+      );
+      if (interviewType && interviewType.interviewTypeName?.toLowerCase().includes('coding test')) {
+        return true;
+      }
+    }
+    return false;
   }
   getInitials(name: string): string {
     if (!name) return 'N/A';
