@@ -170,9 +170,9 @@
                   <span class="schedule-bot-interview-text">Reinitiate Bot Interview</span>
                 </button>
 
-                <!-- Reinitiate Coding Test Button - show only for Coding Test interviews with pending/noshow/interviewscheduled status -->
+                <!-- Reinitiate Coding Test Button - show only for Coding Test interviews with pending/noshow status -->
                 <button
-                  *ngIf="isCodingTest(appliedListData) && ['pending', 'noshow', 'interviewscheduled'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
+                  *ngIf="isCodingTest(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
                   class="schedule-bot-interview-btn"
                   (click)="reinitiateCodingTest(appliedListData.interviewScheduleID)">
                   <span class="schedule-bot-interview-text">Reinitiate Coding Test</span>
