@@ -62,16 +62,16 @@ export class MediaPipeService {
     } catch (error) {
       this.isLoading = false;
       this.loadingPromise = null;
-      
+
       if (this.retryCount < this.MAX_RETRIES) {
         this.retryCount++;
         const delay = this.calculateRetryDelay(this.retryCount);
         console.warn(`MediaPipe initialization failed, retrying in ${delay}ms (attempt ${this.retryCount}/${this.MAX_RETRIES})...`);
-        
+
         await this.delay(delay);
         return this.initialize(options);
       }
-      
+
       const errorMessage = `MediaPipe initialization failed after ${this.MAX_RETRIES} attempts: ${error}`;
       console.error(errorMessage);
       throw new Error(errorMessage);
@@ -83,10 +83,10 @@ export class MediaPipeService {
       try {
         // Load CDN scripts first
         await this.loadMediaPipeScripts();
-        
+
         // Wait for window.FaceMesh to be available
         await this.ensureMediaPipeModelsLoaded();
-        
+
         // WASM Fix: Polyfill for Module.arguments compatibility
         if (typeof (window as any).Module === 'undefined') {
           (window as any).Module = {};
@@ -94,20 +94,20 @@ export class MediaPipeService {
         if (typeof (window as any).Module.arguments === 'undefined') {
           (window as any).Module.arguments = [];
         }
-        
+
         // WASM Abort Recovery: Set up global error handler (keep it active for frame processing)
         if (!(window as any).mediaPipeAbortHandlerInstalled) {
           const originalAbort = (window as any).abort;
           (window as any).abort = function(message: string) {
             console.warn('MediaPipe WASM abort intercepted:', message);
-            
+
             // Attempt recovery for Module.arguments errors
             if (message && message.includes('Module.arguments')) {
               console.log('Attempting WASM Module.arguments recovery...');
               (window as any).Module.arguments = [];
               return; // Don't actually abort
             }
-            
+
             // For other errors, just log but don't crash
             console.error('MediaPipe WASM abort:', message);
             // Don't call original abort to prevent crashes
@@ -116,7 +116,8 @@ export class MediaPipeService {
           };
           (window as any).mediaPipeAbortHandlerInstalled = true;
         }
-        
+
+
         // Use window.FaceMesh from CDN
         const faceMesh = new (window as any).FaceMesh({
           locateFile: (file: string) => {
@@ -136,12 +137,12 @@ export class MediaPipeService {
         resolve(faceMesh);
       } catch (error) {
         console.error('MediaPipe initialization error:', error);
-        
+
         // Check if it was a WASM abort
         if (error instanceof Error && error.message && error.message.includes('abort')) {
           console.warn('MediaPipe WASM abort detected, will retry with fresh instance');
         }
-        
+
         reject(error);
       }
     });
@@ -198,7 +199,7 @@ export class MediaPipeService {
 
       const checkMediaPipe = () => {
         attempts++;
-        
+
         if (typeof window !== 'undefined' && (window as any).FaceMesh && (window as any).Camera) {
           console.log('MediaPipe models loaded successfully from CDN');
           resolve();
