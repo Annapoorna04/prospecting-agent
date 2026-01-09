@@ -93,6 +93,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   candidateFormGroup: any
   professionalDetailsFormGroup: any
   keySkillsFormGroup: any
+  workPermitFormArray!: FormArray;
+  workPermitTypes: any[] = [
+    { name: 'Work Permit', value: 'Work Permit' },
+    { name: 'Permanent Residency', value: 'Permanent Residency' },
+  ];
   isFresher: boolean = false;
   selectedCountry: any
   isVerified: string = ''
@@ -362,6 +367,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loginData = this.userService.getLoginData();
+      this.workPermitFormArray = this.fb.array([]);
       this.interviewForm = this.fb.group({
         date3: [ '' ],
         jobPostCode: [ this.jobData?.jobPostCode, Validators.required ],
@@ -642,7 +648,35 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   private checkForDuplicateEmailBeforeParsing() {
     this.startParsingAnimation();
     this.isFromResumeParse = true;
-    this.candidateService.parseResume(this.file).subscribe({
+    
+    // Extract job data for parseResume endpoint
+    const jobDescription = this.jobData?.description || '';
+    
+    // Extract required skills as comma-separated string
+    let requiredSkills = '';
+    if (this.jobData?.jobPostSkills && Array.isArray(this.jobData.jobPostSkills) && this.masterData?.skills) {
+      const skillNames = this.jobData.jobPostSkills.map((jobSkill: any) => {
+        const masterSkill = this.masterData.skills.find((s: any) => s.skillID === jobSkill.skillID);
+        return masterSkill?.skillName || jobSkill.skillName || '';
+      }).filter((name: string) => name.trim() !== '');
+      requiredSkills = skillNames.join(', ');
+    }
+    
+    // Extract job locations as comma-separated string
+    let jobLocation = '';
+    if (this.jobData?.jobPostLocations && Array.isArray(this.jobData.jobPostLocations) && this.masterData?.cities) {
+      const locationNames = this.jobData.jobPostLocations.map((jobLoc: any) => {
+        const masterCity = this.masterData.cities.find((c: any) => c.cityID === jobLoc.cityID);
+        return masterCity?.cityName || '';
+      }).filter((name: string) => name.trim() !== '');
+      jobLocation = locationNames.join(', ');
+    }
+    // If no locations found, send "remote"
+    if (!jobLocation || jobLocation.trim() === '') {
+      jobLocation = 'remote';
+    }
+    
+    this.candidateService.parseResume(this.file, jobDescription, requiredSkills, jobLocation).subscribe({
       next: (res: any) => {
         this.parserDetails = res;
         this.loginData.userDetail ||= {};
@@ -1366,6 +1400,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         skillsFA.push(this.createKeySkillFormArray());
       }
     }
+    if (this.workPermitFormArray) {
+      this.workPermitFormArray.clear();
+    }
     this.parserDetails = null;
     this.isParsing = false;
     this.visibleParsingSteps = [];
@@ -1619,6 +1656,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
+      // Prepare work permits
+      const workPermits = this.workPermitFormArray.controls.map((control: any) => {
+        const formValue = control.value;
+        if (formValue.workPermitType && formValue.countryID && formValue.expiryDate) {
+          return {
+            userWorkPermitID: formValue.userWorkPermitID || 0,
+            workPermitType: formValue.workPermitType,
+            countryID: formValue.countryID,
+            expiryDate: formValue.expiryDate,
+            description: formValue.description || ''
+          };
+        }
+        return null;
+      }).filter((wp: any) => wp !== null);
+
       const payload = {
         countryID: finalCountryID,
         mobile: mobile,
@@ -1639,6 +1691,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         maritalStatus: parsed?.maritalStatus || '',
         dateOfBirth: this.professionalDetailsFormGroup?.value?.dateOfBirth || null,
         userSkills: cleanedSkills,
+        userWorkPermits: workPermits,
+        matchAnalysis: this.parserDetails?.matchAnalysis ? JSON.stringify(this.parserDetails.matchAnalysis) : '',
         updateUser: this.updateUserFlag
       };
       this.cs.postCandidateInvitation2(payload).subscribe({
@@ -4673,5 +4727,44 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
     return null;
+  }
+
+  getMatchPercentageClass(percentage: number): string {
+    if (percentage > 60) {
+      return 'match-percentage-high';
+    } else if (percentage < 40) {
+      return 'match-percentage-low';
+    } else {
+      return 'match-percentage-medium';
+    }
+  }
+
+  // Work Permit Methods
+  createWorkPermitFormGroup(data?: any): FormGroup {
+    return this.fb.group({
+      workPermitType: [data?.workPermitType || '', []],
+      countryID: [data?.countryID || '', []],
+      expiryDate: [data?.expiryDate ? new Date(data.expiryDate) : null, []],
+      description: [data?.description || '', []],
+      userWorkPermitID: [data?.userWorkPermitID || 0]
+    });
+  }
+
+  addWorkPermit(): void {
+    this.workPermitFormArray.push(this.createWorkPermitFormGroup());
+  }
+
+  removeWorkPermit(index: number): void {
+    if (this.workPermitFormArray && this.workPermitFormArray.length > 0 && index >= 0 && index < this.workPermitFormArray.length) {
+      this.workPermitFormArray.removeAt(index);
+    }
+  }
+
+  getWorkPermitFormGroup(index: number): FormGroup {
+    return this.workPermitFormArray.at(index) as FormGroup;
+  }
+
+  getWorkPermitControl(index: number, controlName: string): FormControl {
+    return this.getWorkPermitFormGroup(index).get(controlName) as FormControl;
   }
 }

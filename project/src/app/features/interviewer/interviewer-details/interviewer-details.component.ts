@@ -1185,7 +1185,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     this.isParsing = true;
     this.isFromResumeParse = true;
     this.startParsingAnimation();
-    this.candidateService.parseResume(file).subscribe({
+    this.candidateService.parseResume(file, '', '', '').subscribe({
       next: (res: any) => {
         this.parserDetails = res;
         this.resumeParsingCompleted = true;

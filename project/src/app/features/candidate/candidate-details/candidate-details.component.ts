@@ -2126,7 +2126,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.loadingResume = true;
     this.isParsedResumeFlow = true;
     this.currentParsingStep = 0;
-    this.candidateservice.parseResume(this.file).subscribe({
+    this.candidateservice.parseResume(this.file, '', '', '').subscribe({
       next: (res: any) => {
         this.parserDetails = res;
         this.loginData.userDetail = this.loginData.userDetail || {};
