@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from "@angular/common";
-import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
 import { FormGroup, FormBuilder } from "@angular/forms";
 import { Store } from "@ngrx/store";
 import { Panel } from "primeng/panel";
@@ -36,6 +36,8 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
   interviewList: any = []
   paginationArray: any[] = []
+  cachedProfilePhotoUrl: string | null = null
+  isProfilePhotoLoading: boolean = false
   pageSize: any = 10
   pageSizeList = [
     { value: 10 },
@@ -199,6 +201,7 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     private availabilityService: AvailabilityService,
     private commonService: CommonService,
     private activatedRoute: ActivatedRoute,
+    private cdr: ChangeDetectorRef,
   ) {
   }
   ngOnInit(): void {
@@ -351,14 +354,22 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     this.isChecked = this.filterForm.value.IsSpecialRound;
   }
   ngAfterViewInit(): void {
-    this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    if (this.toggleablePanel4) {
+      this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel5) {
+      this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel6) {
+      this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel7) {
+      this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    }
   }
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
@@ -442,6 +453,7 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
         this.totalPages = data.data.totalPages
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
+          formData.candidate = interviewData.candidate || interviewData.candidateName || 'N/A'
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
           if (utcTime.date) {
             formData.localDate = utcTime.date
@@ -449,8 +461,12 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
             formData.localDate = formData?.inteviewDate
           }
           formData.localTime = utcTime.time
+          formData.profilePhotoUrl = null
+          formData.showProfilePhoto = false
           return formData
         })
+        this.loadProfilePhotoOnce()
+        this.cdr.detectChanges()
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
@@ -965,12 +981,20 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     return false;
   }
   getInitials(name: string): string {
-    if (!name) return 'N/A';
-    const names = name.split(' ');
+    if (!name || name === 'undefined' || name === 'null') return 'N/A';
+    const trimmedName = name.trim();
+    if (!trimmedName) return 'N/A';
+    const names = trimmedName.split(' ').filter(n => n.length > 0);
+    if (names.length === 0) return 'N/A';
     if (names.length >= 2) {
-      return (names[ 0 ][ 0 ] + names[ 1 ][ 0 ]).toUpperCase();
+      const firstInitial = names[0][0] || '';
+      const secondInitial = names[1][0] || '';
+      if (firstInitial && secondInitial) {
+        return (firstInitial + secondInitial).toUpperCase();
+      }
+      return firstInitial ? firstInitial.toUpperCase() : 'N/A';
     }
-    return names[ 0 ][ 0 ].toUpperCase();
+    return names[0][0] ? names[0][0].toUpperCase() : 'N/A';
   }
   getInitialsColor(interviewData: any): string {
     const colors = [ '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F' ];
@@ -1149,5 +1173,183 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
   }
   openJoinLink(url: string) {
     window.open(url, '_blank');
+  }
+  loadProfilePhotoOnce() {
+    if (this.isProfilePhotoLoading || this.cachedProfilePhotoUrl) {
+      this.applyCachedProfilePhoto();
+      return;
+    }
+
+    this.isProfilePhotoLoading = true;
+    
+    const profilePhotoPath = this.loginData?.user?.profilePhoto;
+    
+    if (profilePhotoPath && typeof profilePhotoPath === 'string' && profilePhotoPath.trim() !== '') {
+      this.commonService.getFiles(profilePhotoPath).subscribe({
+        next: (res: Blob) => {
+          if (res && res.size > 0) {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              this.cachedProfilePhotoUrl = url;
+              this.isProfilePhotoLoading = false;
+              this.applyCachedProfilePhoto();
+              this.cdr.markForCheck();
+            };
+            img.onerror = () => {
+              this.isProfilePhotoLoading = false;
+              URL.revokeObjectURL(url);
+              this.cdr.markForCheck();
+            };
+          } else {
+            this.isProfilePhotoLoading = false;
+            this.cdr.markForCheck();
+          }
+        },
+        error: (err) => {
+          this.isProfilePhotoLoading = false;
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      this.isProfilePhotoLoading = false;
+    }
+  }
+
+  applyCachedProfilePhoto() {
+    if (this.cachedProfilePhotoUrl) {
+      this.interviewList.forEach((interviewData: any) => {
+        interviewData.profilePhotoUrl = this.cachedProfilePhotoUrl;
+        interviewData.showProfilePhoto = true;
+      });
+    }
+  }
+
+  loadProfilePhoto(interviewData: any) {
+    const profilePhotoPath = interviewData?.profilePhoto || 
+                             interviewData?.candidateProfilePhoto || 
+                             interviewData?.candidate?.profilePhoto ||
+                             interviewData?.user?.profilePhoto ||
+                             interviewData?.candidateProfilePhotoPath ||
+                             interviewData?.profilePhotoPath;
+    
+    if (profilePhotoPath && typeof profilePhotoPath === 'string' && profilePhotoPath.trim() !== '') {
+      this.commonService.getFiles(profilePhotoPath).subscribe({
+        next: (res: Blob) => {
+          if (res && res.size > 0) {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              interviewData.profilePhotoUrl = url;
+              interviewData.showProfilePhoto = true;
+              this.cdr.markForCheck();
+            };
+            img.onerror = () => {
+              interviewData.showProfilePhoto = false;
+              interviewData.profilePhotoUrl = null;
+              URL.revokeObjectURL(url);
+              this.cdr.markForCheck();
+            };
+          } else {
+            interviewData.showProfilePhoto = false;
+            interviewData.profilePhotoUrl = null;
+            this.cdr.markForCheck();
+          }
+        },
+        error: (err) => {
+          interviewData.showProfilePhoto = false;
+          interviewData.profilePhotoUrl = null;
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      if (this.loginData?.user?.profilePhoto) {
+        const userProfilePhoto = this.loginData.user.profilePhoto;
+        this.commonService.getFiles(userProfilePhoto).subscribe({
+          next: (res: Blob) => {
+            if (res && res.size > 0) {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                interviewData.profilePhotoUrl = url;
+                interviewData.showProfilePhoto = true;
+                this.cdr.markForCheck();
+              };
+              img.onerror = () => {
+                interviewData.showProfilePhoto = false;
+                interviewData.profilePhotoUrl = null;
+                URL.revokeObjectURL(url);
+                this.cdr.markForCheck();
+              };
+            } else {
+              interviewData.showProfilePhoto = false;
+              interviewData.profilePhotoUrl = null;
+              this.cdr.markForCheck();
+            }
+          },
+          error: (err) => {
+            interviewData.showProfilePhoto = false;
+            interviewData.profilePhotoUrl = null;
+            this.cdr.markForCheck();
+          }
+        });
+      } else if (interviewData?.candidateID) {
+        this.fetchCandidateProfilePhoto(interviewData);
+      } else {
+        interviewData.showProfilePhoto = false;
+        interviewData.profilePhotoUrl = null;
+      }
+    }
+  }
+
+  fetchCandidateProfilePhoto(interviewData: any) {
+    if (interviewData?.candidateID) {
+      this.candidateService.getCandidateDataById(interviewData.candidateID).subscribe({
+        next: (res: any) => {
+          const profilePhotoPath = res?.data?.user?.profilePhoto;
+          if (profilePhotoPath && typeof profilePhotoPath === 'string' && profilePhotoPath.trim() !== '') {
+            this.commonService.getFiles(profilePhotoPath).subscribe({
+              next: (blobRes: Blob) => {
+                if (blobRes && blobRes.size > 0) {
+                  const url = URL.createObjectURL(blobRes);
+                  const img = new Image();
+                  img.src = url;
+                  img.onload = () => {
+                    interviewData.profilePhotoUrl = url;
+                    interviewData.showProfilePhoto = true;
+                    this.cdr.markForCheck();
+                  };
+                  img.onerror = () => {
+                    interviewData.showProfilePhoto = false;
+                    interviewData.profilePhotoUrl = null;
+                    URL.revokeObjectURL(url);
+                    this.cdr.markForCheck();
+                  };
+                } else {
+                  interviewData.showProfilePhoto = false;
+                  interviewData.profilePhotoUrl = null;
+                  this.cdr.markForCheck();
+                }
+              },
+              error: (err) => {
+                interviewData.showProfilePhoto = false;
+                interviewData.profilePhotoUrl = null;
+                this.cdr.markForCheck();
+              }
+            });
+          } else {
+            interviewData.showProfilePhoto = false;
+            interviewData.profilePhotoUrl = null;
+          }
+        },
+        error: (err) => {
+          interviewData.showProfilePhoto = false;
+          interviewData.profilePhotoUrl = null;
+        }
+      });
+    }
   }
 }

@@ -42,7 +42,14 @@
                <div class="d-flex flex-row gap-3 w-100">
                   <div class="d-flex flex-column align-items-start" style="width: 50px; flex-shrink: 0;">
                      <div class="profile-picture">
-                        <div class="initials-circle" [style.background]="getInitialsColor(interviewData)">
+                        <img *ngIf="interviewData?.showProfilePhoto && interviewData?.profilePhotoUrl" 
+                             [src]="interviewData.profilePhotoUrl" 
+                             alt="Profile" 
+                             class="profile-image"
+                             (error)="interviewData.showProfilePhoto = false" />
+                        <div *ngIf="!interviewData?.showProfilePhoto || !interviewData?.profilePhotoUrl" 
+                             class="initials-circle" 
+                             [style.background]="getInitialsColor(interviewData)">
                            {{ getInitials(interviewData?.candidate || '') }}
                         </div>
                      </div>
