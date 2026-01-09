@@ -22,7 +22,7 @@ import { SuperAdminPrivilegeService } from '../../../../features/superadmin/serv
 @Component({
   selector: 'hb-header-navbar',
   templateUrl: './header-navbar.component.html',
-  styleUrls: [ './header-navbar.component.scss' ],
+  styleUrls: ['./header-navbar.component.scss'],
   animations: [
     trigger('accordion', [
       state('collapsed', style({
@@ -48,7 +48,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   @Input() showSidebar: boolean = false;
   @Input() userType: any = '';
   @Input() notifications: any[] = [];
-  @Input() notificationData: { [ key: string ]: any[] } = {};
+  @Input() notificationData: { [key: string]: any[] } = {};
 
   message$: Observable<any> = new Observable<any>();
   cat1: boolean = false;
@@ -59,7 +59,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   showAllNotification: boolean = false;
   selectedNotifications: any
   notificationCategory: number = 0;
-  markAs = [ { name: 'Read' }, { name: 'Unread' } ]
+  markAs = [{ name: 'Read' }, { name: 'Unread' }]
   selectedMaskasAction: string = '';
   private clickListener: () => void;
   isAllNotificationsSelected: boolean = false;
@@ -91,7 +91,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   // Static flags to prevent duplicate calls across all instances
   private static creditPointsCalled: boolean = false;
   private static userCompanyCalled: boolean = false;
-  
+
   constructor(public commonService: CommonService,
     private userService: UserService,
     private router: Router,
@@ -160,7 +160,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     if (!this.loggedInUser) {
       this.loggedInUser = this.userService.getLoginData();
       if (typeof this.loggedInUser === 'object' && this.loggedInUser !== null) {
-        this.loggedInUser.userType = this.loggedInUser.userType?.[ 0 ] || null;
+        this.loggedInUser.userType = this.loggedInUser.userType?.[0] || null;
       }
 
     }
@@ -182,8 +182,8 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       firstName: new FormControl(''),
       lastName: new FormControl(''),
       email: new FormControl(''),
-      enquiryMessage: new FormControl('', [ Validators.required, Validators.maxLength(2000) ]),
-      EnquiryCategoryID: new FormControl('', [ Validators.required ])
+      enquiryMessage: new FormControl('', [Validators.required, Validators.maxLength(2000)]),
+      EnquiryCategoryID: new FormControl('', [Validators.required])
     });
 
   }
@@ -192,7 +192,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   get userTypeString(): string {
     if (this.loggedInUser?.userType) {
       if (Array.isArray(this.loggedInUser.userType)) {
-        return this.loggedInUser.userType[ 0 ] || '';
+        return this.loggedInUser.userType[0] || '';
       } else {
         return this.loggedInUser.userType;
       }
@@ -203,21 +203,21 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   onDocumentClick(event: Event) {
     const targetElement = event.target as HTMLElement;
     const clickedInside = this.elRef.nativeElement.contains(targetElement);
-    
+
     if (!clickedInside) {
       this.openNotification = false;
       this.closeDropdown();
       return;
     }
-    
+
     // Check if click is inside dropdown wrapper (toggle or menu)
     const clickedInDropdownWrapper = targetElement.closest('.dropdown-wrapper');
-    
+
     // If click is outside dropdown wrapper, close the dropdown
     if (!clickedInDropdownWrapper && this.activeDropdown) {
       this.closeDropdown();
     }
-    
+
     // Close notification if clicking outside
     if (!targetElement.closest('.navdropdown')) {
       this.openNotification = false;
@@ -283,14 +283,14 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     this.toggleSidebar$ = this.store.select(selectShowSidebar);
     this.Temppage = this.router.url;
     this.checkIfJobSearchPage();
-    
+
     // Listen for route changes to update search bar visibility
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.checkIfJobSearchPage();
       }
     });
-    
+
     if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
       let temp: any = localStorage.getItem("loginData")
@@ -329,7 +329,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     // Initialize Super Admin menu if user is Super Admin
     if (this.userTypeString === 'SUPER_ADMIN') {
       this.initializeSuperAdminMenu();
-      
+
       // Listen for privilege refresh events
       if (isPlatformBrowser(this.platformId)) {
         this.privilegeRefreshHandler = () => {
@@ -356,7 +356,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     }
   }
 
-  @HostListener('window:resize', [ '$event' ])
+  @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
     let temp: any = localStorage.getItem(('hiperbrains-state'))
@@ -667,13 +667,13 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   isSuperAdminRouteActive(item: any): boolean {
     if (!item.route) return false;
     const currentRoute = this.router.url;
-    
+
     if (item.queryParams) {
       const queryParams = this.router.parseUrl(currentRoute).queryParams;
-      return currentRoute.startsWith(item.route) && 
-             queryParams['tab'] === item.queryParams['tab'];
+      return currentRoute.startsWith(item.route) &&
+        queryParams['tab'] === item.queryParams['tab'];
     }
-    
+
     return currentRoute === item.route || currentRoute.startsWith(item.route + '/');
   }
   toggleNotification(): void {
@@ -692,7 +692,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       this.router.navigate(['/jobseeker/ai-job-matches'], { queryParams: { fromSearch: 'true' } });
     } else {
       // Even if already on the page, update query params to ensure title is set correctly
-      this.router.navigate([], { 
+      this.router.navigate([], {
         queryParams: { fromSearch: 'true' },
         queryParamsHandling: 'merge'
       });
@@ -701,7 +701,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
 
   onSearch(event: any): void {
     const searchQuery = event.query;
-    
+
     // If not on job search page, navigate first with fromSearch flag
     if (!this.isJobSearchPage) {
       this.router.navigate(['/jobseeker/ai-job-matches'], { queryParams: { fromSearch: 'true' } }).then(() => {
@@ -711,7 +711,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     } else {
       // Already on job search page, update query params and get suggestions
       // This ensures the title changes as soon as user starts typing
-      this.router.navigate([], { 
+      this.router.navigate([], {
         queryParams: { fromSearch: 'true' },
         queryParamsHandling: 'merge'
       });
@@ -739,29 +739,46 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     }
   }
 
+  onSearchValueChange(value: string): void {
+    // If search value is cleared (empty or just whitespace), clear the filter
+    if (!value || value.trim() === '') {
+      this.clearSearchFilter();
+    }
+  }
+
+  clearSearchFilter(): void {
+    // Only clear filter if we're on the job search page
+    if (this.isJobSearchPage) {
+      // Dispatch event with empty search value to clear the filter
+      window.dispatchEvent(new CustomEvent('jobSearch', {
+        detail: { searchValue: '' }
+      }));
+    }
+  }
+
   onSearchSubmit(): void {
     // Always navigate to job search page and trigger search
     if (!this.searchValue || this.searchValue.trim() === '') {
       return;
     }
-    
+
     // Check if already on job search page
     if (this.isJobSearchPage) {
       // If already on job search page, update query params and trigger search via custom event
-      this.router.navigate([], { 
+      this.router.navigate([], {
         queryParams: { fromSearch: 'true' },
         queryParamsHandling: 'merge'
       });
-      window.dispatchEvent(new CustomEvent('jobSearch', { 
-        detail: { searchValue: this.searchValue } 
+      window.dispatchEvent(new CustomEvent('jobSearch', {
+        detail: { searchValue: this.searchValue }
       }));
     } else {
       // Navigate to job search page with query parameter to indicate it's from search
       this.router.navigate(['/jobseeker/ai-job-matches'], { queryParams: { fromSearch: 'true' } }).then(() => {
         // After navigation, trigger the search
         setTimeout(() => {
-          window.dispatchEvent(new CustomEvent('jobSearch', { 
-            detail: { searchValue: this.searchValue } 
+          window.dispatchEvent(new CustomEvent('jobSearch', {
+            detail: { searchValue: this.searchValue }
           }));
         }, 100);
       });
@@ -783,9 +800,9 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     const userType = storedData.userType || [];
 
     if (userType.includes('SUPER_ADMIN')) {
-      this.router.navigate([ '/login/superAdmin' ]);
+      this.router.navigate(['/login/superAdmin']);
     } else {
-      this.router.navigate([ '/home' ]);
+      this.router.navigate(['/home']);
     }
     this.userService.clearLoginUser();
     // this.router.navigate(['/home']);
@@ -964,7 +981,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
 
   selectAllNotifications() {
     if (this.isAllNotificationsSelected)
-      this.selectedNotifications = this.notificationData[ this.notificationCategory ];
+      this.selectedNotifications = this.notificationData[this.notificationCategory];
     else
       this.selectedNotifications = [];
   }
@@ -996,7 +1013,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
 
   onViewAllNotifications() {
     this.openNotification = false;
-    this.router.navigate([ '/view-all-notifications' ]);
+    this.router.navigate(['/view-all-notifications']);
   }
 
   onContactUsClick() {
@@ -1050,7 +1067,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     let loginData: any = this.userService.getLoginData();
     let firstName = '';
     let lastName = '';
-    
+
     // Get firstName and lastName based on user type
     if (loginData?.companyID) {
       firstName = loginData?.firstName || '';
@@ -1059,14 +1076,14 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       firstName = loginData?.user?.firstName || '';
       lastName = loginData?.user?.lastname || loginData?.user?.lastName || '';
     }
-    
+
     // Set initials and avatar color
     this.userInitials = this.getInitials(firstName, lastName);
     this.avatarColor = this.getAvatarColor(firstName + ' ' + lastName);
-    
+
     // Show initials by default until image loads
     this.showInitialsAvatar = true;
-    
+
     if (loginData?.companyID) {
       // Always use user profile photo for both COMPANY_USER and COMPANY_ADMIN
       if (loginData.profilePhoto) {
@@ -1115,7 +1132,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
 
   public setCompanyLogo() {
     let loginData: any = this.userService.getLoginData();
-    
+
     // Set company initials and color
     const companyName = loginData?.companyName || '';
     const nameParts = companyName.trim().split(' ');
@@ -1127,11 +1144,11 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       this.companyInitials = '';
     }
     this.companyAvatarColor = this.getAvatarColor(companyName);
-    
+
     // Show company initials by default until logo loads
     this.showCompanyInitials = true;
     this.validCompanyLogo = false;
-    
+
     if (loginData?.companyID) {
       // Always try to load from localStorage first (fast path)
       if (loginData?.companyLogoPath) {
@@ -1144,13 +1161,13 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
 
   private ensureCompanyLogoLoaded(): void {
     const loginData: any = this.userService.getLoginData();
-    
+
     if (loginData?.companyID) {
       // If logo is already loaded, don't fetch again
       if (this.validCompanyLogo && this.companyLogoUrl) {
         return;
       }
-      
+
       // If we have companyID but no logo path, or logo failed to load, fetch it
       if (!loginData?.companyLogoPath || !this.validCompanyLogo) {
         this.fetchAndLoadCompanyLogo(loginData.companyID);
@@ -1203,7 +1220,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     }
     this.companyService.getcompany(companyID).subscribe({
       next: (response: any) => {
-        
+
         if (response?.success && response?.data?.companyLogo) {
           // Update localStorage with companyLogoPath for all users
           if (isPlatformBrowser(this.platformId)) {
