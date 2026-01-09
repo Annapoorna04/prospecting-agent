@@ -74,8 +74,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   @Input() allowKeyboardGlance: boolean = false;
   @Input() keyboardActive: boolean = false;
 
+
   @Output() violationDetected = new EventEmitter<any>();
   @Output() warningTriggered = new EventEmitter<string>();
+
 
   @ViewChild('videoElement') videoElement!: ElementRef<HTMLVideoElement>;
   @ViewChild('canvasElement') canvasElement!: ElementRef<HTMLCanvasElement>;
@@ -88,6 +90,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private offscreenCtx: OffscreenCanvasRenderingContext2D | null = null;
   private mediaPipeLoaded = false;
 
+
   // Performance optimization: Frame queue
   private frameQueue: Array<{
     videoElement: HTMLVideoElement;
@@ -98,8 +101,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private frameProcessor: AbortController | null = null;
   private animationFrameId: number | null = null;
 
+
   // Performance optimization: Object pooling
   private imageDataPool: ImageData[] = [];
+
 
   // Performance monitoring
   private performanceMonitor = {
@@ -110,17 +115,23 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   };
 
 
+
+
   private frameSkipCounter = 0;
   private shouldSkipFrames = false;
+  private frameCount = 0;
+
   private frameCount = 0;
 
   // WASM abort recovery
   private wasmAbortRetryCount = 0;
 
+
   // Circuit breaker for frame processing errors
   private consecutiveFrameErrors = 0;
   private readonly MAX_CONSECUTIVE_ERRORS = 10;
   private errorCircuitBreakerActive = false;
+
 
   private isTracking = new BehaviorSubject<boolean>(false);
   private eyeTrackingData = new BehaviorSubject<EyeTrackingData>({
@@ -140,6 +151,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private blinkHistory: boolean[] = [];
   private readonly BLINK_HISTORY_SIZE = EYETRACKING_CONFIG.BLINK.HISTORY_SIZE;
 
+
   private lastDataProcessTime = 0;
   private lastViolationCheckTime = 0;
   private lastAnalysisTime = 0;
@@ -148,11 +160,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private lastGazeDirectionViolationTime = 0;
   private readonly WARNING_COOLDOWN = EYETRACKING_CONFIG.GAZE.WARNING_COOLDOWN;
 
+
   private isCalibrated = false;
   private calibrationFrames = 0;
   private readonly CALIBRATION_FRAMES = EYETRACKING_CONFIG.CALIBRATION.FRAMES;
   private centerGaze = { x: 0.5, y: 0.5 };
   private gazeCalibrationSamples: { x: number; y: number }[] = [];
+
 
   // Use configuration constants instead of magic numbers
   private readonly HORIZONTAL_GAZE_THRESHOLD = EYETRACKING_CONFIG.GAZE.HORIZONTAL_THRESHOLD;
@@ -163,16 +177,19 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private readonly MAX_BLINK_FRAMES = EYETRACKING_CONFIG.BLINK.MAX_BLINK_FRAMES;
   private readonly MIN_OPEN_FRAMES = EYETRACKING_CONFIG.BLINK.MIN_OPEN_FRAMES;
 
+
   // Gaze direction violation thresholds
   private readonly GAZE_DIRECTION_VIOLATION_THRESHOLD = EYETRACKING_CONFIG.GAZE.DIRECTION_VIOLATION_THRESHOLD;
   private readonly GAZE_DIRECTION_VIOLATION_FRAMES = EYETRACKING_CONFIG.GAZE.DIRECTION_VIOLATION_FRAMES;
   private readonly GAZE_DIRECTION_WARNING_COOLDOWN = EYETRACKING_CONFIG.GAZE.WARNING_COOLDOWN;
+
 
   // Calibration and stability tracking
   private calibrationData: { x: number; y: number }[] = [];
   private calibrationCenter: { x: number; y: number } = { x: 0, y: 0 };
   private readonly CALIBRATION_SAMPLES = EYETRACKING_CONFIG.CALIBRATION.SAMPLES;
   private readonly CALIBRATION_THRESHOLD_MULTIPLIER = EYETRACKING_CONFIG.CALIBRATION.THRESHOLD_MULTIPLIER;
+
 
   // Head-pose based violation thresholds with hysteresis (degrees)
   private readonly HEAD_YAW_VIOLATION_DEG_ENTER = EYETRACKING_CONFIG.HEAD_POSE.YAW_VIOLATION_DEG_ENTER;
@@ -183,9 +200,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private readonly HEAD_PITCH_UP_VIOLATION_DEG_EXIT = EYETRACKING_CONFIG.HEAD_POSE.PITCH_UP_VIOLATION_DEG_EXIT;
   private readonly HEAD_DIRECTION_VIOLATION_FRAMES = EYETRACKING_CONFIG.HEAD_POSE.DIRECTION_VIOLATION_FRAMES;
 
+
   private dataProcessingInterval: any;
   private trackingInterval: any;
   private animationFrame: any;
+
 
   // Processing cadence and temporal smoothing
   private PROCESSING_INTERVAL_MS: number = EYETRACKING_CONFIG.PROCESSING.INTERVAL_MS; // Can be adjusted adaptively
@@ -193,6 +212,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private readonly HEAD_SMOOTHING_ALPHA = EYETRACKING_CONFIG.PROCESSING.HEAD_SMOOTHING_ALPHA;
   private smoothedGazeDirection: { x: number; y: number } = { x: 0, y: 0 };
   private smoothedHeadPose: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
+
 
   // Eye-corner proximity (extreme eye movement) detection
   private readonly EYE_CORNER_PROXIMITY_THRESHOLD = EYETRACKING_CONFIG.EYE_CORNER.PROXIMITY_THRESHOLD;
@@ -206,7 +226,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   public showCalibrationMessage: boolean = false;
   public calibrationMessage: string = '';
 
+
   private faceMetrics$ = new BehaviorSubject<FaceMetrics | null>(null);
+
 
   private detectionQuality = {
     frameCount: 0,
@@ -214,6 +236,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     lastFrameTime: 0,
     averageProcessingTime: 0
   };
+
 
   private consecutiveFramesLookingAway = 0;
   private isFaceDetected = false;
@@ -224,6 +247,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private multipleFaceWarningActive = false;
   private noFaceWarningActive = false;
 
+
   // Gaze direction violation tracking
   private consecutiveFramesLookingUp = 0;
   private consecutiveFramesLookingDown = 0;
@@ -232,7 +256,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private lastGazeDirectionWarningTime = 0;
   private lastMediaPipeProcessTime = 0; // Throttle MediaPipe processing
 
+
   private currentVideoElement: HTMLVideoElement | null = null;
+
 
   public isTracking$ = this.isTracking.asObservable();
   public eyeTrackingData$ = this.eyeTrackingData.asObservable();
@@ -260,8 +286,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           minTrackingConfidence: MEDIAPIPE_CONFIG.EYETRACKING.MIN_TRACKING_CONFIDENCE
         });
 
+
         this.faceMesh = this.mediaPipeService.getInstance();
         this.mediaPipeLoaded = !!this.faceMesh;
+
 
         if (this.faceMesh) {
           this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
@@ -270,6 +298,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         console.error('MediaPipe initialization failed:', error);
         this.mediaPipeLoaded = false;
       }
+
 
       // Initialize worker service for fallback detection
       try {
@@ -281,6 +310,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         console.error('Face detection worker initialization failed:', error);
       }
     }
+
 
     // Initialize session with proper validation and debugging
     this.initializeViolationTrackingSession();
@@ -297,6 +327,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           Number(this.sessionId)
         );
       } catch (error) {
+      } catch (error) {
       }
     } else {
     }
@@ -304,6 +335,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopTracking();
+
 
     // Cleanup async processors
     if (this.frameProcessor) {
@@ -316,13 +348,16 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.animationFrameId = null;
     }
 
+
     // Cleanup MediaPipe via service
     if (this.mediaPipeService.isInitialized()) {
       this.mediaPipeService.cleanup();
     }
 
+
     // Terminate worker
     this.faceDetectionWorker.terminate();
+
 
     if (this.botViolationTrackingService.isSessionActive()) {
       this.botViolationTrackingService.endSession('PANEL_CLOSED');
@@ -333,11 +368,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   // Emergency method to prevent page unresponsive
   public emergencyStopDetection(): void {
 
+
     // Stop all detection processes
     if (this.dataProcessingInterval) {
       clearInterval(this.dataProcessingInterval);
       this.dataProcessingInterval = null;
     }
+
 
     // Stop MediaPipe camera
     if (this.camera) {
@@ -348,14 +385,18 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     }
 
+
     // Stop face mesh via service
     if (this.mediaPipeService.isInitialized()) {
       this.mediaPipeService.cleanup();
       this.faceMesh = null;
+      this.faceMesh = null;
     }
+
 
     // Terminate worker
     this.faceDetectionWorker.terminate();
+
 
     // Reset tracking state
     this.isTracking.next(false);
@@ -366,16 +407,26 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   public restartDetectionLight(): void {
 
 
+
     // Use minimal detection only
     this.dataProcessingInterval = setInterval(() => {
       this.processFallbackFaceDetection();
     }, 10000); // Very light detection every 10 seconds
 
+
   }
 
   private isStartingTracking = false;
 
+  private isStartingTracking = false;
+
   public async startTracking(videoElement: HTMLVideoElement): Promise<void> {
+    // Prevent multiple simultaneous tracking starts
+    if (this.isStartingTracking || this.isTracking.value) {
+      console.warn('Tracking already starting or active, skipping duplicate call');
+      return;
+    }
+
     // Prevent multiple simultaneous tracking starts
     if (this.isStartingTracking || this.isTracking.value) {
       console.warn('Tracking already starting or active, skipping duplicate call');
@@ -395,7 +446,21 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         // Wait for video to be ready
         await this.waitForVideoReady(videoElement);
       }
+    this.isStartingTracking = true;
 
+    try {
+      // Validate video element first
+      if (!this.validateVideoElement(videoElement)) {
+        // Wait for video to be ready
+        await this.waitForVideoReady(videoElement);
+      }
+
+      // Final validation after waiting
+      if (!this.validateVideoElement(videoElement)) {
+        console.error('Video element validation failed after waiting. Starting with fallback detection only.');
+        // Don't proceed with MediaPipe if video is not stable
+        return;
+      }
       // Final validation after waiting
       if (!this.validateVideoElement(videoElement)) {
         console.error('Video element validation failed after waiting. Starting with fallback detection only.');
@@ -405,7 +470,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
       this.currentVideoElement = videoElement;
 
+
       this.createTrackingCanvas();
+
 
       if (!this.canvas || !this.canvasCtx) {
         console.error('Failed to create tracking canvas');
@@ -418,6 +485,26 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.isTracking.next(true);
       this.startCalibration();
 
+      // Wait a bit more to ensure video is completely stable before starting MediaPipe
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // Final validation before starting MediaPipe
+      if (!this.validateVideoElement(videoElement)) {
+        console.warn('Video element validation failed after delay. Will retry when video is ready.');
+        // Set up a retry mechanism
+        const retryMediaPipeStart = async () => {
+          if (this.validateVideoElement(videoElement) && this.mediaPipeLoaded && this.faceMesh) {
+            await this.forceStartMediaPipeProcessing();
+          } else {
+            setTimeout(retryMediaPipeStart, 1000);
+          }
+        };
+        setTimeout(retryMediaPipeStart, 1000);
+      } else {
+        // Try to start MediaPipe processing only if video is ready AND MediaPipe is loaded
+        if (this.mediaPipeLoaded && this.faceMesh) {
+          await this.forceStartMediaPipeProcessing();
+        } else {
       // Wait a bit more to ensure video is completely stable before starting MediaPipe
       await new Promise(resolve => setTimeout(resolve, 500));
 
@@ -451,6 +538,18 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
             } catch (error) {
               console.error('Failed to initialize MediaPipe:', error);
             }
+          // Try to initialize MediaPipe if not loaded
+          if (!this.mediaPipeLoaded) {
+            try {
+              await this.forceInitializeMediaPipe();
+              // Wait for MediaPipe to be ready
+              await new Promise(resolve => setTimeout(resolve, 300));
+              if (this.mediaPipeLoaded && this.faceMesh && this.validateVideoElement(videoElement)) {
+                await this.forceStartMediaPipeProcessing();
+              }
+            } catch (error) {
+              console.error('Failed to initialize MediaPipe:', error);
+            }
           }
         }
       }
@@ -468,6 +567,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       console.error('Error starting eye tracking:', error);
     } finally {
       this.isStartingTracking = false;
+    } finally {
+      this.isStartingTracking = false;
     }
   }
 
@@ -475,6 +576,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         await this.startTracking(videoElement);
+
 
         if (this.isTracking.value) {
           return;
@@ -485,10 +587,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
       }
 
+
       if (attempt < maxRetries) {
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
     }
+
 
 
   }
@@ -503,12 +607,16 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.canvas.style.pointerEvents = 'none';
       this.canvas.style.visibility = 'hidden'; // Additional optimization to prevent blinking
 
+
       document.body.appendChild(this.canvas);
+
+      this.canvasCtx = this.canvas.getContext('2d', {
 
       this.canvasCtx = this.canvas.getContext('2d', {
         willReadFrequently: true, // Optimize for frequent readback operations
         alpha: false // Disable alpha channel for better performance
       });
+
 
       if (this.canvasCtx) {
         // Optimize canvas context for better performance
@@ -526,6 +634,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       const startTime = Date.now();
       let eventListenersAdded = false;
 
+
       const cleanup = () => {
         if (eventListenersAdded) {
           videoElement.removeEventListener('loadedmetadata', onReady);
@@ -534,12 +643,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         }
       };
 
+
       const onReady = () => {
         if (this.validateVideoElement(videoElement)) {
           cleanup();
           resolve();
         }
       };
+
 
       const checkVideo = () => {
         if (this.validateVideoElement(videoElement)) {
@@ -548,6 +659,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           return;
         }
 
+
         // Add event listeners if not already added
         if (!eventListenersAdded && videoElement) {
           videoElement.addEventListener('loadedmetadata', onReady);
@@ -555,6 +667,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           videoElement.addEventListener('canplay', onReady);
           eventListenersAdded = true;
         }
+
 
         if (Date.now() - startTime > maxWaitTime) {
           cleanup();
@@ -568,8 +681,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           return;
         }
 
+
         setTimeout(checkVideo, 100);
       };
+
 
       checkVideo();
     });
@@ -586,6 +701,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
     // Strict validation for MediaPipe - must have valid dimensions
     if (videoElement.videoWidth === 0 || videoElement.videoHeight === 0) {
+      return false; // Don't log repeatedly - only log when actually needed
+    }
+
+    // Require readyState >= 3 (HAVE_FUTURE_DATA) for stable processing
+    // This prevents flickering caused by processing frames before video is stable
+    if (videoElement.readyState < 3) {
       return false; // Don't log repeatedly - only log when actually needed
     }
 
@@ -609,6 +730,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.isMediaPipeProcessingActive = false;
     this.isMediaPipeProcessingStarting = false;
     this.isStartingTracking = false;
+    this.isMediaPipeProcessingActive = false;
+    this.isMediaPipeProcessingStarting = false;
+    this.isStartingTracking = false;
 
     if (this.camera) {
       try {
@@ -617,6 +741,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       } catch (error) {
       }
     }
+
 
     // Cleanup via service (no direct faceMesh access)
     if (this.mediaPipeService.isInitialized()) {
@@ -628,10 +753,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     }
 
+
     if (this.trackingInterval) {
       clearInterval(this.trackingInterval);
       this.trackingInterval = null;
     }
+
 
     if (this.dataProcessingInterval) {
       clearInterval(this.dataProcessingInterval);
@@ -692,6 +819,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.faceMesh = preloadedFaceMesh;
       if (this.faceMesh) {
         this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
+        this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
       }
       this.mediaPipeLoaded = true;
     }
@@ -732,11 +860,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return;
     }
 
+
     try {
       const delay = MEDIAPIPE_CONFIG.WASM_RECOVERY.RETRY_DELAYS[this.wasmAbortRetryCount];
       console.warn(`MediaPipe WASM abort: Retrying in ${delay}ms (attempt ${this.wasmAbortRetryCount + 1}/${MEDIAPIPE_CONFIG.WASM_RECOVERY.MAX_RETRIES})`);
 
+
       await new Promise(resolve => setTimeout(resolve, delay));
+
 
       this.mediaPipeLoaded = false;
       if (this.faceMesh) {
@@ -748,14 +879,17 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         this.faceMesh = null;
       }
 
+
       // Reinitialize via service
       await this.mediaPipeService.initialize();
       this.faceMesh = this.mediaPipeService.getInstance();
+
 
       if (this.faceMesh) {
         this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
         this.mediaPipeLoaded = true;
       }
+
 
       if (this.mediaPipeLoaded && this.currentVideoElement) {
         await this.forceStartMediaPipeProcessing();
@@ -771,6 +905,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
    * Queue frame for async processing (performance optimization)
    */
   private queueFrame(videoElement: HTMLVideoElement): void {
+    // Only queue if video element is valid and processing is active
+    if (!this.isMediaPipeProcessingActive || !this.validateVideoElement(videoElement)) {
+      return; // Don't queue invalid frames - prevents flickering
+    }
+
     // Only queue if video element is valid and processing is active
     if (!this.isMediaPipeProcessingActive || !this.validateVideoElement(videoElement)) {
       return; // Don't queue invalid frames - prevents flickering
@@ -829,9 +968,22 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           !this.faceMesh ||
           !this.validateVideoElement(frame.videoElement);
 
+
+        // Skip processing if circuit breaker is active, frame is invalid, or processing is not active
+        const shouldSkipFrame = !this.isMediaPipeProcessingActive ||
+          this.errorCircuitBreakerActive ||
+          !frame ||
+          !this.faceMesh ||
+          !this.validateVideoElement(frame.videoElement);
+
         if (this.errorCircuitBreakerActive) {
           console.warn('⚠️ Skipping frame processing: Circuit breaker active');
         }
+
+        if (!this.isMediaPipeProcessingActive) {
+          return; // Exit early if processing was stopped
+        }
+
 
         if (!this.isMediaPipeProcessingActive) {
           return; // Exit early if processing was stopped
@@ -841,24 +993,29 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           // Process with abort controller for cancellation
           this.frameProcessor = new AbortController();
 
+
           try {
             const startTime = performance.now();
-            // Use async processing with timeout (5s for initial frames, 2s after warmup)
-            const timeoutMs = this.performanceMonitor.frameProcessingTimes.length < 10 ? 5000 : 2000;
+            // Use async processing with timeout (longer timeout for dev/prod servers)
+            // Increased timeout: 10s for initial frames, 5s after warmup to handle slower servers
+            const timeoutMs = this.performanceMonitor.frameProcessingTimes.length < 10 ? 10000 : 5000;
             await Promise.race([
               this.processMediaPipeFrame(frame.videoElement),
               this.createTimeoutPromise(timeoutMs)
             ]);
 
+
             // Monitor performance
             const processingTime = performance.now() - startTime;
             this.updatePerformanceMetrics(processingTime);
+
 
             // Reset error counter on success
             this.consecutiveFrameErrors = 0;
           } catch (error) {
             if (!this.frameProcessor?.signal.aborted) {
               this.consecutiveFrameErrors++;
+
 
               console.error('❌ Frame processing error:', {
                 error: error,
@@ -870,10 +1027,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
                 consecutiveErrors: this.consecutiveFrameErrors
               });
 
+
               // Circuit breaker: Stop processing if too many consecutive errors
               if (this.consecutiveFrameErrors >= this.MAX_CONSECUTIVE_ERRORS && !this.errorCircuitBreakerActive) {
                 this.errorCircuitBreakerActive = true;
                 console.error('🔴 Circuit breaker triggered: Too many consecutive frame processing errors. Attempting full MediaPipe reinitialization...');
+
 
                 // Try to recover
                 this.consecutiveFrameErrors = 0;
@@ -901,14 +1060,17 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       const queueSize = this.frameQueue.length;
       const avgTime = this.performanceMonitor.averageProcessingTime;
 
+
       // Aggressive throttling when queue is backing up
       if (queueSize >= EYETRACKING_CONFIG.FRAME_QUEUE.MAX_SIZE) return 33;  // Clear queue fast
       if (queueSize > 1) return 66;  // Moderate speed
+
 
       // CPU-based adaptive throttling
       if (avgTime > 100) return 150;  // Very slow device → 6-7 FPS
       if (avgTime > 80) return 133;   // Slow device → 7-8 FPS
       if (avgTime > 50) return 100;   // Medium device → 10 FPS
+
 
       return this.PROCESSING_INTERVAL_MS; // Default (100ms = 10 FPS)
     };
@@ -945,6 +1107,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     if (EYETRACKING_CONFIG.PERFORMANCE.SKIP_FRAMES_ON_HIGH_LOAD) {
       const avgProcessingTime = this.performanceMonitor.averageProcessingTime;
 
+
       if (avgProcessingTime > EYETRACKING_CONFIG.PERFORMANCE.HIGH_LOAD_THRESHOLD_MS) {
         this.frameSkipCounter++;
         // Skip 2 out of 3 frames when under load
@@ -958,25 +1121,55 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
     this.lastMediaPipeProcessTime = now;
 
+
     // Validate video element first
     if (!this.validateVideoElement(videoElement)) {
       console.warn('⚠️ Video element not valid, skipping frame');
       return;
     }
 
-    // Check if faceMesh is available
+    // Check if faceMesh is available and properly initialized
     if (!this.faceMesh) {
       console.error('❌ FaceMesh instance is null when trying to send frame');
       throw new Error('FaceMesh instance is null');
+    }
+
+    // Validate MediaPipe is fully initialized - check for WASM module
+    // MediaPipe may throw "Cannot read properties of undefined (reading 'buffer')" if WASM isn't ready
+    if (!this.mediaPipeLoaded || typeof (this.faceMesh as any).send !== 'function') {
+      console.warn('⚠️ MediaPipe not fully initialized, skipping frame');
+      throw new Error('MediaPipe not fully initialized');
     }
 
     try {
       // Send frame to MediaPipe
       await this.faceMesh.send({ image: videoElement });
     } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      
+      // Handle specific buffer error - MediaPipe WASM not ready
+      if (errorMessage.includes('buffer') || errorMessage.includes('undefined')) {
+        console.warn('⚠️ MediaPipe WASM not ready, will retry after reinitialization');
+        // Don't log as error - this is recoverable
+        // Try to reinitialize MediaPipe
+        if (!this.isMediaPipeProcessingStarting) {
+          this.isMediaPipeProcessingStarting = true;
+          setTimeout(async () => {
+            try {
+              await this.recoverMediaPipeAfterAbort();
+            } catch (recoveryError) {
+              console.error('❌ MediaPipe recovery failed:', recoveryError);
+            } finally {
+              this.isMediaPipeProcessingStarting = false;
+            }
+          }, 1000);
+        }
+        throw new Error('MediaPipe WASM not ready');
+      }
+
       console.error('❌ MediaPipe send() error:', {
         error: err,
-        errorMessage: String(err),
+        errorMessage: errorMessage,
         faceMeshLoaded: this.mediaPipeLoaded,
         videoState: {
           readyState: videoElement.readyState,
@@ -986,11 +1179,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         }
       });
 
-      const message = String(err);
-      if (message.includes('abort') || message.includes('Graph has errors') || message.includes('Failed to read file')) {
+      if (errorMessage.includes('abort') || errorMessage.includes('Graph has errors') || errorMessage.includes('Failed to read file')) {
         console.warn('⚠️ Attempting MediaPipe recovery after error');
         await this.recoverMediaPipeAfterAbort();
       }
+
 
       throw err;
     }
@@ -1012,6 +1205,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     return this.consecutiveFramesLookingAway > 0 ||
       this.consecutiveFramesNoFace > 0 ||
       this.consecutiveFramesMultipleFaces > 0;
+      this.consecutiveFramesNoFace > 0 ||
+      this.consecutiveFramesMultipleFaces > 0;
   }
 
   /**
@@ -1022,6 +1217,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
     this.performanceMonitor.frameProcessingTimes.push(processingTime);
 
+
     // Keep smaller buffer (30 instead of 60) for faster adaptation
     if (this.performanceMonitor.frameProcessingTimes.length > 30) {
       this.performanceMonitor.frameProcessingTimes.shift();
@@ -1029,11 +1225,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
     const avgTime = this.performanceMonitor.frameProcessingTimes.reduce((a, b) => a + b, 0) /
       this.performanceMonitor.frameProcessingTimes.length;
+      this.performanceMonitor.frameProcessingTimes.length;
     this.performanceMonitor.averageProcessingTime = avgTime;
     this.performanceMonitor.fps = 1000 / (avgTime || 1);
 
     // Performance logging every 100 frames
     if (this.frameCount % 100 === 0) {
+  
   
     }
 
@@ -1092,9 +1290,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.showCalibrationMessage = true;
     this.calibrationMessage = 'Calibrating eye tracking… Please look at the center of the screen.';
 
+
     this.consecutiveFramesLookingAway = 0;
     this.consecutiveFramesNoFace = 0;
     this.consecutiveFramesMultipleFaces = 0;
+
 
     // Reset gaze direction violation counters
     this.consecutiveFramesLookingUp = 0;
@@ -1102,6 +1302,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.consecutiveFramesLookingLeft = 0;
     this.consecutiveFramesLookingRight = 0;
     this.lastGazeDirectionWarningTime = 0;
+
 
     // Start calibration data collection
     setTimeout(() => {
@@ -1114,8 +1315,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.gazeCalibrationSamples.push(gazeDirection);
       this.calibrationFrames++;
 
+
       // Also collect calibration data for our new system
       this.calibrationData.push(gazeDirection);
+
 
       if (this.calibrationFrames === this.CALIBRATION_FRAMES) {
         this.centerGaze = this.calculateAverageGaze(this.gazeCalibrationSamples);
@@ -1131,10 +1334,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       const sumX = this.calibrationData.reduce((sum, point) => sum + point.x, 0);
       const sumY = this.calibrationData.reduce((sum, point) => sum + point.y, 0);
 
+
       this.calibrationCenter = {
         x: sumX / this.calibrationData.length,
         y: sumY / this.calibrationData.length
       };
+
 
       this.isCalibrated = true;
     } else {
@@ -1167,12 +1372,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     // Increment frame counter for performance tracking
     this.frameCount++;
 
+
     // Skip canvas operations to prevent video flickering
     const currentData = this.eyeTrackingData.value;
     const newData: EyeTrackingData = { ...currentData };
 
     if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
       const faces = results.multiFaceLandmarks;
+
 
       newData.multipleFaces = faces.length > 1;
       newData.faceDetected = true;
@@ -1184,6 +1391,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
       if (faces.length === 1) {
         const landmarks = faces[0];
+
 
         const gazeData = this.calculateProductionGaze(landmarks);
 
@@ -1197,6 +1405,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           pitch: this.HEAD_SMOOTHING_ALPHA * this.smoothedHeadPose.pitch + (1 - this.HEAD_SMOOTHING_ALPHA) * gazeData.headPose.pitch
         };
 
+
         newData.gazeDirection = this.smoothedGazeDirection;
         newData.eyesOpen = gazeData.eyesOpen;
         newData.confidence = gazeData.confidence;
@@ -1209,12 +1418,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
         this.updateAdvancedBlinkDetection(gazeData.eyesOpen, gazeData.confidence);
 
+
         // Performance optimization: Create smoothed gaze object once
         const smoothedGazeData = {
           ...gazeData,
           direction: this.smoothedGazeDirection,
           headPose: this.smoothedHeadPose
         };
+
 
         // For attentiveness, prefer head pose; gaze used secondarily
         newData.isLookingAtScreen = this.isLookingAtScreenProduction(smoothedGazeData) && !this.isBlinking;
@@ -1243,17 +1454,20 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         this.consecutiveFramesNoFace = 0;
         this.consecutiveFramesMultipleFaces = 0;
 
+
       } else {
         // Enhanced multiple faces detection and warning - add threshold to prevent false positives
         this.consecutiveFramesMultipleFaces++;
         this.consecutiveFramesNoFace = 0;
         newData.isLookingAtScreen = false;
 
+
         // Only trigger warning if multiple faces persist for enough consecutive frames (15 frames = ~0.5 second at 30fps)
         if (!this.multipleFaceWarningActive && this.consecutiveFramesMultipleFaces > 15) {
           this.multipleFaceWarningActive = true;
           // Direct warning trigger for better responsiveness
           this.triggerWarning(`Multiple faces detected (${faces.length}). Please ensure only one person is visible.`);
+
 
           // Also emit violation for bot-interview component
           if (this.candidateId && this.sessionId && this.interviewScheduleID) {
@@ -1262,6 +1476,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
               this.captureEyeTrackingViolation(`Multiple faces detected (${faces.length}). Please ensure only one person is visible.`, 'multiple-faces');
             }
           }
+
 
           // Reset warning flag after 5 seconds
           setTimeout(() => {
@@ -1276,20 +1491,24 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       newData.isLookingAtScreen = false;
       newData.confidence = 0;
 
+
       // Track face detection status
       if (this.isFaceDetected) {
         this.isFaceDetected = false;
       }
 
+
       this.consecutiveFramesNoFace++;
       this.consecutiveFramesLookingAway = 0;
       this.consecutiveFramesMultipleFaces = 0;
+
 
       // Trigger no face warning if it persists - increased threshold to prevent false positives
       if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 30) { // ~1 second at 30fps
         this.noFaceWarningActive = true;
         // Direct warning trigger for better responsiveness
         this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
+
 
         // Also emit violation for bot-interview component
         if (this.candidateId && this.sessionId && this.interviewScheduleID) {
@@ -1299,6 +1518,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           }
         }
 
+
         // Reset warning flag after 5 seconds
         setTimeout(() => {
           this.noFaceWarningActive = false;
@@ -1307,6 +1527,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }
 
     this.eyeTrackingData.next(newData);
+
 
     // Direct warning checking for better responsiveness
     this.checkAndTriggerWarnings();
@@ -1327,6 +1548,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         }
         // If sustained for required duration and cooldown passed, warn user
         if ((now - this.extremeEyeCornerStartTime) >= this.EYE_CORNER_DURATION_MS &&
+          (now - this.lastEyeCornerWarningTime) >= this.EYE_CORNER_WARNING_COOLDOWN &&
+          (now - this.lastWarningTime) >= this.WARNING_COOLDOWN) {
           (now - this.lastEyeCornerWarningTime) >= this.EYE_CORNER_WARNING_COOLDOWN &&
           (now - this.lastWarningTime) >= this.WARNING_COOLDOWN) {
           this.triggerGazeDirectionWarning('Please look at the screen during the assessment.',
@@ -1381,8 +1604,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       const rightEye = landmarks[263];
       const nose = landmarks[1];
 
+
       if (leftEye && rightEye && nose) {
         const gazeDirection = this.calculateGazeDirection(leftEye, rightEye, nose);
+
 
         this.updateTrackingData({
           isLookingAtScreen: this.isLookingAtScreen(gazeDirection),
@@ -1395,6 +1620,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           gazeDirectionViolation: 'none'
         });
 
+
       }
     } catch (error) {
       console.error('Error processing face landmarks:', error);
@@ -1406,7 +1632,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     const eyeCenterY = (leftEye.y + rightEye.y) / 2;
 
     const normalizedX = (eyeCenterX - nose.x);
+    const normalizedX = (eyeCenterX - nose.x);
     const normalizedY = (eyeCenterY - nose.y);
+
 
     return { x: normalizedX, y: normalizedY };
   }
@@ -1417,19 +1645,23 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     const xThreshold = 0.1;
     const yThreshold = 0.1;
 
+
     return Math.abs(gazeDirection.x) < xThreshold && Math.abs(gazeDirection.y) < yThreshold;
   }
 
   private drawFaceMesh(landmarks: any[]): void {
     if (!this.canvas || !this.canvasCtx) return;
 
+
     try {
       this.canvasCtx.strokeStyle = '#00FF00';
       this.canvasCtx.lineWidth = 2;
 
+
       for (let i = 0; i < landmarks.length - 1; i++) {
         const current = landmarks[i];
         const next = landmarks[i + 1];
+
 
         if (current && next) {
           this.canvasCtx.beginPath();
@@ -1459,6 +1691,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private isMediaPipeProcessingStarting = false;
   private isMediaPipeProcessingActive = false;
 
+  private isMediaPipeProcessingStarting = false;
+  private isMediaPipeProcessingActive = false;
+
   public async forceStartMediaPipeProcessing(): Promise<void> {
     // Prevent multiple simultaneous initializations
     if (this.isMediaPipeProcessingStarting || this.isMediaPipeProcessingActive) {
@@ -1466,7 +1701,18 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Prevent multiple simultaneous initializations
+    if (this.isMediaPipeProcessingStarting || this.isMediaPipeProcessingActive) {
+      console.warn('MediaPipe processing already starting or active, skipping duplicate call');
+      return;
+    }
+
     if (!this.faceMesh || !this.currentVideoElement || !this.canvas) {
+      console.warn('MediaPipe processing cannot start: missing required components', {
+        faceMesh: !!this.faceMesh,
+        videoElement: !!this.currentVideoElement,
+        canvas: !!this.canvas
+      });
       console.warn('MediaPipe processing cannot start: missing required components', {
         faceMesh: !!this.faceMesh,
         videoElement: !!this.currentVideoElement,
@@ -1516,12 +1762,63 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         this.camera = null;
       }
 
+    // Ensure video element is stable before starting
+    if (!this.validateVideoElement(this.currentVideoElement)) {
+      console.warn('Video element not stable, waiting before starting MediaPipe processing');
+      // Wait for video to be ready
+      await this.waitForVideoReady(this.currentVideoElement, 5000);
+      
+      // Double check after waiting
+      if (!this.validateVideoElement(this.currentVideoElement)) {
+        console.error('Video element still not stable after waiting');
+        return;
+      }
+    }
+
+    // Ensure video has valid dimensions and is playing
+    if (this.currentVideoElement.videoWidth === 0 || this.currentVideoElement.videoHeight === 0) {
+      console.error('Video dimensions invalid, cannot start MediaPipe processing');
+      return;
+    }
+
+    if (this.currentVideoElement.paused) {
+      try {
+        await this.currentVideoElement.play();
+      } catch (error) {
+        console.error('Failed to play video element:', error);
+        return;
+      }
+    }
+
+    this.isMediaPipeProcessingStarting = true;
+
+    try {
+      // Clean up existing camera instance if any
+      if (this.camera) {
+        try {
+          this.camera.stop();
+        } catch (e) {
+          // Ignore errors when stopping
+        }
+        this.camera = null;
+      }
+
       // Use Camera from window object (loaded via CDN)
       const Camera = (window as any).Camera;
+
 
       if (!Camera) {
         throw new Error('Camera not available. MediaPipe scripts may not be loaded.');
       }
+
+      // Small delay to ensure video element is fully stable
+      await new Promise(resolve => setTimeout(resolve, 200));
+
+      // Final validation before creating camera
+      if (!this.validateVideoElement(this.currentVideoElement)) {
+        throw new Error('Video element became invalid during initialization');
+      }
+
 
       // Small delay to ensure video element is fully stable
       await new Promise(resolve => setTimeout(resolve, 200));
@@ -1538,16 +1835,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           if (this.isMediaPipeProcessingActive && this.validateVideoElement(this.currentVideoElement!)) {
             this.queueFrame(this.currentVideoElement!);
           }
+          // Only queue frame if video is still valid and processing is active
+          if (this.isMediaPipeProcessingActive && this.validateVideoElement(this.currentVideoElement!)) {
+            this.queueFrame(this.currentVideoElement!);
+          }
         }
       });
 
       // Start async frame processor (performance optimization)
       this.startAsyncFrameProcessor();
 
+
       await this.camera.start();
+      this.isMediaPipeProcessingActive = true;
       this.isMediaPipeProcessingActive = true;
     } catch (error) {
       console.error('Error starting MediaPipe processing:', error);
+      this.isMediaPipeProcessingActive = false;
+    } finally {
+      this.isMediaPipeProcessingStarting = false;
       this.isMediaPipeProcessingActive = false;
     } finally {
       this.isMediaPipeProcessingStarting = false;
@@ -1564,6 +1870,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.eyeClosedFrames++;
       this.eyeOpenFrames = 0;
 
+
       if (this.eyeClosedFrames > this.MAX_BLINK_FRAMES) {
         this.isBlinking = false;
       } else {
@@ -1575,8 +1882,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     } else if (eyesOpen && confidence > this.BLINK_CONFIDENCE_THRESHOLD) {
       this.eyeOpenFrames++;
 
+
       if (this.eyeClosedFrames > 0 && this.eyeClosedFrames <= this.MAX_BLINK_FRAMES) {
         this.isBlinking = true;
+
 
         if (this.eyeOpenFrames >= this.MIN_OPEN_FRAMES) {
           this.isBlinking = false;
@@ -1602,6 +1911,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }
     this.lastViolationCheckTime = now;
 
+
     // Non-blocking violation processing
     setTimeout(() => {
       this.processGazeDirectionViolationsSmoothly(gazeDirection);
@@ -1612,13 +1922,17 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     // Use calibrated thresholds if available
     const threshold = this.isCalibrated ?
       this.GAZE_DIRECTION_VIOLATION_THRESHOLD * this.CALIBRATION_THRESHOLD_MULTIPLIER :
+    const threshold = this.isCalibrated ?
+      this.GAZE_DIRECTION_VIOLATION_THRESHOLD * this.CALIBRATION_THRESHOLD_MULTIPLIER :
       this.GAZE_DIRECTION_VIOLATION_THRESHOLD;
+
 
     // Adjust gaze direction based on calibration center
     const adjustedGaze = this.isCalibrated ? {
       x: gazeDirection.x - this.calibrationCenter.x,
       y: gazeDirection.y - this.calibrationCenter.y
     } : gazeDirection;
+
 
     const x = adjustedGaze.x;
     const y = adjustedGaze.y;
@@ -1702,6 +2016,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return;
     }
 
+
     // Check if we have enough consecutive frames for this violation
     const consecutiveFrames = Math.max(
       this.consecutiveFramesLookingUp,
@@ -1710,15 +2025,20 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.consecutiveFramesLookingRight
     );
 
+
     // Only trigger if we have enough consecutive frames AND cooldown has passed
+    if (consecutiveFrames < this.GAZE_DIRECTION_VIOLATION_FRAMES ||
+      now - this.lastGazeDirectionWarningTime < this.GAZE_DIRECTION_WARNING_COOLDOWN) {
     if (consecutiveFrames < this.GAZE_DIRECTION_VIOLATION_FRAMES ||
       now - this.lastGazeDirectionWarningTime < this.GAZE_DIRECTION_WARNING_COOLDOWN) {
       return;
     }
 
+
     // Use the same user-facing message as generic looking-away
     let warningMessage = 'Please look at the screen during the assessment.';
     let violationType = '';
+
 
     switch (violation) {
       case 'up':
@@ -1737,9 +2057,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         return; // No violation
     }
 
+
     if (warningMessage && violationType) {
       this.triggerGazeDirectionWarning(warningMessage, violationType);
       this.lastGazeDirectionWarningTime = now;
+
 
       // Reset the specific violation counter to prevent immediate re-triggering
       this.resetSpecificGazeDirectionCounter(violation);
@@ -1855,10 +2177,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private triggerGazeDirectionWarning(message: string, violationType: string): void {
     const now = Date.now();
 
+
     // Additional safeguard: prevent multiple warnings of the same type within short time
     if (now - this.lastWarningTime < 4000) { // 4 second minimum between any warning
       return;
     }
+
 
     // Force warning display immediately
     this.currentWarning = message;
@@ -1866,16 +2190,19 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.warningTriggered.emit(message);
     this.lastWarningTime = now; // Update last warning time
 
+
     // Simple timeout for warning dismissal
     setTimeout(() => {
       this.closeWarning();
     }, 5000);
+
 
     // Capture violation for backend - throttled to prevent spam
     if (now - this.lastGazeDirectionViolationTime > 2000) { // Increased to 2 seconds to prevent spam
       this.lastGazeDirectionViolationTime = now;
       if (this.candidateId && this.sessionId && this.interviewScheduleID) {
         const isServiceSessionActive = this.botViolationTrackingService.isSessionActive();
+
 
         if (isServiceSessionActive) {
           this.captureEyeTrackingViolation(message, violationType);
@@ -1887,6 +2214,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private checkAndTriggerWarnings(): void {
     const now = Date.now();
 
+
     // FIXED: Only handle looking away warnings here
     // Face detection warnings (noFace, multipleFaces) are handled directly in the face detection logic
     // to prevent duplicate warnings and conflicts
@@ -1897,8 +2225,15 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
      
     }
 
+
+    // Debug log every 60 frames (~2 seconds at 30fps)
+    if (this.consecutiveFramesLookingAway % 60 === 0 && this.consecutiveFramesLookingAway > 0) {
+     
+    }
+
     if (this.consecutiveFramesLookingAway >= 30 && !this.isBlinking && current.faceDetected && current.confidence >= 0.65) { // ~1 second at 30fps, gated
       if (now - this.lastWarningTime > this.WARNING_COOLDOWN) {
+       
        
         this.triggerWarning('Please look at the screen during the assessment.');
         this.lastWarningTime = now;
@@ -1924,13 +2259,16 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     const leftEyeX = (landmarks[33].x + landmarks[133].x + landmarks[159].x + landmarks[145].x + landmarks[173].x + landmarks[157].x) / 6;
     const leftEyeY = (landmarks[33].y + landmarks[133].y + landmarks[159].y + landmarks[145].y + landmarks[173].y + landmarks[157].y) / 6;
 
+
     // Right eye: reduced from 16 to 6 key points
     const rightEyeX = (landmarks[362].x + landmarks[263].x + landmarks[386].x + landmarks[374].x + landmarks[398].x + landmarks[388].x) / 6;
     const rightEyeY = (landmarks[362].y + landmarks[263].y + landmarks[386].y + landmarks[374].y + landmarks[398].y + landmarks[388].y) / 6;
 
+
     // Iris centers (keep all 5 points for accuracy)
     const leftIrisX = (landmarks[468].x + landmarks[469].x + landmarks[470].x + landmarks[471].x + landmarks[472].x) / 5;
     const leftIrisY = (landmarks[468].y + landmarks[469].y + landmarks[470].y + landmarks[471].y + landmarks[472].y) / 5;
+
 
     const rightIrisX = (landmarks[473].x + landmarks[474].x + landmarks[475].x + landmarks[476].x + landmarks[477].x) / 5;
     const rightIrisY = (landmarks[473].y + landmarks[474].y + landmarks[475].y + landmarks[476].y + landmarks[477].y) / 5;
@@ -1967,6 +2305,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     };
   }
 
+
   /**
    * Simplified Eye Aspect Ratio calculation using only 4 key points
    * Much faster than the full 16-point calculation
@@ -1977,6 +2316,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     return v / (h + 0.0001); // Avoid division by zero
   }
 
+
   /**
    * Optimized landmark quality check using fewer points
    */
@@ -1985,12 +2325,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     const keyPoints = [1, 33, 133, 362, 263, 10, 152]; // Nose, eyes, forehead, chin
     let validPoints = 0;
 
+
     for (const idx of keyPoints) {
       const point = landmarks[idx];
       if (point && point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1) {
         validPoints++;
       }
     }
+
 
     return validPoints / keyPoints.length;
   }
@@ -2010,10 +2352,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private calculateEyeAspectRatio(landmarks: any[], eyeIndices: number[]): number {
     const eyePoints = eyeIndices.map(index => landmarks[index]);
 
+
     const v1 = Math.sqrt(Math.pow(eyePoints[1].y - eyePoints[5].y, 2) + Math.pow(eyePoints[1].x - eyePoints[5].x, 2));
     const v2 = Math.sqrt(Math.pow(eyePoints[2].y - eyePoints[4].y, 2) + Math.pow(eyePoints[2].x - eyePoints[4].x, 2));
 
+
     const h = Math.sqrt(Math.pow(eyePoints[0].x - eyePoints[3].x, 2) + Math.pow(eyePoints[0].y - eyePoints[3].y, 2));
+
 
     return (v1 + v2) / (2 * h);
   }
@@ -2045,13 +2390,18 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     const keyIndices = [1, 33, 362, 468, 473];
     let validLandmarks = 0;
 
+
     for (const index of keyIndices) {
+      if (landmarks[index] &&
+        landmarks[index].x >= 0 && landmarks[index].x <= 1 &&
+        landmarks[index].y >= 0 && landmarks[index].y <= 1) {
       if (landmarks[index] &&
         landmarks[index].x >= 0 && landmarks[index].x <= 1 &&
         landmarks[index].y >= 0 && landmarks[index].y <= 1) {
         validLandmarks++;
       }
     }
+
 
     return validLandmarks / keyIndices.length;
   }
@@ -2060,10 +2410,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     // Our gaze direction is a delta around 0, so default reference must be {0,0}
     const referenceGaze = this.isCalibrated ? this.calibrationCenter : { x: 0, y: 0 };
 
+
     const horizontalDeviation = Math.abs(gazeData.direction.x - referenceGaze.x);
     const verticalDeviation = Math.abs(gazeData.direction.y - referenceGaze.y);
 
     // Prefer head pose for attentiveness; allow relaxed gaze if head is centered
+    const headTurnedAway = Math.abs(gazeData.headPose.yaw) > this.HEAD_TURN_THRESHOLD ||
+      Math.abs(gazeData.headPose.pitch) > this.HEAD_TURN_THRESHOLD;
     const headTurnedAway = Math.abs(gazeData.headPose.yaw) > this.HEAD_TURN_THRESHOLD ||
       Math.abs(gazeData.headPose.pitch) > this.HEAD_TURN_THRESHOLD;
 
@@ -2077,18 +2430,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       verticalOK &&
       eyeOrConfidenceOK &&
       !headTurnedAway;
+    return horizontalOK &&
+      verticalOK &&
+      eyeOrConfidenceOK &&
+      !headTurnedAway;
   }
 
   private updateFaceMetrics(landmarks: any[], gazeData: any): void {
     const leftEyeIndices = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
     const rightEyeIndices = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
 
+
     const leftEye = this.getAveragePoint(landmarks, leftEyeIndices);
     const rightEye = this.getAveragePoint(landmarks, rightEyeIndices);
+
 
     const faceDirection = this.calculateFaceDirectionFromHeadPose(gazeData.headPose);
     const gazeDirection = this.calculateGazeDirectionString(gazeData.direction);
     const attentionScore = this.calculateAttentionScore(gazeData);
+
 
     const metrics: FaceMetrics = {
       leftEye,
@@ -2098,6 +2458,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       attentionScore,
       timestamp: Date.now()
     };
+
 
     this.faceMetrics$.next(metrics);
   }
@@ -2125,16 +2486,20 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private calculateAttentionScore(gazeData: any): number {
     let score = 100;
 
+
     if (gazeData.gazeDeviation) {
       score -= gazeData.gazeDeviation * 50;
     }
+
 
     if (gazeData.headPose) {
       score -= Math.abs(gazeData.headPose.yaw) * 0.5;
       score -= Math.abs(gazeData.headPose.pitch) * 0.5;
     }
 
+
     score *= gazeData.confidence;
+
 
     return Math.max(0, Math.min(100, score));
   }
@@ -2143,16 +2508,19 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     const now = Date.now();
     this.detectionQuality.frameCount++;
 
+
     if (this.detectionQuality.lastFrameTime > 0) {
       const frameTime = now - this.detectionQuality.lastFrameTime;
       this.detectionQuality.frameRate = 1000 / frameTime;
     }
+
 
     this.detectionQuality.lastFrameTime = now;
   }
 
   private captureEyeTrackingViolation(warningMessage: string, violationType: string): void {
     const now = Date.now();
+
 
     if (this.lastViolationTime && (now - this.lastViolationTime) < 200) {
 
@@ -2161,9 +2529,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.lastViolationTime = now;
     const currentData = this.eyeTrackingData.value;
 
+
     // Map violation type to backend format - use violation type directly for all violations
     let backendViolationType: string;
     let severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
 
     switch (violationType) {
       case 'looking-up':
@@ -2204,8 +2574,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
    
 
+
+   
+
     let durationSeconds = 0;
     let consecutiveFrames = 0;
+
 
     switch (violationType) {
       case 'looking-away':
@@ -2252,7 +2626,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       focusScore: this.calculateAttentionScore({ direction: currentData.gazeDirection, confidence: currentData.confidence })
     };
 
+
     this.sendViolationToBackend(violation);
+
 
     // Emit violation with correct structure for bot-interview component
     const violationForBotInterview = {
@@ -2263,6 +2639,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       timestamp: violation.timestamp,
       confidence: violation.confidenceScore
     };
+
 
     this.violationDetected.emit(violationForBotInterview);
   }
@@ -2309,12 +2686,16 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private triggerWarning(message: string): void {
     const now = Date.now();
 
+
     // Increased throttling to prevent looping alerts
     if (now - this.lastWarningTime < 5000) { // Increased to 5 seconds to prevent loops
       return;
     }
 
+
     this.lastWarningTime = now;
+
+
 
 
     // Ensure we're in Angular zone for change detection
@@ -2326,11 +2707,15 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
      
 
+
+     
+
       // Auto-close warning after 5 seconds
       setTimeout(() => {
         this.closeWarning();
       }, 5000);
     });
+
 
     let violationType = 'unknown';
     if (message.includes('maintain focus on the screen') || message.includes('Please look at the screen during the assessment')) violationType = 'looking-left';
@@ -2343,8 +2728,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     else if (message.includes('Looking right is not allowed')) violationType = 'looking-right';
 
 
+
+
     if (this.candidateId && this.sessionId && this.interviewScheduleID) {
       const isServiceSessionActive = this.botViolationTrackingService.isSessionActive();
+
 
       if (isServiceSessionActive) {
         // Direct violation capture for better responsiveness
@@ -2354,10 +2742,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     } else {
 
+
     }
   }
 
   public closeWarning(): void {
+   
    
   }
 
@@ -2366,17 +2756,22 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
     const now = Date.now();
 
+
     if (now - this.lastDataProcessTime < 500) { // Changed from AGGRESSIVE_THROTTLE to 500
       return;
     }
+
 
     if (now - this.lastDataProcessTime < (1000 / 2)) { // Changed from MAX_PROCESSING_PER_SECOND to 2
       return;
     }
 
+
     this.lastDataProcessTime = now;
 
+
     const currentData = this.eyeTrackingData.value;
+
 
   }
 
@@ -2393,6 +2788,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       // Direct processing to reduce overhead
       this.processFallbackDetectionSmoothly();
 
+
     } catch (error) {
       console.error('Error in fallback face detection:', error);
     }
@@ -2404,10 +2800,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       const currentData = this.eyeTrackingData.value;
       const newData: EyeTrackingData = { ...currentData };
 
+
       // Use setTimeout to make detection non-blocking
       setTimeout(() => {
         try {
           // Try to detect face using canvas analysis with optimized operations
+          if (this.currentVideoElement && this.canvas && this.canvasCtx &&
+            this.currentVideoElement.videoWidth > 0 && this.currentVideoElement.videoHeight > 0) {
           if (this.currentVideoElement && this.canvas && this.canvasCtx &&
             this.currentVideoElement.videoWidth > 0 && this.currentVideoElement.videoHeight > 0) {
             try {
@@ -2415,6 +2814,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
               this.canvasCtx.drawImage(this.currentVideoElement, 0, 0, this.canvas.width, this.canvas.height);
               const imageData = this.canvasCtx.getImageData(0, 0, this.canvas.width, this.canvas.height);
               const faceDetected = this.detectFaceBySkinTone(imageData.data, this.canvas.width, this.canvas.height);
+
 
               if (faceDetected) {
                 newData.faceDetected = true;
@@ -2426,9 +2826,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
                 this.consecutiveFramesMultipleFaces = 0;
                 this.consecutiveFramesLookingAway = 0;
 
+
                 // Enhanced gaze direction detection using canvas analysis
                 const gazeDirection = this.detectGazeDirectionFromCanvas(imageData.data, this.canvas.width, this.canvas.height);
                 newData.gazeDirection = gazeDirection;
+
 
                 // Check for gaze direction violations
                 this.detectGazeDirectionViolations(gazeDirection);
@@ -2437,10 +2839,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
                 newData.isLookingAtScreen = false;
                 this.consecutiveFramesNoFace++;
 
+
                 // Trigger no face warning if it persists - increased threshold to prevent false positives
                 if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 30) { // ~1 second at 30fps
                   this.noFaceWarningActive = true;
                   this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
+
 
                   setTimeout(() => {
                     this.noFaceWarningActive = false;
@@ -2464,10 +2868,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
             newData.confidence = 0.3;
             this.consecutiveFramesNoFace++;
 
+
             // Trigger no face warning if it persists - increased threshold to prevent false positives
             if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 30) { // ~1 second at 30fps
               this.noFaceWarningActive = true;
               this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
+
 
               setTimeout(() => {
                 this.noFaceWarningActive = false;
@@ -2475,19 +2881,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
             }
           }
 
+
           // Non-blocking gaze direction detection
+          const mockGazeDirection = { x: 0, y: 0 };
           const mockGazeDirection = { x: 0, y: 0 };
           this.detectGazeDirectionViolations(mockGazeDirection);
 
+
           this.eyeTrackingData.next(newData);
+
 
           // Non-blocking warning checking
           this.checkAndTriggerWarnings();
+
 
         } catch (error) {
           console.error('Error in non-blocking fallback detection:', error);
         }
       }, 0);
+
 
     } catch (error) {
       console.error('Error in smooth fallback detection:', error);
@@ -2503,9 +2915,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       const centerX = width / 2;
       const centerY = height / 2;
 
+
       // Find face region (simplified)
       let faceCenterX = centerX;
       let faceCenterY = centerY;
+
 
       // Sample pixels to find face region
       const sampleSize = 16;
@@ -2513,12 +2927,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       let totalX = 0;
       let totalY = 0;
 
+
       for (let y = 0; y < height; y += sampleSize) {
         for (let x = 0; x < width; x += sampleSize) {
           const pixelIndex = (y * width + x) * 4;
           const r = imageData[pixelIndex];
           const g = imageData[pixelIndex + 1];
           const b = imageData[pixelIndex + 2];
+
 
           if (this.isSkinTone(r, g, b)) {
             facePixels++;
@@ -2528,16 +2944,20 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         }
       }
 
+
       if (facePixels > 0) {
         faceCenterX = totalX / facePixels;
         faceCenterY = totalY / facePixels;
+
 
         // Calculate gaze direction based on face position
         const gazeX = (faceCenterX - centerX) / centerX;
         const gazeY = (faceCenterY - centerY) / centerY;
 
+
         return { x: gazeX, y: gazeY };
       }
+
 
       return { x: 0, y: 0 };
     } catch (error) {
@@ -2550,21 +2970,26 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     let skinPixels = 0;
     let totalPixels = width * height;
 
+
     // Sample every 4th pixel for better performance
     for (let i = 0; i < data.length; i += 16) { // Changed from 8 to 16 for better performance
       const r = data[i];
       const g = data[i + 1];
       const b = data[i + 2];
 
+
       if (this.isSkinTone(r, g, b)) {
         skinPixels++;
       }
     }
 
+
     const skinRatio = skinPixels / (totalPixels / 16); // Adjusted for sampling
+
 
     // More sensitive threshold for better no-face detection
     const isFaceDetected = skinRatio > 0.05; // Reduced from 0.10 to 0.05
+
 
     return isFaceDetected;
   }
@@ -2596,6 +3021,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   }
 
   private sendViolationToBackend(violation: EyeTrackingViolation): void {
+  private sendViolationToBackend(violation: EyeTrackingViolation): void {
     // Enhanced validation with detailed logging
     if (!this.candidateId || !this.sessionId || !this.interviewScheduleID) {
       console.error('❌ Cannot send violation - missing required IDs:', {
@@ -2607,11 +3033,15 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return;
     }
 
+
     // Check if session is active
+    const isSessionActive = this.botViolationTrackingService.isSessionActive();
+
     const isSessionActive = this.botViolationTrackingService.isSessionActive();
 
     if (!isSessionActive) {
       this.initializeViolationTrackingSession();
+
 
       // Check again after reinitialization
       const isSessionActiveAfterReinit = this.botViolationTrackingService.isSessionActive();
@@ -2622,6 +3052,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
    
 
+
+   
+
     try {
       this.botViolationTrackingService.recordEyeTrackingViolation(violation).subscribe({
         next: (response: any) => {
@@ -2629,7 +3062,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         },
         error: (error: any) => {
 
+
           this.updateViolationStatus(violation.violationType, 'FAILED');
+
 
           this.retryViolationSubmission(violation);
         }
@@ -2699,6 +3134,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   } {
     const currentData = this.eyeTrackingData.value;
 
+
     return {
       currentViolation: currentData.gazeDirectionViolation || 'none',
       consecutiveFrames: currentData.consecutiveGazeDirectionFrames || 0,
@@ -2718,6 +3154,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     const gazeStats = this.getGazeDirectionStats();
     const videoStatus = this.checkVideoElementStatus();
 
+
     return {
       ...basicStats,
       ...gazeStats,
@@ -2735,6 +3172,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
    */
   public testGazeDirectionViolations(): void {
 
+
     const testDirections = [
       { name: 'Looking Up', x: 0, y: -0.04 },
       { name: 'Looking Down', x: 0, y: 0.04 },
@@ -2742,19 +3180,24 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       { name: 'Looking Right', x: 0.04, y: 0 }
     ];
 
+
     testDirections.forEach((direction, index) => {
       setTimeout(() => {
 
+
         // Reset counters first
         this.resetGazeDirectionCounters();
+
 
         // Simulate multiple frames to trigger violation
         for (let i = 0; i < this.GAZE_DIRECTION_VIOLATION_FRAMES + 1; i++) {
           this.detectGazeDirectionViolations(direction);
         }
 
+
         // Log the results
         const stats = this.getGazeDirectionStats();
+
 
         // Reset counters for next test
         setTimeout(() => {
@@ -2776,6 +3219,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
    */
   public testVideoBlinkingFix(): void {
 
+
     // Test different warning scenarios
     const testWarnings = [
       'Please look at the screen during the assessment.',
@@ -2787,11 +3231,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       'Please look at the screen. Looking right is not allowed during the assessment.'
     ];
 
+
     testWarnings.forEach((warning, index) => {
       setTimeout(() => {
         this.triggerWarning(warning);
       }, index * 3000); // 3 second intervals
     });
+
 
   }
 
@@ -2800,6 +3246,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
    */
   public testGazeDirectionDetection(): void {
 
+
     const testDirections = [
       { name: 'Looking Up', x: 0, y: -0.03 },
       { name: 'Looking Down', x: 0, y: 0.03 },
@@ -2807,19 +3254,24 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       { name: 'Looking Right', x: 0.03, y: 0 }
     ];
 
+
     testDirections.forEach((direction, index) => {
       setTimeout(() => {
 
+
         // Reset counters first
         this.resetGazeDirectionCounters();
+
 
         // Simulate multiple frames to trigger violation
         for (let i = 0; i < this.GAZE_DIRECTION_VIOLATION_FRAMES + 1; i++) {
           this.detectGazeDirectionViolations(direction);
         }
 
+
         // Log the results
         const stats = this.getGazeDirectionStats();
+
 
         // Reset counters for next test
         setTimeout(() => {
@@ -2828,6 +3280,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }, index * 3000);
     });
 
+
   }
 
   /**
@@ -2835,8 +3288,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
    */
   public testNonFreezingDetection(): void {
 
+
     // Test intensive operations to ensure no freezing
     const startTime = Date.now();
+
 
     // Simulate heavy detection operations
     for (let i = 0; i < 100; i++) {
@@ -2846,10 +3301,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }, i * 10);
     }
 
+
     setTimeout(() => {
       const endTime = Date.now();
       const duration = endTime - startTime;
     }, 2000);
+
 
   }
 
@@ -2861,6 +3318,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.showWarning = true;
     this.warningTriggered.emit(message);
 
+
     setTimeout(() => {
       this.closeWarning();
     }, 5000);
@@ -2870,6 +3328,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
    * Test all alert types
    */
   public testAllAlerts(): void {
+
 
     const testMessages = [
       'No face detected. Please ensure your face is visible in the camera.',
@@ -2881,11 +3340,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       'Please look at the screen during the assessment.'
     ];
 
+
     testMessages.forEach((message, index) => {
       setTimeout(() => {
         this.forceShowAlert(message);
       }, index * 2000); // 2 second intervals
     });
+
 
   }
 
@@ -2911,6 +3372,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.consecutiveFramesLookingRight = 0;
     this.lastGazeDirectionWarningTime = 0;
 
+
     // Reset the current data
     const currentData = this.eyeTrackingData.value;
     const newData: EyeTrackingData = {
@@ -2919,6 +3381,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       consecutiveGazeDirectionFrames: 0
     };
     this.eyeTrackingData.next(newData);
+
 
   }
 
@@ -2940,6 +3403,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         this.consecutiveFramesLookingRight = 0;
         break;
     }
+
 
     // Note: We only reset the internal counters, not the tracking data
     // The tracking data should reflect the actual current gaze state
@@ -2999,25 +3463,31 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     if (this.currentVideoElement) {
       const isValid = this.validateVideoElement(this.currentVideoElement);
      
+     
     }
+
 
     // Test 2: Alert system
     this.testAllAlerts();
+
 
     // Test 3: Gaze direction detection
     setTimeout(() => {
       this.testGazeDirectionDetection();
     }, 2000);
 
+
     // Test 4: No-face detection
     setTimeout(() => {
       this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
     }, 4000);
 
+
     // Test 5: Fallback detection
     setTimeout(() => {
       this.processFallbackFaceDetection();
     }, 6000);
+
 
   }
 
@@ -3053,13 +3523,17 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
    */
   public testViolationSending(): void {
 
+
     // Check session status
     const isSessionActive = this.botViolationTrackingService.isSessionActive();
+
+
 
 
     if (!isSessionActive) {
       this.initializeViolationTrackingSession();
     }
+
 
     // Create a test violation
     const testViolation: EyeTrackingViolation = {
@@ -3072,6 +3546,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       eyeClosureRatio: 1.0,
       focusScore: 75
     };
+
 
     this.sendViolationToBackend(testViolation);
   }
