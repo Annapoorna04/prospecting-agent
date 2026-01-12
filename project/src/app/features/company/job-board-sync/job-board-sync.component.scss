@@ -1,0 +1,451 @@
+.job-board-sync {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Poppins', sans-serif;
+}
+
+.integration-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+
+  .title {
+    max-width: 620px;
+
+    h2 {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    p {
+      margin: 0;
+      color: #5f6368;
+      font-size: 14px;
+    }
+  }
+}
+
+.job-boards-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .section-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #222;
+  }
+
+  .section-description {
+    margin: 0;
+    color: #5f6368;
+    font-size: 14px;
+  }
+}
+
+.job-board-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  align-items: start; // Align items to start so cards don't stretch to match tallest card
+
+  // Smaller grid for unconnected cards
+  .unconnected-card {
+    grid-column: span 1;
+  }
+}
+
+.job-board-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  align-items: stretch;
+  width: 100%;
+  min-height: auto;
+  height: auto;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.1);
+  }
+
+  &.connected {
+    border-color: #22BD52;
+    box-shadow: 0 4px 12px rgba(34, 189, 82, 0.15);
+  }
+
+  // Disconnected cards should not expand
+  &:not(.connected) {
+    min-height: auto;
+    height: auto;
+  }
+
+  &.unconnected-card {
+    padding: 20px;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.logo-container {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 8px;
+  box-sizing: border-box;
+  display: block;
+}
+
+.board-name-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  align-items: flex-start;
+  gap: 0;
+  min-height: 64px;
+  position: relative;
+}
+
+.board-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.board-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #202124;
+  line-height: 1.2;
+  margin: 0;
+  padding: 0;
+  height: auto;
+  display: block;
+  flex: 1;
+}
+
+.connection-status-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.disconnect-link {
+  font-size: 11px;
+  color: #dc3545;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  margin: 0;
+  display: block;
+  line-height: 1.4;
+  margin-top: 10px;
+
+  &:hover {
+    color: #c82333;
+    text-decoration: none;
+  }
+}
+
+.card-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.unconnected-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.logo-container-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.board-logo-small {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 4px;
+  box-sizing: border-box;
+  display: block;
+}
+
+.board-name-center {
+  font-size: 16px;
+  font-weight: 600;
+  color: #202124;
+  line-height: 1.2;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.card-actions .btn-success,
+.btn-connect {
+  border-radius: 24px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 20px;
+  height: 34px;
+  border: none;
+  transition: background 0.2s, color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #22BD52;
+  color: #ffffff;
+  width: auto;
+  min-width: auto;
+
+  &:hover {
+    background: #1ea045;
+  }
+}
+
+.connected-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+  width: 100%;
+}
+
+.transfer-description {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: #4a4f55;
+  font-family: 'Poppins', sans-serif;
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22BD52;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.status-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: #2f8c54;
+}
+
+.sync-options-radio {
+  display: flex;
+  gap: 24px;
+  padding: 0;
+  width: 100%;
+}
+
+.custom-radio {
+  position: relative;
+  padding-left: 28px;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  color: #000;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+
+  input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+
+  .custom-radio-indicator {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 17px;
+    width: 17px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  &:hover .custom-radio-indicator {
+    border-color: #004D73;
+  }
+
+  input[type="radio"]:checked ~ .custom-radio-indicator {
+    border-color: #004D73;
+    background-color: #fff;
+  }
+
+  input[type="radio"]:checked ~ .custom-radio-indicator:after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #004D73;
+    display: block;
+  }
+
+  input[type="radio"]:focus ~ .custom-radio-indicator {
+    outline: 1px solid #004D73;
+  }
+}
+
+.radio-label-text {
+  margin-left: 8px;
+}
+
+.timeframe-action-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
+}
+
+.timeframe-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.timeframe-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a4f55;
+  margin: 0;
+}
+
+.btn-transfer {
+  border-radius: 8px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 24px;
+  height: 44px;
+  border: none;
+  background: #22BD52;
+  color: #ffffff;
+  transition: background 0.2s, color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    background: #1ea045;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+:host ::ng-deep {
+  .p-dropdown {
+    width: 100%;
+    border: 1px solid #d7dde5;
+    border-radius: 8px;
+    
+    .p-dropdown-trigger {
+      width: 2.5rem;
+    }
+  }
+
+  .p-dropdown:not(.p-disabled):hover {
+    border-color: #22BD52;
+  }
+
+  .p-dropdown:not(.p-disabled).p-focus {
+    border-color: #22BD52;
+    box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.15);
+  }
+}
+
+@media (max-width: 768px) {
+  .job-board-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Make unconnected cards smaller in grid
+.unconnected-cards-grid {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+

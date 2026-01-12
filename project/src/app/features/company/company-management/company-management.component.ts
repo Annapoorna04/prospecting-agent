@@ -20,6 +20,7 @@ export class CompanyManagementComponent implements OnInit {
   hasAccessUserManagement: boolean = false;
   hasAccessCompanyProfile: boolean = false;
   hasAccessAppsIntegration: boolean = false;
+  hasAccessJobBoardSync: boolean = false;
 
   constructor(
     public companyService: CompanyService,
@@ -28,11 +29,8 @@ export class CompanyManagementComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    // Cache all privilege checks once during init
     this.hasAccessBilling = !this.companyService.getRoleManagementPrivilege(6, 'No Access');
     this.hasAccessRoleManagement = this.companyService.getRoleManagementPrivilege(3, 'Update');
-    // Check for View/Update/Update-Delete privilege AND ensure user doesn't have "No Access"
-    // This ensures user actually has proper access, not just absence of "No Access"
     const hasNoAccess = this.companyService.getRoleManagementPrivilege(3, 'No Access');
     const hasViewAccess = this.companyService.getRoleManagementPrivilege(3, 'View');
     const hasUpdateAccess = this.companyService.getRoleManagementPrivilege(3, 'Update');
@@ -47,16 +45,15 @@ export class CompanyManagementComponent implements OnInit {
     this.hasAccessAppsIntegration = !!environment.featureFlags?.twowaysyncupcalendar && 
                                      this.companyService.hasUserManagementUpdateAndActivateDeactivate() &&
                                      appIntegration === true;
+    this.hasAccessJobBoardSync = this.companyService.hasUserManagementUpdateAndActivateDeactivate();
 
     this.setDefaultActiveTab();
   }
 
   setActiveTab(tab: string) {
-    // Only set the tab if user has access to it
     if (this.canAccessTab(tab)) {
       this.activeTab = tab;
     } else {
-      // Show error message if user tries to access a tab they don't have permission for
       this.toastService.add({
         severity: 'error',
         summary: 'Access Denied',
@@ -70,7 +67,6 @@ export class CompanyManagementComponent implements OnInit {
     return this.activeTab === tab;
   }
 
-  // Check if user can access a specific tab
   canAccessTab(tab: string): boolean {
     switch (tab) {
       case 'billing':
@@ -83,12 +79,13 @@ export class CompanyManagementComponent implements OnInit {
         return this.canAccessCompanyProfile();
       case 'apps-integration':
         return this.canAccessAppsIntegration();
+      case 'job-board-sync':
+        return this.canAccessJobBoardSync();
       default:
         return false;
     }
   }
 
-  // Set default active tab to the first accessible tab
   setDefaultActiveTab() {
     if (this.canAccessCompanyProfile()) {
       this.activeTab = 'company-profile';
@@ -100,10 +97,11 @@ export class CompanyManagementComponent implements OnInit {
       this.activeTab = 'role-management';
     } else if (this.canAccessAppsIntegration()) {
       this.activeTab = 'apps-integration';
+    } else if (this.canAccessJobBoardSync()) {
+      this.activeTab = 'job-board-sync';
     }
   }
 
-  // Role-based access control methods - now using cached values
   canAccessBilling(): boolean {
     return this.hasAccessBilling;
   }
@@ -124,13 +122,17 @@ export class CompanyManagementComponent implements OnInit {
     return this.hasAccessAppsIntegration;
   }
 
-  // Check if user has access to any tab
+  canAccessJobBoardSync(): boolean {
+    return this.hasAccessJobBoardSync;
+  }
+
   hasAnyAccess(): boolean {
     return this.canAccessBilling() ||
       this.canAccessRoleManagement() ||
       this.canAccessUserManagement() ||
       this.canAccessCompanyProfile() ||
-      this.canAccessAppsIntegration();
+      this.canAccessAppsIntegration() ||
+      this.canAccessJobBoardSync();
   }
 
   onSaveCompanyProfile() {

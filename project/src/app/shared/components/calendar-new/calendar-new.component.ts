@@ -919,7 +919,6 @@ export class CalendarNewComponent implements OnInit {
     const email = emailMatch ? emailMatch[1] : extendedProps['email'];
     const interviewScheduleID = extendedProps['interviewScheduleID'];
     
-    // Only allow cancellation if the slot has an interviewScheduleID
     if (!interviewScheduleID) {
       this.toastService.add({
         severity: 'warn',
@@ -3303,10 +3302,29 @@ export class CalendarNewComponent implements OnInit {
         }
       });
     }
-    this._cachedAvailabilityList = availabilityList;
+
+    const uniqueAvailabilityMap = new Map<string, any>();
+    availabilityList.forEach((slot) => {
+      const keyParts = [
+        slot.type || '',
+        slot.repeat || '',
+        slot.utcTime || '',
+        slot.day || '',
+        slot.date || ''
+      ];
+      const key = keyParts.join('|');
+
+      if (!uniqueAvailabilityMap.has(key)) {
+        uniqueAvailabilityMap.set(key, slot);
+      }
+    });
+
+    const dedupedAvailabilityList = Array.from(uniqueAvailabilityMap.values());
+
+    this._cachedAvailabilityList = dedupedAvailabilityList;
     this._lastCacheUpdate = Date.now();
-    this.existingAvailabilityList = availabilityList;
-    return availabilityList;
+    this.existingAvailabilityList = dedupedAvailabilityList;
+    return dedupedAvailabilityList;
   }
   deleteAvailability(availability: any): void {
     try {
@@ -3324,38 +3342,43 @@ export class CalendarNewComponent implements OnInit {
       if (this.isCandidate && loginData) {
         loginData = loginData.user;
       }
-      let formObject: any = {
+      let formObject: ISetAvailability = {
         userAvailabilityDateTime: [],
         userAvailabilityDayTime: [],
-        createdDate: new Date(),
-        userId: loginData?.userID,
+        createdDate: new Date().toISOString(),
+        userID: loginData?.userID,
         createdBy: loginData?.email,
+        token: '',
         dataChangedToUtc: true
       };
       if (availability.type === 'weekly') {
-        const dayData = this.weeklyHoursFormGroup.value[availability.day];
+        const dayFormArray = this.getFromarrayControls(availability.day);
+        const dayData = dayFormArray?.value || [];
+
         if (dayData && dayData.length > 0) {
           const [utcStartTime, utcEndTime] = availability.utcTime.split('-');
           const convertedUtcStart = this.convertTimeToApiTimezone(utcStartTime);
           const convertedUtcEnd = this.convertTimeToApiTimezone(utcEndTime);
+
           const index = dayData.findIndex((slot: any) => {
             const slotStartUTC = this.convertTimeToApiTimezone(slot.startTime);
             const slotEndUTC = this.convertTimeToApiTimezone(slot.endTime);
             return slotStartUTC === convertedUtcStart && slotEndUTC === convertedUtcEnd;
           });
+
           if (index !== -1) {
-            this.getFromarrayControls(availability.day).removeAt(index);
+            dayFormArray.removeAt(index);
           }
         }
-        const availableDayTimes = this.getFromarrayControls(availability.day).value || [];
-        const utcAvailableDayTimes = availableDayTimes.map((slot: any) => ({
+        const remainingDayTimes = (dayFormArray?.value || []) as { startTime: string; endTime: string }[];
+        const utcRemainingDayTimes = remainingDayTimes.map((slot: any) => ({
           ...slot,
           startTime: this.convertTimeToApiTimezone(slot.startTime),
           endTime: this.convertTimeToApiTimezone(slot.endTime)
         }));
         formObject.userAvailabilityDayTime.push({
           day: availability.day,
-          availabilityTimeDTO: utcAvailableDayTimes
+          availabilityTimeDTO: utcRemainingDayTimes
         });
       }
       else if (availability.type === 'date-specific') {
@@ -3391,12 +3414,14 @@ export class CalendarNewComponent implements OnInit {
             }));
             formObject.userAvailabilityDateTime.push({
               date: singleDate.date,
-              availabilityTimeDTO: utcAvailabilityTimeDTO
+              availabilityTimeDTO: utcAvailabilityTimeDTO,
+              weeklyReset: false
             });
           } else {
             formObject.userAvailabilityDateTime.push({
               date: availability.date,
-              availabilityTimeDTO: []
+              availabilityTimeDTO: [],
+              weeklyReset: false
             });
           }
         }

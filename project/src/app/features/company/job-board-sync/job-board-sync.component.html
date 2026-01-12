@@ -1,0 +1,102 @@
+<div class="job-board-sync">
+  <div class="integration-header">
+  </div>
+
+  <div *ngIf="connectedJobBoards.length > 0" class="job-boards-section">
+    <h3 class="section-title">Connected Job Boards</h3>
+    <div class="job-board-cards">
+      <div *ngFor="let board of connectedJobBoards" class="job-board-card connected">
+        <div class="card-header">
+          <div class="logo-container">
+            <img [src]="board.logo" [alt]="board.name" class="board-logo" />
+          </div>
+          <div class="board-name-wrapper">
+            <div class="board-name-row">
+              <div class="board-name">{{ board.name }}</div>
+              <div class="connection-status-inline">
+                <span class="status-indicator"></span>
+                <span class="status-text">Connected</span>
+              </div>
+            </div>
+            <span class="disconnect-link" (click)="disconnectJobBoard(board, $event)">
+              Click here to disconnect
+            </span>
+          </div>
+        </div>
+
+        <div class="connected-content">
+          <p class="transfer-description">Select the type of job transfer you want to do</p>
+          
+          <div class="sync-options-radio">
+            <label class="custom-radio">
+              <input 
+                type="radio" 
+                [name]="'jobTransfer_' + board.id" 
+                value="push" 
+                [checked]="board.jobTransferType === 'push'"
+                (change)="onJobTransferTypeChange(board, 'push')" />
+              <span class="custom-radio-indicator"></span>
+              <span class="radio-label-text">Push Jobs</span>
+            </label>
+            <label class="custom-radio">
+              <input 
+                type="radio" 
+                [name]="'jobTransfer_' + board.id" 
+                value="pull" 
+                [checked]="board.jobTransferType === 'pull'"
+                (change)="onJobTransferTypeChange(board, 'pull')" />
+              <span class="custom-radio-indicator"></span>
+              <span class="radio-label-text">Pull Jobs</span>
+            </label>
+          </div>
+
+          <div class="timeframe-action-row">
+            <div class="timeframe-section">
+              <label class="timeframe-label">Time Frame</label>
+              <p-dropdown
+                [options]="timeFrameOptions"
+                [(ngModel)]="board.timeFrame"
+                optionLabel="label"
+                optionValue="value"
+                [style]="{'width': '100%'}"
+                (onChange)="onTimeFrameChange(board, $event.value)"
+                placeholder="Select">
+              </p-dropdown>
+            </div>
+            <button 
+              type="button"
+              class="btn btn-success btn-transfer"
+              (click)="executeJobTransfer(board)"
+              [disabled]="!board.jobTransferType">
+              {{ board.jobTransferType === 'push' ? 'Push Jobs' : board.jobTransferType === 'pull' ? 'Pull Jobs' : 'Push Jobs' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="unconnectedJobBoards.length > 0" class="job-boards-section">
+    <h3 class="section-title">All Job Boards</h3>
+    <p class="section-description">Click on connect to integrate the job board in order to push or pull jobs</p>
+    <div class="job-board-cards unconnected-cards-grid">
+      <div *ngFor="let board of unconnectedJobBoards" class="job-board-card unconnected-card">
+        <div class="unconnected-card-content">
+          <div class="logo-container-center">
+            <img [src]="board.logo" [alt]="board.name" class="board-logo-small" />
+          </div>
+          <div class="board-name-center">{{ board.name }}</div>
+          <div class="card-actions">
+            <button 
+              type="button"
+              class="btn btn-success btn-connect"
+              (click)="connectJobBoard(board)">
+              Connect
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

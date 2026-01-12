@@ -69,6 +69,7 @@ import { PendingActionComponent } from './company-dashboard/dashboard-pages/pend
 import { InterviewsUpcomingInterviewsComponent } from './company-dashboard/dashboard-pages/upcoming-interviews/interviews-upcoming-interviews/interviews-upcoming-interviews.component';
 import { InterviewerService } from '../interviewer/interviewer.service';
 import { CompanyAppsIntegrationComponent } from './twowaysyncupcalendar/apps-integration.component';
+import { CompanyJobBoardSyncComponent } from './job-board-sync/job-board-sync.component';
 
 
 @NgModule({
@@ -133,7 +134,8 @@ import { CompanyAppsIntegrationComponent } from './twowaysyncupcalendar/apps-int
     PerformanceStatisticsComponent,
     PendingActionComponent,
     InterviewsUpcomingInterviewsComponent,
-    CompanyAppsIntegrationComponent
+    CompanyAppsIntegrationComponent,
+    CompanyJobBoardSyncComponent
   ],
   imports: [
     SharedModule,

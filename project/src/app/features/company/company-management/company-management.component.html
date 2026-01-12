@@ -48,6 +48,12 @@
               *ngIf="canAccessAppsIntegration()">
         Apps Integration
       </button>
+      <button class="tab-button"
+              [class.active]="isActiveTab('job-board-sync')"
+              (click)="setActiveTab('job-board-sync')"
+              *ngIf="canAccessJobBoardSync()">
+        Job board sync
+      </button>
     </div>
   </div>
 
@@ -78,6 +84,11 @@
     <!-- Apps Integration Tab -->
     <div *ngIf="isActiveTab('apps-integration') && canAccessAppsIntegration()" class="tab-panel">
       <hb-company-apps-integration></hb-company-apps-integration>
+    </div>
+
+    <!-- Job Board Sync Tab -->
+    <div *ngIf="isActiveTab('job-board-sync') && canAccessJobBoardSync()" class="tab-panel">
+      <hb-company-job-board-sync></hb-company-job-board-sync>
     </div>
   </div>
 </div>
