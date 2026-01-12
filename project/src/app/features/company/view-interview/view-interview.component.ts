@@ -3673,7 +3673,7 @@ export class ViewInterviewComponent implements AfterViewInit {
           relevanceRating: candidateFeedback.relevanceRating || null,
           interestLevel: candidateFeedback.interestLevel || null,
           processSmoothness: candidateFeedback.processSmoothness || null,
-          backgroundExperience: candidateFeedback.feedback || null,
+          backgroundExperience: candidateFeedback.improvements || candidateFeedback.feedback || null,
           question: candidateFeedback.question || null,
           improvements: candidateFeedback.improvements || null
         };

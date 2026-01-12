@@ -751,8 +751,8 @@ export class JobSeekerInterviewsComponent implements OnInit, OnChanges {
     })
   }
   addCandidateFeedback(interViewData: any) {
-    localStorage.setItem('interviewData', JSON.stringify(interViewData))
-    this.router.navigateByUrl(`jobseeker/add-feedback/${interViewData.interviewScheduleID}`, { state: interViewData });
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(interViewData))
+    this.router.navigateByUrl(`jobseeker/view-edit-feedback/${interViewData.interviewScheduleID}?mode=edit&userType=candidate`)
   }
   viewCandidateFeedback(interViewData: any) {
     localStorage.setItem('interviewData', JSON.stringify(interViewData))

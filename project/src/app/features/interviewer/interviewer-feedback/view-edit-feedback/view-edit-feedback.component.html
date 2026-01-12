@@ -1,4 +1,4 @@
-<hb-header-navbar feature="company"></hb-header-navbar>
+<hb-header-navbar *ngIf="userType.toLowerCase() !== 'candidate'" feature="company"></hb-header-navbar>
 <hb-spinner></hb-spinner>
 <ng-container *ngIf="!showConfirmPopup">
    <ng-container *ngIf="userType.toLowerCase() === 'interviewer' || userType.toLowerCase() === 'client'">

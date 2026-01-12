@@ -361,11 +361,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
           relevanceRating: [ this.feedbackData?.relevanceRating || null, Validators.required ],
           interestLevel: [ this.feedbackData?.interestLevel || null, Validators.required ],
           processSmoothness: [ this.feedbackData?.processSmoothness || null, Validators.required ],
-          improvements: [ this.feedbackData?.improvements || null, [ Validators.required, this.minLengthValidator.bind(this) ] ],
+          backgroundExperience: [ this.feedbackData?.backgroundExperience || this.feedbackData?.improvements || null, [ Validators.required, this.minLengthValidator.bind(this) ] ],
           interviewScheduleID: [ this.roomDetails?.interviewScheduleID || this.interviewId || null ],
           token: [ this.token || '' ]
         })
-        this.improvementsCharCount = this.feedForm.get('improvements')?.value?.length || 0;
+        this.improvementsCharCount = this.feedForm.get('backgroundExperience')?.value?.length || 0;
 
         if (this.mode === 'view' || this.feedbackData) {
           this.disableInterviewerFeedbackFields();
@@ -733,7 +733,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       relevanceRating: this.feedForm.get('relevanceRating')?.value,
       interestLevel: this.feedForm.get('interestLevel')?.value,
       processSmoothness: this.feedForm.get('processSmoothness')?.value,
-      improvements: this.feedForm.get('improvements')?.value || ''
+      improvements: this.feedForm.get('backgroundExperience')?.value || ''
     };
 
     this.showSpinner.emit();
@@ -793,7 +793,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     this.feedForm.get('relevanceRating')?.disable();
     this.feedForm.get('interestLevel')?.disable();
     this.feedForm.get('processSmoothness')?.disable();
-    this.feedForm.get('improvements')?.disable();
+    this.feedForm.get('backgroundExperience')?.disable();
   }
 
   setDefaultRadio() {
@@ -1103,12 +1103,12 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         this.feedForm = this.formBuilder.group({
           question: [ this.localStorageInterviewData.question || null ],
           feedback: [ this.localStorageInterviewData.feedback || null ],
-          rating: [ this.localStorageInterviewData.rating || null ],
-          experienceRating: [ this.localStorageInterviewData.experienceRating || null ],
-          relevanceRating: [ this.localStorageInterviewData.relevanceRating || null ],
-          interestLevel: [ this.localStorageInterviewData.interestLevel || null ],
-          processSmoothness: [ this.localStorageInterviewData.processSmoothness || null ],
-          improvements: [ this.localStorageInterviewData.improvements || null, [ Validators.required, this.minLengthValidator.bind(this) ] ],
+          rating: [ this.localStorageInterviewData.rating || null, Validators.required ],
+          experienceRating: [ this.localStorageInterviewData.experienceRating || null, Validators.required ],
+          relevanceRating: [ this.localStorageInterviewData.relevanceRating || null, Validators.required ],
+          interestLevel: [ this.localStorageInterviewData.interestLevel || null, Validators.required ],
+          processSmoothness: [ this.localStorageInterviewData.processSmoothness || null, Validators.required ],
+          backgroundExperience: [ this.localStorageInterviewData.backgroundExperience || this.localStorageInterviewData.improvements || null, [ Validators.required, this.minLengthValidator.bind(this) ] ],
           interviewScheduleID: [ this.localStorageInterviewData.interviewScheduleID || this.interviewId || null ],
           token: [ this.token || '' ]
         });
@@ -1330,13 +1330,12 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       try {
         this.feedForm = this.formBuilder.group({
           question: [ { value: this.feedbackData.question || null, disabled: true } ],
-          backgroundExperience: [ { value: this.feedbackData.backgroundExperience || null, disabled: true } ],
+          backgroundExperience: [ { value: this.feedbackData.backgroundExperience || this.feedbackData.improvements || null, disabled: true } ],
           rating: [ { value: this.feedbackData.rating || null, disabled: true } ],
           experienceRating: [ { value: this.feedbackData.experienceRating || null, disabled: true } ],
           relevanceRating: [ { value: this.feedbackData.relevanceRating || null, disabled: true } ],
           interestLevel: [ { value: this.feedbackData.interestLevel || null, disabled: true } ],
           processSmoothness: [ { value: this.feedbackData.processSmoothness || null, disabled: true } ],
-          improvements: [ { value: this.feedbackData.improvements || null, disabled: true } ],
           interviewScheduleID: [ { value: this.feedbackData.interviewScheduleID || this.interviewId || null, disabled: true } ],
           token: [ { value: this.token || '', disabled: true } ]
         });
@@ -1544,7 +1543,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
 
   onBackgroundExperienceChange(event: any): void {
     const value = event.target.value || '';
-    this.backgroundExperienceCharCount = value.length;
+    if (this.userType.toLowerCase() === 'candidate') {
+      this.improvementsCharCount = value.length;
+    } else {
+      this.backgroundExperienceCharCount = value.length;
+    }
     this.updateTextareaValidation('backgroundExperience', value);
   }
 
@@ -1581,9 +1584,16 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
 
 
   private updateTextareaValidation(fieldName: string, value: string): void {
-    const control = fieldName === 'backgroundExperience'
-      ? this.feedFormCandidate.get('backgroundExperience')
-      : this.feedForm.get('improvements');
+    let control;
+    if (fieldName === 'backgroundExperience') {
+      if (this.userType.toLowerCase() === 'candidate') {
+        control = this.feedForm.get('backgroundExperience');
+      } else {
+        control = this.feedFormCandidate.get('backgroundExperience');
+      }
+    } else {
+      control = this.feedForm.get('improvements');
+    }
 
     if (control) {
       const isValid = value.length >= this.MIN_CHAR_COUNT;
