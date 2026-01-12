@@ -20,6 +20,9 @@ export class MediaPipeService {
   private loadingPromise: Promise<FaceMesh> | null = null;
   private retryCount = 0;
   private readonly MAX_RETRIES = MEDIAPIPE_CONFIG.RETRY.MAX_ATTEMPTS;
+  private isCleaningUp = false;
+  private pendingOperations = 0;
+  private cleanupPromise: Promise<void> | null = null;
 
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
@@ -250,9 +253,66 @@ export class MediaPipeService {
   }
 
   /**
-   * Cleanup MediaPipe resources
+   * Check if cleanup is in progress
    */
-  cleanup(): void {
+  isCleaningUpInProgress(): boolean {
+    return this.isCleaningUp;
+  }
+
+  /**
+   * Increment pending operations counter (call before async operations)
+   */
+  incrementPendingOperations(): void {
+    if (!this.isCleaningUp) {
+      this.pendingOperations++;
+    }
+  }
+
+  /**
+   * Decrement pending operations counter (call after async operations complete)
+   */
+  decrementPendingOperations(): void {
+    if (this.pendingOperations > 0) {
+      this.pendingOperations--;
+    }
+  }
+
+  /**
+   * Check if faceMesh is still valid (not cleaned up)
+   */
+  isFaceMeshValid(): boolean {
+    return !this.isCleaningUp && this.faceMesh !== null && this.isInitialized();
+  }
+
+  /**
+   * Cleanup MediaPipe resources
+   * Waits for pending operations to complete before closing
+   */
+  async cleanup(): Promise<void> {
+    // If already cleaning up, return existing promise
+    if (this.cleanupPromise) {
+      return this.cleanupPromise;
+    }
+
+    this.cleanupPromise = this.performCleanup();
+    return this.cleanupPromise;
+  }
+
+  private async performCleanup(): Promise<void> {
+    this.isCleaningUp = true;
+
+    // Wait for pending operations to complete (max 2 seconds)
+    const maxWaitTime = 2000;
+    const startTime = Date.now();
+    
+    while (this.pendingOperations > 0 && (Date.now() - startTime) < maxWaitTime) {
+      await this.delay(50); // Check every 50ms
+    }
+
+    if (this.pendingOperations > 0) {
+      console.warn(`MediaPipe cleanup: ${this.pendingOperations} operations still pending after timeout`);
+    }
+
     if (this.faceMesh) {
       try {
         // Close FaceMesh if it has a close method
@@ -264,9 +324,13 @@ export class MediaPipeService {
       }
       this.faceMesh = null;
     }
+    
     this.isLoading = false;
     this.loadingPromise = null;
     this.retryCount = 0;
+    this.pendingOperations = 0;
+    this.isCleaningUp = false;
+    this.cleanupPromise = null;
   }
 
   private delay(ms: number): Promise<void> {

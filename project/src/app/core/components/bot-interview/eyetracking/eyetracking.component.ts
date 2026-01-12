@@ -216,6 +216,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   };
 
   private consecutiveFramesLookingAway = 0;
+  private isCleaningUp = false;
   private isFaceDetected = false;
   private consecutiveViolations = 0;
   private totalViolations = 0;
@@ -265,6 +266,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
         if (this.faceMesh) {
           this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
+          // Ensure cleanup flag is reset after successful initialization
+          this.isCleaningUp = false;
         }
       } catch (error) {
         console.error('MediaPipe initialization failed:', error);
@@ -305,6 +308,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.stopTracking();
 
+    // Set cleanup flag to prevent new operations
+    this.isCleaningUp = true;
+
     // Cleanup async processors
     if (this.frameProcessor) {
       this.frameProcessor.abort();
@@ -316,9 +322,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.animationFrameId = null;
     }
 
-    // Cleanup MediaPipe via service
+    // Cleanup MediaPipe via service (async, but don't wait in ngOnDestroy)
     if (this.mediaPipeService.isInitialized()) {
-      this.mediaPipeService.cleanup();
+      this.mediaPipeService.cleanup().catch(error => {
+        console.error('Error during MediaPipe cleanup:', error);
+      });
     }
 
     // Terminate worker
@@ -332,6 +340,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
   // Emergency method to prevent page unresponsive
   public emergencyStopDetection(): void {
+    // Set cleanup flag to prevent new operations
+    this.isCleaningUp = true;
 
     // Stop all detection processes
     if (this.dataProcessingInterval) {
@@ -348,9 +358,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Stop face mesh via service
+    // Stop face mesh via service (async, but emergency stop doesn't wait)
     if (this.mediaPipeService.isInitialized()) {
-      this.mediaPipeService.cleanup();
+      this.mediaPipeService.cleanup().catch(error => {
+        console.error('Error during emergency MediaPipe cleanup:', error);
+      });
       this.faceMesh = null;
     }
 
@@ -610,6 +622,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.isMediaPipeProcessingStarting = false;
     this.isStartingTracking = false;
 
+    // Set cleanup flag to prevent new operations
+    this.isCleaningUp = true;
+
     if (this.camera) {
       try {
         this.camera.stop();
@@ -618,13 +633,15 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Cleanup via service (no direct faceMesh access)
+    // Cleanup via service (async, but don't wait in stopTracking)
     if (this.mediaPipeService.isInitialized()) {
       try {
-        this.mediaPipeService.cleanup();
+        this.mediaPipeService.cleanup().catch(error => {
+          console.error('Error cleaning up MediaPipe:', error);
+        });
         this.faceMesh = null;
       } catch (error) {
-        console.error('Error cleaning up MediaPipe:', error);
+        console.error('Error initiating MediaPipe cleanup:', error);
       }
     }
 
@@ -692,6 +709,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.faceMesh = preloadedFaceMesh;
       if (this.faceMesh) {
         this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
+        // Reset cleanup flag after setting preloaded instance
+        this.isCleaningUp = false;
       }
       this.mediaPipeLoaded = true;
     }
@@ -717,6 +736,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.mediaPipeLoaded = !!this.faceMesh;
       if (this.faceMesh) {
         this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
+        // Reset cleanup flag after successful initialization
+        this.isCleaningUp = false;
       }
     } catch (error) {
       console.error('Failed to force initialize MediaPipe:', error);
@@ -732,21 +753,29 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Don't recover if cleanup is in progress
+    if (this.isCleaningUp) {
+      return;
+    }
+
     try {
       const delay = MEDIAPIPE_CONFIG.WASM_RECOVERY.RETRY_DELAYS[this.wasmAbortRetryCount];
       console.warn(`MediaPipe WASM abort: Retrying in ${delay}ms (attempt ${this.wasmAbortRetryCount + 1}/${MEDIAPIPE_CONFIG.WASM_RECOVERY.MAX_RETRIES})`);
 
       await new Promise(resolve => setTimeout(resolve, delay));
 
-      this.mediaPipeLoaded = false;
-      if (this.faceMesh) {
-        try {
-          this.faceMesh.close();
-        } catch (e) {
-          console.error('Error closing MediaPipe on retry:', e);
-        }
-        this.faceMesh = null;
+      // Check again if cleanup started during delay
+      if (this.isCleaningUp) {
+        return;
       }
+
+      this.mediaPipeLoaded = false;
+      
+      // Use service cleanup which waits for pending operations
+      if (this.mediaPipeService.isInitialized()) {
+        await this.mediaPipeService.cleanup();
+      }
+      this.faceMesh = null;
 
       // Reinitialize via service
       await this.mediaPipeService.initialize();
@@ -755,9 +784,11 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       if (this.faceMesh) {
         this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
         this.mediaPipeLoaded = true;
+        // Reset cleanup flag after successful reinitialization
+        this.isCleaningUp = false;
       }
 
-      if (this.mediaPipeLoaded && this.currentVideoElement) {
+      if (this.mediaPipeLoaded && this.currentVideoElement && !this.isCleaningUp) {
         await this.forceStartMediaPipeProcessing();
         this.wasmAbortRetryCount = 0; // Reset on success
       }
@@ -822,11 +853,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
         const frame = this.frameQueue.shift();
 
-        // Skip processing if circuit breaker is active, frame is invalid, or processing is not active
+        // Skip processing if circuit breaker is active, frame is invalid, processing is not active, or cleanup in progress
         const shouldSkipFrame = !this.isMediaPipeProcessingActive ||
           this.errorCircuitBreakerActive ||
+          this.isCleaningUp ||
           !frame ||
           !this.faceMesh ||
+          !this.mediaPipeService.isFaceMeshValid() ||
           !this.validateVideoElement(frame.videoElement);
 
         if (this.errorCircuitBreakerActive) {
@@ -932,7 +965,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
    * Process MediaPipe frame asynchronously (performance optimization)
    */
   private async processMediaPipeFrame(videoElement: HTMLVideoElement): Promise<void> {
-    if (!this.faceMesh || this.frameProcessor?.signal.aborted) {
+    // Early exit checks
+    if (this.frameProcessor?.signal.aborted || this.isCleaningUp) {
+      return;
+    }
+
+    // Check if MediaPipe is valid before proceeding
+    if (!this.mediaPipeService.isFaceMeshValid() || !this.faceMesh) {
       return;
     }
 
@@ -964,19 +1003,36 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Check if faceMesh is available
-    if (!this.faceMesh) {
-      console.error('❌ FaceMesh instance is null when trying to send frame');
-      throw new Error('FaceMesh instance is null');
+    // CRITICAL: Final validation right before send() to prevent race condition
+    // Check if cleanup started or faceMesh became invalid during async gap
+    if (this.isCleaningUp || !this.mediaPipeService.isFaceMeshValid() || !this.faceMesh) {
+      return; // Silently skip if cleanup started
     }
 
+    // Track this operation in MediaPipeService
+    this.mediaPipeService.incrementPendingOperations();
+
     try {
+      // Final check right before send() - this is the critical point
+      if (!this.mediaPipeService.isFaceMeshValid() || !this.faceMesh || this.isCleaningUp) {
+        return; // Cleanup happened, skip send()
+      }
+
       // Send frame to MediaPipe
       await this.faceMesh.send({ image: videoElement });
     } catch (err) {
+      const errorMessage = String(err);
+      
+      // Check if this is the "deleted object" error
+      if (errorMessage.includes('deleted object') || errorMessage.includes('SolutionWasm')) {
+        // This is the race condition error - don't log as error, just skip
+        console.warn('⚠️ MediaPipe operation cancelled due to cleanup');
+        return; // Silently return, don't throw
+      }
+
       console.error('❌ MediaPipe send() error:', {
         error: err,
-        errorMessage: String(err),
+        errorMessage: errorMessage,
         faceMeshLoaded: this.mediaPipeLoaded,
         videoState: {
           readyState: videoElement.readyState,
@@ -986,13 +1042,15 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         }
       });
 
-      const message = String(err);
-      if (message.includes('abort') || message.includes('Graph has errors') || message.includes('Failed to read file')) {
+      if (errorMessage.includes('abort') || errorMessage.includes('Graph has errors') || errorMessage.includes('Failed to read file')) {
         console.warn('⚠️ Attempting MediaPipe recovery after error');
         await this.recoverMediaPipeAfterAbort();
       }
 
       throw err;
+    } finally {
+      // Always decrement, even if error occurred
+      this.mediaPipeService.decrementPendingOperations();
     }
   }
 
