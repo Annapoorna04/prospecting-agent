@@ -1293,6 +1293,7 @@
 
     .plans-container {
       display: flex;
+      flex-direction: row;
       gap: 24px;
       
     }
@@ -1319,6 +1320,20 @@
       justify-content: space-between;
       flex-wrap: nowrap;
       align-items: stretch;
+      
+      &.current-plan-row {
+        .plan-card {
+          flex: 1;
+          max-width: 100%;
+        }
+      }
+      
+      &.other-plans-row {
+        .plan-card {
+          flex: 1;
+          min-width: 0;
+        }
+      }
 
                       .plan-card {
           background: #FFFFFF;

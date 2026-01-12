@@ -386,6 +386,17 @@
                               <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> 1 Point = $1 (US Dollar or local currency)</li>
                               <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> You can purchase points to your account using a credit card.</li>
                             </ng-container>
+                            <ng-container *ngIf="data.subscriptionID == 9 || data.subscriptionID == 10">
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Medium size company</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> {{data.monthlyPoints}} points per month</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Gives you {{data.topupDiscount}}% more points</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Additional points can be purchased with discount of {{data.topupDiscount}}%</li>
+                            </ng-container>
+                            <ng-container *ngIf="data.subscriptionID == 11">
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> This is for enterprise customer and reseller</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> 45% discount on our services</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Minimum commitment of $2500/month from the client</li>
+                            </ng-container>
                           </ul>
                           <button type="button" class="btn choose-plan-btn"
                             (click)="data.subscriptionID == 8 ? onAddNewCredit() : onChoosePlan(data.subscriptionID)">
