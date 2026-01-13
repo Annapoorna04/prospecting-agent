@@ -22,6 +22,7 @@ import { PaymentService } from '../../company/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { FreelancerInterviewService } from '../../superadmin/services/freelancer-interview.service';
 @Component({
   selector: 'hb-interviewer-profile',
   templateUrl: './interviewer-profile.component.html',
@@ -202,6 +203,9 @@ export class InterviewerProfileComponent implements OnInit {
     };
   selectedCountryName: string = '';
   originalLocationValue: any = null;
+  ebotScreeningStatus: 'completed' | 'pending' | 'scheduled' | 'failed' | null = null;
+  ebotScreeningMessage: string = '';
+
   constructor(private toastService: MessageService,
     private userService: UserService, private candidateService: CandidateService,
     private store: Store<IAppState>,
@@ -214,7 +218,8 @@ export class InterviewerProfileComponent implements OnInit {
     private router: Router,
     private loadingService: LoadingSpinnerService,
     private jobPostService: PostJobService,
-    private interviewerService: InterviewerService
+    private interviewerService: InterviewerService,
+    private freelancerInterviewService: FreelancerInterviewService
   ) {
   }
   checkExpiringSoon(idExpirationDate: any) {
@@ -227,6 +232,157 @@ export class InterviewerProfileComponent implements OnInit {
       isExpiringSoon,
       daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
     };
+  }
+
+  loadEbotScreeningStatus(freelancerUserId: number): void {
+    if (!freelancerUserId) {
+      this.ebotScreeningStatus = null;
+      this.ebotScreeningMessage = '';
+      return;
+    }
+
+    this.freelancerInterviewService.getInterviewsByFreelancerId(freelancerUserId).subscribe(
+      (response: any) => {
+        // Handle both direct array response and wrapped response
+        let interviews = [];
+        if (Array.isArray(response)) {
+          interviews = response;
+        } else if (response?.data && Array.isArray(response.data)) {
+          interviews = response.data;
+        } else if (response?.success && response?.data && Array.isArray(response.data)) {
+          interviews = response.data;
+        }
+
+        if (interviews.length === 0) {
+          // No interviews found
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Pending';
+          return;
+        }
+
+        // Filter for bot interviews (interviewType = 1)
+        const botInterviews = interviews.filter((interview: any) => 
+          interview.interviewType === 1 || interview.interviewType === 'BotInterview'
+        );
+
+        if (botInterviews.length === 0) {
+          // No bot interview scheduled
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Pending';
+          return;
+        }
+
+        // Sort by StartTime descending (most recent first) - matching API logic
+        botInterviews.sort((a: any, b: any) => {
+          const dateA = new Date(a.startTime || a.scheduledDate || 0).getTime();
+          const dateB = new Date(b.startTime || b.scheduledDate || 0).getTime();
+          return dateB - dateA;
+        });
+
+        // Get the latest bot interview (matching API: OrderByDescending StartTime, FirstOrDefault)
+        const latestBotInterview = botInterviews[0];
+        
+        // Handle enum values - convert to string if needed
+        // Enum can come as: "Completed", "completed", 3 (number), or "3" (string)
+        let status = '';
+        if (typeof latestBotInterview.status === 'number') {
+          // Handle enum number: 1=Scheduled, 2=InProgress, 3=Completed, 4=Cancelled, 5=Expired, 6=Failed
+          const statusMap: { [key: number]: string } = {
+            1: 'scheduled',
+            2: 'inprogress',
+            3: 'completed',
+            4: 'cancelled',
+            5: 'expired',
+            6: 'failed'
+          };
+          status = statusMap[latestBotInterview.status] || '';
+        } else {
+          status = (latestBotInterview.status?.toString() || latestBotInterview.status || '').toLowerCase().trim();
+        }
+
+        // IMPORTANT: Check for "completed" status FIRST, before checking for tokens
+        // This ensures failed interviews are detected even if token exists
+        if (status === 'completed') {
+          // Check if results exist and have PassedStatus
+          const results = latestBotInterview.results || [];
+          
+          if (Array.isArray(results) && results.length > 0) {
+            // Check if ANY result has Failed status (matching API logic)
+            const hasFailedResult = results.some((result: any) => {
+              const passedStatus = (result.passedStatus?.toString() || result.passedStatus || '').toLowerCase().trim();
+              return passedStatus === 'failed';
+            });
+            
+            const hasPassedResult = results.some((result: any) => {
+              const passedStatus = (result.passedStatus?.toString() || result.passedStatus || '').toLowerCase().trim();
+              return passedStatus === 'passed';
+            });
+
+            if (hasFailedResult) {
+              this.ebotScreeningStatus = 'failed';
+              this.ebotScreeningMessage = 'Ebot screening: Failed';
+            } else if (hasPassedResult) {
+              this.ebotScreeningStatus = 'completed';
+              this.ebotScreeningMessage = 'Ebot screening: Passed';
+            } else {
+              // Completed but no clear pass/fail status
+              this.ebotScreeningStatus = 'completed';
+              this.ebotScreeningMessage = 'Ebot screening: Completed';
+            }
+          } else {
+            // Completed but no results in response
+            this.ebotScreeningStatus = 'completed';
+            this.ebotScreeningMessage = 'Ebot screening: Completed';
+          }
+          return;
+        }
+
+        // Match API logic exactly:
+        // 1. If status is "scheduled"
+        if (status === 'scheduled') {
+          this.ebotScreeningStatus = 'scheduled';
+          this.ebotScreeningMessage = 'Ebot screening: Scheduled';
+          return;
+        }
+
+        // 2. If status is "inprogress"
+        if (status === 'inprogress') {
+          this.ebotScreeningStatus = 'scheduled';
+          this.ebotScreeningMessage = 'Ebot screening: In Progress';
+          return;
+        }
+
+        // 3. If status is "failed" (direct status)
+        if (status === 'failed') {
+          this.ebotScreeningStatus = 'failed';
+          this.ebotScreeningMessage = 'Ebot screening: Failed';
+          return;
+        }
+
+        // 4. If status is "cancelled"
+        if (status === 'cancelled') {
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Cancelled';
+          return;
+        }
+
+        // 5. If status is "expired"
+        if (status === 'expired') {
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Expired';
+          return;
+        }
+
+        // Default to pending
+        this.ebotScreeningStatus = 'pending';
+        this.ebotScreeningMessage = 'Ebot screening: Pending';
+      },
+      (error: any) => {
+        console.error('Error loading ebot screening status:', error);
+        this.ebotScreeningStatus = null;
+        this.ebotScreeningMessage = '';
+      }
+    );
   }
   openBasicUpdateModal() {
     this.ngOnInit();
@@ -322,6 +478,8 @@ export class InterviewerProfileComponent implements OnInit {
           this.lastUpdatedDate = null;
         }
         this.interviewerDetails = interviewerDetails
+        // Load ebot screening status
+        this.loadEbotScreeningStatus(interviewerDetails.data.user.userID);
         this.user = this.interviewerDetails.data.user;
         this.userDetails = this.interviewerDetails.data.userDetails;
         this.userSkills = this.interviewerDetails.data.userSkills;

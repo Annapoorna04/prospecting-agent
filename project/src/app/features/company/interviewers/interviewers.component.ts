@@ -260,7 +260,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         this.totalRecords = data.data?.totalRecords
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
-        }
+        }       
         this.isLoading = false;
         this.loader.hideLoading()
       },

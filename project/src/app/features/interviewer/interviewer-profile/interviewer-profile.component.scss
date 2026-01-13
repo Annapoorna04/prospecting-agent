@@ -506,6 +506,43 @@
     line-height: 1.4;
     flex: 1;
   }
+
+  // Ebot Screening Status Styles
+  &.ebot-status-completed {
+    background: #E8F5E9;
+    
+    .warning-text {
+      color: #2E7D32;
+      font-weight: 500;
+    }
+  }
+
+  &.ebot-status-scheduled {
+    background: #FFF3E0;
+    
+    .warning-text {
+      color: #F57C00;
+      font-weight: 500;
+    }
+  }
+
+  &.ebot-status-pending {
+    background: #FFE8E8;
+    
+    .warning-text {
+      color: #C62828;
+      font-weight: 500;
+    }
+  }
+
+  &.ebot-status-failed {
+    background: #FFEBEE;
+    
+    .warning-text {
+      color: #C62828;
+      font-weight: 600;
+    }
+  }
 }
 
 .resume-section {

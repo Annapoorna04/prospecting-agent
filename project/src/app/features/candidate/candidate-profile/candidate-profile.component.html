@@ -2528,7 +2528,7 @@
           <div class="form-field">
             <label for="expiryDate">Expiry Date<span class="required">*</span></label>
             <p-calendar id="expiryDate" formControlName="expiryDate" [showIcon]="true" [yearRange]="'1950:2030'"
-              dateFormat="mm/dd/yy" placeholder="Select expiry date" class="form-calendar">
+              dateFormat="mm/dd/yy" placeholder="Select expiry date" class="form-calendar" [minDate]="todayDate">
             </p-calendar>
             <small class="error-message"
               *ngIf="workPermitForm.get('expiryDate')?.errors?.['required'] && workPermitForm.get('expiryDate')?.touched">
@@ -2596,7 +2596,7 @@
           <div class="form-field">
             <label for="newExpiryDate">Expiry Date<span class="required">*</span></label>
             <p-calendar id="newExpiryDate" formControlName="expiryDate" [showIcon]="true" [yearRange]="'1950:2030'"
-              dateFormat="mm/dd/yy" placeholder="Select expiry date" class="form-calendar">
+              dateFormat="mm/dd/yy" placeholder="Select expiry date" class="form-calendar" [minDate]="todayDate">
             </p-calendar>
             <small class="error-message"
               *ngIf="newWorkPermitForm.get('expiryDate')?.errors?.['required'] && newWorkPermitForm.get('expiryDate')?.touched">

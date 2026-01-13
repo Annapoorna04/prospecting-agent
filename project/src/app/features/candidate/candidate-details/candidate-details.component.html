@@ -364,7 +364,7 @@
               <div class="form-group">
                 <label>Expiry Date</label>
                 <hb-calendar-input class="experience-field" [control]="asFormControl(wp.get('expiryDate'))"
-                  placeholder="Select Expiry Date" [showIcon]="true"></hb-calendar-input>
+                  placeholder="Select Expiry Date" [showIcon]="true" [minDate]="todayDate"></hb-calendar-input>
               </div>
             </div>
             <div class="form-group full-width" style="margin-top: 1rem; margin-bottom: 2rem;">
