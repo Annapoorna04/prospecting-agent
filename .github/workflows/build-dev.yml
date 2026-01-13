@@ -4,8 +4,17 @@ on:
   push:
     branches:
     - DEV
+# 🔐 GLOBAL EC2 LOCK
+concurrency:
+  group: ec2-dev-global
+  cancel-in-progress: false
+
 jobs:
   build:
+    # 🔐 PER-REPO LOCK
+    concurrency:
+      group: repo-${{ github.repository }}
+      cancel-in-progress: false
     runs-on: dev
     steps:
       - uses: actions/checkout@v3
