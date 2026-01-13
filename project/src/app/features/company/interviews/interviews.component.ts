@@ -785,6 +785,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         this.isLoading = false;
         this.loader.hideLoading()
         this.isFetchingInterviews = false;
+        this.cdr.detectChanges();
         if (this.showSubTabs && !this.isFetchingCounts) {
           setTimeout(() => {
             this.getAllTabCounts();
@@ -1225,13 +1226,24 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           this.showReasonForCancelPopup = false;
           this.reasonForCancel = '';
           this.isInvalidCancelReason = true;
+          let cancelledStatus = res.data?.status || 'CancelledByCompany';
+          const interviewIndex = this.interviewList.findIndex(
+            (interview: any) => interview.interviewScheduleID === this.interviewDataToCancel.interviewScheduleID
+          );
+          if (interviewIndex !== -1) {
+            this.interviewList[interviewIndex].status = cancelledStatus;
+            this.interviewList = [...this.interviewList];
+            this.cdr.detectChanges();
+          }
+          
           this.toastService.add({
             severity: 'success',
             summary: 'Success - Cancel Interview',
             detail: 'Interview cancelled successfully!'
           });
-          this.isFetchingInterviews = false;
+         
           this.filterForm.patchValue({ pageOffSet: 1 }, { emitEvent: false });
+          this.isFetchingInterviews = false;
           setTimeout(() => {
             this.fetchAllInterviews();
             if (this.showSubTabs) {
@@ -1239,8 +1251,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
                 this.getAllTabCounts();
               }, 500);
             }
-            this.cdr.detectChanges();
-          }, 300);
+          }, 100);
         }
       }, error: (err: any) => {
         this.loader.hideLoading();

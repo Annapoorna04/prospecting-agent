@@ -3740,33 +3740,43 @@
 .share-timeline-modal {
   .p-dialog-content {
     padding: 16px 24px !important;
+    overflow: visible !important;
   }
 }
 
 .share-timeline-content {
   position: relative;
+  overflow: visible;
 }
 
 .close-modal-btn {
   position: absolute;
+  top: 0px;
   right: 0px;
   width: 32px;
   height: 32px;
   border: none;
   cursor: pointer;
   background: transparent;
-  display: flex;
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  z-index: 10;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+  z-index: 1000;
+  visibility: visible !important;
+  opacity: 1 !important;
 
   img {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) saturate(100%);
+    display: block;
   }
 
   &:hover {
-    opacity: 0.7;
+    background: rgba(0, 0, 0, 0.05);
+    opacity: 1;
   }
 }
 
