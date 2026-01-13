@@ -982,6 +982,7 @@
       min-width: 0 !important;
       max-width: 100% !important;
       box-sizing: border-box !important;
+      padding: 6px 10px !important;
     }
 
     ::ng-deep .fc-timegrid-col.fc-day-today .green-slot {
@@ -993,6 +994,7 @@
       min-width: 0 !important;
       max-width: 100% !important;
       box-sizing: border-box !important;
+      padding: 6px 10px !important;
     }
 
     // Week view event text styling - Hide default FullCalendar text but show our custom text
@@ -1006,9 +1008,9 @@
       display: block !important;
       color: var(--Blue-400, #1273A2) !important;
       font-family: Poppins !important;
-      font-size: 12px !important;
+      font-size: 10px !important;
       font-weight: 400 !important;
-      line-height: 1.2 !important;
+      line-height: 1.1 !important;
       visibility: visible !important;
       opacity: 1 !important;
     }
@@ -1023,9 +1025,9 @@
       display: block !important;
       color: var(--Green-600, #16963E) !important;
       font-family: Poppins !important;
-      font-size: 12px !important;
+      font-size: 10px !important;
       font-weight: 400 !important;
-      line-height: 1.2 !important;
+      line-height: 1.1 !important;
       visibility: visible !important;
       opacity: 1 !important;
     }
@@ -1037,7 +1039,7 @@
       border-left: 4px solid #22BD52 !important;
       border-radius: 8px !important;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-      padding: 8px 12px !important;
+      padding: 6px 10px !important;
       position: relative !important;
       width: 100% !important;
       min-width: 0 !important;
@@ -1056,7 +1058,7 @@
       .green-content {
         display: flex !important;
         flex-direction: column !important;
-        gap: 4px !important;
+        gap: 2px !important;
         width: 100% !important;
         
         .available-text,
@@ -1076,7 +1078,7 @@
       border-left: 4px solid #004D73 !important;
       border-radius: 8px !important;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-      padding: 8px 12px !important;
+      padding: 6px 10px !important;
       position: relative !important;
       width: 100% !important;
       min-width: 0 !important;
@@ -1095,7 +1097,7 @@
       .blue-content {
         display: flex !important;
         flex-direction: column !important;
-        gap: 4px !important;
+        gap: 2px !important;
         width: 100% !important;
         
         .available-text,
@@ -1112,27 +1114,27 @@
     .week-event-content {
       display: flex !important;
       flex-direction: column !important;
-      gap: 4px !important;
+      gap: 2px !important;
       align-items: flex-start !important;
       width: 100% !important;
     }
 
-    // Available text styling (heading) - updated for week view
+    // Available text styling (heading) - updated for week view - smaller to prevent overlap
     .week-event-content .available-text {
       color: var(--Blue-400, #1273A2) !important;
       font-family: Poppins !important;
-      font-size: 12px !important;
+      font-size: 10px !important;
       font-weight: 400 !important;
-      line-height: 1.2 !important;
+      line-height: 1.1 !important;
     }
 
     // Time range text styling (below heading) - updated for week view
     .week-event-content .time-range-text {
       color: var(--Blue-400, #1273A2) !important;
       font-family: Poppins !important;
-      font-size: 12px !important;
+      font-size: 11px !important;
       font-weight: 400 !important;
-      line-height: 1.2 !important;
+      line-height: 1.1 !important;
     }
 
     // Increase width of hour rows (time axis)

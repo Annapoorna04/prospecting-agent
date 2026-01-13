@@ -765,7 +765,7 @@
         </div>
     </ng-container>
     <ng-container *ngIf="jobPostData">
-        <p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteJobModal" [modal]="true"
+        <p-dialog header="Confirm Delete" [(visible)]="deleteJobModal" [modal]="true"
             [contentStyle]="{'overflow':'auto'}" [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false"
             [resizable]="false">
             <ng-template pTemplate="body">
@@ -775,10 +775,10 @@
                 </p>
             </ng-template>
             <ng-template pTemplate="footer">
-                <button pButton class="p-button-danger" style="margin-right: 10px;" type="button" label="Delete"
-                    (click)="onJobPostDelete(selectedCategoryToBeDeleted,selectedDataToBeDeleted)"></button>
-                <button pButton type="button" label="Cancel" (click)="deleteJobModal = false;"
-                    class="p-button-outlined p-button-tertiary"></button>
+                <div class="d-flex gap-2" style="justify-content: space-between;">
+                    <button type="button" class="btn btn-outline" (click)="deleteJobModal = false;">Cancel</button>
+                    <button type="button" class="btn btn-success" (click)="onJobPostDelete(selectedCategoryToBeDeleted,selectedDataToBeDeleted)">Delete</button>
+                </div>
             </ng-template>
         </p-dialog>
 
