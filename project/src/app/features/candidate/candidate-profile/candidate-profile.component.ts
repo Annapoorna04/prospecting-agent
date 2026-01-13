@@ -560,12 +560,17 @@ export class CandidateProfileComponent implements OnInit {
     
 
     let isValidPhone = e.validNumber;
-    if (e.countryCode == '+91') {
-      const phoneNumber = e.number?.toString().trim();
-      const indianPhonePattern = /^[6-9]\d{9}$/;
+    const phoneNumber = e.number?.toString().trim();
+    const indianPhonePattern = /^[6-9]\d{9}$/;
+    
+    const isIndianNumber = phoneNumber && indianPhonePattern.test(phoneNumber);
+    
+    if (e.countryCode == '+91') { 
       if (phoneNumber && !indianPhonePattern.test(phoneNumber)) {
         isValidPhone = false;
       }
+    } else if (isIndianNumber) {
+      isValidPhone = false;
     }
     
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);

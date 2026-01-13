@@ -46,6 +46,8 @@ export class SignupComponent implements OnInit {
   iid = null;
   cid = null;
   isPhoneValid: boolean = false;
+  phoneTouched: boolean = false;
+  countryPickerValid: boolean = false;
   phoneCountries: ICountry[] = [];
   selectedCountryObject: any;
   termsContent: string = '';
@@ -209,13 +211,40 @@ export class SignupComponent implements OnInit {
   }
 
   updateValue(e: any) {
+    this.phoneTouched = true;
     this.signupForm?.get('mobile')?.setValue(e.number)
     this.signupForm?.get('phoneISDCode')?.setValue(e.countryCode)
-    this.isPhoneValid = e.validNumber
+
+    this.countryPickerValid = e.validNumber;
+    
+    let isValidPhone = e.validNumber;
+    const phoneNumber = e.number?.toString().trim();
+    const indianPhonePattern = /^[6-9]\d{9}$/;
+    const isIndianNumber = phoneNumber && indianPhonePattern.test(phoneNumber);
+    
+    if (e.countryCode == '+91') {
+
+      if (phoneNumber && !indianPhonePattern.test(phoneNumber)) {
+        isValidPhone = false;
+      }
+    } else if (isIndianNumber) {
+      isValidPhone = false;
+    }
+    this.isPhoneValid = isValidPhone;
   }
 
   signUp(): void {
     this.loadingService.showLoading();
+    if ((this.pageType === 'candidate' || this.pageType === 'interviewer') && !this.isPhoneValid) {
+      this.loadingService.hideLoading();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid Phone Number',
+        detail: 'Please enter a valid phone number that matches the selected country code.',
+        life: 3000
+      });
+      return;
+    }
     if (this.signupForm.valid) {
       if (this.signupType === 'SIGNUP_THROUGH_INVITE') {
         this.signupThroughInvite();
