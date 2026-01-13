@@ -171,7 +171,7 @@ export class CompanyUsersComponent implements OnDestroy {
     this.obs = this.searchForm.controls[ 'searchStr' ].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        this.getCompanyUsers()
+        this.getCompanyUsers(true) // Reset pagination on search
       });
 
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
@@ -223,10 +223,14 @@ export class CompanyUsersComponent implements OnDestroy {
     }
   }
 
-  getCompanyUsers() {
+  getCompanyUsers(resetPage: boolean = false) {
     if (!this.searchForm || !this.loginData?.companyID) {
       console.warn("Blocked getCompanyUsers - form or login data not ready.");
       return;
+    }
+
+    if (resetPage) {
+      this.currentPage = 1;
     }
 
     this.loadingService.showLoading();
@@ -236,10 +240,41 @@ export class CompanyUsersComponent implements OnDestroy {
     }
 
     const formValue = this.searchForm.value || {};
+    
+    let actionValue = null;
+    if (formValue.action) {
+      if (typeof formValue.action === 'object' && formValue.action.value) {
+        actionValue = formValue.action.value;
+      } else if (typeof formValue.action === 'string') {
+        actionValue = formValue.action;
+      }
+    }
+    
+    const actionMapping: { [key: string]: string | null } = {
+      'all': null,
+      'active': 'active',
+      'inactive': 'inactive',
+      'reject': 'rejected',
+      'rejected': 'rejected',
+      'pending': 'pending',
+      'deleted': 'deleted'
+    };
+    
+    let mappedAction: string | null = null;
+    if (actionValue) {
+      if (actionValue === 'all') {
+        mappedAction = null;
+      } else if (actionMapping.hasOwnProperty(actionValue)) {
+        mappedAction = actionMapping[actionValue];
+      } else {
+        mappedAction = actionValue;
+      }
+    }
+    
     const formObject = {
       searchParameter: formValue.searchStr?.trim() || null,
       accessLevel: formValue.accessLevel?.companyRoleName === 'All' ? null : formValue.accessLevel?.companyRoleName || null,
-      action: formValue.action?.value === 'all' ? null : formValue.action?.value || null,
+      action: mappedAction,
       companyID: this.loginData.companyID,
       pageOffSet: this.currentPage,
       pageSize: this.rowPerpage,
@@ -284,7 +319,13 @@ export class CompanyUsersComponent implements OnDestroy {
           return;
         }
 
-        this.users = (response?.data?.companyUsers || []).map((user: any) => ({
+        let filteredUsers = response?.data?.companyUsers || [];     
+        if (mappedAction) {
+          filteredUsers = filteredUsers.filter((user: any) => {
+            return this.matchesStatusFilter(user, mappedAction);
+          });
+        }
+        this.users = filteredUsers.map((user: any) => ({
           ...user,
           accessLevel: this.getAccessLevelForSorting(user),
           status: this.getStatusForSorting(user)
@@ -314,6 +355,39 @@ export class CompanyUsersComponent implements OnDestroy {
     if (!user?.isApproved) return 'Pending Review';
     if (user?.isActive) return 'Active';
     return 'Inactive';
+  }
+
+  private matchesStatusFilter(user: any, statusFilter: string | null): boolean {
+    if (!statusFilter) {
+      return true;
+    }
+    switch (statusFilter) {
+      case 'active':
+        return user.isActive === true && 
+               user.isApproved === true && 
+               user.isRejected === false && 
+               user.isDeleted === false;
+      
+      case 'inactive':
+        return user.isActive === false && 
+               user.isApproved === true && 
+               user.isRejected === false && 
+               user.isDeleted === false;
+      
+      case 'rejected':
+        return user.isRejected === true;
+      
+      case 'pending':
+        return user.isApproved === false && 
+               user.isRejected === false && 
+               user.isDeleted === false;
+      
+      case 'deleted':
+        return user.isDeleted === true;
+      
+      default:
+        return true;
+    }
   }
   onRoleSelectionChange(userId: number, selectedRole: any) {
     this.selectedRoles[ userId ] = selectedRole;

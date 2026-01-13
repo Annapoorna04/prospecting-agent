@@ -19,13 +19,13 @@
                         <app-custom-dropdown [formControlName]="'accessLevel'" [options]="allRoles"
                             [optionLabel]="'companyRoleName'" [optionValue]="'companyRoleName'"
                             placeholder="Access Level" [customClass]="'filter-select'"
-                            (selectionChange)="getCompanyUsers()">
+                            (selectionChange)="getCompanyUsers(true)">
                         </app-custom-dropdown>
                     </div>
                     <div class="filter-group">
                         <app-custom-dropdown [formControlName]="'action'" [options]="actionOptions"
                             [optionLabel]="'label'" [optionValue]="'value'" placeholder="Status"
-                            [customClass]="'filter-select'" (selectionChange)="getCompanyUsers()">
+                            [customClass]="'filter-select'" (selectionChange)="getCompanyUsers(true)">
                         </app-custom-dropdown>
                     </div>
                     <button type="button" class="btn btn-success" (click)="openAddUserDialog()">
