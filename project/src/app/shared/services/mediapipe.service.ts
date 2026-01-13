@@ -30,8 +30,12 @@ export class MediaPipeService {
   /**
    * Get the path to MediaPipe assets from local files
    */
-  private getAssetPath(file: string): string {
+  getAssetPath(file: string): string {
     // Use local assets copied from node_modules during build
+    if (!file) {
+      console.warn('getAssetPath called with empty file parameter');
+      return '/assets/mediapipe/face_mesh/';
+    }
     return `/assets/mediapipe/face_mesh/${file}`;
   }
 
@@ -130,10 +134,18 @@ export class MediaPipeService {
 
 
         // Use window.FaceMesh from CDN
-        const faceMesh = new (window as any).FaceMesh({
-          locateFile: (file: string) => {
-            return this.getAssetPath(file);
+        const self = this;
+        const getAssetPathFn = (file: string) => {
+          try {
+            return self.getAssetPath(file);
+          } catch (error) {
+            console.error('Error in locateFile callback:', error, 'file:', file);
+            return `/assets/mediapipe/face_mesh/${file}`;
           }
+        };
+
+        const faceMesh = new (window as any).FaceMesh({
+          locateFile: getAssetPathFn
         });
 
         // Set configuration options
