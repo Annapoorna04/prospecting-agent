@@ -128,6 +128,30 @@ export interface ViolationCounters {
 export class BotViolationTrackingService {
   private baseUrl = environment.aggBaseUrl;
   
+  
+  private batchIntervalMinutes: number = 5; 
+  private batchTimer: any = null;
+  private pendingViolations: ViolationCounters = {
+    LookingAway: 0,
+    NoFace: 0,
+    MultipleFaces: 0,
+    LookingUp: 0,
+    LookingDown: 0,
+    LookingLeft: 0,
+    LookingRight: 0,
+    VoiceDetected: 0,
+    MultipleVoiceDetected: 0,
+    CopyingAttempt: 0,
+    ScreenshotAttempt: 0,
+    TabSwitching: 0,
+    ForbiddenKey: 0,
+    CopyingPrevented: false,
+    ScreenshotPrevented: false,
+    TabPrevented: false,
+    ForbiddenPrevented: false
+  };
+  private isFlushing: boolean = false;
+  
   // Current session metadata only (no violation storage)
   private currentSession: {
     interviewScheduledID: number;
@@ -138,7 +162,7 @@ export class BotViolationTrackingService {
     isActive: boolean;
   } | null = null;
 
-  // Real-time violation counters for immediate API calls
+
   private violationCounters: ViolationCounters = {
     LookingAway: 0,
     NoFace: 0,
@@ -166,7 +190,7 @@ export class BotViolationTrackingService {
   /**
    * Initialize a new tracking session
    */
-  initializeSession(interviewScheduledID: number, userID: number, candidateId: number, sessionId: number): void {
+  initializeSession(interviewScheduledID: number, userID: number, candidateId: number, sessionId: number, batchIntervalMinutes?: number): void {
     this.currentSession = {
       interviewScheduledID,
       userID,
@@ -176,8 +200,17 @@ export class BotViolationTrackingService {
       isActive: true
     };
     
-    // Reset violation counters
+  
+    if (batchIntervalMinutes && batchIntervalMinutes > 0) {
+      this.batchIntervalMinutes = batchIntervalMinutes;
+    }
+    
+   
     this.resetViolationCounters();
+    this.resetPendingViolations();
+    
+
+    this.startBatchTimer();
     
     console.log('🚀 Bot violation tracking session initialized:', {
       interviewScheduledID,
@@ -185,18 +218,23 @@ export class BotViolationTrackingService {
       candidateId,
       sessionId,
       startTime: this.currentSession.startTime,
+      batchIntervalMinutes: this.batchIntervalMinutes,
       initialCounters: { ...this.violationCounters }
     });
   }
 
-  /**
-   * End the current tracking session
-   */
+ 
   endSession(reason: 'PANEL_CLOSED' | 'INTERVIEW_COMPLETED' | 'SESSION_EXPIRED' | 'VIOLATION_THRESHOLD' | 'MANUAL_SUBMIT'): void {
     if (!this.currentSession) {
       console.warn('No active session to end');
       return;
     }
+    
+  
+    this.stopBatchTimer();
+    
+
+    this.flushPendingViolations(true);
     
     this.currentSession.isActive = false;
     
@@ -206,116 +244,266 @@ export class BotViolationTrackingService {
     console.log(' Bot violation tracking session ended:', reason);
   }
 
-  /**
-   * Check if session is active
-   */
   isSessionActive(): boolean {
     return this.currentSession?.isActive || false;
   }
 
-  // ==================== IMMEDIATE VIOLATION RECORDING ====================
-  
-  /**
-   * Record an eye tracking violation and immediately send to API
-   */
   recordEyeTrackingViolation(violation: EyeTrackingViolation): Observable<UnifiedViolationResponse> {
     if (!this.isSessionActive()) {
       throw new Error('Cannot record violation: No active session');
     }
     
-    // Update counter FIRST to ensure payload has correct values
+    // Update both total counter and pending violations
     this.updateViolationCounter('eye', violation.violationType);
+    this.updatePendingViolation('eye', violation.violationType);
     
-    console.log('👁️ Eye tracking violation recorded and sent immediately:', violation);
+    console.log('👁️ Eye tracking violation recorded (batch mode):', violation);
     
-    // Immediately send to backend API with updated counter values
-    return this.sendImmediateViolationData('EYE_TRACKING', violation);
+
+    return new Observable(observer => {
+      observer.next({
+        success: true,
+        message: 'Violation recorded for batch sending'
+      });
+      observer.complete();
+    });
   }
 
-  /**
-   * Record a voice tracking violation and immediately send to API
-   */
+
   recordVoiceTrackingViolation(violation: VoiceTrackingViolation): Observable<UnifiedViolationResponse> {
     if (!this.isSessionActive()) {
       throw new Error('Cannot record violation: No active session');
     }
     
-    // Update counter FIRST to ensure payload has correct values
     this.updateViolationCounter('voice', violation.violationType);
+    this.updatePendingViolation('voice', violation.violationType);
     
-    console.log('🎤 Voice tracking violation recorded and sent immediately:', violation);
     
-    // Immediately send to backend API with updated counter values
-    return this.sendImmediateViolationData('VOICE_TRACKING', violation);
+    return new Observable(observer => {
+      observer.next({
+        success: true,
+        message: 'Violation recorded for batch sending'
+      });
+      observer.complete();
+    });
   }
 
   /**
-   * Record a keyboard tracking violation and immediately send to API
    */
   recordKeyboardTrackingViolation(violation: KeyboardTrackingViolation): Observable<UnifiedViolationResponse> {
     if (!this.isSessionActive()) {
       throw new Error('Cannot record violation: No active session');
     }
     
-    // Update counter FIRST to ensure payload has correct values
     this.updateViolationCounter('keyboard', violation.violationType);
+    this.updatePendingViolation('keyboard', violation.violationType);
     
-    console.log('⌨️ Keyboard tracking violation recorded and sent immediately:', violation);
+    console.log('⌨️ Keyboard tracking violation recorded (batch mode):', violation);
     
-    // Immediately send to backend API with updated counter values
-    return this.sendImmediateViolationData('KEYBOARD_TRACKING', violation);
+    return new Observable(observer => {
+      observer.next({
+        success: true,
+        message: 'Violation recorded for batch sending'
+      });
+      observer.complete();
+    });
   }
 
-  // ==================== IMMEDIATE API CALLS ====================
   
   /**
-   * Send immediate violation data to backend for each violation
    */
-  private sendImmediateViolationData(
-    trackingType: 'EYE_TRACKING' | 'VOICE_TRACKING' | 'KEYBOARD_TRACKING',
-    violation: EyeTrackingViolation | VoiceTrackingViolation | KeyboardTrackingViolation
-  ): Observable<UnifiedViolationResponse> {
-    if (!this.currentSession) {
-      throw new Error('No active session to send violation data');
+  private startBatchTimer(): void {
+    this.stopBatchTimer();
+    
+    const intervalMs = this.batchIntervalMinutes * 60 * 1000;
+    
+    this.batchTimer = setInterval(() => {
+      this.flushPendingViolations(false);
+    }, intervalMs);
+    
+  }
+  
+  private stopBatchTimer(): void {
+    if (this.batchTimer) {
+      clearInterval(this.batchTimer);
+      this.batchTimer = null;
+      console.log('⏰ Batch timer stopped');
+    }
+  }
+  
+  flushPendingViolations(synchronous: boolean = false): void {
+    if (!this.currentSession || !this.isSessionActive()) {
+      return;
     }
     
-    // Create payload for immediate violation - send 1 for the specific violation, 0 for others
-    const payload: UnifiedViolationPayload = {
-      InterviewScheduledID: this.currentSession.interviewScheduledID,
+    const hasPendingViolations = this.hasPendingViolations();
+    
+    if (!hasPendingViolations) {
+      console.log('📦 No pending violations to flush');
+      return;
+    }
+    
+    if (this.isFlushing) {
+      console.log('⚠️ Flush already in progress, skipping');
+      return;
+    }
+    
+    this.isFlushing = true;
+    
+    try {
+      const payload: UnifiedViolationPayload = {
+        InterviewScheduledID: this.currentSession.interviewScheduledID,
+        ...(this.currentSession.interviewScheduledID === 0 && this.currentSession.userID > 0 
+            ? { UserID: this.currentSession.userID } 
+            : {}),
+        
+        LookingAway: this.pendingViolations.LookingAway,
+        NoFace: this.pendingViolations.NoFace,
+        MultipleFaces: this.pendingViolations.MultipleFaces,
+        LookingUp: this.pendingViolations.LookingUp,
+        LookingDown: this.pendingViolations.LookingDown,
+        LookingLeft: this.pendingViolations.LookingLeft,
+        LookingRight: this.pendingViolations.LookingRight,
+        
+        VoiceDetected: this.pendingViolations.VoiceDetected,
+        MultipleVoiceDetected: this.pendingViolations.MultipleVoiceDetected,
+        
+        CopyingAttempt: this.pendingViolations.CopyingAttempt,
+        ScreenshotAttempt: this.pendingViolations.ScreenshotAttempt,
+        TabSwitching: this.pendingViolations.TabSwitching,
+        ForbiddenKey: this.pendingViolations.ForbiddenKey,
+        
+        // Additional metadata
+        SessionEndReason: synchronous ? 'FLUSH_SYNCHRONOUS' : 'FLUSH_BATCH',
+        TotalViolations: this.getPendingViolationCount(),
+        SessionDurationMinutes: this.getSessionDurationMinutes()
+      };
       
-      // Send 1 for the specific violation that was triggered, 0 for all others
-      LookingAway: violation.violationType === 'LOOKING_AWAY' ? 1 : 0,
-      NoFace: violation.violationType === 'NO_FACE' ? 1 : 0,
-      MultipleFaces: violation.violationType === 'MULTIPLE_FACES' ? 1 : 0,
-      LookingUp: violation.violationType === 'LOOKING_UP' ? 1 : 0,
-      LookingDown: violation.violationType === 'LOOKING_DOWN' ? 1 : 0,
-      LookingLeft: violation.violationType === 'LOOKING_LEFT' ? 1 : 0,
-      LookingRight: violation.violationType === 'LOOKING_RIGHT' ? 1 : 0,
+      console.log('📦 Flushing pending violations to backend:', {
+        pendingCounts: { ...this.pendingViolations },
+        totalPending: this.getPendingViolationCount(),
+        synchronous
+      });
       
-      VoiceDetected: violation.violationType === 'VOICE_DETECTED' ? 1 : 0,
-      MultipleVoiceDetected: violation.violationType === 'MULTIPLE_VOICE_DETECTED' ? 1 : 0,
+      const request = this.http.post<UnifiedViolationResponse>(
+        `${this.baseUrl}/scheduleinterview/bot-violationtracking`, 
+        payload
+      );
       
-      CopyingAttempt: violation.violationType === 'COPYING_ATTEMPT' ? 1 : 0,
-      ScreenshotAttempt: violation.violationType === 'SCREENSHOT_ATTEMPT' ? 1 : 0,
-      TabSwitching: violation.violationType === 'TAB_SWITCHING' ? 1 : 0,
-      ForbiddenKey: violation.violationType === 'FORBIDDEN_KEY' ? 1 : 0,
+      request.subscribe({
+        next: () => {
+          this.resetPendingViolations();
+        },
+        error: (err) => {
+          console.error('❌ Error flushing pending violations:', err);
+        }
+      });
       
-      // Additional metadata
-      SessionEndReason: 'IMMEDIATE_VIOLATION',
-      TotalViolations: this.getTotalViolationCount(), // Send 1 for each violation call
-      SessionDurationMinutes: this.getSessionDurationMinutes()
+      if (synchronous) {
+      }
+    } catch (error) {
+      console.error('❌ Exception during flush:', error);
+    } finally {
+      this.isFlushing = false;
+    }
+  }
+  
+  private hasPendingViolations(): boolean {
+    return this.pendingViolations.LookingAway > 0 ||
+           this.pendingViolations.NoFace > 0 ||
+           this.pendingViolations.MultipleFaces > 0 ||
+           this.pendingViolations.LookingUp > 0 ||
+           this.pendingViolations.LookingDown > 0 ||
+           this.pendingViolations.LookingLeft > 0 ||
+           this.pendingViolations.LookingRight > 0 ||
+           this.pendingViolations.VoiceDetected > 0 ||
+           this.pendingViolations.MultipleVoiceDetected > 0 ||
+           this.pendingViolations.CopyingAttempt > 0 ||
+           this.pendingViolations.ScreenshotAttempt > 0 ||
+           this.pendingViolations.TabSwitching > 0 ||
+           this.pendingViolations.ForbiddenKey > 0;
+  }
+  
+  /**
+   * Get total count of pending violations
+   */
+  private getPendingViolationCount(): number {
+    return this.pendingViolations.LookingAway + 
+           this.pendingViolations.NoFace + 
+           this.pendingViolations.MultipleFaces + 
+           this.pendingViolations.LookingUp +
+           this.pendingViolations.LookingDown +
+           this.pendingViolations.LookingLeft +
+           this.pendingViolations.LookingRight +
+           this.pendingViolations.VoiceDetected + 
+           this.pendingViolations.MultipleVoiceDetected + 
+           this.pendingViolations.CopyingAttempt + 
+           this.pendingViolations.ScreenshotAttempt + 
+           this.pendingViolations.TabSwitching + 
+           this.pendingViolations.ForbiddenKey;
+  }
+  
+  private updatePendingViolation(trackingType: 'eye' | 'voice' | 'keyboard', violationType: string): void {
+    const counterKey = this.getCounterKey(violationType) as keyof ViolationCounters;
+    
+    if (counterKey && typeof this.pendingViolations[counterKey] === 'number') {
+      (this.pendingViolations[counterKey] as number)++;
+      
+      // Also update prevention flags for keyboard violations
+      if (trackingType === 'keyboard') {
+        switch (violationType) {
+          case 'COPYING_ATTEMPT':
+            this.pendingViolations.CopyingPrevented = true;
+            break;
+          case 'SCREENSHOT_ATTEMPT':
+            this.pendingViolations.ScreenshotPrevented = true;
+            break;
+          case 'TAB_SWITCHING':
+            this.pendingViolations.TabPrevented = true;
+            break;
+          case 'FORBIDDEN_KEY':
+            this.pendingViolations.ForbiddenPrevented = true;
+            break;
+        }
+      }
+    }
+  }
+  
+  private resetPendingViolations(): void {
+    this.pendingViolations = {
+      LookingAway: 0,
+      NoFace: 0,
+      MultipleFaces: 0,
+      LookingUp: 0,
+      LookingDown: 0,
+      LookingLeft: 0,
+      LookingRight: 0,
+      VoiceDetected: 0,
+      MultipleVoiceDetected: 0,
+      CopyingAttempt: 0,
+      ScreenshotAttempt: 0,
+      TabSwitching: 0,
+      ForbiddenKey: 0,
+      CopyingPrevented: false,
+      ScreenshotPrevented: false,
+      TabPrevented: false,
+      ForbiddenPrevented: false
     };
-    
-    console.log('🚀 Sending immediate violation data to backend (count=1):', {
-      trackingType,
-      violationType: violation.violationType,
-      currentCounters: { ...this.violationCounters },
-      sendingCount: 1,
-      payload
-    });
-    
-    // Send to backend API immediately
-    return this.http.post<UnifiedViolationResponse>(`${this.baseUrl}/scheduleinterview/bot-violationtracking`, payload);
+  }
+  
+  setBatchInterval(minutes: number): void {
+    if (minutes > 0) {
+      this.batchIntervalMinutes = minutes;
+      
+      if (this.isSessionActive()) {
+        this.startBatchTimer();
+      }
+      
+    }
+  }
+
+  getBatchInterval(): number {
+    return this.batchIntervalMinutes;
   }
 
   // ==================== VIOLATION COUNTER MANAGEMENT ====================

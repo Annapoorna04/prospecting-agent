@@ -3927,24 +3927,30 @@ export class CandidateDetailsComponent implements OnInit {
       this.toastService.add({ severity: 'error', summary: 'Please fill all required fields in Experience section.' });
       return;
     }
-    // Validate work permits if any are added
+    // Validate work permits if any are added (only validate if at least one field is filled)
     if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
       for (let i = 0; i < this.workPermitFormArray.length; i++) {
         const wpGroup = this.workPermitFormArray.at(i) as FormGroup;
         const workPermitTypeControl = wpGroup.get('workPermitType');
         const countryIDControl = wpGroup.get('countryID');
         const expiryDateControl = wpGroup.get('expiryDate');
-        if (!workPermitTypeControl?.value || workPermitTypeControl.value.trim() === '') {
-          isValid = false;
-          workPermitTypeControl?.setErrors({ required: true });
-        }
-        if (!countryIDControl?.value) {
-          isValid = false;
-          countryIDControl?.setErrors({ required: true });
-        }
-        if (!expiryDateControl?.value) {
-          isValid = false;
-          expiryDateControl?.setErrors({ required: true });
+        const hasWorkPermitType = workPermitTypeControl?.value && workPermitTypeControl.value.trim() !== '';
+        const hasCountryID = countryIDControl?.value;
+        const hasExpiryDate = expiryDateControl?.value;
+        const hasAnyData = hasWorkPermitType || hasCountryID || hasExpiryDate;
+        if (hasAnyData) {
+          if (!workPermitTypeControl?.value || workPermitTypeControl.value.trim() === '') {
+            isValid = false;
+            workPermitTypeControl?.setErrors({ required: true });
+          }
+          if (!countryIDControl?.value) {
+            isValid = false;
+            countryIDControl?.setErrors({ required: true });
+          }
+          if (!expiryDateControl?.value) {
+            isValid = false;
+            expiryDateControl?.setErrors({ required: true });
+          }
         }
       }
       if (!isValid) {

@@ -759,8 +759,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }
 
     try {
-      const delay = MEDIAPIPE_CONFIG.WASM_RECOVERY.RETRY_DELAYS[this.wasmAbortRetryCount];
-      console.warn(`MediaPipe WASM abort: Retrying in ${delay}ms (attempt ${this.wasmAbortRetryCount + 1}/${MEDIAPIPE_CONFIG.WASM_RECOVERY.MAX_RETRIES})`);
+      // Get delay from config, with fallback to 5000ms if index is out of bounds
+      const delay = MEDIAPIPE_CONFIG.WASM_RECOVERY.RETRY_DELAYS[this.wasmAbortRetryCount] || 5000;
+      const delaySeconds = (delay / 1000).toFixed(1);
+      console.warn(`MediaPipe WASM abort: Retrying in ${delaySeconds}s (attempt ${this.wasmAbortRetryCount + 1}/${MEDIAPIPE_CONFIG.WASM_RECOVERY.MAX_RETRIES})`);
 
       await new Promise(resolve => setTimeout(resolve, delay));
 
@@ -785,12 +787,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
         this.mediaPipeLoaded = true;
         // Reset cleanup flag after successful reinitialization
+        // Note: MediaPipeService will set isFullyReady after WASM loads
         this.isCleaningUp = false;
       }
 
+      // Wait for MediaPipe to be fully ready before starting processing
       if (this.mediaPipeLoaded && this.currentVideoElement && !this.isCleaningUp) {
-        await this.forceStartMediaPipeProcessing();
-        this.wasmAbortRetryCount = 0; // Reset on success
+        // Wait for MediaPipe to be fully ready (WASM loaded)
+        let readyAttempts = 0;
+        while (!this.mediaPipeService.isFullyReadyToProcess() && readyAttempts < 20) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+          readyAttempts++;
+        }
+        
+        if (this.mediaPipeService.isFullyReadyToProcess()) {
+          await this.forceStartMediaPipeProcessing();
+          this.wasmAbortRetryCount = 0; // Reset on success
+        } else {
+          console.warn('MediaPipe not fully ready after recovery, will retry later');
+        }
       }
     } catch (e) {
       this.wasmAbortRetryCount++;
@@ -853,10 +868,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
         const frame = this.frameQueue.shift();
 
-        // Skip processing if circuit breaker is active, frame is invalid, processing is not active, or cleanup in progress
+        // Skip processing if circuit breaker is active, frame is invalid, processing is not active, cleanup in progress, MediaPipe is initializing, or not fully ready
         const shouldSkipFrame = !this.isMediaPipeProcessingActive ||
           this.errorCircuitBreakerActive ||
           this.isCleaningUp ||
+          this.mediaPipeService.isCurrentlyLoading() ||
+          !this.mediaPipeService.isFullyReadyToProcess() ||
           !frame ||
           !this.faceMesh ||
           !this.mediaPipeService.isFaceMeshValid() ||
@@ -878,27 +895,54 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
             const startTime = performance.now();
             // Use async processing with timeout (5s for initial frames, 2s after warmup)
             const timeoutMs = this.performanceMonitor.frameProcessingTimes.length < 10 ? 5000 : 2000;
-            await Promise.race([
-              this.processMediaPipeFrame(frame.videoElement),
-              this.createTimeoutPromise(timeoutMs)
-            ]);
+            
+            try {
+              await Promise.race([
+                this.processMediaPipeFrame(frame.videoElement),
+                this.createTimeoutPromise(timeoutMs)
+              ]);
 
-            // Monitor performance
-            const processingTime = performance.now() - startTime;
-            this.updatePerformanceMetrics(processingTime);
+              // Monitor performance
+              const processingTime = performance.now() - startTime;
+              this.updatePerformanceMetrics(processingTime);
 
-            // Reset error counter on success
-            this.consecutiveFrameErrors = 0;
+              // Reset error counter on success
+              this.consecutiveFrameErrors = 0;
+            } catch (timeoutError) {
+              // Check if this is a timeout error (expected, not critical)
+              const errorMessage = timeoutError instanceof Error ? timeoutError.message : String(timeoutError);
+              
+              if (errorMessage.includes('Frame processing timeout')) {
+                // Timeout is expected when MediaPipe is slow - don't treat as critical error
+                console.warn('⚠️ Frame processing timeout (MediaPipe slow, skipping frame)');
+                // Don't increment error counter for timeouts
+                return; // Skip this frame, continue processing
+              }
+              
+              // Re-throw non-timeout errors to be handled below
+              throw timeoutError;
+            }
           } catch (error) {
-            if (!this.frameProcessor?.signal.aborted) {
+            if (!this.frameProcessor?.signal.aborted && !this.isCleaningUp) {
+              const errorMessage = error instanceof Error ? error.message : String(error);
+              
+              // Skip certain errors that are not critical
+              if (errorMessage.includes('Frame processing timeout') || 
+                  errorMessage.includes('deleted object') ||
+                  errorMessage.includes('buffer') && errorMessage.includes('undefined')) {
+                // These are handled gracefully, don't count as errors
+                return;
+              }
+
               this.consecutiveFrameErrors++;
 
               console.error('❌ Frame processing error:', {
                 error: error,
-                errorMessage: error instanceof Error ? error.message : String(error),
+                errorMessage: errorMessage,
                 errorStack: error instanceof Error ? error.stack : undefined,
                 faceMeshLoaded: this.mediaPipeLoaded,
                 faceMeshInstance: !!this.faceMesh,
+                isInitializing: this.mediaPipeService.isCurrentlyLoading(),
                 videoReady: this.validateVideoElement(frame.videoElement),
                 consecutiveErrors: this.consecutiveFrameErrors
               });
@@ -906,15 +950,20 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
               // Circuit breaker: Stop processing if too many consecutive errors
               if (this.consecutiveFrameErrors >= this.MAX_CONSECUTIVE_ERRORS && !this.errorCircuitBreakerActive) {
                 this.errorCircuitBreakerActive = true;
-                console.error('🔴 Circuit breaker triggered: Too many consecutive frame processing errors. Attempting full MediaPipe reinitialization...');
+                console.error(`🔴 Circuit breaker triggered: ${this.consecutiveFrameErrors} consecutive frame processing errors. Attempting full MediaPipe reinitialization with retry delays: ${MEDIAPIPE_CONFIG.WASM_RECOVERY.RETRY_DELAYS.map(d => `${d/1000}s`).join(', ')}...`);
 
-                // Try to recover
+                // Try to recover (includes 5-second retry)
                 this.consecutiveFrameErrors = 0;
                 this.recoverMediaPipeAfterAbort().then(() => {
                   this.errorCircuitBreakerActive = false;
+                  console.log('✅ MediaPipe recovery successful after circuit breaker');
                 }).catch((err) => {
-                  console.error('❌ MediaPipe recovery failed:', err);
+                  console.error('❌ MediaPipe recovery failed after all retries:', err);
                   this.errorCircuitBreakerActive = false;
+                  // After all retries fail, wait 5 seconds before allowing another circuit breaker attempt
+                  setTimeout(() => {
+                    console.log('🔄 Circuit breaker cooldown complete, ready for next recovery attempt');
+                  }, 5000);
                 });
               }
             }
@@ -1009,6 +1058,16 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return; // Silently skip if cleanup started
     }
 
+    // Check if MediaPipe is still initializing
+    if (this.mediaPipeService.isCurrentlyLoading()) {
+      return; // Skip frames while MediaPipe is initializing
+    }
+
+    // CRITICAL: Check if MediaPipe is fully ready (WASM loaded)
+    if (!this.mediaPipeService.isFullyReadyToProcess()) {
+      return; // Skip frames until WASM is fully loaded
+    }
+
     // Track this operation in MediaPipeService
     this.mediaPipeService.incrementPendingOperations();
 
@@ -1030,18 +1089,23 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         return; // Silently return, don't throw
       }
 
-      console.error('❌ MediaPipe send() error:', {
-        error: err,
-        errorMessage: errorMessage,
-        faceMeshLoaded: this.mediaPipeLoaded,
-        videoState: {
-          readyState: videoElement.readyState,
-          videoWidth: videoElement.videoWidth,
-          videoHeight: videoElement.videoHeight,
-          srcObject: !!videoElement.srcObject
-        }
-      });
+      // Only log non-handled errors
+      if (!errorMessage.includes('Frame processing timeout')) {
+        console.error('❌ MediaPipe send() error:', {
+          error: err,
+          errorMessage: errorMessage,
+          faceMeshLoaded: this.mediaPipeLoaded,
+          isInitializing: this.mediaPipeService.isCurrentlyLoading(),
+          videoState: {
+            readyState: videoElement.readyState,
+            videoWidth: videoElement.videoWidth,
+            videoHeight: videoElement.videoHeight,
+            srcObject: !!videoElement.srcObject
+          }
+        });
+      }
 
+      // Only attempt recovery for specific errors
       if (errorMessage.includes('abort') || errorMessage.includes('Graph has errors') || errorMessage.includes('Failed to read file')) {
         console.warn('⚠️ Attempting MediaPipe recovery after error');
         await this.recoverMediaPipeAfterAbort();
@@ -1524,12 +1588,38 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Wait for MediaPipe to finish initializing if it's still loading
+    if (this.mediaPipeService.isCurrentlyLoading()) {
+      console.warn('MediaPipe is still initializing, waiting...');
+      // Wait up to 5 seconds for initialization
+      let waitCount = 0;
+      while (this.mediaPipeService.isCurrentlyLoading() && waitCount < 50) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        waitCount++;
+      }
+      
+      if (this.mediaPipeService.isCurrentlyLoading()) {
+        console.error('MediaPipe initialization timeout, cannot start processing');
+        return;
+      }
+    }
+
     if (!this.faceMesh || !this.currentVideoElement || !this.canvas) {
       console.warn('MediaPipe processing cannot start: missing required components', {
         faceMesh: !!this.faceMesh,
         videoElement: !!this.currentVideoElement,
-        canvas: !!this.canvas
+        canvas: !!this.canvas,
+        isInitializing: this.mediaPipeService.isCurrentlyLoading(),
+        isInitialized: this.mediaPipeService.isInitialized()
       });
+      return;
+    }
+
+    // Final check: Ensure MediaPipe is fully initialized, valid, and ready
+    if (!this.mediaPipeService.isInitialized() || !this.mediaPipeService.isFaceMeshValid() || !this.mediaPipeService.isFullyReadyToProcess()) {
+      console.warn('MediaPipe is not fully ready (initialized:', this.mediaPipeService.isInitialized(), 
+                   'valid:', this.mediaPipeService.isFaceMeshValid(), 
+                   'ready:', this.mediaPipeService.isFullyReadyToProcess(), '), cannot start processing');
       return;
     }
 

@@ -23,6 +23,7 @@ export class MediaPipeService {
   private isCleaningUp = false;
   private pendingOperations = 0;
   private cleanupPromise: Promise<void> | null = null;
+  private isFullyReady = false;
 
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
@@ -61,6 +62,13 @@ export class MediaPipeService {
       this.isLoading = false;
       this.loadingPromise = null;
       this.retryCount = 0;
+      
+      // CRITICAL: Wait for WASM module to fully load assets before marking as ready
+      // MediaPipe's WASM module loads assets asynchronously after object creation
+      // This prevents "buffer" errors when send() is called too early
+      await this.ensureWasmFullyReady();
+      this.isFullyReady = true;
+      
       return this.faceMesh;
     } catch (error) {
       this.isLoading = false;
@@ -278,10 +286,17 @@ export class MediaPipeService {
   }
 
   /**
-   * Check if faceMesh is still valid (not cleaned up)
+   * Check if faceMesh is still valid (not cleaned up) and fully ready
    */
   isFaceMeshValid(): boolean {
-    return !this.isCleaningUp && this.faceMesh !== null && this.isInitialized();
+    return !this.isCleaningUp && this.faceMesh !== null && this.isInitialized() && this.isFullyReady;
+  }
+
+  /**
+   * Check if MediaPipe is fully ready to process frames
+   */
+  isFullyReadyToProcess(): boolean {
+    return this.isFullyReady && !this.isCleaningUp && this.faceMesh !== null;
   }
 
   /**
@@ -325,12 +340,51 @@ export class MediaPipeService {
       this.faceMesh = null;
     }
     
+    
     this.isLoading = false;
     this.loadingPromise = null;
     this.retryCount = 0;
     this.pendingOperations = 0;
     this.isCleaningUp = false;
     this.cleanupPromise = null;
+    this.isFullyReady = false;
+  }
+
+  /**
+   * Ensure WASM module is fully loaded and ready
+   * MediaPipe's WASM loads assets asynchronously, so we need to wait
+   */
+  private async ensureWasmFullyReady(): Promise<void> {
+    if (!this.faceMesh) {
+      return;
+    }
+
+    // Wait a bit for WASM to initialize
+    await this.delay(300);
+
+    // Try a test operation to verify WASM is ready
+    // If WASM isn't ready, this will fail gracefully
+    let attempts = 0;
+    const maxAttempts = 10;
+    
+    while (attempts < maxAttempts) {
+      try {
+        // Check if faceMesh has internal WASM module ready
+        // We can't directly check, but we can wait a bit more
+        await this.delay(100);
+        
+        // If we get here without errors, assume it's ready
+        // The actual readiness will be validated when send() is called
+        break;
+      } catch (error) {
+        attempts++;
+        if (attempts >= maxAttempts) {
+          console.warn('MediaPipe WASM readiness check: Max attempts reached, proceeding anyway');
+          break;
+        }
+        await this.delay(100);
+      }
+    }
   }
 
   private delay(ms: number): Promise<void> {

@@ -13,6 +13,7 @@ import { loadMasterDataAction } from '../../store/master-data/master-data.action
 import { MediaPipeService } from '../../../shared/services/mediapipe.service';
 import { MEDIAPIPE_CONFIG } from '../../config/mediapipe.config';
 import { EYETRACKING_CONFIG } from '../../config/eyetracking.config';
+import { BotViolationTrackingService } from '../../../shared/services/bot-violationtracking.service';
 import { firstValueFrom } from 'rxjs';
 interface RuleUI {
   text: string;
@@ -99,6 +100,9 @@ export class BotInterviewComponent implements OnDestroy {
   showQuestionModuleTooltip: boolean = true;
   @HostListener('window:beforeunload', [ '$event' ])
   unloadNotification($event: any): void {
+    if (this.botViolationTrackingService?.isSessionActive()) {
+      this.botViolationTrackingService.flushPendingViolations(true);
+    }
     this.synchronousRecordingCapture();
     this.stopRecording();
   }
@@ -133,16 +137,25 @@ export class BotInterviewComponent implements OnDestroy {
   }
   @HostListener('window:pagehide', [ '$event' ])
   onPageHide($event: any): void {
+    if (this.botViolationTrackingService?.isSessionActive()) {
+      this.botViolationTrackingService.flushPendingViolations(true);
+    }
     this.synchronousRecordingCapture();
   }
   @HostListener('window:visibilitychange', [ '$event' ])
   onVisibilityChange($event: any): void {
     if (document.hidden && this.isRecording) {
+      if (this.botViolationTrackingService?.isSessionActive()) {
+        this.botViolationTrackingService.flushPendingViolations(false);
+      }
       this.synchronousRecordingCapture();
     }
   }
   @HostListener('window:unload', [ '$event' ])
   onUnload($event: any): void {
+    if (this.botViolationTrackingService?.isSessionActive()) {
+      this.botViolationTrackingService.flushPendingViolations(true);
+    }
     this.synchronousRecordingCapture();
   }
   private synchronousRecordingCapture(): void {
@@ -267,6 +280,7 @@ export class BotInterviewComponent implements OnDestroy {
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
     private mediaPipeService: MediaPipeService,
+    private botViolationTrackingService: BotViolationTrackingService,
   ) {
     if (this.DEBUG_MODE && isPlatformBrowser(this.platformId)) {
       console.log('🐛 DEBUG MODE ENABLED: F12 dev tools access is allowed');
@@ -1871,6 +1885,10 @@ export class BotInterviewComponent implements OnDestroy {
   }
   submitBotInterview() {
     try {
+      if (this.botViolationTrackingService?.isSessionActive()) {
+        this.botViolationTrackingService.flushPendingViolations(true);
+      }
+      
       this.submitAnswer();
       this.commonService.submitbotinterview(this.token).subscribe({
         next: (res: any) => {
@@ -1919,6 +1937,11 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   async onInterviewCompleted() {
+    // Flush pending violations before completing interview
+    if (this.botViolationTrackingService?.isSessionActive()) {
+      this.botViolationTrackingService.flushPendingViolations(true);
+    }
+    
     this.interviewCompleted = false;
     this.timerStarted = false;
     this.interviewStarted = false;

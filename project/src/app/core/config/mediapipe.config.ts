@@ -39,8 +39,8 @@ export const MEDIAPIPE_CONFIG = {
   
   // WASM abort recovery
   WASM_RECOVERY: {
-    MAX_RETRIES: 3,
-    RETRY_DELAYS: [300, 1000, 3000],  // Exponential backoff delays
+    MAX_RETRIES: 4,
+    RETRY_DELAYS: [300, 1000, 3000, 5000],  // Exponential backoff delays with 5-second final retry
     TIMEOUT_MS: 5000                   // Timeout per recovery attempt
   }
 } as const;
