@@ -3359,14 +3359,38 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
   openConfirmationDialog(appliedListData: any) {
     this.selectedApplicantData = appliedListData;
-    this.scheduledDateTime = null;
     this.currentMonth = new Date();
     this.dateTimeError = false;
     this.showConfirmationDialog = true;
     this.calendarView = 'date';
     this.generateAvailableTimes();
-    this.generateCalendar();
     this.initializeMonthYearData();
+    // Set default time based on current time (rounded down to current 30-minute interval)
+    this.selectedTime = this.getDefaultTime();
+    // Set default scheduledDateTime with today's date and default time
+    const now = new Date();
+    const [hours, minutes] = this.selectedTime.split(':');
+    this.scheduledDateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(hours), parseInt(minutes), 0, 0);
+    this.generateCalendar(); // Generate calendar to show selected date
+  }
+  getDefaultTime(): string {
+    const now = new Date();
+    let currentHour = now.getHours();
+    let currentMinute = now.getMinutes();
+    
+    // Round down to current 30-minute interval (00 or 30)
+    if (currentMinute >= 30) {
+      currentMinute = 30;
+    } else {
+      currentMinute = 0;
+    }
+    
+    // Handle overflow past midnight
+    if (currentHour >= 24) {
+      currentHour = 0;
+    }
+    
+    return `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
   }
   closeBotInterviewPopup() {
     this.showConfirmationDialog = false;
