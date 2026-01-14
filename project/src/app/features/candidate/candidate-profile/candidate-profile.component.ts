@@ -1407,6 +1407,7 @@ export class CandidateProfileComponent implements OnInit {
         const totalExperienceInMonths = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
         payload.push({
           skillId: skill.skillID,
+          skillName: skill.skillName || '',
           userProfileId: this.loginData?.userDetail?.userProfileID || 0,
           yearsOfExperience: totalExperienceInMonths,
           createdBy: this.loginData?.email,

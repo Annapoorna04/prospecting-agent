@@ -402,14 +402,24 @@ export class InterviewerProfileComponent implements OnInit {
     this.route.queryParamMap.subscribe((e: any) => {
       this.transactionStatus = e.params.payment_status;
       this.paymentId = e.params.paymentid;
-      if (this.transactionStatus == 'success') {
-        let userDetailObject = { ...this.loginData }
+      const userID = this.loginData?.user?.userID;
+      if (userID) {
+        this.candidateService.retrieveIDVerificationStatus({ userID }).subscribe({
+          next: (res: any) => {
+          },
+          error: (err: any) => {
+            console.error('Failed to retrieve verification status');
+          }
+        });
+      }
+      if (this.transactionStatus === 'success') {
+        let userDetailObject = { ...this.loginData };
         userDetailObject.isPaymentDoneForIDVerification = true;
-        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject));
         this.loginData = userDetailObject;
-        this.handleSuccess()
-      } else if (this.transactionStatus == 'error') {
-        this.handleError()
+        this.handleSuccess();
+      } else if (this.transactionStatus === 'error') {
+        this.handleError();
       }
     })
     this.store.select(selectMasterData)?.subscribe(masterData => {
@@ -2059,17 +2069,18 @@ export class InterviewerProfileComponent implements OnInit {
     this.spinnerService.showLoading();
     this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
       next: (data: any) => {
-        if (data.data) {
-          this.spinnerService.hideLoading();
+        if (!data.data) {
+          this.router.navigate(['/id-verification']);
           this.checkPayment();
         } else {
           this.spinnerService.hideLoading();
-          let userDetailObject = { ...this.loginData, isKYC: false }
-          localStorage.setItem('loginData', JSON.stringify(userDetailObject))
-          this.loginData = userDetailObject
-          this.router.navigate([ '/user-idverification' ])
+          let userDetailObject = { ...this.loginData, isKYC: false };
+          localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+          this.loginData = userDetailObject;
+          this.router.navigate(['/user-idverification']);
         }
-      }, error: (err: Error) => {
+      },
+      error: (err: Error) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'error',
@@ -2077,7 +2088,7 @@ export class InterviewerProfileComponent implements OnInit {
           detail: this.userService.getErrorMassage()
         });
       }
-    })
+    });
   }
   goToPayment() {
     this.spinnerService.showLoading();
@@ -2104,13 +2115,14 @@ export class InterviewerProfileComponent implements OnInit {
     })
   }
   checkPayment() {
-    this.commonService.getPaymentStatus(this.loginData.userID).subscribe({
+    this.commonService.getPaymentStatus(this.loginData.user.userID).subscribe({
       next: (data: any) => {
         this.spinnerService.hideLoading();
         if (!data.data.allowForIDVerification) {
           this.confirmationService.confirm({
-            message: 'Are you sure you want to verify?',
+            message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration.<br><br>To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
             header: 'ID Verification',
+            icon: 'pi pi-info-circle',
             accept: () => {
               this.goToPayment()
             },
@@ -2182,12 +2194,17 @@ export class InterviewerProfileComponent implements OnInit {
     });
   }
   getPlaidURL() {
+    const origin = window.location.origin;
+    const redirectUrl = this.loginData?.user?.role === 'Interviewer'
+      ? `${origin}/interviewer/view-profile`
+      : `${origin}/jobseeker/view-profile`;
     let payload = {
       userID: this.loginData?.user?.userID,
       selfieImage: '',
       documentImage: '',
       createdBy: this.loginData?.user.email,
       userReferences: '',
+      redirect_url: redirectUrl
     };
     this.commonService.getPlaidVerificationLink(payload).subscribe({
       next: (response: any) => {
@@ -2201,7 +2218,7 @@ export class InterviewerProfileComponent implements OnInit {
         let userDetailObject = { ...this.loginData }
         localStorage.setItem('loginData', JSON.stringify(userDetailObject))
         this.loginData = userDetailObject
-        window.open(response.data.shareable_url, '_blank');
+        window.location.href = response.data.shareable_url
         this.spinnerService.hideLoading()
       }, error: (err: any) => {
         let error: any = sessionStorage.getItem('errorMassage')
