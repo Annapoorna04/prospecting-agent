@@ -1310,7 +1310,7 @@
         </div>
         <div>
           <button type="submit" class="btn btn-success"
-            [disabled]="checkskill(interviewRoundFromArray.value) || (jobPostInterviewFormGroup.get('interviewType')?.value === 1 && !validateBotInterviewSkills().isValid)">
+            [disabled]="isInterviewRoundSaveDisabled()">
             Save
           </button>
         </div>

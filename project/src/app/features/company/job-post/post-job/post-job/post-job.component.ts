@@ -3105,6 +3105,21 @@ export class PostJobComponent implements OnInit {
       this.selectedDataIndexWhileEditing = 0;
     }
   }
+
+  isInterviewRoundSaveDisabled(): boolean {
+    const interviewType = this.jobPostInterviewFormGroup.get('interviewType')?.value;
+    const interviewingType = this.jobPostInterviewFormGroup.get('interviewingType')?.value;
+
+    const hasSkillIssue = this.checkskill(this.interviewRoundFromArray.value);
+    const isBotInterviewInvalid =
+      interviewType === 1 && !this.validateBotInterviewSkills().isValid;
+    const hasEmptyRelevantSkillForVirtualNonTechnical =
+      interviewType === 2 &&
+      interviewingType === 'Non-Technical' &&
+      this.hasEmptyRelevantSkillRow();
+
+    return hasSkillIssue || isBotInterviewInvalid || hasEmptyRelevantSkillForVirtualNonTechnical;
+  }
   removeInterviewDetails(data: any): void {
     const index = this.jobInterviewRounds.indexOf(data);
     if (index > -1) {
