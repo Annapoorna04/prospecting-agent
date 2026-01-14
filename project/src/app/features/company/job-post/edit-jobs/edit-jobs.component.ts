@@ -6251,7 +6251,17 @@ export class EditJobsComponent implements OnInit {
     const checkskillResult = this.checkskill(this.interviewRoundFromArray.value);
     const validateBotResult = this.validateBotInterviewSkills().isValid;
     const interviewType = this.jobPostInterviewFormGroup.get('interviewType')?.value;
-    const isDisabled = checkskillResult || (interviewType === 1 && !validateBotResult);
+    const interviewingType = this.jobPostInterviewFormGroup.get('interviewingType')?.value;
+
+    const hasEmptyRelevantSkillForVirtualNonTechnical =
+      interviewType === 2 &&
+      interviewingType === 'Non-Technical' &&
+      this.hasEmptyRelevantSkillRow();
+
+    const isDisabled =
+      checkskillResult ||
+      (interviewType === 1 && !validateBotResult) ||
+      hasEmptyRelevantSkillForVirtualNonTechnical;
     return isDisabled;
   }
   onInterviewerExperienceInput(event: any) {
