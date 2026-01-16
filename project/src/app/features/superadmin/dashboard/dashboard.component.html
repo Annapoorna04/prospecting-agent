@@ -17,7 +17,7 @@
             <img src="../../../../assets/icons/job-seeker.svg" alt="Job Seekers" class="icon-img">
           </div>
           <div class="stat-card-content">
-            <h3 class="stat-card-title">Job Seekers</h3>
+            <h3 class="stat-card-title">Active Job Seekers</h3>
             <p class="stat-card-count stat-count-green">{{ jobSeekerCount | number }}</p>
           </div>
           <div class="stat-card-arrow">
@@ -28,10 +28,10 @@
         <!-- Companies Card -->
         <div class="stat-card stat-card-orange" (click)="navigateToCompanies()" [routerLink]="'/superAdmin/company'">
           <div class="stat-card-icon">
-            <img src="../../../../assets/icons/Companies.svg" alt="Companies" class="icon-img">
+            <img src="../../../../assets/icons/Companies.svg" alt="Active Companies" class="icon-img">
           </div>
           <div class="stat-card-content">
-            <h3 class="stat-card-title">Companies</h3>
+            <h3 class="stat-card-title">Active Companies</h3>
             <p class="stat-card-count stat-count-orange">{{ companyCount | number }}</p>
           </div>
           <div class="stat-card-arrow">
@@ -45,7 +45,7 @@
             <img src="../../../../assets/icons/freelancer.svg" alt="Freelance Interviewers" class="icon-img">
           </div>
           <div class="stat-card-content">
-            <h3 class="stat-card-title">Freelance Interviewers</h3>
+            <h3 class="stat-card-title">Active Freelance Interviewers</h3>
             <p class="stat-card-count stat-count-purple">{{ freelancerCount | number }}</p>
           </div>
           <div class="stat-card-arrow">
