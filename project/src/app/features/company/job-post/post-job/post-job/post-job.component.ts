@@ -6946,6 +6946,9 @@ export class PostJobComponent implements OnInit {
         if (currentSkillID && currentSkillID > 0 && otherSkillID && otherSkillID > 0) {
           return currentSkillID === otherSkillID;
         }
+        if ((currentSkillID && currentSkillID > 0) || (otherSkillID && otherSkillID > 0)) {
+          return false;
+        }
         if ((!currentSkillID || currentSkillID === 0) && (!otherSkillID || otherSkillID === 0)) {
           return currentSkillName && otherSkillName && 
                  currentSkillName.toLowerCase().trim() === otherSkillName.toLowerCase().trim();
@@ -6969,6 +6972,9 @@ export class PostJobComponent implements OnInit {
         
         if (currentSkillID && currentSkillID > 0 && otherSkillID && otherSkillID > 0) {
           return currentSkillID === otherSkillID;
+        }
+        if ((currentSkillID && currentSkillID > 0) || (otherSkillID && otherSkillID > 0)) {
+          return false;
         }
         if ((!currentSkillID || currentSkillID === 0) && (!otherSkillID || otherSkillID === 0)) {
           return currentSkillName && otherSkillName && 
