@@ -17,6 +17,7 @@ import { Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { TimezoneService } from '../../../shared/services/timezone.service';
+import { CommonService } from '../../../shared/services/common.service';
 @Component({
   selector: 'hb-view-interview',
   templateUrl: './view-interview.component.html',
@@ -201,7 +202,8 @@ export class ViewInterviewComponent implements AfterViewInit {
     private messageService: MessageService,
     private store: Store<IAppState>,
     private candidateService: CandidateService,
-    private timezoneService: TimezoneService
+    private timezoneService: TimezoneService,
+    private commonService: CommonService
   ) {
     const routerState = this.router.routerState.snapshot.url.split('/');
     this.userLoginType = routerState[ 1 ]
@@ -1049,14 +1051,76 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   async generateInterviewTimelinePDFAsBase64(): Promise<string> {
     try {
+      // Load company logo before PDF generation
+      let companyLogoDataUrl: string | null = null;
+      try {
+        const loginData: any = this.userService.getLoginData();
+        const companyLogoPath = loginData?.companyLogoPath;
+        if (companyLogoPath) {
+          const logoBlob = await firstValueFrom(this.commonService.getFiles(companyLogoPath));
+          companyLogoDataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(logoBlob);
+          });
+        }
+      } catch (e) {
+        // Logo loading failed, will use placeholder
+        companyLogoDataUrl = null;
+      }
+
+      // Load View Details icon and convert to image data URL
+      let viewDetailsIconDataUrl: string | null = null;
+      try {
+        const iconResponse = await fetch('assets/images-v2/View Details.svg');
+        if (iconResponse.ok) {
+          const iconText = await iconResponse.text();
+          // Convert SVG to image using canvas
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          const svgBlob = new Blob([iconText], { type: 'image/svg+xml' });
+          const url = URL.createObjectURL(svgBlob);
+          viewDetailsIconDataUrl = await new Promise<string>((resolve, reject) => {
+            img.onload = () => {
+              try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 12;
+                canvas.height = 12;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                  ctx.drawImage(img, 0, 0, 12, 12);
+                  const dataUrl = canvas.toDataURL('image/png');
+                  URL.revokeObjectURL(url);
+                  resolve(dataUrl);
+                } else {
+                  URL.revokeObjectURL(url);
+                  reject(new Error('Canvas context not available'));
+                }
+              } catch (e) {
+                URL.revokeObjectURL(url);
+                reject(e);
+              }
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              reject(new Error('Image load failed'));
+            };
+            img.src = url;
+          });
+        }
+      } catch (e) {
+        // Icon loading failed, will continue without icon
+        viewDetailsIconDataUrl = null;
+      }
+
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const marginLeft = 14;
-      const marginRight = 14;
+      const marginLeft = 15;
+      const marginRight = 15;
       const pageWidth = 210;
       const pageHeight = 297;
-      let currentY = 15;
-      const lineHeight = 6;
-      const sectionSpacing = 8;
+      let currentY = 10;
+      const lineHeight = 5;
 
       // Helper function to check if new page is needed
       const checkNewPage = (estimatedHeight: number) => {
@@ -1066,18 +1130,8 @@ export class ViewInterviewComponent implements AfterViewInit {
         }
       };
 
-      // Helper function to add section title
-      const addSectionTitle = (title: string, fontSize: number = 14, color: [number, number, number] = [35, 29, 79]) => {
-        checkNewPage(10);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(fontSize);
-        doc.setTextColor(...color);
-        doc.text(title, marginLeft, currentY);
-        currentY += lineHeight + 2;
-      };
-
       // Helper function to add label-value pair
-      const addLabelValue = (label: string, value: string, isBold: boolean = false) => {
+      const addLabelValue = (label: string, value: string) => {
         checkNewPage(8);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9);
@@ -1085,198 +1139,512 @@ export class ViewInterviewComponent implements AfterViewInit {
         const labelWidth = doc.getTextWidth(label);
         doc.text(label, marginLeft, currentY);
         
-        doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+        doc.setFont('helvetica', 'normal');
         doc.setFontSize(9);
         doc.setTextColor(68, 68, 68);
         const valueLines = doc.splitTextToSize(value || 'N/A', pageWidth - marginLeft - marginRight - labelWidth - 5);
-        doc.text(valueLines, marginLeft + labelWidth + 5, currentY);
+        doc.text(valueLines, marginLeft + labelWidth + 2, currentY);
         currentY += Math.max(valueLines.length * lineHeight, lineHeight) + 2;
       };
 
-      // Helper function to add highlighted text
-      const addHighlightedText = (text: string, backgroundColor: [number, number, number] = [255, 251, 230]) => {
-        checkNewPage(8);
-        const textLines = doc.splitTextToSize(text, pageWidth - marginLeft - marginRight);
-        const textHeight = textLines.length * lineHeight + 4;
-        doc.setFillColor(...backgroundColor);
-        doc.roundedRect(marginLeft, currentY - lineHeight, pageWidth - marginLeft - marginRight, textHeight, 2, 2, 'F');
+      // Helper function to add label-value pair inside a box (for card sections)
+      const addLabelValueInBox = (label: string, value: string, x: number, y: number, boxWidth: number) => {
+        // Label style: #4A5565, Arial (helvetica), 12px (9pt), normal, 400 weight
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9); // 12px = 9pt
+        doc.setTextColor(74, 85, 101); // #4A5565
+        const labelWidth = doc.getTextWidth(label);
+        doc.text(label, x + 5, y);
+        
+        // Value style: #101828, Arial (helvetica), 12px (9pt), normal, 700 weight
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.setTextColor(35, 29, 79);
-        doc.text(textLines, marginLeft + 2, currentY);
-        currentY += textHeight + 2;
+        doc.setFontSize(9); // 12px = 9pt
+        doc.setTextColor(16, 24, 40); // #101828
+        const valueLines = doc.splitTextToSize(value || 'N/A', boxWidth - labelWidth - 15);
+        doc.text(valueLines, x + labelWidth + 8, y);
+        return valueLines.length * 4.23 + 3; // line-height: 16px = 4.23mm
       };
 
-      // 1. Candidate Name and Details
-      addSectionTitle('Candidate Details', 16);
-      addLabelValue('Name: ', this.candidateDetails?.name || 'N/A');
-      addLabelValue('ID: ', this.candidateDetails?.userID?.toString() || 'N/A');
-      addLabelValue('Email: ', this.candidateDetails?.email || 'N/A');
-      addLabelValue('Phone: ', this.candidateDetails?.phone || 'N/A');
-      if (this.getCandidateTimezone()) {
-        addLabelValue('Timezone: ', this.getCandidateTimezone() || 'N/A');
-      }
-      addLabelValue('Experience: ', `${this.candidateDetails?.experience || 'N/A'} years`);
-      
-      // Candidate Location
-      let location = 'N/A';
-      if (this.candidateDetails?.cityID || this.candidateDetails?.stateID || this.candidateDetails?.countryID) {
-        const locationParts: string[] = [];
-        // Note: Using async pipe in template, but for PDF we'll use a simplified approach
-        location = 'Location details available';
-      }
-      addLabelValue('Location: ', location);
-      
-      // Candidate Skills
-      if (this.candidateDetails?.userSkills && this.candidateDetails.userSkills.length > 0) {
-        checkNewPage(10);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.setTextColor(16, 24, 40);
-        doc.text('Skills: ', marginLeft, currentY);
-        currentY += lineHeight;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.setTextColor(68, 68, 68);
-        const skillsText = this.candidateDetails.userSkills.map((skill: any) => {
-          const skillName = this.getSkillNameForAppliedData(skill);
-          const exp = skill.yearsOfExperience ? this.applyMonthsToYearAndMonths(skill.yearsOfExperience) : '';
-          return `${skillName}${exp ? ' ' + exp : ''}`;
-        }).join(', ');
-        const skillsLines = doc.splitTextToSize(skillsText, pageWidth - marginLeft - marginRight);
-        doc.text(skillsLines, marginLeft, currentY);
-        currentY += skillsLines.length * lineHeight + sectionSpacing;
-      } else {
-        currentY += sectionSpacing;
-      }
-
-      // 2. Job Post Details (till skills, no description)
-      addSectionTitle('Job Post Details', 16);
-      addLabelValue('Job Title: ', this.jobDetails?.title || 'N/A');
-      addLabelValue('Job Code: ', this.jobDetails?.jobCode || 'N/A');
-      addLabelValue('Job Type: ', this.jobDetails?.jobTypeID ? 'Full Time' : 'N/A'); // Simplified, should use pipe
-      addLabelValue('Created By: ', this.jobDetails?.createdBYName || 'N/A');
-      addLabelValue('Created By Email: ', this.jobDetails?.createdBYEmail || 'N/A');
-      
-      // Job Skills
-      const jobSkills = this.getJobSkills();
-      if (jobSkills.length > 0) {
-        checkNewPage(10);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.setTextColor(16, 24, 40);
-        doc.text('Required Skills: ', marginLeft, currentY);
-        currentY += lineHeight;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.setTextColor(68, 68, 68);
-        const jobSkillsText = jobSkills.map((skill: any) => {
-          const exp = skill.yearsOfExperience ? this.applyMonthsToYearAndMonths(skill.yearsOfExperience) : '';
-          return `${skill.skillName}${exp ? ' ' + exp : ''}`;
-        }).join(', ');
-        const jobSkillsLines = doc.splitTextToSize(jobSkillsText, pageWidth - marginLeft - marginRight);
-        doc.text(jobSkillsLines, marginLeft, currentY);
-        currentY += jobSkillsLines.length * lineHeight + sectionSpacing;
-      } else {
-        currentY += sectionSpacing;
-      }
-
-      // 3. Number of rounds and current round with status
-      const totalRounds = this.jobDetails?.rounds || 0;
-      const currentRoundIndex = this.selectedStep >= 0 ? this.selectedStep : 0;
-      const currentRoundNumber = currentRoundIndex + 1;
-      const currentStatus = this.getRoundStatus(currentRoundIndex);
-      
-      checkNewPage(15);
-      addSectionTitle('Interview Progress', 16);
-      addLabelValue('Total Rounds: ', totalRounds.toString());
-      
-      // Highlight current round
-      const currentRoundText = `Current Round: ${currentRoundNumber} of ${totalRounds}`;
-      const statusText = currentStatus ? `Status: ${this.formatStatusDisplayName(currentStatus)}` : 'Status: N/A';
-      addHighlightedText(`${currentRoundText} | ${statusText}`, [230, 244, 255]); // Light blue highlight
-      currentY += sectionSpacing;
-
-      // 4. Applied Date
-      addSectionTitle('Application Timeline', 16);
-      addLabelValue('Applied Date: ', this.appliedDate || 'N/A');
-      currentY += sectionSpacing;
-
-      // 5. Interview Rounds (in ascending order)
-      if (this.allInterviewRoundDetails && this.allInterviewRoundDetails.length > 0) {
-        addSectionTitle('Interview Rounds', 16);
+      // Helper function to add a card box (for Candidate Information and Job Application)
+      const addCardBox = (title: string, items: Array<{label: string, value: string}>, x: number, y: number, width: number) => {
+        // Calculate actual box height based on content
+        const titleHeight = 8;
+        const topPadding = 3;
+        const bottomPadding = 5;
+        const gapAfterBorder = 2; // Gap in mm after border
         
+        // First, calculate total content height with new font sizes
+        let totalContentHeight = titleHeight + topPadding + gapAfterBorder;
+        items.forEach((item) => {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9); // 12px = 9pt
+          const labelWidth = doc.getTextWidth(item.label + ': ');
+          const valueLines = doc.splitTextToSize(item.value || 'N/A', width - labelWidth - 15);
+          totalContentHeight += valueLines.length * 4.23 + 3; // line-height: 16px = 4.23mm
+        });
+        totalContentHeight += bottomPadding;
+        
+        const boxHeight = totalContentHeight;
+        
+        // Draw box with rounded corners and light grey border
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(x, y, width, boxHeight, 2, 2, 'FD');
+        
+        // Add title (uppercase, bold, dark grey)
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(16, 24, 40);
+        const titleY = y + 6;
+        doc.text(title.toUpperCase(), x + 5, titleY);
+        
+        // Add border-bottom under title: 0.667px solid
+        // #D1D5DC for CANDIDATE INFORMATION, #00A63E for CURRENT JOB APPLICATION
+        const borderColor = title.toUpperCase().includes('CANDIDATE INFORMATION') 
+          ? [209, 213, 220] // #D1D5DC
+          : [0, 166, 62]; // #00A63E
+        doc.setDrawColor(borderColor[0], borderColor[1], borderColor[2]);
+        doc.setLineWidth(0.177); // 0.667px in mm
+        const borderY = titleY + 2;
+        doc.line(x + 5, borderY, x + width - 5, borderY);
+        
+        // Add items (with gap after border)
+        let itemY = y + titleHeight + topPadding + gapAfterBorder;
+        items.forEach((item) => {
+          const itemHeight = addLabelValueInBox(item.label + ': ', item.value, x, itemY, width);
+          itemY += itemHeight;
+        });
+        
+        return boxHeight;
+      };
+
+      // Helper function to add boxed text with border
+      const addBoxedText = (text: string, bgColor: [number, number, number], textColor: [number, number, number]) => {
+        checkNewPage(10);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(...textColor);
+        const textLines = doc.splitTextToSize(text, pageWidth - marginLeft - marginRight - 8);
+        const textHeight = textLines.length * lineHeight + 6;
+        doc.setFillColor(...bgColor);
+        doc.roundedRect(marginLeft, currentY - lineHeight - 2, pageWidth - marginLeft - marginRight, textHeight, 3, 3, 'FD');
+        doc.text(textLines, marginLeft + 4, currentY);
+        currentY += textHeight + 3;
+      };
+
+      // Helper function to get status colors (similar to view-applied-candidate)
+      const getStatusColors = (status: string): { background: [number, number, number], text: [number, number, number] } => {
+        const statusLower = (status || '').toLowerCase();
+        switch (statusLower) {
+          case 'rejected':
+          case 'reject':
+          case 'cancel':
+          case 'cancelled by candidate':
+          case 'cancelled by interviewer':
+          case 'cancelled by company':
+            return { background: [255, 233, 234], text: [156, 8, 10] }; // #FFE9EA, #9C080A
+          case 'inprogress':
+          case 'pending':
+            return { background: [255, 248, 225], text: [255, 179, 0] }; // #FFF8E1, #FFB300
+          case 'selected':
+          case 'success':
+          case 'interview completed':
+            return { background: [235, 249, 255], text: [18, 115, 162] }; // #EBF9FF, #1273A2
+          case 'no show':
+          case 'noshow':
+            return { background: [255, 248, 207], text: [172, 146, 3] }; // #FFF8CF, #AC9203
+          case 'shortlisted':
+            return { background: [227, 242, 253], text: [4, 101, 203] }; // #E3F2FD, #0465CB
+          case 'not shortlisted':
+          case 'notshortlisted':
+            return { background: [243, 246, 251], text: [123, 126, 180] }; // #F3F6FB, #7B7EB4
+          case 'on hold':
+          case 'onhold':
+            return { background: [255, 248, 225], text: [255, 179, 0] }; // #FFF8E1, #FFB300
+          case 'rescheduled':
+            return { background: [227, 242, 253], text: [4, 101, 203] }; // #E3F2FD, #0465CB
+          case 'decision pending':
+          case 'decisionpending':
+          case 'final review':
+          case 'finalreview':
+            return { background: [255, 248, 225], text: [255, 179, 0] }; // #FFF8E1, #FFB300
+          case 'passed':
+            return { background: [220, 252, 231], text: [0, 130, 54] }; // #DCFCE7, #008236 (green for passed)
+          default:
+            return { background: [243, 246, 251], text: [0, 77, 115] }; // #F3F6FB, #004D73
+        }
+      };
+
+      // Helper function to add table row
+      const addTableRow = (cells: string[], colWidths: number[], isHeader: boolean = false, linkData?: { url: string }, resultStatus?: string, isCleared?: boolean, viewDetailsIcon?: string | null) => {
+        checkNewPage(8);
+        let xPos = marginLeft;
+        const rowHeight = 8;
+        const rowY = currentY - rowHeight;
+        
+        // Add border-top for cleared rounds (0.67px solid #7BF1A8)
+        if (!isHeader && isCleared) {
+          doc.setDrawColor(123, 241, 168); // #7BF1A8
+          doc.setLineWidth(0.177); // 0.67px in mm
+          doc.line(marginLeft, rowY, pageWidth - marginRight, rowY);
+        }
+        
+        if (isHeader) {
+          // Black background for header
+          doc.setFillColor(0, 0, 0); // Black
+          doc.rect(xPos, rowY, pageWidth - marginLeft - marginRight, rowHeight, 'F');
+        }
+        
+        cells.forEach((cell, idx) => {
+          const isResultColumn = !isHeader && idx === 4; // Result column (0-indexed: Round=0, Type=1, Date=2, Score=3, Result=4, Report=5)
+          const isViewDetails = !isHeader && idx === 5 && cell === 'View Details';
+          
+          // Handle Result column with pill-shaped background (no icon)
+          if (isResultColumn && resultStatus) {
+            const statusColors = getStatusColors(resultStatus);
+            const cellCenterY = rowY + rowHeight / 2;
+            
+            // Draw pill-shaped background for text
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            const textWidth = doc.getTextWidth(cell || '-');
+            const pillPadding = 2; // Padding around text
+            const pillHeight = 4; // Height of pill
+            const pillWidth = textWidth + (pillPadding * 2);
+            const pillX = xPos + 2; // Start from left with small margin
+            const pillY = cellCenterY - pillHeight / 2;
+            
+            // Draw rounded rectangle (pill shape) for background
+            doc.setFillColor(...statusColors.background);
+            doc.roundedRect(pillX, pillY, pillWidth, pillHeight, 2, 2, 'F');
+            
+            // Draw text with status color on top of pill
+            doc.setTextColor(...statusColors.text);
+            doc.text(cell || '-', pillX + pillPadding, cellCenterY + 1);
+          } else if (isViewDetails) {
+            // Style for View Details: #00A63E, Arial, 10px (7.5pt), normal, 400, underlined
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5); // 10px = 7.5pt
+            doc.setTextColor(0, 166, 62); // #00A63E
+            const textY = currentY - 2;
+            const textX = xPos + 1;
+            
+            // Calculate text width first
+            const textWidth = doc.getTextWidth(cell || 'View Details');
+            const iconSize = 2.5; // Reduced icon size in mm to fit better
+            const iconSpacing = 1; // Space between text and icon
+            
+            // Reserve space for icon when splitting text
+            const availableWidth = colWidths[idx] - 2 - iconSize - iconSpacing;
+            const cellLines = doc.splitTextToSize(cell || '-', availableWidth);
+            doc.text(cellLines, textX, textY);
+            
+            // Draw underline for "View Details"
+            const actualTextWidth = doc.getTextWidth(cellLines[0] || '');
+            doc.setDrawColor(0, 166, 62); // #00A63E
+            doc.setLineWidth(0.1);
+            doc.line(textX, textY + 0.5, textX + actualTextWidth, textY + 0.5);
+            
+            // Add View Details icon to the right of text
+            let iconX = 0;
+            let iconY = 0;
+            if (viewDetailsIcon) {
+              try {
+                iconX = textX + actualTextWidth + iconSpacing;
+                iconY = textY - iconSize / 2; // Position icon to align with text center
+                // Add icon as PNG (already converted from SVG)
+                doc.addImage(viewDetailsIcon, 'PNG', iconX, iconY, iconSize, iconSize);
+              } catch (e) {
+                // Icon failed to load, continue without it
+                iconX = 0;
+                iconY = 0;
+              }
+            }
+            
+            // Add clickable link if provided - include both text and icon
+            if (linkData && linkData.url) {
+              // jsPDF link coordinates are in the same units as the document (mm)
+              const linkX = textX;
+              const linkY = textY - 3;
+              // Calculate link width to include both text and icon
+              const iconWidth = viewDetailsIcon && iconX > 0 ? iconSize + iconSpacing : 0;
+              const linkWidth = actualTextWidth + iconWidth;
+              const linkHeight = 4;
+              doc.link(linkX, linkY, linkWidth, linkHeight, { url: linkData.url });
+            }
+          } else {
+            // Regular cell styling
+            doc.setFont('helvetica', isHeader ? 'bold' : 'normal');
+            doc.setFontSize(isHeader ? 9 : 8);
+            if (isHeader) {
+              // White text for header
+              doc.setTextColor(255, 255, 255);
+            } else {
+              doc.setTextColor(68, 68, 68);
+            }
+            const cellLines = doc.splitTextToSize(cell || '-', colWidths[idx] - 2);
+            doc.text(cellLines, xPos + 1, currentY - 2);
+          }
+          xPos += colWidths[idx];
+        });
+        
+        // Draw borders
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.1);
+        xPos = marginLeft;
+        cells.forEach((_, idx) => {
+          if (idx > 0) {
+            doc.line(xPos, rowY, xPos, currentY);
+          }
+          xPos += colWidths[idx];
+        });
+        // Don't draw top border if it's a cleared round (already drawn above)
+        if (!isCleared || isHeader) {
+          doc.line(marginLeft, rowY, pageWidth - marginRight, rowY);
+        }
+        doc.line(marginLeft, currentY, pageWidth - marginRight, currentY);
+        
+        currentY += rowHeight;
+      };
+
+      // Helper function to add KPI box
+      const addKPIBox = (label: string, value: string, x: number, y: number, width: number, height: number) => {
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.2);
+        doc.roundedRect(x, y, width, height, 2, 2, 'FD');
+        
+        // Label - center aligned
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(107, 114, 128);
+        const labelLines = doc.splitTextToSize(label, width - 4);
+        const boxCenterX = x + width / 2;
+        let labelY = y + 4;
+        labelLines.forEach((line: string) => {
+          const lineWidth = doc.getTextWidth(line);
+          const lineX = boxCenterX - lineWidth / 2; // Center each line
+          doc.text(line, lineX, labelY);
+          labelY += 3; // Line height
+        });
+        
+        // Value - center aligned
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        
+        // For VIOLATIONS, apply color based on value
+        if (label.toUpperCase() === 'VIOLATIONS') {
+          if (value.toUpperCase() === 'NO') {
+            doc.setTextColor(0, 166, 62); // #00A63E - green
+          } else if (value.toUpperCase() === 'YES') {
+            doc.setTextColor(202, 53, 0); // #CA3500 - red (matching Risks color)
+          } else {
+            doc.setTextColor(16, 24, 40); // Default color
+          }
+        } else {
+          doc.setTextColor(16, 24, 40); // Default color for other KPIs
+        }
+        
+        const valueLines = doc.splitTextToSize(value, width - 4);
+        let valueY = y + height - 3;
+        // Draw from bottom up for value
+        for (let i = valueLines.length - 1; i >= 0; i--) {
+          const line = valueLines[i];
+          const lineWidth = doc.getTextWidth(line);
+          const lineX = boxCenterX - lineWidth / 2; // Center each line
+          doc.text(line, lineX, valueY);
+          valueY -= 4; // Line height
+        }
+      };
+
+      // ========== HEADER SECTION ==========
+          checkNewPage(30);
+      const headerStartY = currentY;
+      
+      // Company Logo - beside "Candidate Evaluation Report"
+      const logoSize = 8; // Logo size in mm
+      const logoX = marginLeft;
+      const logoY = currentY;
+      
+      // Add company logo if available, otherwise use placeholder
+      if (companyLogoDataUrl) {
+        try {
+          doc.addImage(companyLogoDataUrl, 'PNG', logoX, logoY, logoSize, logoSize);
+        } catch (e) {
+          // If image fails to load, use placeholder
+          doc.setFillColor(34, 197, 94); // Green color
+          doc.rect(logoX, logoY, logoSize, logoSize, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.setTextColor(255, 255, 255);
+          const loginData: any = this.userService.getLoginData();
+          const companyInitial = this.companyName?.charAt(0)?.toUpperCase() || 'H';
+          doc.text(companyInitial, logoX + logoSize / 2 - 2, logoY + logoSize / 2 + 2);
+        }
+          } else {
+        // Use placeholder with company initial
+        doc.setFillColor(34, 197, 94); // Green color
+        doc.rect(logoX, logoY, logoSize, logoSize, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+        doc.setTextColor(255, 255, 255);
+        const companyInitial = this.companyName?.charAt(0)?.toUpperCase() || 'H';
+        doc.text(companyInitial, logoX + logoSize / 2 - 2, logoY + logoSize / 2 + 2);
+      }
+      
+      // Main title "Candidate Evaluation Report" - beside logo
+                  doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+                  doc.setTextColor(16, 24, 40);
+      const headerTitleX = logoX + logoSize + 5;
+      const headerTitleY = currentY + 5;
+      doc.text('Candidate Evaluation Report', headerTitleX, headerTitleY);
+      
+      // Subtitle "AI-Powered Evaluation Summary" - under Candidate Evaluation Report, aligned right and down
+      const subtitleY = headerTitleY + 6; // Move down from title
+                  doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(107, 114, 128);
+      doc.text('AI-Powered Evaluation Summary', headerTitleX, subtitleY); // Align with title, not logo
+      
+      // Date and Confidential Document on the right - align with subtitle
+      const dateText = `Generated: ${new Date().toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })}`;
+      const confidentialText = 'Confidential Document';
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(107, 114, 128);
+      const dateWidth = doc.getTextWidth(dateText);
+      doc.text(dateText, pageWidth - marginRight - dateWidth, subtitleY - 2);
+      doc.text(confidentialText, pageWidth - marginRight - dateWidth, subtitleY + 3);
+      
+      // Border-bottom: 2px solid #101828 under Confidential Document
+      currentY = subtitleY + 5;
+      doc.setDrawColor(16, 24, 40); // #101828
+      doc.setLineWidth(0.53); // 2px in mm
+      doc.line(marginLeft, currentY, pageWidth - marginRight, currentY);
+      currentY += 3;
+
+      // ========== CANDIDATE INFORMATION & CURRENT JOB APPLICATION (Side-by-side boxes) ==========
+      checkNewPage(40); // Check if we need a new page before drawing boxes
+      
+      const candidateName = this.candidateDetails?.name || this.appliedListData?.name || 'N/A';
+      const currentRole = this.appliedListData?.currentDesignation || 'N/A';
+      const experience = this.candidateDetails?.experience || this.appliedListData?.experience || 'N/A';
+      
+      // Get location - use actual location names from masterData
+      let location = 'N/A';
+      const getLocationString = (cityID: number | null | undefined, stateID: number | null | undefined, countryID: number | null | undefined): string => {
+        if (!this.masterData) return 'N/A';
+        
+        const locationParts: string[] = [];
+        
+        // Get city name
+        if (cityID && this.masterData.cities) {
+          const city = this.masterData.cities.find((c: any) => c.cityID === cityID);
+          if (city) {
+            locationParts.push(city.cityName);
+          }
+        }
+        
+        // Get state name
+        if (stateID && this.masterData.states) {
+          const state = this.masterData.states.find((s: any) => s.stateID === stateID);
+          if (state) {
+            locationParts.push(state.stateName);
+          }
+        }
+        
+        // Get country name
+        if (countryID && this.masterData.countries) {
+          const country = this.masterData.countries.find((c: any) => c.countryID === countryID);
+          if (country) {
+            locationParts.push(country.countryName);
+          }
+        }
+        
+        return locationParts.length > 0 ? locationParts.join(', ') : 'N/A';
+      };
+      
+      // Try to get location from appliedListData first (current location from job information)
+      if (this.appliedListData?.cityID || this.appliedListData?.stateID || this.appliedListData?.countryID) {
+        location = getLocationString(this.appliedListData.cityID, this.appliedListData.stateID, this.appliedListData.countryID);
+      } else if (this.candidateDetails?.cityID || this.candidateDetails?.stateID || this.candidateDetails?.countryID) {
+        location = getLocationString(this.candidateDetails.cityID, this.candidateDetails.stateID, this.candidateDetails.countryID);
+      }
+      
+      // Calculate box dimensions for side-by-side layout
+      const boxSpacing = 10;
+      const cardAvailableWidth = pageWidth - marginLeft - marginRight;
+      const boxWidth = (cardAvailableWidth - boxSpacing) / 2;
+      const boxStartY = currentY;
+      
+      // Left box: Candidate Information
+      const candidateItems = [
+        { label: 'Name', value: candidateName },
+        { label: 'Current Role', value: currentRole },
+        { label: 'Experience', value: `${experience} years` },
+        { label: 'Location', value: location }
+      ];
+      const leftBoxHeight = addCardBox('CANDIDATE INFORMATION', candidateItems, marginLeft, boxStartY, boxWidth);
+      
+      // Right box: Current Job Application
+      const jobItems = [
+        { label: 'Job Title', value: this.jobDetails?.title || 'N/A' },
+        { label: 'Job ID', value: this.jobDetails?.jobCode || 'N/A' },
+        { label: 'Company', value: this.companyName || 'N/A' },
+        { label: 'Applied On', value: this.appliedDate || 'N/A' }
+      ];
+      const rightBoxHeight = addCardBox('CURRENT JOB APPLICATION', jobItems, marginLeft + boxWidth + boxSpacing, boxStartY, boxWidth);
+      
+      // Move currentY to the bottom of the taller box with proper spacing
+      currentY = boxStartY + Math.max(leftBoxHeight, rightBoxHeight) + 12;
+
+      // ========== INTERVIEW PERFORMANCE TABLE ==========
+      checkNewPage(20); // Ensure we have space for the section title and table
+              doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+              doc.setTextColor(16, 24, 40);
+      const performanceTitle = 'INTERVIEW PERFORMANCE - JOB ID ' + (this.jobDetails?.jobCode || 'N/A');
+      doc.text(performanceTitle, marginLeft, currentY);
+      
+      // Add border-bottom: 0.667px solid #99A1AF under the title with gap
+      currentY += 4; // Gap after title before border
+      doc.setDrawColor(153, 161, 175); // #99A1AF
+      doc.setLineWidth(0.177); // 0.667px in mm
+      // Draw border line
+      doc.line(marginLeft, currentY, pageWidth - marginRight, currentY);
+      currentY += 8; // Gap between border and table (increased for more space)
+      
+      // Table columns: Round, Type, Date, Score, Result, Report
+      // Reduced Date and Score widths, increased Result and Report widths equally
+      const colWidths = [25, 40, 30, 20, 40, 35];
+      
+      // Table header
+      addTableRow(['Round', 'Type', 'Date', 'Score', 'Result', 'Report'], colWidths, true);
+      
+      // Collect interview round data
+      const interviewRounds: any[] = [];
+      let ebotScore = 0;
+      let codingScore = 0;
+      let avgRating = 0;
+      let hasViolations = false;
+      let roundsCleared = 0;
+      
+      if (this.allInterviewRoundDetails && this.allInterviewRoundDetails.length > 0) {
         for (let i = 0; i < this.allInterviewRoundDetails.length; i++) {
           const roundData = this.allInterviewRoundDetails[i];
           const roundNumber = i + 1;
-          const isSpecial = this.isSpecialRound(i);
-          const roundLabel = isSpecial 
-            ? `Special Round ${roundData.specialRound || roundNumber}`
-            : `Round ${roundNumber}`;
-          
-          checkNewPage(30);
-          
-          // Round header with highlighting for special rounds
-          if (isSpecial) {
-            addHighlightedText(`${roundLabel} (Special Round)`, [255, 251, 230]);
-          } else {
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
-            doc.setTextColor(35, 29, 79);
-            doc.text(roundLabel, marginLeft, currentY);
-            currentY += lineHeight + 2;
-          }
-
-          // Round Date
-          const roundDate = this.getRoundDate(i);
-          if (roundDate) {
-            addLabelValue('Date: ', roundDate);
-          }
-
-          // Round Status
+          const roundDate = this.getRoundDate(i) || 'Pending';
           const roundStatus = this.getRoundStatus(i);
-          if (roundStatus) {
-            addLabelValue('Status: ', this.formatStatusDisplayName(roundStatus));
-          }
-
-          // Check if not shortlisted
-          if (this.isNotShortlistedRound(i)) {
-            const reason = this.getNotShortlistedReason(i);
-            addLabelValue('Reason for Not Shortlisted: ', reason || 'N/A');
-            currentY += sectionSpacing;
-            continue;
-          }
-
-          // Shortlisting Details
-          const wasAutoShortlisted = roundData?.wasAutoShortlisted;
-          const wasManuallyShortlisted = roundData?.wasManuallyShortlisted;
-          const wasAutoNotShortlisted = roundData?.wasAutoNotShortlisted;
-
-          if (wasManuallyShortlisted) {
-            addLabelValue('Shortlisting Method: ', 'Manually Shortlisted', true);
-            const shortlistedBy = this.getRoundShortlistedBy(i);
-            const shortlistDate = this.getRoundShortlistDateTime(i);
-            const shortlistReason = this.getRoundShortlistReason(i);
-            
-            if (shortlistedBy) {
-              addLabelValue('Shortlisted By: ', shortlistedBy);
-            }
-            if (shortlistDate) {
-              addLabelValue('Shortlist Date & Time: ', shortlistDate);
-            }
-            if (shortlistReason) {
-              addLabelValue('Shortlist Reason: ', shortlistReason);
-            }
-          } else if (wasAutoShortlisted) {
-            addLabelValue('Shortlisting Method: ', 'Automatically Shortlisted', true);
-          }
-
-          // If Ebot Interview
+          
+          let roundType = 'N/A';
+          let score = '-';
+          let result = 'Pending';
+          let report = '-';
+          
           if (this.isBotInterview(i)) {
-            checkNewPage(40);
-            addLabelValue('Interview Type: ', 'Ebot', true);
-            
-            // Load bot results for this round
+            roundType = 'eBot (MCQ + Proctoring)';
             const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
             if (interviewScheduleID) {
               try {
@@ -1284,157 +1652,24 @@ export class ViewInterviewComponent implements AfterViewInit {
                   this.companyService.getbotinterviewdetails(interviewScheduleID)
                 );
                 const botData = botResult?.data || {};
-                
                 if (botData.percentage !== undefined) {
-                  addLabelValue('Score: ', `${botData.percentage?.toFixed(1) || 0}%`);
+                  score = `${botData.percentage.toFixed(0)}%`;
+                  ebotScore = botData.percentage;
                 }
                 if (botData.overallStatus) {
-                  addLabelValue('Overall Status: ', botData.overallStatus);
+                  result = botData.overallStatus === 'Passed' ? 'Passed' : 'Failed';
                 }
-                if (botData.totalQuestions) {
-                  addLabelValue('Total Questions: ', botData.totalQuestions.toString());
-                }
-                if (botData.questionAttempted) {
-                  addLabelValue('Questions Attempted: ', botData.questionAttempted.toString());
-                }
-                if (botData.totalCorrectAnswers) {
-                  addLabelValue('Correct Answers: ', botData.totalCorrectAnswers.toString());
-                }
-
-                // Violations
                 if (botData.botViolationTracking && botData.botViolationTracking.length > 0) {
-                  checkNewPage(20);
-                  doc.setFont('helvetica', 'bold');
-                  doc.setFontSize(9);
-                  doc.setTextColor(16, 24, 40);
-                  doc.text('Violations: ', marginLeft, currentY);
-                  currentY += lineHeight;
-                  doc.setFont('helvetica', 'normal');
-                  doc.setFontSize(9);
-                  doc.setTextColor(68, 68, 68);
-                  
-                  const violations = botData.botViolationTracking.map((v: any) => {
-                    const label = this.getViolationLabel(v.violation);
-                    return `${label}: ${v.value}/${v.threshold}`;
-                  }).join(', ');
-                  
-                  const violationsLines = doc.splitTextToSize(violations, pageWidth - marginLeft - marginRight);
-                  doc.text(violationsLines, marginLeft, currentY);
-                  currentY += violationsLines.length * lineHeight + 2;
+                  hasViolations = true;
                 }
-
-                // Video Link
-                if (interviewScheduleID) {
-                  try {
-                    const videoResponse = await firstValueFrom(
-                      this.companyService.getinterviewrecordingslink(interviewScheduleID)
-                    );
-                    if (videoResponse?.success && videoResponse?.data) {
-                      const decryptedLinks = this.decrypt(videoResponse.data);
-                      if (decryptedLinks && decryptedLinks.length > 0) {
-                        addLabelValue('Video Link: ', decryptedLinks[0] || 'N/A');
-                      }
-                    }
-                  } catch (e) {
-                    // Video link not available
-                  }
-                }
+                report = 'View Details';
               } catch (e) {
                 // Bot data not available
               }
             }
-
-            // If again manually shortlisted after bot
-            if (wasAutoNotShortlisted && wasManuallyShortlisted) {
-              const reason = this.getRoundShortlistReason(i);
-              if (reason) {
-                addLabelValue('Manual Shortlist Reason (After Ebot): ', reason);
-              }
-            }
-          }
-
-          // If Virtual Interview
-          if (this.isVirtualInterview(i)) {
-            checkNewPage(50);
-            addLabelValue('Interview Type: ', 'Virtual', true);
-            
-            const interviewDate = this.getRoundDate(i);
-            if (interviewDate) {
-              addLabelValue('Interview Date: ', interviewDate);
-            }
-
-            // Interview Participants
-            const interviewers = this.getRoundInterviewerDetails(i);
-            if (interviewers && interviewers.length > 0) {
-              checkNewPage(15);
-              doc.setFont('helvetica', 'bold');
-              doc.setFontSize(9);
-              doc.setTextColor(16, 24, 40);
-              doc.text('Interview Participants: ', marginLeft, currentY);
-              currentY += lineHeight;
-              
-              interviewers.forEach((interviewer: any, idx: number) => {
-                checkNewPage(10);
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(9);
-                doc.setTextColor(68, 68, 68);
-                const interviewerText = `${idx + 1}. ${interviewer.name || 'N/A'} (${interviewer.email || 'N/A'})${interviewer.userType === 'Client' ? ' [Client]' : ''}`;
-                const interviewerLines = doc.splitTextToSize(interviewerText, pageWidth - marginLeft - marginRight);
-                doc.text(interviewerLines, marginLeft + 5, currentY);
-                currentY += interviewerLines.length * lineHeight + 1;
-              });
-            }
-
-            // Schedule and Actual Times
-            const scheduleStart = this.getRoundStartTime(i);
-            const actualStart = this.getRoundActualStartTime(i);
-            const actualEnd = this.getRoundActualEndTime(i);
-            
-            if (scheduleStart) {
-              addLabelValue('Scheduled Start Time: ', scheduleStart);
-            }
-            if (actualStart) {
-              addLabelValue('Actual Start Time: ', actualStart);
-            }
-            if (actualEnd) {
-              addLabelValue('Actual End Time: ', actualEnd);
-            }
-
-            // Feedbacks
-            if (roundData?.feedback && roundData.feedback.length > 0) {
-              checkNewPage(20);
-              doc.setFont('helvetica', 'bold');
-              doc.setFontSize(9);
-              doc.setTextColor(16, 24, 40);
-              doc.text('Interviewer Feedbacks: ', marginLeft, currentY);
-              currentY += lineHeight;
-              
-              roundData.feedback.forEach((feedback: any, idx: number) => {
-                checkNewPage(15);
-                const interviewer = interviewers?.find((int: any) => int.userID === feedback.interviewerID) || interviewers?.[idx] || {};
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(8);
-                doc.setTextColor(35, 29, 79);
-                doc.text(`${interviewer.name || 'Interviewer ' + (idx + 1)}:`, marginLeft + 5, currentY);
-                currentY += lineHeight;
-                
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(8);
-                doc.setTextColor(68, 68, 68);
-                
-                const feedbackText = feedback.personalityFeedback || feedback.feedback || 'No feedback provided';
-                const feedbackLines = doc.splitTextToSize(feedbackText, pageWidth - marginLeft - marginRight - 10);
-                doc.text(feedbackLines, marginLeft + 10, currentY);
-                currentY += feedbackLines.length * lineHeight + 2;
-              });
-            }
-
-            // Coding Test (if opted)
+          } else if (this.isCodingTestInterview(i)) {
+            roundType = 'Coding Test';
             if (roundData?.codingFeedback && roundData.codingFeedback.length > 0) {
-              checkNewPage(15);
-              addLabelValue('Coding Test: ', 'Completed', true);
-              
-              // Parse coding feedback for detailed analysis
               const codingFeedbackList = roundData.codingFeedback.map((entry: string) => {
                 try {
                   return JSON.parse(entry);
@@ -1450,320 +1685,570 @@ export class ViewInterviewComponent implements AfterViewInit {
                 maxScore += fb.totalScore || 0;
               });
 
-              addLabelValue('Coding Test Total Score: ', `${totalScore}/${maxScore}`);
-              
-              // Detailed Analysis - Question by Question
-              if (codingFeedbackList.length > 0) {
-                checkNewPage(30);
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(10);
-                doc.setTextColor(35, 29, 79);
-                doc.text('Coding Test Detailed Analysis: ', marginLeft, currentY);
-                currentY += lineHeight + 4;
-                
-                codingFeedbackList.forEach((fb: any, questionIdx: number) => {
-                  checkNewPage(50);
-                  
-                  // Question Title
-                  doc.setFont('helvetica', 'bold');
-                  doc.setFontSize(9);
-                  doc.setTextColor(0, 77, 115);
-                  const questionTitle = `Q${questionIdx + 1}: ${fb.title || 'Untitled'}`;
-                  const questionTitleLines = doc.splitTextToSize(questionTitle, pageWidth - marginLeft - marginRight);
-                  doc.text(questionTitleLines, marginLeft, currentY);
-                  currentY += questionTitleLines.length * lineHeight + 2;
-                  
-                  // Description
-                  if (fb.description) {
-                    checkNewPage(15);
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(8);
-                    doc.setTextColor(0, 77, 115);
-                    const descLines = doc.splitTextToSize(fb.description, pageWidth - marginLeft - marginRight);
-                    doc.text(descLines, marginLeft, currentY);
-                    currentY += descLines.length * lineHeight + 2;
-                  }
-                  
-                  // Expected Output
-                  if (fb.expectedOutput) {
-                    checkNewPage(10);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(8);
-                    doc.setTextColor(16, 24, 40);
-                    doc.text('Expected Output: ', marginLeft, currentY);
-                    currentY += lineHeight;
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(8);
-                    doc.setTextColor(68, 68, 68);
-                    const expectedLines = doc.splitTextToSize(fb.expectedOutput, pageWidth - marginLeft - marginRight);
-                    doc.text(expectedLines, marginLeft + 2, currentY);
-                    currentY += expectedLines.length * lineHeight + 2;
-                  }
-                  
-                  // Submitted Code
-                  if (fb.userCode) {
-                    checkNewPage(15);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(8);
-                    doc.setTextColor(16, 24, 40);
-                    doc.text('Submitted Code: ', marginLeft, currentY);
-                    currentY += lineHeight;
-                    doc.setFont('courier', 'normal');
-                    doc.setFontSize(7);
-                    doc.setTextColor(51, 51, 51);
-                    const codeLines = doc.splitTextToSize(this.convertTabsToSpaces(fb.userCode), pageWidth - marginLeft - marginRight - 4);
-                    doc.text(codeLines, marginLeft + 2, currentY);
-                    currentY += codeLines.length * lineHeight + 2;
-                  }
-                  
-                  // Test Cases
-                  if (fb.testCases && fb.testCases.length > 0) {
-                    checkNewPage(15);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(8);
-                    doc.setTextColor(16, 24, 40);
-                    doc.text('Test Cases: ', marginLeft, currentY);
-                    currentY += lineHeight;
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(8);
-                    doc.setTextColor(68, 68, 68);
-                    fb.testCases.forEach((tc: any, tcIdx: number) => {
-                      const tcText = `TC${tcIdx + 1}: ${tc.message || tc.name || 'N/A'}${tc.passed !== undefined ? (tc.passed ? ' [Passed]' : ' [Failed]') : ''}`;
-                      const tcLines = doc.splitTextToSize(tcText, pageWidth - marginLeft - marginRight - 4);
-                      doc.text(tcLines, marginLeft + 2, currentY);
-                      currentY += tcLines.length * lineHeight + 1;
-                    });
-                    currentY += 2;
-                  }
-                  
-                  // Score
-                  checkNewPage(8);
-                  doc.setFont('helvetica', 'bold');
-                  doc.setFontSize(8);
-                  doc.setTextColor(16, 24, 40);
-                  doc.text('Score: ', marginLeft, currentY);
-                  doc.setFont('helvetica', 'bold');
-                  doc.setFontSize(8);
-                  doc.setTextColor(172, 146, 3);
-                  doc.text(`${fb.score || 0}${fb.totalScore ? '/' + fb.totalScore : ''}`, marginLeft + 20, currentY);
-                  currentY += lineHeight + 4;
-                });
-              }
-              
-              // Video Link for coding test
-              const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
-              if (interviewScheduleID) {
-                try {
-                  const videoResponse = await firstValueFrom(
-                    this.companyService.getinterviewrecordingslink(interviewScheduleID)
-                  );
-                  if (videoResponse?.success && videoResponse?.data) {
-                    const decryptedLinks = this.decrypt(videoResponse.data);
-                    if (decryptedLinks && decryptedLinks.length > 0) {
-                      addLabelValue('Video Link: ', decryptedLinks[0] || 'N/A');
-                    }
-                  }
-                } catch (e) {
-                  // Video link not available
-                }
-              }
-            } else {
-              // Video Link for virtual interview
-              const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
-              if (interviewScheduleID) {
-                try {
-                  const videoResponse = await firstValueFrom(
-                    this.companyService.getinterviewrecordingslink(interviewScheduleID)
-                  );
-                  if (videoResponse?.success && videoResponse?.data) {
-                    const decryptedLinks = this.decrypt(videoResponse.data);
-                    if (decryptedLinks && decryptedLinks.length > 0) {
-                      addLabelValue('Video Link: ', decryptedLinks[0] || 'N/A');
-                    }
-                  }
-                } catch (e) {
-                  // Video link not available
-                }
+              if (maxScore > 0) {
+                const percentage = (totalScore / maxScore) * 100;
+                score = `${percentage.toFixed(0)}%`;
+                codingScore = percentage;
               }
             }
-          }
-
-          // If Coding Test Interview
-          if (this.isCodingTestInterview(i)) {
-            checkNewPage(40);
-            addLabelValue('Interview Type: ', 'Coding Test', true);
-            
-            const interviewDate = this.getRoundDate(i);
-            if (interviewDate) {
-              addLabelValue('Test Date: ', interviewDate);
+            if (roundStatus) {
+              result = this.formatStatusDisplayName(roundStatus);
             }
-
-            // Coding Test Results
-            if (roundData?.codingFeedback && roundData.codingFeedback.length > 0) {
-              checkNewPage(20);
-              doc.setFont('helvetica', 'bold');
-              doc.setFontSize(9);
-              doc.setTextColor(16, 24, 40);
-              doc.text('Coding Test Results: ', marginLeft, currentY);
-              currentY += lineHeight;
-              
-              // Parse coding feedback
-              const codingFeedbackList = roundData.codingFeedback.map((entry: string) => {
-                try {
-                  return JSON.parse(entry);
-                } catch {
-                  return null;
+            report = 'View Details';
+          } else if (this.isVirtualInterview(i)) {
+            roundType = 'Virtual (Technical)';
+            if (roundData?.feedback && roundData.feedback.length > 0) {
+              let totalRating = 0;
+              let ratingCount = 0;
+              roundData.feedback.forEach((fb: any) => {
+                if (fb.rating !== undefined && fb.rating !== null) {
+                  totalRating += fb.rating;
+                  ratingCount++;
                 }
-              }).filter(Boolean);
-
-              let totalScore = 0;
-              let maxScore = 0;
-              codingFeedbackList.forEach((fb: any, idx: number) => {
-                totalScore += fb.score || 0;
-                maxScore += fb.totalScore || 0;
               });
-
-              addLabelValue('Total Score: ', `${totalScore}/${maxScore}`);
-              addLabelValue('Questions Attempted: ', codingFeedbackList.length.toString());
-              
-              // Detailed Analysis - Question by Question
-              if (codingFeedbackList.length > 0) {
-                checkNewPage(30);
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(10);
-                doc.setTextColor(35, 29, 79);
-                doc.text('Detailed Analysis: ', marginLeft, currentY);
-                currentY += lineHeight + 4;
-                
-                codingFeedbackList.forEach((fb: any, questionIdx: number) => {
-                  checkNewPage(50);
-                  
-                  // Question Title
-                  doc.setFont('helvetica', 'bold');
-                  doc.setFontSize(9);
-                  doc.setTextColor(0, 77, 115);
-                  const questionTitle = `Q${questionIdx + 1}: ${fb.title || 'Untitled'}`;
-                  const questionTitleLines = doc.splitTextToSize(questionTitle, pageWidth - marginLeft - marginRight);
-                  doc.text(questionTitleLines, marginLeft, currentY);
-                  currentY += questionTitleLines.length * lineHeight + 2;
-                  
-                  // Description
-                  if (fb.description) {
-                    checkNewPage(15);
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(8);
-                    doc.setTextColor(0, 77, 115);
-                    const descLines = doc.splitTextToSize(fb.description, pageWidth - marginLeft - marginRight);
-                    doc.text(descLines, marginLeft, currentY);
-                    currentY += descLines.length * lineHeight + 2;
-                  }
-                  
-                  // Expected Output
-                  if (fb.expectedOutput) {
-                    checkNewPage(10);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(8);
-                    doc.setTextColor(16, 24, 40);
-                    doc.text('Expected Output: ', marginLeft, currentY);
-                    currentY += lineHeight;
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(8);
-                    doc.setTextColor(68, 68, 68);
-                    const expectedLines = doc.splitTextToSize(fb.expectedOutput, pageWidth - marginLeft - marginRight);
-                    doc.text(expectedLines, marginLeft + 2, currentY);
-                    currentY += expectedLines.length * lineHeight + 2;
-                  }
-                  
-                  // Submitted Code
-                  if (fb.userCode) {
-                    checkNewPage(15);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(8);
-                    doc.setTextColor(16, 24, 40);
-                    doc.text('Submitted Code: ', marginLeft, currentY);
-                    currentY += lineHeight;
-                    doc.setFont('courier', 'normal');
-                    doc.setFontSize(7);
-                    doc.setTextColor(51, 51, 51);
-                    const codeLines = doc.splitTextToSize(this.convertTabsToSpaces(fb.userCode), pageWidth - marginLeft - marginRight - 4);
-                    doc.text(codeLines, marginLeft + 2, currentY);
-                    currentY += codeLines.length * lineHeight + 2;
-                  }
-                  
-                  // Test Cases
-                  if (fb.testCases && fb.testCases.length > 0) {
-                    checkNewPage(15);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(8);
-                    doc.setTextColor(16, 24, 40);
-                    doc.text('Test Cases: ', marginLeft, currentY);
-                    currentY += lineHeight;
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(8);
-                    doc.setTextColor(68, 68, 68);
-                    fb.testCases.forEach((tc: any, tcIdx: number) => {
-                      const tcText = `TC${tcIdx + 1}: ${tc.message || tc.name || 'N/A'}${tc.passed !== undefined ? (tc.passed ? ' [Passed]' : ' [Failed]') : ''}`;
-                      const tcLines = doc.splitTextToSize(tcText, pageWidth - marginLeft - marginRight - 4);
-                      doc.text(tcLines, marginLeft + 2, currentY);
-                      currentY += tcLines.length * lineHeight + 1;
-                    });
-                    currentY += 2;
-                  }
-                  
-                  // Score
-                  checkNewPage(8);
-                  doc.setFont('helvetica', 'bold');
-                  doc.setFontSize(8);
-                  doc.setTextColor(16, 24, 40);
-                  doc.text('Score: ', marginLeft, currentY);
-                  doc.setFont('helvetica', 'bold');
-                  doc.setFontSize(8);
-                  doc.setTextColor(172, 146, 3);
-                  doc.text(`${fb.score || 0}${fb.totalScore ? '/' + fb.totalScore : ''}`, marginLeft + 20, currentY);
-                  currentY += lineHeight + 4;
-                });
-              }
-              
-              // Video Link
-              const interviewScheduleID = roundData?.interviewDetails?.interviewScheduleID;
-              if (interviewScheduleID) {
-                try {
-                  const videoResponse = await firstValueFrom(
-                    this.companyService.getinterviewrecordingslink(interviewScheduleID)
-                  );
-                  if (videoResponse?.success && videoResponse?.data) {
-                    const decryptedLinks = this.decrypt(videoResponse.data);
-                    if (decryptedLinks && decryptedLinks.length > 0) {
-                      addLabelValue('Video Link: ', decryptedLinks[0] || 'N/A');
-                    }
-                  }
-                } catch (e) {
-                  // Video link not available
-                }
+              if (ratingCount > 0) {
+                const avg = totalRating / ratingCount;
+                score = `${avg.toFixed(1)}/10`;
+                avgRating = avg;
               }
             }
+            if (roundStatus) {
+              result = this.formatStatusDisplayName(roundStatus);
+            }
+            report = 'View Details';
           }
-
-          // Special Round Details (highlighted)
-          if (isSpecial) {
-            checkNewPage(15);
-            const specialReason = this.getSpecialRoundReasonFromDetail(i);
-            const specialScheduledBy = this.getSpecialRoundScheduledByName(i);
+          
+          // Determine if round should be counted as cleared
+          // Only count rounds that are actually passed/completed with positive outcomes
+          let isRoundCleared = false;
+          if (roundStatus) {
+            result = this.formatStatusDisplayName(roundStatus);
             
-            if (specialReason) {
-              addLabelValue('Special Round Reason: ', specialReason, true);
+            // Exclude negative outcomes
+            const excludedStatuses = ['Rejected', 'No Show', 'Cancelled By Company', 'Cancelled By Candidate', 'Cancelled By Interviewer'];
+            if (excludedStatuses.includes(result)) {
+              // Don't count rejected, cancelled, or no-show rounds
+              isRoundCleared = false;
+            } else {
+              // Count rounds as cleared if:
+              // 1. Status is Passed, Shortlisted, or Selected (positive outcomes)
+              // 2. Status is Interview Completed AND has a valid score
+              // 3. Status is Final Review AND has a valid score
+              const positiveStatuses = ['Passed', 'Shortlisted', 'Selected'];
+              const completedStatuses = ['Interview Completed', 'Final Review'];
+              
+              const isPositiveStatus = positiveStatuses.includes(result);
+              const isCompletedStatus = completedStatuses.includes(result);
+              const hasValidScore = score !== '-' && score !== 'N/A' && score !== '' && score !== '0%';
+              
+              // Also check original status values
+              const originalPositiveStatus = ['Selected', 'AppShortlisted'].includes(roundStatus);
+              const originalCompletedStatus = ['InterviewCompleted', 'DecisionPending', 'FinalReview', 'FeedbackPending'].includes(roundStatus);
+              
+              // Count if:
+              // 1. Positive status (Passed, Shortlisted, Selected) - always count
+              // 2. Completed status (Interview Completed, Final Review) - only if has valid score
+              // 3. Has valid score (and not a negative status already excluded above)
+              if (isPositiveStatus || originalPositiveStatus) {
+                roundsCleared++;
+                isRoundCleared = true;
+              } else if ((isCompletedStatus || originalCompletedStatus) && hasValidScore) {
+                roundsCleared++;
+                isRoundCleared = true;
+              } else if (hasValidScore) {
+                // Has a valid score and not a negative status, count it
+                roundsCleared++;
+                isRoundCleared = true;
+              }
             }
-            if (specialScheduledBy) {
-              addLabelValue('Scheduled By: ', specialScheduledBy, true);
-            }
+          } else if (score !== '-' && score !== 'N/A' && score !== '' && score !== '0%') {
+            // If no status but has a valid non-zero score, consider it cleared
+            roundsCleared++;
+            isRoundCleared = true;
           }
-
-          currentY += sectionSpacing;
+          
+          interviewRounds.push({
+            round: `Round ${roundNumber}`,
+            type: roundType,
+            date: roundDate,
+            score: score,
+            result: result,
+            report: report,
+            roundIndex: i,
+            interviewId: this.interviewId,
+            isCleared: isRoundCleared,
+            resultStatus: result
+          });
         }
       }
+      
+      // Add pending rounds
+      // Use the actual number of rounds from interview data
+      // Use allInterviewRoundDetails.length if available, otherwise use jobDetails.rounds or interviewRounds.length
+      const actualRoundsCount = this.allInterviewRoundDetails?.length || interviewRounds.length;
+      const totalRounds = Math.max(actualRoundsCount, this.jobDetails?.rounds || actualRoundsCount);
+      for (let i = interviewRounds.length; i < totalRounds; i++) {
+        interviewRounds.push({
+          round: `Round ${i + 1}`,
+          type: 'Virtual (Non-Tech)',
+          date: 'Pending',
+          score: '-',
+          result: 'Pending',
+          report: '-',
+          isCleared: false,
+          resultStatus: 'Pending'
+        });
+      }
+      
+      // Add table rows
+      interviewRounds.forEach((round: any) => {
+        // Construct URL for View Details link if report is "View Details"
+        let linkData = undefined;
+        if (round.report === 'View Details' && round.interviewId && round.roundIndex !== undefined) {
+          // Construct relative URL to view-interview page with round parameter
+          const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+          const url = `${baseUrl}/company/view-interview/${round.interviewId}?round=${round.roundIndex}`;
+          linkData = { url: url };
+        }
+        addTableRow(
+          [round.round, round.type, round.date, round.score, round.result, round.report], 
+          colWidths, 
+          false, 
+          linkData, 
+          round.resultStatus || round.result, 
+          round.isCleared || false, 
+          viewDetailsIconDataUrl
+        );
+      });
+      
+      currentY += 5;
+
+      // ========== KEY PERFORMANCE INDICATORS ==========
+              doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+              doc.setTextColor(16, 24, 40);
+      const kpiTitle = 'KEY PERFORMANCE INDICATORS';
+      doc.text(kpiTitle, marginLeft, currentY);
+      
+      // Add border-bottom: 0.667px solid #99A1AF under the title
+      currentY += 3;
+      doc.setDrawColor(153, 161, 175); // #99A1AF
+      doc.setLineWidth(0.177); // 0.667px in mm
+      doc.line(marginLeft, currentY, pageWidth - marginRight, currentY);
+      currentY += 5;
+      
+      // Calculate box width for 5 KPIs in a single row
+      const kpiSpacing = 8;
+      const totalSpacing = kpiSpacing * 4; // 4 gaps between 5 boxes
+      const kpiBoxWidth = (pageWidth - marginLeft - marginRight - totalSpacing) / 5;
+      const kpiBoxHeight = 15;
+      let kpiX = marginLeft;
+      const kpiY = currentY;
+      
+      // All 5 KPIs in a single row - all labels in all caps
+      addKPIBox('EBOT SCORE', ebotScore > 0 ? `${ebotScore.toFixed(0)}%` : 'N/A', kpiX, kpiY, kpiBoxWidth, kpiBoxHeight);
+      kpiX += kpiBoxWidth + kpiSpacing;
+      
+      addKPIBox('CODING SCORE', codingScore > 0 ? `${codingScore.toFixed(0)}%` : 'N/A', kpiX, kpiY, kpiBoxWidth, kpiBoxHeight);
+      kpiX += kpiBoxWidth + kpiSpacing;
+      
+      addKPIBox('VIOLATIONS', hasViolations ? 'Yes' : 'No', kpiX, kpiY, kpiBoxWidth, kpiBoxHeight);
+      kpiX += kpiBoxWidth + kpiSpacing;
+      
+      addKPIBox('ROUNDS CLEARED', `${roundsCleared}/${totalRounds}`, kpiX, kpiY, kpiBoxWidth, kpiBoxHeight);
+      kpiX += kpiBoxWidth + kpiSpacing;
+      
+      // Calculate overall fit, capped at 100%
+      const overallFit = totalRounds > 0 ? Math.min(100, Math.round((roundsCleared / totalRounds) * 100)) : 0;
+      addKPIBox('OVERALL FIT', `${overallFit}%`, kpiX, kpiY, kpiBoxWidth, kpiBoxHeight);
+      currentY += kpiBoxHeight + 8;
+
+      // ========== 5. FINAL HIRING VERDICT (Complete Section in Container Box) ==========
+      const recommendation = overallFit >= 75 ? 'Hire Recommended' : overallFit >= 50 ? 'Consider' : 'Not Recommended';
+      const fitAssessment = overallFit >= 75 ? 'Excellent' : overallFit >= 50 ? 'Good' : 'Fair';
+      
+      // Main container box dimensions (converting from px to mm: 1px ≈ 0.264583mm)
+      const containerPadding = 24 * 0.264583; // 24px padding
+      const containerGap = 16 * 0.264583; // 16px gap
+      const containerBorderWidth = 4 * 0.264583; // 4px border
+      const containerBorderRadius = 10 * 0.264583; // 10px border radius
+      const containerStartY = currentY;
+      const containerWidth = pageWidth - marginLeft - marginRight;
+      
+      // Estimate container height first (will recalculate after content)
+      let estimatedHeight = 100;
+      
+      // Check if we have enough space on current page
+      if (currentY + estimatedHeight > pageHeight - 20) {
+        // Reduce estimated height to fit on page
+        estimatedHeight = Math.min(estimatedHeight, pageHeight - currentY - 25);
+      }
+      
+      // Draw main container box with green border and light green background (will redraw with correct height later)
+      doc.setFillColor(240, 253, 244); // #F0FDF4
+      doc.setDrawColor(0, 166, 62); // #00A63E
+      doc.setLineWidth(containerBorderWidth);
+      doc.roundedRect(marginLeft, containerStartY, containerWidth, estimatedHeight, containerBorderRadius, containerBorderRadius, 'FD');
+      
+      // Content starts inside container with padding
+      let contentY = containerStartY + containerPadding;
+      const contentX = marginLeft + containerPadding;
+      const contentWidth = containerWidth - (containerPadding * 2);
+      
+      // 1. FINAL HIRING VERDICT Title and Overall Fit Assessment Label (Same line)
+      const titleRowY = contentY;
+                doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12); // 16px ≈ 12pt
+      doc.setTextColor(16, 24, 40); // #101828
+      doc.text('FINAL HIRING VERDICT', contentX, titleRowY);
+      
+      // Overall Fit Assessment label on the right
+      doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+      doc.setTextColor(107, 114, 128);
+      const fitLabelText = 'Overall Fit Assessment';
+      const fitLabelWidth = doc.getTextWidth(fitLabelText);
+      doc.text(fitLabelText, contentX + contentWidth - fitLabelWidth, titleRowY);
+      contentY += 6.35; // Line height 24px = ~6.35mm
+      
+      // 2. Hire Recommended Box and Excellent Box (Side by side on same line with minimal width)
+      const verdictRowY = contentY;
+      const verdictBoxSpacing = 10; // Space between boxes
+      const recBoxHeight = 10; // Approximate height
+      const fitBoxHeight = 10; // Same height
+      
+      // Calculate minimal widths based on text
+                  doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      const recTextWidth = doc.getTextWidth(recommendation);
+      const fitTextWidth = doc.getTextWidth(fitAssessment);
+      const recBoxWidth = recTextWidth + 20; // Text width + padding
+      const fitBoxWidth = fitTextWidth + 20; // Text width + padding
+      
+      // Left: Hire Recommended Box
+      doc.setFillColor(220, 252, 231); // Light green background
+      doc.setDrawColor(34, 197, 94); // Green border
+      doc.setLineWidth(0.5);
+      doc.roundedRect(contentX, verdictRowY, recBoxWidth, recBoxHeight, 2, 2, 'FD');
+      doc.setTextColor(1, 102, 48); // #016630
+      doc.text(recommendation, contentX + (recBoxWidth - recTextWidth) / 2, verdictRowY + recBoxHeight / 2 + 2);
+      
+      // Right: Excellent/Fair box (aligned to right)
+      const fitBoxX = contentX + contentWidth - fitBoxWidth;
+      doc.setFillColor(34, 197, 94); // #00A63E
+      doc.setDrawColor(34, 197, 94);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(fitBoxX, verdictRowY, fitBoxWidth, fitBoxHeight, 2, 2, 'FD');
+      doc.setTextColor(255, 255, 255); // White
+      doc.text(fitAssessment, fitBoxX + (fitBoxWidth - fitTextWidth) / 2, verdictRowY + fitBoxHeight / 2 + 2);
+      contentY = verdictRowY + recBoxHeight + containerGap;
+
+      // 4. AI SYSTEM RECOMMENDATION Box
+      const aiRecTitleY = contentY;
+                    doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9); // 12px ≈ 9pt
+      doc.setTextColor(54, 65, 83); // #364153
+      doc.text('AI SYSTEM RECOMMENDATION:', contentX, aiRecTitleY);
+      contentY += 5; // Space after title
+      
+      let recommendationText = 'Candidate has ';
+      if (roundsCleared === totalRounds) {
+        recommendationText += 'passed all technical rounds with strong coding and UI fundamentals. ';
+      } else if (roundsCleared > 0) {
+        recommendationText += `passed ${roundsCleared} out of ${totalRounds} rounds. `;
+      }
+      
+      if (codingScore > 80) {
+        recommendationText += 'Demonstrated excellent problem-solving abilities and system design thinking. ';
+      }
+      
+      if (avgRating > 8) {
+        recommendationText += 'Communication skills are exceptional and cultural fit is strong. ';
+      }
+      
+      if (recommendation === 'Hire Recommended') {
+        recommendationText += 'Recommended for final HR discussion and offer preparation.';
+            } else {
+        recommendationText += 'Further evaluation recommended.';
+      }
+      
+      // Calculate AI recommendation box height
+                    doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9); // 12px ≈ 9pt
+      const aiRecLines = doc.splitTextToSize(recommendationText, contentWidth - 13.54); // 18px padding each side
+      const aiRecBoxHeight = aiRecLines.length * 5.16 + 4.77; // 19.5px line height + 2px padding
+      const aiRecBoxY = contentY;
+      
+      // Draw AI recommendation box
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(0, 166, 62); // #00A63E border
+      doc.setLineWidth(0.53); // 2px border
+      doc.roundedRect(contentX, aiRecBoxY, contentWidth, aiRecBoxHeight, 1.06, 1.06, 'FD'); // 4px border radius
+      
+      // Add text inside AI recommendation box
+      doc.setTextColor(16, 24, 40); // #101828
+      doc.text(aiRecLines, contentX + 6.77, aiRecBoxY + 4.77);
+      contentY = aiRecBoxY + aiRecBoxHeight + containerGap;
+
+      // 5. KEY STRENGTHS & RISKS / GAPS (Side-by-side)
+      const strengthsBoxSpacing = containerGap;
+      const strengthsBoxWidth = (contentWidth - strengthsBoxSpacing) / 2;
+      const strengthsStartY = contentY;
+      
+      // Collect strengths
+      const strengths: string[] = [];
+      if (codingScore > 80) {
+        strengths.push('Strong technical foundation in React, Node.js, and modern JavaScript');
+      }
+      if (codingScore > 85) {
+        const codingPercent = codingScore.toFixed(0);
+        strengths.push(`Excellent problem-solving demonstrated in coding assessment (${codingPercent}%)`);
+      }
+      if (avgRating > 8) {
+        strengths.push('Great communication and articulation in virtual interview');
+      }
+      if (!hasViolations) {
+        strengths.push('No proctoring violations - high integrity throughout process');
+      }
+      
+      if (strengths.length === 0) {
+        strengths.push('Candidate shows potential for growth');
+      }
+      
+      // Calculate strengths box height based on wrapped text
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      const strengthTextWidth = strengthsBoxWidth - 6.72; // Box width minus padding
+      const strengthIconHeight = 5.3; // Icon height in mm (icon and text are on same line)
+      const gap11px_strength = 11 * 0.264583; // 11px gap in mm
+      const topPadding = 2.5; // Reduced top padding for tighter layout
+      const bottomPadding = 0.18; // 0.667px padding bottom
+      
+      // Calculate total height: top padding + icon (with text on same line) + gap + content + bottom padding
+      const titleSectionHeight = strengthIconHeight; // Icon and text are aligned on same line
+      let contentHeight = 0;
+      strengths.forEach((strength) => {
+        const strengthText = `• ${strength}`;
+        const strengthLines = doc.splitTextToSize(strengthText, strengthTextWidth);
+        contentHeight += strengthLines.length * 4.5;
+      });
+      const strengthsBoxHeight = topPadding + titleSectionHeight + gap11px_strength + contentHeight + bottomPadding;
+      
+      // Left box: Key Strengths
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(123, 241, 168); // #7BF1A8
+      doc.setLineWidth(0.18); // 0.667px
+      doc.roundedRect(contentX, strengthsStartY, strengthsBoxWidth, strengthsBoxHeight, 1.06, 1.06, 'FD'); // 4px radius
+      
+      // Load and add Key Strength SVG icon - align icon and text on same line
+      const keyStrengthIconY = strengthsStartY + topPadding; // Use topPadding for consistent spacing
+      const iconCenterY = keyStrengthIconY + strengthIconHeight / 2; // Center of icon vertically
+      try {
+        const keyStrengthImg = new Image();
+        keyStrengthImg.crossOrigin = 'anonymous';
+        keyStrengthImg.src = 'assets/images-v2/Key Strength.svg';
+        await new Promise<void>((resolve) => {
+          const timeout = setTimeout(() => resolve(), 500);
+          keyStrengthImg.onload = () => {
+            clearTimeout(timeout);
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 20;
+              canvas.height = 20;
+              const ctx = canvas.getContext('2d');
+              if (ctx) {
+                ctx.drawImage(keyStrengthImg, 0, 0, 20, 20);
+                const imgData = canvas.toDataURL('image/png');
+                doc.addImage(imgData, 'PNG', contentX + 3.36, keyStrengthIconY, strengthIconHeight, strengthIconHeight);
+              }
+            } catch (e) {
+              // Continue if image fails
+            }
+            resolve();
+          };
+          keyStrengthImg.onerror = () => {
+            clearTimeout(timeout);
+            resolve();
+          };
+        });
+                } catch (e) {
+        // Continue if image fails
+      }
+      
+      // Key Strengths title - align text baseline with icon center, with proper spacing
+                doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9); // 12px ≈ 9pt
+      doc.setTextColor(0, 130, 54); // #008236
+      const titleY = iconCenterY; // Text baseline aligned with icon center
+      const iconTextSpacing = 1.5; // Reduced spacing between icon and text (in mm)
+      doc.text('Key Strengths', contentX + 3.36 + strengthIconHeight + iconTextSpacing, titleY);
+      // Gap of 11px between title and content
+      // Icon bottom is at keyStrengthIconY + strengthIconHeight, then add 11px gap
+      const iconBottomY = keyStrengthIconY + strengthIconHeight;
+      const gap11px_title = 15 * 0.264583; // Convert 11px to mm
+      let strengthY = iconBottomY + gap11px_title;
+      
+      // Strengths list with proper text wrapping
+                    doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+                    doc.setTextColor(16, 24, 40);
+      strengths.forEach((strength) => {
+        const strengthText = `• ${strength}`;
+        const strengthLines = doc.splitTextToSize(strengthText, strengthTextWidth);
+        doc.text(strengthLines, contentX + 3.36, strengthY);
+        strengthY += strengthLines.length * 4.5;
+      });
+      
+      // Collect risks
+      const risks: string[] = [];
+      if (codingScore < 70 && codingScore > 0) {
+        risks.push('Limited experience with Python and advanced backend systems');
+      }
+      if (overallFit < 75) {
+        risks.push('Some rounds need improvement');
+      }
+      if (risks.length === 0) {
+        risks.push('No significant risks identified');
+      }
+      
+      // Calculate risks box height based on wrapped text
+                    doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      const riskTextWidth = strengthsBoxWidth - 6.72; // Box width minus padding
+      const riskIconHeight = 5.3; // Icon height in mm (icon and text are on same line)
+      const riskGap11px = 11 * 0.264583; // 11px gap in mm
+      const riskTopPadding = 2.5; // Reduced top padding for tighter layout
+      const riskBottomPadding = 0.18; // 0.667px padding bottom
+      
+      // Calculate total height: top padding + icon (with text on same line) + gap + content + bottom padding
+      const riskTitleSectionHeight = riskIconHeight; // Icon and text are aligned on same line
+      let riskContentHeight = 0;
+      risks.forEach((risk) => {
+        const riskText = `• ${risk}`;
+        const riskLines = doc.splitTextToSize(riskText, riskTextWidth);
+        riskContentHeight += riskLines.length * 4.5;
+      });
+      const risksBoxHeight = Math.max(
+        riskTopPadding + riskTitleSectionHeight + riskGap11px + riskContentHeight + riskBottomPadding,
+        strengthsBoxHeight
+      );
+      
+      // Right box: Risks / Gaps
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(255, 184, 106); // #FFB86A
+      doc.setLineWidth(0.18); // 0.667px
+      doc.roundedRect(contentX + strengthsBoxWidth + strengthsBoxSpacing, strengthsStartY, strengthsBoxWidth, risksBoxHeight, 1.06, 1.06, 'FD'); // 4px radius
+      
+      // Load and add Risks SVG icon - align icon and text on same line
+      const risksIconY = strengthsStartY + riskTopPadding; // Use riskTopPadding for consistent spacing
+      const riskIconCenterY = risksIconY + riskIconHeight / 2; // Center of icon vertically
+      try {
+        const risksImg = new Image();
+        risksImg.crossOrigin = 'anonymous';
+        risksImg.src = 'assets/images-v2/Risks.svg';
+        await new Promise<void>((resolve) => {
+          const timeout = setTimeout(() => resolve(), 500);
+          risksImg.onload = () => {
+            clearTimeout(timeout);
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 20;
+              canvas.height = 20;
+              const ctx = canvas.getContext('2d');
+              if (ctx) {
+                ctx.drawImage(risksImg, 0, 0, 20, 20);
+                const imgData = canvas.toDataURL('image/png');
+                doc.addImage(imgData, 'PNG', contentX + strengthsBoxWidth + strengthsBoxSpacing + 3.36, risksIconY, riskIconHeight, riskIconHeight);
+              }
+            } catch (e) {
+              // Continue if image fails
+            }
+            resolve();
+          };
+          risksImg.onerror = () => {
+            clearTimeout(timeout);
+            resolve();
+          };
+        });
+                } catch (e) {
+        // Continue if image fails
+      }
+      
+      // Risks / Gaps title - align text baseline with icon center, with proper spacing
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9); // 12px ≈ 9pt
+      doc.setTextColor(202, 53, 0); // #CA3500
+      const riskTitleY = riskIconCenterY; // Text baseline aligned with icon center
+      const riskIconTextSpacing = 1.5; // Reduced spacing between icon and text (in mm)
+      doc.text('Risks / Gaps', contentX + strengthsBoxWidth + strengthsBoxSpacing + 3.36 + riskIconHeight + riskIconTextSpacing, riskTitleY);
+      // Gap of 11px between title and content
+      // Icon bottom is at risksIconY + riskIconHeight, then add 11px gap
+      const riskIconBottomY = risksIconY + riskIconHeight;
+      const gap11px_risk = 15 * 0.264583; // Convert 11px to mm
+      let riskY = riskIconBottomY + gap11px_risk;
+      
+      // Risks list with proper text wrapping
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(16, 24, 40);
+      risks.forEach((risk) => {
+        const riskText = `• ${risk}`;
+        const riskLines = doc.splitTextToSize(riskText, riskTextWidth);
+        doc.text(riskLines, contentX + strengthsBoxWidth + strengthsBoxSpacing + 3.36, riskY);
+        riskY += riskLines.length * 4.5;
+      });
+      
+      // Calculate final container height - include extra space at bottom (empty area)
+      const contentBottomY = Math.max(strengthsStartY + strengthsBoxHeight, strengthsStartY + risksBoxHeight);
+      const extraBottomSpace = 40; // Extra space for the empty area at bottom (where yellow line is)
+      const finalContentHeight = contentBottomY - containerStartY + containerPadding + extraBottomSpace;
+      
+      // Check if container fits on current page, if not, reduce spacing or adjust
+      const availableSpace = pageHeight - containerStartY - 20; // 20mm margin at bottom
+      let actualContainerHeight = finalContentHeight;
+      if (actualContainerHeight > availableSpace && containerStartY > 50) {
+        // If we're not on first page and container is too tall, reduce it
+        actualContainerHeight = Math.min(actualContainerHeight, availableSpace - 5);
+      }
+      
+      // Extend the container if needed - only fill and border the additional area
+      // Don't redraw the entire container as it will cover the content
+      if (actualContainerHeight > estimatedHeight) {
+        const additionalHeight = actualContainerHeight - estimatedHeight;
+        
+        // Fill the additional bottom area with background color
+        // Start fill slightly above the junction to cover the initial container's bottom border
+        doc.setFillColor(240, 253, 244); // #F0FDF4
+        const fillStartY = containerStartY + estimatedHeight - containerBorderWidth; // Cover the initial bottom border
+        const fillHeight = additionalHeight + containerBorderWidth;
+        doc.rect(marginLeft, fillStartY, containerWidth, fillHeight, 'F');
+        
+        // Draw border for the extended area - bottom border and vertical extensions
+        // Start vertical borders from above the rounded corner to ensure seamless connection
+        doc.setDrawColor(0, 166, 62); // #00A63E
+        doc.setLineWidth(containerBorderWidth);
+        // Draw the new bottom border
+        doc.line(marginLeft, containerStartY + actualContainerHeight, marginLeft + containerWidth, containerStartY + actualContainerHeight);
+        // Draw right border extension - start from above the rounded corner for seamless connection
+        // The rounded corner starts at estimatedHeight - borderRadius, so start the line from there
+        const verticalStartY = containerStartY + estimatedHeight - containerBorderRadius;
+        doc.line(marginLeft + containerWidth, verticalStartY, marginLeft + containerWidth, containerStartY + actualContainerHeight);
+        // Draw left border extension - start from above the rounded corner for seamless connection
+        doc.line(marginLeft, verticalStartY, marginLeft, containerStartY + actualContainerHeight);
+      }
+      
+      currentY = containerStartY + actualContainerHeight + 10;
+
+      // ========== FOOTER ==========
+      const footerY = pageHeight - 15;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(107, 114, 128);
+      doc.text('Generated by Hiperbrain AI Hiring Platform | Confidential - For Internal Use Only', marginLeft, footerY);
+      doc.text('© 2026 Hiperbrain. All rights reserved.', pageWidth - marginRight - doc.getTextWidth('© 2026 Hiperbrain. All rights reserved.'), footerY + 4);
 
       // Return PDF as base64 string
-      const pdfBase64 = doc.output('datauristring').split(',')[1]; // Remove data:application/pdf;base64, prefix
+      const pdfBase64 = doc.output('datauristring').split(',')[1];
       return pdfBase64;
     } catch (error: any) {
       throw error;
