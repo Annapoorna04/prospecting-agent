@@ -3896,10 +3896,14 @@ export class PostJobComponent implements OnInit {
           }, 500);
         }
         if (jobData.requiredSkills && jobData.requiredSkills.length > 0) {
-          this.mapSkillsToForm(jobData.requiredSkills, 'required');
+          this.mapSkillsToForm(jobData.requiredSkills, 'required').catch(error => {
+            console.error('Error mapping required skills:', error);
+          });
         }
         if (jobData.desiredSkills && jobData.desiredSkills.length > 0) {
-          this.mapSkillsToForm(jobData.desiredSkills, 'desired');
+          this.mapSkillsToForm(jobData.desiredSkills, 'desired').catch(error => {
+            console.error('Error mapping desired skills:', error);
+          });
         }
         if (jobData.jobPostLocations && jobData.jobPostLocations.length > 0) {
           setTimeout(() => {
@@ -3912,12 +3916,15 @@ export class PostJobComponent implements OnInit {
       }
     });
   }
-  private mapSkillsToForm(skills: any[], type: 'required' | 'desired'): void {
+  private async mapSkillsToForm(skills: any[], type: 'required' | 'desired'): Promise<void> {
     if (!skills || skills.length === 0) {
       return;
     }
+    const skillsToCreate: any[] = [];
+    const processedSkills: any[] = [];
+    
     skills.forEach(skill => {
-      if (skill.skillID && skill.skillName) {
+      if (skill.skillID && skill.skillID > 0 && skill.skillName) {
         const existingSkill = this.skillOptions.find((s: any) => s.skillID === skill.skillID);
         if (!existingSkill) {
           this.skillOptions.push({
@@ -3925,19 +3932,151 @@ export class PostJobComponent implements OnInit {
             skillName: skill.skillName
           });
         }
+        processedSkills.push({
+          skillID: skill.skillID,
+          skillName: skill.skillName,
+          experience: skill.yearsOfExperience || 0
+        });
+      }
+      else if (skill.skillName && (!skill.skillID || skill.skillID === null || skill.skillID === 0)) {
+        const existingSkillByName = this.skillOptions.find((s: any) => 
+          s.skillName?.toLowerCase().trim() === skill.skillName.toLowerCase().trim()
+        );
+        
+        if (existingSkillByName && existingSkillByName.skillID > 0) {
+          processedSkills.push({
+            skillID: existingSkillByName.skillID,
+            skillName: existingSkillByName.skillName,
+            experience: skill.yearsOfExperience || 0
+          });
+        } else if (!existingSkillByName) {
+          skillsToCreate.push({
+            skillName: skill.skillName.trim(),
+            experience: skill.yearsOfExperience || 0
+          });
+        }
       }
     });
-    const skillsForMapping = skills.map(skill => ({
-      skillID: skill.skillID || 0,
-      skillName: skill.skillName || '',
-      experience: skill.yearsOfExperience || 0
-    }));
-    const skillRows = this.mapISkillsToSkillRows(skillsForMapping);
+    
+    if (skillsToCreate.length > 0) {
+      this.loadingService.showLoading();
+      const createSkillPromises = skillsToCreate.map(async (skillData) => {
+        try {
+          const payload = {
+            skillName: skillData.skillName,
+            skillCategoryID: 0,
+            createdBy: this.loginData?.email || 'system',
+          };
+          
+          return new Promise<{ skillID: number; skillName: string; experience: number }>((resolve, reject) => {
+            this.jobPostService.getAddSkill(payload).subscribe({
+              next: (response: any) => {
+                if (response?.success) {
+                  this.commonService.getSkills(skillData.skillName).subscribe({
+                    next: (skillsResponse: any) => {
+                      const updatedSkills = skillsResponse?.data || [];
+                      const matchedSkill = updatedSkills.find(
+                        (e: any) => e?.skillName?.trim().toLowerCase() === skillData.skillName.toLowerCase()
+                      );
+                      
+                      if (matchedSkill && matchedSkill.skillID) {
+                        if (!this.skillOptions.find((s: any) => s.skillID === matchedSkill.skillID)) {
+                          this.skillOptions.push({
+                            skillID: matchedSkill.skillID,
+                            skillName: matchedSkill.skillName
+                          });
+                        }
+                        resolve({
+                          skillID: matchedSkill.skillID,
+                          skillName: matchedSkill.skillName,
+                          experience: skillData.experience
+                        });
+                      } else {  
+                        const tempSkill = {
+                          skillID: response.data?.skillID || 0,
+                          skillName: skillData.skillName,
+                          experience: skillData.experience
+                        };
+                        if (!this.skillOptions.find((s: any) => s.skillName?.toLowerCase() === skillData.skillName.toLowerCase())) {
+                          this.skillOptions.push({
+                            skillID: tempSkill.skillID,
+                            skillName: tempSkill.skillName
+                          });
+                        }
+                        resolve(tempSkill);
+                      }
+                    },
+                    error: () => {
+                      const tempSkill = {
+                        skillID: response.data?.skillID || 0,
+                        skillName: skillData.skillName,
+                        experience: skillData.experience
+                      };
+                      if (!this.skillOptions.find((s: any) => s.skillName?.toLowerCase() === skillData.skillName.toLowerCase())) {
+                        this.skillOptions.push({
+                          skillID: tempSkill.skillID,
+                          skillName: tempSkill.skillName
+                        });
+                      }
+                      resolve(tempSkill);
+                    }
+                  });
+                } else {
+                  reject(new Error('Failed to create skill'));
+                }
+              },
+              error: (error) => {
+                console.error('Error creating skill:', error);
+                reject(error);
+              }
+            });
+          });
+        } catch (error) {
+          console.error('Error in createSkillPromise:', error);
+          return {
+            skillID: 0,
+            skillName: skillData.skillName,
+            experience: skillData.experience
+          };
+        }
+      });
+      
+      try {
+        const createdSkills = await Promise.all(createSkillPromises);
+        processedSkills.push(...createdSkills);
+        this.commonService.getMasterData().subscribe({
+          next: (masterData: any) => {
+            this.store.dispatch(loadMasterDataAction({ masterData }));
+            this.masterData = masterData;
+            if (masterData?.skills) {
+              masterData.skills.forEach((skill: any) => {
+                if (!this.skillOptions.find((s: any) => s.skillID === skill.skillID)) {
+                  this.skillOptions.push({
+                    skillID: skill.skillID,
+                    skillName: skill.skillName
+                  });
+                }
+              });
+            }
+          },
+          error: (error) => {
+            console.error('Error refreshing master data:', error);
+          }
+        });
+      } catch (error) {
+        console.error('Error creating some skills:', error);
+      } finally {
+        this.loadingService.hideLoading();
+      }
+    }
+    
+    const skillRows = this.mapISkillsToSkillRows(processedSkills);
     if (type === 'required') {
       this.reqSkillSelectionList = skillRows;
     } else {
       this.desSkillSelectionList = skillRows;
     }
+    this.checkDuplicateSkills();
   }
   private mapLocationsToForm(locations: any[]): void {
     if (locations && locations.length > 0) {
@@ -6040,14 +6179,26 @@ export class PostJobComponent implements OnInit {
       return [];
     }
     return skillRows
-      .filter(row => row && row.skillID !== null)
+      .filter(row => {
+        if (!row) return false;
+        if (row.skillID !== null) {
+          if (typeof row.skillID === 'object' && (row.skillID as any)?.skillName) {
+            return true; 
+          }
+          return true;
+        }
+        return false;
+      })
       .map(row => {
         const skillID = typeof row.skillID === 'number' ? row.skillID : (row.skillID as any)?.skillID;
         const skillNameFromRow = typeof row.skillID === 'object' ? (row.skillID as any)?.skillName : null;
         const skillObj = masterData.find((s: any) => s.skillID === skillID);
+        
+        const skillName = skillNameFromRow || (skillObj ? skillObj.skillName : '');
+        
         return {
-          skillID: skillID,
-          skillName: skillNameFromRow || (skillObj ? skillObj.skillName : ''),
+          skillID: skillID || 0,
+          skillName: skillName || '',
           experience: (row.years?.value || 0) * 12 + (row.months?.value || 0),
         };
       });
@@ -6057,9 +6208,16 @@ export class PostJobComponent implements OnInit {
       const years = Math.floor((s.experience || 0) / 12);
       const months = (s.experience || 0) % 12;
       const skillID = typeof s.skillID === 'number' && s.skillID > 0 ? s.skillID : null;
-      const skillIDValue = skillID && s.skillName
-        ? { skillID: skillID, skillName: s.skillName }
-        : skillID;
+      
+      let skillIDValue: any;
+      if (skillID && s.skillName) {
+        skillIDValue = { skillID: skillID, skillName: s.skillName };
+      } else if (!skillID && s.skillName) {
+        skillIDValue = { skillID: 0, skillName: s.skillName };
+      } else {
+        skillIDValue = skillID;
+      }
+      
       return {
         skillID: skillIDValue,
         years: { label: years.toString(), value: years },
@@ -6771,42 +6929,62 @@ export class PostJobComponent implements OnInit {
       }));
   }
   checkDuplicateSkills() {
-    const skillOccurrences: Record<number, { list: 'req' | 'des', idx: number, selectionOrder: number }[]> = {};
-    this.reqSkillSelectionList.forEach((row, idx) => {
-      const id = typeof row.skillID === 'object' ? row.skillID?.skillID ?? null : row.skillID ?? null;
-      if (id != null && row.selectionOrder !== undefined) {
-        if (!skillOccurrences[ id ]) skillOccurrences[ id ] = [];
-        skillOccurrences[ id ].push({
-          list: 'req',
-          idx,
-          selectionOrder: row.selectionOrder
-        });
-      }
-    });
-    this.desSkillSelectionList.forEach((row, idx) => {
-      const id = typeof row.skillID === 'object' ? row.skillID?.skillID ?? null : row.skillID ?? null;
-      if (id != null && row.selectionOrder !== undefined) {
-        if (!skillOccurrences[ id ]) skillOccurrences[ id ] = [];
-        skillOccurrences[ id ].push({
-          list: 'des',
-          idx,
-          selectionOrder: row.selectionOrder
-        });
-      }
-    });
+    // Reset all duplicate flags
     this.reqSkillSelectionList.forEach(row => row.isDuplicate = false);
     this.desSkillSelectionList.forEach(row => row.isDuplicate = false);
-    Object.entries(skillOccurrences).forEach(([ id, occurrences ]) => {
-      if (occurrences.length > 1) {
-        occurrences.sort((a, b) => a.selectionOrder - b.selectionOrder);
-        occurrences.slice(1).forEach(occurrence => {
-          if (occurrence.list === 'req') {
-            this.reqSkillSelectionList[ occurrence.idx ].isDuplicate = true;
-          } else {
-            this.desSkillSelectionList[ occurrence.idx ].isDuplicate = true;
-          }
-        });
-      }
+    
+    this.reqSkillSelectionList.forEach((skill, index) => {
+      const currentSkillID = typeof skill.skillID === 'object' ? skill.skillID?.skillID ?? null : skill.skillID ?? null;
+      const currentSkillName = typeof skill.skillID === 'object' ? skill.skillID?.skillName ?? '' : 
+        (this.skillOptions.find((s: any) => s.skillID === currentSkillID)?.skillName || '');
+      const isDuplicate = this.reqSkillSelectionList.some((otherSkill, otherIndex) => {
+        if (index === otherIndex) return false;
+        
+        const otherSkillID = typeof otherSkill.skillID === 'object' ? otherSkill.skillID?.skillID ?? null : otherSkill.skillID ?? null;
+        const otherSkillName = typeof otherSkill.skillID === 'object' ? otherSkill.skillID?.skillName ?? '' : 
+          (this.skillOptions.find((s: any) => s.skillID === otherSkillID)?.skillName || '');
+        if (currentSkillID && currentSkillID > 0 && otherSkillID && otherSkillID > 0) {
+          return currentSkillID === otherSkillID;
+        }
+        if ((currentSkillID && currentSkillID > 0) || (otherSkillID && otherSkillID > 0)) {
+          return false;
+        }
+        if ((!currentSkillID || currentSkillID === 0) && (!otherSkillID || otherSkillID === 0)) {
+          return currentSkillName && otherSkillName && 
+                 currentSkillName.toLowerCase().trim() === otherSkillName.toLowerCase().trim();
+        }
+        
+        return false;
+      });
+      
+      skill.isDuplicate = isDuplicate;
+    });
+    this.desSkillSelectionList.forEach((skill, index) => {
+      const currentSkillID = typeof skill.skillID === 'object' ? skill.skillID?.skillID ?? null : skill.skillID ?? null;
+      const currentSkillName = typeof skill.skillID === 'object' ? skill.skillID?.skillName ?? '' : 
+        (this.skillOptions.find((s: any) => s.skillID === currentSkillID)?.skillName || ''); 
+      const isDuplicate = this.desSkillSelectionList.some((otherSkill, otherIndex) => {
+        if (index === otherIndex) return false;
+        
+        const otherSkillID = typeof otherSkill.skillID === 'object' ? otherSkill.skillID?.skillID ?? null : otherSkill.skillID ?? null;
+        const otherSkillName = typeof otherSkill.skillID === 'object' ? otherSkill.skillID?.skillName ?? '' : 
+          (this.skillOptions.find((s: any) => s.skillID === otherSkillID)?.skillName || '');
+        
+        if (currentSkillID && currentSkillID > 0 && otherSkillID && otherSkillID > 0) {
+          return currentSkillID === otherSkillID;
+        }
+        if ((currentSkillID && currentSkillID > 0) || (otherSkillID && otherSkillID > 0)) {
+          return false;
+        }
+        if ((!currentSkillID || currentSkillID === 0) && (!otherSkillID || otherSkillID === 0)) {
+          return currentSkillName && otherSkillName && 
+                 currentSkillName.toLowerCase().trim() === otherSkillName.toLowerCase().trim();
+        }
+        
+        return false;
+      });
+      
+      skill.isDuplicate = isDuplicate;
     });
   }
   onLocationChange($event: any) {
