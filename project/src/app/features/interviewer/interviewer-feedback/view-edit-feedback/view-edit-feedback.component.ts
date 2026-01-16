@@ -1112,6 +1112,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
           interviewScheduleID: [ this.localStorageInterviewData.interviewScheduleID || this.interviewId || null ],
           token: [ this.token || '' ]
         });
+        this.improvementsCharCount = this.feedForm.get('backgroundExperience')?.value?.length || 0;
       }
 
       setTimeout(() => {
@@ -1613,12 +1614,22 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getCharCountDisplay(fieldName: string): string {
-    const count = fieldName === 'backgroundExperience' ? this.backgroundExperienceCharCount : this.improvementsCharCount;
+    let count: number;
+    if (fieldName === 'backgroundExperience') {
+      count = this.userType.toLowerCase() === 'candidate' ? this.improvementsCharCount : this.backgroundExperienceCharCount;
+    } else {
+      count = this.improvementsCharCount;
+    }
     return `${count} / ${this.MIN_CHAR_COUNT} Word limit`;
   }
 
   getCharCountColor(fieldName: string): string {
-    const count = fieldName === 'backgroundExperience' ? this.backgroundExperienceCharCount : this.improvementsCharCount;
+    let count: number;
+    if (fieldName === 'backgroundExperience') {
+      count = this.userType.toLowerCase() === 'candidate' ? this.improvementsCharCount : this.backgroundExperienceCharCount;
+    } else {
+      count = this.improvementsCharCount;
+    }
 
     if (count === 0) {
       return '#797979';
