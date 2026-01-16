@@ -530,15 +530,24 @@ export class PostJobService {
     });
   }
 
-  getSkillsPayload(reqSkillSelectionList: ISkill[], isRequired: boolean): IJobPostSkill[] {
+  getSkillsPayload(reqSkillSelectionList: ISkill[], isRequired: boolean): any[] {
     return reqSkillSelectionList.map(skill => {
-      return {
+      const skillID = skill.skillID || 0;
+      const skillName = skill.skillName || '';
+      const payload: any = {
         jobSkillID: 0,
         jobPostID: 0,
-        skillID: skill.skillID,
+        skillID: skillID > 0 ? skillID : 0,
         yearsOfExperience: skill.experience,
         isRequired
-      } as IJobPostSkill
+      };
+      if (!skillID || skillID === 0) {
+        payload.skillName = skillName;
+      } else if (skillName) {
+        payload.skillName = skillName;
+      }
+      
+      return payload;
     });
   }
 
@@ -1060,21 +1069,42 @@ export class PostJobService {
 
   /**
    * Maps skills array to form data format
+   * Handles both string arrays and object arrays with experience
    */
-  private mapSkillsToFormData(skills: string[], masterData: any, experienceInMonths: number = 0): any[] {
+  private mapSkillsToFormData(skills: string[] | any[], masterData: any, experienceInMonths: number = 0): any[] {
     if (!skills || !Array.isArray(skills)) return [];
     
-    return skills.map(skillName => {
+    return skills.map(skill => {
+      // Handle both string and object formats
+      let skillName: string;
+      let skillExperience: number = experienceInMonths;
+      
+      if (typeof skill === 'string') {
+        skillName = skill;
+      } else if (skill && typeof skill === 'object') {
+        skillName = skill.skillName || skill.skill || '';
+        // If skill has individual experience, use it; otherwise use default
+        skillExperience = skill.yearsOfExperience || skill.experience || skillExperience;
+        // Convert years to months if needed
+        if (skillExperience > 0 && skillExperience < 50) {
+          skillExperience = skillExperience * 12;
+        }
+      } else {
+        return null;
+      }
+      
+      if (!skillName) return null;
+      
       // Find matching skill in master data using 50% similarity
       const matchedSkill = this.findMatchingSkill(skillName, masterData?.skills);
       
       return {
         skillID: matchedSkill ? matchedSkill.skillID : null,
         skillName: skillName,
-        yearsOfExperience: experienceInMonths, // Use experience from API response
+        yearsOfExperience: skillExperience, // Use experience from skill or default
         isRequired: true
       };
-    }).filter(skill => skill.skillID !== null); // Only include skills that were matched
+    }).filter(skill => skill !== null); // Include all skills, even if they don't have a match (new skills)
   }
 
   /**
