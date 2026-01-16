@@ -193,6 +193,24 @@ export class MediaPipeService {
         await this.ensureMediaPipeModelsLoaded();
         console.log('✅ MediaPipe models available on window object');
         
+        // CRITICAL: Verify packed assets file exists before initialization
+        // This file is essential - MediaPipe's WASM unpacks it to populate VFS with .tflite files
+        const packedAssetsPath = `${this.getBaseAssetPath()}face_mesh_solution_packed_assets.data`;
+        console.log('🔍 Verifying packed assets file exists:', packedAssetsPath);
+        try {
+          const response = await fetch(packedAssetsPath, { method: 'HEAD' });
+          if (response.ok) {
+            console.log(`✅ Packed assets file verified: ${packedAssetsPath} (${response.status})`);
+          } else {
+            console.error(`❌ Packed assets file not found: ${packedAssetsPath} (${response.status} ${response.statusText})`);
+            console.error('💡 This will cause MediaPipe to fail with "Failed to read file" errors');
+            console.error('💡 Ensure face_mesh_solution_packed_assets.data exists in assets directory');
+          }
+        } catch (error) {
+          console.error(`❌ Error verifying packed assets file: ${packedAssetsPath}`, error);
+          console.error('💡 This may cause MediaPipe initialization to fail');
+        }
+        
         (window as any).Module.arguments = (window as any).Module.arguments || [];
         (window as any).arguments_ = (window as any).arguments_ || [];
 
@@ -281,10 +299,24 @@ export class MediaPipeService {
             xhr.open = function(method: string, url: string | URL, ...args: any[]) {
               requestUrl = typeof url === 'string' ? url : url.toString();
               
-              // Log MediaPipe asset requests for debugging (especially in DEV)
+              // CRITICAL: Intercept MediaPipe asset requests and ensure they use correct paths
+              // MediaPipe's WASM module loads files via XHR, and we need to ensure paths are correct
               if (requestUrl.includes('.tflite') || requestUrl.includes('.wasm') || 
-                  requestUrl.includes('mediapipe') || requestUrl.includes('face_mesh')) {
-                console.log(`MediaPipe XHR request: ${method} ${requestUrl}`);
+                  requestUrl.includes('mediapipe') || requestUrl.includes('face_mesh') ||
+                  requestUrl.includes('packed_assets') || requestUrl.includes('.data')) {
+                console.log(`🔍 MediaPipe XHR request: ${method} ${requestUrl}`);
+                
+                // If the URL doesn't start with /assets/ and contains mediapipe paths,
+                // we may need to resolve it using locateFile
+                if (!requestUrl.startsWith('/') && !requestUrl.startsWith('http')) {
+                  // This might be a relative path that needs resolution
+                  const resolvedUrl = serviceInstance.getAssetPath(requestUrl);
+                  if (resolvedUrl !== requestUrl) {
+                    console.log(`🔧 Resolving XHR URL: "${requestUrl}" -> "${resolvedUrl}"`);
+                    requestUrl = resolvedUrl;
+                    url = resolvedUrl;
+                  }
+                }
               }
               
               return originalOpen.apply(this, [method, url, ...args] as any);
@@ -303,6 +335,18 @@ export class MediaPipeService {
                   event: event
                 });
                 console.error(`💡 Check if file exists at: ${requestUrl}`);
+                
+                // CRITICAL: Packed assets file failure is fatal
+                if (requestUrl.includes('packed_assets') || requestUrl.includes('.data')) {
+                  console.error('❌ CRITICAL: Packed assets file failed to load!');
+                  console.error('   This is the ROOT CAUSE of MediaPipe failures');
+                  console.error('   MediaPipe needs this file to unpack .tflite models into VFS');
+                  console.error('   Expected file:', requestUrl);
+                  console.error('   Base path:', serviceInstance.getBaseAssetPath());
+                  console.error('   Full URL:', new URL(requestUrl, window.location.href).href);
+                  console.error('   Action: Verify file exists in assets directory and is accessible');
+                }
+                
                 if (originalOnError) {
                   originalOnError.call(this, event);
                 }
@@ -311,8 +355,23 @@ export class MediaPipeService {
               xhr.onload = function(event) {
                 if (xhr.status >= 200 && xhr.status < 300) {
                   console.log(`✅ MediaPipe XHR loaded successfully: ${requestUrl} (${xhr.status})`);
+                  
+                  // CRITICAL: Log packed assets file load - this is essential for MediaPipe to work
+                  if (requestUrl.includes('packed_assets') || requestUrl.includes('.data')) {
+                    console.log('🎯 CRITICAL: Packed assets file loaded successfully!');
+                    console.log('   This file contains all .tflite models that MediaPipe needs');
+                    console.log('   File size:', xhr.response ? `${(xhr.response as ArrayBuffer).byteLength} bytes` : 'unknown');
+                  }
                 } else {
                   console.warn(`⚠️ MediaPipe XHR loaded with non-2xx status: ${requestUrl} (${xhr.status} ${xhr.statusText})`);
+                  
+                  // CRITICAL: Packed assets file failure is fatal
+                  if (requestUrl.includes('packed_assets') || requestUrl.includes('.data')) {
+                    console.error('❌ CRITICAL: Packed assets file failed to load!');
+                    console.error('   This will cause MediaPipe to fail with "Failed to read file" errors');
+                    console.error('   Expected file:', requestUrl);
+                    console.error('   Check Network tab to see if file exists at this path');
+                  }
                 }
                 if (originalOnLoad) {
                   originalOnLoad.call(this, event);
@@ -422,32 +481,40 @@ export class MediaPipeService {
         const locateFileCallback = function(file: string): string {
           try {
             if (!file || typeof file !== 'string') {
-              console.warn('MediaPipe locateFile called with invalid file parameter:', file);
+              console.warn('🔍 MediaPipe locateFile called with invalid file parameter:', file);
               return serviceInstance.getBaseAssetPath();
             }
             
-            // First, try using the service's getAssetPath method which handles path extraction
-            // This method properly handles base href and path mapping
-            if (serviceInstance && typeof serviceInstance.getAssetPath === 'function') {
-              try {
-                const result = serviceInstance.getAssetPath(file);
-                if (result && typeof result === 'string' && result.trim()) {
-                  return result;
-                }
-              } catch (serviceError) {
-                console.warn('Error in getAssetPath, falling back to direct path resolution:', serviceError);
-              }
+            const basePath = serviceInstance.getBaseAssetPath();
+            
+            // CRITICAL: Handle packed assets file - this is loaded by MediaPipe's WASM module
+            // and contains all the .tflite files that get unpacked into VFS
+            if (file.includes('packed_assets') || file.includes('.data')) {
+              const resolvedPath = `${basePath}face_mesh_solution_packed_assets.data`;
+              console.log(`🔍 MediaPipe locateFile (packed assets): "${file}" -> "${resolvedPath}"`);
+              return resolvedPath;
+            }
+            
+            // Handle .wasm files
+            if (file.includes('.wasm')) {
+              // Extract just the filename
+              const fileName = file.includes('/') ? file.split('/').pop() : file;
+              const resolvedPath = `${basePath}${fileName}`;
+              console.log(`🔍 MediaPipe locateFile (.wasm): "${file}" -> "${resolvedPath}"`);
+              return resolvedPath;
             }
             
             // If already a full path starting with /assets or containing mediapipe, return as-is
             // (but ensure it uses the correct base path)
             if (file.startsWith('/assets/mediapipe/') || file.includes('/assets/mediapipe/')) {
               // Still need to check if base href adjustment is needed
-              const basePath = serviceInstance.getBaseAssetPath();
               if (file.startsWith('/assets/')) {
                 // Replace /assets/ with the base path
-                return file.replace('/assets/', basePath.replace('/face_mesh/', '/'));
+                const adjustedPath = file.replace('/assets/', basePath.replace('/face_mesh/', '/'));
+                console.log(`🔍 MediaPipe locateFile (full path): "${file}" -> "${adjustedPath}"`);
+                return adjustedPath;
               }
+              console.log(`🔍 MediaPipe locateFile (mediapipe path): "${file}" -> "${file}"`);
               return file;
             }
             
@@ -466,25 +533,26 @@ export class MediaPipeService {
             fileName = fileName.startsWith('/') ? fileName.substring(1) : fileName;
             
             // Build the full asset path using the service's base path method
-            const basePath = serviceInstance.getBaseAssetPath();
             const resolvedPath = `${basePath}${fileName}`;
             
-            // Log path resolution for debugging (especially useful in DEV)
-            if (file !== fileName || !file.startsWith('/assets/')) {
-              console.log(`🔍 MediaPipe locateFile: "${file}" -> "${resolvedPath}"`);
-            }
+            // Log ALL path resolutions for debugging (especially useful in DEV)
+            console.log(`🔍 MediaPipe locateFile: "${file}" -> "${resolvedPath}"`);
             
             return resolvedPath;
           } catch (error) {
-            console.error('Error in locateFile callback:', error, 'for file:', file);
+            console.error('❌ Error in locateFile callback:', error, 'for file:', file);
             // Fallback: try to extract filename and build path
             try {
               const parts = (file || '').split('/');
               const fileName = parts[parts.length - 1] || file || '';
               const basePath = serviceInstance.getBaseAssetPath();
-              return fileName ? `${basePath}${fileName}` : basePath;
+              const fallbackPath = fileName ? `${basePath}${fileName}` : basePath;
+              console.log(`🔍 MediaPipe locateFile (fallback): "${file}" -> "${fallbackPath}"`);
+              return fallbackPath;
             } catch {
-              return serviceInstance.getBaseAssetPath();
+              const basePath = serviceInstance.getBaseAssetPath();
+              console.log(`🔍 MediaPipe locateFile (error fallback): "${file}" -> "${basePath}"`);
+              return basePath;
             }
           }
         };
@@ -499,21 +567,46 @@ export class MediaPipeService {
         (window as any).Module.arguments = (window as any).Module.arguments || [];
         (window as any).arguments_ = (window as any).arguments_ || [];
         
-        // CRITICAL: Set locateFile on Module object as well
-        // MediaPipe's WASM module uses Module.locateFile to find .wasm and .tflite files
-        if (!(window as any).Module.locateFile) {
-          (window as any).Module.locateFile = locateFileCallback;
-          console.log('✅ Module.locateFile configured');
-        } else {
-          console.log('⚠️ Module.locateFile already set, keeping existing');
+        // CRITICAL: Set locateFile on Module object BEFORE FaceMesh initialization
+        // MediaPipe's WASM module uses Module.locateFile to find ALL files including:
+        // - .wasm files
+        // - .tflite files  
+        // - packed assets files (face_mesh_solution_packed_assets.data)
+        // This MUST be set before creating FaceMesh instance
+        console.log('🔧 Setting Module.locateFile before FaceMesh initialization...');
+        const existingLocateFile = (window as any).Module.locateFile;
+        if (existingLocateFile) {
+          console.log('⚠️ Module.locateFile was already set, replacing with our callback');
+          console.log('   Previous locateFile:', typeof existingLocateFile);
         }
+        (window as any).Module.locateFile = locateFileCallback;
+        console.log('✅ Module.locateFile configured');
+        console.log('📋 Module.locateFile type:', typeof (window as any).Module.locateFile);
 
+        // Verify Module.locateFile is set correctly BEFORE creating FaceMesh
+        console.log('🔍 Verifying Module.locateFile before FaceMesh creation...');
+        if ((window as any).Module.locateFile === locateFileCallback) {
+          console.log('✅ Module.locateFile is correctly set');
+        } else {
+          console.error('❌ Module.locateFile is NOT set correctly!');
+          console.error('   Expected:', typeof locateFileCallback);
+          console.error('   Actual:', typeof (window as any).Module.locateFile);
+          // Force set it again
+          (window as any).Module.locateFile = locateFileCallback;
+          console.log('🔧 Force-set Module.locateFile');
+        }
+        
         console.log('🔨 Creating FaceMesh instance...');
         console.log('📋 FaceMesh options:', {
           maxNumFaces: options?.maxNumFaces ?? MEDIAPIPE_CONFIG.DETECTION.MAX_NUM_FACES,
           refineLandmarks: options?.refineLandmarks ?? MEDIAPIPE_CONFIG.DETECTION.REFINE_LANDMARKS,
           minDetectionConfidence: options?.minDetectionConfidence ?? MEDIAPIPE_CONFIG.DETECTION.MIN_DETECTION_CONFIDENCE,
           minTrackingConfidence: options?.minTrackingConfidence ?? MEDIAPIPE_CONFIG.DETECTION.MIN_TRACKING_CONFIDENCE
+        });
+        console.log('📋 FaceMesh constructor config:', {
+          hasLocateFile: typeof locateFileCallback === 'function',
+          ModuleLocateFile: typeof (window as any).Module.locateFile,
+          ModuleLocateFileMatches: (window as any).Module.locateFile === locateFileCallback
         });
 
         let faceMesh: FaceMesh;
@@ -522,6 +615,14 @@ export class MediaPipeService {
             locateFile: locateFileCallback
           });
           console.log('✅ FaceMesh instance created');
+          
+          // After FaceMesh creation, verify Module.locateFile is still set
+          if ((window as any).Module && (window as any).Module.locateFile) {
+            console.log('✅ Module.locateFile still set after FaceMesh creation');
+          } else {
+            console.warn('⚠️ Module.locateFile was removed after FaceMesh creation, resetting...');
+            (window as any).Module.locateFile = locateFileCallback;
+          }
         } catch (initError: any) {
           if (initError && (initError.message?.includes('Module.arguments') || 
               initError.message?.includes('arguments_') ||
