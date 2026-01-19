@@ -78,7 +78,7 @@
 
                 <p class="renewal-info">
                     <span class="renewal-title">Automatic annual renewal-</span> Your subscription will automatically
-                    renew every year. You'll be charged ${{formatNumber(calculateTotal())}} on renewal date.
+                    renew every {{planType == 'monthly' ? 'month' : 'year'}}. You'll be charged ${{formatNumber(calculateTotal())}} on renewal date.
                 </p>
 
                 <p class="cancel-info">
