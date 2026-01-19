@@ -22,7 +22,10 @@
               </div>
               <div
                 *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
-                class="text-danger" style="font-size: 12px;">Please enter your first name.</div>
+                class="text-danger" style="font-size: 12px;">
+                <span *ngIf="signupForm.get('firstName')?.errors?.['required']">Please enter your first name.</span>
+                <span *ngIf="signupForm.get('firstName')?.errors?.['minlength']">First name must be at least 3 characters long.</span>
+              </div>
             </div>
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
@@ -34,7 +37,10 @@
               </div>
               <div
                 *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
-                class="text-danger" style="font-size: 12px;">Please enter your last name.</div>
+                class="text-danger" style="font-size: 12px;">
+                <span *ngIf="signupForm.get('lastName')?.errors?.['required']">Please enter your last name.</span>
+                <span *ngIf="signupForm.get('lastName')?.errors?.['minlength']">Last name must be at least 3 characters long.</span>
+              </div>
             </div>
             <div class="col-md-12">
               <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
@@ -151,7 +157,10 @@
               </div>
               <div
                 *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
-                class="text-danger" style="font-size: 12px;">Please enter your first name.</div>
+                class="text-danger" style="font-size: 12px;">
+                <span *ngIf="signupForm.get('firstName')?.errors?.['required']">Please enter your first name.</span>
+                <span *ngIf="signupForm.get('firstName')?.errors?.['minlength']">First name must be at least 3 characters long.</span>
+              </div>
             </div>
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
@@ -163,7 +172,10 @@
               </div>
               <div
                 *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
-                class="text-danger" style="font-size: 12px;">Please enter your last name.</div>
+                class="text-danger" style="font-size: 12px;">
+                <span *ngIf="signupForm.get('lastName')?.errors?.['required']">Please enter your last name.</span>
+                <span *ngIf="signupForm.get('lastName')?.errors?.['minlength']">Last name must be at least 3 characters long.</span>
+              </div>
             </div>
             <div class="col-md-12">
               <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
