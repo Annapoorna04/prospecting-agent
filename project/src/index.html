@@ -18,11 +18,214 @@
 </head>
 
 <body class="mat-typography">
+  <div id="google_translate_widget" class="google-translate">
+    <div id="google_translate_custom" class="google-translate-custom notranslate" translate="no" lang="en"></div>
+    <div id="google_translate_element"></div>
+  </div>
   <app-root></app-root>
   <script src="https://code.jquery.com/jquery-3.3.1.js" integrity="sha256-2Kok7MbOyxpgUVvAk/HJ2jigOSYS2auK4Pfzbm7uH60="
     crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/3.3.4/jquery.inputmask.bundle.min.js"></script>
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          includedLanguages: 'en,ar,es,fr',
+          autoDisplay: false
+        },
+        'google_translate_element'
+      );
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <script>
+    (function () {
+      var dragTarget = null;
+      var startX = 0;
+      var startY = 0;
+      var startTop = 0;
+      var startLeft = 0;
+      var isDragging = false;
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function onPointerDown(e) {
+        var target = document.getElementById('google_translate_widget');
+        if (!target) return;
+        dragTarget = target;
+        isDragging = false;
+        var rect = dragTarget.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        startTop = rect.top;
+        startLeft = rect.left;
+      }
+
+      function onPointerMove(e) {
+        if (!dragTarget) return;
+        var dx = e.clientX - startX;
+        var dy = e.clientY - startY;
+        if (!isDragging) {
+          if (Math.abs(dx) + Math.abs(dy) < 6) return;
+          isDragging = true;
+          dragTarget.setPointerCapture(e.pointerId);
+        }
+        var newTop = startTop + dy;
+        var newLeft = startLeft + dx;
+        var maxTop = window.innerHeight - dragTarget.offsetHeight - 8;
+        var maxLeft = window.innerWidth - dragTarget.offsetWidth - 8;
+        newTop = clamp(newTop, 8, Math.max(8, maxTop));
+        newLeft = clamp(newLeft, 8, Math.max(8, maxLeft));
+        dragTarget.style.top = newTop + 'px';
+        dragTarget.style.left = newLeft + 'px';
+        dragTarget.style.right = 'auto';
+      }
+
+      function onPointerUp(e) {
+        if (!dragTarget) return;
+        if (isDragging) {
+          dragTarget.releasePointerCapture(e.pointerId);
+        }
+        dragTarget = null;
+        isDragging = false;
+      }
+
+      window.addEventListener('load', function () {
+        var target = document.getElementById('google_translate_widget');
+        if (!target) return;
+        target.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      function buildCustomDropdown(googleSelect) {
+        var container = document.getElementById('google_translate_custom');
+        if (!container || container.dataset.built === 'true') return;
+        container.dataset.built = 'true';
+
+        var languageLabels = {
+          en: 'English',
+          ar: 'Arabic',
+          es: 'Spanish',
+          fr: 'French'
+        };
+
+        container.innerHTML =
+          '<div class="custom-dropdown" id="google_translate_custom_dropdown">' +
+          '  <div class="selected-option">' +
+          '    <span class="translate-icon" aria-hidden="true"></span>' +
+          '    <span class="selected">Select Language</span>' +
+          '    <i class="dropdown-arrow"></i>' +
+          '  </div>' +
+          '  <div class="dropdown-menu">' +
+          '    <div class="options-container"></div>' +
+          '  </div>' +
+          '</div>';
+
+        var dropdown = container.querySelector('.custom-dropdown');
+        var selectedLabel = container.querySelector('.selected');
+        var menu = container.querySelector('.dropdown-menu');
+        var optionsContainer = container.querySelector('.options-container');
+
+        function closeMenu() {
+          dropdown.classList.remove('active');
+          menu.classList.remove('show');
+        }
+
+        function openMenu() {
+          dropdown.classList.add('active');
+          menu.classList.add('show');
+        }
+
+        function toggleMenu(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dropdown.classList.contains('active')) {
+            closeMenu();
+          } else {
+            openMenu();
+          }
+        }
+
+        function getLabelForOption(option) {
+          if (!option) return 'Select Language';
+          var code = option.value;
+          if (languageLabels[code]) return languageLabels[code];
+          return option.text || 'Select Language';
+        }
+
+        function syncSelectedLabel() {
+          var option = googleSelect.options[googleSelect.selectedIndex];
+          var label = getLabelForOption(option);
+          selectedLabel.textContent = label;
+          selectedLabel.classList.add('selected');
+        }
+
+        function addOption(option) {
+          var optionEl = document.createElement('div');
+          optionEl.className = 'option';
+          optionEl.setAttribute('data-value', option.value);
+          optionEl.setAttribute('translate', 'no');
+          optionEl.setAttribute('lang', 'en');
+          optionEl.classList.add('notranslate');
+          optionEl.textContent = getLabelForOption(option);
+          optionEl.addEventListener('click', function (e) {
+            e.stopPropagation();
+            googleSelect.value = option.value;
+            googleSelect.dispatchEvent(new Event('change'));
+            syncSelectedLabel();
+            closeMenu();
+          });
+          optionsContainer.appendChild(optionEl);
+        }
+
+        function populateOptions() {
+          optionsContainer.innerHTML = '';
+          for (var i = 0; i < googleSelect.options.length; i++) {
+            addOption(googleSelect.options[i]);
+          }
+        }
+
+        googleSelect.addEventListener('change', syncSelectedLabel);
+        populateOptions();
+        syncSelectedLabel();
+
+        var observer = new MutationObserver(function () {
+          populateOptions();
+          syncSelectedLabel();
+        });
+        observer.observe(googleSelect, { childList: true, subtree: true });
+
+        dropdown.querySelector('.selected-option').addEventListener('click', toggleMenu);
+        document.addEventListener('click', closeMenu);
+        window.addEventListener('blur', closeMenu);
+      }
+
+      function waitForGoogleSelect() {
+        var googleSelect = document.querySelector('#google_translate_element select');
+        if (googleSelect) {
+          buildCustomDropdown(googleSelect);
+          return true;
+        }
+        return false;
+      }
+
+      var attempts = 0;
+      var intervalId = window.setInterval(function () {
+        attempts += 1;
+        if (waitForGoogleSelect() || attempts > 40) {
+          window.clearInterval(intervalId);
+        }
+      }, 250);
+    })();
+  </script>
   <script>
     $(document).ready(function () {
       $('body').click(function () {
