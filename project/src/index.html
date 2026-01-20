@@ -161,6 +161,17 @@
           return option.text || 'Select Language';
         }
 
+        function updateDirection() {
+          var code = googleSelect.value;
+          if (code === 'ar') {
+            document.documentElement.setAttribute('dir', 'rtl');
+            document.documentElement.classList.add('rtl');
+          } else {
+            document.documentElement.setAttribute('dir', 'ltr');
+            document.documentElement.classList.remove('rtl');
+          }
+        }
+
         function syncSelectedLabel() {
           var option = googleSelect.options[googleSelect.selectedIndex];
           var label = getLabelForOption(option);
@@ -181,6 +192,7 @@
             googleSelect.value = option.value;
             googleSelect.dispatchEvent(new Event('change'));
             syncSelectedLabel();
+            updateDirection();
             closeMenu();
           });
           optionsContainer.appendChild(optionEl);
@@ -193,13 +205,18 @@
           }
         }
 
-        googleSelect.addEventListener('change', syncSelectedLabel);
+        googleSelect.addEventListener('change', function () {
+          syncSelectedLabel();
+          updateDirection();
+        });
         populateOptions();
         syncSelectedLabel();
+        updateDirection();
 
         var observer = new MutationObserver(function () {
           populateOptions();
           syncSelectedLabel();
+          updateDirection();
         });
         observer.observe(googleSelect, { childList: true, subtree: true });
 

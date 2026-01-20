@@ -30,6 +30,12 @@ body {
   padding: 0;
 }
 
+html[dir="rtl"],
+html[dir="rtl"] body {
+  direction: rtl;
+  text-align: right;
+}
+
 .google-translate {
   position: fixed;
   top: 72px;
