@@ -1332,6 +1332,10 @@ export class SuperAdminCompanyComponent implements OnInit {
     // }
     return true;
   }
+
+  onBack() {
+    window.history.back();
+  }
    
   }
 

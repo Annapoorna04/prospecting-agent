@@ -345,4 +345,8 @@ export class SupportManagementComponent implements OnInit {
     return password;
   }
 
+  onBack() {
+    window.history.back();
+  }
+
 }

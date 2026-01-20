@@ -1,6 +1,6 @@
 <div class="freelancers-page">
+  <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
   <div class="page-content">
-    <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
     
     <div class="container-fluid">
       <!-- Statistics Card - Single Row -->
@@ -75,7 +75,10 @@
       <div class="row mt-4" [formGroup]="filterForm">
         <div class="col-lg-3 col-md-3 mb-4">
           <div class="sticky-filter">
-            <h2 style="font-size: 20px;font-weight: 500;" class="mb-4 filter-interviewer-head">Freelancers</h2>
+            <div class="d-flex align-items-center mb-4">
+              <span class="material-symbols-outlined me-2" style="cursor: pointer;" (click)="onBack()">arrow_back</span>
+              <h2 style="font-size: 20px;font-weight: 500;" class="mb-0 filter-interviewer-head">Freelancers</h2>
+            </div>
             <div class="tile filter-panel">
               <div class="d-flex">
                 <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"

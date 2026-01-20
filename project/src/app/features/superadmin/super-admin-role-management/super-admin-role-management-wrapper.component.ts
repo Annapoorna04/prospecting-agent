@@ -113,6 +113,9 @@ export class SuperAdminRoleManagementWrapperComponent implements OnInit {
   hasAnyAccess(): boolean {
     return this.canViewUserManagement || this.canViewRoleManagement;
   }
+  onBack() {
+    window.history.back();
+  }
 }
 
 

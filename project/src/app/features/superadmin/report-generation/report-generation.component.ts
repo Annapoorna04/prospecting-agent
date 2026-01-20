@@ -1303,5 +1303,9 @@ export class ReportGenerationComponent implements OnInit, OnDestroy {
     };
   }
 
+  onBack() {
+    window.history.back();
+  }
+
 }
 

@@ -199,6 +199,10 @@ export class EnterpricePlanSetupComponent {
       });
     }
     })
-  } 
+  }
+
+  onBack() {
+    window.history.back();
+  }
 }
 
