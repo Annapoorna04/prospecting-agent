@@ -240,7 +240,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   ngOnInit() {
     this.loginData = this.userService.getLoginData();
     if (this.loginData?.userID) {
-      this.fetchUserData();
+      this.fetchUserData(undefined, true);
     }
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;

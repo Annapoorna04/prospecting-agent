@@ -409,7 +409,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     } else {
       this.filterParams.maxDate = this.filterParams.maxDate ? this.formatDate(this.filterParams.maxDate) : ''
     }
-    this.filterParams.searchParameter = this.filterParams?.searchParameter?.trim();
+    const trimmedSearch = (this.filterParams?.searchParameter || '').trim();
+    this.filterParams.searchParameter = trimmedSearch.startsWith('#')
+      ? trimmedSearch.substring(1)
+      : trimmedSearch;
     this.setFilterValue();
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-filter", JSON.stringify(this.filterParams));
