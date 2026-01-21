@@ -51,7 +51,6 @@ export class InquiryComponent {
       `,
       command: (event: any) => {
       }
-
     }
   ]
 
@@ -187,5 +186,8 @@ export class InquiryComponent {
     return this.selectedItem?.response || '';
   }
 
+  onBack() {
+    window.history.back();
+  }
 
 }

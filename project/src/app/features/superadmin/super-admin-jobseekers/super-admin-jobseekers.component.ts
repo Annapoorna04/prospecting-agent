@@ -306,7 +306,6 @@ export class SuperAdminJobseekersComponent {
         this.loadingService.hideLoading()
       }
     })
-
   }
 
   setValueCount(data: any) {
@@ -769,6 +768,10 @@ export class SuperAdminJobseekersComponent {
       },
 
     })
+  }
+
+  onBack() {
+    window.history.back();
   }
 
 }

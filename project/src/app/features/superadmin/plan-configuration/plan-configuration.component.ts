@@ -205,4 +205,8 @@ export class PlanConfigurationComponent {
       });
   }
 
+  onBack() {
+    window.history.back();
+  }
+
 }

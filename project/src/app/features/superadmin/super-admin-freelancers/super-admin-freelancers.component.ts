@@ -1091,4 +1091,8 @@ export class SuperAdminFreelancersComponent {
     return '';
   }
 
+  onBack() {
+    window.history.back();
+  }
+
 }

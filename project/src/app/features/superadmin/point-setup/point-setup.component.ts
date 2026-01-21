@@ -351,4 +351,8 @@ export class PointSetupComponent {
       return false;
     }
   }
+
+  onBack() {
+    window.history.back();
+  }
 }
