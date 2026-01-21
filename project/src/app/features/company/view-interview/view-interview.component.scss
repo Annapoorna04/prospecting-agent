@@ -364,6 +364,21 @@
   flex-shrink: 0;
 }
 
+// Applied Candidate Column (30% width)
+.applied-candidate-column {
+  width: 30%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex-shrink: 0;
+
+  // When in single-column mode (only jobseeker info visible before timeline loads)
+  .main-content-container.single-column-mode & {
+    width: 30%;
+    flex-shrink: 0;
+  }
+}
+
 // Job Details Container
 .job-details-container {
   border-radius: 24px;
@@ -634,6 +649,168 @@
         font-style: normal;
         font-weight: 400;
         line-height: 130%;
+      }
+    }
+  }
+
+  .match-analysis-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #E9E9E9;
+
+    .section-heading {
+      color: var(--Text-Heading, #101828);
+      font-family: Poppins;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+      margin-bottom: 16px;
+    }
+
+    .match-analysis-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+
+      .overall-match {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #F0FDF4;
+        border-radius: 12px;
+        gap: 8px;
+
+        .overall-match-percentage {
+          font-family: Poppins;
+          font-size: 36px;
+          font-style: normal;
+          font-weight: 600;
+          line-height: normal;
+          
+          // Color classes based on percentage
+          &.high-match {
+            color: #22BD52; // Green for 71-100%
+          }
+          
+          &.medium-match {
+            color: #F59E0B; // Orange/Amber for 41-70%
+          }
+          
+          &.low-match {
+            color: #DC2626; // Red for 0-40%
+          }
+        }
+
+        .overall-match-label {
+          color: var(--Text-Paragraph, #444);
+          font-family: Poppins;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+        }
+      }
+
+      .match-breakdown {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+
+        .match-item {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          padding: 12px;
+          background: #F9FAFB;
+          border-radius: 8px;
+
+          .match-label {
+            color: var(--Text-Subtext, #797979);
+            font-family: Poppins;
+            font-size: 11px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: normal;
+            text-align: center;
+          }
+
+          .match-percentage {
+            font-family: Poppins;
+            font-size: 18px;
+            font-style: normal;
+            font-weight: 600;
+            line-height: normal;
+            
+            // Color classes based on percentage
+            &.high-match {
+              color: #22BD52; // Green for 71-100%
+            }
+            
+            &.medium-match {
+              color: #F59E0B; // Orange/Amber for 41-70%
+            }
+            
+            &.low-match {
+              color: #DC2626; // Red for 0-40%
+            }
+          }
+        }
+      }
+
+      .matching-skills-section,
+      .missing-skills-section {
+        .skills-section-title {
+          color: var(--Text-Paragraph, #444);
+          font-family: Poppins;
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: normal;
+          margin-bottom: 8px;
+
+          &.missing-title {
+            color: #DC2626;
+          }
+        }
+
+        .skills-tags-container {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+
+          .skill-tag {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: normal;
+
+            &.matching-skill {
+              background: #D1FAE5;
+              color: #065F46;
+            }
+
+            &.missing-skill {
+              background: #FEE2E2;
+              color: #991B1B;
+            }
+          }
+        }
+      }
+
+      .matching-skills-section {
+        margin-top: 8px;
+      }
+
+      .missing-skills-section {
+        margin-top: 16px;
       }
     }
   }
@@ -912,6 +1089,343 @@
         font-weight: 400;
         line-height: 130%;
       }
+    }
+  }
+
+  .match-analysis-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #E9E9E9;
+
+    .section-heading {
+      color: var(--Text-Heading, #101828);
+      font-family: Poppins;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+      margin-bottom: 16px;
+    }
+
+    .match-analysis-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+
+      .overall-match {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #F0FDF4;
+        border-radius: 12px;
+        gap: 8px;
+
+        .overall-match-percentage {
+          font-family: Poppins;
+          font-size: 36px;
+          font-style: normal;
+          font-weight: 600;
+          line-height: normal;
+          
+          // Color classes based on percentage
+          &.high-match {
+            color: #22BD52; // Green for 71-100%
+          }
+          
+          &.medium-match {
+            color: #F59E0B; // Orange/Amber for 41-70%
+          }
+          
+          &.low-match {
+            color: #DC2626; // Red for 0-40%
+          }
+        }
+
+        .overall-match-label {
+          color: var(--Text-Paragraph, #444);
+          font-family: Poppins;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+        }
+      }
+
+      .match-breakdown {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+
+        .match-item {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          padding: 12px;
+          background: #F9FAFB;
+          border-radius: 8px;
+
+          .match-label {
+            color: var(--Text-Subtext, #797979);
+            font-family: Poppins;
+            font-size: 11px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: normal;
+            text-align: center;
+          }
+
+          .match-percentage {
+            font-family: Poppins;
+            font-size: 18px;
+            font-style: normal;
+            font-weight: 600;
+            line-height: normal;
+            
+            // Color classes based on percentage
+            &.high-match {
+              color: #22BD52; // Green for 71-100%
+            }
+            
+            &.medium-match {
+              color: #F59E0B; // Orange/Amber for 41-70%
+            }
+            
+            &.low-match {
+              color: #DC2626; // Red for 0-40%
+            }
+          }
+        }
+      }
+
+      .matching-skills-section,
+      .missing-skills-section {
+        .skills-section-title {
+          color: var(--Text-Paragraph, #444);
+          font-family: Poppins;
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: normal;
+          margin-bottom: 8px;
+
+          &.missing-title {
+            color: #DC2626;
+          }
+        }
+
+        .skills-tags-container {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+
+          .skill-tag {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: normal;
+
+            &.matching-skill {
+              background: #D1FAE5;
+              color: #065F46;
+            }
+
+            &.missing-skill {
+              background: #FEE2E2;
+              color: #991B1B;
+            }
+          }
+        }
+      }
+
+      .matching-skills-section {
+        margin-top: 8px;
+      }
+
+      .missing-skills-section {
+        margin-top: 16px;
+      }
+    }
+  }
+}
+
+// Match Analysis Card (Separate Card Below Candidate Details)
+.match-analysis-card {
+  border-radius: 24px;
+  border: 1px solid #FFF;
+  background: #FFF;
+  padding: 24px;
+  align-self: flex-start;
+  height: fit-content;
+  box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
+  width: -webkit-fill-available;
+  margin-top: 16px;
+
+  // When in single-column mode (only jobseeker info visible before timeline loads)
+  .main-content-container.single-column-mode & {
+    width: 30%;
+    flex-shrink: 0;
+  }
+
+  .section-heading {
+    color: var(--Text-Heading, #101828);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin-bottom: 16px;
+  }
+
+  .match-analysis-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+      .overall-match {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #F0FDF4;
+        border-radius: 12px;
+        gap: 8px;
+
+        .overall-match-percentage {
+          font-family: Poppins;
+          font-size: 36px;
+          font-style: normal;
+          font-weight: 600;
+          line-height: normal;
+          
+          // Color classes based on percentage
+          &.high-match {
+            color: #22BD52; // Green for 71-100%
+          }
+          
+          &.medium-match {
+            color: #F59E0B; // Orange/Amber for 41-70%
+          }
+          
+          &.low-match {
+            color: #DC2626; // Red for 0-40%
+          }
+        }
+
+        .overall-match-label {
+          color: var(--Text-Paragraph, #444);
+          font-family: Poppins;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+        }
+      }
+
+      .match-breakdown {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+
+        .match-item {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          padding: 12px;
+          background: #F9FAFB;
+          border-radius: 8px;
+
+          .match-label {
+            color: var(--Text-Subtext, #797979);
+            font-family: Poppins;
+            font-size: 11px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: normal;
+            text-align: center;
+          }
+
+          .match-percentage {
+            font-family: Poppins;
+            font-size: 18px;
+            font-style: normal;
+            font-weight: 600;
+            line-height: normal;
+            
+            // Color classes based on percentage
+            &.high-match {
+              color: #22BD52; // Green for 71-100%
+            }
+            
+            &.medium-match {
+              color: #F59E0B; // Orange/Amber for 41-70%
+            }
+            
+            &.low-match {
+              color: #DC2626; // Red for 0-40%
+            }
+          }
+        }
+      }
+
+    .matching-skills-section,
+    .missing-skills-section {
+      .skills-section-title {
+        color: var(--Text-Paragraph, #444);
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
+        margin-bottom: 8px;
+
+        &.missing-title {
+          color: #DC2626;
+        }
+      }
+
+      .skills-tags-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .skill-tag {
+          padding: 6px 12px;
+          border-radius: 16px;
+          font-family: Poppins;
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+
+          &.matching-skill {
+            background: #D1FAE5;
+            color: #065F46;
+          }
+
+          &.missing-skill {
+            background: #FEE2E2;
+            color: #991B1B;
+          }
+        }
+      }
+    }
+
+    .matching-skills-section {
+      margin-top: 8px;
+    }
+
+    .missing-skills-section {
+      margin-top: 16px;
     }
   }
 }
