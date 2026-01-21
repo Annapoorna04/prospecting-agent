@@ -2862,6 +2862,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (this.jobPostCode) {
       queryParams.push(`jobCode=${this.jobPostCode}`);
     }
+    // Pass jobPostID from the API response (available as jobId or jobData.jobPostID)
+    const jobPostID = this.jobId || this.jobData?.jobPostID;
+    if (jobPostID) {
+      queryParams.push(`jobPostID=${jobPostID}`);
+    }
     const queryString = queryParams.join('&');
     this.router.navigateByUrl(`company/view-interview/${data.interviewScheduleID}?${queryString}`);
   }
