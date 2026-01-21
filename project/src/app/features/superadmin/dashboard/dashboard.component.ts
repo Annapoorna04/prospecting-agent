@@ -73,7 +73,7 @@ export class DashboardComponent {
   }
 
   navigateToJobseekers(){
-    this.router.navigateByUrl('/superAdmin/jobseekers')
+    this.router.navigateByUrl('/superAdmin/jobseekers?isIDVerified=true')
   }
 
   navigateToInterview(){
