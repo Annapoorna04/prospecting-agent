@@ -1,9 +1,13 @@
 <div class="enterprise-plan-page">
+  <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
   <div class="page-content">
-    <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
+   
     <div class="container-fluid">
       <div class="enterprise-header">
-        <h2 class="page-title">Enterprise Plan Setup</h2>
+        <div class="d-flex align-items-center">
+          <span class="material-symbols-outlined me-2" style="cursor: pointer;" (click)="onBack()">arrow_back</span>
+          <h2 class="page-title mb-0">Enterprise Plan Setup</h2>
+        </div>
       </div>
       
       <div class="enterprise-container">

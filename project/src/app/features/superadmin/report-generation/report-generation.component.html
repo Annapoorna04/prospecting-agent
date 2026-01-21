@@ -12,9 +12,12 @@
   <div class="card modern-report-card" *ngIf="canView">
     <div class="card-header modern-card-header">
       <div class="header-content">
-        <h2 class="card-title">
-          <i class="pi pi-file-pdf"></i> Generate Report
-        </h2>
+        <div class="d-flex align-items-center">
+          <span class="material-symbols-outlined me-2" style="cursor: pointer;" (click)="onBack()">arrow_back</span>
+          <h2 class="card-title mb-0">
+            <i class="pi pi-file-pdf"></i> Generate Report
+          </h2>
+        </div>
         <p class="card-subtitle">Create comprehensive reports with customizable filters and options</p>
       </div>
     </div>
@@ -402,7 +405,7 @@
           styleClass="p-button-primary p-button-sm">
         </p-button>
         <p-button 
-          label="Generate New Report"
+          label="Go back"
           icon="pi pi-plus"
           (onClick)="generateNewReport()"
           styleClass="p-button-primary p-button-sm ms-2">

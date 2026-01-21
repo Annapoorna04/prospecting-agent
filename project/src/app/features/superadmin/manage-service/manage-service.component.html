@@ -1,9 +1,13 @@
 <div class="manage-services-page">
+  <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
   <div class="page-content">
-    <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
+    
     <div class="container-fluid">
       <div class="services-header">
-        <h2 class="page-title">Manage Services and Credit scores</h2>
+        <div class="d-flex align-items-center">
+          <span class="material-symbols-outlined me-2" style="cursor: pointer;" (click)="onBack()">arrow_back</span>
+          <h2 class="page-title mb-0">Manage Services and Credit scores</h2>
+        </div>
       </div>
       
       <div class="services-container">

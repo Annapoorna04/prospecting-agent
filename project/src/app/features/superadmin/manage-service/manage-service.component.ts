@@ -214,4 +214,8 @@ export class ManageServiceComponent {
         });
     }
 
+  onBack() {
+    window.history.back();
+  }
+
 }

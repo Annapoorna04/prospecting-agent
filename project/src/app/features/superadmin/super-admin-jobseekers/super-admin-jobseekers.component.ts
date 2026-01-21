@@ -154,6 +154,8 @@ export class SuperAdminJobseekersComponent {
         const minExp = params['minExp'] && params['minExp'] !== '' ? Number(params['minExp']) : 0;
         const maxExp = params['maxExp'] && params['maxExp'] !== '' ? Number(params['maxExp']) : null;
         
+        const isIDVerified = params['isIDVerified'] === 'true' ? true : (params['isIDVerified'] === 'false' ? false : null);
+        
         this.viewJobseekerForm.patchValue({
           searchParameter: params['searchParameter'] || '',
           minExp: minExp,
@@ -168,6 +170,7 @@ export class SuperAdminJobseekersComponent {
           departmentAndRole: params['departmentAndRole'] || null,
           industry: industry,
           location: location,
+          isIDVerified: isIDVerified,
         });
       }
       else {
@@ -184,6 +187,7 @@ export class SuperAdminJobseekersComponent {
           currentDesignation: null,
           departmentAndRole: null,
           industry: null,
+          isIDVerified: null,
         });
       }
     })
@@ -302,7 +306,6 @@ export class SuperAdminJobseekersComponent {
         this.loadingService.hideLoading()
       }
     })
-
   }
 
   setValueCount(data: any) {
@@ -431,7 +434,8 @@ export class SuperAdminJobseekersComponent {
       industry: [[]],
       pageOffSet: 1,
       pageSize: 10,
-      sortBy: 'Experience_Asc'
+      sortBy: 'Experience_Asc',
+      isIDVerified: [null]
     },
       {
         validators: [
@@ -572,7 +576,7 @@ export class SuperAdminJobseekersComponent {
     const minExp = formValues.minExp !== null && formValues.minExp !== undefined ? Number(formValues.minExp) : '';
     const maxExp = formValues.maxExp !== null && formValues.maxExp !== undefined ? Number(formValues.maxExp) : '';
     
-    const queryParams = {
+    const queryParams: any = {
       searchParameter: searchParam,
       location: formValues.location?.join(',') || '',
       skills: formValues.skills || '',
@@ -585,6 +589,11 @@ export class SuperAdminJobseekersComponent {
       departmentAndRole: formValues.departmentAndRole || '',
       industry: formValues.industry?.join(',') || '',
     };
+    
+    // Include isIDVerified if it's set
+    if (formValues.isIDVerified !== null && formValues.isIDVerified !== undefined) {
+      queryParams.isIDVerified = formValues.isIDVerified;
+    }
     
     // Update form with trimmed search parameter
     this.viewJobseekerForm.get('searchParameter')?.setValue(searchParam);
@@ -759,6 +768,10 @@ export class SuperAdminJobseekersComponent {
       },
 
     })
+  }
+
+  onBack() {
+    window.history.back();
   }
 
 }

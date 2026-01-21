@@ -160,6 +160,18 @@
       }
     }
     
+    .p-panel-toggler {
+      .p-panel-toggler-icon,
+      span.pi,
+      span[class*="pi-chevron"] {
+        font-family: 'primeicons' !important;
+        
+        &::before {
+          font-family: 'primeicons' !important;
+        }
+      }
+    }
+    
     .p-panel-content {
       padding: 0;
       margin-top: 4px;

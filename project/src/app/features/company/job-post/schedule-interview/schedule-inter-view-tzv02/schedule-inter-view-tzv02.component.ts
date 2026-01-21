@@ -2222,44 +2222,37 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     }
 
 
-    const matchingSlots = interviewerSlots.filter(slot =>
-      slot.label === this.selectedSlot.label
-    );
-
-
-
-    const filteredMatchingSlots = this.filterPastTimeSlots(matchingSlots);
-
-    return filteredMatchingSlots;
+    const normalizeLabel = (label: string) => label.replace(/[–—−-]/g, '-').trim();
+    const selectedLabel = normalizeLabel(this.selectedSlot.label);
+    const matching = interviewerSlots.filter(s => normalizeLabel(s.label) === selectedLabel);
+    return this.filterPastTimeSlots(matching);
   }
 
 
   private findMatchingSlotsByTimezone(interviewerSlots: Slot[], interviewer: Interviewer): Slot[] {
+    const normalizeLabel = (label: string) => label.replace(/[–—−-]/g, '-').trim();
+    const candidateLabel = normalizeLabel(this.selectedSlot.label); 
+    const directMatches = interviewerSlots.filter(s => normalizeLabel(s.label) === candidateLabel);
+    const filteredDirect = this.filterInterviewerPastTimeSlots(directMatches, interviewer);
+    if (filteredDirect.length > 0) return filteredDirect;
     try {
-
       const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
       const interviewerZone = this.getInterviewerIanaZoneFromAPI(interviewer);
-      const selectedDate = this.getCurrentActiveDate();
-      const dateString = selectedDate.toISOString().split('T')[0];
-      const candidateSlotStart = this.selectedSlot.label.split('–')[0].trim();
-      const candidateTimeInInterviewerZone = this.convertTimeBetweenZones(
-        candidateSlotStart,
-        candidateZone,
-        interviewerZone,
-        dateString
-      );
-      const matchingSlots = interviewerSlots.filter(slot => {
-        const slotStart = slot.label.split('–')[0].trim();
-        return slotStart === candidateTimeInInterviewerZone;
+      if (!candidateZone || !interviewerZone || candidateZone === interviewerZone) {
+        return filteredDirect;
+      } 
+      const dateString = this.getCurrentActiveDate().toISOString().split('T')[0];
+      const candidateStart = candidateLabel.split('-')[0].trim();
+      const convertedTime = this.convertTimeBetweenZones(candidateStart, candidateZone, interviewerZone, dateString);
+      if (!convertedTime) return filteredDirect;
+      
+      const tzMatches = interviewerSlots.filter(s => {
+        return normalizeLabel(s.label).split('-')[0].trim() === convertedTime;
       });
-      const filteredMatchingSlots = this.filterInterviewerPastTimeSlots(matchingSlots, interviewer);
-      const convertedMatchingSlots = filteredMatchingSlots.map(slot => ({
-        ...slot,
-        label: this.convertSlotLabelToInterviewerTimezone(slot, interviewer, dateString)
-      }));
-      return convertedMatchingSlots;
-    } catch (error) {
-      return [];
+      const filtered = this.filterInterviewerPastTimeSlots(tzMatches, interviewer);
+      return filtered.map(s => ({ ...s, label: this.convertSlotLabelToInterviewerTimezone(s, interviewer, dateString) }));
+    } catch {
+      return filteredDirect;
     }
   }
 
@@ -2954,12 +2947,28 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     this.allInterviewers.forEach(interviewer => {
       interviewer.matchingSlots = this.findMatchingSlots(interviewer.availableSlots, interviewer);
     });
+    // Also update selected freelancers
+    this.selectedFreelanceInterviewers.forEach(interviewer => {
+      interviewer.matchingSlots = this.findMatchingSlots(interviewer.availableSlots, interviewer);
+    });
     this.refreshCurrentInterviewers();
+    this.cdr.detectChanges();
   }
 
   isSlotMatching(interviewer: Interviewer, slot: Slot): boolean {
     if (!this.selectedSlot) return false;
-    return slot.label === this.selectedSlot.label;
+    const normalizeLabel = (label: string) => label.replace(/[–—−-]/g, '-').trim();
+    const normalizedSlot = normalizeLabel(slot.label);
+    
+    // Check matchingSlots array first
+    if (interviewer.matchingSlots?.length > 0) {
+      if (interviewer.matchingSlots.some(s => normalizeLabel(s.label) === normalizedSlot)) {
+        return true;
+      }
+    }
+    
+    // Fallback to direct comparison
+    return normalizedSlot === normalizeLabel(this.selectedSlot.label);
   }
 
   getSectionHeading(): string {

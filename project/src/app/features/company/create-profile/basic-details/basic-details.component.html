@@ -83,13 +83,13 @@
           <div class="form-group">
             <label class="form-label">Industry</label>
             <app-custom-dropdown [options]="industries" [selectedOption]="selectedIndustry"
-              (selectionChange)="onIndustryChange($event)" placeholder="Select">
+              (selectionChange)="onIndustryChange($event)" placeholder="Select" [searchable]="true">
             </app-custom-dropdown>
           </div>
           <div class="form-group">
             <label class="form-label">Company Size</label>
             <app-custom-dropdown [options]="companySizes" [selectedOption]="selectedCompanySize"
-              (selectionChange)="onCompanySizeChange($event)" placeholder="Select">
+              (selectionChange)="onCompanySizeChange($event)" placeholder="Select" [searchable]="true">
             </app-custom-dropdown>
           </div>
           <div class="form-group">
@@ -112,7 +112,7 @@
           <div class="form-group">
             <label class="form-label">Company Revenue per Annum</label>
             <app-custom-dropdown [options]="revenues" [selectedOption]="selectedRevenue"
-              (selectionChange)="onRevenueChange($event)" placeholder="Select">
+              (selectionChange)="onRevenueChange($event)" placeholder="Select" [searchable]="true">
             </app-custom-dropdown>
           </div>
         </div>

@@ -3920,7 +3920,7 @@ export class PostJobComponent implements OnInit {
     if (!skills || skills.length === 0) {
       return;
     }
-    const skillsToCreate: any[] = [];
+    const skillsToCheck: any[] = [];
     const processedSkills: any[] = [];
     
     skills.forEach(skill => {
@@ -3949,8 +3949,8 @@ export class PostJobComponent implements OnInit {
             skillName: existingSkillByName.skillName,
             experience: skill.yearsOfExperience || 0
           });
-        } else if (!existingSkillByName) {
-          skillsToCreate.push({
+        } else {
+          skillsToCheck.push({
             skillName: skill.skillName.trim(),
             experience: skill.yearsOfExperience || 0
           });
@@ -3958,57 +3958,117 @@ export class PostJobComponent implements OnInit {
       }
     });
     
-    if (skillsToCreate.length > 0) {
+    // For AI job creation: Check skills via API first, then create if not found
+    if (skillsToCheck.length > 0) {
       this.loadingService.showLoading();
-      const createSkillPromises = skillsToCreate.map(async (skillData) => {
+      const checkSkillPromises = skillsToCheck.map(async (skillData) => {
         try {
-          const payload = {
-            skillName: skillData.skillName,
-            skillCategoryID: 0,
-            createdBy: this.loginData?.email || 'system',
-          };
-          
           return new Promise<{ skillID: number; skillName: string; experience: number }>((resolve, reject) => {
-            this.jobPostService.getAddSkill(payload).subscribe({
-              next: (response: any) => {
-                if (response?.success) {
-                  this.commonService.getSkills(skillData.skillName).subscribe({
-                    next: (skillsResponse: any) => {
-                      const updatedSkills = skillsResponse?.data || [];
-                      const matchedSkill = updatedSkills.find(
-                        (e: any) => e?.skillName?.trim().toLowerCase() === skillData.skillName.toLowerCase()
-                      );
-                      
-                      if (matchedSkill && matchedSkill.skillID) {
-                        if (!this.skillOptions.find((s: any) => s.skillID === matchedSkill.skillID)) {
-                          this.skillOptions.push({
-                            skillID: matchedSkill.skillID,
-                            skillName: matchedSkill.skillName
-                          });
-                        }
-                        resolve({
-                          skillID: matchedSkill.skillID,
-                          skillName: matchedSkill.skillName,
-                          experience: skillData.experience
+            this.commonService.getSkills(skillData.skillName).subscribe({
+              next: (skillsResponse: any) => {
+                const skillsFromAPI = skillsResponse?.data || [];
+                const matchedSkill = skillsFromAPI.find(
+                  (e: any) => e?.skillName?.trim().toLowerCase() === skillData.skillName.toLowerCase()
+                );
+                
+                if (matchedSkill && matchedSkill.skillID) {
+                  if (!this.skillOptions.find((s: any) => s.skillID === matchedSkill.skillID)) {
+                    this.skillOptions.push({
+                      skillID: matchedSkill.skillID,
+                      skillName: matchedSkill.skillName
+                    });
+                  }
+                  resolve({
+                    skillID: matchedSkill.skillID,
+                    skillName: matchedSkill.skillName,
+                    experience: skillData.experience
+                  });
+                } else {
+                 
+                  const payload = {
+                    skillName: skillData.skillName,
+                    skillCategoryID: 0,
+                    createdBy: this.loginData?.email || 'system',
+                  };
+                  
+                  this.jobPostService.getAddSkill(payload).subscribe({
+                    next: (createResponse: any) => {
+                      if (createResponse?.success) {
+                        
+                        this.commonService.getSkills(skillData.skillName).subscribe({
+                          next: (newSkillsResponse: any) => {
+                            const newSkills = newSkillsResponse?.data || [];
+                            const newMatchedSkill = newSkills.find(
+                              (e: any) => e?.skillName?.trim().toLowerCase() === skillData.skillName.toLowerCase()
+                            );
+                            
+                            if (newMatchedSkill && newMatchedSkill.skillID) {
+                              if (!this.skillOptions.find((s: any) => s.skillID === newMatchedSkill.skillID)) {
+                                this.skillOptions.push({
+                                  skillID: newMatchedSkill.skillID,
+                                  skillName: newMatchedSkill.skillName
+                                });
+                              }
+                              resolve({
+                                skillID: newMatchedSkill.skillID,
+                                skillName: newMatchedSkill.skillName,
+                                experience: skillData.experience
+                              });
+                            } else {
+                              const tempSkill = {
+                                skillID: createResponse.data?.skillID || 0,
+                                skillName: skillData.skillName,
+                                experience: skillData.experience
+                              };
+                              if (!this.skillOptions.find((s: any) => s.skillName?.toLowerCase() === skillData.skillName.toLowerCase())) {
+                                this.skillOptions.push({
+                                  skillID: tempSkill.skillID,
+                                  skillName: tempSkill.skillName
+                                });
+                              }
+                              resolve(tempSkill);
+                            }
+                          },
+                          error: () => {
+                            const tempSkill = {
+                              skillID: createResponse.data?.skillID || 0,
+                              skillName: skillData.skillName,
+                              experience: skillData.experience
+                            };
+                            if (!this.skillOptions.find((s: any) => s.skillName?.toLowerCase() === skillData.skillName.toLowerCase())) {
+                              this.skillOptions.push({
+                                skillID: tempSkill.skillID,
+                                skillName: tempSkill.skillName
+                              });
+                            }
+                            resolve(tempSkill);
+                          }
                         });
-                      } else {  
-                        const tempSkill = {
-                          skillID: response.data?.skillID || 0,
-                          skillName: skillData.skillName,
-                          experience: skillData.experience
-                        };
-                        if (!this.skillOptions.find((s: any) => s.skillName?.toLowerCase() === skillData.skillName.toLowerCase())) {
-                          this.skillOptions.push({
-                            skillID: tempSkill.skillID,
-                            skillName: tempSkill.skillName
-                          });
-                        }
-                        resolve(tempSkill);
+                      } else {
+                        reject(new Error('Failed to create skill'));
                       }
                     },
-                    error: () => {
+                    error: (error) => {
+                      console.error('Error creating skill:', error);
+                      reject(error);
+                    }
+                  });
+                }
+              },
+              error: (error) => {
+                console.error('Error checking skill via API:', error);
+                
+                const payload = {
+                  skillName: skillData.skillName,
+                  skillCategoryID: 0,
+                  createdBy: this.loginData?.email || 'system',
+                };
+                
+                this.jobPostService.getAddSkill(payload).subscribe({
+                  next: (createResponse: any) => {
+                    if (createResponse?.success) {
                       const tempSkill = {
-                        skillID: response.data?.skillID || 0,
+                        skillID: createResponse.data?.skillID || 0,
                         skillName: skillData.skillName,
                         experience: skillData.experience
                       };
@@ -4019,20 +4079,20 @@ export class PostJobComponent implements OnInit {
                         });
                       }
                       resolve(tempSkill);
+                    } else {
+                      reject(new Error('Failed to create skill'));
                     }
-                  });
-                } else {
-                  reject(new Error('Failed to create skill'));
-                }
-              },
-              error: (error) => {
-                console.error('Error creating skill:', error);
-                reject(error);
+                  },
+                  error: (createError) => {
+                    console.error('Error creating skill:', createError);
+                    reject(createError);
+                  }
+                });
               }
             });
           });
         } catch (error) {
-          console.error('Error in createSkillPromise:', error);
+          console.error('Error in checkSkillPromise:', error);
           return {
             skillID: 0,
             skillName: skillData.skillName,
@@ -4042,8 +4102,8 @@ export class PostJobComponent implements OnInit {
       });
       
       try {
-        const createdSkills = await Promise.all(createSkillPromises);
-        processedSkills.push(...createdSkills);
+        const checkedSkills = await Promise.all(checkSkillPromises);
+        processedSkills.push(...checkedSkills);
         this.commonService.getMasterData().subscribe({
           next: (masterData: any) => {
             this.store.dispatch(loadMasterDataAction({ masterData }));

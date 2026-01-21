@@ -186,11 +186,73 @@
           </div>
         </div>
       </div>
+
+      <!-- Match Analysis Card (Separate Card Below Candidate Details) -->
+      <div class="match-analysis-card" *ngIf="isFromDefaultSource() && matchAnalysisData">
+        <div class="section-heading">Match Analysis</div>
+        
+        <div class="match-analysis-content">
+          <!-- Overall Match -->
+          <div class="overall-match">
+            <div class="overall-match-percentage" 
+                 [ngClass]="getMatchColorClass(matchAnalysisData.overallMatchPercentage || 0)">
+              {{ matchAnalysisData.overallMatchPercentage || 0 }}%
+            </div>
+            <div class="overall-match-label">Overall Match</div>
+          </div>
+
+          <!-- Match Breakdown -->
+          <div class="match-breakdown">
+            <div class="match-item">
+              <div class="match-label">Skills Match</div>
+              <div class="match-percentage" 
+                   [ngClass]="getMatchColorClass(matchAnalysisData.skillMatchPercentage || 0)">
+                {{ matchAnalysisData.skillMatchPercentage || 0 }}%
+              </div>
+            </div>
+            <div class="match-item">
+              <div class="match-label">Experience Match</div>
+              <div class="match-percentage" 
+                   [ngClass]="getMatchColorClass(matchAnalysisData.experienceMatchPercentage || 0)">
+                {{ matchAnalysisData.experienceMatchPercentage || 0 }}%
+              </div>
+            </div>
+            <div class="match-item">
+              <div class="match-label">Location Match</div>
+              <div class="match-percentage" 
+                   [ngClass]="getMatchColorClass(matchAnalysisData.locationMatchPercentage || 0)">
+                {{ matchAnalysisData.locationMatchPercentage || 0 }}%
+              </div>
+            </div>
+          </div>
+
+          <!-- Matching Skills -->
+          <div class="matching-skills-section" *ngIf="matchAnalysisData.matchingSkills && matchAnalysisData.matchingSkills.length > 0">
+            <div class="skills-section-title">Matching Skills:</div>
+            <div class="skills-tags-container">
+              <div *ngFor="let skill of matchAnalysisData.matchingSkills" class="skill-tag matching-skill">
+                {{ skill }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Missing Skills -->
+          <div class="missing-skills-section" *ngIf="matchAnalysisData.missingSkills && matchAnalysisData.missingSkills.length > 0">
+            <div class="skills-section-title missing-title">Missing Skills:</div>
+            <div class="skills-tags-container">
+              <div *ngFor="let skill of matchAnalysisData.missingSkills" class="skill-tag missing-skill">
+                {{ skill }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Applied Candidate Details Section (30% width) -->
     <!-- Show this when navigated from Jobseekers Applied page -->
-    <div class="job-seeker-info-container" *ngIf="isFromJobseekersApplied() && appliedListData">
+    <div class="applied-candidate-column" *ngIf="isFromJobseekersApplied()">
+      <div class="job-seeker-info-container" *ngIf="appliedListData">
       <!-- Section Heading -->
       <div class="section-heading">Jobseeker Information</div>
 
@@ -307,6 +369,68 @@
           </ng-template>
         </div>
       </div>
+    </div>
+
+      <!-- Match Analysis Card (Separate Card Below Candidate Details) -->
+      <div class="match-analysis-card" *ngIf="matchAnalysisData">
+      <div class="section-heading">Match Analysis</div>
+      
+      <div class="match-analysis-content">
+        <!-- Overall Match -->
+        <div class="overall-match">
+          <div class="overall-match-percentage" 
+               [ngClass]="getMatchColorClass(matchAnalysisData.overallMatchPercentage || 0)">
+            {{ matchAnalysisData.overallMatchPercentage || 0 }}%
+          </div>
+          <div class="overall-match-label">Overall Match</div>
+        </div>
+
+        <!-- Match Breakdown -->
+        <div class="match-breakdown">
+          <div class="match-item">
+            <div class="match-label">Skills Match</div>
+            <div class="match-percentage" 
+                 [ngClass]="getMatchColorClass(matchAnalysisData.skillMatchPercentage || 0)">
+              {{ matchAnalysisData.skillMatchPercentage || 0 }}%
+            </div>
+          </div>
+          <div class="match-item">
+            <div class="match-label">Experience Match</div>
+            <div class="match-percentage" 
+                 [ngClass]="getMatchColorClass(matchAnalysisData.experienceMatchPercentage || 0)">
+              {{ matchAnalysisData.experienceMatchPercentage || 0 }}%
+            </div>
+          </div>
+          <div class="match-item">
+            <div class="match-label">Location Match</div>
+            <div class="match-percentage" 
+                 [ngClass]="getMatchColorClass(matchAnalysisData.locationMatchPercentage || 0)">
+              {{ matchAnalysisData.locationMatchPercentage || 0 }}%
+            </div>
+          </div>
+        </div>
+
+        <!-- Matching Skills -->
+        <div class="matching-skills-section" *ngIf="matchAnalysisData.matchingSkills && matchAnalysisData.matchingSkills.length > 0">
+          <div class="skills-section-title">Matching Skills:</div>
+          <div class="skills-tags-container">
+            <div *ngFor="let skill of matchAnalysisData.matchingSkills" class="skill-tag matching-skill">
+              {{ skill }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Missing Skills -->
+        <div class="missing-skills-section" *ngIf="matchAnalysisData.missingSkills && matchAnalysisData.missingSkills.length > 0">
+          <div class="skills-section-title missing-title">Missing Skills:</div>
+          <div class="skills-tags-container">
+            <div *ngFor="let skill of matchAnalysisData.missingSkills" class="skill-tag missing-skill">
+              {{ skill }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     </div>
 
     <div class="interview-container" *ngIf="shouldShowInterviewTimeline()">
