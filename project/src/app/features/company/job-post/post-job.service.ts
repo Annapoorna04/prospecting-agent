@@ -891,8 +891,8 @@ export class PostJobService {
     // Get experience from API response (assuming it's in months)
     const experienceInMonths = this.getExperienceFromResponse(copilotResponse);
     
-    mappedData.requiredSkills = this.mapSkillsToFormData(copilotResponse.requiredSkills, masterData, experienceInMonths);
-    mappedData.desiredSkills = this.mapSkillsToFormData(copilotResponse.desiredSkills, masterData, experienceInMonths);
+    mappedData.requiredSkills = this.mapSkillsToFormData(copilotResponse.requiredSkills, masterData, experienceInMonths, true);
+    mappedData.desiredSkills = this.mapSkillsToFormData(copilotResponse.desiredSkills, masterData, experienceInMonths, true);
     
     console.log('Mapped required skills:', mappedData.requiredSkills);
     console.log('Mapped desired skills:', mappedData.desiredSkills);
@@ -1071,7 +1071,7 @@ export class PostJobService {
    * Maps skills array to form data format
    * Handles both string arrays and object arrays with experience
    */
-  private mapSkillsToFormData(skills: string[] | any[], masterData: any, experienceInMonths: number = 0): any[] {
+  private mapSkillsToFormData(skills: string[] | any[], masterData: any, experienceInMonths: number = 0, isAIMode: boolean = false): any[] {
     if (!skills || !Array.isArray(skills)) return [];
     
     return skills.map(skill => {
@@ -1095,7 +1095,14 @@ export class PostJobService {
       
       if (!skillName) return null;
       
-      // Find matching skill in master data using 50% similarity
+      if (isAIMode) {
+        return {
+          skillID: 0,
+          skillName: skillName,
+          yearsOfExperience: skillExperience,
+          isRequired: true
+        };
+      }
       const matchedSkill = this.findMatchingSkill(skillName, masterData?.skills);
       
       return {

@@ -420,5 +420,6 @@ export interface jobSeekersData{
     industry: [ ],
     pageOffSet: number,
     pageSize: number,
-    sortBy: string
+    sortBy: string,
+    isIDVerified?: boolean | null
 }
