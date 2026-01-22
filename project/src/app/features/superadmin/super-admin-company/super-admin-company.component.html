@@ -46,7 +46,7 @@
                     <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterPayload.startDate" [maxDate]="filterPayload.endDate" [appendTo]="'body'" 
                       >
                     </p-calendar>
-                    <p-calendar placeholder="End Date" [maxDate]="currentDate"
+                    <p-calendar placeholder="End Date" [maxDate]="currentDate" [minDate]="filterPayload.startDate"
                      [(ngModel)]="filterPayload.endDate"
                       [appendTo]="'body'"   >
                     </p-calendar>
@@ -148,7 +148,6 @@
         </div>
         <div class="col-md-9 mt-3">
           <div class="">
-            <h2 style="white-space: nowrap;"></h2>
             <div style="gap: 20px;justify-content: space-between;">
 
               <div style="gap: 20px;">
@@ -157,6 +156,10 @@
 
                     <p-tabView [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
                       <p-tabPanel header="Companies">
+                        <!-- Header with count -->
+                        <div class="companies-header mb-3">
+                          <h2 class="mb-0 filter-interviewer-head">All Companies ({{totalRecords || 0}})</h2>
+                        </div>
                         <!-- Single outer container for all cards including select all -->
                         <div class="tile companies-container">
                           <!-- Header Row - Select All Section -->
@@ -315,6 +318,10 @@
 
 
                       <p-tabPanel header="Registration Pending">
+                        <!-- Header with count -->
+                        <div class="companies-header mb-3">
+                          <h2 class="mb-0 filter-interviewer-head">All Registration Pending ({{registerPendingTotalRecords || 0}})</h2>
+                        </div>
                         <!-- Single outer container for all cards including select all -->
                         <div class="tile companies-container">
                           <!-- Header Row - Select All Section -->

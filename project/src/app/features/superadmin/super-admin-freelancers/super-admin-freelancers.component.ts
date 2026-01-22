@@ -152,7 +152,7 @@ export class SuperAdminFreelancersComponent {
   deactivationReason: string | null = null
   selectDate: string | null = null;
   freelancerList: any[] = [];
-  first: number = 1;
+  first: number = 0;
   rows: number = 10;
   totalRecords: number = 0;
   checkedInterviewerStatus: { [key: string]: boolean } = {};
@@ -236,12 +236,14 @@ export class SuperAdminFreelancersComponent {
           approvalPendingStatus: params['approvalPendingStatus'] || null,
         };
         
+        const pageOffSet = params['pageOffSet'] || 1;
+        const pageSize = params['pageSize'] || 10;
         this.filterForm.patchValue({
           searchParameter: params['searchParameter'] || '',
           minExp: params['minExp'] || 0,
           maxExp: params['maxExp'] || null,
-          pageOffSet: params['pageOffSet'] || 1,
-          pageSize: params['pageSize'] || 10,
+          pageOffSet: pageOffSet,
+          pageSize: pageSize,
           minJoiningDate: params['minJoiningDate'] || null,
           maxJoiningDate: params['maxJoiningDate'] || null,
           sortByAsc: params['sortByAsc'] === 'true', 
@@ -249,6 +251,9 @@ export class SuperAdminFreelancersComponent {
           isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
           approvalPendingStatus: params['approvalPendingStatus'] || null,
         });
+        // Sync first with pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+        this.first = (pageOffSet - 1) * pageSize;
+        this.rows = pageSize;
         
         // Set experience range slider based on query params
         const minExp = params['minExp'] ? Number(params['minExp']) : 0;
@@ -281,6 +286,9 @@ export class SuperAdminFreelancersComponent {
       isActive: null,
       approvalPendingStatus: null,
     });
+    // Sync first with pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+    this.first = 0;
+    this.rows = 10;
   }  
 
   buildForm() {
@@ -349,26 +357,22 @@ export class SuperAdminFreelancersComponent {
      this.freelancerList = res.data.freelancers.map((freelancer: any) => {
           let formData = { ...freelancer };
           
-          // Safely handle lastLoginTime - it might be a time string or date
+          // Safely handle lastLoginDate - it's a DateTime from the API
           try {
-            let utcTime = this.availabilityService.convertToUtc({ date: formData?.lastLoginTime, time: formData?.lastLoginDate });
-            formData.localTime = utcTime.time;
-            
-            // Only process as date if it's a valid date string/object
-            if (formData?.lastLoginTime && (formData.lastLoginTime instanceof Date || 
-                (typeof formData.lastLoginTime === 'string' && !formData.lastLoginTime.match(/^\d{1,2}:\d{2}\s?(AM|PM)$/i)))) {
-              formData.localDate = moment.utc(formData.lastLoginTime).local().format();
-              // Ensure lastLoginTime is a valid date for the template
-              formData.lastLoginTimeForDisplay = formData.lastLoginTime instanceof Date 
-                ? formData.lastLoginTime 
-                : new Date(formData.lastLoginTime);
+            // lastLoginDate is the DateTime, lastLoginTime is just a time string (e.g., "02:30 PM")
+            if (formData?.lastLoginDate) {
+              // Convert to Date object if it's a string
+              if (typeof formData.lastLoginDate === 'string') {
+                formData.lastLoginTimeForDisplay = new Date(formData.lastLoginDate);
+              } else if (formData.lastLoginDate instanceof Date) {
+                formData.lastLoginTimeForDisplay = formData.lastLoginDate;
+              } else {
+                formData.lastLoginTimeForDisplay = null;
+              }
             } else {
-              formData.localDate = null;
               formData.lastLoginTimeForDisplay = null;
             }
           } catch (error) {
-            formData.localDate = null;
-            formData.localTime = null;
             formData.lastLoginTimeForDisplay = null;
           }
           
@@ -381,6 +385,11 @@ export class SuperAdminFreelancersComponent {
         });
         this.totalRecords = res.data.totalCount;
         // this.rows = res.data.freelancers?.length;
+        // Sync first with current pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+        const currentPageOffSet = this.filterForm.value.pageOffSet || 1;
+        const currentPageSize = this.filterForm.value.pageSize || 10;
+        this.first = (currentPageOffSet - 1) * currentPageSize;
+        this.rows = currentPageSize;
         this.interviewerStatus = res.data.idCounts;
         this.activeStatus[0].count = res.data.activeCount;
         this.activeStatus[1].count = res.data.inActiveCount;
@@ -629,9 +638,8 @@ export class SuperAdminFreelancersComponent {
   }
 
   getCurrentPage(): number {
-    // Handle both 0-indexed and 1-indexed first values
-    const adjustedFirst = this.first > 0 ? this.first - 1 : this.first;
-    return Math.floor(adjustedFirst / this.rows) + 1;
+    // first is 0-indexed (0, 10, 20, etc.), so calculate page as: first / rows + 1
+    return Math.floor(this.first / this.rows) + 1;
   }
 
   getTotalPages(): number {
@@ -639,7 +647,9 @@ export class SuperAdminFreelancersComponent {
   }
 
   onCustomPageChange(page: number) {
-    this.first = (page - 1) * this.rows;
+    const pageSize = this.filterForm.value.pageSize || this.rows;
+    this.first = (page - 1) * pageSize;
+    this.rows = pageSize;
     this.filterForm.get('pageOffSet')?.setValue(page);
     this.fetchAllFreelancers();
     this.cdr.detectChanges();
@@ -648,8 +658,12 @@ export class SuperAdminFreelancersComponent {
   onPageChange(event: any){
     console.log(event)
     if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
-      this.filterForm.get('pageOffSet')?.setValue(event.page + 1);
-      this.filterForm.get('pageSize')?.setValue(event.rows);
+      const pageOffSet = event.page + 1;
+      const pageSize = event.rows;
+      this.first = event.page * pageSize; // event.page is 0-indexed
+      this.rows = pageSize;
+      this.filterForm.get('pageOffSet')?.setValue(pageOffSet);
+      this.filterForm.get('pageSize')?.setValue(pageSize);
       this.fetchAllFreelancers();
     }
   }
