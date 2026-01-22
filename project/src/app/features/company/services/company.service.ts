@@ -1557,6 +1557,11 @@ export class CompanyService {
     return this.http.get<any>(url);
   }
 
+  getJobMatch(userID: number, jobPostID: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getjobmatch?userID=${userID}&jobPostID=${jobPostID}`;
+    return this.http.get<any>(url);
+  }
+
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>

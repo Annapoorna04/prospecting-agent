@@ -41,11 +41,11 @@ export class CompanyManagementComponent implements OnInit {
 
     const loginData = this.userService.getLoginData() as any;
     const appIntegration = loginData?.appIntegration ?? false;
-    
+    const jobBoardSync = loginData?.jobBoardSync ?? false;
     this.hasAccessAppsIntegration = !!environment.featureFlags?.twowaysyncupcalendar && 
                                      this.companyService.hasUserManagementUpdateAndActivateDeactivate() &&
                                      appIntegration === true;
-    this.hasAccessJobBoardSync = this.companyService.hasUserManagementUpdateAndActivateDeactivate();
+    this.hasAccessJobBoardSync = this.companyService.hasUserManagementUpdateAndActivateDeactivate() && jobBoardSync === true;
 
     this.setDefaultActiveTab();
   }
