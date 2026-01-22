@@ -91,6 +91,9 @@ export class TransactionHistoryComponent {
     this.obs = this.searchForm.controls['searchParameter'].valueChanges
               .pipe(debounceTime(500))
               .subscribe((data: any) => {
+                // Reset pagination when search changes
+                this.paymentHistoryPayload.pageNumber = 1;
+                this.first = 0;
                 this.fetchPaymentHistoryData()
               });
   }
@@ -113,8 +116,10 @@ export class TransactionHistoryComponent {
       remainingPoints: 0,
       userPointsInPercentage: 0
   };
-    this.paymentHistoryPayload.searchParameter = searchParameter
-      ? searchParameter.toLowerCase()
+    // Trim and set search parameter
+    const trimmedSearch = searchParameter ? searchParameter.trim() : '';
+    this.paymentHistoryPayload.searchParameter = trimmedSearch
+      ? trimmedSearch.toLowerCase()
       : null;
     this.superAdminServiceService.getPaymentHistoryData(this.paymentHistoryPayload).subscribe({
       next: (response) => {

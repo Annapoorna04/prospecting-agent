@@ -38,11 +38,10 @@
           </div>
           
           <div class="search-export-section">
-            <div class="search-bar-container">
+            <div class="search-bar-container" [formGroup]="searchForm">
               <div class="p-input-icon-left w-100">
                 <i class="pi pi-search"></i>
-                <input pInputText type="text" [formControlName]="'searchParameter'"
-                  [formGroup]="searchForm"
+                <input pInputText type="text" formControlName="searchParameter"
                   placeholder="Search, Name, Services, Start date..." class="search-input" />
               </div>
             </div>

@@ -46,7 +46,7 @@
                     <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterPayload.startDate" [maxDate]="filterPayload.endDate" [appendTo]="'body'" 
                       >
                     </p-calendar>
-                    <p-calendar placeholder="End Date" [maxDate]="currentDate"
+                    <p-calendar placeholder="End Date" [maxDate]="currentDate" [minDate]="filterPayload.startDate"
                      [(ngModel)]="filterPayload.endDate"
                       [appendTo]="'body'"   >
                     </p-calendar>
