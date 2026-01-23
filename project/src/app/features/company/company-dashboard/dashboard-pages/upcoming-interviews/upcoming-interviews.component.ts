@@ -48,7 +48,8 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
   hasLoadedOnce = false;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['dateFilterParams'] || changes['selectedUser']) {
+    // Only reload if inputs changed and not already loading
+    if ((changes['dateFilterParams'] || changes['selectedUser']) && !this.isLoading) {
       this.hasLoadedOnce = false;
       this.resetPagination();
       this.loadUpcomingInterviews();
@@ -56,7 +57,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
   }
 
   ngOnInit(): void {
-    if (!this.hasLoadedOnce) {
+    if (!this.hasLoadedOnce && !this.isLoading) {
       this.resetPagination();
       this.loadUpcomingInterviews();
     }

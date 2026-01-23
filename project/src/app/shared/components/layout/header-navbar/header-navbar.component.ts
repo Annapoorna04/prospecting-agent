@@ -72,6 +72,10 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   showCompanyInitials: boolean = false;
   companyInitials: string = '';
   companyAvatarColor: string = '#4F8A8B';
+  companyLogoUrl: any; // Made public so other components can access it
+  validCompanyLogo: boolean = false; // Made public so other components can access it
+  private isLoadingUserImage = false; // Guard to prevent duplicate user image calls
+  private isLoadingCompanyLogo = false; // Guard to prevent duplicate company logo calls
   toggleSidebar$!: Observable<boolean>;
   contactUsPopup: boolean = false;
   showChangePasswordModal: boolean = false;
@@ -267,8 +271,6 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     logo: `/assets/app-images/logo.png`,
     dummy: `./../../../../../assets/images/dummy-user.png`,
   }
-  companyLogoUrl: any;
-  validCompanyLogo: boolean = false;
   dashboardLink: string | null = null;
   page?: string;
   temporaryPass: string | null = null;
@@ -345,14 +347,11 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       this.setCompanyLogo();
     });
 
-    // Ensure company logo loads on initial login - try multiple times to handle timing issues
+    // Ensure company logo loads on initial login - only try once to avoid duplicates
     if (isPlatformBrowser(this.platformId)) {
       setTimeout(() => {
         this.ensureCompanyLogoLoaded();
       }, 300);
-      setTimeout(() => {
-        this.ensureCompanyLogoLoaded();
-      }, 1000);
     }
   }
 
@@ -1064,6 +1063,16 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   }
 
   public setUserImage(update?: boolean) {
+    // Prevent duplicate calls - check multiple conditions
+    if (this.isLoadingUserImage) {
+      return;
+    }
+
+    // Skip if image is already loaded and this is not an explicit update
+    if (this.profileImage && !update) {
+      return;
+    }
+
     let loginData: any = this.userService.getLoginData();
     let firstName = '';
     let lastName = '';
@@ -1087,6 +1096,8 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     if (loginData?.companyID) {
       // Always use user profile photo for both COMPANY_USER and COMPANY_ADMIN
       if (loginData.profilePhoto) {
+        // Set loading flag IMMEDIATELY to prevent race conditions - before any async operations
+        this.isLoadingUserImage = true;
         this.commonService.getFiles(loginData.profilePhoto).subscribe({
           next: (res: Blob) => {
             const url = URL.createObjectURL(res);
@@ -1095,19 +1106,24 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
             img.onload = () => {
               this.profileImage = url;
               this.showInitialsAvatar = false;
+              this.isLoadingUserImage = false;
             };
             img.onerror = () => {
               this.showInitialsAvatar = true;
+              this.isLoadingUserImage = false;
               URL.revokeObjectURL(url);
             };
           },
           error: (err) => {
             this.showInitialsAvatar = true;
+            this.isLoadingUserImage = false;
           }
         });
       }
     } else {
       if (loginData?.user?.profilePhoto) {
+        // Set loading flag IMMEDIATELY to prevent race conditions - before any async operations
+        this.isLoadingUserImage = true;
         this.commonService.getFiles(loginData.user.profilePhoto).subscribe({
           next: (res: Blob) => {
             const url = URL.createObjectURL(res);
@@ -1116,14 +1132,17 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
             img.onload = () => {
               this.profileImage = url;
               this.showInitialsAvatar = false;
+              this.isLoadingUserImage = false;
             };
             img.onerror = () => {
               this.showInitialsAvatar = true;
+              this.isLoadingUserImage = false;
               URL.revokeObjectURL(url);
             };
           },
           error: (err) => {
             this.showInitialsAvatar = true;
+            this.isLoadingUserImage = false;
           }
         });
       }
@@ -1131,6 +1150,11 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   }
 
   public setCompanyLogo() {
+    // Prevent duplicate calls - if already loading or logo is already valid, skip
+    if (this.isLoadingCompanyLogo || (this.validCompanyLogo && this.companyLogoUrl)) {
+      return;
+    }
+
     let loginData: any = this.userService.getLoginData();
 
     // Set company initials and color
@@ -1163,8 +1187,8 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     const loginData: any = this.userService.getLoginData();
 
     if (loginData?.companyID) {
-      // If logo is already loaded, don't fetch again
-      if (this.validCompanyLogo && this.companyLogoUrl) {
+      // If logo is already loaded or currently loading, don't fetch again
+      if ((this.validCompanyLogo && this.companyLogoUrl) || this.isLoadingCompanyLogo) {
         return;
       }
 
@@ -1184,6 +1208,13 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       this.validCompanyLogo = false;
       return;
     }
+    
+    // Prevent duplicate calls
+    if (this.isLoadingCompanyLogo) {
+      return;
+    }
+    
+    this.isLoadingCompanyLogo = true;
     this.commonService.getFiles(companyLogoPath).subscribe({
       next: (res: Blob) => {
         const url = URL.createObjectURL(res);
@@ -1193,14 +1224,17 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
           this.companyLogoUrl = url;
           this.validCompanyLogo = true;
           this.showCompanyInitials = false;
+          this.isLoadingCompanyLogo = false;
         };
         img.onerror = (error) => {
           this.showCompanyInitials = true;
           this.validCompanyLogo = false;
+          this.isLoadingCompanyLogo = false;
           URL.revokeObjectURL(url);
         };
       },
       error: (err) => {
+        this.isLoadingCompanyLogo = false;
         let loginData: any = this.userService.getLoginData();
         if (loginData?.companyID) {
           this.fetchAndLoadCompanyLogo(loginData.companyID);
@@ -1218,6 +1252,13 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       this.validCompanyLogo = false;
       return;
     }
+    
+    // Prevent duplicate calls
+    if (this.isLoadingCompanyLogo) {
+      return;
+    }
+    
+    this.isLoadingCompanyLogo = true;
     this.companyService.getcompany(companyID).subscribe({
       next: (response: any) => {
 
@@ -1232,11 +1273,13 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
         } else {
           this.showCompanyInitials = true;
           this.validCompanyLogo = false;
+          this.isLoadingCompanyLogo = false;
         }
       },
       error: (err) => {
         this.showCompanyInitials = true;
         this.validCompanyLogo = false;
+        this.isLoadingCompanyLogo = false;
       }
     });
   }

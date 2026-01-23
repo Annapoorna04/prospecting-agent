@@ -1093,12 +1093,15 @@ export class CalendarNewComponent implements OnInit {
       let schedulerCheck = false
       schedulerCheck = this.checkForScheduledInterview(arg?.date)
       const container = this.renderer.createElement('div');
-      const span = this.renderer.createElement('span');
-      this.renderer.addClass(span, 'material-symbols-outlined');
+      const span = this.renderer.createElement('img');
+      this.renderer.setAttribute(span, 'src', 'assets/images-v2/3dots.svg');
+      this.renderer.setAttribute(span, 'alt', 'Menu');
       this.renderer.setStyle(span, 'cursor', 'pointer');
       this.renderer.setStyle(span, 'position', 'absolute');
       this.renderer.setStyle(span, 'top', '2px');
       this.renderer.setStyle(span, 'left', '2px');
+      this.renderer.setStyle(span, 'width', '20px');
+      this.renderer.setStyle(span, 'height', '16px');
       const span2 = this.renderer.createElement('span');
       this.renderer.addClass(span2, 'material-symbols-outlined');
       this.renderer.setStyle(span2, 'position', 'absolute');
@@ -1116,7 +1119,6 @@ export class CalendarNewComponent implements OnInit {
       const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
       const localDate = new Date(date.getTime() + (offsetMinutes * 60000));
       if (localDate >= selectedStartDate && localDate <= selectedEndDate) {
-        this.renderer.setProperty(span, 'innerHTML', 'more_vert');
         if (this.has1212Data(new Date(arg.date))) {
           this.renderer.setProperty(span2, 'innerHTML', 'event_busy');
         } else {

@@ -42,14 +42,15 @@ export class PendingActionComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) {
+    // Only reload if inputs changed and not already loading
+    if ((changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) && !this.isLoading) {
       this.hasLoadedOnce = false;
       this.loadPendingActions();
     }
   }
 
   ngOnInit(): void {
-    if (!this.hasLoadedOnce) {
+    if (!this.hasLoadedOnce && !this.isLoading) {
       this.loadPendingActions();
     }
   }

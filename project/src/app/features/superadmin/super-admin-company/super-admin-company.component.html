@@ -14,137 +14,130 @@
             <span class="material-symbols-outlined me-2" style="cursor: pointer;" (click)="onBack()">arrow_back</span>
             <h2 class="mb-0 filter-interviewer-head">Companies</h2>
           </div>
-            <div class="tile filter-panel ">
-              <div class="d-flex">
-                <span class="material-symbols-outlined me-2 filter-icon">
-                  filter_list
-                </span>
-                <h3>Filter</h3>
+          <div class="tile filter-panel ">
+            <div class="d-flex">
+              <span class="material-symbols-outlined me-2 filter-icon">
+                filter_list
+              </span>
+              <h3>Filter</h3>
+            </div>
+            <hr>
+            <div class="p-input-icon-right w-100">
+              <i class="pi pi-search"></i>
+              <ng-container *ngIf="activeIndex === 0; else registeredSearch">
+                <input pInputText type="text" [(ngModel)]="filterPayload.searchParameter"
+                  placeholder="Search by Company Name/Location" style="padding-right: 35px;"
+                  (keyup.enter)="onSearchKeyPress($event)" />
+              </ng-container>
+
+              <ng-template #registeredSearch>
+                <input pInputText type="text" [(ngModel)]="filterRegisteredPayload.searchParameter"
+                  placeholder="Search by Company Name/Location" style="padding-right: 35px;"
+                  (keyup.enter)="onSearchKeyPress($event)" />
+              </ng-template>
+            </div>
+            <hr>
+            <p-panel #toggleablePanel [toggleable]="false">
+              <ng-template pTemplate="header">
+                <span class="mb-2">Registration</span>
+              </ng-template>
+              <div class="mt-2">
+                <div class="d-flex mt-1">
+                  <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterPayload.startDate"
+                    [maxDate]="filterPayload.endDate" [appendTo]="'body'">
+                  </p-calendar>
+                  <p-calendar placeholder="End Date" [maxDate]="currentDate" [minDate]="filterPayload.startDate"
+                    [(ngModel)]="filterPayload.endDate" [appendTo]="'body'">
+                  </p-calendar>
+                </div>
               </div>
-              <hr>
-              <div class="p-input-icon-right w-100">
-                <i class="pi pi-search"></i>
-                <ng-container *ngIf="activeIndex === 0; else registeredSearch">
-                  <input pInputText type="text" [(ngModel)]="filterPayload.searchParameter"
-                    placeholder="Search by Company Name/Location" style="padding-right: 35px;"
-                    (keyup.enter)="onSearchKeyPress($event)" />
+            </p-panel>
+            <hr>
+
+            <p-panel #toggleablePanel1 [toggleable]="true">
+              <ng-template pTemplate="header">
+                <span class="mb-2">Company Status</span>
+              </ng-template>
+              <ul>
+
+                <ng-container *ngFor="let companyStatus of companyStatusCount; let i = index;">
+                  <li class="filter mb-1">
+                    <input [id]="'-companystatus' + i" type="checkbox"
+                      [checked]="checkedCompanyStatus[companyStatus.companyStatus] " class="me-2 mb-2 checkbox"
+                      (change)="onChangeCompanyStatus(companyStatus, $event)">
+                    <div class="filter-fields d-flex justify-content-between w-100">
+                      <span>
+                        <label [for]="'-companystatus' + i">
+                          {{ companyStatus?.companyStatus }}
+                        </label>
+                      </span>
+                      <span>
+                        {{ companyStatus?.count }}
+                      </span>
+                    </div>
+                  </li>
+
                 </ng-container>
 
-                <ng-template #registeredSearch>
-                  <input pInputText type="text" [(ngModel)]="filterRegisteredPayload.searchParameter"
-                    placeholder="Search by Company Name/Location" style="padding-right: 35px;"
-                    (keyup.enter)="onSearchKeyPress($event)" />
-                </ng-template>
-              </div>
-              <hr>
-              <p-panel #toggleablePanel [toggleable]="false">
-                <ng-template pTemplate="header">
-                  <span class="mb-2">Registration</span>
-                </ng-template>
-                <div class="mt-2">
-                  <div class="d-flex mt-1">
-                    <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterPayload.startDate" [maxDate]="filterPayload.endDate" [appendTo]="'body'" 
-                      >
-                    </p-calendar>
-                    <p-calendar placeholder="End Date" [maxDate]="currentDate" [minDate]="filterPayload.startDate"
-                     [(ngModel)]="filterPayload.endDate"
-                      [appendTo]="'body'"   >
-                    </p-calendar>
-                  </div>
-                </div>
-              </p-panel>
-              <hr>
-
-              <p-panel #toggleablePanel1 [toggleable]="true">
-                <ng-template pTemplate="header">
-                  <span class="mb-2">Company Status</span>
-                </ng-template>
-                <ul>
-
-                  <ng-container *ngFor="let companyStatus of companyStatusCount; let i = index;">
+              </ul>
+            </p-panel>
+            <hr>
+            <p-panel #toggleablePanel2 [toggleable]="true">
+              <ng-template pTemplate="header">
+                <span class="mb-2">Plan Type</span>
+              </ng-template>
+              <ul>
+                <ng-container *ngIf="planTypeCount.length > 0; else noData">
+                  <ng-container *ngFor="let planType of planTypeCount; let i = index;">
                     <li class="filter mb-1">
-                      <input [id]="'-companystatus' + i" type="checkbox"
-                        [checked]="checkedCompanyStatus[companyStatus.companyStatus] " class="me-2 mb-2 checkbox"
-                        (change)="onChangeCompanyStatus(companyStatus, $event)">
-                      <div class="filter-fields d-flex justify-content-between w-100">
-                        <span>
-                          <label [for]="'-companystatus' + i">
-                            {{ companyStatus?.companyStatus }}
-                          </label>
-                        </span>
-                        <span>
-                          {{ companyStatus?.count }}
-                        </span>
-                      </div>
-                    </li>
-
-                  </ng-container>
-
-                </ul>
-              </p-panel>
-              <hr>
-              <p-panel #toggleablePanel2 [toggleable]="true">
-                <ng-template pTemplate="header">
-                  <span class="mb-2">Plan Type</span>
-                </ng-template>
-                <ul>
-                  <ng-container *ngIf="planTypeCount.length > 0; else noData">
-                    <ng-container *ngFor="let planType of planTypeCount; let i = index;">
-                      <li class="filter mb-1">
-                        <input 
-                          [id]="'-plantype' + i" 
-                          type="checkbox" 
-                          [checked]="checkedPlanType?.[planType.planType] || false" 
-                          class="me-2 mb-2 checkbox" 
-                          (change)=" onChangePlanType(planType, $event) ">
-                        <div class="filter-fields d-flex justify-content-between w-100">
-                          <span>
-                            <label>
-                              {{ planType?.planType ? getPlanName(planType.planType) : 'N/A' }}
-                            </label>
-                          </span>
-                          <span>
-                            {{ planType?.count }}
-                          </span>
-                        </div>
-                      </li>
-                    </ng-container>
-                  </ng-container>
-                  <ng-template #noData>
-                    <li class="filter mb-1">
-                      <input 
-                        id="no-data-checkbox" 
-                        type="checkbox" 
-                        class="me-2 mb-2 checkbox">
+                      <input [id]="'-plantype' + i" type="checkbox"
+                        [checked]="checkedPlanType?.[planType.planType] || false" class="me-2 mb-2 checkbox"
+                        (change)=" onChangePlanType(planType, $event) ">
                       <div class="filter-fields d-flex justify-content-between w-100">
                         <span>
                           <label>
-                            N/A
+                            {{ planType?.planType ? getPlanName(planType.planType) : 'N/A' }}
                           </label>
                         </span>
                         <span>
-                          {{registerResponse?.totalRecords}}
+                          {{ planType?.count }}
                         </span>
                       </div>
                     </li>
-                  </ng-template>
-                </ul>
-              </p-panel>
-              <hr>
-              <div class="mt-auto apply-clear-filter">
-                <button pButton pRipple type="button" (click)="onApplyFilterClick()"
-                  class="p-element p-button-primary p-button p-component apply-filter-btn" style="width: 100%;">
-                  <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
-                  <span>Apply Filter</span>
-                </button>
-                <button (click)="onClearCompanyFilterClick()" pButton pRipple type="button" style="width: 100%;"
-                  class="p-button-outlined p-button-success">
-                  <span class="material-symbols-outlined"> filter_alt_off </span>
-                  <span class="ms-1">Clear Filter</span>
-                </button>
-              </div>
+                  </ng-container>
+                </ng-container>
+                <ng-template #noData>
+                  <li class="filter mb-1">
+                    <input id="no-data-checkbox" type="checkbox" class="me-2 mb-2 checkbox">
+                    <div class="filter-fields d-flex justify-content-between w-100">
+                      <span>
+                        <label>
+                          N/A
+                        </label>
+                      </span>
+                      <span>
+                        {{registerResponse?.totalRecords}}
+                      </span>
+                    </div>
+                  </li>
+                </ng-template>
+              </ul>
+            </p-panel>
+            <hr>
+            <div class="mt-auto apply-clear-filter">
+              <button pButton pRipple type="button" (click)="onApplyFilterClick()"
+                class="p-element p-button-primary p-button p-component apply-filter-btn" style="width: 100%;">
+                <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
+                <span>Apply Filter</span>
+              </button>
+              <button (click)="onClearCompanyFilterClick()" pButton pRipple type="button" style="width: 100%;"
+                class="p-button-outlined p-button-success">
+                <span class="material-symbols-outlined"> filter_alt_off </span>
+                <span class="ms-1">Clear Filter</span>
+              </button>
             </div>
-          
+          </div>
+
         </div>
         <div class="col-md-9 mt-3">
           <div class="">
@@ -182,8 +175,8 @@
                                 <div class="d-flex flex-row align-items-center" style="gap: 10px;">
                                   <span>Show</span>
                                   <hb-dropdown [options]="pageSizeOption" [optionLabel]="'name'" [optionValue]="'value'"
-                                    [control]="filterFormGroup.controls.pageSize"  [showClear]="false" style="width: 100px;"
-                                    (onChange)="onPageSizeChange($event)">
+                                    [control]="filterFormGroup.controls.pageSize" [showClear]="false"
+                                    style="width: 100px;" (onChange)="onPageSizeChange($event)">
                                   </hb-dropdown>
                                 </div>
 
@@ -191,8 +184,8 @@
                                 <div class="d-flex flex-row align-items-center" style="gap: 10px;">
                                   <span>Sort by</span>
                                   <hb-dropdown [options]="sortByOption" [optionLabel]="'name'" [optionValue]="'value'"
-                                    [control]="filterFormGroup.controls.sortBy" [showClear]="false" style="width: 150px;"
-                                    (onChange)="onChangeSortBy($event,activeIndex)">
+                                    [control]="filterFormGroup.controls.sortBy" [showClear]="false"
+                                    style="width: 150px;" (onChange)="onChangeSortBy($event,activeIndex)">
                                   </hb-dropdown>
                                 </div>
                               </div>
@@ -230,7 +223,8 @@
                                   <!-- First Row -->
                                   <div class="col-md-4">
                                     <p class="mb-0 text-muted">
-                                      <strong>Registration date:</strong> {{ data.registrationDate | date: 'dd MMM,yyyy' }}
+                                      <strong>Registration date:</strong> {{ data.registrationDate | date: 'dd MMM,yyyy'
+                                      }}
                                     </p>
                                   </div>
                                   <div class="col-md-4">
@@ -255,7 +249,7 @@
                                 <div class="row mt-2">
                                   <div class=" payment-info col-md-6">
                                     <p class="mb-0 text-muted">
-                                      <strong>Payment date:</strong> 
+                                      <strong>Payment date:</strong>
                                       {{ data.paymentDate | date: 'dd-MM-yyyy' }}
                                     </p>
                                   </div>
@@ -275,18 +269,16 @@
 
                                   <ng-template pTemplate="items" let-item>
                                     <!-- Show status change only if user has Update/Delete privilege -->
-                                    <div *ngIf="item.label === 'status' && (canUpdateCompanies || canDeleteCompanies)" 
-                                         class="options" style="cursor: pointer;"
-                                         (click)="changeStatus(item.label, data)">
+                                    <div *ngIf="item.label === 'status' && (canUpdateCompanies || canDeleteCompanies)"
+                                      class="options" style="cursor: pointer;" (click)="changeStatus(item.label, data)">
                                       <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
                                       <div>
                                         {{getStatus(data.status)}}
                                       </div>
                                     </div>
                                     <!-- Show other items (like transaction history) if user has View privilege -->
-                                    <div *ngIf="item.label !== 'status' && canViewCompanies" 
-                                         class="options" style="cursor: pointer;"
-                                         (click)="changeStatus(item.label, data)">
+                                    <div *ngIf="item.label !== 'status' && canViewCompanies" class="options"
+                                      style="cursor: pointer;" (click)="changeStatus(item.label, data)">
                                       <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
                                       <div>
                                         {{item.label}}
@@ -294,10 +286,8 @@
                                     </div>
                                   </ng-template>
                                 </p-menu>
-                                <span class="material-symbols-outlined" style="cursor: pointer;"
-                                  (click)="menu.toggle($event)">
-                                  more_vert
-                                </span>
+                                <img src="assets/images-v2/3dots.svg" alt="Menu"
+                                  style="width: 20px; height: 16px; cursor: pointer;" (click)="menu.toggle($event)" />
 
                               </div>
                               <!-- <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
@@ -320,7 +310,8 @@
                       <p-tabPanel header="Registration Pending">
                         <!-- Header with count -->
                         <div class="companies-header mb-3">
-                          <h2 class="mb-0 filter-interviewer-head">All Registration Pending ({{registerPendingTotalRecords || 0}})</h2>
+                          <h2 class="mb-0 filter-interviewer-head">All Registration Pending
+                            ({{registerPendingTotalRecords || 0}})</h2>
                         </div>
                         <!-- Single outer container for all cards including select all -->
                         <div class="tile companies-container">
@@ -344,8 +335,8 @@
                                 <div class="d-flex flex-row align-items-center" style="gap: 10px;">
                                   <span>Show</span>
                                   <hb-dropdown [options]="pageSizeOption" [optionLabel]="'name'" [optionValue]="'value'"
-                                    [control]="filterFormGroup.controls.pageSize"  [showClear]="false" style="width: 100px;"
-                                    (onChange)="onPageSizeChange($event)">
+                                    [control]="filterFormGroup.controls.pageSize" [showClear]="false"
+                                    style="width: 100px;" (onChange)="onPageSizeChange($event)">
                                   </hb-dropdown>
                                 </div>
 
@@ -353,8 +344,8 @@
                                 <div class="d-flex flex-row align-items-center" style="gap: 10px;">
                                   <span>Sort by</span>
                                   <hb-dropdown [options]="sortByOption" [optionLabel]="'name'" [optionValue]="'value'"
-                                    [control]="filterFormGroup.controls.sortBy" [showClear]="false" style="width: 150px;"
-                                    (onChange)="onChangeSortBy($event,activeIndex)">
+                                    [control]="filterFormGroup.controls.sortBy" [showClear]="false"
+                                    style="width: 150px;" (onChange)="onChangeSortBy($event,activeIndex)">
                                   </hb-dropdown>
                                 </div>
                               </div>
@@ -383,8 +374,7 @@
 
                               <!-- Company Details -->
                               <div class="w-100">
-                                <h5 class="job-title-portion" [pTooltip]="data?.name" tooltipPosition="top"
-                                  >
+                                <h5 class="job-title-portion" [pTooltip]="data?.name" tooltipPosition="top">
                                   {{ data.name }}
                                 </h5>
                                 <!-- (click)="onCompanyNameClick(data)" yet to implement  -->
@@ -394,7 +384,8 @@
                                   <!-- First Row -->
                                   <div class="col-md-4">
                                     <p class="mb-0 text-muted">
-                                      <strong>Registration date:</strong> {{ data.registrationDate | date: 'dd MMM,yyyy' }}
+                                      <strong>Registration date:</strong> {{ data.registrationDate | date: 'dd MMM,yyyy'
+                                      }}
                                     </p>
                                   </div>
                                   <div class="col-md-4">
@@ -418,8 +409,8 @@
                                 <!-- Second Row -->
                                 <div class="row mt-2">
                                   <div class=" payment-info col-md-6">
-                                    <p class="mb-0 text-muted"  >
-                                      <strong>Email:</strong> {{ data.email  }}
+                                    <p class="mb-0 text-muted">
+                                      <strong>Email:</strong> {{ data.email }}
                                     </p>
                                   </div>
                                   <div class="col-md-6">
@@ -436,9 +427,10 @@
                                 <p-menu #menu [model]="data.menuList" [popup]="true" [appendTo]="block">
                                   <ng-template pTemplate="reminder" let-reminder>
                                     <!-- Show status change only if user has Update/Delete privilege -->
-                                    <div *ngIf="reminder.label === 'status' && (canUpdateCompanies || canDeleteCompanies) && !(reminder.label === 'Send Reminder' && (data.status === 'Inactive'))"
-                                         class="options" style="cursor: pointer;"
-                                         (click)="changeStatusRegister(reminder.label, data)">
+                                    <div
+                                      *ngIf="reminder.label === 'status' && (canUpdateCompanies || canDeleteCompanies) && !(reminder.label === 'Send Reminder' && (data.status === 'Inactive'))"
+                                      class="options" style="cursor: pointer;"
+                                      (click)="changeStatusRegister(reminder.label, data)">
                                       <div [innerHTML]="getSvg(reminder.svg)" class="me-2"></div>
                                       <div>
                                         <span *ngIf="reminder.label === 'status'">{{ getStatus(data.status) }}</span>
@@ -446,9 +438,10 @@
                                       </div>
                                     </div>
                                     <!-- Show other items (like Send Reminder) if user has View privilege -->
-                                    <div *ngIf="reminder.label !== 'status' && canViewCompanies && !(reminder.label === 'Send Reminder' && (data.status === 'Inactive'))"
-                                         class="options" style="cursor: pointer;"
-                                         (click)="changeStatusRegister(reminder.label, data)">
+                                    <div
+                                      *ngIf="reminder.label !== 'status' && canViewCompanies && !(reminder.label === 'Send Reminder' && (data.status === 'Inactive'))"
+                                      class="options" style="cursor: pointer;"
+                                      (click)="changeStatusRegister(reminder.label, data)">
                                       <div [innerHTML]="getSvg(reminder.svg)" class="me-2"></div>
                                       <div>
                                         <span>{{ reminder.label }}</span>
@@ -456,10 +449,8 @@
                                     </div>
                                   </ng-template>
                                 </p-menu>
-                                <span class="material-symbols-outlined" style="cursor: pointer;"
-                                  (click)="menu.toggle($event)">
-                                  more_vert
-                                </span>
+                                <img src="assets/images-v2/3dots.svg" alt="Menu"
+                                  style="width: 20px; height: 16px; cursor: pointer;" (click)="menu.toggle($event)" />
                               </div>
                             </div>
                           </div>
@@ -472,21 +463,15 @@
 
             </div>
           </div>
-          
+
           <div style="position: absolute; top: 10%; right: 2%;">
           </div>
           <div class="pagination-container">
-            <app-custom-pagination 
-              *ngIf="activeIndex === 0" 
-              [currentPage]="getCurrentPageSubscription()" 
-              [totalPages]="getTotalPagesSubscription()" 
-              (pageChange)="onCustomPageChangeSubscription($event)">
+            <app-custom-pagination *ngIf="activeIndex === 0" [currentPage]="getCurrentPageSubscription()"
+              [totalPages]="getTotalPagesSubscription()" (pageChange)="onCustomPageChangeSubscription($event)">
             </app-custom-pagination>
-            <app-custom-pagination 
-              *ngIf="activeIndex === 1" 
-              [currentPage]="getCurrentPageRegistration()" 
-              [totalPages]="getTotalPagesRegistration()" 
-              (pageChange)="onCustomPageChangeRegistration($event)">
+            <app-custom-pagination *ngIf="activeIndex === 1" [currentPage]="getCurrentPageRegistration()"
+              [totalPages]="getTotalPagesRegistration()" (pageChange)="onCustomPageChangeRegistration($event)">
             </app-custom-pagination>
           </div>
         </div>
@@ -502,7 +487,8 @@
   </div>
   <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">{{ confirmationMessage }}</span>
   <p-footer class="dialog-footer">
-    <button  style="color: #22BD52; background-color: unset;"  class="button-cancel" type="button" pButton label="Cancel" (click)="onCancel()"></button>
+    <button style="color: #22BD52; background-color: unset;" class="button-cancel" type="button" pButton label="Cancel"
+      (click)="onCancel()"></button>
     <button class="button-save" type="button" pButton label="Yes" (click)="onConfirm()"></button>
   </p-footer>
 </p-dialog>
@@ -511,29 +497,29 @@
   [style]="{ width: '480px' }" [draggable]="false" [resizable]="false"
   (onHide)="deactiveConfirmation = false; deactivationConfirmed = false; deactivationReason = ''">
   @if (this.deactivationConfirmed && this.selectedCompany.status.toLowerCase() === 'active') {
-    <div class="mt-3">
-      <span style="font-weight: 500;">Please provide a reason for deactivation.</span>
-    </div>
-    <textarea class="mt-2" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="deactivationReason"
-      placeholder="Enter the reason for deactivation..."></textarea>
+  <div class="mt-3">
+    <span style="font-weight: 500;">Please provide a reason for deactivation.</span>
+  </div>
+  <textarea class="mt-2" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="deactivationReason"
+    placeholder="Enter the reason for deactivation..."></textarea>
   } @else {
-    <div class="mt-2 d-flex justify-content-center">
-      <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
-        style="width: 186px; height: 186px; margin-bottom: 20px;">
-    </div>
-    <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">
-      {{confirmationMessage}}
-    </span>
+  <div class="mt-2 d-flex justify-content-center">
+    <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
+      style="width: 186px; height: 186px; margin-bottom: 20px;">
+  </div>
+  <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">
+    {{confirmationMessage}}
+  </span>
   }
   <p-footer class="dialog-footer">
-    <button class="button-cancel" type="button" pButton label="Cancel" 
+    <button class="button-cancel" type="button" pButton label="Cancel"
       (click)="deactiveConfirmation = false; deactivationConfirmed = false; deactivationReason = ''"></button>
     @if (this.deactivationConfirmed && this.selectedCompany?.status?.toLowerCase() === 'active') {
-      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Deactivate" 
-        (click)="onConfirm()" [disabled]="!deactivationReason || deactivationReason.trim().length === 0"></button>
+    <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Deactivate" (click)="onConfirm()"
+      [disabled]="!deactivationReason || deactivationReason.trim().length === 0"></button>
     } @else {
-      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" 
-        (click)="deactivePopup()"></button>
+    <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
+      (click)="deactivePopup()"></button>
     }
   </p-footer>
 </p-dialog>

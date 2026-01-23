@@ -34,6 +34,8 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   loginData: any = '';
   openMenuIndex: number | null = null;
   private clickOutsideHandler?: (event: Event) => void;
+  private isLoadingData = false; // Guard to prevent duplicate calls
+  private isInitialLoad = true;
 
   items: any = {
     OPEN: [
@@ -125,7 +127,8 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['dateFilterParams'] || changes['selectedUser']) {
+    // Only reload if inputs changed and not on initial load
+    if ((changes['dateFilterParams'] || changes['selectedUser']) && !this.isInitialLoad && !this.isLoadingData) {
       this.loadJobPostings();
     }
     if (changes['sharedInterviewData'] && this.sharedInterviewData) {
@@ -152,6 +155,12 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   }
 
   loadJobPostings(): void {
+    // Prevent duplicate calls
+    if (this.isLoadingData) {
+      return;
+    }
+    
+    this.isLoadingData = true;
     this.onStartLoading.emit();
     this.loading = true;
     combineLatest([
@@ -236,6 +245,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
             } else {
               this.interviewData = [];
               this.loading = false;
+              this.isLoadingData = false;
               this.onFinishLoading.emit();
             }
           },
@@ -243,6 +253,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
             console.error('Error loading job postings:', error);
             this.interviewData = [];
             this.loading = false;
+            this.isLoadingData = false;
             this.onFinishLoading.emit();
           }
         });
@@ -387,6 +398,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     if (!jobs || jobs.length === 0) {
       this.interviewData = [];
       this.loading = false;
+      this.isLoadingData = false;
       this.onFinishLoading.emit();
       return;
     }
@@ -442,6 +454,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     });
 
     this.loading = false;
+    this.isLoadingData = false;
     this.onFinishLoading.emit();
   }
 
@@ -466,6 +479,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
       menuItemList: job.menuItemList || []
     }));
     this.loading = false;
+    this.isLoadingData = false;
     this.onFinishLoading.emit();
   }
 
@@ -484,6 +498,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
       document.addEventListener('click', this.clickOutsideHandler);
     }
     this.loadJobPostings();
+    this.isInitialLoad = false;
   }
 
   ngOnDestroy(): void {
