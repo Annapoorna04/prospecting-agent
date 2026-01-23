@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { SuperAdminServiceService } from '../super-admin-service.service';
+import { SubscribedSuperAdminPayload } from '../super-admin-company/super-admin-company.component';
 export interface dashboardPayload{
   startDate:number |string;
   endDate:number | string ;
@@ -36,6 +37,7 @@ export class DashboardComponent {
 
   ngOnInit(){
     this.fetchDashboardData();
+    this.fetchActiveCompaniesCount();
   }
   fetchDashboardData(){
     this.loadingService.showLoading()
@@ -47,7 +49,7 @@ export class DashboardComponent {
       if (res.success) {
         this.totalInterviewCount = res.data.totalInterviewCount;
         this.jobSeekerCount = res.data.roleCounts.find((role: { name: string; }) => role.name === 'CANDIDATE')?.count || 0;
-        this.companyCount = res.data.roleCounts.find((role: { name: string; }) => role.name === 'Company')?.count || 0;
+        // Company count will be set from fetchActiveCompaniesCount
         this.freelancerCount = res.data.roleCounts.find((role: { name: string; }) => role.name === 'EXTERNAL_INTERVIEWER')?.count || 0;
         this.freelancerIDVerificationCount = res.data.idCounts.find((id: { name: string; }) => id.name === 'EXTERNAL_INTERVIEWER')?.count || 0;
         this.jobSeekerIDVerificationCount = res.data.idCounts.find((id: { name: string; }) => id.name === 'CANDIDATE')?.count || 0;
@@ -58,6 +60,31 @@ export class DashboardComponent {
 
 
     }})
+  }
+
+  fetchActiveCompaniesCount(){
+    // Fetch active companies count using the same API as companies screen
+    const payload: SubscribedSuperAdminPayload = {
+      searchParameter: '',
+      startDate: null,
+      endDate: null,
+      status: [true], // Only active companies
+      planType: [],
+      sortByNew: false,
+      pageOffSet: 1,
+      pageSize: 1 
+    };
+    
+    this.superAdminServiceService.getSuperAdminProfile(payload).subscribe({
+      next: (res: any) => {
+        if (res.success && res.data) {
+          this.companyCount = res.data.totalRecords || 0;
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching active companies count:', err);
+      }
+    });
   }
 
   onCardClick(){
