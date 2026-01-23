@@ -9,10 +9,8 @@
             <div class="d-flex justify-items-between align-items-center flex-wrap "
                style="gap: 20px;justify-content: space-between;">
                <div class="d-flex flex-wrap" style="gap: 8px;">
-                  <button type="button" class="btn btn-outline-success me-1" (click)="copyLink()"
-                     style="height: 34px !important;">
-                     <img src="assets/images-v2/share-04.svg" alt="Share"
-                        style="width: 18px; height: 18px; margin-right: 6px;" /> Share job board
+                  <button type="button" class="btn btn-outline-success me-1 share-job-board-btn" (click)="copyLink()">
+                     <img src="assets/images-v2/share-04.svg" alt="Share" /> Share job board
                   </button>
                   <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " type="button"
                      class="btn btn-success me-1" (click)="showAiHiringPopup()">

@@ -1569,3 +1569,14 @@ body .p-dialog.share-job-board-modal .p-dialog-content {
   text-align: center;
   transition: background-color 0.2s, color 0.2s;
 }
+
+.share-job-board-btn {
+  height: 34px !important;
+  width: auto;
+
+  img {
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+  }
+}
