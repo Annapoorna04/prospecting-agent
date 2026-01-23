@@ -414,11 +414,6 @@ export class ViewInterviewComponent implements AfterViewInit {
             });
           }
         });
-        this.toastService.add({
-          summary: 'Success - View Interview',
-          severity: 'success',
-          detail: 'Interview details successfully loaded.'
-        });
       }
     }, error => {
       this.spinnerService.hideLoading();

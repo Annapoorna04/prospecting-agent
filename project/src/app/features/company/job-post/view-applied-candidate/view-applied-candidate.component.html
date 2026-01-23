@@ -85,9 +85,9 @@
           </select>
         </div>
       </div>
-      <div class="topbar-actions d-flex flex-row align-items-center ms-auto" style="gap: 8px;">
-        <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
-          <span class="excel-export-text">Export candidate list</span>
+      <div class="topbar-actions d-flex flex-row align-items-center ms-3" style="gap: 8px;">
+        <button class="view-details-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
+          <span class="view-details-text">Export candidate list</span>
         </button>
         <button pButton type="submit" [disabled]="isJobExpired || (jobData?.status?.toUpperCase() === 'CLOSED')"
           class="upload-resume-btn" (click)="onUploadResumeClick()">

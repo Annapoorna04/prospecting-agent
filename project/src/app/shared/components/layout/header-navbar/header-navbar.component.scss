@@ -284,6 +284,12 @@
     .material-symbols-outlined {
       font-size: 20px;
     }
+
+    img {
+      width: 20px;
+      height: 20px;
+      filter: brightness(0);
+    }
   }
 }
 
