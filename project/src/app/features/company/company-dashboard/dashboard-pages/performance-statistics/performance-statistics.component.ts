@@ -21,11 +21,13 @@ interface PerformanceData {
 export class PerformanceStatisticsComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedUser: any = null;
   @Input() dateFilterParams: any = null;
+  @Input() cardData: any = null; // Receive card data from parent to avoid duplicate API calls
   @Output() onStartLoading = new EventEmitter<void>();
   @Output() onFinishLoading = new EventEmitter<void>();
   performanceData: PerformanceData[] = [];
   isLoading = false;
   private subscription = new Subscription();
+  private isInitialLoad = true;
 
   constructor(
     private companyService: CompanyService,
@@ -35,11 +37,30 @@ export class PerformanceStatisticsComponent implements OnInit, OnDestroy, OnChan
   ) {}
 
   ngOnInit(): void {
-    this.loadPerformanceData();
+    // If cardData is already available from parent, use it
+    if (this.cardData) {
+      this.processPerformanceData(this.cardData);
+      this.isInitialLoad = false;
+    } else {
+      this.loadPerformanceData();
+      this.isInitialLoad = false;
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['dateFilterParams'] || changes['selectedUser']) {
+    // If cardData is provided from parent, always use it instead of making API call
+    if (changes['cardData'] && this.cardData) {
+      this.processPerformanceData(this.cardData);
+      return;
+    }
+    
+    // If cardData is available, don't make API calls - parent will update cardData when filters change
+    if (this.cardData) {
+      return;
+    }
+    
+    // Only load if dateFilterParams or selectedUser changed (not on initial load)
+    if ((changes['dateFilterParams'] || changes['selectedUser']) && !this.isInitialLoad) {
       this.loadPerformanceData();
     }
   }

@@ -30,6 +30,190 @@ body {
   padding: 0;
 }
 
+html[dir="rtl"],
+html[dir="rtl"] body {
+  direction: rtl;
+  text-align: right;
+}
+
+.google-translate {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  z-index: 3000;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.google-translate .goog-logo-link,
+.google-translate .goog-te-gadget span {
+  display: none !important;
+}
+
+.google-translate .goog-te-gadget {
+  font-size: 0;
+}
+
+#google_translate_element {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.google-translate-custom .custom-dropdown {
+  position: relative;
+  min-width: 180px;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 1rem;
+  cursor: pointer;
+  font-family: "Poppins", sans-serif;
+  overflow: visible;
+}
+
+.google-translate-custom .custom-dropdown:hover,
+.google-translate-custom .custom-dropdown.active {
+  border: 1px solid rgba(25, 176, 12, 0.30);
+  box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15);
+  outline: none;
+}
+
+.google-translate-custom .selected-option {
+  padding: 6px 12px;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 30px;
+}
+
+.google-translate-custom .selected-option .selected {
+  color: #000;
+  font-size: 12px;
+  font-weight: 400;
+  flex: 1;
+}
+
+.google-translate-custom .translate-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='2' y1='12' x2='22' y2='12'/><path d='M12 2a15 15 0 0 1 0 20'/><path d='M12 2a15 15 0 0 0 0 20'/></svg>");
+}
+
+.google-translate-custom .dropdown-arrow {
+  border: solid #495057;
+  border-width: 0 2px 2px 0;
+  display: inline-block;
+  padding: 3px;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.google-translate-custom .custom-dropdown.active .dropdown-arrow {
+  transform: rotate(-135deg);
+}
+
+.google-translate-custom .dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  margin-top: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 4000;
+  max-height: 320px;
+  overflow: hidden;
+}
+
+.google-translate-custom .dropdown-menu.show {
+  display: block;
+}
+
+.google-translate-custom .options-container {
+  max-height: 250px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.google-translate-custom .options-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.google-translate-custom .options-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.google-translate-custom .options-container::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.google-translate-custom .option {
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  color: #101828;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.google-translate-custom .option:hover {
+  background-color: #f8f9fa;
+}
+
+/* Hide Google Translate top banner while keeping dropdown visible */
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame {
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  border: 0 !important;
+}
+
+iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-ORHb-OEVmcd {
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  border: 0 !important;
+}
+
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf-ti6hGc {
+  visibility: hidden !important;
+}
+
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  border: 0 !important;
+}
+
+html {
+  margin-top: 0 !important;
+}
+
+body {
+  top: 0 !important;
+}
+
 :root {
   --blue: #22BD52;
   --gray: #627e9a;

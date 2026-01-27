@@ -85,9 +85,9 @@
           </select>
         </div>
       </div>
-      <div class="topbar-actions d-flex flex-row align-items-center ms-auto" style="gap: 8px;">
-        <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
-          <span class="excel-export-text">Export candidate list</span>
+      <div class="topbar-actions d-flex flex-row align-items-center ms-3" style="gap: 8px;">
+        <button class="view-details-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
+          <span class="view-details-text">Export candidate list</span>
         </button>
         <button pButton type="submit" [disabled]="isJobExpired || (jobData?.status?.toUpperCase() === 'CLOSED')"
           class="upload-resume-btn" (click)="onUploadResumeClick()">
@@ -195,7 +195,7 @@
                   <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn"
                     style="background: none; border: none; padding: 0; margin-left: 4px; cursor: pointer; z-index: 1;"
                     onmousedown="event.preventDefault();">
-                    <span class="material-symbols-outlined">more_vert</span>
+                    <img src="assets/images-v2/3dots.svg" alt="Menu" style="width: 20px; height: 16px;" />
                   </button>
 
                   <!-- Custom dropdown menu -->

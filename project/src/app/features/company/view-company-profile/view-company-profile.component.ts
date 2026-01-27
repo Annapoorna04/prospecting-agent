@@ -178,27 +178,29 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
             userData.companyLogoPath = response?.data?.companyLogo;
             localStorage.setItem('loginData', JSON.stringify(userData));
-            if (this.headerCompnent) {
-              this.headerCompnent.setUserImage();
-            }
+            
+            // Notify header-navbar to update images (this will handle both user image and company logo)
+            // Don't call setUserImage() directly as notifyProfileImageUpdated() will trigger it
             this.CommonService.notifyProfileImageUpdated();
-            this.CommonService.getFiles(response?.data?.companyLogo).subscribe({
-              next: (res: Blob) => {
-                const url = URL.createObjectURL(res);
-                const img = new Image();
-                img.src = url;
-                img.onload = () => {
-                  this.companyLogoUrl = url;
-                };
+            
+            // Don't download logo here - wait for header-navbar to load it and reuse it
+            // Use a polling approach to check for the logo from header-navbar
+            let attempts = 0;
+            const maxAttempts = 10; // Check up to 10 times (2 seconds total)
+            const checkInterval = setInterval(() => {
+              attempts++;
+              if (this.headerCompnent && this.headerCompnent.companyLogoUrl && this.headerCompnent.validCompanyLogo) {
+                // Use the logo from header-navbar to avoid duplicate download
+                this.companyLogoUrl = this.headerCompnent.companyLogoUrl;
                 this.validImage = true;
-                img.onerror = () => {
-                  this.validImage = false;
-                  URL.revokeObjectURL(url);
-                };
-              }, error: (err: Error) => {
+                clearInterval(checkInterval);
+              } else if (attempts >= maxAttempts) {
+                // After max attempts, if header-navbar still doesn't have it, don't download
+                // Just set validImage to false - header-navbar will handle the display
                 this.validImage = false;
+                clearInterval(checkInterval);
               }
-            })
+            }, 200); // Check every 200ms
           } else {
             this.validImage = false;
           }

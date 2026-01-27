@@ -31,6 +31,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   interviewCounts: any[] = [];
   availabilityData: any = null;
   isInterviewerDashboard: boolean = false;
+  private isLoadingData = false; // Guard to prevent duplicate calls
 
   constructor(
     private router: Router,
@@ -40,7 +41,8 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) {
+    // Only reload if inputs changed and not already loading
+    if ((changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) && !this.isLoadingData) {
       this.loadInterviewData();
     }
   }
@@ -50,7 +52,6 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     this.currentMonth = now.getMonth();
     this.currentYear = now.getFullYear();
     this.loadInterviewData();
-    this.fetchData();
   }
 
   loadInterviewData(): void {
@@ -131,6 +132,12 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   }
 
   fetchData(): void {
+    // Prevent duplicate calls
+    if (this.isLoadingData) {
+      return;
+    }
+    
+    this.isLoadingData = true;
     this.onStartLoading.emit();
     const loginData: any = this.userService.getLoginData();
     const companyID = loginData?.companyID;
@@ -145,11 +152,13 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
         next: (res) => {
           this.interviewCounts = res?.success && res?.data ? res.data : [];
           this.buildCalendar();
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         },
         error: () => {
           this.interviewCounts = [];
           this.buildCalendar();
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         }
       });
@@ -160,12 +169,14 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
           this.availabilityData = res?.data;
           this.processAvailabilityData();
           this.buildCalendar();
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         },
         error: () => {
           this.availabilityData = null;
           this.interviewCounts = [];
           this.buildCalendar();
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         }
       });
@@ -173,6 +184,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
       console.log('No companyID or userID available');
       this.interviewCounts = [];
       this.buildCalendar();
+      this.isLoadingData = false;
       this.onFinishLoading.emit();
     }
   }

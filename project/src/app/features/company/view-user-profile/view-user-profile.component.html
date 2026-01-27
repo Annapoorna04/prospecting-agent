@@ -21,7 +21,7 @@
          </div>
 
          <!-- Main Content Area -->
-         <div class="ms-md-5 me-md-5">
+         <div class="m-3">
             <!-- Main Content Grid -->
             <div class="main-content-grid">
                <!-- My Profile Container (30% width) -->
@@ -78,15 +78,15 @@
                            </div>
                            <div class="contact-info">
                               <div class="contact-item">
-                                 <span class="material-symbols-outlined contact-icon">mail</span>
+                                 <img src="assets/images-v2/mail-01.svg" alt="Mail" class="contact-icon" />
                                  <span>{{fetchedData?.email}}</span>
                               </div>
                               <div class="contact-item">
-                                 <span class="material-symbols-outlined contact-icon">call</span>
+                                 <img src="assets/images-v2/phone.svg" alt="Phone" class="contact-icon" />
                                  <span>{{fetchedData?.mobile || 'N/A'}}</span>
                               </div>
                               <div class="contact-item" *ngIf="fetchedData?.timezone">
-                                 <span class="material-symbols-outlined contact-icon">schedule</span>
+                                 <img src="assets/images-v2/clock.svg" alt="Clock" class="contact-icon" />
                                  <span>{{ getFormattedTimezone(fetchedData?.timezone) }}</span>
                               </div>
                            </div>
@@ -103,7 +103,7 @@
                            <div class="detail-row">
                               <div class="detail-title">Details:</div>
                               <button *ngIf="!previewMode" class="edit-details-button" type="button"
-                                 (click)="showDialog()" (click)="showSuggestionDropdown = false">
+                                 (click)="showDialog()" (click)="showSuggestionDropdown = false" style="width: auto;">
                                  Edit
                               </button>
                            </div>

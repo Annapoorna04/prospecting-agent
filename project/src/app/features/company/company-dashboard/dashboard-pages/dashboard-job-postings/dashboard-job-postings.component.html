@@ -20,7 +20,7 @@
                     <ng-container *ngIf="interview?.menuItemList?.length > 0">
                         <div class="menu-container" style="position: relative; display: inline-block;">
                             <div (click)="toggleMenu(i)" style="cursor: pointer; padding: 4px; border: none; background: none;">
-                                <span class="material-symbols-outlined">more_vert</span>
+                                <img src="assets/images-v2/3dots.svg" alt="Menu" style="width: 20px; height: 16px;" />
                             </div>
                             <div *ngIf="openMenuIndex === i" class="menu-list" style="position: absolute; right: 0; top: 100%; background: white; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; min-width: 120px;">
                                 <div *ngFor="let item of interview.menuItemList" 
