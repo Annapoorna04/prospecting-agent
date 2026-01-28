@@ -4,7 +4,6 @@
   min-height: 100vh;
 }
 
-
 :root {
   --Text-Heading: #101828;
   --Gray-Primary: #667085;
@@ -1685,18 +1684,19 @@
       min-height: 500px !important;
       overflow: hidden !important;
 
+      .popup-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
       .popup-form {
         flex: 1;
         min-height: 0;
         overflow: hidden;
-        height: 340px !important;
-        min-height: 340px !important;
-        max-height: 340px !important;
-        overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
-        justify-content: flex-start !important;
-        align-items: stretch !important;
         box-sizing: border-box !important;
 
         .skills-section {
@@ -1710,40 +1710,8 @@
             flex-direction: column;
             gap: 12px;
             flex: 1;
-            overflow-y: auto !important;
-            max-height: 271px !important;
-            min-height: 271px !important;
-            height: 271px !important;
-            overflow: hidden !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: flex-start !important;
-            align-items: stretch !important;
+            min-height: 0;
             padding-right: 8px;
-
-
-            scrollbar-width: thin;
-            scrollbar-color: #c1c1c1 #f1f1f1;
-
-            &::-webkit-scrollbar {
-              -webkit-appearance: none;
-              width: 6px;
-            }
-
-            &::-webkit-scrollbar-track {
-              background: #f1f1f1;
-              border-radius: 3px;
-            }
-
-            &::-webkit-scrollbar-thumb {
-              background: #c1c1c1;
-              border-radius: 3px;
-
-              &:hover {
-                background: #a8a8a8;
-              }
-            }
-
 
             .skill-row {
               min-height: 50px;
@@ -1823,15 +1791,19 @@
   min-height: 500px !important;
 
   .popup-header {
-    padding: 24px 24px 0 24px;
+    padding: 24px 24px 16px 24px;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
     align-items: flex-start !important;
+    flex-shrink: 0;
 
     &.popup-header-no-shrink {
       flex-shrink: 0;
+      height: 72px;
+      min-height: 72px;
+      max-height: 72px;
     }
 
     .popup-title {
@@ -1845,10 +1817,43 @@
     }
   }
 
+  .popup-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+
+      &:hover {
+        background: #a8a8a8;
+      }
+    }
+
+    scrollbar-width: thin;
+    scrollbar-color: #c1c1c1 #f1f1f1;
+  }
+
   .popup-form {
     padding: 24px;
     flex: 1;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
 
     &.popup-form-flex {
       overflow: hidden;
@@ -1929,10 +1934,11 @@
     min-height: 80px !important;
     max-height: 80px !important;
     overflow: hidden !important;
-    display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: space-between !important;
+    border-top: 1px solid #F2F4F7;
+    background: #FFF;
+    border-radius: 24px;
 
     &.popup-footer-no-shrink {
       flex-shrink: 0;
@@ -1989,7 +1995,6 @@
   }
 }
 
-
 .skills-section {
   .skills-title {
     color: var(--Gray-700, #344054);
@@ -2019,10 +2024,11 @@
 
   .skills-list {
     &.skills-list-scrollable {
-      overflow-y: auto;
-      max-height: 271px;
       padding-right: 8px;
       flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .skill-label-row {

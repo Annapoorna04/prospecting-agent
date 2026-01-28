@@ -15,7 +15,8 @@
                     stroke-linecap="round" transform="rotate(-90 60 60)" />
                 </svg>
                 <div class="profile-image" id="company-profile-image">
-                  <img [src]="validImage ? companyLogoUrl : images.dummy" alt="Company Logo" id="company-logo-image" />
+                  <img [src]="validImage ? companyLogoUrl : images.dummy" (error)="onCompanyLogoError()"
+                    alt="Company Logo" id="company-logo-image" />
                   <div class="edit-overlay" id="company-logo-edit-overlay" (click)="companyLogoArea.click()">
                     <span class="material-symbols-outlined">edit</span>
                   </div>

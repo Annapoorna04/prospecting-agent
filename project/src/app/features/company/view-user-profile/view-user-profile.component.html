@@ -465,60 +465,62 @@
          <div class="popup-header popup-header-no-shrink">
             <h2 class="popup-title">{{ fetchedData?.userSkills?.length > 0 ? 'Edit Skills' : 'Add Skills' }}</h2>
          </div>
-         <form [formGroup]="skillsFormGroup" class="popup-form popup-form-flex">
-            <div class="skills-section skills-section-flex">
-               <h3 class="skills-title">Skills</h3>
+         <div class="popup-body">
+            <form [formGroup]="skillsFormGroup" class="popup-form popup-form-flex">
+               <div class="skills-section skills-section-flex">
+                  <h3 class="skills-title">Skills</h3>
 
-               <div class="skills-list skills-list-scrollable">
-                  <div class="skill-label-row skill-row">
-                     <label class="form-label experience-label experience-label-flex">Skill Name<span
-                           class="mandatory">*</span></label>
-                     <label class="form-label experience-label experience-label-flex">Experience (in years)<span
-                           class="mandatory">*</span></label>
-                     <label class="form-label experience-label experience-label-flex">Experience (in months)</label>
-                     <span class="experience-label-flex"></span>
-                     <span class="experience-label-flex-03"></span>
+                  <div class="skills-list skills-list-scrollable">
+                     <div class="skill-label-row skill-row">
+                        <label class="form-label experience-label experience-label-flex">Skill Name<span
+                              class="mandatory">*</span></label>
+                        <label class="form-label experience-label experience-label-flex">Experience (in years)<span
+                              class="mandatory">*</span></label>
+                        <label class="form-label experience-label experience-label-flex">Experience (in months)</label>
+                        <span class="experience-label-flex"></span>
+                        <span class="experience-label-flex-03"></span>
+                     </div>
+                     <div *ngFor="let skill of skillsFormArray.controls; let skillIndex = index" class="skill-row">
+                        <div class="skill-field skill-field-flex">
+                           <hb-skill-dropdown [selectedOption]="getSkillFormControl(skill, 'skillID')?.value"
+                              [skillName]="getSkillFormControl(skill, 'skillName')?.value" [placeholder]="'Skill type'"
+                              [allowAddNew]="true" [createdBy]="loginData?.email || ''"
+                              (selectionChange)="onSkillChange($event, skillIndex)">
+                           </hb-skill-dropdown>
+                        </div>
+                        <div class="skill-field skill-field-flex">
+                           <input type="number" [formControl]="getSkillFormControl(skill, 'yearsOfExperience')"
+                              class="form-input skill-experience-input"
+                              [ngClass]="{'error-field': shouldHighlightYearsField(skillIndex)}" appNumberRange
+                              [range]="'yearexperience'" [min]="0" [max]="80"
+                              (keypress)="setValue($event, skill.get('yearsOfExperience'))"
+                              (input)="onExperienceInputChange(skillIndex, 'yearsOfExperience')" placeholder="Years">
+                        </div>
+                        <div class="skill-field skill-field-flex">
+                           <input type="number" [formControl]="getSkillFormControl(skill, 'monthsOfExperience')"
+                              class="form-input skill-experience-input" appNumberRange [range]="'monthexperience'"
+                              [min]="0" [max]="11" (keypress)="setValue($event, skill.get('monthsOfExperience'))"
+                              (input)="onExperienceInputChange(skillIndex, 'monthsOfExperience')" placeholder="Months">
+                        </div>
+                        <div class="skill-field checkbox-field skill-field-flex">
+                           <label class="primary-checkbox">
+                              <input type="checkbox" class="checkbox-input"
+                                 [formControl]="getSkillFormControl(skill, 'isPrimary')" />
+                              Primary skill
+                           </label>
+                        </div>
+                        <div class="skill-field action-field skill-field-flex-03">
+                           <button type="button" class="delete-btn" (click)="removeSkillFromForm(skillIndex)"
+                              *ngIf="skillsFormArray.length > 1">
+                              <i class="pi pi-trash"></i>
+                           </button>
+                        </div>
+                     </div>
+                     <button type="button" class="add-more-skill-btn" (click)="addSkill()">Add More Skills</button>
                   </div>
-                  <div *ngFor="let skill of skillsFormArray.controls; let skillIndex = index" class="skill-row">
-                     <div class="skill-field skill-field-flex">
-                        <hb-skill-dropdown [selectedOption]="getSkillFormControl(skill, 'skillID')?.value"
-                           [skillName]="getSkillFormControl(skill, 'skillName')?.value" [placeholder]="'Skill type'"
-                           [allowAddNew]="true" [createdBy]="loginData?.email || ''"
-                           (selectionChange)="onSkillChange($event, skillIndex)">
-                        </hb-skill-dropdown>
-                     </div>
-                     <div class="skill-field skill-field-flex">
-                        <input type="number" [formControl]="getSkillFormControl(skill, 'yearsOfExperience')"
-                           class="form-input skill-experience-input"
-                           [ngClass]="{'error-field': shouldHighlightYearsField(skillIndex)}" appNumberRange
-                           [range]="'yearexperience'" [min]="0" [max]="80"
-                           (keypress)="setValue($event, skill.get('yearsOfExperience'))"
-                           (input)="onExperienceInputChange(skillIndex, 'yearsOfExperience')" placeholder="Years">
-                     </div>
-                     <div class="skill-field skill-field-flex">
-                        <input type="number" [formControl]="getSkillFormControl(skill, 'monthsOfExperience')"
-                           class="form-input skill-experience-input" appNumberRange [range]="'monthexperience'"
-                           [min]="0" [max]="11" (keypress)="setValue($event, skill.get('monthsOfExperience'))"
-                           (input)="onExperienceInputChange(skillIndex, 'monthsOfExperience')" placeholder="Months">
-                     </div>
-                     <div class="skill-field checkbox-field skill-field-flex">
-                        <label class="primary-checkbox">
-                           <input type="checkbox" class="checkbox-input"
-                              [formControl]="getSkillFormControl(skill, 'isPrimary')" />
-                           Primary skill
-                        </label>
-                     </div>
-                     <div class="skill-field action-field skill-field-flex-03">
-                        <button type="button" class="delete-btn" (click)="removeSkillFromForm(skillIndex)"
-                           *ngIf="skillsFormArray.length > 1">
-                           <i class="pi pi-trash"></i>
-                        </button>
-                     </div>
-                  </div>
-                  <button type="button" class="add-more-skill-btn" (click)="addSkill()">Add More Skills</button>
                </div>
-            </div>
-         </form>
+            </form>
+         </div>
          <div class="popup-footer popup-footer-no-shrink">
             <button type="button" class="btn-cancel" (click)="closeSkillsModal()">Cancel</button>
             <button type="button" class="btn-update" (click)="saveSkills()" [disabled]="disableSkillsSaveButton()">
