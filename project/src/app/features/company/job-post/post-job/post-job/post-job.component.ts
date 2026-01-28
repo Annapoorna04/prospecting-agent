@@ -536,6 +536,50 @@ export class PostJobComponent implements OnInit {
             this.jobPostInterviewFormGroup.patchValue({
               difficultyLevels: jobInterviewRounds?.DifficultyLevels || null
             });
+            // Sync totalQuestions and botInterviewTotalQuestion for clone job
+            if (jobInterviewRounds.interviewType === 1) {
+              const totalQuestionsValue = jobInterviewRounds.totalQuestions ?? jobInterviewRounds.botInterviewTotalQuestion ?? 20;
+              jobInterviewRounds.totalQuestions = totalQuestionsValue;
+              jobInterviewRounds.botInterviewTotalQuestion = totalQuestionsValue;
+              
+              // Map DifficultyLevels/difficultyLevel to botAutoLevel for dropdown to work
+              const botDifficultyMapping: { [ key: string ]: 'beginner' | 'intermediate' | 'expert' } = {
+                'Beginner': 'beginner',
+                'Intermediate': 'intermediate',
+                'Expert': 'expert',
+                'beginner': 'beginner',
+                'intermediate': 'intermediate',
+                'expert': 'expert'
+              };
+              const difficultySource = jobInterviewRounds.DifficultyLevels || jobInterviewRounds.difficultyLevels || jobInterviewRounds.difficultyLevel;
+              if (difficultySource) {
+                const mappedBotAutoLevel = botDifficultyMapping[ difficultySource ];
+                if (mappedBotAutoLevel) {
+                  jobInterviewRounds.botAutoLevel = mappedBotAutoLevel;
+                  jobInterviewRounds.autoLevel = mappedBotAutoLevel;
+                  // Also set difficultyLevel and difficultyLevels for consistency
+                  const capitalizedLevel = difficultySource.charAt(0).toUpperCase() + difficultySource.slice(1).toLowerCase();
+                  if (['Beginner', 'Intermediate', 'Expert'].includes(capitalizedLevel)) {
+                    jobInterviewRounds.difficultyLevel = capitalizedLevel;
+                    jobInterviewRounds.difficultyLevels = capitalizedLevel;
+                  }
+                }
+              }
+              
+              // Set botQuestionMode based on existing questions
+              if (jobInterviewRounds?.jobPostBotInterviewRoundSkillDetails?.length > 0) {
+                const hasCustomQuestions = jobInterviewRounds.jobPostBotInterviewRoundSkillDetails.some((skill: any) => {
+                  return (skill.beginner > 0 || skill.intermediate > 0 || skill.expert > 0);
+                });
+                if (hasCustomQuestions) {
+                  jobInterviewRounds.botQuestionMode = 'manual';
+                } else if (jobInterviewRounds.difficultyLevel || jobInterviewRounds.botAutoLevel) {
+                  jobInterviewRounds.botQuestionMode = 'automatic';
+                }
+              } else if (jobInterviewRounds.difficultyLevel || jobInterviewRounds.botAutoLevel) {
+                jobInterviewRounds.botQuestionMode = 'automatic';
+              }
+            }
             jobInterviewRounds.jobPostInterviewDetailID = 0;
             jobInterviewRounds.jobPostID = 0;
             jobInterviewRounds[ 'interviewRoundSkills' ] =
@@ -905,14 +949,22 @@ export class PostJobComponent implements OnInit {
     this.deleteModal = false;
   }
   recalculateQuestionDistribution(existingRound: any) {
-    const totalQuestions = existingRound.totalQuestions || 20;
+    const totalQuestions = existingRound.totalQuestions ?? existingRound.botInterviewTotalQuestion ?? 20;
     const difficultyLevel = existingRound.difficultyLevel || 'Intermediate';
     const difficultyMapping: { [ key: string ]: 'beginner' | 'intermediate' | 'expert' } = {
       'Beginner': 'beginner',
       'Intermediate': 'intermediate',
-      'Expert': 'expert'
+      'Expert': 'expert',
+      'beginner': 'beginner',
+      'intermediate': 'intermediate',
+      'expert': 'expert'
     };
-    const mappedDifficulty = difficultyMapping[ difficultyLevel ] || 'intermediate';
+    const mappedDifficulty = (existingRound.botAutoLevel && difficultyMapping[ existingRound.botAutoLevel ])
+      ? difficultyMapping[ existingRound.botAutoLevel ]
+      : (difficultyMapping[ difficultyLevel ] || 'intermediate');
+    const displayLevelForPass = existingRound.botAutoLevel
+      ? (existingRound.botAutoLevel.charAt(0).toUpperCase() + existingRound.botAutoLevel.slice(1))
+      : difficultyLevel;
     const problemSolvingSkills: any[] = [];
     const regularSkills: any[] = [];
     this.botInterviewRoundFromArray.controls.forEach((control: any, index: number) => {
@@ -925,7 +977,7 @@ export class PostJobComponent implements OnInit {
     });
     const questionsPerSkill = regularSkills.length > 0 ? Math.floor(totalQuestions / regularSkills.length) : 0;
     const remainingQuestions = regularSkills.length > 0 ? totalQuestions - (questionsPerSkill * regularSkills.length) : totalQuestions;
-    const passPercentage = this.difficultyLevelPassPercentages[ difficultyLevel ] || 50;
+    const passPercentage = this.difficultyLevelPassPercentages[ displayLevelForPass ] || 50;
     regularSkills.forEach((control: any, index: number) => {
       const skillQuestionDistribution = this.getQuestionDistributionForLevel(mappedDifficulty, questionsPerSkill);
       control.patchValue({
@@ -2577,7 +2629,6 @@ export class PostJobComponent implements OnInit {
     const existingSkillIds = this.interviewRoundFromArray.controls.map(control =>
       control.get('skillID')?.value
     );
-    const overallExperience = this.jobPostInterviewFormGroup.get('interviewerExperence')?.value || 4;
     if ((!this.reqSkillSelectionList || this.reqSkillSelectionList.length === 0) &&
       (!this.desSkillSelectionList || this.desSkillSelectionList.length === 0)) {
       return;
@@ -2612,12 +2663,14 @@ export class PostJobComponent implements OnInit {
         } else if (skill.years && skill.months) {
           experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
         }
+        const candidateYears = Math.round((experienceValue || 0) / 12);
+        const defaultInterviewerExp = candidateYears + 3;
         this.addInterviewRoundArray({
           ...skill,
           skillID: skillIdValue,
           skillName: skillNameValue,
           experience: experienceValue,
-          intRelExp: overallExperience
+          intRelExp: defaultInterviewerExp
         }, true);
       }
     });
@@ -2634,12 +2687,14 @@ export class PostJobComponent implements OnInit {
         } else if (skill.years && skill.months) {
           experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
         }
+        const candidateYears = Math.round((experienceValue || 0) / 12);
+        const defaultInterviewerExp = candidateYears + 3;
         this.addInterviewRoundArray({
           ...skill,
           skillID: skillIdValue,
           skillName: skillNameValue,
           experience: experienceValue,
-          intRelExp: overallExperience
+          intRelExp: defaultInterviewerExp
         }, false);
       }
     });
@@ -2661,7 +2716,6 @@ export class PostJobComponent implements OnInit {
     });
   }
   addSkillsFromSelectionLists() {
-    const overallExperience = this.jobPostInterviewFormGroup.get('interviewerExperence')?.value || 4;
     this.reqSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -2674,12 +2728,14 @@ export class PostJobComponent implements OnInit {
       } else if (skill.years && skill.months) {
         experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
       }
+      const candidateYears = Math.round((experienceValue || 0) / 12);
+      const defaultInterviewerExp = candidateYears + 3;
       this.addInterviewRoundArray({
         ...skill,
         skillID: skillIdValue,
         skillName: skillNameValue,
         experience: experienceValue,
-        intRelExp: overallExperience
+        intRelExp: defaultInterviewerExp
       }, true);
     });
     this.desSkillSelectionList.forEach((skill: any) => {
@@ -2694,12 +2750,14 @@ export class PostJobComponent implements OnInit {
       } else if (skill.years && skill.months) {
         experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
       }
+      const candidateYears = Math.round((experienceValue || 0) / 12);
+      const defaultInterviewerExp = candidateYears + 3;
       this.addInterviewRoundArray({
         ...skill,
         skillID: skillIdValue,
         skillName: skillNameValue,
         experience: experienceValue,
-        intRelExp: overallExperience
+        intRelExp: defaultInterviewerExp
       }, false);
     });
   }
@@ -3469,22 +3527,26 @@ export class PostJobComponent implements OnInit {
           setTimeout(() => {
             this.cdr.detectChanges();
             const overallExperience = this.jobPostInterviewFormGroup.get('interviewerExperence')?.value;
-            if (overallExperience) {
-              this.interviewRoundFromArray.controls.forEach((control: any) => {
-                if (control instanceof FormGroup) {
-                  const intRelExpControl = control.get('intRelExp');
-                  if (intRelExpControl && !intRelExpControl.value) {
-                    intRelExpControl.setValue(overallExperience);
-                  }
+            this.interviewRoundFromArray.controls.forEach((control: any) => {
+              if (control instanceof FormGroup) {
+                const intRelExpControl = control.get('intRelExp');
+                if (intRelExpControl && !intRelExpControl.value) {
+                  const candRelExp = control.get('candRelExperience')?.value || 0;
+                  const candidateYears = Math.round((candRelExp || 0) / 12);
+                  const defaultInterviewerExp = candidateYears ? (candidateYears + 3) : (overallExperience || 4);
+                  intRelExpControl.setValue(defaultInterviewerExp);
                 }
-              });
-            }
+              }
+            });
             if (existingRound.interviewType === 4) {
               this.interviewRoundFromArray.controls.forEach((control: any) => {
                 if (control instanceof FormGroup) {
                   const intRelExpControl = control.get('intRelExp');
                   if (intRelExpControl && !intRelExpControl.value) {
-                    intRelExpControl.setValue(overallExperience || 4);
+                    const candRelExp = control.get('candRelExperience')?.value || 0;
+                    const candidateYears = Math.round((candRelExp || 0) / 12);
+                    const defaultInterviewerExp = candidateYears ? (candidateYears + 3) : (overallExperience || 4);
+                    intRelExpControl.setValue(defaultInterviewerExp);
                   }
                 }
               });
@@ -3551,7 +3613,15 @@ export class PostJobComponent implements OnInit {
       selectedFormGroup.get('hourlyRate')?.setValue(intMedia.hourlyRate);
     }
     let difficultyValue = null;
-    if (intMedia?.difficultyLevel) {
+    // For E-bot interviews, prioritize botAutoLevel over difficultyLevel to reflect card changes
+    if (intMedia?.interviewType === 1 && intMedia?.botAutoLevel) {
+      const botDifficultyMapping: { [ key: string ]: string } = {
+        'beginner': 'Beginner',
+        'intermediate': 'Intermediate',
+        'expert': 'Expert'
+      };
+      difficultyValue = botDifficultyMapping[ intMedia.botAutoLevel ] || intMedia.botAutoLevel;
+    } else if (intMedia?.difficultyLevel) {
       difficultyValue = intMedia.difficultyLevel;
     } else if (intMedia?.difficultyLevels) {
       difficultyValue = intMedia.difficultyLevels;
@@ -3641,7 +3711,11 @@ export class PostJobComponent implements OnInit {
         };
         const displayValue = botDifficultyMapping[ intMedia.botAutoLevel ];
         if (displayValue) {
-          selectedFormGroup.get('difficultyLevels')?.setValue(displayValue);
+          // Only set if not already set correctly from the earlier block
+          const currentValue = selectedFormGroup.get('difficultyLevels')?.value;
+          if (currentValue !== displayValue) {
+            selectedFormGroup.get('difficultyLevels')?.setValue(displayValue);
+          }
         }
       } else if (intMedia?.autoLevel) {
         this.autoLevel = intMedia.autoLevel;
@@ -3685,13 +3759,14 @@ export class PostJobComponent implements OnInit {
       selectedFormGroup.get('interviewingType')?.setValue(intMedia.interviewingType);
     }
     if (intMedia?.interviewType === 1 && this.botQuestionMode === 'automatic' && this.botAutoLevel) {
+      const totalQuestionsFromRound = intMedia.totalQuestions ?? intMedia.botInterviewTotalQuestion ?? 20;
       if (intMedia?.jobPostBotInterviewRoundSkillDetails?.length > 0) {
         this.botInterviewRoundFromArray.clear();
         intMedia.jobPostBotInterviewRoundSkillDetails.forEach((skillDetail: any) => {
           this.addBotInterviewRoundArray(skillDetail, skillDetail.isRequired);
         });
         setTimeout(() => {
-          const totalQuestions = intMedia.totalQuestions || 20;
+          const totalQuestions = totalQuestionsFromRound;
           const hasCustomDistributions = this.botInterviewRoundFromArray.controls.some((ctrl: any) => {
             const beginnerCount = ctrl.get('beginner')?.value || 0;
             const intermediateCount = ctrl.get('intermediate')?.value || 0;
@@ -3715,7 +3790,7 @@ export class PostJobComponent implements OnInit {
           });
           if (hasCustomDistributions && this.isEditing) {
           } else {
-            this.prefillTableForBotLevel(this.botAutoLevel!, intMedia.totalQuestions);
+            this.prefillTableForBotLevel(this.botAutoLevel!, totalQuestionsFromRound);
           }
         }, 50);
       }
@@ -4598,14 +4673,16 @@ export class PostJobComponent implements OnInit {
           }
           const existingSkill = round.interviewRoundSkills.find((item: any) => item.skillID === skillIdValue);
           if (!existingSkill) {
-            const overallExperience = round.interviewerExperence || 4;
+          const overallExperience = round.interviewerExperence || 0;
+          const candidateYears = Math.round((experienceValue || 0) / 12);
+          const defaultInterviewerExp = (candidateYears ? (candidateYears + 3) : overallExperience || 4);
             const newInterviewSkill = {
               skillID: skillIdValue,
               skillName: skillNameValue,
               candRelExperience: experienceValue,
-              intRelExp: overallExperience,
+            intRelExp: defaultInterviewerExp,
               isMandatory: isRequired,
-              interviewerRelativeExperience: this.applyMonthsToYearAndMonths(overallExperience * 12),
+            interviewerRelativeExperience: this.applyMonthsToYearAndMonths(defaultInterviewerExp * 12),
               candidateRelativeExperience: this.applyMonthsToYearAndMonths(experienceValue)
             };
             round.interviewRoundSkills.push(newInterviewSkill);
@@ -4616,7 +4693,7 @@ export class PostJobComponent implements OnInit {
             if (!round.interviewerRelevantExperience) {
               round.interviewerRelevantExperience = [];
             }
-            round.interviewerRelevantExperience.push(this.applyMonthsToYearAndMonths(overallExperience * 12));
+          round.interviewerRelevantExperience.push(this.applyMonthsToYearAndMonths(defaultInterviewerExp * 12));
             if (!round.skills) {
               round.skills = [];
             }
@@ -6957,7 +7034,7 @@ export class PostJobComponent implements OnInit {
   }
   getAutoInterviewerExp(candExp: number): number {
     const c = Number(candExp / 12);
-    return Math.round((isNaN(c) ? 0 : c) + 2);
+    return Math.round((isNaN(c) ? 0 : c) + 3);
   }
   setRelatedSkillMode(mode: 'automatic' | 'manual') {
     this.relatedSkillMode = mode;
@@ -7303,6 +7380,29 @@ export class PostJobComponent implements OnInit {
     this.cdr.detectChanges();
   }
   createPreFilledRound(roundOption: any): any {
+    // Calculate default interviewer experience from candidate skills (max experience + 3)
+    let defaultInterviewerExp = 4; // fallback
+    const allSkills = [ ...this.reqSkillSelectionList, ...this.desSkillSelectionList ];
+    if (allSkills.length > 0) {
+      let maxCandidateYears = 0;
+      allSkills.forEach((skill: any) => {
+        if (skill && skill.skillID !== null) {
+          let experienceValue = 0;
+          if (typeof skill.experience === 'number') {
+            experienceValue = skill.experience;
+          } else if (skill.years && skill.months) {
+            experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
+          }
+          const candidateYears = Math.round((experienceValue || 0) / 12);
+          if (candidateYears > maxCandidateYears) {
+            maxCandidateYears = candidateYears;
+          }
+        }
+      });
+      if (maxCandidateYears > 0) {
+        defaultInterviewerExp = maxCandidateYears + 3;
+      }
+    }
     const baseRound = {
       round: this.jobInterviewRounds.length + 1,
       interviewType: roundOption.interviewType,
@@ -7311,7 +7411,7 @@ export class PostJobComponent implements OnInit {
       includeExternalInterviewer: false,
       isIdVerifiedInterviewer: false,
       hourlyRate: 0,
-      interviewerExperence: 4,
+      interviewerExperence: defaultInterviewerExp,
       maxCandidatesAccept: 0,
       difficultyLevel: 'Intermediate',
       difficultyLevels: 'Intermediate',
@@ -7498,15 +7598,17 @@ export class PostJobComponent implements OnInit {
             } else if (skill.years && skill.months) {
               experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
             }
+            const candidateYears = Math.round((experienceValue || 0) / 12);
+            const defaultInterviewerExp = candidateYears + 3;
             interviewRoundSkills.push({
               skillID: skillIdValue,
               skillName: skillNameValue,
               candRelExperience: experienceValue,
-              intRelExp: 4,
+              intRelExp: defaultInterviewerExp,
               isMandatory: true,
               isRequired: true,
               candidateRelativeExperience: experienceValue,
-              interviewerRelativeExperience: 4,
+              interviewerRelativeExperience: defaultInterviewerExp,
               isActive: true,
               isDeleted: false,
               jobPostInterviewDetailID: 0,
@@ -7525,15 +7627,17 @@ export class PostJobComponent implements OnInit {
             } else if (skill.years && skill.months) {
               experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
             }
+            const candidateYears = Math.round((experienceValue || 0) / 12);
+            const defaultInterviewerExp = candidateYears + 3;
             interviewRoundSkills.push({
               skillID: skillIdValue,
               skillName: skillNameValue,
               candRelExperience: experienceValue,
-              intRelExp: 4,
+              intRelExp: defaultInterviewerExp,
               isMandatory: false,
               isRequired: false,
               candidateRelativeExperience: experienceValue,
-              interviewerRelativeExperience: 4,
+              interviewerRelativeExperience: defaultInterviewerExp,
               isActive: true,
               isDeleted: false,
               jobPostInterviewDetailID: 0,
@@ -7593,15 +7697,17 @@ export class PostJobComponent implements OnInit {
           } else if (skill.years && skill.months) {
             experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
           }
+          const candidateYears = Math.round((experienceValue || 0) / 12);
+          const defaultInterviewerExp = candidateYears + 3;
           codingTestSkills.push({
             skillID: skillIdValue,
             skillName: skillNameValue,
             candRelExperience: experienceValue,
-            intRelExp: 4,
+            intRelExp: defaultInterviewerExp,
             isMandatory: true,
             isRequired: true,
             candidateRelativeExperience: experienceValue,
-            interviewerRelativeExperience: 4,
+            interviewerRelativeExperience: defaultInterviewerExp,
             isActive: true,
             isDeleted: false,
             jobPostInterviewDetailID: 0,
@@ -7620,15 +7726,17 @@ export class PostJobComponent implements OnInit {
           } else if (skill.years && skill.months) {
             experienceValue = (skill.years.value || 0) * 12 + (skill.months.value || 0);
           }
+          const candidateYears = Math.round((experienceValue || 0) / 12);
+          const defaultInterviewerExp = candidateYears + 3;
           codingTestSkills.push({
             skillID: skillIdValue,
             skillName: skillNameValue,
             candRelExperience: experienceValue,
-            intRelExp: 4,
+            intRelExp: defaultInterviewerExp,
             isMandatory: false,
             isRequired: false,
             candidateRelativeExperience: experienceValue,
-            interviewerRelativeExperience: 4,
+            interviewerRelativeExperience: defaultInterviewerExp,
             isActive: true,
             isDeleted: false,
             jobPostInterviewDetailID: 0,
