@@ -78,12 +78,7 @@
               </div>
             </div>
             <div class="col-md-6">
-              <label for="password" class="form-label">Password<span class="text-danger">*</span>
-                <hb-custom-tooltip>
-                  Password must be at least 8 characters long and include at least one each - uppercase letter,
-                  lowercase letter, number, and special character
-                </hb-custom-tooltip>
-              </label>
+              <label for="password" class="form-label">Password<span class="text-danger">*</span></label>
               <div class="password-input-wrapper"
                 [ngClass]="{'error': signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched}">
                 <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-control"
@@ -96,7 +91,8 @@
               <div
                 *ngIf="signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
                 class="text-danger" style="font-size: 12px;">
-                Invalid password. Please check the info icon for password requirements.
+                Password must be at least 8 characters long and include at least one each - uppercase letter,
+                lowercase letter, number, and special character.
               </div>
             </div>
             <div class="col-md-6">
@@ -212,12 +208,7 @@
                 class="text-danger" style="font-size: 12px;">Country can't be left blank.</div>
             </div>
             <div class="col-md-6">
-              <label for="password" class="form-label">Password<span class="text-danger">*</span>
-                <hb-custom-tooltip>
-                  Password must be at least 8 characters long and include at least one each - uppercase letter,
-                  lowercase letter, number, and special character
-                </hb-custom-tooltip>
-              </label>
+              <label for="password" class="form-label">Password<span class="text-danger">*</span></label>
               <div class="password-input-wrapper"
                 [ngClass]="{'error': signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched}">
                 <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-control"
@@ -230,7 +221,8 @@
               <div
                 *ngIf="signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
                 class="text-danger" style="font-size: 12px;">
-                Invalid password. Please check the info icon for password requirements.
+                Password must be at least 8 characters long and include at least one each - uppercase letter,
+                lowercase letter, number, and special character.
               </div>
             </div>
             <div class="col-md-6">
