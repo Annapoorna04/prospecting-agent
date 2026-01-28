@@ -49,10 +49,18 @@
                                 <div class="d-flex flex-row align-items-center justify-content-between flex-wrap gap-2">
                                     <div class="d-flex flex-row align-items-center gap-2 flex-wrap">
                                         <div class="profile-picture">
-                                            <div class="initials-circle"
-                                                [style.background]="getInitialsColor(appliedListData)">
-                                                {{ getInitials(appliedListData?.name) }}
-                                            </div>
+                                            <ng-container
+                                                *ngIf="!appliedListData.imageError && appliedListData?.profilePhotoUrl; else initialsAvatar">
+                                                <img [src]="appliedListData?.profilePhotoUrl" alt="profile"
+                                                    class="profile-image"
+                                                    (error)="onImageError(appliedListData)" />
+                                            </ng-container>
+                                            <ng-template #initialsAvatar>
+                                                <div class="initials-circle"
+                                                    [style.background]="getInitialsColor(appliedListData)">
+                                                    {{ getInitials(appliedListData?.name) }}
+                                                </div>
+                                            </ng-template>
                                         </div>
 
                                         <div style="font-size: 14px; font-weight: 500;">

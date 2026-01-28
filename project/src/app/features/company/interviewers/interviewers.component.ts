@@ -260,7 +260,8 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         this.totalRecords = data.data?.totalRecords
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
-        }       
+        }
+        this.loadProfilePhotos()
         this.isLoading = false;
         this.loader.hideLoading()
       },
@@ -633,5 +634,54 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   }
   shouldShowRating(interviewer: any): boolean {
     return interviewer?.isRatingFeedbackActive === true;
+  }
+  loadProfilePhotos() {
+    if (!this.candidateList || this.candidateList.length === 0) {
+      return;
+    }
+    this.candidateList.forEach((interviewer: any) => {
+      if (interviewer?.profilePhoto && typeof interviewer.profilePhoto === 'string' && interviewer.profilePhoto.trim() !== '') {
+        interviewer.imageError = false;
+        interviewer.profilePhotoUrl = null;
+        this.commonService.getFiles(interviewer.profilePhoto).subscribe({
+          next: (res: Blob) => {
+            if (res && res.size > 0) {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                interviewer.profilePhotoUrl = url;
+                interviewer.imageError = false;
+              };
+              img.onerror = () => {
+                interviewer.imageError = true;
+                interviewer.profilePhotoUrl = null;
+                URL.revokeObjectURL(url);
+              };
+            } else {
+              interviewer.imageError = true;
+              interviewer.profilePhotoUrl = null;
+            }
+          },
+          error: () => {
+            interviewer.imageError = true;
+            interviewer.profilePhotoUrl = null;
+          }
+        });
+      } else {
+        interviewer.imageError = true;
+        interviewer.profilePhotoUrl = null;
+      }
+    });
+  }
+  onImageError(interviewer: any) {
+    if (interviewer?.profilePhotoUrl) {
+      URL.revokeObjectURL(interviewer.profilePhotoUrl);
+    }
+    interviewer.imageError = true;
+    interviewer.profilePhotoUrl = null;
+  }
+  isDummyPhoto(photoUrl: string): boolean {
+    return photoUrl === this.images.dummy;
   }
 }

@@ -115,9 +115,8 @@
                             <p-autoComplete [appendTo]="null" [(ngModel)]="searchValue" [suggestions]="suggestions"
                                 (completeMethod)="onSearch($event)" (onSelect)="onSearchSubmit()"
                                 (onFocus)="onSearchFocus()" (keydown.enter)="onSearchSubmit()"
-                                (ngModelChange)="onSearchValueChange($event)"
-                                placeholder="Search Job Here" [dropdown]="true" [showEmptyMessage]="false"
-                                class="search-input" />
+                                (ngModelChange)="onSearchValueChange($event)" placeholder="Search Job Here"
+                                [dropdown]="true" [showEmptyMessage]="false" class="search-input" />
                         </div>
                     </div>
                 </div>
@@ -330,10 +329,8 @@
                                                     class="pi pi-user-edit"></i>View/Edit
                                                 Company Profile</a> -->
                                                 <a *ngIf="userTypeString == 'COMPANY_USER' || userTypeString == 'COMPANY_ADMIN' "
-                                                    routerLink="/company/view-user"><i
-                                                        class="pi pi-user-edit"></i>View/Edit
-                                                    User
-                                                    Profile</a>
+                                                    (click)="onViewEditUserProfileClick($event)"><i
+                                                        class="pi pi-user-edit"></i>View/Edit User Profile</a>
                                                 <a routerLink="/company/set-availability"><i
                                                         class="pi pi-calendar"></i>Set Availability Options</a>
                                             </ng-template>

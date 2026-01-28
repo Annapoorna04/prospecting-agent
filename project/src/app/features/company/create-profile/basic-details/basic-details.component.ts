@@ -62,7 +62,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     socialMediaLink: string | null;
     icon: string | null;
   }[] = [];
-
   phoneNumber: FormGroup = new FormGroup({});
   phoneNoBinding: string = '';
   mediaIconMappings: { [key: number]: string } = {
@@ -87,8 +86,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
-  // isPhoneValid = false;
-
   socialMediaErrorMessages: { [key: string]: string } = {
     invalidFacebookUrl: 'Invalid Facebook URL.',
     invalidGithubUrl: 'Invalid Github URL.',
@@ -96,10 +93,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     invalidInstagramUrlValidator: 'Invalid Instagram URL.',
     invalidTwitterUrlValidator: 'Invalid Twitter URL.',
   };
-
   isVerified: string = '';
   companyLogoUrl: string = '';
-
   @ViewChild('phoneNoSelector') phoneNoSelector!: TemplateRef<unknown>;
   @ViewChild('companyLogoArea') companyLogoArea!: TemplateRef<unknown>;
   locationFormGroup = new FormGroup({
@@ -113,13 +108,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       Validators.maxLength(10),
     ]),
   });
-
   companyBenefitFormGroup = new FormGroup({
     title: new FormControl('', [Validators.required]),
     description: new FormControl('', [Validators.required]),
     benefitID: new FormControl(0),
   });
-
   socialMediaFormGroup = new FormGroup({
     githubUrl: new FormControl('', [SocialMediaValidators.mediaValidator(5)]),
     linkedinUrl: new FormControl('', [SocialMediaValidators.mediaValidator(1)]),
@@ -127,10 +120,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     instagramUrl: new FormControl('', [SocialMediaValidators.mediaValidator(3)]),
     facebookUrl: new FormControl('', [SocialMediaValidators.mediaValidator(2)]),
   });
-
   showAdditionalSocialMedia: boolean = false;
   vatEnabled: boolean = false;
-
   configOption: ConfigurationOptions = new ConfigurationOptions();
   NumberModel: string = '';
   IsRequired: boolean = false;
@@ -140,10 +131,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   selectedCountryObj: any = null;
   obs: Subscription = new Subscription();
   isCanada = false;
-
   currentPage: number = 1;
   submitted: boolean = false;
-
   get companyForm(): FormGroup<{
     email: FormControl<string>;
     firstName: FormControl<string>;
@@ -173,25 +162,17 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       companyBenefits: FormArray<any>;
     }>;
   }
-
   companyLogoError: boolean = false;
-  // phoneInputBlurred: boolean = false;
-
   locationForm!: FormGroup;
-
   private addressLine1Subs: WeakMap<AbstractControl, any> = new WeakMap();
   _addressLine1ActiveGroup: FormGroup<any> | null = null;
-
   showSuggestionDropdowns: boolean[] = [];
   ignoreNextInputEvents: boolean[] = [];
-
-  // Add state for OTP dialog
   otpDialogVisible = false;
   otpPhoneNumber = '';
   otpCountryCode = '';
   otpCountryName = '';
   otpVerified = false;
-
   constructor(
     private companyService: CompanyService,
     private toastService: MessageService,
@@ -203,7 +184,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     private countryService: CountryService,
     private fb: FormBuilder,
     private http: HttpClient,
-    // private otpVerificationService: OtpVerificationService
   ) {
     this.configOption.SelectorClass = 'InputValidation2';
     this.configOption.OptionTextTypes.push(ContentOptionsEnum.Flag);
@@ -228,7 +208,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           let phonenumber = currentCompany?.phone;
           this.nestedCompanyProfileForm = companyFormGroup;
           this.companyProfileForm = this.flattenCompanyForm(companyFormGroup);
-
           this.currentCompany = currentCompany;
           const benefits = (currentCompany?.benefits ?? []).map((m) => this.fb.group({
             title: [m.benefitName, Validators.required],
@@ -248,8 +227,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           }
           this.countryId = this.currentCompany?.countryID ?? 0;
           this.locationFormGroup.patchValue({ countryID: this.countryId });
-
-          // Use CountryService to get phone countries with UAE included
           const countryList = this.countryService.GetCountryList();
           this.isdCodes = countryList
             .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
@@ -261,13 +238,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               ...c
             }));
           this.vatEnabled = this.countryId === 101;
-
           this.disableBasicInfo();
           this.setStates(this.countryId);
           this.locationFormGroup.patchValue({
             countryID: this.countryId,
           });
-
           this.setValidators();
           const phoneCountryControl = this.companyForm.get('phoneCountry');
           if (phoneCountryControl && !phoneCountryControl.value) {
@@ -311,14 +286,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe();
-
     this.locationForm = this.fb.group({
       locations: this.fb.array([this.createLocationGroup()])
     });
-
-    // Update postal code validation for all locations
     this.updateAllLocationPostalCodeValidations();
-
     this.obs = this.locationFormGroup.controls['streetAddress'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
@@ -333,16 +304,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         let temp = data;
         this.serachLocations(temp);
       });
-
     this.setupAddressLine1Autocomplete();
   }
-
   idEditLoadedFirst = true;
-
   locationSuggestionList: any = [];
   locationSuggestionLists: { [key: number]: any[] } = {};
   currentSelectedLocation: any;
-
   async serachLocations(data: any, locationIndex?: number) {
     let result = await lastValueFrom(
       this.companyService.searchLocationsLocal(
@@ -355,7 +322,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.locationSuggestionList = result.predictions;
     }
   }
-
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data;
     this.locationFormGroup.get('countryID')?.setValue(null);
@@ -371,9 +337,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       );
       this.currentSelectedLocation = result?.result;
       this.locationFormGroup.get('streetAddress')?.setValue(result?.result?.name);
-
       let temp = result?.result;
-
       let countryListTemp: any = this.masterData?.countries;
       let selectedCountry: any;
       temp.address_components.forEach((e: any) => {
@@ -381,7 +345,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           selectedCountry = countryListTemp.filter((daat: any) => {
             return daat.countryName.toLowerCase() == e?.long_name.toLowerCase();
           });
-
           if (selectedCountry.length > 0) {
             this.locationFormGroup
               .get('countryID')
@@ -390,18 +353,15 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           }
         }
       });
-
       let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
         return dat?.countryID == selectedCountry[0]?.countryID;
       });
-
       let selectedState: any;
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes('administrative_area_level_1')) {
           selectedState = stateListTemp.filter((daat: any) => {
             return daat.stateName.toLowerCase() == e?.long_name.toLowerCase();
           });
-
           if (selectedState.length > 0) {
             this.locationFormGroup
               .get('stateID')
@@ -410,11 +370,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           }
         }
       });
-
       let cityList: any = this.masterData?.cities?.filter((dat: any) => {
         return dat?.stateID == selectedState[0]?.stateID;
       });
-
       let selectedCity: any;
       for (const e of temp.address_components) {
         if (
@@ -434,7 +392,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           }
         }
       }
-
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes('postal_code')) {
           this.locationFormGroup.get('zipCode')?.setValue(e?.long_name);
@@ -445,7 +402,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.loadingService.hideLoading();
     }
   }
-
   async validateLocal(data: any) {
     let result = await lastValueFrom(
       this.companyService.validateAddressLocal(
@@ -453,7 +409,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       )
     );
   }
-
   hideDropdown(index: number) {
     setTimeout(() => {
       this.showSuggestionDropdowns[index] = false;
@@ -472,7 +427,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if (!e.validNumber) this.isVerified = '';
     ((this.companyProfileForm?.get('phone') as unknown) as FormControl<any>)?.setValue(e.number);
     ((this.companyProfileForm?.get('phoneISDCode') as unknown) as FormControl<any>)?.setValue(e.countryCode.substring(1));
-    ((this.companyProfileForm?.get('phoneCountry') as unknown) as FormControl<any>)?.setValue(e.countryCode); // keep in sync
+    ((this.companyProfileForm?.get('phoneCountry') as unknown) as FormControl<any>)?.setValue(e.countryCode);
     this.selectedCountry = e.countryCode.substring(1);
     // this.isPhoneValid = e.validNumber;
     if (e.countryCode == '+91') {
@@ -484,12 +439,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.isCanada = false;
     }
   }
-
   requiredFlagChange(isRequired: boolean) {
     this.IsPhoneHit = true;
     this.IsRequired = isRequired;
   }
-
   public onNumberChange(event: any) {
     let phoneno = event.Number;
     this.IsPhoneHit = false;
@@ -501,9 +454,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       phoneISDCode: event.CountryModel.CountryPhoneCode.replace(/\s/g, ''),
       phoneNumber: phoneno,
     });
-
   }
-
   public getSocialMediaDatas(): void {
     this.socialMediaData = [
       {
@@ -528,31 +479,25 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       },
     ];
   }
-
   public toggleAdditionalSocialMedia(): void {
     this.showAdditionalSocialMedia = !this.showAdditionalSocialMedia;
   }
-
   public onSelect(event: any): void {
   }
-
   setStates(countryId: number | null): void {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
     if (this.states?.length)
       this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
-
     this.locationFormGroup.get('zipCode')?.setValue(null);
     this.locationFormGroup.get('cityID')?.setValue(null);
   }
-
   setCities(stateId: number): void {
     this.cities = this.masterData?.cities
       ?.filter((s) => s.stateID === stateId)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
   }
-
   disableBasicInfo(): void {
     if (this.companyProfileForm.get('email')) {
       this.companyProfileForm.get('email')?.disable();
@@ -561,7 +506,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.companyProfileForm.get('colorTheme')?.disable();
     }
   }
-
   setValidators(): void {
     const additionalDetailsFormGroup =
       this.nestedCompanyProfileForm.get('additionalDetails') as FormGroup;
@@ -576,45 +520,41 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     const currentCountryIsd =
       this.isdCodes?.find((i) => i.countryID === this.countryId)?.isdCode ?? 1;
   }
-
   onSave() {
     this.submitted = true;
     this.companyProfileForm.markAllAsTouched();
     this.locationForm.markAllAsTouched();
     this.socialMediaFormGroup.markAllAsTouched();
-
     if (this.companyProfileForm.invalid) {
       return;
     }
-
     this.selectedSocialMedias = [
       {
-        socialMediaID: 5, // Github
+        socialMediaID: 5,
         socialMediaLink: this.socialMediaFormGroup.get('githubUrl')?.value ?? null,
         icon: 'pi-github'
       },
       {
-        socialMediaID: 1, // LinkedIn
+        socialMediaID: 1,
         socialMediaLink: this.socialMediaFormGroup.get('linkedinUrl')?.value ?? null,
         icon: 'pi-linkedin'
       },
       {
-        socialMediaID: 4, // Twitter
+        socialMediaID: 4,
         socialMediaLink: this.socialMediaFormGroup.get('twitterUrl')?.value ?? null,
         icon: 'pi-twitter'
       },
       {
-        socialMediaID: 3, // Instagram
+        socialMediaID: 3,
         socialMediaLink: this.socialMediaFormGroup.get('instagramUrl')?.value ?? null,
         icon: 'pi-instagram'
       },
       {
-        socialMediaID: 2, // Facebook
+        socialMediaID: 2,
         socialMediaLink: this.socialMediaFormGroup.get('facebookUrl')?.value ?? null,
         icon: 'pi-facebook'
       }
     ].filter(s => !!s.socialMediaLink);
-
     const benefits = this.companyBenefits.controls
       .map((f: any) => {
         return {
@@ -631,7 +571,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         };
       })
       .filter(b => b.benefitName && b.description);
-
     const locations = (this.locationForm.get('locations') as FormArray).controls
       .map((group: AbstractControl, idx: number) => {
         const val = (group as FormGroup).value;
@@ -643,11 +582,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           zipCode: val.postalCode,
           companyLocationID: 0,
           companyID: 0,
-          isPrimary: idx === 0 // first location as primary, adjust logic if needed
+          isPrimary: idx === 0
         };
       })
       .filter(loc => loc.streetAddress && loc.countryID && loc.stateID && loc.cityID && loc.zipCode);
-
     const socialmedias = this.selectedSocialMedias
       .filter(f => f.socialMediaID !== null)
       .map((f) => {
@@ -664,21 +602,24 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           isDeleted: false,
         };
       });
-
-    // Sync phone and ISD code from flat form to nested form before payload creation
     const phoneValue = this.companyForm.get('phone')?.value;
     const phoneStr = typeof phoneValue === 'string' ? phoneValue : '';
     const isdValue = this.companyForm.get('phoneISDCode')?.value;
     const isdNum = isdValue !== undefined && isdValue !== null ? Number(isdValue) : 1;
     this.nestedCompanyProfileForm.get('additionalDetails.phoneNumber')?.setValue(phoneStr);
     this.nestedCompanyProfileForm.get('additionalDetails.phoneISDCode')?.setValue(isdNum);
+    const industryId = this.companyForm.get('industry')?.value ?? null;
+    const companySizeId = this.companyForm.get('companySize')?.value ?? null;
+    const revenueId = this.companyForm.get('revenue')?.value ?? null;
+    this.nestedCompanyProfileForm.get('additionalDetails.industryId')?.setValue(industryId);
+    this.nestedCompanyProfileForm.get('additionalDetails.companySizeId')?.setValue(companySizeId);
+    this.nestedCompanyProfileForm.get('additionalDetails.revenueId')?.setValue(revenueId);
     const updatedCompany = this.companyService.createProfilePayload(
       this.nestedCompanyProfileForm,
       locations,
       benefits,
       socialmedias
     );
-
     if (updatedCompany.companyProfile?.companyID === 0) {
       this.loadingService.showLoading();
       this.companyService.createCompanyprofile(updatedCompany).subscribe({
@@ -692,7 +633,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             formObject.companyID = response.data.companyID;
             localStorage.setItem('loginData', JSON.stringify(formObject));
             this.loginData = formObject;
-
             const compData = {
               ...updatedCompany,
               companyBenefits: this.companyBenefits.controls.map((f: any) => {
@@ -735,15 +675,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     } else {
     }
   }
-
   onChange(event: any) {
     const mediaIcon = this.mediaIconMappings[event.value];
   }
-
   getSocialMediaErrorMessage(errorType: string) {
     return this.socialMediaErrorMessages[errorType] || '';
   }
-
   setCurrentCompany(updatedCompany: ICompanyProfileCreateRequest): void {
     const company = {
       ...updatedCompany.companyProfile,
@@ -756,7 +693,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       addCompanyBenefits({ benefits: updatedCompany.companyBenefits })
     );
   }
-
   updateUserData() {
     this.store
       .pipe(select(selectLoggedInUser), take(1))
@@ -790,7 +726,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       )
       .subscribe();
   }
-
   ngOnDestroy(): void {
     this.isAlive = false;
   }
@@ -799,7 +734,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.filter = true;
     this.editable = true;
   }
-
   uploadLogoFile(event: any) {
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
@@ -843,7 +777,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.addLocation();
     this.locationDisplay = false;
   }
-
   public async addLocation(isFromAddMore = false) {
     if (this.currentPage === 2 && this.locationForm && this.locationForm.get('locations')) {
       (this.locationForm.get('locations') as FormArray).push(this.createLocationGroup());
@@ -860,7 +793,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         isPrimary: !!this.locations.length ? false : true,
       },
     };
-
     const index = this.locations.controls.findIndex(
       (e) =>
         e.value.countryID == data.countryID &&
@@ -871,7 +803,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         e.value.companyLocationID == data.companyLocationID &&
         e.value.companyID == data.companyID
     );
-
     if (this.checkExistingData(data)) {
       if (this.isEditing) {
         if (
@@ -916,9 +847,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         return;
       }
     }
-
     this.validLocation = 'true';
-
     if (!this.isEditing) {
       this.locations.push(this.fb.group({
         addressLine1: [data.streetAddress, Validators.required],
@@ -943,14 +872,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       });
     }
     this.locationFormGroup.reset();
-
     this.locationSuggestionList = [];
     this.locationSuggestionLists = {};
     this.showSuggestionDropdowns[index] = false;
     this.currentSelectedLocation = null;
     this.locationFormGroup.patchValue({ countryID: this.countryId });
   }
-
   checkExistingData(data: any) {
     for (const e of this.locations.controls) {
       if (
@@ -967,7 +894,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     }
     return false;
   }
-
   addCompanyBenefit() {
     const benefitsArray = this.companyBenefits;
     const last = benefitsArray.at(benefitsArray.length - 1);
@@ -976,7 +902,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       last.get('description')?.markAsTouched();
       return;
     }
-
     const duplicate = benefitsArray.controls.slice(0, -1).some(b => b.get('title')?.value === last.get('title')?.value);
     if (duplicate) {
       this.toastService.add({
@@ -988,7 +913,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     }
     benefitsArray.push(this.fb.group({ title: '', description: '', benefitID: null }));
   }
-
   addSocialMediaModal() {
     this.isEditing = false;
     this.socialMediaFormGroup.get('socialMediaLink')?.disable();
@@ -1001,13 +925,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.socialMediaFormGroup.updateValueAndValidity();
     this.socialMediaModel = true;
   }
-
   public closePopup() {
     this.locationDisplay = false;
     this.benefitsmodal = false;
     this.socialMediaModel = false;
   }
-
   isLocationValid() {
     this.locationFormGroup.get('countryID')?.markAsTouched();
     this.locationFormGroup.get('streetAddress')?.markAsTouched();
@@ -1028,7 +950,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     }
     return false;
   }
-
   async validateAddress() {
     if (
       this.locationFormGroup.invalid ||
@@ -1041,19 +962,15 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.locationFormGroup.get('zipCode')?.value === null
     )
       return;
-
     let cityname: any = this.masterData?.cities?.filter((e: any) => {
       return e.cityID == this.locationFormGroup.get('cityID')?.value;
     });
-
     let countyName: any = this.masterData?.countries?.filter((e: any) => {
       return e.countryID == this.locationFormGroup.get('countryID')?.value;
     });
-
     let stateName: any = this.masterData?.states?.filter((e: any) => {
       return e.stateID == this.locationFormGroup.get('stateID')?.value;
     });
-
     const Address = `${this.locationFormGroup.get('streetAddress')?.value},${this.locationFormGroup.get('zipCode')?.value
       },${countyName[0]?.countryName},${stateName[0]?.stateName},${cityname[0]?.cityName
       }`;
@@ -1075,10 +992,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         }
       }
     });
-
     return validAddress;
   }
-
   isBenefitValid() {
     this.companyBenefitFormGroup.get('title')?.markAsTouched();
     this.companyBenefitFormGroup.get('description')?.markAsTouched();
@@ -1093,7 +1008,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     }
     return false;
   }
-
   cancel(particularFormGroup: FormGroup) {
     particularFormGroup.reset();
     this.locationFormGroup.patchValue({ countryID: this.countryId });
@@ -1104,18 +1018,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.ignoreNextInputEvents = [false];
     this.currentSelectedLocation = null;
   }
-
   public requiredErrorCondition(particularFormGroup: FormGroup, field: string) {
     const fieldControl = particularFormGroup.get(field);
     return fieldControl?.errors?.['required'] && fieldControl?.['touched']
       ? true
       : false;
   }
-
-  // onMobileVerified(status: boolean) {
-  //   this.isVerified = status ? 'verified' : 'notverified';
-  // }
-
   onNext() {
     this.submitted = true;
     if (this.currentPage === 1) {
@@ -1127,8 +1035,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           dialCode = '+' + dialCode;
         }
         const countryName = String(countryObj?.name?.common ?? countryObj?.countryName ?? countryObj?.Name ?? countryObj?.label ?? '');
-        // OTP VERIFICATION - TEMPORARILY DISABLED
-        // Since OTP is disabled, always proceed to next step
         this.currentPage = 2;
         this.submitted = false;
       }
@@ -1147,14 +1053,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       }
     }
   }
-
   onBack() {
     if (this.currentPage > 1) {
       this.currentPage--;
       this.submitted = false;
     }
   }
-
   skipForNow() {
     if (this.currentPage === 3) {
       this.onSave();
@@ -1163,7 +1067,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.submitted = false;
     }
   }
-
   get countries() {
     const countryList = this.countryService.GetCountryList();
     return countryList
@@ -1194,9 +1097,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   get citiesList() {
     return Array.isArray(this.cities) ? this.cities : [];
   }
-  // onPhoneCountryChange(event: any) {
-  //   this.companyForm.get('phoneCountry')?.setValue(event?.value ?? null);
-  // }
   onIndustryChange(selected: any) {
     this.companyForm.get('industry')?.setValue(selected?.value ?? null);
   }
@@ -1230,7 +1130,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   get locations(): FormArray<any> {
     return this.locationForm.get('locations') as unknown as FormArray<any>;
   }
-
   get companyBenefitsCompat() {
     return {
       controls: (Array.isArray(this.companyBenefits) ? this.companyBenefits : []).map((b) => ({
@@ -1244,15 +1143,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   get statesCompat() {
     return Array.isArray(this.states) ? this.states : [];
   }
-
   flattenCompanyForm(nestedForm: FormGroup<any>): FormGroup {
-    // const tenDigitsValidator: ValidatorFn = (control: AbstractControl) => {
-    //   const value = control.value || '';
-    //   if (value.length > 0 && value.length !== 10) {
-    //     return { tenDigits: true };
-    //   }
-    //   return null;
-    // };
     return new FormGroup({
       email: nestedForm.get('basicDetails.email') as FormControl,
       firstName: nestedForm.get('basicDetails.firstName') as FormControl,
@@ -1261,11 +1152,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       phone: new FormControl(
         nestedForm.get('additionalDetails.phoneNumber')?.value || '',
         [
-          // Validators.required,
-          // Validators.maxLength(10),
-          // Validators.minLength(10),
-          // Validators.pattern(/^[0-9]*$/),
-          // tenDigitsValidator
         ]
       ),
       phoneCountry: new FormControl(nestedForm.get('additionalDetails.phoneISDCode')?.value ?? null, []),
@@ -1280,7 +1166,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       ])
     });
   }
-
   get companyBenefits(): FormArray<any> {
     return this.companyProfileForm.get('companyBenefits') as unknown as FormArray<any>;
   }
@@ -1314,13 +1199,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   get selectedRevenue() {
     return this.revenues.find(r => r.value === this.companyForm.get('revenue')?.value) || null;
   }
-
   get selectedPhoneCountry() {
     return this.countries.find(
       c => c.value === this.companyForm.get('phoneCountry')?.value
     ) || null;
   }
-
   createLocationGroup(): FormGroup {
     return this.fb.group({
       addressLine1: ['', Validators.required],
@@ -1332,74 +1215,65 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       isHeadquarter: [false]
     });
   }
-
   get locationCountries() {
-    // Use CountryService for consistency and to include UAE
     const countryList = this.countryService.GetCountryList();
     return countryList
       .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
       .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
-      .map((c: any) => ({ 
-        label: c.Name, 
+      .map((c: any) => ({
+        label: c.Name,
         value: COUNTRY_NAME_TO_ID_MAP[c.Name] || c.Name,
         countryID: COUNTRY_NAME_TO_ID_MAP[c.Name] || null
       }));
   }
-
   onLocationCountryChange(selected: any, location: AbstractControl) {
     const group = location as FormGroup;
     const countryObj = this.locationCountries.find(c => c.value === (selected?.value ?? selected));
     group.patchValue({ country: countryObj, state: null, city: null });
-
-    // Update postal code validation based on selected country
     const countryId = countryObj?.value;
     PostalCodeValidators.updatePostalCodeValidation(group, countryId);
   }
-
   onLocationStateChange(selected: any, location: AbstractControl) {
     const group = location as FormGroup;
     const states = this.getStatesForLocation(location);
     const stateObj = states.find(s => s.value === (selected?.value ?? selected));
     group.patchValue({ state: stateObj, city: null });
   }
-
+  onHeadquarterChange(index: number, event: any) {
+    const isChecked = event.target.checked;
+    if (isChecked) {
+      this.locations.controls.forEach((location, i) => {
+        if (i !== index) {
+          location.get('isHeadquarter')?.setValue(false, { emitEvent: false });
+        }
+      });
+    }
+  }
   getStatesForLocation(location: AbstractControl) {
     const group = location as FormGroup;
     const country = group.get('country')?.value;
     let countryId: number | string | null | undefined;
-    
     if (typeof country === 'object' && country !== null) {
-      // If country is an object, get the countryID from it
       countryId = country.countryID || country.value;
     } else {
-      // If country is a direct value (country ID), use it directly
       countryId = country;
     }
-    // Get states from master data
     let states = (this.masterData?.states ?? [])
       .filter((s: any) => s.countryID == countryId);
-    
-    
     return states
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName))
       .map((s: any) => ({ label: s.stateName, value: s.stateID }));
   }
-
   getCitiesForLocation(location: AbstractControl) {
     const group = location as FormGroup;
     const state = group.get('state')?.value;
     const stateId: number | string | null | undefined = typeof state === 'object' && state !== null ? state.value : state;
-    
-    // Get cities from master data
     let cities = (this.masterData?.cities ?? [])
       .filter((c: any) => c.stateID == stateId);
-    
-    
     return cities
       .sort((a: any, b: any) => a.cityName.localeCompare(b.cityName))
       .map((c: any) => ({ label: c.cityName, value: c.cityID }));
   }
-
   setupAddressLine1Autocomplete() {
     const locationsArray = this.locationForm?.get('locations') as FormArray;
     if (!locationsArray) return;
@@ -1409,7 +1283,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       }
     });
   }
-
   subscribeToAddressLine1(locationGroup: FormGroup<any>, index: number) {
     if (this.addressLine1Subs.has(locationGroup)) return;
     const sub = locationGroup.get('addressLine1')?.valueChanges
@@ -1428,7 +1301,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       });
     this.addressLine1Subs.set(locationGroup, sub);
   }
-
   onAddressLine1Input(index: number) {
     if (this.ignoreNextInputEvents[index]) {
       this.ignoreNextInputEvents[index] = false;
@@ -1436,7 +1308,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     }
     this.showSuggestionDropdowns[index] = true;
   }
-
   onAddressSuggestionSelect(suggestion: any, index: number) {
     if (this._addressLine1ActiveGroup) {
       this.getPlaceDetailsForLocation(suggestion, this._addressLine1ActiveGroup, index);
@@ -1444,7 +1315,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.showSuggestionDropdowns[index] = false;
     this.ignoreNextInputEvents[index] = true;
   }
-
   async getPlaceDetailsForLocation(data: any, locationGroup: FormGroup<any>, index: number) {
     this.loadingService.showLoading();
     try {
@@ -1453,7 +1323,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       );
       const temp = result?.result;
       locationGroup.get('addressLine1')?.setValue(temp?.name);
-
       let selectedCountry: any;
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes('country')) {
@@ -1469,7 +1338,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           }
         }
       });
-
       let selectedState: any;
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes('administrative_area_level_1')) {
@@ -1486,7 +1354,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           }
         }
       });
-
       let selectedCity: any;
       for (const e of temp.address_components) {
         if (
@@ -1509,13 +1376,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           }
         }
       }
-
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes('postal_code')) {
           locationGroup.get('postalCode')?.setValue(e?.long_name);
         }
       });
-
       this.showSuggestionDropdowns[index] = false;
       this.locationSuggestionLists[index] = [];
       this.locationSuggestionList = [];
@@ -1524,8 +1389,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.loadingService.hideLoading();
     }
   }
-
-  // Handle OTP dialog close/verification
   onOtpDialogClose(verified: boolean) {
     this.otpDialogVisible = false;
     if (verified) {
@@ -1534,11 +1397,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.submitted = false;
     }
   }
-
   updateAllLocationPostalCodeValidations(): void {
     const locationsArray = this.locationForm?.get('locations') as FormArray;
     if (!locationsArray) return;
-
     locationsArray.controls.forEach((locationGroup: AbstractControl) => {
       if (locationGroup instanceof FormGroup) {
         const country = locationGroup.get('country')?.value;

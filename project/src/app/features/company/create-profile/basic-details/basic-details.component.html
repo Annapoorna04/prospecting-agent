@@ -35,10 +35,8 @@
                 Upload Image
               </button>
               <div class="max-file-upload">
-                <small class="block text-danger" *ngIf="companyLogoError">
-                  <p style="text-align: center">
-                    [ Max : 2 MB ] Accepts File Format JPG, PNG, JPEG, WEBP
-                  </p>
+                <small class="block text-danger logo-upload-hint" *ngIf="companyLogoError">
+                  [ Max : 2 MB ] Accepts File Format JPG, PNG, JPEG, WEBP
                 </small>
               </div>
             </div>
@@ -127,7 +125,7 @@
             <div style="position:relative;display:flex;align-items:center;">
               <div style="flex:1;width:100%;">
                 <label class="form-label">Description</label>
-                <input type="text" class="input" formControlName="description" placeholder="Enter your name"
+                <input type="text" class="input" formControlName="description" placeholder="Enter description"
                   [readonly]="i < companyBenefits.length - 1" />
               </div>
               <button *ngIf="i > 0" type="button" class="delete-benefit-btn" (click)="removeCompanyBenefit(i)">
@@ -197,8 +195,8 @@
               <div class="form-group">
                 <label class="form-label">State</label>
                 <app-custom-dropdown [options]="getStatesForLocation(location)"
-                  [selectedOption]="location.get('state')?.value"
-                  [searchable]="true" [ngClass]="{'error-border': submitted && location.get('state')?.errors}"
+                  [selectedOption]="location.get('state')?.value" [searchable]="true"
+                  [ngClass]="{'error-border': submitted && location.get('state')?.errors}"
                   (selectionChange)="onLocationStateChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
                 <div *ngIf="submitted && location.get('state')?.errors" class="error-messages">
@@ -210,8 +208,8 @@
               <div class="form-group">
                 <label class="form-label">City</label>
                 <app-custom-dropdown [options]="getCitiesForLocation(location)"
-                  [selectedOption]="location.get('city')?.value"
-                  [searchable]="true" [ngClass]="{'error-border': submitted && location.get('city')?.errors}"
+                  [selectedOption]="location.get('city')?.value" [searchable]="true"
+                  [ngClass]="{'error-border': submitted && location.get('city')?.errors}"
                   (selectionChange)="location.patchValue({city: $event})" placeholder="Select">
                 </app-custom-dropdown>
                 <div *ngIf="submitted && location.get('city')?.errors" class="error-messages">
@@ -245,7 +243,7 @@
               <div class="form-group toggle-group">
                 <label class="toggle-label">
                   <span class="switch">
-                    <input type="checkbox" formControlName="isHeadquarter" />
+                    <input type="checkbox" formControlName="isHeadquarter" (change)="onHeadquarterChange(i, $event)" />
                     <span class="slider round"></span>
                   </span>
                   Mark as headquarter
@@ -363,12 +361,11 @@
 
           <!-- Add More button -->
           <button type="button" class="btn btn-outline-success add-more-btn" (click)="toggleAdditionalSocialMedia()">
-            {{ showAdditionalSocialMedia ? 'Show Less' : 'Add More' }} 
-            <img src="../../../assets/images-v2/chevron-down.svg" 
-                 [alt]="showAdditionalSocialMedia ? 'Chevron Up' : 'Chevron Down'" 
-                 class="chevron-down-icon" 
-                 [ngClass]="{'chevron-up-icon': showAdditionalSocialMedia}" 
-                 [style.transform]="showAdditionalSocialMedia ? 'rotate(180deg)' : 'rotate(0deg)'" />
+            {{ showAdditionalSocialMedia ? 'Show Less' : 'Add More' }}
+            <img src="../../../assets/images-v2/chevron-down.svg"
+              [alt]="showAdditionalSocialMedia ? 'Chevron Up' : 'Chevron Down'" class="chevron-down-icon"
+              [ngClass]="{'chevron-up-icon': showAdditionalSocialMedia}"
+              [style.transform]="showAdditionalSocialMedia ? 'rotate(180deg)' : 'rotate(0deg)'" />
           </button>
         </div>
       </div>
@@ -380,7 +377,8 @@
       <button *ngIf="currentPage > 1" type="button" class="btn btn-outline" (click)="onBack()">Back</button>
     </div>
     <div class="right-btns">
-      <button *ngIf="currentPage > 1" type="button" class="btn btn-link-success" (click)="skipForNow()">Skip for now</button>
+      <button *ngIf="currentPage > 1" type="button" class="btn btn-link-success" (click)="skipForNow()">Skip for
+        now</button>
       <button type="button" class="btn btn-success" (click)="currentPage === 3 ? onSave() : onNext()">
         {{ currentPage === 3 ? 'Save' : 'Next' }}
       </button>

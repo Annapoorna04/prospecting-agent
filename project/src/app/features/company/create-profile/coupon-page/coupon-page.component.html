@@ -9,7 +9,8 @@
             <h1 class="mb-4">Coupon Code</h1>
             <label class="mb-3">Enter coupon code</label>
             <input class="mb-5" pInputText type="text" [(ngModel)]="couponCode" />
-            <button pButton type="button" class="p-button p-button-primary" label="Submit" (click)="redeemCoupon()" [disabled]="!this.couponCode"></button>
+            <button pButton type="button" class="p-button p-button-primary" label="Submit" (click)="redeemCoupon()"
+               [disabled]="!this.couponCode"></button>
          </div>
       </div>
    </div>
