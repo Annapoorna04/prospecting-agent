@@ -167,6 +167,7 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   private configureValidators(): void {
     this.form.controls.roleId.clearValidators();
     this.form.controls.email.clearValidators();
+    this.form.controls.lastName.clearValidators();
 
     if (this.type === 'company') {
       this.form.controls.roleId.addValidators([Validators.required]);
@@ -175,6 +176,12 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         Validators.email,
         Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
         this.companyEmailValidator()
+      ]);
+      this.form.controls.lastName.addValidators([
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(50),
+        Validators.pattern(/^[a-zA-Z]+$/)
       ]);
     } else if (this.type === 'superadmin') {
       // For superadmin, roleId is not required (we use featureActivities instead)
@@ -193,8 +200,25 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
       ]);
     }
 
+    if (this.type === 'superadmin') {
+      this.form.controls.lastName.addValidators([
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(50),
+        Validators.pattern(/^[a-zA-Z]+$/)
+      ]);
+    } else if (this.type === 'jobseeker' || this.type === 'freelancer') {
+      this.form.controls.lastName.addValidators([
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(50),
+        Validators.pattern(/^[a-zA-Z]+$/)
+      ]);
+    }
+
     this.form.controls.roleId.updateValueAndValidity({ emitEvent: false });
     this.form.controls.email.updateValueAndValidity({ emitEvent: false });
+    this.form.controls.lastName.updateValueAndValidity({ emitEvent: false });
     this.setupEmailValidation();
   }
 
@@ -263,12 +287,17 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
       if (control && control.errors && control.touched) {
         const fieldErrors = control.errors;
         Object.keys(fieldErrors).forEach(errorKey => {
-          const fieldMessages = this.validationMessages[key];
-          if (fieldMessages && typeof errorKey === 'string') {
-            const message = fieldMessages[errorKey];
-            if (message) {
-              errors.push(message);
+          let message: string | undefined;
+          if (key === 'lastName' && errorKey === 'minlength' && (this.type === 'company' || this.type === 'jobseeker' || this.type === 'freelancer')) {
+            message = 'Last name must be at least 3 characters long';
+          } else {
+            const fieldMessages = this.validationMessages[key];
+            if (fieldMessages && typeof errorKey === 'string') {
+              message = fieldMessages[errorKey];
             }
+          }
+          if (message) {
+            errors.push(message);
           }
         });
       }
@@ -300,6 +329,9 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         if (control.touched) {
           const errors = control.errors;
           const firstError = Object.keys(errors)[0];
+          if (fieldName === 'lastName' && firstError === 'minlength' && (this.type === 'company' || this.type === 'jobseeker' || this.type === 'freelancer')) {
+            return 'Last name must be at least 3 characters long';
+          }
           const fieldMessages = this.validationMessages[fieldName];
           if (fieldMessages && typeof firstError === 'string') {
             return fieldMessages[firstError] || '';

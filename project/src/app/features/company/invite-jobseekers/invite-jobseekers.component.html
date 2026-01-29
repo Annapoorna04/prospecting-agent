@@ -28,6 +28,8 @@
                                     <small class="block text-danger"
                                         *ngIf="inviteJobseekersForm.get('lastName')?.errors?.['required']">Please enter
                                         Last Name.</small>
+                                    <small class="block text-danger"
+                                        *ngIf="inviteJobseekersForm.get('lastName')?.errors?.['minlength']">Last name must be at least 3 characters long.</small>
                                 </ng-container>
                             </hb-textinput>
                         </div>

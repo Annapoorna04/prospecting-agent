@@ -187,14 +187,18 @@
   display: inline-block;
 }
 
-.job-description-section .job-text p,
-.job-description-section .job-text div {
+::ng-deep .job-description-section .job-text,
+::ng-deep .job-description-section .job-text p,
+::ng-deep .job-description-section .job-text div 
+::ng-deep .job-description-section .job-text div span 
+::ng-deep .job-description-section .job-text .truncated-content{
   color: #444 !important;
-  font-family: Poppins !important;
+  font-family: Poppins, sans-serif !important;
   font-size: 12px !important;
   font-style: normal !important;
   font-weight: 400 !important;
   line-height: 150% !important;
+  margin: 0
 }
 
 .grid-desc {

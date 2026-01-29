@@ -17,6 +17,10 @@
                     *ngIf="inviteUserForm.get('lastName')?.errors?.['required'] && inviteUserForm.get('lastName')?.touched">
                     Please enter Last Name.
                 </small>
+                <small class="error-message"
+                    *ngIf="inviteUserForm.get('lastName')?.errors?.['minlength'] && inviteUserForm.get('lastName')?.touched">
+                    Last name must be at least 3 characters long.
+                </small>
             </div>
         </div>
         <div class="form-row">
