@@ -25,13 +25,15 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   @Output() onStartLoading = new EventEmitter<void>();
   @Output() onFinishLoading = new EventEmitter<void>();
   calendar: CalendarDay[][] = [];
-  currentMonth: number = 0;
-  currentYear: number = 0;
+  // Initialize with current month/year so they're correct even if ngOnChanges fires before ngOnInit
+  currentMonth: number = new Date().getMonth();
+  currentYear: number = new Date().getFullYear();
   today: Date = new Date();
   interviewCounts: any[] = [];
   availabilityData: any = null;
   isInterviewerDashboard: boolean = false;
   private isLoadingData = false; // Guard to prevent duplicate calls
+  utcOffset: string = '+00:00'; // Default to UTC
 
   constructor(
     private router: Router,
@@ -41,17 +43,41 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    // Only reload if inputs changed and not already loading
     if ((changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) && !this.isLoadingData) {
+      if (changes[ 'selectedUser' ]) {
+        this.fetchUtcOffset();
+      }
       this.loadInterviewData();
     }
   }
 
   ngOnInit(): void {
-    const now = new Date();
-    this.currentMonth = now.getMonth();
-    this.currentYear = now.getFullYear();
+    this.fetchUtcOffset();
     this.loadInterviewData();
+  }
+
+  fetchUtcOffset(): void {
+    const loginData: any = this.userService.getLoginData();
+    const userID = this.selectedUser?.userID || loginData?.userID;
+    
+    if (userID) {
+      this.companyService.getCompanyUser(userID).subscribe({
+        next: (res: any) => {
+          const newUtcOffset = res?.data?.utcOffset || '+00:00';
+          if (this.utcOffset !== newUtcOffset) {
+            this.utcOffset = newUtcOffset;
+            if (!this.isLoadingData) {
+              this.loadInterviewData();
+            }
+          } else if (!this.utcOffset || this.utcOffset === '+00:00') {
+            this.utcOffset = newUtcOffset;
+          }
+        },
+        error: () => {
+          this.utcOffset = '+00:00';
+        }
+      });
+    }
   }
 
   loadInterviewData(): void {
@@ -69,7 +95,8 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     
     if (this.availabilityData.userAvailabilityDateTime) {
       this.availabilityData.userAvailabilityDateTime.forEach((dateItem: any) => {
-        const date = new Date(dateItem.date);
+        // Convert UTC date to local timezone before extracting date parts
+        const date = this.convertUtcDateToLocal(dateItem.date);
         const dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 
         if (!counts[ dateStr ]) {
@@ -131,8 +158,48 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     return days[ dayIndex ];
   }
 
+  parseUtcOffsetToMinutes(utcOffset: string): number {
+    if (!utcOffset) return 0;
+    
+    try {
+      if (typeof utcOffset === 'string') {
+        const match = utcOffset.match(/^([+-])(\d{1,2}):(\d{2})$/);
+        if (match) {
+          const [_, sign, hours, minutes] = match;
+          const offsetMinutes = parseInt(hours) * 60 + parseInt(minutes);
+          return sign === '-' ? -offsetMinutes : offsetMinutes;
+        }
+      }
+      return 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  convertUtcDateToLocal(utcDateString: string): Date {
+    if (!utcDateString) return new Date();
+    
+    try {
+      let utcDate: Date;
+      
+      if (utcDateString.includes('T') || utcDateString.includes('Z')) {
+        utcDate = new Date(utcDateString);
+      } else {
+        const [year, month, day] = utcDateString.split('-').map(Number);
+        utcDate = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+      }
+      
+      const offsetMinutes = this.parseUtcOffsetToMinutes(this.utcOffset);
+      const localDate = new Date(utcDate.getTime() + (offsetMinutes * 60 * 1000));
+      
+      return localDate;
+    } catch (error) {
+      console.error('Error converting UTC date to local:', error);
+      return new Date(utcDateString);
+    }
+  }
+
   fetchData(): void {
-    // Prevent duplicate calls
     if (this.isLoadingData) {
       return;
     }
@@ -208,15 +275,24 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     
     const countMap: { [ date: string ]: { botCount: number; virtualCount: number; codingCount: number; availableSlots: number; interviews: number } } = {};
     this.interviewCounts.forEach((item: any) => {
-      const dateObj = new Date(item.date);
+      const dateObj = this.convertUtcDateToLocal(item.date);
       const dateStr = dateObj.getFullYear() + '-' + String(dateObj.getMonth() + 1).padStart(2, '0') + '-' + String(dateObj.getDate()).padStart(2, '0');
-      countMap[ dateStr ] = {
-        botCount: item.botCount || 0,
-        virtualCount: item.virtualCount || 0,
-        codingCount: item.codingCount || 0,
-        availableSlots: item.availableSlots || 0,
-        interviews: item.interviews || 0
-      };
+      
+      if (countMap[ dateStr ]) {
+        countMap[ dateStr ].botCount += (item.botCount || 0);
+        countMap[ dateStr ].virtualCount += (item.virtualCount || 0);
+        countMap[ dateStr ].codingCount += (item.codingCount || 0);
+        countMap[ dateStr ].availableSlots += (item.availableSlots || 0);
+        countMap[ dateStr ].interviews += (item.interviews || 0);
+      } else {
+        countMap[ dateStr ] = {
+          botCount: item.botCount || 0,
+          virtualCount: item.virtualCount || 0,
+          codingCount: item.codingCount || 0,
+          availableSlots: item.availableSlots || 0,
+          interviews: item.interviews || 0
+        };
+      }
     });
     const calendar: CalendarDay[][] = [];
     let week: CalendarDay[] = [];

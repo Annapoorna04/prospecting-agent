@@ -467,10 +467,14 @@ export class CalendarNewComponent implements OnInit {
             endDate.setMonth(endDate.getMonth() + 3);
             const currentDate = new Date(startDate);
             while (currentDate <= endDate) {
-              const dayOfWeek = currentDate.getDay();
+              const apiDateString = this.formatDateForAPITimezone(currentDate); // YYYY-MM-DD in API TZ
+              const apiDate = new Date(apiDateString + 'T00:00:00.000Z');
+
+              const dayOfWeek = apiDate.getUTCDay();
               const targetDay = this.getDayNumber(dayAvailability.day);
+
               if (dayOfWeek === targetDay) {
-                const eventDate = new Date(currentDate);
+                const eventDate = apiDate;
                 const startDateTime = this.getDateTimeForDate(eventDate, timeSlot.startTime);
                 const endDateTime = this.getDateTimeForDate(eventDate, timeSlot.endTime);
                 events.push({
@@ -493,7 +497,15 @@ export class CalendarNewComponent implements OnInit {
       });
     }
     this.userAvailabilityDateTime?.forEach((dateAvailability: any) => {
-      const date = new Date(dateAvailability.date);
+      let date: Date;
+      const dateStr = String(dateAvailability.date);
+      if (dateStr.includes('T') && dateStr.includes('Z')) {
+        date = new Date(dateAvailability.date);
+      } else if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        date = new Date(dateStr + 'T00:00:00.000Z');
+      } else {
+        date = new Date(dateAvailability.date);
+      }
       let shouldIncludeEvent = true;
       if (shouldIncludeEvent) {
         const totalSlots = dateAvailability.availabilityTimeDTO.length;
@@ -813,17 +825,20 @@ export class CalendarNewComponent implements OnInit {
   }
   isCurrentDate(date: Date): boolean {
     const today = new Date();
-    return date.getDate() === today.getDate() &&
-      date.getMonth() === today.getMonth() &&
-      date.getFullYear() === today.getFullYear();
+    const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+    const apiDate = new Date(date.getTime() + (offsetMinutes * 60000));
+    const apiToday = new Date(today.getTime() + (offsetMinutes * 60000));
+    return apiDate.toDateString() === apiToday.toDateString();
   }
   updateWeekViewHeaders(): void {
     if (this.currentView === 'week' && this.calendarComponent) {
       const headerCells = document.querySelectorAll('.fc-timegrid .fc-col-header-cell');
       headerCells.forEach((cell: any) => {
         const date = new Date(cell.getAttribute('data-date'));
-        const dayAbbr = this.getDayAbbreviationForDate(date);
-        const dayNum = this.getDateNumber(date);
+        const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+        const apiDate = new Date(date.getTime() + (offsetMinutes * 60000));
+        const dayAbbr = this.getDayAbbreviationForDate(apiDate);
+        const dayNum = this.getDateNumber(apiDate);
         const isToday = this.isCurrentDate(date);
         const cushion = cell.querySelector('.fc-col-header-cell-cushion');
         if (cushion) {
@@ -853,24 +868,53 @@ export class CalendarNewComponent implements OnInit {
   combineDateTime(date: Date, time: string): string {
     if (!time || typeof time !== 'string') {
     }
+    const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+    const dateISO = date.toISOString().split('T')[0]; 
+    const [y, m, d] = dateISO.split('-').map(Number);
+    const year = y;
+    const month = m - 1; 
+    const day = d;
+    
+    let hourNum: number;
+    let minuteNum: number;
     const match12Hour = time.match(/(\d+):(\d+) (AM|PM)/);
     if (match12Hour) {
       const [hours, minutes, period] = match12Hour.slice(1);
-      const adjustedHours = (period === 'PM' ? (parseInt(hours) % 12) + 12 : parseInt(hours) % 12);
-      date.setHours(adjustedHours, parseInt(minutes), 0, 0);
-      return date.toISOString();
-    }
-    const match24Hour = time.match(/(\d+):(\d+)/);
-    if (match24Hour) {
-      const [hours, minutes] = match24Hour.slice(1);
-      const hourNum = parseInt(hours);
-      const minuteNum = parseInt(minutes);
-      if (hourNum >= 0 && hourNum <= 23 && minuteNum >= 0 && minuteNum <= 59) {
-        date.setHours(hourNum, minuteNum, 0, 0);
-        return date.toISOString();
+      hourNum = (period === 'PM' ? (parseInt(hours) % 12) + 12 : parseInt(hours) % 12);
+      minuteNum = parseInt(minutes);
+    } else {
+      const match24Hour = time.match(/(\d+):(\d+)/);
+      if (match24Hour) {
+        const [hours, minutes] = match24Hour.slice(1);
+        hourNum = parseInt(hours);
+        minuteNum = parseInt(minutes);
+        if (hourNum < 0 || hourNum > 23 || minuteNum < 0 || minuteNum > 59) {
+          throw new Error(`Invalid time format: ${time}`);
+        }
+      } else {
+        throw new Error(`Invalid time format: ${time}`);
       }
     }
-    throw new Error(`Invalid time format: ${time}`);
+    
+    let utcHour = hourNum - Math.floor(offsetMinutes / 60);
+    let utcMinute = minuteNum - (offsetMinutes % 60);
+    
+    if (utcMinute < 0) {
+      utcHour -= 1;
+      utcMinute += 60;
+    }
+    
+    let dateAdjustment = 0;
+    if (utcHour < 0) {
+      dateAdjustment = -1;
+      utcHour += 24;
+    } else if (utcHour >= 24) {
+      dateAdjustment = 1;
+      utcHour -= 24;
+    }
+    const resultDate = new Date(Date.UTC(year, month, day + dateAdjustment, utcHour, utcMinute, 0, 0));
+    
+    return resultDate.toISOString();
   }
   handleCalendarToggle() {
     this.calendarVisible.update((bool) => !bool);
