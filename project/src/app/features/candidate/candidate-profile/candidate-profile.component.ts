@@ -4,6 +4,8 @@ import {
   FormArray,
   FormControl,
   FormGroup,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import {
@@ -91,6 +93,7 @@ export class CandidateProfileComponent implements OnInit {
   selectedEmployment: any = null;
   selectedWorkPermit: any = null;
   todayDate = new Date();
+  maxDob: Date = this.calculateMaxDob();
   user!: UserData;
   userDetails!: any;
   originalLocationValue: any = null;
@@ -253,9 +256,9 @@ export class CandidateProfileComponent implements OnInit {
   states: IState[] = [];
   cities: ICity[] = [];
   gender: any[] = [
-    { name: 'Male', value: 'male' },
-    { name: 'Female', value: 'female' },
-    { name: 'Others', value: 'others' },
+    { name: 'male', value: 'male' },
+    { name: 'female', value: 'female' },
+    { name: 'others', value: 'others' },
   ];
   items = [
     {
@@ -299,10 +302,9 @@ export class CandidateProfileComponent implements OnInit {
       { hasData: !!(this.user?.firstName && this.user?.lastname), weight: 1 },
       { hasData: !!(this.user?.email), weight: 1 },
       { hasData: !!(this.user?.mobile), weight: 1 },
-      { hasData: !!(this.userDetails?.address), weight: 1 },
       { hasData: !!(this.userDetails?.cityID), weight: 1 },
       { hasData: !!(this.userDetails?.stateID), weight: 1 },
-      { hasData: !!(this.userDetails?.countryID), weight: 1 },
+      { hasData: !!(this.user?.countryID), weight: 1 },
       { hasData: !!(this.userDetails?.postalCode), weight: 1 },
       { hasData: !!(this.userDetails?.professionalSummary), weight: 1 },
       { hasData: !!(this.userDetails?.jobTitle), weight: 1 },
@@ -314,7 +316,8 @@ export class CandidateProfileComponent implements OnInit {
       { hasData: !!(this.userWorkPermits && this.userWorkPermits.length > 0), weight: 1 },
       { hasData: !!(this.userLocationPreferences && this.userLocationPreferences.length > 0), weight: 1 },
       { hasData: !!(this.pdfUrl), weight: 1 },
-      { hasData: !!(this.userProfile && this.userProfile.userProfile), weight: 1 }
+      { hasData: !!this.userProfile, weight: 1 },
+      { hasData: !!(this.user?.isIDVerified), weight: 1 }
     ];
     const totalWeight = sections.reduce((sum, section) => sum + section.weight, 0);
     const completedWeight = sections.reduce((sum, section) => sum + (section.hasData ? section.weight : 0), 0);
@@ -757,7 +760,7 @@ export class CandidateProfileComponent implements OnInit {
         this.userDetails?.dateOfBirth
           ? new Date(this.userDetails?.dateOfBirth)
           : null,
-        [ Validators.required ]
+        [ Validators.required, this.minimumAgeValidator(18) ]
       ),
       language: new FormControl(
         this.userDetails?.language ? this.userDetails?.language : null
@@ -2194,7 +2197,7 @@ export class CandidateProfileComponent implements OnInit {
     const professionalFormValue = !skipProfessionalDetails ? this.professionalDetailsFormGroup.value : {};
     const resolvedGender = skipProfessionalDetails
       ? this.userDetails?.gender ?? null
-      : professionalFormValue.gender ?? this.userDetails?.gender ?? null;
+      : (this.normalizeDropdownValue(professionalFormValue.gender) ?? this.userDetails?.gender ?? null);
     const resolvedDateOfBirth = skipProfessionalDetails
       ? this.userDetails?.dateOfBirth ?? null
       : professionalFormValue.dateOfBirth
@@ -2204,10 +2207,10 @@ export class CandidateProfileComponent implements OnInit {
         : this.userDetails?.dateOfBirth ?? null;
     const resolvedLanguage = skipProfessionalDetails
       ? this.userDetails?.language ?? ''
-      : professionalFormValue.language ?? this.userDetails?.language ?? '';
+      : (this.normalizeDropdownValue(professionalFormValue.language) ?? this.userDetails?.language ?? '');
     const resolvedMaritalStatus = skipProfessionalDetails
       ? this.userDetails?.maritalStatus ?? null
-      : professionalFormValue.maritalStatus ?? this.userDetails?.maritalStatus ?? null;
+      : (this.normalizeDropdownValue(professionalFormValue.maritalStatus) ?? this.userDetails?.maritalStatus ?? null);
     const summaryFromForm = this.candidateFormGroup.get('professionalSummary')?.value;
     const finalSummary = summaryFromForm || this.summaryValue || this.userDetails?.professionalSummary || '';
     const mobileCountryCode = this.selectedCountry || (
@@ -3337,7 +3340,7 @@ export class CandidateProfileComponent implements OnInit {
     if (this.userDetails) {
       this.professionalDetailsFormGroup.patchValue({
         dateOfBirth: this.userDetails.dateOfBirth ? new Date(this.userDetails.dateOfBirth) : null,
-        gender: this.userDetails.gender || null,
+        gender: this.userDetails.gender ? this.userDetails.gender.toLowerCase() : null,
         language: this.userDetails.language || null,
         maritalStatus: this.userDetails.maritalStatus || null
       }, { emitEvent: false });
@@ -3356,6 +3359,52 @@ export class CandidateProfileComponent implements OnInit {
   }
   getFormControlKeys(formGroup: any): string[] {
     return formGroup ? Object.keys(formGroup.controls) : [];
+  }
+  private normalizeDropdownValue(value: any): any {
+    if (value === undefined || value === null) {
+      return value;
+    }
+    if (typeof value === 'object') {
+      if ('value' in value && value.value !== undefined && value.value !== null) {
+        return value.value;
+      }
+      if ('name' in value && value.name !== undefined && value.name !== null) {
+        return value.name;
+      }
+    }
+    return value;
+  }
+  private calculateMaxDob(): Date {
+    const today = new Date();
+    return new Date(
+      today.getFullYear() - 18,
+      today.getMonth(),
+      today.getDate()
+    );
+  }
+  minimumAgeValidator(minAge: number): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value;
+      if (!value) {
+        return null;
+      }
+      const dob = value instanceof Date ? value : new Date(value);
+      if (isNaN(dob.getTime())) {
+        return null;
+      }
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const monthDiff = today.getMonth() - dob.getMonth();
+      if (
+        monthDiff < 0 ||
+        (monthDiff === 0 && today.getDate() < dob.getDate())
+      ) {
+        age--;
+      }
+      return age >= minAge
+        ? null
+        : { minAge: { requiredAge: minAge, actualAge: age } };
+    };
   }
   onDateSelect(event: any): void {
     const dateControl = this.professionalDetailsFormGroup.get('dateOfBirth');

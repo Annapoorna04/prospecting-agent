@@ -425,11 +425,11 @@
               {{ skill.errorMessage }}
             </div>
           </div>
-          <input type="number" class="exp-dropdown" min="0" max="99" maxlength="2" [(ngModel)]="skill.years"
-            style="flex:1; height:34px;" (input)="onYearsChange($event, i)" placeholder="Years"
+          <input type="number" class="exp-dropdown" min="0" max="50" maxlength="2" [(ngModel)]="skill.years"
+            style="flex:1; height:34px;" (input)="onYearsChange($event, i); limitDigits($event, 2)" placeholder="Years"
             [ngClass]="{'error-field': skill.years === null && (skill.skillID !== null || skill.months !== null)}" />
           <input type="number" class="exp-dropdown" min="0" max="11" maxlength="2" [(ngModel)]="skill.months"
-            style="flex:1; height:34px;" (input)="onMonthsChange($event, i)" placeholder="Months" />
+            style="flex:1; height:34px;" (input)="onMonthsChange($event, i); limitDigits($event, 2)" placeholder="Months" />
           <label class="primary-checkbox" style="flex:1; display:flex; align-items:center;">
             <div class="custom-checkbox">
               <input type="checkbox" [(ngModel)]="skill.primary" />

@@ -1720,7 +1720,7 @@
 
               <div class="col-lg-4">
                 <label for="dob">Date of Birth<span class="mandatory">*</span></label>
-                <p-calendar formControlName="dateOfBirth" [showIcon]="true" [maxDate]="todayDate"></p-calendar>
+                <p-calendar formControlName="dateOfBirth" [showIcon]="true" [maxDate]="maxDob"></p-calendar>
                 <ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="professionalDetailsFormGroup.get('dateOfBirth')?.touched && professionalDetailsFormGroup.get('dateOfBirth')?.errors?.['required']">Please
@@ -1856,9 +1856,9 @@
   </p-dialog>
 
   <!-- Personal Info Modal -->
-  <p-dialog header="Personal Information" [(visible)]="showPersonalInfoModal" [style]="{ width: '650px' }"
+  <p-dialog header="Personal Information" [(visible)]="showPersonalInfoModal" [style]="{ width: '520px' }"
     [modal]="true" (onHide)="closePersonalInfoModal()" [contentStyle]="{ overflow: 'visible' }"
-    styleClass="personal-info-modal">
+    [focusOnShow]="false" styleClass="personal-info-modal">
     <div class="personal-info-content">
       <div [formGroup]="professionalDetailsFormGroup">
         <div class="form-section">
@@ -1867,7 +1867,7 @@
           <div class="form-row">
             <div class="form-field">
               <label for="date-of-birth">Date of Birth<span class="mandatory">*</span></label>
-              <p-calendar formControlName="dateOfBirth" [showIcon]="true" inputId="date-of-birth" [maxDate]="todayDate"
+              <p-calendar formControlName="dateOfBirth" [showIcon]="true" inputId="date-of-birth" [maxDate]="maxDob"
                 [yearRange]="'1900:2030'" [yearNavigator]="true" [monthNavigator]="true" dateFormat="mm/dd/yy"
                 [readonlyInput]="false" [touchUI]="false" placeholder="Select date of birth"
                 (onSelect)="onDateSelect($event)" (onInput)="onDateInput($event)"></p-calendar>
@@ -1879,16 +1879,20 @@
 
             <div class="form-field">
               <label for="language">Language</label>
-              <p-dropdown formControlName="language" inputId="language" [options]="languages" optionLabel="name"
-                optionValue="value" placeholder="Select language"></p-dropdown>
+              <app-custom-dropdown class="select-company-location" [options]="languages" formControlName="language"
+                [placeholder]="'Select language'" [optionLabel]="'name'" [optionValue]="'value'"
+                [searchable]="true" [minSearchLength]="1">
+              </app-custom-dropdown>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-field">
               <label for="gender">Gender<span class="mandatory">*</span></label>
-              <p-dropdown formControlName="gender" inputId="gender" [options]="gender" optionLabel="name"
-                optionValue="value" placeholder="Select gender"></p-dropdown>
+              <app-custom-dropdown class="select-company-location" [options]="gender" formControlName="gender"
+                [placeholder]="'Select gender'" [optionLabel]="'name'" [optionValue]="'value'"
+                [searchable]="true" [minSearchLength]="1">
+              </app-custom-dropdown>
               <small class="error-message"
                 *ngIf="professionalDetailsFormGroup.get('gender')?.errors?.['required'] && professionalDetailsFormGroup.get('gender')?.touched">
                 Please select gender.
@@ -1897,8 +1901,10 @@
 
             <div class="form-field">
               <label for="marital-status">Marital Status</label>
-              <p-dropdown formControlName="maritalStatus" inputId="marital-status" [options]="maritalStatus"
-                optionLabel="name" optionValue="value" placeholder="Select marital status"></p-dropdown>
+              <app-custom-dropdown class="select-company-location" [options]="maritalStatus"
+                formControlName="maritalStatus" [placeholder]="'Select marital status'" [optionLabel]="'name'"
+                [optionValue]="'value'" [searchable]="true" [minSearchLength]="1">
+              </app-custom-dropdown>
             </div>
           </div>
         </div>
@@ -1907,7 +1913,8 @@
     <ng-template pTemplate="footer">
       <div class="modal-footer">
         <button type="button" class="cancel-btn" (click)="closePersonalInfoModal()">Cancel</button>
-        <button type="submit" class="update-btn" [disabled]="professionalDetailsFormGroup.invalid"
+        <button type="submit" class="update-btn"
+          [disabled]="professionalDetailsFormGroup.invalid || professionalDetailsFormGroup.pristine"
           (click)="updateBasicDetails()">Update</button>
       </div>
     </ng-template>

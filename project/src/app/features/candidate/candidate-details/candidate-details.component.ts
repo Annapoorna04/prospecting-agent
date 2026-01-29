@@ -2829,7 +2829,34 @@ export class CandidateDetailsComponent implements OnInit {
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input?.files && input.files.length > 0) {
-      this.file = input.files[ 0 ];
+      const selectedFile = input.files[ 0 ];
+      const fileSize = selectedFile.size;
+      const mime = selectedFile.type;
+      if (fileSize > 5 * 1024 * 1024) {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Resume file size should be less than 5MB.'
+        });
+        input.value = '';
+        this.file = null;
+        this.uploadedResume = null;
+        return;
+      }
+
+      if (![ 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ].includes(mime)) {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Only PDF, DOC, and DOCX files are allowed.'
+        });
+        input.value = '';
+        this.file = null;
+        this.uploadedResume = null;
+        return;
+      }
+
+      this.file = selectedFile;
       this.uploadedResume = this.file;
       if (this.isParsing) {
         input.value = '';
@@ -3629,7 +3656,14 @@ export class CandidateDetailsComponent implements OnInit {
     this.syncUserSkillsToFormArray();
   }
   onMonthsChange(event: any, i: number) {
-    const value = parseInt((event.target as HTMLInputElement)?.value || '0', 10);
+    let value = parseInt((event.target as HTMLInputElement)?.value || '0', 10);
+    if (isNaN(value)) {
+      value = 0;
+    }
+    if (value > 11) {
+      value = 11;
+      (event.target as HTMLInputElement).value = value.toString();
+    }
     this.userSkills[ i ].months = value;
     this.userSkills[ i ].yearsOfExperience = this.calculateYearsOfExpInMonths(this.userSkills[ i ].years || 0, value);
     this.syncUserSkillsToFormArray();
@@ -5463,4 +5497,9 @@ export class CandidateDetailsComponent implements OnInit {
     const indianPattern = /^[6-9]\d{9}$/;
     const isIndian = indianPattern.test(phoneNumber);
   }
+  limitDigits(event: any, maxLength: number) {
+    if (event.target.value.length > maxLength) {
+      event.target.value = event.target.value.slice(0, maxLength);
+    }
+  }  
 }

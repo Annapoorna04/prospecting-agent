@@ -33,6 +33,7 @@ export class UserCertificateComponent implements OnInit, OnChanges {
   certificateForm: FormGroup;
   selectedFile: File | null = null;
   isEditMode: boolean = false;
+  today: string = new Date().toISOString().split('T')[0];
 
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
