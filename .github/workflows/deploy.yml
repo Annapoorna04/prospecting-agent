@@ -107,7 +107,7 @@ jobs:
           echo "Starting new container..."
           docker run -d \
             --name "$CONTAINER_NAME" \
-            -p 8030:80 \
+            -p 8010:80 \
             -e API_URL="$API_URL" \
             -e SERVER_NAME="$SERVER_NAME" \
             "$IMAGE_NAME:$IMAGE_TAG"
