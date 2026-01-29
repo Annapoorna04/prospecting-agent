@@ -105,63 +105,71 @@
                     </div>
                     
                     <div class="table-container">
-                        <!-- Credit Point Usage Table -->
-                        <div *ngIf="activeTab === 'usage'">
-                            <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
-                                styleClass="credit-table" [paginator]="false">
-                                <ng-template pTemplate="header">
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Used by</th>
-                                        <th>Points used</th>
-                                        <th>Activity</th>
-                                    </tr>
-                                </ng-template>
-                                <ng-template pTemplate="body" let-plan let-i="rowIndex">
-                                    <tr>
-                                        <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
-                                        <td>{{plan.createdByName}}</td>
-                                        <td class="points-cell" [class.credit]="plan.isCredit" [class.debit]="!plan.isCredit">
-                                            {{plan.point}}
-                                        </td>
-                                        <td>{{plan.description}}</td>
-                                    </tr>
-                                </ng-template>
-                            </p-table>
-                        </div>
+                        <ng-container *ngIf="plans?.length > 0; else noDataTemplate">
+                            <!-- Credit Point Usage Table -->
+                            <div *ngIf="activeTab === 'usage'">
+                                <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
+                                    styleClass="credit-table" [paginator]="false">
+                                    <ng-template pTemplate="header">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Used by</th>
+                                            <th>Points used</th>
+                                            <th>Activity</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                                        <tr>
+                                            <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
+                                            <td>{{plan.createdByName}}</td>
+                                            <td class="points-cell" [class.credit]="plan.isCredit" [class.debit]="!plan.isCredit">
+                                                {{plan.point}}
+                                            </td>
+                                            <td>{{plan.description}}</td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
 
-                        <!-- Subscription/Credit History Table -->
-                        <div *ngIf="activeTab === 'history'">
-                            <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
-                                styleClass="credit-table" [paginator]="false">
-                                <ng-template pTemplate="header">
-                                    <tr>
-                                        <th>Subscription plan</th>
-                                        <th>Date</th>
-                                        <th>Duration</th>
-                                        <th>Points credited</th>
-                                        <th>Credited by</th>
-                                    </tr>
-                                </ng-template>
-                                <ng-template pTemplate="body" let-plan let-i="rowIndex">
-                                    <tr>
-                                        <td>{{getSubscriptionPlan(plan)}}</td>
-                                        <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
-                                        <td>{{getDuration(plan)}}</td>
-                                        <td class="points-cell credit">{{plan.point}}</td>
-                                        <td>{{plan.createdByName}}</td>
-                                    </tr>
-                                </ng-template>
-                            </p-table>
-                        </div>
+                            <!-- Subscription/Credit History Table -->
+                            <div *ngIf="activeTab === 'history'">
+                                <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
+                                    styleClass="credit-table" [paginator]="false">
+                                    <ng-template pTemplate="header">
+                                        <tr>
+                                            <th>Subscription plan</th>
+                                            <th>Date</th>
+                                            <th>Duration</th>
+                                            <th>Points credited</th>
+                                            <th>Credited by</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                                        <tr>
+                                            <td>{{getSubscriptionPlan(plan)}}</td>
+                                            <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
+                                            <td>{{getDuration(plan)}}</td>
+                                            <td class="points-cell credit">{{plan.point}}</td>
+                                            <td>{{plan.createdByName}}</td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
 
-                        <div class="pagination-controls mt-3">
-                            <app-custom-pagination 
-                                [currentPage]="currentPage" 
-                                [totalPages]="totalPages" 
-                                (pageChange)="onPageChange($event)">
-                            </app-custom-pagination>
-                        </div>
+                            <div class="pagination-controls mt-3" *ngIf="totalPages > 1">
+                                <app-custom-pagination 
+                                    [currentPage]="currentPage" 
+                                    [totalPages]="totalPages" 
+                                    (pageChange)="onPageChange($event)">
+                                </app-custom-pagination>
+                            </div>
+                        </ng-container>
+
+                        <ng-template #noDataTemplate>
+                            <div class="no-data-state">
+                                No Data Found.
+                            </div>
+                        </ng-template>
                     </div>
                 </div>
             </div>

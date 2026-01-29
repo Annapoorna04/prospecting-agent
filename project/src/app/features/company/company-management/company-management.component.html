@@ -98,6 +98,5 @@
     <button type="submit" class="btn btn-success" id="save-profile-btn" 
             (click)="onSaveCompanyProfile()">Save</button>
   </div>
-  <hb-email-footer></hb-email-footer>
 </div>
 <hb-email-footer *ngIf="!isActiveTab('company-profile') || !canAccessCompanyProfile() || !isSaveButtonEnabled()"></hb-email-footer>

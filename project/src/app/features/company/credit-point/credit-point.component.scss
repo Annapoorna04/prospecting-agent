@@ -476,6 +476,18 @@
 }
 
 .table-container {
+  min-height: 240px;
+
+  .no-data-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #444;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
   .table-title {
     font-size: 18px;
     font-weight: 600;
