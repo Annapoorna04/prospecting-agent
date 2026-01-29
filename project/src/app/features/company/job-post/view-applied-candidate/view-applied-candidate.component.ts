@@ -1567,7 +1567,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
       const countryID = this.candidateFormGroup?.value?.countryID;
-      const mobile = this.candidateFormGroup?.value?.mobile || '';
+      const mobileRaw = this.candidateFormGroup?.value?.mobile || '';
+      const mobileISDCode = (this.candidateFormGroup?.value?.mobileISDCode || '').toString().trim();
+      const mobile = mobileISDCode
+        ? `${mobileISDCode} ${mobileRaw}`.trim()
+        : mobileRaw;
       const firstName = this.candidateFormGroup?.value?.firstName || '';
       const lastName = this.candidateFormGroup?.value?.lastName || '';
       let finalCountryID = countryID;
@@ -1648,7 +1652,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-      if (!mobile || mobile.trim() === '') {
+      if (!mobileRaw || mobileRaw.trim() === '') {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',

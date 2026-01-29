@@ -430,6 +430,11 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
         modifiedDate: skill.modifiedDate ?? null,
         isActive: skill.isActive ?? true,
       }));
+    const isdCode = this.createCompanyUserForm.get('phoneISDCode')?.value || '';
+    const phoneNumber = this.createCompanyUserForm.get('phoneNumber')?.value || '';
+    const fullPhoneWithISD = isdCode && phoneNumber
+      ? (isdCode.startsWith('+') ? '' : '+') + isdCode + phoneNumber
+      : phoneNumber || '';
     return {
       gender: this.createCompanyUserForm.controls.gender.value,
       maritalStatus: null,
@@ -444,9 +449,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       industryRoleID: extractValue(this.createCompanyUserForm.controls.industryRoleID.value),
       departmentID: extractValue(this.createCompanyUserForm.controls.departmentID.value),
       userID: this.loggedInUser.userID,
-      phone: '',
+      phone: fullPhoneWithISD,
       profilePhoto: image ?? null,
-      mobile: this.number,
+      mobile: fullPhoneWithISD,
       countryID: extractValue(this.createCompanyUserForm.controls.countryID.value),
       userSkills: userSkills,
       overallExperience: this.overallExperience?.value || this.createCompanyUserForm.controls.overallExperience.value || 0,

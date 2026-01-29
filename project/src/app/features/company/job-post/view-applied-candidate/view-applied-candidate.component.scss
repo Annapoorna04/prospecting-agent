@@ -1600,6 +1600,18 @@
   box-shadow: 0px 2px 8px 2px rgba(27, 176, 12, 0.08);
 }
 
+.view-details-btn:disabled {
+  border: 1px solid #CCCCCC;
+  background: #F5F5F5;
+  cursor: not-allowed;
+  box-shadow: none;
+
+  .view-details-text {
+    color: #999999;
+    -webkit-text-stroke-color: #CCCCCC;
+  }
+}
+
 .view-details-text {
   color: #22BD52;
   font-family: Poppins;

@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { CompanyService } from '../../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
+import { UserService } from '../../../../../shared/services/user.service';
 import { isPlatformBrowser } from '@angular/common';
 
 @Component({
@@ -36,6 +37,12 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   private clickOutsideHandler?: (event: Event) => void;
   private isLoadingData = false; // Guard to prevent duplicate calls
   private isInitialLoad = true;
+
+  get isUserProfileCreated(): boolean {
+    const loginData: any = this.userService.getLoginData();
+    const userProfileId = loginData?.userProfileID ?? loginData?.userDetail?.userProfileID;
+    return !!(userProfileId && userProfileId !== 0);
+  }
 
   items: any = {
     OPEN: [
@@ -123,6 +130,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     private confirmationService: ConfirmationService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
+    private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
