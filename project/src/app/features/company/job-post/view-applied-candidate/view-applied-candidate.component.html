@@ -1012,7 +1012,7 @@
                 </div>
                 <div class="col-lg-3">
                   <label>Expiry Date</label>
-                  <p-calendar formControlName="expiryDate" [showIcon]="true" [yearRange]="'1950:2030'"
+                  <p-calendar formControlName="expiryDate" [showIcon]="true" [minDate]="minDate" [yearRange]="'1950:2030'"
                     dateFormat="mm/dd/yy" placeholder="Select expiry date">
                   </p-calendar>
                 </div>
@@ -1029,6 +1029,9 @@
             <button type="button" class="add-more-skill-btn" (click)="addWorkPermit()">
               + Add More
             </button>
+            <div *ngIf="showWorkPermitAddError && workPermitFormArray.length > 0 && !canAddWorkPermit()" class="error-message mt-2">
+              Please complete Permit Type, Country of Residence, and Expiry Date for the current work permit(s) before adding another.
+            </div>
           </div>
         </div>
       </div>

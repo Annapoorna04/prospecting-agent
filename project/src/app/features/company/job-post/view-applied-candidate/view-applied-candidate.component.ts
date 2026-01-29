@@ -94,6 +94,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   professionalDetailsFormGroup: any
   keySkillsFormGroup: any
   workPermitFormArray!: FormArray;
+  showWorkPermitAddError = false;
   workPermitTypes: any[] = [
     { name: 'Work Permit', value: 'Work Permit' },
     { name: 'Permanent Residency', value: 'Permanent Residency' },
@@ -1403,6 +1404,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (this.workPermitFormArray) {
       this.workPermitFormArray.clear();
     }
+    this.showWorkPermitAddError = false;
     this.parserDetails = null;
     this.isParsing = false;
     this.visibleParsingSteps = [];
@@ -4780,6 +4782,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   addWorkPermit(): void {
+    if (!this.canAddWorkPermit()) {
+      this.showWorkPermitAddError = true;
+      return;
+    }
+    this.showWorkPermitAddError = false;
     this.workPermitFormArray.push(this.createWorkPermitFormGroup());
   }
 
@@ -4795,5 +4802,19 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   getWorkPermitControl(index: number, controlName: string): FormControl {
     return this.getWorkPermitFormGroup(index).get(controlName) as FormControl;
+  }
+
+  canAddWorkPermit(): boolean {
+    if (!this.workPermitFormArray || this.workPermitFormArray.length === 0) {
+      return true;
+    }
+    const controls = this.workPermitFormArray.controls;
+    for (let i = 0; i < controls.length; i++) {
+      const formValue = (controls[i] as FormGroup).value;
+      if (!formValue.workPermitType || !formValue.countryID || !formValue.expiryDate) {
+        return false;
+      }
+    }
+    return true;
   }
 }
