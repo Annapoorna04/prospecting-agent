@@ -121,6 +121,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     facebookUrl: new FormControl('', [SocialMediaValidators.mediaValidator(2)]),
   });
   showAdditionalSocialMedia: boolean = false;
+  showCompanyBenefitFillFirstMessage: boolean = false;
   vatEnabled: boolean = false;
   configOption: ConfigurationOptions = new ConfigurationOptions();
   NumberModel: string = '';
@@ -897,11 +898,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   addCompanyBenefit() {
     const benefitsArray = this.companyBenefits;
     const last = benefitsArray.at(benefitsArray.length - 1);
-    if (!last.get('title')?.value || !last.get('description')?.value) {
+    if (!last.get('title')?.value?.trim()) {
       last.get('title')?.markAsTouched();
-      last.get('description')?.markAsTouched();
+      this.showCompanyBenefitFillFirstMessage = true;
       return;
     }
+    this.showCompanyBenefitFillFirstMessage = false;
     const duplicate = benefitsArray.controls.slice(0, -1).some(b => b.get('title')?.value === last.get('title')?.value);
     if (duplicate) {
       this.toastService.add({

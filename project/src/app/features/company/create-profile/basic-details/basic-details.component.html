@@ -120,13 +120,16 @@
             <div>
               <label class="form-label">Title</label>
               <input type="text" class="input" formControlName="title" placeholder="Enter title"
-                [readonly]="i < companyBenefits.length - 1" />
+                (input)="i === companyBenefits.controls.length - 1 && (showCompanyBenefitFillFirstMessage = false)" />
+              <small class="block text-danger"
+                *ngIf="i === companyBenefits.controls.length - 1 && showCompanyBenefitFillFirstMessage">This field
+                cannot be left blank.</small>
             </div>
-            <div style="position:relative;display:flex;align-items:center;">
+            <div style="position:relative;display:flex;align-items:flex-start;">
               <div style="flex:1;width:100%;">
                 <label class="form-label">Description</label>
                 <input type="text" class="input" formControlName="description" placeholder="Enter description"
-                  [readonly]="i < companyBenefits.length - 1" />
+                  (input)="i === companyBenefits.controls.length - 1 && (showCompanyBenefitFillFirstMessage = false)" />
               </div>
               <button *ngIf="i > 0" type="button" class="delete-benefit-btn" (click)="removeCompanyBenefit(i)">
                 <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
