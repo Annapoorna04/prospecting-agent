@@ -65,6 +65,11 @@
   font-size: 14px;
 }
 
+.company-benefit-section small.text-danger {
+  display: block;
+  margin-top: 4px;
+}
+
 .btn-outline-success {
   display: flex;
   width: 121px;
@@ -223,15 +228,18 @@
 
 .benefit-row {
   display: flex;
+  align-items: flex-start;
   gap: 16px;
   margin: 8px 0;
 
   >div:first-child {
     flex: 1;
+    min-width: 0;
   }
 
   >div:last-child {
     flex: 2;
+    min-width: 0;
   }
 }
 
@@ -457,7 +465,7 @@
 .add-more-btn:focus {
   background: #22BD52;
   color: #FFF;
-  
+
   .chevron-down-icon {
     filter: brightness(0) invert(1);
   }
