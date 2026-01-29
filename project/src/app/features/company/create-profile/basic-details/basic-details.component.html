@@ -377,7 +377,7 @@
       <button *ngIf="currentPage > 1" type="button" class="btn btn-outline" (click)="onBack()">Back</button>
     </div>
     <div class="right-btns">
-      <button *ngIf="currentPage > 1" type="button" class="btn btn-link-success" (click)="skipForNow()">Skip for
+      <button *ngIf="currentPage > 1" type="button" class="btn btn-outline" (click)="skipForNow()">Skip for
         now</button>
       <button type="button" class="btn btn-success" (click)="currentPage === 3 ? onSave() : onNext()">
         {{ currentPage === 3 ? 'Save' : 'Next' }}
