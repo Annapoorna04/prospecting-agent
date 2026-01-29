@@ -78,11 +78,11 @@
         placeholder="Search by name, email, skills, location" />
       <div class="sort-container d-flex align-items-center" style="gap: 8px;">
         <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
-        <div class="figma-sort-dropdown">
-          <select class="figma-select" formControlName="sortBy" (change)="fetchAllCandidate()">
-            <option value="">Select</option>
-            <option *ngFor="let option of sortByList" [value]="option.value">{{ option.name }}</option>
-          </select>
+        <div class="figma-sort-dropdown" style="min-width: 175px;">
+          <app-custom-dropdown [options]="sortByList" formControlName="sortBy" [placeholder]="'Select'"
+            [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'" [optionValue]="'value'"
+            (selectionChange)="fetchAllCandidate()" class="sort-by-dropdown">
+          </app-custom-dropdown>
         </div>
       </div>
       <div class="topbar-actions d-flex flex-row align-items-center ms-3" style="gap: 8px;">

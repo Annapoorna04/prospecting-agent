@@ -53,6 +53,11 @@
     line-height: normal;
     max-width: 300px;
   }
+
+  &.empty-state-profile .empty-state-text {
+    max-width: 450px;
+    font-size: 14px;
+  }
 }
 
 .job-postings-container {
