@@ -12,6 +12,7 @@ import { loadMasterDataAction } from '../../../core/store/master-data/master-dat
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CommonService } from '../../../shared/services/common.service';
 import { Subscription } from 'rxjs';
+import { CurrencyCode } from '../../company/job-post/enums/job-masters-enum';
 
 @Component({
   selector: 'hb-candidate-jobs',
@@ -908,18 +909,43 @@ export class CandidateJobsComponent {
     }
   }
 
-  formatSalary(compensation: number | undefined, payScalePeriod: number | undefined, minPay?: number, maxPay?: number | null): string {
-    // If minPay and maxPay are available, use them for range display
+  getCurrencySymbol(currency?: string): string {
+    if (!currency) {
+      return '$'; 
+    }
+    
+    const normalizedCurrency = currency.toString().toUpperCase().trim();
+    
+    switch (normalizedCurrency) {
+      case CurrencyCode.INR:
+      case 'INR':
+      case '2':
+        return '₹';
+      case CurrencyCode.USD:
+      case 'USD':
+      case '1':
+        return '$';
+      case CurrencyCode.AED:
+      case 'AED':
+      case '3':
+        return 'AED '; 
+      default:
+        return '$'; 
+    }
+  }
+
+  formatSalary(compensation: number | undefined, payScalePeriod: number | undefined, minPay?: number, maxPay?: number | null, currency?: string): string {
+    const currencySymbol = this.getCurrencySymbol(currency);
+
     if (minPay !== undefined && maxPay !== null && maxPay !== undefined) {
-      const formattedMin = `$${minPay.toLocaleString()}`;
-      const formattedMax = `$${maxPay.toLocaleString()}`;
+      const formattedMin = `${currencySymbol}${minPay.toLocaleString()}`;
+      const formattedMax = `${currencySymbol}${maxPay.toLocaleString()}`;
       return `${formattedMin} - ${formattedMax}`;
     }
     
-    // Fallback to single compensation value
     if (!compensation) return 'Salary not specified';
     
-    const formattedAmount = `$${compensation.toLocaleString()}`;
+    const formattedAmount = `${currencySymbol}${compensation.toLocaleString()}`;
     
     const periodMap: { [key: number]: string } = {
       1: 'per hour',
@@ -1176,10 +1202,13 @@ export class CandidateJobsComponent {
       },
       error: (error) => {
         this.applyingJobIds.delete(job.jobPostID);
+        const errorMessage = error?.error?.message || error?.message || '';
+        const isExpiredJob = errorMessage.toLowerCase().includes('expired');
+        
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to apply to job',
+          detail: isExpiredJob ? 'Expired the posted job' : 'Failed to apply to job',
           life: 2500
         });
       }

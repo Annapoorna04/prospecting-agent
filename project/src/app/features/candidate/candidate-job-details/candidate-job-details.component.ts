@@ -377,10 +377,13 @@ export class CandidateJobDetailsComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.isApplyingJob = false;
+        const errorMessage = error?.error?.message || error?.message || '';
+        const isExpiredJob = errorMessage.toLowerCase().includes('expired');
+        
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to apply to the job'
+          detail: isExpiredJob ? 'Expired the posted job' : 'Failed to apply to the job'
         });
         this.loadingService.hideLoading();
       }

@@ -342,7 +342,10 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         let errorDetail = 'An unexpected error occurred. Please try again later.';
         if (err?.error?.message) {
             errorSummary = 'Error';
-            errorDetail = err.error.message;
+            const errorMessage = err.error.message;
+            // Check if the error is related to expired job
+            const isExpiredJob = errorMessage.toLowerCase().includes('expired');
+            errorDetail = isExpiredJob ? 'Expired the posted job' : errorMessage;
         }
         this.toastService.add({
             severity: 'error',
