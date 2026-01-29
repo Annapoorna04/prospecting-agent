@@ -318,11 +318,12 @@
    </ng-template>
 </p-dialog>
 
-<p-confirmDialog #cd [style]="{width: '40vw'}">
-   <ng-template pTemplate="message">
+<p-confirmDialog #cd>
+   <ng-template pTemplate="header"></ng-template>
+   <ng-template pTemplate="icon"></ng-template>
+   <ng-template pTemplate="message" let-message>
       <div class="confirmation-content">
-         <h2>Confirmation</h2>
-         <p>Are you sure you want to delete this role?</p>
+         <p>{{ message.message }}</p>
       </div>
    </ng-template>
    <ng-template pTemplate="footer" style="padding: 0 20px 20px 20px !important;">

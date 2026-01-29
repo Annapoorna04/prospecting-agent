@@ -29,6 +29,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   @Input() allowAddNew: boolean = false;
   @Input() multiSelect: boolean = false;
   @Input() clearOnSelect: boolean = false;
+  @Input() showClear: boolean = false;
   @Input() error: boolean = false;
   @Input() disabled: boolean = false;
   @Input() maxlength: number | null = null;
@@ -306,6 +307,21 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     this.isDropdownOpen = false;
     this.searchText = '';
     this.filterOptions();
+  }
+
+  clearSelection(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this.selectedOption = null;
+    this.searchText = '';
+    this.onChange(null);
+    this.onTouched();
+    this.selectionChange.emit(null);
+    this.isDropdownOpen = false;
+    this.removeClickOutsideListener();
+    this.userClearedField = true;
   }
   get selectedObject() {
     if (this.selectedOption && typeof this.selectedOption === 'object') {

@@ -230,10 +230,18 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.closeJob(data.title);
     } else if (mode === 'Delete') {
       this.deleteJobPost(data?.jobPostID);
+    } else if (mode === 'Onhold') {
+      this.confirmationService.confirm({
+        message: 'Are you sure you want to put this job on hold?',
+        header: 'Put Job on Hold',
+        accept: () => {
+          this.onJobPostUpdateStatus('ONHOLD');
+        },
+        reject: () => {},
+      });
     } else {
       if (mode === 'Reopen') mode = 'REOPEN';
-      if (mode === 'Onhold') mode = 'ONHOLD'
-      this.onJobPostUpdateStatus(mode)
+      this.onJobPostUpdateStatus(mode);
     }
   }
   deleteJobPost(jobPostID: number) {
