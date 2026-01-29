@@ -801,9 +801,9 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     }
     const cityNames = this.jobPostData.jobPostLocations.map((location: any) => {
       const cityName = this.masterMapData[ 'cities' ]?.[ location.cityID ];
-      return cityName;
-    });
-    return cityNames.join(', ');
+      return cityName ?? String(location.cityID ?? '');
+    }).filter(Boolean);
+    return cityNames.length ? cityNames.join(', ') : '—';
   }
   getJobSummaryData() {
     if (!this.jobPostID) {

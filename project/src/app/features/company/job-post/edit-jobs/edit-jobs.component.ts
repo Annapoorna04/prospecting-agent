@@ -2565,6 +2565,19 @@ export class EditJobsComponent implements OnInit {
     const city = this.masterData?.cities?.find((c: any) => c.cityID === cityID);
     return city ? city.cityName : String(cityID);
   }
+  getLocationNames(): string {
+    if (!this.companyLocations?.length) return '';
+    const cityNames = this.companyLocations.map((loc: any) => this.getCityName(loc.cityID)).filter(Boolean);
+    return cityNames.join(', ');
+  }
+  getCountryNames(): string {
+    if (!this.companyLocations?.length) return '';
+    const uniqueCountryIds = [ ...new Set(this.companyLocations.map((loc: any) => loc.countryID)) ];
+    const countryNames = uniqueCountryIds
+      .map((id: number) => this.masterMapData[ 'countries' ]?.[ id ])
+      .filter(Boolean);
+    return countryNames.join(', ');
+  }
   addCity(city: any) {
     if (!city || !city.id) return;
     if (this.companyLocations.some((loc: any) => loc.cityID === city.id)) {

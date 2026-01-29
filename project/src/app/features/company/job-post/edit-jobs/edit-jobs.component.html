@@ -84,7 +84,7 @@
                                 Remote
                             </ng-container>
                             <ng-template #countryValue>
-                                {{ companyLocations[0]?.countryID | idToNamePipe : "countryID" | async }}
+                                {{ getCountryNames() || '—' }}
                             </ng-template>
                         </div>
                     </div>
@@ -96,7 +96,7 @@
                                 Remote
                             </ng-container>
                             <ng-template #locationValue>
-                                {{ companyLocations[0]?.cityID | idToNamePipe : "cityID" | async }}
+                                {{ getLocationNames() || '—' }}
                             </ng-template>
                         </div>
                     </div>
