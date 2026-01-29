@@ -1,0 +1,115 @@
+name: Build & Deploy Hiperbrains UI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - DEV
+      - QA
+      - DEMO24
+      - main
+
+# Prevent parallel deploys to same environment
+concurrency:
+  group: ui-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy UI - ${{ github.ref_name }}
+    concurrency:
+      group: repo-${{ github.repository }}-${{ github.ref_name }}
+      cancel-in-progress: false
+      
+    runs-on:
+      - self-hosted
+      - ${{ 
+          github.ref_name == 'DEV' && 'dev' ||
+          github.ref_name == 'QA' && 'qa' ||
+          github.ref_name == 'DEMO24' && 'uat' ||
+          'prod'
+        }}
+
+    steps:
+      # --------------------------------------------------
+      # Checkout source
+      # --------------------------------------------------
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      # --------------------------------------------------
+      # Resolve environment
+      # --------------------------------------------------
+      - name: Resolve Environment
+        run: |
+          case "${{ github.ref_name }}" in
+            DEV)
+              echo "ENV=dev" >> $GITHUB_ENV
+              echo "API_URL=${{ secrets.API_URL_DEV }}" >> $GITHUB_ENV
+              echo "SERVER_NAME=dev.hiperbrains.com" >> $GITHUB_ENV
+              ;;
+            QA)
+              echo "ENV=qa" >> $GITHUB_ENV
+              echo "API_URL=${{ secrets.API_URL_QA }}" >> $GITHUB_ENV
+              echo "SERVER_NAME=qa.hiperbrains.com" >> $GITHUB_ENV
+              ;;
+            DEMO24)
+              echo "ENV=demo" >> $GITHUB_ENV
+              echo "API_URL=${{ secrets.API_URL_DEMO }}" >> $GITHUB_ENV
+              echo "SERVER_NAME=demo.hiperbrains.com" >> $GITHUB_ENV
+              ;;
+            main)
+              echo "ENV=prod" >> $GITHUB_ENV
+              echo "API_URL=${{ secrets.API_URL_PROD }}" >> $GITHUB_ENV
+              echo "SERVER_NAME=portal.hiperbrains.com" >> $GITHUB_ENV
+              ;;
+          esac
+
+      # --------------------------------------------------
+      # Safety validation
+      # --------------------------------------------------
+      - name: Validate Environment
+        run: |
+          echo "ENV=$ENV"
+          echo "API_URL=$API_URL"
+
+          if [ -z "$ENV" ]; then
+            echo "❌ ENV not set"
+            exit 1
+          fi
+
+          if [ -z "$API_URL" ]; then
+            echo "❌ API_URL not set"
+            exit 1
+          fi
+
+      # --------------------------------------------------
+      # Build & Deploy
+      # --------------------------------------------------
+      - name: Build & Deploy UI
+        run: |
+          IMAGE_NAME="hiperbrains-ui"
+          IMAGE_TAG="$ENV"
+          CONTAINER_NAME="hiperbrains-ui-$ENV"
+
+          echo "Building image: $IMAGE_NAME:$IMAGE_TAG"
+
+          docker build  \
+            --build-arg BUILD_ENV=$ENV \
+            -t "$IMAGE_NAME:$IMAGE_TAG" project/
+
+          echo "Stopping old container..."
+          docker stop "$CONTAINER_NAME" 2>/dev/null || true
+          docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+
+          echo "Starting new container..."
+          docker run -d \
+            --name "$CONTAINER_NAME" \
+            -p 8030:80 \
+            -e API_URL="$API_URL" \
+            -e SERVER_NAME="$SERVER_NAME" \
+            "$IMAGE_NAME:$IMAGE_TAG"
+
+          docker system prune -a -f
