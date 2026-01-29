@@ -4,6 +4,7 @@ import moment from 'moment';
 import { CandidateService } from '../../../candidate.service';
 import { JobSearcher } from '../../../candidate';
 import { firstValueFrom } from 'rxjs';
+import { CurrencyCode } from '../../../../company/job-post/enums/job-masters-enum';
 
 @Component({
   selector: 'hb-ai-job-matches',
@@ -12,7 +13,7 @@ import { firstValueFrom } from 'rxjs';
 })
 export class AiJobMatchesComponent implements OnInit {
   jobMatches: any[] = [];
-  applyingJobIds: Set<number> = new Set(); // Track which jobs are currently being applied to
+  applyingJobIds: Set<number> = new Set(); 
 
   constructor(
     private candidateService: CandidateService,
@@ -54,7 +55,6 @@ export class AiJobMatchesComponent implements OnInit {
         const response: any = await firstValueFrom(this.candidateService.searchBestMatchWithCache(payload));
         if (response?.success && response?.data?.searchJobDataList) {
           totalPages = response?.data?.totalPages || totalPages || 1;
-          // Filter out applied jobs strictly (both API and local session)
           const pageJobs = (response.data.searchJobDataList as any[]).filter(j => {
             return !(j.isApplied || this.candidateService.isJobLocallyApplied(j.jobPostID));
           });
@@ -66,7 +66,7 @@ export class AiJobMatchesComponent implements OnInit {
       }
 
       page += 1;
-      if (page > 5) break; // safety cap
+      if (page > 5) break; 
     }
 
     const top10Jobs = collected
@@ -76,7 +76,7 @@ export class AiJobMatchesComponent implements OnInit {
     this.jobMatches = top10Jobs.map((job: any) => ({
       ...job,
       formattedPostedDate: moment(job.postedDate).fromNow(),
-      formattedSalary: this.formatSalary(job.minPay, job.maxPay, job.payScalePeriod),
+      formattedSalary: this.formatSalary(job.minPay, job.maxPay, job.payScalePeriod, job.currency),
       locationString: job.location && job.location.length > 0 ? job.location.join(', ') : 'Location not specified',
       modeOfWorkLabel: this.getModeOfWorkLabel(job.modeOfWork),
       skills: job.jobSkills || [],
@@ -85,7 +85,6 @@ export class AiJobMatchesComponent implements OnInit {
       moreSkillsCount: job.jobSkills ? job.jobSkills.length - 3 : 0,
       matchPercentage: Math.round(job.matchPercentage || 0),
       isSaved: job.isSaved || false,
-      // Preserve locally applied state even if API returns stale data
       isApplied: this.candidateService.isJobLocallyApplied(job.jobPostID) || job.isApplied || false,
       companyLogoUrl: this.getCompanyLogoUrl(job.companyName),
       jobTypeLabel: job.jobType,
@@ -99,11 +98,35 @@ export class AiJobMatchesComponent implements OnInit {
     }));
   }
 
-  formatSalary(minPay: number, maxPay: number, payScalePeriod: number): string {
+  getCurrencySymbol(currency?: string): string {
+    if (!currency) {
+      return '$'; 
+    }
+    
+    const normalizedCurrency = currency.toString().toUpperCase().trim();
+    
+    switch (normalizedCurrency) {
+      case CurrencyCode.INR:
+      case 'INR':
+      case '2':
+        return '₹';
+      case CurrencyCode.USD:
+      case 'USD':
+      case '1':
+        return '$';
+      case CurrencyCode.AED:
+      case 'AED':
+      case '3':
+        return 'AED ';
+      default:
+        return '$'; 
+    }
+  }
+
+  formatSalary(minPay: number, maxPay: number, payScalePeriod: number, currency?: string): string {
     if (!minPay && !maxPay) return 'Salary not specified';
 
-    // Map payScalePeriod to readable format
-    // 1 = Hourly, 2 = Daily, 3 = Monthly, 4 = Yearly
+    const currencySymbol = this.getCurrencySymbol(currency);
     const periodMap: { [key: number]: string } = {
       1: 'per hour',
       2: 'per day',
@@ -114,19 +137,17 @@ export class AiJobMatchesComponent implements OnInit {
     const period = periodMap[payScalePeriod] || '';
 
     if (minPay && maxPay && minPay !== maxPay) {
-      const formattedMin = `$${minPay.toLocaleString()}`;
-      const formattedMax = `$${maxPay.toLocaleString()}`;
+      const formattedMin = `${currencySymbol}${minPay.toLocaleString()}`;
+      const formattedMax = `${currencySymbol}${maxPay.toLocaleString()}`;
       return period ? `${formattedMin}-${formattedMax} ${period}` : `${formattedMin}-${formattedMax}`;
     } else {
       const amount = minPay || maxPay;
-      const formattedAmount = `$${amount.toLocaleString()}`;
+      const formattedAmount = `${currencySymbol}${amount.toLocaleString()}`;
       return period ? `${formattedAmount} ${period}` : formattedAmount;
     }
   }
 
   getModeOfWorkLabel(modeOfWork: number): string {
-    // Map the modeOfWork number to readable label
-    // 1 = On-site, 2 = Remote, 3 = Hybrid
     const modeMap: { [key: number]: string } = {
       1: 'On-site',
       2: 'Remote',
@@ -137,32 +158,25 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   getCompanyLogoUrl(companyName: string): string {
-    // You might want to get this from the API response if available
-    // For now, returning a placeholder
     return 'assets/images/dummy-company-logo.png';
   }
 
   getCompanyInitials(companyName: string): string {
     if (!companyName || companyName.trim() === '') return '';
 
-    // Clean the company name by trimming and removing extra spaces
     const cleanName = companyName.trim().replace(/\s+/g, ' ');
     const words = cleanName.split(' ').filter(word => word.length > 0);
 
     if (words.length >= 2) {
-      // Take first letter of first two words
       const firstInitial = words[0][0] || '';
       const secondInitial = words[1][0] || '';
       return (firstInitial + secondInitial).toUpperCase();
     } else if (words.length === 1 && words[0].length >= 2) {
-      // Take first two letters of single word
       return words[0].substring(0, 2).toUpperCase();
     } else if (words.length === 1 && words[0].length === 1) {
-      // Single character - duplicate it
       return (words[0] + words[0]).toUpperCase();
     }
 
-    // Fallback - return empty string to show grey background
     return '';
   }
 
@@ -170,7 +184,6 @@ export class AiJobMatchesComponent implements OnInit {
     const initials = this.getCompanyInitials(companyName);
     const backgroundColor = this.getColorFromString(companyName);
 
-    // Generate SVG data URL with company initials
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
         <rect width="48" height="48" fill="${backgroundColor}" rx="6"/>
@@ -185,15 +198,13 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   getColorFromString(str: string): string {
-    // Generate a consistent color based on company name
-    if (!str) return '#6366f1'; // Default indigo color
+    if (!str) return '#6366f1'; 
 
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
 
-    // Array of pleasant colors for company avatars
     const colors = [
       '#6366f1', // Indigo
       '#8b5cf6', // Violet
@@ -213,39 +224,32 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   onImageError(event: any, job: any): void {
-    // Hide the image and let the initials display
     event.target.style.display = 'none';
   }
 
   getMatchReasons(job: any): string[] {
     const reasons: string[] = [];
 
-    // Check if skills match
     if (job.matchedSkills && job.matchedSkills.length > 0) {
       reasons.push('Skills');
     }
 
-    // Check if location matches (assuming user has location preferences)
     if (job.location && job.location.length > 0) {
       reasons.push('Location');
     }
 
-    // If job skills exist, it implies skill consideration
     if (job.jobSkills && job.jobSkills.length > 0 && !reasons.includes('Skills')) {
       reasons.push('Skills');
     }
 
-    // Add experience if rounds are defined (implies experience requirements)
     if (job.rounds) {
       reasons.push('Experience');
     }
 
-    // Default fallback to show standard match reasons
     if (reasons.length === 0) {
       return ['Experience', 'Skills', 'Location', 'Education'];
     }
 
-    // Add Education as a general reason if we have some matches
     if (reasons.length > 0 && !reasons.includes('Education')) {
       reasons.push('Education');
     }
@@ -254,7 +258,6 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   viewJobDetails(jobId: number): void {
-    // Navigate to job details page
     this.router.navigate(['/jobseeker/view-job-details', jobId]);
   }
 
@@ -270,7 +273,6 @@ export class AiJobMatchesComponent implements OnInit {
     };
 
     if (newSavedState) {
-      // Save the job
       this.candidateService.saveJob(payload).subscribe({
         next: (response) => {
           job.isSaved = true;
@@ -279,11 +281,9 @@ export class AiJobMatchesComponent implements OnInit {
         },
         error: (error) => {
           console.error('Error saving job:', error);
-          // Optionally show error message to user
         }
       });
     } else {
-      // Unsave the job
       if (job.userSavedJobPostID) {
         this.candidateService.deleteSavedJob(job.userSavedJobPostID).subscribe({
           next: (response) => {
@@ -292,19 +292,16 @@ export class AiJobMatchesComponent implements OnInit {
             console.log('Job unsaved successfully');
           },
           error: (error) => {
-            console.error('Error unsaving job:', error);
-            // Optionally show error message to user
+            console.error('Error unsaving job:', error);  
           }
         });
       } else {
-        // If no userSavedJobPostID, just toggle the state
         job.isSaved = false;
       }
     }
   }
 
   applyToJob(job: any): void {
-    // Prevent duplicate clicks
     if (job.isApplied || this.applyingJobIds.has(job.jobPostID)) {
       return;
     }
@@ -323,10 +320,8 @@ export class AiJobMatchesComponent implements OnInit {
       next: (response) => {
         this.applyingJobIds.delete(job.jobPostID);
 
-        // Remove from dashboard matches since we only show unapplied
         this.jobMatches = this.jobMatches.filter(jm => jm.jobPostID !== job.jobPostID);
 
-        // If we fall below 10, try to pull more jobs to keep the count at 10
         if (this.jobMatches.length < 10) {
           this.loadJobMatches();
         }
@@ -336,13 +331,11 @@ export class AiJobMatchesComponent implements OnInit {
       error: (error) => {
         this.applyingJobIds.delete(job.jobPostID);
         console.error('Error applying to job:', error);
-        // Optionally show error message to user
       }
     });
   }
 
   viewAllJobs(): void {
-    // Navigate to AI job matches page with location-based filtering
     this.router.navigate(['/jobseeker/ai-job-matches']);
   }
 }

@@ -10,6 +10,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subscription } from 'rxjs';
+import { CurrencyCode } from '../../company/job-post/enums/job-masters-enum';
 
 interface LocationOption {
   cityID: number;
@@ -317,7 +318,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     return {
       ...job,
       formattedPostedDate: job.postedDate ? moment(job.postedDate).fromNow() : 'Unknown',
-      formattedSalary: this.formatSalary(job.minPay, job.maxPay, job.payScalePeriod),
+      formattedSalary: this.formatSalary(job.minPay, job.maxPay, job.payScalePeriod, job.currency),
       locationString: (job.location || job.jobPostLocations || []).length > 0
         ? (job.location || job.jobPostLocations).join(', ')
         : 'Location not specified',
@@ -377,8 +378,36 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatSalary(minPay: number, maxPay: number, payScalePeriod: number): string {
+  getCurrencySymbol(currency?: string): string {
+    if (!currency) {
+      return '$'; // Default to USD
+    }
+    
+    const normalizedCurrency = currency.toString().toUpperCase().trim();
+    
+    switch (normalizedCurrency) {
+      case CurrencyCode.INR:
+      case 'INR':
+      case '2':
+        return '₹';
+      case CurrencyCode.USD:
+      case 'USD':
+      case '1':
+        return '$';
+      case CurrencyCode.AED:
+      case 'AED':
+      case '3':
+        return 'AED '; // AED typically uses the code
+      default:
+        return '$'; // Default to USD
+    }
+  }
+
+  formatSalary(minPay: number, maxPay: number, payScalePeriod: number, currency?: string): string {
     if (!minPay && !maxPay) return 'Salary not specified';
+
+    // Get the currency symbol
+    const currencySymbol = this.getCurrencySymbol(currency);
 
     // Map payScalePeriod to readable format
     // 1 = Hourly, 2 = Daily, 3 = Monthly, 4 = Yearly
@@ -392,12 +421,12 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     const period = periodMap[payScalePeriod] || '';
 
     if (minPay && maxPay && minPay !== maxPay) {
-      const formattedMin = `$${minPay.toLocaleString()}`;
-      const formattedMax = `$${maxPay.toLocaleString()}`;
+      const formattedMin = `${currencySymbol}${minPay.toLocaleString()}`;
+      const formattedMax = `${currencySymbol}${maxPay.toLocaleString()}`;
       return period ? `${formattedMin}-${formattedMax} ${period}` : `${formattedMin}-${formattedMax}`;
     } else {
       const amount = minPay || maxPay;
-      const formattedAmount = `$${amount.toLocaleString()}`;
+      const formattedAmount = `${currencySymbol}${amount.toLocaleString()}`;
       return period ? `${formattedAmount} ${period}` : formattedAmount;
     }
   }

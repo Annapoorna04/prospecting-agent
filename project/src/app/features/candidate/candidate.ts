@@ -47,6 +47,7 @@ export interface SearchJobDataList {
     aboutCompany: string;
     companyName: string;
     compensation: number;
+    currency?: string;
     days: number;
     description: string;
     isApplied: boolean;

@@ -276,7 +276,7 @@ export class CareerPageComponent implements OnInit {
     
     this.jobSearcherPayload.modeOfWork = [];
     this.jobSearcherPayload.jobTypeID = [];
-    this.selectedCountry = null;
+    this.selectedCountry = 0;
     this.salaryRange = [0, 100];
     
     this.toastService.add({
@@ -578,10 +578,14 @@ export class CareerPageComponent implements OnInit {
       },
       error: (error) => {
         this.applyingJobIds.delete(job.jobPostID);
+        // Check if the error is related to expired job
+        const errorMessage = error?.error?.message || error?.message || '';
+        const isExpiredJob = errorMessage.toLowerCase().includes('expired');
+        
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to apply to job',
+          detail: isExpiredJob ? 'Expired the posted job' : 'Failed to apply to job',
           life: 2500
         });
       }
