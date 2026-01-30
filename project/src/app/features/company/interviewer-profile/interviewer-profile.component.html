@@ -127,7 +127,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="rating-feedback-section">
+                                <div class="rating-feedback-section" *ngIf="!isOwnProfile()">
                                     <p class="feedback-prompt">Worked with this interviewer? Tell us about your
                                         experience, your feedback helps others too!</p>
                                     <button type="button" class="share-feedback-button" (click)="openFeedbackModal()">

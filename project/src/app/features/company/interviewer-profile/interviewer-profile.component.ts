@@ -903,7 +903,18 @@ export class InterviewerProfileComponent implements OnInit {
   feedbackRating = 0;
   hoverRating = 0;
   feedbackDescription = '';
+  isOwnProfile(): boolean {
+    if (!this.loginData || !this.receivedUserId) {
+      return false;
+    }
+    return this.receivedUserId === this.loginData.userID || 
+           (this.user && this.user.userID === this.loginData.userID);
+  }
+  
   openFeedbackModal(): void {
+    if (this.isOwnProfile()) {
+      return;
+    }
     this.feedbackRating = 0;
     this.hoverRating = 0;
     this.feedbackDescription = '';
