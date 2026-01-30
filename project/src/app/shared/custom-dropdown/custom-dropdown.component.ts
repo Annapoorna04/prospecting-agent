@@ -30,6 +30,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   @Input() multiSelect: boolean = false;
   @Input() clearOnSelect: boolean = false;
   @Input() showClear: boolean = false;
+  @Input() showAsCapsule: boolean = true;
   @Input() error: boolean = false;
   @Input() disabled: boolean = false;
   @Input() maxlength: number | null = null;

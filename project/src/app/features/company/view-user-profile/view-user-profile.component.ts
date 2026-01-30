@@ -1157,13 +1157,21 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.filterForm.get('pageOffSet')?.setValue(i)
     this.fetchAllInterviews()
   }
+  private getFilterValue(val: any, valueKey: string): any {
+    if (val == null || val === '') return null;
+    return typeof val === 'object' && val !== null && valueKey in val ? val[ valueKey ] : val;
+  }
   fetchAllInterviews() {
     this.loadingService.showLoading()
     let formObject = { ...this.filterForm.value }
-    formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null ? [] : [ this.filterForm.value.interviewType ]
-    formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null ? [] : [ this.filterForm.value.interviewRound ]
-    let interviewStatusValue = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [ this.filterForm.value.interviewStatus ]
-    formObject.interviewStatus = interviewStatusValue
+    const interviewTypeVal = this.getFilterValue(this.filterForm.value.interviewType, 'interviewTypeID');
+    const interviewRoundVal = this.getFilterValue(this.filterForm.value.interviewRound, 'value');
+    const interviewStatusVal = this.getFilterValue(this.filterForm.value.interviewStatus, 'value');
+    const sortByVal = this.getFilterValue(this.filterForm.value.sortBy, 'value');
+    formObject.interviewType = interviewTypeVal == null ? [] : [ interviewTypeVal ]
+    formObject.interviewRound = interviewRoundVal == null ? [] : [ interviewRoundVal ]
+    formObject.interviewStatus = interviewStatusVal == null ? [] : [ interviewStatusVal ]
+    formObject.sortBy = sortByVal !== undefined && sortByVal !== null ? sortByVal : false
     formObject.userID = this.loginData.userID
     this.jobPostService.getInterviews(formObject).subscribe({
       next: (data: any) => {
