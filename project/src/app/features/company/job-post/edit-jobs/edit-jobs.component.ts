@@ -431,7 +431,8 @@ export class EditJobsComponent implements OnInit {
         let temp = data;
         this.serachLocations(temp);
       });
-    this.checkurl = this.activatedRoute.snapshot.url[ 1 ].path;
+    const urlSegments = this.activatedRoute.snapshot.url;
+    this.checkurl = urlSegments?.length > 1 ? urlSegments[ 1 ].path : '';
     if (this.jobPostData && Object.keys(this.jobPostData).length > 0) {
       this.loadingService.hideLoading();
       return;

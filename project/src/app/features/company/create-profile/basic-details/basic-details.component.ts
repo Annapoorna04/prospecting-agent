@@ -782,6 +782,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if (this.currentPage === 2 && this.locationForm && this.locationForm.get('locations')) {
       (this.locationForm.get('locations') as FormArray).push(this.createLocationGroup());
       this.setupAddressLine1Autocomplete();
+      this.submitted = false;
       return;
     }
     if (this.isLocationValid()) return;
