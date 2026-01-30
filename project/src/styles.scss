@@ -2752,9 +2752,23 @@ description-group {
 
 .p-dialog .p-dialog-footer button:first-child:hover {
   background-color: #28a745 !important;
-  color: white;
+  color: white !important;
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.p-dialog .p-dialog-footer button:first-child:hover .p-button-label {
+  color: white !important;
+}
+
+.p-dialog .p-dialog-footer .cancel-btn:hover {
+  background-color: #28a745 !important;
+  border-color: #28a745 !important;
+  color: white !important;
+}
+
+.p-dialog .p-dialog-footer .cancel-btn:hover .p-button-label {
+  color: white !important;
 }
 
 // Verify button: gray filled
