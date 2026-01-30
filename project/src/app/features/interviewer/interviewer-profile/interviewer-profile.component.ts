@@ -2305,12 +2305,55 @@ export class InterviewerProfileComponent implements OnInit {
     }
   }
   deleteProfilePhoto() {
-    this.userImageUrl = this.images.dummy;
-    this.validImage = false;
-    this.userProfile = { userProfile: '', userProfileFileType: '' };
-    this.imageData = null;
-    this.updateBasicDetails();
-    this.closeProfilePhotoModal();
+    this.confirmationService.confirm({
+      message: 'Remove profile photo?',
+      header: 'Remove Photo',
+      accept: () => {
+        const userId = this.loginData?.user?.userID || this.loginData?.userID;
+        if (!userId) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'User not found. Please login again.',
+            life: 2500
+          });
+          return;
+        }
+        this.userService.deleteProfilePhoto(userId).subscribe({
+          next: () => {
+            this.userImageUrl = this.images.dummy;
+            this.validImage = false;
+            this.userProfile = { userProfile: '', userProfileFileType: '' };
+            this.imageData = null;
+            const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+            if (loginData?.user) {
+              loginData.user.profilePhoto = null;
+              localStorage.setItem('loginData', JSON.stringify(loginData));
+            }
+            if (this.headerCompnent) {
+              this.headerCompnent.setUserImage();
+            }
+            this.closeProfilePhotoModal();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Profile photo removed',
+              detail: 'Your profile photo has been removed.',
+              life: 2500
+            });
+            this.ngOnInit();
+          },
+          error: (err: any) => {
+            const is404 = err?.status === 404;
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Could not remove photo',
+              detail: is404 ? 'User not found or could not remove photo.' : (err?.error?.message || 'Could not remove profile photo. Please try again.'),
+              life: 2500
+            });
+          }
+        });
+      }
+    });
   }
   onCertificateSubmitted(certificateData: any): void {
     this.spinnerService.showLoading();
@@ -2574,16 +2617,39 @@ export class InterviewerProfileComponent implements OnInit {
       message: 'Are you sure you want to delete this resume?',
       header: 'Delete Resume',
       accept: () => {
-        this.isUploading = false;
-        this.pdfUrl = null;
-        this.resumeFileName = '';
-        this.resumeFileSize = null;
-        this.lastUpdatedDate = null;
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Resume Deleted',
-          detail: 'Resume has been deleted successfully.',
-          life: 2500
+        const userId = this.loginData?.user?.userID || this.loginData?.userID;
+        if (!userId) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Delete Failed',
+            detail: 'User ID not found. Please login again.',
+            life: 2500
+          });
+          return;
+        }
+        this.interviewerService.deleteFreelancerResume(userId).subscribe({
+          next: () => {
+            this.isUploading = false;
+            this.pdfUrl = null;
+            this.resumeFileName = '';
+            this.resumeFileSize = null;
+            this.lastUpdatedDate = null;
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Resume Deleted',
+              detail: 'Resume has been deleted successfully.',
+              life: 2500
+            });
+            this.ngOnInit();
+          },
+          error: (err: any) => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Delete Failed',
+              detail: err.error?.message || 'Failed to delete resume. Please try again.',
+              life: 2500
+            });
+          }
         });
       }
     });

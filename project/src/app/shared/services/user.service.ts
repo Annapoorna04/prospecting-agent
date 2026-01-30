@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { COUNTRY_NAME_TO_ID_MAP } from '../constants/shared.constants';
@@ -623,6 +623,12 @@ export class UserService {
       token: payload.token,
       password: payload.newPassword,
       confirmPassword: payload.confirmPassword
+    });
+  }
+
+  deleteProfilePhoto(userID: number): Observable<any> {
+    return this.http.delete<any>(`${this.aggBaseUrl}/Account/deleteprofilephoto`, {
+      params: new HttpParams().set('userID', userID.toString())
     });
   }
 }
