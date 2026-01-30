@@ -185,8 +185,14 @@
     overflow-y: auto;
   }
 
-// Basic Details Modal Styles
+// Basic Details Modal Styles - Cancel hover: white text
 .basic-details-modal {
+  .modal-footer .cancel-btn:hover {
+    background-color: var(--Primary-Green, #22BD52) !important;
+    border-color: var(--Primary-Green, #22BD52) !important;
+    color: #ffffff !important;
+  }
+
   .modal-header-content {
     display: flex;
     justify-content: space-between;
@@ -3602,6 +3608,12 @@
 
 // Personal Info Modal Styles
 .personal-info-modal {
+  .modal-footer .cancel-btn:hover {
+    background-color: var(--Primary-Green, #22BD52) !important;
+    border-color: var(--Primary-Green, #22BD52) !important;
+    color: #ffffff !important;
+  }
+
   // Force 2-column layout for desktop
   .form-row {
     display: grid !important;
