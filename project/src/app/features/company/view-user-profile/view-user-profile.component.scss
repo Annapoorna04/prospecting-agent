@@ -2304,6 +2304,9 @@
   padding: 16px;
 }
 
+::ng-deep app-custom-dropdown .custom-dropdown {
+  border-radius: 24px !important;
+}
 
 .fixed-footer-btns {
   position: fixed;
