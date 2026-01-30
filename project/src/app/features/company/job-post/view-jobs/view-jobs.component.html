@@ -156,7 +156,7 @@
                 </div>
               </div>
 
-              <div #editJobsSection>
+              <div #editJobsSection *ngIf="activeTabIndex === 0">
                 <hb-edit-jobs (ngAfterViewInit)="onEditJobsComponentInit()"></hb-edit-jobs>
               </div>
 
