@@ -3624,6 +3624,10 @@ export class ViewInterviewComponent implements AfterViewInit {
     const decimal = +(years + remainingMonths / 12).toFixed(1);
     return `${decimal} yrs`;
   }
+  formatSkillYearsOfExperience(years: number): string {
+    const value = typeof years === 'number' ? +(years).toFixed(1) : years;
+    return `${value} yrs`;
+  }
   getBlueLineStopPosition(): string {
     const totalRounds = this.items?.length || 0;
     const currentRound = this.selectedStep || 0;
