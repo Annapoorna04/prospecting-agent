@@ -305,9 +305,28 @@
             <div class="form-group">
               <label>End Date</label>
               <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('endDate'))"
-                placeholder="End Date" [showIcon]="true"></hb-calendar-input>
+                placeholder="End Date" [showIcon]="true"
+                [disabled]="exp.get('isWorkingCurrently')?.value"></hb-calendar-input>
             </div>
           </div>
+          <div class="form-group full-width" *ngIf="i === 0" style="margin-top: 16px;">
+            <label class="checkbox-label-working">
+              <div class="custom-checkbox-small">
+                <input type="checkbox" formControlName="isWorkingCurrently"
+                  (change)="onExperienceWorkingToggled(i)" />
+                <div class="checkbox-custom-small">
+                  <img src="assets/images-v2/check.svg" alt="check" class="check-icon-small" />
+                </div>
+              </div>
+              I am currently working here
+            </label>
+          </div>
+          <small class="block text-danger" *ngIf="exp.get('employmentType')?.value && exp.errors?.['fullTimeSameDate']">
+            For Full Time employment, start date and end date cannot be the same.
+          </small>
+          <small class="block text-danger" *ngIf="exp.errors?.['duplicateFullTimeDates']">
+            Another Full Time experience already has the same start and end dates. Use different dates or remove the duplicate.
+          </small>
         </div>
 
         <div class="form-group full-width text-center mt-3">

@@ -185,7 +185,10 @@
     </div>
 </div>
 
+<div #stripeConfirmContainer></div>
 <p-confirmDialog #cd [style]="{ width: '45vw'}" header="Stripe Account"
+    styleClass="stripe-confirm-dialog"
+    [appendTo]="stripeConfirmAppendTo"
     [breakpoints]="{ '960px': '70vw', '600px':'90vw' }">
     <ng-template pTemplate="message" let-message>
         <div class="row mt-2">
@@ -195,7 +198,7 @@
 
     <ng-template pTemplate="footer">
         <div class="flex align-items-center gap-2 mt-3">
-            <button pButton class="p-button-primary me-1" label="Yes" (click)="cd.accept()"></button>
+            <button pButton class="p-button-outlined p-button-primary me-1" label="Yes" (click)="cd.accept()"></button>
             <button pButton class="p-button-danger me-3" label="Cancel" (click)="cd.reject()"></button>
         </div>
     </ng-template>
