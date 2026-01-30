@@ -11,6 +11,19 @@ interface CodingTestRecordingAttachment {
   originalMimeType: string;
 }
 
+/** Challenge shape from API: language and sample code come from the server */
+export interface CodingChallengeFromApi {
+  title: string;
+  description: string;
+  expectedOutput?: string;
+  tags?: string[];
+  platform?: string;
+  paradigm?: string;
+  languageOrModel?: string;
+  sampleCode?: string;
+  testCases?: { input: string | object; expectedOutput?: string | object; explanation?: string }[];
+}
+
 @Component({
   selector: 'hb-coding-test',
   templateUrl: './coding-test.component.html',
@@ -47,7 +60,7 @@ export class CodingTestComponent implements OnInit, OnDestroy {
   editorInstance: any;
   
   // Question Management
-  challengeText: any;
+  challengeText: CodingChallengeFromApi | null = null;
   difficulty: string = 'Medium';
   isGeneratingQuestion: boolean = false;
   isSubmittingSolution: boolean = false;
@@ -251,13 +264,12 @@ Hello.greet("World")`
   generateAnotherQuestion() {
     this.isGeneratingQuestion = true;
     
-    // Replace with your API call
-    // this.companyService.getcodingquestions(
-    //   this.difficulty, 1, this.selectedLanguage
-    // ).subscribe({
-    //   next: (res: any) => {
-    //     this.challengeText = res[0];
-    //     this.setLanguageSnippet(this.selectedLanguage);
+    // Replace with your API call – language and sample code come from the API (languageOrModel, sampleCode)
+    // this.companyService.getcodingquestions(this.difficulty, 1).subscribe({
+    //   next: (res: CodingChallengeFromApi | CodingChallengeFromApi[]) => {
+    //     const challenge = Array.isArray(res) ? res[0] : res;
+    //     this.challengeText = challenge;
+    //     this.applyLanguageAndSampleFromChallenge();
     //     this.evaluationResults = null;
     //     this.isGeneratingQuestion = false;
     //   },
@@ -271,33 +283,25 @@ Hello.greet("World")`
     //     this.isGeneratingQuestion = false;
     //   }
     // });
-    
-    // Mock data for testing
+
+    // Mock data for testing – matches API shape with languageOrModel and sampleCode
     setTimeout(() => {
       this.challengeText = {
         title: "Two Sum",
         description: "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. You may assume that each input would have exactly one solution, and you may not use the same element twice. You can return the answer in any order.",
+        expectedOutput: "Indices of the two numbers that add up to target.",
         tags: ["Array", "Hash Table"],
-        difficulty: this.difficulty,
+        platform: "Web",
+        paradigm: "Full-code",
+        languageOrModel: "javascript",
+        sampleCode: `// JavaScript Example\nfunction greet(name) {\n  console.log('Hello, ' + name);\n}\ngreet('World');`,
         testCases: [
-          { 
-            input: "[2, 7, 11, 15], target = 9", 
-            expectedOutput: "[0, 1]",
-            explanation: "Because nums[0] + nums[1] == 9, we return [0, 1]."
-          },
-          { 
-            input: "[3, 2, 4], target = 6", 
-            expectedOutput: "[1, 2]",
-            explanation: "Because nums[1] + nums[2] == 6, we return [1, 2]."
-          },
-          { 
-            input: "[3, 3], target = 6", 
-            expectedOutput: "[0, 1]",
-            explanation: "Because nums[0] + nums[1] == 6, we return [0, 1]."
-          }
+          { input: "[2, 7, 11, 15], target = 9", expectedOutput: "[0, 1]", explanation: "Because nums[0] + nums[1] == 9, we return [0, 1]." },
+          { input: "[3, 2, 4], target = 6", expectedOutput: "[1, 2]", explanation: "Because nums[1] + nums[2] == 6, we return [1, 2]." },
+          { input: "[3, 3], target = 6", expectedOutput: "[0, 1]", explanation: "Because nums[0] + nums[1] == 6, we return [0, 1]." }
         ]
       };
-      this.setLanguageSnippet(this.selectedLanguage);
+      this.applyLanguageAndSampleFromChallenge();
       this.evaluationResults = null;
       this.isGeneratingQuestion = false;
     }, 1000);
@@ -317,13 +321,13 @@ Hello.greet("World")`
     this.isSubmittingSolution = true;
     
     const payload = {
-      userCode: this.userCode,
+      userCode: String(this.userCode ?? ''),
       programmingLanguage: this.selectedLanguage,
-      testCases: this.challengeText?.testCases || [],
+      testCases: this.getTestCasesForApi(),
       description: this.challengeText?.description || '',
       expectedOutput: this.challengeText?.expectedOutput || ''
     };
-    
+
     // Replace with your API call
     // this.companyService.evaluatecodingquestions(payload).subscribe({
     //   next: (res: any) => {
@@ -423,7 +427,7 @@ Hello.greet("World")`
       challengeTitle: this.challengeText?.title,
       difficulty: this.difficulty,
       language: this.selectedLanguage,
-      userCode: this.userCode,
+      userCode: String(this.userCode ?? ''),
       score: this.evaluationResults?.score,
       totalScore: this.evaluationResults?.totalScore,
       feedback: this.evaluationResults?.feedback,
@@ -612,13 +616,127 @@ Hello.greet("World")`
       'dart': 'dart',
       'elixir': 'elixir'
     };
-    return languageMap[language] || 'javascript';
+    return languageMap[language] ?? 'plaintext';
   }
   
   setLanguageSnippet(language: string) {
     this.userCode = this.languageSnippets[language] || '';
   }
-  
+
+  /**
+   * Applies language and sample code from the API challenge.
+   * Call this after setting challengeText from the API so editor uses languageOrModel and sampleCode.
+   */
+  applyLanguageAndSampleFromChallenge() {
+    if (!this.challengeText) return;
+    const c = this.challengeText;
+    if (c.languageOrModel != null && c.languageOrModel !== '') {
+      const normalized = this.normalizeApiLanguage(c.languageOrModel);
+      this.selectedLanguage = normalized;
+      this.ensureLanguageInDropdown(normalized, c.languageOrModel);
+      this.editorOptions = {
+        ...this.editorOptions,
+        language: this.getMonacoLanguage(this.selectedLanguage)
+      };
+    }
+    if (c.sampleCode != null && c.sampleCode !== '') {
+      this.userCode = c.sampleCode;
+    } else if (c.languageOrModel != null && c.languageOrModel !== '') {
+      this.userCode = this.languageSnippets[this.selectedLanguage] || '';
+    }
+  }
+
+  /** Ensures the given value exists in the language dropdown (e.g. when API sends a new or custom language). */
+  private ensureLanguageInDropdown(value: string, displayLabel?: string) {
+    const exists = this.languages.some((l: { value: string }) => l.value === value);
+    if (!exists && value) {
+      this.languages = [...this.languages, { label: displayLabel || value, value }];
+    }
+  }
+
+  /**
+   * Maps API language/model string to our dropdown value (e.g. "JavaScript" -> "javascript", "C++" -> "cpp").
+   */
+  normalizeApiLanguage(apiLang: string): string {
+    if (!apiLang || typeof apiLang !== 'string') return this.selectedLanguage;
+    const normalized = apiLang.trim().toLowerCase();
+    const mapping: Record<string, string> = {
+      javascript: 'javascript',
+      js: 'javascript',
+      python: 'python',
+      py: 'python',
+      java: 'java',
+      c: 'c',
+      'c++': 'cpp',
+      cpp: 'cpp',
+      'c#': 'csharp',
+      csharp: 'csharp',
+      cs: 'csharp',
+      go: 'go',
+      golang: 'go',
+      rust: 'rust',
+      typescript: 'typescript',
+      ts: 'typescript',
+      ruby: 'ruby',
+      rb: 'ruby',
+      php: 'php',
+      swift: 'swift',
+      kotlin: 'kotlin',
+      scala: 'scala',
+      perl: 'perl',
+      pl: 'perl',
+      haskell: 'haskell',
+      hs: 'haskell',
+      r: 'r',
+      shell: 'shell',
+      bash: 'shell',
+      sh: 'shell',
+      dart: 'dart',
+      elixir: 'elixir',
+      ex: 'elixir',
+      'configuration/model-driven': 'plaintext',
+      'configuration': 'plaintext',
+      'model-driven': 'plaintext'
+    };
+    return mapping[normalized] ?? normalized;
+  }
+
+  /** For display: API testCase.input can be a string or an object. */
+  getTestCaseInputDisplay(testCase: { input?: string | object; expectedOutput?: string | object }): string {
+    if (testCase?.input == null) return '';
+    if (typeof testCase.input === 'string') return testCase.input;
+    try {
+      return JSON.stringify(testCase.input, null, 2);
+    } catch {
+      return String(testCase.input);
+    }
+  }
+
+  /** For display: API testCase.expectedOutput can be a string or an object. */
+  getTestCaseExpectedOutputDisplay(testCase: { expectedOutput?: string | object }): string {
+    if (testCase?.expectedOutput == null) return '';
+    if (typeof testCase.expectedOutput === 'string') return testCase.expectedOutput;
+    try {
+      return JSON.stringify(testCase.expectedOutput, null, 2);
+    } catch {
+      return String(testCase.expectedOutput);
+    }
+  }
+
+  /** Returns testCases with input stringified for API (backend expects input as string, not object). */
+  private getTestCasesForApi(): { input: string; expectedOutput: string; explanation?: string }[] {
+    const cases = this.challengeText?.testCases || [];
+    return cases.map((tc: { input?: string | object; expectedOutput?: string | object; explanation?: string }) => ({
+      input: typeof tc.input === 'object' && tc.input !== null
+        ? JSON.stringify(tc.input)
+        : (tc.input != null ? String(tc.input) : ''),
+      expectedOutput: typeof tc.expectedOutput === 'object' && tc.expectedOutput !== null
+        ? JSON.stringify(tc.expectedOutput)
+        : (tc.expectedOutput != null ? String(tc.expectedOutput) : ''),
+      ...(tc.explanation != null && { explanation: typeof tc.explanation === 'string' ? tc.explanation : String(tc.explanation) })
+    }));
+  }
+
   // Editor Methods
   onEditorInit(editor: any) {
     this.editorInstance = editor;

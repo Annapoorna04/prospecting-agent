@@ -1526,11 +1526,11 @@ export class CompanyService {
   evaluatecodingquestions(payload: any): Observable<any> {
     const url = `${environment.aggBaseUrl}/Common/evaluatecodingquestions`;
     const body = {
-      userCode: payload.userCode,
+      userCode: typeof payload.userCode === 'string' ? payload.userCode : String(payload.userCode ?? ''),
       programmingLanguage: payload.programmingLanguage,
       testCases: payload.testCases || [],
-      description: payload.description || '',
-      expectedOutput: payload.expectedOutput || ''
+      description: typeof payload.description === 'string' ? payload.description : String(payload.description ?? ''),
+      expectedOutput: typeof payload.expectedOutput === 'string' ? payload.expectedOutput : String(payload.expectedOutput ?? '')
     };
     return this.http.post<any>(url, body);
   }

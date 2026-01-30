@@ -3,6 +3,7 @@ import { PostJobService } from '../../../job-post/post-job.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { InterviewSchedule } from '../../../models/company.model';
 import { Router } from '@angular/router';
+import { CompanyService } from '../../../services/company.service';
 
 interface ExtendedInterviewSchedule extends InterviewSchedule {
   localDateStr?: string;
@@ -42,13 +43,24 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     '#34495E', '#E91E63', '#FF9800', '#607D8B'
   ];
 
-  constructor(private postJobService: PostJobService, private userService: UserService, private router: Router) {}
+  constructor(
+    private postJobService: PostJobService, 
+    private userService: UserService, 
+    private router: Router,
+    private companyService: CompanyService
+  ) {}
 
   private isLoading = false;
   hasLoadedOnce = false;
+  userTimezone: {
+    timeZoneName: string;
+    utcOffset: string;
+  } = {
+    timeZoneName: '',
+    utcOffset: ''
+  };
 
   ngOnChanges(changes: SimpleChanges): void {
-    // Only reload if inputs changed and not already loading
     if ((changes['dateFilterParams'] || changes['selectedUser']) && !this.isLoading) {
       this.hasLoadedOnce = false;
       this.resetPagination();
@@ -57,9 +69,30 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
   }
 
   ngOnInit(): void {
+    this.fetchUserTimezone();
     if (!this.hasLoadedOnce && !this.isLoading) {
       this.resetPagination();
       this.loadUpcomingInterviews();
+    }
+  }
+
+  fetchUserTimezone(): void {
+    const loginData: any = this.userService.getLoginData();
+    if (loginData?.userID) {
+      this.companyService.getCompanyUser(loginData.userID).subscribe({
+        next: (response: any) => {
+          if (response?.data) {
+            this.userTimezone.timeZoneName = response.data.timeZoneName || '';
+            this.userTimezone.utcOffset = response.data.utcOffset || '';
+            if (this.interviews.length > 0 || this.isLoading) {
+              this.loadUpcomingInterviews();
+            }
+          }
+        },
+        error: (err: any) => {
+          console.warn('Failed to fetch user timezone, using browser timezone');
+        }
+      });
     }
   }
 
@@ -228,9 +261,10 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     if (start) startUtc.setUTCHours(start.hour, start.minute, 0, 0);
     if (end) endUtc.setUTCHours(end.hour, end.minute, 0, 0);
 
-    const startLocal = new Date(startUtc.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-    const endLocal = new Date(endUtc.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-    const nowLocal = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    // Convert UTC to user's timezone using UTC offset
+    const startLocal = this.convertUtcDateToUserTimezone(startUtc);
+    const endLocal = this.convertUtcDateToUserTimezone(endUtc);
+    const nowLocal = this.getCurrentTimeInUserTimezone();
 
     const msToStart = startLocal.getTime() - nowLocal.getTime();
     const msToEnd = endLocal.getTime() - nowLocal.getTime();
@@ -298,8 +332,9 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     utcStart.setUTCHours(start.hour, start.minute, 0, 0);
     utcEnd.setUTCHours(end.hour, end.minute, 0, 0);
 
-    const localStart = new Date(utcStart.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-    const localEnd = new Date(utcEnd.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    // Convert UTC to user's timezone using UTC offset
+    const localStart = this.convertUtcDateToUserTimezone(utcStart);
+    const localEnd = this.convertUtcDateToUserTimezone(utcEnd);
 
     const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -694,10 +729,51 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
       return null;
     }
 
-    const formatted = date.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
-    const parsed = new Date(formatted);
+    return this.convertUtcDateToUserTimezone(date);
+  }
+  private convertUtcDateToUserTimezone(utcDate: Date): Date {
+    if (!utcDate || isNaN(utcDate.getTime())) {
+      return utcDate;
+    }
 
-    return isNaN(parsed.getTime()) ? null : parsed;
+    if (this.userTimezone.utcOffset) {
+      const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+      if (match) {
+        const sign = match[1] === '+' ? 1 : -1;
+        const hours = parseInt(match[2], 10);
+        const minutes = parseInt(match[3], 10);
+        const offsetMinutes = sign * (hours * 60 + minutes);
+        return new Date(utcDate.getTime() + offsetMinutes * 60 * 1000);
+      }
+    }
+    return new Date(utcDate);
+  }
+  private getCurrentTimeInUserTimezone(): Date {
+    const now = new Date();
+    
+    if (this.userTimezone.utcOffset) {
+      const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+      if (match) {
+        const sign = match[1] === '+' ? 1 : -1;
+        const hours = parseInt(match[2], 10);
+        const minutes = parseInt(match[3], 10);
+        const offsetMinutes = sign * (hours * 60 + minutes);
+        
+        const utcNow = Date.UTC(
+          now.getUTCFullYear(),
+          now.getUTCMonth(),
+          now.getUTCDate(),
+          now.getUTCHours(),
+          now.getUTCMinutes(),
+          now.getUTCSeconds(),
+          now.getUTCMilliseconds()
+        );
+        
+        return new Date(utcNow + offsetMinutes * 60 * 1000);
+      }
+    }
+    
+    return new Date();
   }
 
   private parseInterviewDateTimeForSort(interview: any): Date {

@@ -177,7 +177,7 @@
                                     [style.justify-content]="interviewData?.interviewType === 4 ? 'center' : 'flex-start'">
                                     <div style="font-size: 11px; color: #797979;">Scheduled on</div>
                                     <div style="font-size: 12px;">
-                                       {{ interviewData?.botScheduledTime ? (interviewData.botScheduledTime | date:'MMM
+                                       {{ interviewData?.botScheduledTime ? (convertUtcDateToUserTimezone(interviewData.botScheduledTime) | date:'MMM
                                        d,
                                        yyyy') : 'N/A' }}
                                     </div>
@@ -215,7 +215,7 @@
                                           <ng-container *ngIf="!interviewData?.botRemainingTime">
                                              <ng-container
                                                 *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveValue">
-                                                {{ interviewData.activeFrom | date:'d MMM yyyy : HH:mm' }}
+                                                {{ convertUtcDateToUserTimezone(interviewData.activeFrom) | date:'d MMM yyyy : HH:mm' }}
                                              </ng-container>
                                              <ng-template #noLinkActiveValue>
                                                 <span style="color: #999;">-</span>
@@ -253,7 +253,7 @@
                                           <ng-container *ngIf="!interviewData?.botRemainingTime">
                                              <ng-container
                                                 *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntilValue">
-                                                {{ interviewData.activeUntil | date:'d MMM yyyy : HH:mm' }}
+                                                {{ convertUtcDateToUserTimezone(interviewData.activeUntil) | date:'d MMM yyyy : HH:mm' }}
                                              </ng-container>
                                              <ng-template #noLinkActiveUntilValue>
                                                 <span style="color: #999;">-</span>

@@ -630,6 +630,9 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     }
   }
   shouldShowFeedbackButton(interviewer: any): boolean {
+    if (this.loginData && interviewer && (interviewer.id === this.loginData.userID || interviewer.userID === this.loginData.userID)) {
+      return false;
+    }
     return !interviewer?.isRatingFeedbackActive;
   }
   shouldShowRating(interviewer: any): boolean {

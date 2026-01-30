@@ -612,9 +612,14 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           if (response?.data) {
             this.userTimezone.timeZoneName = response.data.timeZoneName || '';
             this.userTimezone.utcOffset = response.data.utcOffset || '';
+         
+            if (this.interviewList.length > 0 || this.isFetchingInterviews) {
+              this.fetchAllInterviews();
+            }
           }
         },
         error: (err: any) => {
+          console.warn('Failed to fetch user timezone, using browser timezone');
         }
       });
     }
@@ -758,7 +763,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           allInterviews = allInterviews.map((interviewData: any) => {
             let formData = { ...interviewData }
             if (!formData.localTime) {
-              let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+            
+              let utcTime = this.convertUtcToUserTimezone(
+                { date: formData?.inteviewDate, time: formData?.startTime }
+              )
               formData.localDate = utcTime.date
               formData.localTime = utcTime.time
             }
@@ -1297,10 +1305,14 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
               this.loader.hideLoading();
               this.rescheduleSuccess = true;
               this.rescheduleData = res.data;
-              let utcTime = this.availabilityService.convertToUtc({ date: this.rescheduleData?.interviewDate, time: this.rescheduleData?.startTime })
+              let utcTime = this.convertUtcToUserTimezone(
+                { date: this.rescheduleData?.interviewDate, time: this.rescheduleData?.startTime }
+              )
               this.rescheduleData.localDate = utcTime.date;
               this.rescheduleData.localStartTime = utcTime.time
-              let utcTime2 = this.availabilityService.convertToUtc({ date: this.rescheduleData?.interviewDate, time: this.rescheduleData?.endTime })
+              let utcTime2 = this.convertUtcToUserTimezone(
+                { date: this.rescheduleData?.interviewDate, time: this.rescheduleData?.endTime }
+              )
               this.rescheduleData.localEndTime = utcTime2.time
             } else {
               this.loader.hideLoading();
@@ -1588,6 +1600,195 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       return `${localHours.toString().padStart(2, '0')}:${localMinutes.toString().padStart(2, '0')}`;
     } catch (error) {
       return '';
+    }
+  }
+
+  convertUtcToUserTimezone(data: { date: string; time: string }): { date: string; time: string } {
+    if (!data || !data.date || !data.time) {
+      return { date: data?.date || '', time: data?.time || '' };
+    }
+    try {
+     
+      const utcDate = new Date(data.date);
+      if (isNaN(utcDate.getTime())) {
+        return { date: data.date, time: data.time };
+      }
+
+      const timeParts = this.parseTimeString12Hour(data.time);
+      if (!timeParts) {
+        return { date: data.date, time: data.time };
+      }
+
+     
+      const utcDateTime = new Date(Date.UTC(
+        utcDate.getUTCFullYear(),
+        utcDate.getUTCMonth(),
+        utcDate.getUTCDate(),
+        timeParts.hours,
+        timeParts.minutes,
+        0
+      ));
+
+     
+      let localDateTime: Date;
+      if (this.userTimezone.utcOffset) {
+        const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+        if (match) {
+          const sign = match[1] === '+' ? 1 : -1;
+          const hours = parseInt(match[2], 10);
+          const minutes = parseInt(match[3], 10);
+          const offsetMinutes = sign * (hours * 60 + minutes);
+          localDateTime = new Date(utcDateTime.getTime() + offsetMinutes * 60 * 1000);
+        } else {
+         
+          localDateTime = new Date(utcDateTime);
+        }
+      } else {
+       
+        localDateTime = new Date(utcDateTime);
+      }
+
+     
+      const year = localDateTime.getUTCFullYear();
+      const month = String(localDateTime.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(localDateTime.getUTCDate()).padStart(2, '0');
+      const formattedDate = `${year}-${month}-${day}`;
+
+     
+      const localHours = localDateTime.getUTCHours();
+      const localMinutes = localDateTime.getUTCMinutes();
+      const formattedTime = `${String(localHours).padStart(2, '0')}:${String(localMinutes).padStart(2, '0')}`;
+
+      return { date: formattedDate, time: formattedTime };
+    } catch (error) {
+      console.error('Error converting UTC to user timezone:', error);
+      return { date: data.date, time: data.time };
+    }
+  }
+ 
+  private getTodayInUserTimezone(): Date {
+    const now = new Date();
+    
+   
+    if (this.userTimezone.utcOffset) {
+      const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+      if (match) {
+        const sign = match[1] === '+' ? 1 : -1;
+        const hours = parseInt(match[2], 10);
+        const minutes = parseInt(match[3], 10);
+        const offsetMinutes = sign * (hours * 60 + minutes);
+        
+       
+        const utcNow = Date.UTC(
+          now.getUTCFullYear(),
+          now.getUTCMonth(),
+          now.getUTCDate(),
+          now.getUTCHours(),
+          now.getUTCMinutes(),
+          now.getUTCSeconds(),
+          now.getUTCMilliseconds()
+        );
+        
+       
+        const userLocalTime = new Date(utcNow + offsetMinutes * 60 * 1000);
+        
+       
+        return new Date(Date.UTC(
+          userLocalTime.getUTCFullYear(),
+          userLocalTime.getUTCMonth(),
+          userLocalTime.getUTCDate(),
+          0, 0, 0, 0
+        ));
+      }
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
+  }
+ 
+  private getInterviewDateInUserTimezone(interview: any): Date | null {
+    let interviewDate: Date | null = null;
+    
+    if (interview.interviewType === 1 && interview.botScheduledTime) {
+     
+      interviewDate = this.convertUtcDateStringToUserTimezoneDate(interview.botScheduledTime);
+    } else if (interview.inteviewDate) {
+     
+      interviewDate = this.convertUtcDateStringToUserTimezoneDate(interview.inteviewDate);
+    } else if (interview.localDate) {
+     
+      interviewDate = new Date(interview.localDate);
+    }
+    
+    if (!interviewDate || isNaN(interviewDate.getTime())) {
+      return null;
+    }
+    
+   
+    if (this.userTimezone.utcOffset) {
+     
+      return new Date(Date.UTC(
+        interviewDate.getUTCFullYear(),
+        interviewDate.getUTCMonth(),
+        interviewDate.getUTCDate(),
+        0, 0, 0, 0
+      ));
+    }
+    
+   
+    interviewDate.setHours(0, 0, 0, 0);
+    return interviewDate;
+  }
+ 
+  private convertUtcDateStringToUserTimezoneDate(utcDateString: string): Date {
+    const utcDate = new Date(utcDateString);
+    if (isNaN(utcDate.getTime())) {
+      return utcDate;
+    }
+    
+   
+    if (this.userTimezone.utcOffset) {
+      const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+      if (match) {
+        const sign = match[1] === '+' ? 1 : -1;
+        const hours = parseInt(match[2], 10);
+        const minutes = parseInt(match[3], 10);
+        const offsetMinutes = sign * (hours * 60 + minutes);
+       
+        return new Date(utcDate.getTime() + offsetMinutes * 60 * 1000);
+      }
+    }
+    
+    return utcDate;
+  }
+ 
+  convertUtcDateToUserTimezone(utcDateString: string | Date | null | undefined): Date | null {
+    if (!utcDateString) {
+      return null;
+    }
+    try {
+      const utcDate = new Date(utcDateString);
+      if (isNaN(utcDate.getTime())) {
+        return null;
+      }
+     
+      if (this.userTimezone.utcOffset) {
+        const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+        if (match) {
+          const sign = match[1] === '+' ? 1 : -1;
+          const hours = parseInt(match[2], 10);
+          const minutes = parseInt(match[3], 10);
+          const offsetMinutes = sign * (hours * 60 + minutes);
+         
+          const userTimezoneDate = new Date(utcDate.getTime() + offsetMinutes * 60 * 1000);
+          return userTimezoneDate;
+        }
+      }
+
+      return utcDate;
+    } catch (error) {
+      return null;
     }
   }
   shouldShowJoinNowButton(interviewData: any): boolean {
@@ -2036,7 +2237,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           allInterviews = allInterviews.map((interviewData: any) => {
             let formData = { ...interviewData }
             if (!formData.localTime) {
-              let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+               
+              let utcTime = this.convertUtcToUserTimezone(
+                { date: formData?.inteviewDate, time: formData?.startTime }
+              )
               formData.localDate = utcTime.date
               formData.localTime = utcTime.time
             }
@@ -2054,34 +2258,17 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           });
         }
         const todayCount = this.getTodayInterviewsCount(allInterviews);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        const today = this.getTodayInUserTimezone();
         const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setDate(tomorrow.getUTCDate() + 1);
         const scheduledCount = allInterviews.filter((interview: any) => {
-          let interviewDate: Date | null = null;
-          if (interview.interviewType === 1 && interview.botScheduledTime) {
-            interviewDate = new Date(interview.botScheduledTime);
-          } else if (interview.inteviewDate) {
-            interviewDate = new Date(interview.inteviewDate);
-          } else if (interview.localDate) {
-            interviewDate = new Date(interview.localDate);
-          }
+          const interviewDate = this.getInterviewDateInUserTimezone(interview);
           if (!interviewDate) return false;
-          interviewDate.setHours(0, 0, 0, 0);
           return interviewDate >= tomorrow;
         }).length;
         const historyCount = allInterviews.filter((interview: any) => {
-          let interviewDate: Date | null = null;
-          if (interview.interviewType === 1 && interview.botScheduledTime) {
-            interviewDate = new Date(interview.botScheduledTime);
-          } else if (interview.inteviewDate) {
-            interviewDate = new Date(interview.inteviewDate);
-          } else if (interview.localDate) {
-            interviewDate = new Date(interview.localDate);
-          }
+          const interviewDate = this.getInterviewDateInUserTimezone(interview);
           if (!interviewDate) return false;
-          interviewDate.setHours(0, 0, 0, 0);
           return interviewDate < today;
         }).length;
         this.allInterviewTabCounts = {
@@ -2160,57 +2347,30 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     return new Date(today.getTime() - 1);
   }
   private getTodayInterviewsCount(interviews: any[]): number {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getTodayInUserTimezone();
     const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setDate(tomorrow.getUTCDate() + 1);
     return interviews.filter(interview => {
-      let interviewDate: Date | null = null;
-      if (interview.interviewType === 1 && interview.botScheduledTime) {
-        interviewDate = new Date(interview.botScheduledTime);
-      } else if (interview.inteviewDate) {
-        interviewDate = new Date(interview.inteviewDate);
-      } else if (interview.localDate) {
-        interviewDate = new Date(interview.localDate);
-      }
+      const interviewDate = this.getInterviewDateInUserTimezone(interview);
       if (!interviewDate) return false;
-      interviewDate.setHours(0, 0, 0, 0);
       return interviewDate >= today && interviewDate < tomorrow;
     }).length;
   }
   private getScheduledInterviewsCount(interviews: any[]): number {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getTodayInUserTimezone();
     const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setDate(tomorrow.getUTCDate() + 1);
     return interviews.filter(interview => {
-      let interviewDate: Date | null = null;
-      if (interview.interviewType === 1 && interview.botScheduledTime) {
-        interviewDate = new Date(interview.botScheduledTime);
-      } else if (interview.inteviewDate) {
-        interviewDate = new Date(interview.inteviewDate);
-      } else if (interview.localDate) {
-        interviewDate = new Date(interview.localDate);
-      }
+      const interviewDate = this.getInterviewDateInUserTimezone(interview);
       if (!interviewDate) return false;
-      interviewDate.setHours(0, 0, 0, 0);
       return interviewDate >= tomorrow;
     }).length;
   }
   private getHistoryInterviewsCount(interviews: any[]): number {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getTodayInUserTimezone();
     return interviews.filter((interview: any) => {
-      let interviewDate: Date | null = null;
-      if (interview.interviewType === 1 && interview.botScheduledTime) {
-        interviewDate = new Date(interview.botScheduledTime);
-      } else if (interview.inteviewDate) {
-        interviewDate = new Date(interview.inteviewDate);
-      } else if (interview.localDate) {
-        interviewDate = new Date(interview.localDate);
-      }
+      const interviewDate = this.getInterviewDateInUserTimezone(interview);
       if (!interviewDate) return false;
-      interviewDate.setHours(0, 0, 0, 0);
       return interviewDate < today;
     }).length;
   }
@@ -2219,27 +2379,21 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
     
+    const today = this.getTodayInUserTimezone();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getUTCDate() + 1);
+    
     if (this.activeTab === 'today') {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const tomorrow = new Date(today);
-      tomorrow.setDate(tomorrow.getDate() + 1);
       this.filterForm.patchValue({
         minDate: today,
         maxDate: new Date(tomorrow.getTime() - 1)
       });
     } else if (this.activeTab === 'scheduled') {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const tomorrow = new Date(today);
-      tomorrow.setDate(tomorrow.getDate() + 1);
       this.filterForm.patchValue({
         minDate: tomorrow,
         maxDate: null
       }, { emitEvent: false });
     } else if (this.activeTab === 'history') {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
       const yesterdayEnd = new Date(today);
       yesterdayEnd.setTime(yesterdayEnd.getTime() - 1);
       if (!this.filterForm.value?.minDate) {
@@ -2262,41 +2416,23 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
   private filterTodayInterviews(interviews: any[]): any[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getTodayInUserTimezone();
     const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setDate(tomorrow.getUTCDate() + 1);
     const filtered = interviews.filter(interview => {
-      let interviewDate: Date | null = null;
-      if (interview.interviewType === 1 && interview.botScheduledTime) {
-        interviewDate = new Date(interview.botScheduledTime);
-      } else if (interview.inteviewDate) {
-        interviewDate = new Date(interview.inteviewDate);
-      } else if (interview.localDate) {
-        interviewDate = new Date(interview.localDate);
-      }
+      const interviewDate = this.getInterviewDateInUserTimezone(interview);
       if (!interviewDate) return false;
-      interviewDate.setHours(0, 0, 0, 0);
       return interviewDate >= today && interviewDate < tomorrow;
     });
     return filtered;
   }
   private filterScheduledInterviews(interviews: any[]): any[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getTodayInUserTimezone();
     const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setDate(tomorrow.getUTCDate() + 1);
     return interviews.filter(interview => {
-      let interviewDate: Date | null = null;
-      if (interview.interviewType === 1 && interview.botScheduledTime) {
-        interviewDate = new Date(interview.botScheduledTime);
-      } else if (interview.inteviewDate) {
-        interviewDate = new Date(interview.inteviewDate);
-      } else if (interview.localDate) {
-        interviewDate = new Date(interview.localDate);
-      }
+      const interviewDate = this.getInterviewDateInUserTimezone(interview);
       if (!interviewDate) return false;
-      interviewDate.setHours(0, 0, 0, 0);
       return interviewDate >= tomorrow;
     });
   }
@@ -2333,19 +2469,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
   private filterHistoryInterviews(interviews: any[]): any[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getTodayInUserTimezone();
     return interviews.filter((interview: any) => {
-      let interviewDate: Date | null = null;
-      if (interview.interviewType === 1 && interview.botScheduledTime) {
-        interviewDate = new Date(interview.botScheduledTime);
-      } else if (interview.inteviewDate) {
-        interviewDate = new Date(interview.inteviewDate);
-      } else if (interview.localDate) {
-        interviewDate = new Date(interview.localDate);
-      }
+      const interviewDate = this.getInterviewDateInUserTimezone(interview);
       if (!interviewDate) return false;
-      interviewDate.setHours(0, 0, 0, 0);
       return interviewDate < today;
     });
   }
