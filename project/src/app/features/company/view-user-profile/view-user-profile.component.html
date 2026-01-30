@@ -194,32 +194,33 @@
                            <h2 class="section-title">All interviews</h2>
                            <div class="filters-section">
                               <div class="filter-item">
-                                 <p-dropdown [options]="interviewStatusList" optionLabel="name"
-                                    formControlName="interviewStatus" [showClear]="true"
-                                    (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
-                                    (onChange)="fetchAllInterviews()" placeholder="Status">
-                                 </p-dropdown>
+                                 <app-custom-dropdown [options]="interviewStatusList" [optionLabel]="'name'"
+                                    [optionValue]="'value'" formControlName="interviewStatus" [showClear]="true"
+                                    [showAsCapsule]="false" [placeholder]="'Status'" [searchable]="false"
+                                    (selectionChange)="filterForm.get('pageOffSet')?.setValue(1); fetchAllInterviews()">
+                                 </app-custom-dropdown>
                               </div>
                               <div class="filter-item round-filter">
-                                 <p-dropdown [options]="interviewRounds" optionLabel="interviewRound"
-                                    formControlName="interviewRound" [showClear]="true"
-                                    (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
-                                    (onChange)="fetchAllInterviews()" placeholder="Round">
-                                 </p-dropdown>
+                                 <app-custom-dropdown [options]="interviewRounds" [optionLabel]="'interviewRound'"
+                                    [optionValue]="'value'" formControlName="interviewRound" [showClear]="true"
+                                    [showAsCapsule]="false" [placeholder]="'Round'" [searchable]="false"
+                                    (selectionChange)="filterForm.get('pageOffSet')?.setValue(1); fetchAllInterviews()">
+                                 </app-custom-dropdown>
                               </div>
                               <div class="filter-item">
-                                 <p-dropdown [options]="interviewTypeList" optionLabel="interviewTypeName"
-                                    formControlName="interviewType"
-                                    (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="interviewTypeID"
-                                    [showClear]="true" (onChange)="fetchAllInterviews()" placeholder="Interview type">
-                                 </p-dropdown>
+                                 <app-custom-dropdown [options]="interviewTypeList" [optionLabel]="'interviewTypeName'"
+                                    [optionValue]="'interviewTypeID'" formControlName="interviewType"
+                                    [showClear]="true" [showAsCapsule]="false" [placeholder]="'Interview type'"
+                                    [searchable]="false"
+                                    (selectionChange)="filterForm.get('pageOffSet')?.setValue(1); fetchAllInterviews()">
+                                 </app-custom-dropdown>
                               </div>
                               <div class="filter-item">
                                  <span class="sort-label">Sort by :</span>
-                                 <p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
-                                    optionValue="value" (onChange)="fetchAllInterviews()"
-                                    placeholder="Ascending by date">
-                                 </p-dropdown>
+                                 <app-custom-dropdown [options]="sortByList" [optionLabel]="'name'"
+                                    [optionValue]="'value'" formControlName="sortBy" [placeholder]="'Ascending by date'"
+                                    [searchable]="false" (selectionChange)="fetchAllInterviews()">
+                                 </app-custom-dropdown>
                               </div>
                            </div>
                         </div>
