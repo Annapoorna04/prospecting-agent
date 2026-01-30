@@ -1144,7 +1144,8 @@ export class CodingInterviewComponent implements OnDestroy {
             // Set the first question as challenge text
             if (codingQuestions && codingQuestions.length > 0) {
               this.challengeText = codingQuestions[0];
-              
+              this.applyLanguageAndSampleFromChallenge();
+
               if (typeof res.data.isFacialTracking === 'boolean') {
                 this.isFacialTracking = res.data.isFacialTracking;
                 if (this.trackingIntegration) {
@@ -1178,7 +1179,6 @@ export class CodingInterviewComponent implements OnDestroy {
                 this.candidateID = parseInt(res.data.candidateId) || this.candidateID;
               }
               
-              this.setLanguageSnippet(this.selectedLanguage);
               this.loadingService.hideLoading();
               
               console.log('✅ Coding test questions loaded successfully');
@@ -1235,7 +1235,117 @@ export class CodingInterviewComponent implements OnDestroy {
     
     this.userCode = snippets[language] || snippets['javascript'];
   }
-  
+
+  /**
+   * Applies language and sample code from the API challenge (languageOrModel, sampleCode).
+   * Call after setting challengeText from getcodingtestquestions response.
+   */
+  applyLanguageAndSampleFromChallenge(): void {
+    if (!this.challengeText) return;
+    const c = this.challengeText;
+    if (c.languageOrModel != null && c.languageOrModel !== '') {
+      const normalized = this.normalizeApiLanguage(c.languageOrModel);
+      this.selectedLanguage = normalized;
+      this.ensureLanguageInDropdown(normalized, c.languageOrModel);
+      this.editorOptions = {
+        ...this.editorOptions,
+        language: this.getMonacoLanguage(this.selectedLanguage)
+      };
+    }
+    if (c.sampleCode != null && c.sampleCode !== '') {
+      this.userCode = c.sampleCode;
+    } else if (c.languageOrModel != null && c.languageOrModel !== '') {
+      this.setLanguageSnippet(this.selectedLanguage);
+    }
+  }
+
+  private ensureLanguageInDropdown(value: string, displayLabel?: string): void {
+    const exists = this.languages.some((l: { value: string }) => l.value === value);
+    if (!exists && value) {
+      this.languages = [...this.languages, { label: displayLabel || value, value }];
+    }
+  }
+
+  private normalizeApiLanguage(apiLang: string): string {
+    if (!apiLang || typeof apiLang !== 'string') return this.selectedLanguage;
+    const normalized = apiLang.trim().toLowerCase();
+    const mapping: Record<string, string> = {
+      javascript: 'javascript',
+      js: 'javascript',
+      python: 'python',
+      py: 'python',
+      java: 'java',
+      c: 'c',
+      'c++': 'cpp',
+      cpp: 'cpp',
+      'c#': 'csharp',
+      csharp: 'csharp',
+      cs: 'csharp',
+      go: 'go',
+      golang: 'go',
+      rust: 'rust',
+      typescript: 'typescript',
+      ts: 'typescript',
+      ruby: 'ruby',
+      rb: 'ruby',
+      php: 'php',
+      swift: 'swift',
+      kotlin: 'kotlin',
+      scala: 'scala',
+      perl: 'perl',
+      pl: 'perl',
+      haskell: 'haskell',
+      hs: 'haskell',
+      r: 'r',
+      shell: 'shell',
+      bash: 'shell',
+      sh: 'shell',
+      dart: 'dart',
+      elixir: 'elixir',
+      ex: 'elixir',
+      'configuration/model-driven': 'plaintext',
+      'configuration': 'plaintext',
+      'model-driven': 'plaintext'
+    };
+    return mapping[normalized] ?? normalized;
+  }
+
+  /** For display: API testCase.input can be a string or an object. */
+  getTestCaseInputDisplay(testCase: { input?: string | object; expectedOutput?: string | object }): string {
+    if (testCase?.input == null) return '';
+    if (typeof testCase.input === 'string') return testCase.input;
+    try {
+      return JSON.stringify(testCase.input, null, 2);
+    } catch {
+      return String(testCase.input);
+    }
+  }
+
+  /** For display: API testCase.expectedOutput can be a string or an object. */
+  getTestCaseExpectedOutputDisplay(testCase: { expectedOutput?: string | object }): string {
+    if (testCase?.expectedOutput == null) return '';
+    if (typeof testCase.expectedOutput === 'string') return testCase.expectedOutput;
+    try {
+      return JSON.stringify(testCase.expectedOutput, null, 2);
+    } catch {
+      return String(testCase.expectedOutput);
+    }
+  }
+
+  /** Returns testCases with input stringified for API (backend expects input as string, not object). */
+  private getTestCasesForApi(): { input: string; expectedOutput: string; explanation?: string }[] {
+    const cases = this.challengeText?.testCases || [];
+    return cases.map((tc: { input?: string | object; expectedOutput?: string | object; explanation?: string }) => ({
+      input: typeof tc.input === 'object' && tc.input !== null
+        ? JSON.stringify(tc.input)
+        : (tc.input != null ? String(tc.input) : ''),
+      expectedOutput: typeof tc.expectedOutput === 'object' && tc.expectedOutput !== null
+        ? JSON.stringify(tc.expectedOutput)
+        : (tc.expectedOutput != null ? String(tc.expectedOutput) : ''),
+      ...(tc.explanation != null && { explanation: typeof tc.explanation === 'string' ? tc.explanation : String(tc.explanation) })
+    }));
+  }
+
   // Language Change
   onLanguageChange(event: any): void {
     this.selectedLanguage = event.value;
@@ -1247,11 +1357,30 @@ export class CodingInterviewComponent implements OnDestroy {
   }
   
   getMonacoLanguage(language: string): string {
-    const map: any = {
-      'cpp': 'cpp',
-      'csharp': 'csharp'
+    const languageMap: Record<string, string> = {
+      javascript: 'javascript',
+      python: 'python',
+      java: 'java',
+      c: 'c',
+      cpp: 'cpp',
+      csharp: 'csharp',
+      go: 'go',
+      rust: 'rust',
+      typescript: 'typescript',
+      ruby: 'ruby',
+      php: 'php',
+      swift: 'swift',
+      kotlin: 'kotlin',
+      scala: 'scala',
+      perl: 'perl',
+      haskell: 'haskell',
+      r: 'r',
+      shell: 'shell',
+      dart: 'dart',
+      elixir: 'elixir',
+      plaintext: 'plaintext'
     };
-    return map[language] || language;
+    return languageMap[language] ?? 'plaintext';
   }
   
   onEditorInit(editor: any): void {
@@ -1309,13 +1438,13 @@ export class CodingInterviewComponent implements OnDestroy {
     this.isBuildingCode = true;
     
     const payload = {
-      userCode: this.userCode,
+      userCode: String(this.userCode ?? ''),
       programmingLanguage: this.selectedLanguage,
-      testCases: this.challengeText?.testCases || [],
+      testCases: this.getTestCasesForApi(),
       description: this.challengeText?.description || '',
       expectedOutput: this.challengeText?.expectedOutput || ''
     };
-    
+
     // Call real API
     this.companyService.evaluatecodingquestions(payload).subscribe({
       next: (res: any) => {
@@ -1384,15 +1513,15 @@ export class CodingInterviewComponent implements OnDestroy {
       clearInterval(this.interval);
     }
     
-    // Evaluate code
+    // Evaluate code – stringify testCase.input when object so API receives strings
     const payload = {
-      userCode: this.userCode,
+      userCode: String(this.userCode ?? ''),
       programmingLanguage: this.selectedLanguage,
-      testCases: this.challengeText?.testCases || [],
+      testCases: this.getTestCasesForApi(),
       description: this.challengeText?.description || '',
       expectedOutput: this.challengeText?.expectedOutput || ''
     };
-    
+
     // Call real API
     this.companyService.evaluatecodingquestions(payload).subscribe({
       next: (res: any) => {
@@ -1441,7 +1570,7 @@ export class CodingInterviewComponent implements OnDestroy {
       totalScore: this.evaluationResults?.totalScore || 100,
       feedback: this.evaluationResults?.feedback || '',
       testCases: this.evaluationResults?.testCases || [],
-      userCode: this.userCode,
+      userCode: String(this.userCode ?? ''),
       title: this.challengeText?.title || '',
       description: this.challengeText?.description || '',
       expectedOutput: this.challengeText?.expectedOutput || '',
