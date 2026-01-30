@@ -664,7 +664,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (!this.experienceFormGroup) {
       this.experienceFormGroup = new FormGroup({
         experienceData: new FormArray([ this.createExperienceFormGroup() ])
-      });
+      }, { validators: this.duplicateFullTimeDatesValidator });
     }
     if (!this.experienceFormArray || this.experienceFormArray.length === 0) {
       this.experienceFormArray.push(this.createExperienceFormGroup());
@@ -763,26 +763,18 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       media: new FormControl(''),
       containerName: new FormControl(null),
       userEmploymentID: new FormControl(0)
-    });
-    return group;
-    group.get('isWorkingCurrently')!.valueChanges.subscribe((checked: boolean | null) => {
+    }, { validators: this.fullTimeDateRangeValidator });
+    group.get('isWorkingCurrently')?.valueChanges.subscribe((checked: boolean | null) => {
       if (checked) {
         group.get('endDate')?.disable();
-        group.get('endDateMonth')?.disable();
-        group.get('endDateYear')?.disable();
         group.get('endDate')?.setValue(null);
-        group.get('endDateMonth')?.setValue(null);
-        group.get('endDateYear')?.setValue(null);
       } else {
         group.get('endDate')?.enable();
-        group.get('endDateMonth')?.enable();
-        group.get('endDateYear')?.enable();
       }
     });
     if (group.get('isWorkingCurrently')?.value) {
       group.get('endDate')?.disable();
-      group.get('endDateMonth')?.disable();
-      group.get('endDateYear')?.disable();
+      group.get('endDate')?.setValue(null);
     }
     return group;
   }
@@ -2690,6 +2682,60 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     const regex = /^[2-9]\d{11}$/;
     return value && !regex.test(value) ? { twelveDigits: true } : null;
   }
+  fullTimeDateRangeValidator(group: AbstractControl): ValidationErrors | null {
+    const emp = group.get('employmentType')?.value;
+    const label = typeof emp === 'object' && emp !== null && emp.label != null ? emp.label : (emp ?? '');
+    const isFullTime = String(label).toLowerCase().trim() === 'full time';
+    if (!isFullTime) return null;
+    const startVal = group.get('startDate')?.value;
+    const endVal = group.get('endDate')?.value;
+    if (startVal == null || endVal == null) return null;
+    const start = new Date(startVal);
+    const end = new Date(endVal);
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return null;
+    const sameDay = start.getFullYear() === end.getFullYear() &&
+      start.getMonth() === end.getMonth() &&
+      start.getDate() === end.getDate();
+    return sameDay ? { fullTimeSameDate: true } : null;
+  }
+  duplicateFullTimeDatesValidator(parent: AbstractControl): ValidationErrors | null {
+    const array = parent.get('experienceData') as FormArray | null;
+    if (!array || !array.controls.length) return null;
+    const dateKey = (g: AbstractControl) => {
+      const emp = g.get('employmentType')?.value;
+      const label = typeof emp === 'object' && emp !== null && emp.label != null ? emp.label : (emp ?? '');
+      if (String(label).toLowerCase().trim() !== 'full time') return null;
+      const s = g.get('startDate')?.value;
+      const e = g.get('endDate')?.value;
+      if (s == null || e == null) return null;
+      const start = new Date(s);
+      const end = new Date(e);
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) return null;
+      return `${start.getTime()}_${end.getTime()}`;
+    };
+    const keyToIndices: Record<string, number[]> = {};
+    array.controls.forEach((g, i) => {
+      const k = dateKey(g);
+      if (k != null) {
+        if (!keyToIndices[k]) keyToIndices[k] = [];
+        keyToIndices[k].push(i);
+      }
+    });
+    let hasDuplicates = false;
+    array.controls.forEach((g, i) => {
+      const err = (g as FormGroup).errors;
+      const k = dateKey(g);
+      const isDuplicate = k != null && keyToIndices[k] && keyToIndices[k].length > 1 && keyToIndices[k].includes(i);
+      if (isDuplicate) hasDuplicates = true;
+      if (isDuplicate) {
+        (g as FormGroup).setErrors({ ...err, duplicateFullTimeDates: true });
+      } else if (err && (err as Record<string, unknown>)['duplicateFullTimeDates']) {
+        const { duplicateFullTimeDates: _, ...rest } = err as Record<string, unknown>;
+        (g as FormGroup).setErrors(Object.keys(rest).length ? rest : null);
+      }
+    });
+    return hasDuplicates ? { duplicateFullTimeDates: true } : null;
+  }
   onIDcardChange(event: any) {
     this.verificationFromGroup.get('documentNumber')?.reset();
     if (event.value == 'Aadhar Card') {
@@ -3200,17 +3246,15 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   onExperienceWorkingToggled(index: number) {
     const exp = this.experienceFormArray.at(index);
     const isWorking = exp.get('isWorkingCurrently')?.value;
-    const noticePeriodControl = exp.get('noticePeriod');
-    if (!noticePeriodControl) return;
+    const endDateControl = exp.get('endDate');
     if (isWorking) {
-      noticePeriodControl.setValidators([ Validators.required ]);
-      noticePeriodControl.enable();
+      endDateControl?.disable();
+      endDateControl?.setValue(null);
     } else {
-      noticePeriodControl.clearValidators();
-      noticePeriodControl.setValue(null);
-      noticePeriodControl.disable();
+      endDateControl?.enable();
     }
-    noticePeriodControl.updateValueAndValidity();
+    exp.updateValueAndValidity();
+    this.experienceFormGroup?.updateValueAndValidity();
   }
   onNextOrSubmit() {
     if (this.activeSection === 1) {

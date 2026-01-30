@@ -1,3 +1,18 @@
+:host ::ng-deep .stripe-confirm-dialog {
+  .p-dialog-content {
+    padding: 24px !important;
+  }
+  .p-dialog-footer {
+    .p-button {
+      height: 44px !important;
+      min-width: 120px !important;
+      width: 120px !important;
+      padding: 0 24px !important;
+      box-sizing: border-box;
+    }
+  }
+}
+
 .p-button-success {
     border-radius: 4px;
   }

@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Location } from '@angular/common';
 import { UserService } from '../../../shared/services/user.service';
@@ -18,6 +18,11 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 export class FinanceComponent {
 
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
+  @ViewChild('stripeConfirmContainer', { read: ElementRef }) stripeConfirmContainer!: ElementRef<HTMLDivElement>;
+
+  get stripeConfirmAppendTo(): HTMLElement | 'body' {
+    return this.stripeConfirmContainer?.nativeElement ?? 'body';
+  }
 
   filterForm: FormGroup = new FormGroup({})
 

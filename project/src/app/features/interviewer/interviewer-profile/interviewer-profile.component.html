@@ -1131,10 +1131,10 @@
 
 <!-- ID Verification Confirmation Dialog -->
 <p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 400px)'}">
-    <ng-template pTemplate="message">
+    <ng-template pTemplate="message" let-message>
         <div class="confirmation-content">
             <h2>Confirmation</h2>
-            <p>Are you sure you want to delete this certificate?</p>
+            <p>{{ message.message }}</p>
         </div>
     </ng-template>
     <ng-template pTemplate="footer">

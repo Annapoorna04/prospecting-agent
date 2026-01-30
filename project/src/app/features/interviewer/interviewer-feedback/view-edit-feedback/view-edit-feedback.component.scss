@@ -237,6 +237,7 @@
          font-size: 12px;
          margin: 4px;
          flex-shrink: 0;
+         font-family: 'Poppins', sans-serif;
       }
 
       .section-title {
@@ -247,6 +248,7 @@
          line-height: 1.4;
          padding: 4px 8px;
          flex: 1;
+         font-family: 'Poppins', sans-serif;
       }
 
       .header-stars {
@@ -275,7 +277,8 @@
       font-size: 12px;
       margin-bottom: 10px;
       font-style: Regular;
-      margin-left: 8px;
+      margin-left: 47px;
+      font-family: 'Poppins', sans-serif;
    }
 }
 
@@ -713,6 +716,7 @@
    margin-top: 10px;
 
    .submit-btn {
+      font-family: 'Poppins', sans-serif;
       background: #19B00C;
       border: 1px solid #19B00C;
       color: white;
@@ -735,6 +739,7 @@
    }
 
    .cancel-btn {
+      font-family: 'Poppins', sans-serif;
       background: #6B7280;
       border: 1px solid #6B7280;
       color: white;
