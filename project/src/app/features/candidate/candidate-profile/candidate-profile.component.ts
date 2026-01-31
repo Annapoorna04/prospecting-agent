@@ -1405,8 +1405,43 @@ export class CandidateProfileComponent implements OnInit {
   saveData(type: any) {
     this.spinnerService.showLoading();
     if (type === 'skills') {
+      const skillData = this.keySkillsFormGroup.value.keySkillData;
+      const selectedSkillIds = skillData.map((s: any) => s.skillID).filter((id: any) => id != null && id !== '');
+      const selectedSkillNames = skillData.map((s: any) => (s.skillName || '').toString().trim().toLowerCase()).filter((n: string) => n);
+      const uniqueIds = new Set(selectedSkillIds);
+      const uniqueNames = new Set(selectedSkillNames);
+      if (uniqueIds.size < selectedSkillIds.length || uniqueNames.size < selectedSkillNames.length) {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Duplicate skill',
+          detail: 'You cannot add the same skill more than once. Please remove the duplicate.',
+          life: 4000,
+        });
+        return;
+      }
+
+      if (this.modalFunctionality === 'add' && this.userSkills?.length > 0) {
+        const existingNames = new Set(this.userSkills.map((s: any) => (s.skillName || '').toString().trim().toLowerCase()));
+        const existingIds = new Set(this.userSkills.map((s: any) => s.skillID));
+        const duplicateExisting = skillData.some((s: any) => {
+          const name = (s.skillName || '').toString().trim().toLowerCase();
+          return (name && existingNames.has(name)) || (s.skillID && existingIds.has(s.skillID));
+        });
+        if (duplicateExisting) {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'Skill already added',
+            detail: 'One or more selected skills are already in your profile. Please choose different skills.',
+            life: 4000,
+          });
+          return;
+        }
+      }
+
       let payload: any[] = [];
-      this.keySkillsFormGroup.value.keySkillData.forEach((skill: any) => {
+      skillData.forEach((skill: any) => {
         const totalExperienceInMonths = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
         payload.push({
           skillId: skill.skillID,
@@ -3760,6 +3795,46 @@ export class CandidateProfileComponent implements OnInit {
     } catch (error) {
       return '';
     }
+  }
+  /** Returns true if the skill at the given index is a duplicate (same skill in another row or already in profile when adding). */
+  isSkillDuplicateInModal(index: number): boolean {
+    const formArray = this.keySkillsFormArray;
+    if (!formArray || !formArray.at(index)) return false;
+    const currentSkillID = formArray.at(index).get('skillID')?.value;
+    const currentSkillName = (formArray.at(index).get('skillName')?.value || '').toString().trim();
+    if (!currentSkillID && !currentSkillName) return false;
+
+    const norm = (s: string) => (s || '').toString().trim().toLowerCase();
+
+    // Duplicate within the form: same skill in another row
+    const isDuplicateInForm = formArray.controls.some((ctrl, i) => {
+      if (i === index) return false;
+      const otherId = ctrl.get('skillID')?.value;
+      const otherName = (ctrl.get('skillName')?.value || '').toString().trim();
+      if (currentSkillID && otherId && currentSkillID === otherId) return true;
+      if (currentSkillName && otherName && norm(currentSkillName) === norm(otherName)) return true;
+      return false;
+    });
+    if (isDuplicateInForm) return true;
+
+    // When adding, also check if skill already exists in profile
+    if (this.modalFunctionality === 'add' && this.userSkills?.length > 0) {
+      const alreadyInProfile = this.userSkills.some((s: any) => {
+        const existingId = s.skillID;
+        const existingName = (s.skillName || '').toString().trim();
+        if (currentSkillID && existingId && currentSkillID === existingId) return true;
+        if (currentSkillName && existingName && norm(currentSkillName) === norm(existingName)) return true;
+        return false;
+      });
+      if (alreadyInProfile) return true;
+    }
+    return false;
+  }
+  /** Returns true if any skill row in the modal is a duplicate (used to disable Save/Update). */
+  hasAnyDuplicateSkillInModal(): boolean {
+    const formArray = this.keySkillsFormArray;
+    if (!formArray) return false;
+    return formArray.controls.some((_, i) => this.isSkillDuplicateInModal(i));
   }
   openSkillsModal(): void {
     this.modalType = 'skills';

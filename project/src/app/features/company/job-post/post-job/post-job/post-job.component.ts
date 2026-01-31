@@ -4204,8 +4204,55 @@ export class PostJobComponent implements OnInit {
         this.loadingService.hideLoading();
       }
     }
-    
-    const skillRows = this.mapISkillsToSkillRows(processedSkills);
+    let skillsToMap: any[] = processedSkills;
+    if (type === 'desired' && this.reqSkillSelectionList?.length > 0) {
+      const requiredIds = new Set(
+        this.reqSkillSelectionList
+          .filter((s: any) => s?.skillID != null)
+          .map((s: any) => (typeof s.skillID === 'object' ? s.skillID?.skillID : s.skillID) ?? 0)
+      );
+      const requiredNames = new Set(
+        this.reqSkillSelectionList
+          .filter((s: any) => {
+            const id = typeof s.skillID === 'object' ? s.skillID?.skillID : s.skillID;
+            return !id || id === 0;
+          })
+          .map((s: any) => (typeof s.skillID === 'object' ? s.skillID?.skillName : '')?.toString().trim().toLowerCase())
+          .filter((n: string) => n)
+      );
+      skillsToMap = processedSkills.filter((s: any) => {
+        const id = s.skillID;
+        const name = (s.skillName || '').toString().trim().toLowerCase();
+        if (id && id > 0 && requiredIds.has(id)) return false;
+        if (name && requiredNames.has(name)) return false;
+        return true;
+      });
+    }
+    if (type === 'required' && this.desSkillSelectionList?.length > 0) {
+      const desiredIds = new Set(
+        this.desSkillSelectionList
+          .filter((s: any) => s?.skillID != null)
+          .map((s: any) => (typeof s.skillID === 'object' ? s.skillID?.skillID : s.skillID) ?? 0)
+      );
+      const desiredNames = new Set(
+        this.desSkillSelectionList
+          .filter((s: any) => {
+            const id = typeof s.skillID === 'object' ? s.skillID?.skillID : s.skillID;
+            return !id || id === 0;
+          })
+          .map((s: any) => (typeof s.skillID === 'object' ? s.skillID?.skillName : '')?.toString().trim().toLowerCase())
+          .filter((n: string) => n)
+      );
+      skillsToMap = processedSkills.filter((s: any) => {
+        const id = s.skillID;
+        const name = (s.skillName || '').toString().trim().toLowerCase();
+        if (id && id > 0 && desiredIds.has(id)) return false;
+        if (name && desiredNames.has(name)) return false;
+        return true;
+      });
+    }
+
+    const skillRows = this.mapISkillsToSkillRows(skillsToMap);
     if (type === 'required') {
       this.reqSkillSelectionList = skillRows;
     } else {
@@ -4440,15 +4487,13 @@ export class PostJobComponent implements OnInit {
     }
     this.requiredSkillError = '';
     this.desiredSkillError = '';
+    const getOtherSkillId = (s: any) => (typeof s.skillID === 'object' ? s.skillID?.skillID : s.skillID) ?? null;
     const existsInOppositeList = isRequiredSkillType
-      ? this.desSkillSelectionList.find((s) => s.skillID === skillID)
-      : this.reqSkillSelectionList.find((s) => s.skillID === skillID);
+      ? this.desSkillSelectionList.some((s) => getOtherSkillId(s) === skillID)
+      : this.reqSkillSelectionList.some((s) => getOtherSkillId(s) === skillID);
     if (existsInOppositeList) {
-      if (isRequiredSkillType) {
-        this.requiredSkillError = 'This skill is already selected in Desired Skills.';
-      } else {
-        this.desiredSkillError = 'This skill is already selected in Required Skills.';
-      }
+      this.requiredSkillError = isRequiredSkillType ? 'Skill already added.' : '';
+      this.desiredSkillError = isRequiredSkillType ? '' : 'Skill already added.';
       return;
     }
     if (!skillID || skillID === 0) {
@@ -6143,7 +6188,7 @@ export class PostJobComponent implements OnInit {
   setDuplicateSkillValidationErrors(skillType: 'required' | 'desired', duplicateIndices: number[]): void {
     duplicateIndices.forEach(index => {
       this.validationErrors[ `${skillType}Duplicate_${index}` ] = true;
-      this.fieldErrorMessages[ `${skillType}Duplicate_${index}` ] = 'This skill is already selected';
+      this.fieldErrorMessages[ `${skillType}Duplicate_${index}` ] = 'Skill already added.';
     });
   }
   hasDuplicateSkillError(skillType: 'required' | 'desired', index: number): boolean {
@@ -7066,62 +7111,51 @@ export class PostJobComponent implements OnInit {
       }));
   }
   checkDuplicateSkills() {
+    const getSkillId = (s: any) => (typeof s.skillID === 'object' ? s.skillID?.skillID : s.skillID) ?? null;
+    const getSkillName = (s: any) => {
+      const name = (typeof s.skillID === 'object' ? s.skillID?.skillName : null) ||
+        (this.skillOptions.find((o: any) => o.skillID === getSkillId(s))?.skillName || '');
+      return (name || '').toString().trim().toLowerCase();
+    };
+
     // Reset all duplicate flags
     this.reqSkillSelectionList.forEach(row => row.isDuplicate = false);
     this.desSkillSelectionList.forEach(row => row.isDuplicate = false);
-    
+
+    const requiredIds = new Set(this.reqSkillSelectionList.map(getSkillId).filter((id: any) => id != null && id > 0));
+    const requiredNames = new Set(this.reqSkillSelectionList.map(getSkillName).filter((n: string) => n));
+    const desiredIds = new Set(this.desSkillSelectionList.map(getSkillId).filter((id: any) => id != null && id > 0));
+    const desiredNames = new Set(this.desSkillSelectionList.map(getSkillName).filter((n: string) => n));
+
     this.reqSkillSelectionList.forEach((skill, index) => {
-      const currentSkillID = typeof skill.skillID === 'object' ? skill.skillID?.skillID ?? null : skill.skillID ?? null;
-      const currentSkillName = typeof skill.skillID === 'object' ? skill.skillID?.skillName ?? '' : 
-        (this.skillOptions.find((s: any) => s.skillID === currentSkillID)?.skillName || '');
-      const isDuplicate = this.reqSkillSelectionList.some((otherSkill, otherIndex) => {
+      const currentSkillID = getSkillId(skill);
+      const currentSkillName = getSkillName(skill);
+      const withinListDup = this.reqSkillSelectionList.some((otherSkill, otherIndex) => {
         if (index === otherIndex) return false;
-        
-        const otherSkillID = typeof otherSkill.skillID === 'object' ? otherSkill.skillID?.skillID ?? null : otherSkill.skillID ?? null;
-        const otherSkillName = typeof otherSkill.skillID === 'object' ? otherSkill.skillID?.skillName ?? '' : 
-          (this.skillOptions.find((s: any) => s.skillID === otherSkillID)?.skillName || '');
-        if (currentSkillID && currentSkillID > 0 && otherSkillID && otherSkillID > 0) {
-          return currentSkillID === otherSkillID;
-        }
-        if ((currentSkillID && currentSkillID > 0) || (otherSkillID && otherSkillID > 0)) {
-          return false;
-        }
-        if ((!currentSkillID || currentSkillID === 0) && (!otherSkillID || otherSkillID === 0)) {
-          return currentSkillName && otherSkillName && 
-                 currentSkillName.toLowerCase().trim() === otherSkillName.toLowerCase().trim();
-        }
-        
-        return false;
+        const otherSkillID = getSkillId(otherSkill);
+        const otherSkillName = getSkillName(otherSkill);
+        if (currentSkillID && currentSkillID > 0 && otherSkillID && otherSkillID > 0) return currentSkillID === otherSkillID;
+        if ((currentSkillID && currentSkillID > 0) || (otherSkillID && otherSkillID > 0)) return false;
+        return currentSkillName && otherSkillName && currentSkillName === otherSkillName;
       });
-      
-      skill.isDuplicate = isDuplicate;
+      const crossListDup = (currentSkillID && desiredIds.has(currentSkillID)) ||
+        (currentSkillName && desiredNames.has(currentSkillName));
+      skill.isDuplicate = withinListDup || crossListDup;
     });
     this.desSkillSelectionList.forEach((skill, index) => {
-      const currentSkillID = typeof skill.skillID === 'object' ? skill.skillID?.skillID ?? null : skill.skillID ?? null;
-      const currentSkillName = typeof skill.skillID === 'object' ? skill.skillID?.skillName ?? '' : 
-        (this.skillOptions.find((s: any) => s.skillID === currentSkillID)?.skillName || ''); 
-      const isDuplicate = this.desSkillSelectionList.some((otherSkill, otherIndex) => {
+      const currentSkillID = getSkillId(skill);
+      const currentSkillName = getSkillName(skill);
+      const withinListDup = this.desSkillSelectionList.some((otherSkill, otherIndex) => {
         if (index === otherIndex) return false;
-        
-        const otherSkillID = typeof otherSkill.skillID === 'object' ? otherSkill.skillID?.skillID ?? null : otherSkill.skillID ?? null;
-        const otherSkillName = typeof otherSkill.skillID === 'object' ? otherSkill.skillID?.skillName ?? '' : 
-          (this.skillOptions.find((s: any) => s.skillID === otherSkillID)?.skillName || '');
-        
-        if (currentSkillID && currentSkillID > 0 && otherSkillID && otherSkillID > 0) {
-          return currentSkillID === otherSkillID;
-        }
-        if ((currentSkillID && currentSkillID > 0) || (otherSkillID && otherSkillID > 0)) {
-          return false;
-        }
-        if ((!currentSkillID || currentSkillID === 0) && (!otherSkillID || otherSkillID === 0)) {
-          return currentSkillName && otherSkillName && 
-                 currentSkillName.toLowerCase().trim() === otherSkillName.toLowerCase().trim();
-        }
-        
-        return false;
+        const otherSkillID = getSkillId(otherSkill);
+        const otherSkillName = getSkillName(otherSkill);
+        if (currentSkillID && currentSkillID > 0 && otherSkillID && otherSkillID > 0) return currentSkillID === otherSkillID;
+        if ((currentSkillID && currentSkillID > 0) || (otherSkillID && otherSkillID > 0)) return false;
+        return currentSkillName && otherSkillName && currentSkillName === otherSkillName;
       });
-      
-      skill.isDuplicate = isDuplicate;
+      const crossListDup = (currentSkillID && requiredIds.has(currentSkillID)) ||
+        (currentSkillName && requiredNames.has(currentSkillName));
+      skill.isDuplicate = withinListDup || crossListDup;
     });
   }
   onLocationChange($event: any) {
