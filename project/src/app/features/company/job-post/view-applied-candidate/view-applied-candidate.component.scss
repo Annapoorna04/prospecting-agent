@@ -1213,6 +1213,178 @@
   margin: 18px 0px;
 }
 
+// Push to Next Round Dialog Styles
+::ng-deep .push-next-round-dialog {
+  .p-dialog {
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .p-dialog-header {
+    padding: 24px 24px 16px 24px;
+    border-bottom: none;
+
+    .p-dialog-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2c3e50;
+    }
+  }
+
+  .p-dialog-content {
+    padding: 24px;
+  }
+}
+
+.push-next-round-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .push-next-round-heading {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0 0 8px 0;
+  }
+
+  .candidate-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      line-height: 1.5;
+
+      .info-label {
+        font-weight: 400;
+        color: #2c3e50;
+        flex-shrink: 0;
+      }
+
+      .info-value {
+        font-weight: 400;
+        color: #2c3e50;
+        text-align: right;
+        word-break: break-word;
+      }
+    }
+  }
+
+  .reason-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .reason-heading {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2c3e50;
+      margin: 0;
+    }
+
+    .reason-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+
+      &:focus {
+        outline: none;
+        border-color: #22BD52;
+      }
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+  }
+
+  .action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 8px;
+
+    .cancel-btn-custom {
+      background: white !important;
+      color: #ef4444 !important;
+      border: 1px solid #ef4444 !important;
+      border-radius: 8px !important;
+      padding: 10px 24px !important;
+      font-weight: 500 !important;
+      font-size: 14px !important;
+      transition: all 0.2s !important;
+
+      &:hover {
+        background: #fef2f2 !important;
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+      }
+    }
+
+    .update-btn-custom {
+      background: #22BD52 !important;
+      color: white !important;
+      border: 1px solid #22BD52 !important;
+      border-radius: 8px !important;
+      padding: 10px 24px !important;
+      font-weight: 500 !important;
+      font-size: 14px !important;
+      transition: all 0.2s !important;
+
+      &:hover {
+        background: #1da946 !important;
+        border-color: #1da946 !important;
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.2) !important;
+      }
+    }
+  }
+}
+
+// Responsive adjustments for the dialog
+@media screen and (max-width: 768px) {
+  ::ng-deep .push-next-round-dialog {
+    .p-dialog {
+      width: 90vw !important;
+    }
+  }
+
+  .push-next-round-body {
+    .candidate-info-section .info-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+
+      .info-value {
+        text-align: left;
+      }
+    }
+
+    .action-buttons {
+      flex-direction: column-reverse;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+}
+
 ::ng-deep .applied-dropdown .p-dropdown,
 .p-inputnumber-input {
   border: 1px solid #22BD52 !important;
