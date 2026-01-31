@@ -626,11 +626,11 @@
                                         <hb-skill-dropdown [selectedOption]="skill_ctrl.skill.value"
                                             [placeholder]="'Select Skill'" [allowAddNew]="true"
                                             [createdBy]="loginData?.email || ''"
-                                            [error]="isSkillDuplicate('required', i)"
+                                            [error]="getDuplicateSkillError('required', i)"
                                             (selectionChange)="onRequiredSkillChange($event, i)">
                                         </hb-skill-dropdown>
-                                        <div *ngIf="isSkillDuplicate('required', i)" class="error-message">
-                                            This skill is already added.
+                                        <div *ngIf="getDuplicateSkillError('required', i)" class="error-message">
+                                            {{ getDuplicateSkillMessage('required', i) }}
                                         </div>
                                     </div>
                                     <div class="experience-column">
@@ -687,11 +687,11 @@
                                         <hb-skill-dropdown [selectedOption]="skill_ctrl.skill.value"
                                             [placeholder]="'Select Skill'" [allowAddNew]="true"
                                             [createdBy]="loginData?.email || ''"
-                                            [error]="isSkillDuplicate('desired', i)"
+                                            [error]="getDuplicateSkillError('desired', i)"
                                             (selectionChange)="onDesiredSkillChange($event, i)">
                                         </hb-skill-dropdown>
-                                        <div *ngIf="isSkillDuplicate('desired', i)" class="error-message">
-                                            This skill is already added.
+                                        <div *ngIf="getDuplicateSkillError('desired', i)" class="error-message">
+                                            {{ getDuplicateSkillMessage('desired', i) }}
                                         </div>
                                     </div>
                                     <div class="experience-column">

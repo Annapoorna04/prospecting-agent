@@ -2852,6 +2852,17 @@ export class EditJobsComponent implements OnInit {
       }
       case EditJobModalTypes.JobPostSkill: {
         if (isRequiredSkill) {
+          const requiredInDesired = this.requiredSkills.some((skillCtrl: any, idx: number) =>
+            skillCtrl.skill.value && this.isSkillInOtherList('required', idx)
+          );
+          if (requiredInDesired) {
+            this.toastService.add({
+              summary: 'Required skills',
+              severity: 'error',
+              detail: 'Skill already added.',
+            });
+            return;
+          }
           this.requiredSkills.forEach((skillCtrl: any, index: number) => {
             if (skillCtrl.skill.value) {
               const skillData = {
@@ -2900,6 +2911,17 @@ export class EditJobsComponent implements OnInit {
           });
           this.refreshInterviewRoundExperiences();
         } else {
+          const desiredInRequired = this.desiredSkills.some((skillCtrl: any, idx: number) =>
+            skillCtrl.skill.value && this.isSkillInOtherList('desired', idx)
+          );
+          if (desiredInRequired) {
+            this.toastService.add({
+              summary: 'Desired skills',
+              severity: 'error',
+              detail: 'Skill already added.',
+            });
+            return;
+          }
           this.desiredSkills.forEach((skillCtrl: any, index: number) => {
             if (skillCtrl.skill.value) {
               const skillData = {
@@ -3572,6 +3594,7 @@ export class EditJobsComponent implements OnInit {
         experienceMonths: new FormControl(0, [])
       } ];
     }
+    this.updateDuplicateErrorStates('required');
   }
   openDesiredSkillsModal() {
     this.showSkillsModal = false;
@@ -3585,6 +3608,7 @@ export class EditJobsComponent implements OnInit {
         experienceMonths: new FormControl(0, [])
       } ];
     }
+    this.updateDuplicateErrorStates('desired');
   }
   addRequiredSkill() {
     const newSkill = {
@@ -4325,6 +4349,9 @@ export class EditJobsComponent implements OnInit {
     if (this.hasDuplicateSkills('required')) {
       return true;
     }
+    if (this.requiredSkills.some((_, idx) => this.isSkillInOtherList('required', idx))) {
+      return true;
+    }
     return false;
   }
   isDesiredSkillsValid() {
@@ -4340,6 +4367,9 @@ export class EditJobsComponent implements OnInit {
       }
     }
     if (this.hasDuplicateSkills('desired')) {
+      return true;
+    }
+    if (this.desiredSkills.some((_, idx) => this.isSkillInOtherList('desired', idx))) {
       return true;
     }
     return false;
@@ -4384,6 +4414,21 @@ export class EditJobsComponent implements OnInit {
     const isDuplicate = duplicateIndices.length > 1 && index === duplicateIndices[ duplicateIndices.length - 1 ];
     return isDuplicate;
   }
+  isSkillInOtherList(skillType: 'required' | 'desired', index: number): boolean {
+    const skills = skillType === 'required' ? this.requiredSkills : this.desiredSkills;
+    const currentSkill = skills[ index ]?.skill.value;
+    if (!currentSkill) return false;
+    const currentId = currentSkill.skillID;
+    const currentName = (currentSkill.skillName || currentSkill.label || '').toString().trim().toLowerCase();
+    if (!currentId && !currentName) return false;
+    const otherList = skillType === 'required' ? this.desiredListSKills : this.requiredListSkills;
+    return otherList.some((item: any) => {
+      const matchId = currentId && item.skillID && (item.skillID === currentId);
+      const matchName = currentName && item.skillName &&
+        (item.skillName || '').toString().trim().toLowerCase() === currentName;
+      return !!(matchId || matchName);
+    });
+  }
   clearDuplicateErrors(skillType: 'required' | 'desired', index: number) {
     const key = `${skillType}_${index}`;
     this.duplicateSkillErrors[ key ] = false;
@@ -4422,10 +4467,19 @@ export class EditJobsComponent implements OnInit {
     });
     skills.forEach((skillCtrl, index) => {
       const key = `${skillType}_${index}`;
+      const inOtherList = this.isSkillInOtherList(skillType, index);
       const isDuplicate = this.isSkillDuplicate(skillType, index);
-      this.duplicateSkillErrors[ key ] = isDuplicate;
-      this.duplicateSkillMessages[ key ] = isDuplicate ? 'This skill is already added. Please select a different skill.' : '';
+      this.duplicateSkillErrors[ key ] = inOtherList || isDuplicate;
+      this.duplicateSkillMessages[ key ] = inOtherList
+        ? 'Skill already added.'
+        : (isDuplicate ? 'This skill is already added. Please select a different skill.' : '');
     });
+  }
+  getDuplicateSkillError(skillType: 'required' | 'desired', index: number): boolean {
+    return !!this.duplicateSkillErrors[ `${skillType}_${index}` ];
+  }
+  getDuplicateSkillMessage(skillType: 'required' | 'desired', index: number): string {
+    return this.duplicateSkillMessages[ `${skillType}_${index}` ] || '';
   }
   isLocationValid() {
     if (

@@ -612,13 +612,14 @@
                     [selectedOption]="keySkillsFormArray.controls[pointIndex].get('skillID')?.value"
                     [skillName]="keySkillsFormArray.controls[pointIndex].get('skillName')?.value || ''"
                     [placeholder]="'Skill'" [allowAddNew]="true" [createdBy]="loginData?.email || ''"
-                    [error]="!!(keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched)"
+                    [error]="!!(keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched) || isSkillDuplicateInModal(pointIndex)"
                     (selectionChange)="onSkillChangeInModal($event, pointIndex)">
                   </hb-skill-dropdown>
                   <ng-container>
                     <small class="block text-danger"
                       *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">Please
                       select skill.</small>
+                    <small class="block text-danger" *ngIf="isSkillDuplicateInModal(pointIndex)">Skill already added.</small>
                   </ng-container>
                 </div>
 
@@ -1445,7 +1446,7 @@
         </button>
         <button pButton type="submit" class="update-button" [disabled]="
                 modalType == 'skills'
-                  ? keySkillsFormGroup.invalid
+                  ? (keySkillsFormGroup.invalid || hasAnyDuplicateSkillInModal())
                   : modalType == 'Employment'
                   ? experienceFormGroup.invalid
                   : modalType == 'Education Qualification'

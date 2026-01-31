@@ -351,7 +351,7 @@
                         <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
                       </button>
                     </div>
-                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already selected</div>
+                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already added.</div>
                     <div *ngIf="hasSkillFieldError('required', 'skill', i)" class="error-message">
                       {{ getSkillFieldErrorMessage('required', 'skill', i) }}
                     </div>
@@ -401,7 +401,7 @@
                         <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
                       </button>
                     </div>
-                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already selected</div>
+                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already added.</div>
                     <div *ngIf="hasSkillFieldError('desired', 'skill', i)" class="error-message">
                       {{ getSkillFieldErrorMessage('desired', 'skill', i) }}
                     </div>
