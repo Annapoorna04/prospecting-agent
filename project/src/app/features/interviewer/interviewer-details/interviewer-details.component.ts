@@ -713,11 +713,41 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     });
   }
   addEducationalQualification() {
+    const existingEducations = this.EducationalQualificationArray?.controls || [];
+    if (existingEducations.length > 0) {
+      const hasFilledEducation = existingEducations.some((eduControl: AbstractControl) => {
+        const school = eduControl.get('school')?.value;
+        const degreeID = eduControl.get('degreeID')?.value;
+        return (school && school.trim() !== '') || (degreeID !== null && degreeID !== undefined && degreeID !== '');
+      });
+      
+      if (!hasFilledEducation) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Education Required',
+          detail: 'Please fill in at least one education entry (Institute or Degree) before adding another.',
+          life: 3000
+        });
+        return;
+      }
+    }
+    
     const eduGroup = this.createEducationalQualificationArray();
     this.EducationalQualificationArray.push(eduGroup);
   }
   removEducationalQualificationData(index: number) {
     this.EducationalQualificationArray.removeAt(index);
+  }
+  canAddMoreEducation(): boolean {
+    const existingEducations = this.EducationalQualificationArray?.controls || [];
+    if (existingEducations.length === 0) {
+      return true;
+    }
+    return existingEducations.some((eduControl: AbstractControl) => {
+      const school = eduControl.get('school')?.value;
+      const degreeID = eduControl.get('degreeID')?.value;
+      return (school && school.trim() !== '') || (degreeID !== null && degreeID !== undefined && degreeID !== '');
+    });
   }
   createKeySkillFormArray() {
     return new FormGroup({
@@ -2930,6 +2960,47 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.userSkills[ i ].months?.value
     );
     this.syncUserSkillsToFormArray();
+  }
+  onSkillYearsInput(event: any, i: number) {
+    let value = event.target.value.replace(/[^0-9]/g, '');
+    if (value.length > 2) value = value.slice(0, 2);
+    let num = parseInt(value, 10);
+    if (isNaN(num)) {
+      num = 0;
+    } else if (num > 99) {
+      num = 99;
+    }
+    event.target.value = num === 0 ? '' : num;
+    const numValue = num === 0 ? null : num;
+    this.userSkills[ i ].years = numValue !== null ? { label: numValue.toString(), value: numValue } : null;
+    this.userSkills[ i ].yearsOfExperience = this.calculateYearsOfExpInMonths(
+      this.userSkills[ i ].years?.value ?? 0,
+      this.userSkills[ i ].months?.value ?? 0
+    );
+    this.syncUserSkillsToFormArray();
+  }
+  onSkillMonthsInput(event: any, i: number) {
+    let value = event.target.value.replace(/[^0-9]/g, '');
+    if (value.length > 2) value = value.slice(0, 2);
+    let num = parseInt(value, 10);
+    if (isNaN(num)) {
+      num = 0;
+    } else if (num > 11) {
+      num = 11;
+    }
+    event.target.value = num === 0 ? '' : num;
+    const numValue = num === 0 ? null : num;
+    this.userSkills[ i ].months = numValue !== null ? { label: numValue.toString(), value: numValue } : null;
+    this.userSkills[ i ].yearsOfExperience = this.calculateYearsOfExpInMonths(
+      this.userSkills[ i ].years?.value ?? 0,
+      this.userSkills[ i ].months?.value ?? 0
+    );
+    this.syncUserSkillsToFormArray();
+  }
+  limitDigits(event: any, maxLength: number) {
+    if (event.target.value.length > maxLength) {
+      event.target.value = event.target.value.slice(0, maxLength);
+    }
   }
   calculateYearsOfExpInMonths(years: number = 0, months: number = 0): number {
     return (years * 12) + months;

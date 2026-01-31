@@ -236,6 +236,7 @@ export class CandidateDetailsComponent implements OnInit {
   private isRestoringFormData: boolean = false;
   private isManuallySettingSection: boolean = false;
   private phonePickerFixed: boolean = false;
+  private inferredStateIDFromCity: number | null = null;
   constructor(private userService: UserService,
     private commonService: CommonService,
     private candidateservice: CandidateSharedService,
@@ -867,6 +868,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.changedCountryCode = '';
     this.isPhoneCanada = false;
     this.phonePickerFixed = false;
+    this.inferredStateIDFromCity = null;
     if (this.candidateFormGroup) {
       this.candidateFormGroup.get('phoneNumber')?.setValue('');
       this.candidateFormGroup.get('stateID')?.setValue('');
@@ -1841,13 +1843,50 @@ export class CandidateDetailsComponent implements OnInit {
       this.cities = [];
       this.cityOptions = [];
       this.selectedCity = null;
+      this.inferredStateIDFromCity = null;
       return;
     }
     if (stateId) {
+      const previousStateID = this.candidateFormGroup.get('stateID')?.value;
+      const currentCityID = this.candidateFormGroup.get('cityID')?.value;
+      
+      // Check if state is changing
+      const isStateChanging = previousStateID !== stateId;
+      
+      // If state is changing, clear city unless new state matches inferred state
+      if (isStateChanging) {
+        const shouldRetainCity = this.inferredStateIDFromCity !== null && 
+                                  Number(stateId) === Number(this.inferredStateIDFromCity);
+        
+        if (!shouldRetainCity) {
+          // Clear city when state changes to a different state
+          this.candidateFormGroup.get('cityID')?.setValue(null);
+          this.selectedCity = null;
+        }
+      }
+      
       this.candidateFormGroup.get('stateID')?.setValue(stateId);
       this.candidateFormGroup.get('stateID')?.markAsTouched();
       this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
+      
+      // Populate cities for the selected state
       this.setCities(stateId);
+      
+      // If new state matches inferred state and city should be retained, validate city
+      if (this.inferredStateIDFromCity !== null && 
+          Number(stateId) === Number(this.inferredStateIDFromCity) && 
+          currentCityID) {
+        // Verify city is still valid for the new state
+        setTimeout(() => {
+          const citiesForState = this.masterData?.cities?.filter((c: any) => c.stateID === Number(stateId)) || [];
+          const isCityValid = citiesForState.some((c: any) => c.cityID === currentCityID);
+          if (!isCityValid) {
+            this.candidateFormGroup.get('cityID')?.setValue(null);
+            this.selectedCity = null;
+          }
+        }, 100);
+      }
+      
       setTimeout(() => {
         this.setCities(stateId);
       }, 500);
@@ -2274,6 +2313,9 @@ export class CandidateDetailsComponent implements OnInit {
     const countryID = country?.countryID ?? null;
     if (countryID) {
       this.selectedCountryID = countryID;
+      this.candidateFormGroup.get('countryID')?.setValue(countryID);
+      // Always populate state options when country is set, even if state is not parsed
+      this.setStates(countryID);
     }
     if (!this.candidateFormGroup.get('firstName')?.value) {
       this.candidateFormGroup.get('firstName')?.setValue(basic.firstName ?? '');
@@ -2284,10 +2326,6 @@ export class CandidateDetailsComponent implements OnInit {
     if (!this.candidateFormGroup.get('email')?.value) {
       this.candidateFormGroup.get('email')?.setValue(basic.email ?? '');
     }
-    if (countryID) {
-      this.candidateFormGroup.get('countryID')?.setValue(countryID);
-      this.setStates(countryID);
-    }
     if (basic.Mobile) {
       const phoneNumber = basic.Mobile;
       this.isParsedResumeFlow = true;
@@ -2295,7 +2333,11 @@ export class CandidateDetailsComponent implements OnInit {
       if (phoneData) {
         const validatedData = this.validateNumberAgainstCountries(phoneData.number);
         if (validatedData) {
-          this.candidateFormGroup.get('phoneNumber')?.setValue(validatedData.number);
+          const phoneControl = this.candidateFormGroup.get('phoneNumber');
+          if (phoneControl) {
+            phoneControl.setValue(validatedData.number);
+            phoneControl.updateValueAndValidity();
+          }
           this.changedCountryCode = validatedData.countryCode;
           if (this.masterData?.countries) {
             let country;
@@ -2333,25 +2375,40 @@ export class CandidateDetailsComponent implements OnInit {
         if (numberOnly.length >= 10) {
           const validatedPhoneData = this.validateNumberAgainstCountries(numberOnly);
           if (validatedPhoneData) {
-            this.candidateFormGroup.get('phoneNumber')?.setValue(validatedPhoneData.number);
+            const phoneControl = this.candidateFormGroup.get('phoneNumber');
+            if (phoneControl) {
+              phoneControl.setValue(validatedPhoneData.number);
+              phoneControl.updateValueAndValidity();
+            }
             this.changedCountryCode = validatedPhoneData.countryCode;
             this.defaultPhoneCountryCode = validatedPhoneData.countryCode;
             this.updatePhonePickerWithCountryCode(validatedPhoneData.countryCode, validatedPhoneData.number, validatedPhoneData.preferredCountry);
           } else {
             const originalPhoneData = this.parsePhoneNumber(phoneNumber);
+            const phoneControl = this.candidateFormGroup.get('phoneNumber');
             if (originalPhoneData) {
-              this.candidateFormGroup.get('phoneNumber')?.setValue(originalPhoneData.number);
+              if (phoneControl) {
+                phoneControl.setValue(originalPhoneData.number);
+                phoneControl.updateValueAndValidity();
+              }
               this.changedCountryCode = originalPhoneData.countryCode;
               this.updatePhonePickerWithCountryCode(originalPhoneData.countryCode, originalPhoneData.number);
             } else {
-              this.candidateFormGroup.get('phoneNumber')?.setValue(numberOnly);
+              if (phoneControl) {
+                phoneControl.setValue(numberOnly);
+                phoneControl.updateValueAndValidity();
+              }
               setTimeout(() => {
                 this.isParsedResumeFlow = false;
               }, 300);
             }
           }
         } else {
-          this.candidateFormGroup.get('phoneNumber')?.setValue(numberOnly);
+          const phoneControl = this.candidateFormGroup.get('phoneNumber');
+          if (phoneControl) {
+            phoneControl.setValue(numberOnly);
+            phoneControl.updateValueAndValidity();
+          }
           setTimeout(() => {
             this.isParsedResumeFlow = false;
           }, 300);
@@ -2360,7 +2417,11 @@ export class CandidateDetailsComponent implements OnInit {
     } else if (basic.phoneNumber) {
       const phoneData = this.parsePhoneNumber(String(basic.phoneNumber));
       if (phoneData) {
-        this.candidateFormGroup.get('phoneNumber')?.setValue(phoneData.number);
+        const phoneControl = this.candidateFormGroup.get('phoneNumber');
+        if (phoneControl) {
+          phoneControl.setValue(phoneData.number);
+          phoneControl.updateValueAndValidity();
+        }
         this.defaultPhoneCountryCode = phoneData.countryCode;
         if (phoneData.countryCode === '+1') {
           const validatedData = this.validateNumberAgainstCountries(phoneData.number);
@@ -2375,7 +2436,11 @@ export class CandidateDetailsComponent implements OnInit {
           }
         }
       } else {
-        this.candidateFormGroup.get('phoneNumber')?.setValue(String(basic.phoneNumber));
+        const phoneControl = this.candidateFormGroup.get('phoneNumber');
+        if (phoneControl) {
+          phoneControl.setValue(String(basic.phoneNumber));
+          phoneControl.updateValueAndValidity();
+        }
       }
     }
     let stateID: any;
@@ -2419,7 +2484,11 @@ export class CandidateDetailsComponent implements OnInit {
         );
       if (matchedCity) {
         cityID = matchedCity.cityID;
-        stateID = matchedCity.stateID;
+        const inferredState = matchedCity.stateID;
+        if (!parsedStateName && inferredState) {
+          this.inferredStateIDFromCity = inferredState;
+        }
+        stateID = inferredState;
       }
     }
     if (!stateID && parsedStateName && availableStates.length) {
@@ -2448,6 +2517,7 @@ export class CandidateDetailsComponent implements OnInit {
         );
       if (matchedState) {
         stateID = matchedState.stateID;
+        this.inferredStateIDFromCity = null;
       }
     }
     if (!cityID && parsedCityName && stateID && availableCities.length) {
@@ -2493,36 +2563,45 @@ export class CandidateDetailsComponent implements OnInit {
     });
     const stateControl = this.candidateFormGroup.get('stateID');
     const cityControl = this.candidateFormGroup.get('cityID');
+    
+    if (cityID && !stateID && this.inferredStateIDFromCity) {
+      stateID = this.inferredStateIDFromCity;
+    }
+    
     if (stateControl) {
       if (stateID) {
         stateControl.setValue(stateID);
+        stateControl.markAsTouched();
         this.setCities(stateID);
       } else {
-        stateControl.setValue('');
-        cityControl?.setValue('');
+        if (!cityID) {
+          stateControl.setValue('');
+          cityControl?.setValue('');
+        }
+        if (countryID && (!this.stateOptions || this.stateOptions.length === 0)) {
+          this.setStates(countryID);
+        }
       }
+      stateControl.updateValueAndValidity();
     }
     if (cityControl) {
       if (cityID) {
         cityControl.setValue(cityID);
+        cityControl.markAsTouched();
       } else {
         cityControl.setValue('');
+        const currentStateID = this.candidateFormGroup.get('stateID')?.value;
+        if (currentStateID && (!this.cityOptions || this.cityOptions.length === 0)) {
+          this.setCities(currentStateID);
+        }
       }
+      cityControl.updateValueAndValidity();
     }
     this.selectedCountryID = countryID;
-    if (stateID) {
-      this.candidateFormGroup.get('stateID')?.markAsTouched();
-      this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
-    } else {
-      this.candidateFormGroup.get('stateID')?.markAsUntouched();
-    }
-    if (cityID) {
-      this.candidateFormGroup.get('cityID')?.markAsTouched();
-      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
-    } else {
-      this.candidateFormGroup.get('cityID')?.markAsUntouched();
-    }
+    
     this.candidateFormGroup.updateValueAndValidity();
+    
+    this.cd.detectChanges();
     setTimeout(() => {
       this.cd.detectChanges();
     }, 0);
@@ -2578,6 +2657,26 @@ export class CandidateDetailsComponent implements OnInit {
       const eduFormArray = this.fb.array(eduArray.map((e: any) => this.fb.group(e)));
       this.educationalQualificationFormGroup.setControl('educationalArrayData', eduFormArray);
     }
+    
+    setTimeout(() => {
+      const currentCountryID = this.candidateFormGroup.get('countryID')?.value;
+      const currentStateID = this.candidateFormGroup.get('stateID')?.value;
+      
+      if (currentCountryID && (!this.stateOptions || this.stateOptions.length === 0)) {
+        this.setStates(currentCountryID);
+      }
+      
+      if (currentStateID && (!this.cityOptions || this.cityOptions.length === 0)) {
+        this.setCities(currentStateID);
+      }
+      
+      this.candidateFormGroup.updateValueAndValidity();
+      this.candidateFormGroup.get('phoneNumber')?.updateValueAndValidity();
+      this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
+      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
+      this.candidateFormGroup.get('countryID')?.updateValueAndValidity();
+      this.cd.detectChanges();
+    }, 100);
   }
   setPageTwoValuesFromParser(parsedResume: any) {
     const experienceData: any[] = this.parserDetails?.experience || [];
@@ -2868,6 +2967,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.changedCountryCode = '';
       this.isPhoneCanada = false;
       this.phonePickerFixed = false;
+      this.inferredStateIDFromCity = null;
       if (this.candidateFormGroup) {
         this.candidateFormGroup.get('phoneNumber')?.setValue('');
         this.candidateFormGroup.get('stateID')?.setValue('');

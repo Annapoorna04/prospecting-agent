@@ -240,7 +240,9 @@
             <div class="experience-divider" *ngIf="i < EducationalQualificationFormGroups.length - 1"></div>
           </div>
           <div class="form-group full-width text-center mt-3">
-            <button type="button" class="btn btn-outline-success add-more-btn" (click)="addEducationalQualification()">+
+            <button type="button" class="btn btn-outline-success add-more-btn" 
+              (click)="addEducationalQualification()"
+              [disabled]="!canAddMoreEducation()">+
               Add More</button>
           </div>
         </div>
@@ -362,14 +364,18 @@
             </hb-skill-dropdown>
           </div>
           <div class="col-md-3">
-            <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions" [selectedOption]="skill.years"
-              [searchable]="true" [placeholder]="'Years'" (selectionChange)="onYearsChange($event, i)">
-            </app-custom-dropdown>
+            <input type="number" class="exp-dropdown" min="0" max="99" maxlength="2" 
+              [value]="skill.years?.value ?? skill.years ?? ''"
+              style="flex:1; height:34px;" 
+              (input)="onSkillYearsInput($event, i); limitDigits($event, 2)" 
+              placeholder="Years" />
           </div>
           <div class="col-md-3">
-            <app-custom-dropdown class="exp-dropdown" [options]="monthOptions" [selectedOption]="skill.months"
-              [searchable]="true" [placeholder]="'Months'" (selectionChange)="onMonthsChange($event, i)">
-            </app-custom-dropdown>
+            <input type="number" class="exp-dropdown" min="0" max="11" maxlength="2" 
+              [value]="skill.months?.value ?? skill.months ?? ''"
+              style="flex:1; height:34px;" 
+              (input)="onSkillMonthsInput($event, i); limitDigits($event, 2)" 
+              placeholder="Months" />
           </div>
           <div class="col-md-2">
             <label class="primary-checkbox">
