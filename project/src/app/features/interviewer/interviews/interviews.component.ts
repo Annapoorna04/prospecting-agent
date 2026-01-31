@@ -562,18 +562,16 @@ export class InterviewsInterviewerComponent implements OnInit, OnChanges {
     }
     return false
   }
-  RoundChecked(e: any, data: any) {
-    let temp: any = this.filterForm.value.interviewRound
-    if (e.target.checked) {
-      temp.push(data.interviewRound)
-      this.filterForm.get('interviewRound')?.setValue(temp)
+  RoundChecked(_: any, data: any): void {
+    let temp: any = this.filterForm.value.interviewRound || [];
+    const index = temp.findIndex((element: any) => element === data.interviewRound);
+    if (index === -1) {
+      temp.push(data.interviewRound);
+    } else {
+      temp.splice(index, 1);
     }
-    else {
-      let ind = 0
-      ind = temp.findIndex((element: any) => element === data.interviewRound)
-      temp.splice(ind, 1)
-      this.filterForm.get('interviewRound')?.setValue(temp)
-    }
+    this.filterForm.get('interviewRound')?.setValue([ ...temp ]);
+    this.onApplyFilterClick();
   }
   searchRound(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
@@ -610,18 +608,16 @@ export class InterviewsInterviewerComponent implements OnInit, OnChanges {
     }
     return false
   }
-  TypeClicked(e: any, data: any) {
-    let temp: any = this.filterForm.value.interviewType
-    if (e.target.checked) {
-      temp.push(data.interviewTypeID)
-      this.filterForm.get('interviewType')?.setValue(temp)
+  TypeClicked(_: any, data: any): void {
+    let temp: any = this.filterForm.value.interviewType || [];
+    const index = temp.findIndex((element: any) => element === data.interviewTypeID);
+    if (index === -1) {
+      temp.push(data.interviewTypeID);
+    } else {
+      temp.splice(index, 1);
     }
-    else {
-      let ind = 0
-      ind = temp.findIndex((element: any) => element === data.interviewTypeID)
-      temp.splice(ind, 1)
-      this.filterForm.get('interviewType')?.setValue(temp)
-    }
+    this.filterForm.get('interviewType')?.setValue([ ...temp ]);
+    this.onApplyFilterClick();
   }
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))

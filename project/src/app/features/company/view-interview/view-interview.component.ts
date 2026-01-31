@@ -619,6 +619,14 @@ export class ViewInterviewComponent implements AfterViewInit {
   onVideoBack() {
     this.videoLink.set('');
   }
+  cyclePlaybackSpeed(): void {
+    const currentIndex = this.playbackSpeeds.indexOf(this.playbackRate);
+    const nextIndex = currentIndex < 0 || currentIndex >= this.playbackSpeeds.length - 1
+      ? 0
+      : currentIndex + 1;
+    this.playbackRate = this.playbackSpeeds[nextIndex];
+    this.setPlaybackRate();
+  }
   onPlaybackRateChange(value: any): void {
     if (value === 'custom') {
       this.showCustomSpeedInput = true;
@@ -643,8 +651,8 @@ export class ViewInterviewComponent implements AfterViewInit {
     const video = this.interviewVideo?.nativeElement;
     if (video && isFinite(video.duration)) {
       this.videoDuration = video.duration;
-    } else {
     }
+    this.setPlaybackRate();
   }
   onTimeUpdate(): void {
     const video = this.interviewVideo?.nativeElement;

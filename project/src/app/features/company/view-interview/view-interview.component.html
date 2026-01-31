@@ -731,9 +731,11 @@
             </video>
 
             <!-- Custom Speed Control -->
-            <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" class="custom-speed-control">
+            <button type="button" *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" class="custom-speed-control"
+              (click)="cyclePlaybackSpeed(); $event.stopPropagation()" title="Click to change playback speed"
+              [attr.aria-label]="'Playback speed ' + playbackRate + 'x. Click to change.'">
               <span class="speed-text">{{ playbackRate }}x</span>
-            </div>
+            </button>
 
             <!-- Video Control Overlays -->
             <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink() && isVideoPaused"
