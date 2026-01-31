@@ -72,7 +72,7 @@ export class IdVerificationComponent implements OnInit {
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.loginData = userDetailObject;
     if (this.loginData?.userType[0] === 'CANDIDATE') {
-      this.router.navigate(['/jobseeker/candidate-dashboard'])
+      this.router.navigate(['/jobseeker/view-profile'])
     } else {
       this.router.navigate(['/interviewer/dashboard'])
     }
