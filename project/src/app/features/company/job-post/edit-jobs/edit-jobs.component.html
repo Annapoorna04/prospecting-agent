@@ -315,7 +315,7 @@
                                         [selectedOption]="jobPostFormGroup.controls.status.value"
                                         [placeholder]="'Select Status'" [optionLabel]="'name'" [optionValue]="'code'"
                                         [ngClass]="{'error-border': validationErrors['status']}"
-                                        (selectionChange)="jobPostFormGroup.controls.status.setValue($event); clearFieldError('status')">
+                                        (selectionChange)="jobPostFormGroup.controls.status.setValue($event?.code ?? $event); clearFieldError('status')">
                                     </app-custom-dropdown>
                                     <div *ngIf="validationErrors['status']" class="error-message">
                                         {{ fieldErrorMessages['status'] }}
@@ -328,6 +328,7 @@
                                 <textarea class="form-control job-description-textarea" [(ngModel)]="quillValue"
                                     placeholder="Enter job description" rows="6"
                                     [ngClass]="{'error-border': validationErrors['jobDescription']}"
+                                    (ngModelChange)="jobPostFormGroup.patchValue({ jobDescription: $event })"
                                     (input)="clearFieldError('jobDescription')"></textarea>
                                 <div *ngIf="validationErrors['jobDescription']" class="error-message">
                                     {{ fieldErrorMessages['jobDescription'] }}
@@ -337,7 +338,7 @@
                         <ng-template pTemplate="footer">
                             <div class="d-flex gap-2" style="justify-content: space-between;">
                                 <button (click)="showHeaderModal = false;" class="btn btn-outline">Cancel</button>
-                                <button class="btn btn-success" type="submit"
+                                <button class="btn btn-success" type="button"
                                     (click)="onSave(editSections.JobPostHeader,true)"
                                     [disabled]="isDetailValid() || checkHeaderUpdating()">Save Changes</button>
                             </div>
@@ -777,7 +778,8 @@
             <ng-template pTemplate="footer">
                 <div class="d-flex gap-2" style="justify-content: space-between;">
                     <button type="button" class="btn btn-outline" (click)="deleteJobModal = false;">Cancel</button>
-                    <button type="button" class="btn btn-success" (click)="onJobPostDelete(selectedCategoryToBeDeleted,selectedDataToBeDeleted)">Delete</button>
+                    <button type="button" class="btn btn-success"
+                        (click)="onJobPostDelete(selectedCategoryToBeDeleted,selectedDataToBeDeleted)">Delete</button>
                 </div>
             </ng-template>
         </p-dialog>
@@ -1047,11 +1049,13 @@
                                     *ngFor="let data of interviewRoundFromArray.controls; let pointIndex = index">
                                     <tr [formGroupName]="pointIndex">
                                         <td style="padding: 10px;">
-                                            <ng-container *ngIf="interviewRoundFromArray.value[pointIndex].skillName; else skillNameFromPipe">
+                                            <ng-container
+                                                *ngIf="interviewRoundFromArray.value[pointIndex].skillName; else skillNameFromPipe">
                                                 {{interviewRoundFromArray.value[pointIndex].skillName}}
                                             </ng-container>
                                             <ng-template #skillNameFromPipe>
-                                                {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async}}
+                                                {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
+                                                'skillID' | async}}
                                             </ng-template>
                                         </td>
                                         <td style="padding: 10px;">
