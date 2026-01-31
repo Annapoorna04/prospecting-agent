@@ -32,9 +32,9 @@
                   <div class="timer-text">
                      <span class="timer-label">Total timer</span>
                      @if(!interviewStarted){
-                     <span class="timer-value">{{ getFormattedTime() }} Minutes</span>
+                     <span class="timer-value">{{ getFormattedTimeWithHours() }} Minutes</span>
                      }@else {
-                     <span class="timer-value" [ngClass]="{'red': timeLeft < 10 * 60}">{{ getFormattedTime() }}</span>
+                     <span class="timer-value" [ngClass]="{'red': timeLeft < 10 * 60}">{{ getFormattedTimeWithHours() }}</span>
                      }
                   </div>
                </div>
@@ -61,12 +61,6 @@
          <!-- Interview Modal Popup -->
          <div *ngIf="showInterviewModal" class="interview-modal-overlay">
             <div class="interview-modal">
-               <div class="interview-modal-header">
-                  <h3>eBot Interview</h3>
-                  <button class="close-btn" (click)="closeInterviewModal()" title="Close Interview">
-                     <span class="material-symbols-outlined">close</span>
-                  </button>
-               </div>
                <div class="interview-modal-content">
                   <!-- Modal Header with Timer -->
                   <div class="modal-interview-header">
@@ -94,10 +88,9 @@
                               <div class="timer-text">
                                  <span class="timer-label">Total timer</span>
                                  @if(!interviewStarted){
-                                 <span class="timer-value">{{ getFormattedTime() }} Minutes</span>
+                                 <span class="timer-value">{{ getFormattedTimeWithHours() }} Minutes</span>
                                  }@else {
-                                 <span class="timer-value" [ngClass]="{'red': timeLeft < 10 * 60}">{{ getFormattedTime()
-                                    }}</span>
+                                 <span class="timer-value" [ngClass]="{'red': timeLeft < 10 * 60}">{{ getFormattedTimeWithHours() }}</span>
                                  }
                               </div>
                            </div>
@@ -472,7 +465,7 @@
             have been submitted for review.</p>
 
          <div class="timer-expired-button-container">
-            <button pButton type="button" (click)="onTimeExpired()" class="timer-expired-button" label="Exit">
+            <button pButton type="button" (click)="onTimeUpDialogExit()" class="timer-expired-button" label="Exit">
             </button>
          </div>
       </div>
@@ -520,6 +513,17 @@
    </div>
 </p-dialog>
 
+<!-- Submitting interview overlay with spinner (until recording is fully submitted) -->
+@if(isSubmittingInterview) {
+<div class="submit-interview-overlay">
+   <div class="submit-interview-spinner-container">
+      <div class="submit-interview-spinner"></div>
+      <div class="submit-interview-text">Submitting interview...</div>
+      <div class="submit-interview-subtext">Please wait while your recording is being uploaded and submitted.</div>
+   </div>
+</div>
+}
+
 <!-- Fullscreen Exit Warning Dialog -->
 <p-dialog [(visible)]="showFullscreenWarning" header="Fullscreen Required" [style]="{ width: '35vw' }" [modal]="true"
    [closable]="false" [dismissableMask]="false" [contentStyle]="{'text-align': 'center'}">
@@ -535,6 +539,26 @@
       <div class="warning-actions">
          <button pButton type="button" label="Return to Fullscreen" class="return-fullscreen-btn"
             (click)="returnToFullscreen()">
+         </button>
+      </div>
+   </div>
+</p-dialog>
+
+<!-- Screen share stopped warning (when user clicks "Stop sharing" in browser bar) -->
+<p-dialog [(visible)]="showScreenShareStoppedWarning" header="Screen Sharing Stopped" [style]="{ width: '40vw' }"
+   [modal]="true" [closable]="false" [dismissableMask]="false" [contentStyle]="{'text-align': 'center'}">
+   <div class="fullscreen-warning-dialog">
+      <div class="warning-icon-container">
+         <span class="material-symbols-outlined warning-icon-large" style="color: #f59e0b;">warning</span>
+      </div>
+      <h3 class="warning-title">Screen Sharing Was Stopped</h3>
+      <p class="warning-message">
+         You clicked "Stop sharing". You must share your screen again to continue the interview.
+         Click the button below to start sharing again.
+      </p>
+      <div class="warning-actions">
+         <button pButton type="button" label="Start sharing again" class="return-fullscreen-btn"
+            (click)="onScreenShareStoppedWarningConfirm()">
          </button>
       </div>
    </div>

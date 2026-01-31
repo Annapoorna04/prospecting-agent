@@ -246,7 +246,8 @@ header {
 
 .interview-modal-content {
    flex: 1;
-   overflow: visible;
+   min-height: 0;
+   overflow: hidden;
    display: flex;
    flex-direction: column;
 
@@ -339,8 +340,79 @@ header {
 
    .main-body {
       flex: 1;
+      min-height: 0;
       display: flex;
-      overflow: visible;
+      gap: 24px;
+      padding: 0 1rem;
+      overflow: hidden;
+
+      .left-column {
+         width: 35%;
+         display: flex;
+         flex-direction: column;
+         min-height: 0;
+         gap: 16px;
+         overflow: hidden;
+
+         .video-container {
+            flex-shrink: 0;
+         }
+
+         .question-modules-wrapper {
+            flex: 1;
+            display: flex;
+            gap: 16px;
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+         }
+
+         .question-modules-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0px 2px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #F0F0F0;
+            overflow: hidden;
+
+            h5 {
+               flex-shrink: 0;
+            }
+
+            .question-modules {
+               min-height: 0;
+               flex: 1;
+               overflow-y: auto;
+               overflow-x: hidden;
+               -webkit-overflow-scrolling: touch;
+
+               &::-webkit-scrollbar {
+                  width: 6px;
+               }
+               &::-webkit-scrollbar-thumb {
+                  background: #c1c1c1;
+                  border-radius: 3px;
+               }
+               &::-webkit-scrollbar-track {
+                  background: #f0f0f0;
+                  border-radius: 3px;
+               }
+            }
+         }
+      }
+
+      .right-column {
+         flex: 1;
+         min-width: 0;
+         display: flex;
+         flex-direction: column;
+         min-height: 0;
+         overflow: hidden;
+      }
    }
 }
 
@@ -670,7 +742,7 @@ main {
          box-shadow: 0px 2px 12px rgba(0, 0, 0, 0.08);
          border: 1px solid #F0F0F0;
          transition: box-shadow 0.3s ease;
-         overflow-y: auto;
+         overflow: hidden;
 
          &.with-shadow {
             box-shadow: 0 2px 8px 4px rgba(34, 189, 82, 0.20) !important;
@@ -685,6 +757,14 @@ main {
             font-family: 'Poppins';
             padding-bottom: 8px;
             border-bottom: 1px solid #E5E7EB;
+            flex-shrink: 0;
+         }
+
+         .question-modules {
+            min-height: 0;
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
          }
       }
 
@@ -1000,11 +1080,14 @@ video {
 }
 
 .question-modules {
+   min-height: 0;
    overflow-y: auto;
+   overflow-x: hidden;
    display: grid;
    grid-template-columns: 1fr 1fr;
    gap: 12px;
    padding: 8px;
+   -webkit-overflow-scrolling: touch;
 
    .question-module {
       display: flex;
@@ -2056,6 +2139,48 @@ video {
          color: #6B7280;
          margin-top: 0.25rem;
       }
+   }
+}
+
+.submit-interview-overlay {
+   position: fixed;
+   top: 0;
+   left: 0;
+   width: 100vw;
+   height: 100vh;
+   background: rgba(255, 255, 255, 0.92);
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   z-index: 10001;
+
+   .submit-interview-spinner-container {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+   }
+
+   .submit-interview-spinner {
+      width: 56px;
+      height: 56px;
+      border: 4px solid #E5E7EB;
+      border-top: 4px solid #22BD52;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+   }
+
+   .submit-interview-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1F2937;
+   }
+
+   .submit-interview-subtext {
+      font-size: 14px;
+      color: #6B7280;
+      max-width: 320px;
    }
 }
 

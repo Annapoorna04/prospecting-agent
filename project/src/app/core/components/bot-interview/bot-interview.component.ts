@@ -84,6 +84,8 @@ export class BotInterviewComponent implements OnDestroy {
   private warningAutoHideTimer: any;
   interviewScheduleID: number = 0;
   showSubmitConfirmation: boolean = false;
+  isSubmittingInterview: boolean = false;
+  private submittingDueToTimerExpiry: boolean = false;
   private readonly DEBUG_MODE = false;
   isFacialTracking: boolean = false;
   candidateId: string = '';
@@ -97,6 +99,7 @@ export class BotInterviewComponent implements OnDestroy {
   isInFullscreenMode: boolean = false;
   showScreenPermissionModal: boolean = false;
   screenPermissionMessage: string = '';
+  showScreenShareStoppedWarning: boolean = false;
   showQuestionModuleTooltip: boolean = true;
   @HostListener('window:beforeunload', [ '$event' ])
   unloadNotification($event: any): void {
@@ -1227,23 +1230,55 @@ export class BotInterviewComponent implements OnDestroy {
   }
   confirmSubmit() {
     this.showSubmitConfirmation = false;
+    this.isSubmittingInterview = true;
+    this.cdr.detectChanges();
     this.submitInterviewAndStopRecording();
   }
   cancelSubmit() {
     this.showSubmitConfirmation = false;
   }
   async submitInterviewAndStopRecording() {
+    let skipNavigate = false;
     try {
       this.loadingService.showLoading();
-      this.toastService.add({
-        severity: 'info',
-        summary: 'Processing Interview',
-        detail: 'Analyzing the interview...'
-      });
-      await new Promise(resolve => setTimeout(resolve, 3000));
       const multipartCompleteSuccess = await this.ensureAllChunksUploadedAndComplete();
       if (multipartCompleteSuccess) {
-        this.submitBotInterview();
+        if (this.botViolationTrackingService?.isSessionActive()) {
+          this.botViolationTrackingService.flushPendingViolations(true);
+        }
+        this.submitAnswer();
+        try {
+          const res: any = await firstValueFrom(this.commonService.submitbotinterview(this.token));
+          if (res?.success) {
+            if (!this.timerExpired) {
+              this.interviewCompleted = true;
+              this.selectedSkillId = null;
+              this.currentSelectedQuestion = 0;
+            }
+          } else {
+            this.selectedSkillId = null;
+            this.currentSelectedQuestion = 0;
+          }
+        } catch (err: any) {
+          if (isPlatformBrowser(this.platformId) && err?.status === 401) {
+            this.loadingService.hideLoading();
+            this.isSubmittingInterview = false;
+            this.cdr.detectChanges();
+            this.stopCamera();
+            await this.stopRecording().catch(() => {});
+            if (!this.isExpiredToastDisplayed) {
+              this.toastService.add({
+                summary: 'Error',
+                severity: 'error',
+                detail: 'Token has expired'
+              });
+              this.isExpiredToastDisplayed = true;
+            }
+            window.location.href = '/home';
+            skipNavigate = true;
+            return;
+          }
+        }
         if (this.isFacialTracking) {
           try {
             this.stopProctoringSystem();
@@ -1253,20 +1288,31 @@ export class BotInterviewComponent implements OnDestroy {
         await this.stopRecording();
         this.interviewStarted = false;
         this.interviewCompleted = true;
-        this.loadingService.hideLoading();
-        this.forceCleanupAndNavigateHome();
       } else {
         this.interviewStarted = false;
         this.interviewCompleted = true;
-        this.loadingService.hideLoading();
-        this.forceCleanupAndNavigateHome();
       }
     } catch (error) {
       this.interviewStarted = false;
       this.interviewCompleted = true;
+    } finally {
+      this.isSubmittingInterview = false;
       this.loadingService.hideLoading();
-      this.forceCleanupAndNavigateHome();
+      this.cdr.detectChanges();
+      if (this.submittingDueToTimerExpiry) {
+        this.submittingDueToTimerExpiry = false;
+        this.timerExpired = true;
+        this.cdr.detectChanges();
+        return;
+      }
+      if (!skipNavigate) {
+        this.forceCleanupAndNavigateHome();
+      }
     }
+  }
+  onTimeUpDialogExit(): void {
+    this.timerExpired = false;
+    this.forceCleanupAndNavigateHome();
   }
   terminateTest() {
     this.stopRecording()
@@ -1360,20 +1406,11 @@ export class BotInterviewComponent implements OnDestroy {
               track.onended = async () => {
                 this.recordingStooppedByUser = true;
                 this.isScreenSharingActive = false;
-                if (this.interviewStarted && !this.interviewCompleted) {
-                  this.toastService.add({
-                    severity: 'error',
-                    summary: 'Screen Sharing Stopped',
-                    detail: 'Screen sharing was interrupted. Please click "Try Again" in the modal to continue the interview.',
-                    sticky: true
-                  });
-                  this.showScreenPermissionModal = true;
-                  this.screenPermissionMessage = '⚠️ Screen sharing was interrupted. Please click "Try Again" to resume the interview.';
-                } else {
-                  alert("⚠️ Screen sharing was stopped. Uploading previous session and restarting...");
+                try {
                   await this.stopRecording();
-                  this.startRecording();
-                }
+                } catch (_) {}
+                this.showScreenShareStoppedWarning = true;
+                this.cdr.detectChanges();
               };
             });
             this.isScreenSharingActive = true;
@@ -2004,6 +2041,8 @@ export class BotInterviewComponent implements OnDestroy {
     this.timerStarted = false;
     this.interviewStarted = false;
     this.preventFullscreenExit = false;
+    this.isSubmittingInterview = true;
+    this.cdr.detectChanges();
     await this.exitFullscreen();
     if (this.isFacialTracking) {
       try {
@@ -2011,11 +2050,7 @@ export class BotInterviewComponent implements OnDestroy {
       } catch (error) {
       }
     }
-    await this.stopRecording().catch(error => {
-    });
-    this.submitBotInterview();
-    this.loadingService?.hideLoading?.();
-    this.forceCleanupAndNavigateHome();
+    await this.submitInterviewAndStopRecording();
   }
   onTrackingViolation(violation: any): void {
     if (violation && (violation.type || violation.violationType)) {
@@ -2136,11 +2171,24 @@ export class BotInterviewComponent implements OnDestroy {
     const seconds = this.timeLeft % 60;
     return `${this.padZero(minutes)}:${this.padZero(seconds)}`;
   }
+  /** Formats time for display; includes hours when duration is 1 hour or more. */
+  getFormattedTimeWithHours(): string {
+    if (this.timeLeft >= 3600) {
+      const hours = Math.floor(this.timeLeft / 3600);
+      const minutes = Math.floor((this.timeLeft % 3600) / 60);
+      const seconds = this.timeLeft % 60;
+      return `${this.padZero(hours)}:${this.padZero(minutes)}:${this.padZero(seconds)}`;
+    }
+    const minutes = Math.floor(this.timeLeft / 60);
+    const seconds = this.timeLeft % 60;
+    return `${this.padZero(minutes)}:${this.padZero(seconds)}`;
+  }
   padZero(value: number): string {
     return value < 10 ? '0' + value : value.toString();
   }
   triggerTimerEndEvent() {
-    this.timerExpired = true;
+    this.submittingDueToTimerExpiry = true;
+    this.onTimeExpired();
   }
   isLastQuestion(): boolean {
     if (this.lastQuestion?.questionID == this.questionset[ this.selectedSkillIdIndex ]?.questions[ this.currentSelectedQuestion ]?.questionID) {
@@ -2885,6 +2933,13 @@ export class BotInterviewComponent implements OnDestroy {
     }
     this.showScreenPermissionModal = false;
     this.screenPermissionMessage = '';
+    this.showScreenShareStoppedWarning = false;
+  }
+  onScreenShareStoppedWarningConfirm(): void {
+    this.showScreenShareStoppedWarning = false;
+    this.screenPermissionMessage = 'Screen sharing was stopped. Please click "Try Again" to share your screen again and continue the interview.';
+    this.showScreenPermissionModal = true;
+    this.cdr.detectChanges();
   }
   retryScreenSharing() {
     this.closeScreenPermissionModal();
