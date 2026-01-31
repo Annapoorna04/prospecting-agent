@@ -2383,22 +2383,50 @@ export class CandidateProfileComponent implements OnInit {
     })
   }
   deleteResume() {
-    if (confirm('Are you sure you want to delete your resume?')) {
-      this.pdfUrl = null;
-      this.resumeFileSize = 0;
-      if (this.userDetails) {
-        this.userDetails.resumeFileSize = null;
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete your resume?',
+      header: 'Delete Resume',
+      accept: () => {
+        const userId = this.loginData?.user?.userID || this.loginData?.userID;
+        if (!userId) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Delete Failed',
+            detail: 'User not found. Please login again.',
+            life: 2500
+          });
+          return;
+        }
+        this.candidateService.deleteCandidateResume(userId).subscribe({
+          next: () => {
+            this.pdfUrl = null;
+            this.resumeFileSize = 0;
+            if (this.userDetails) {
+              this.userDetails.resumeFileSize = null;
+            }
+            if (this.user) {
+              (this.user as any).resumeFileSize = null;
+            }
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Resume Deleted',
+              detail: 'Resume has been deleted successfully.',
+              life: 2500
+            });
+            this.ngOnInit();
+          },
+          error: (err: any) => {
+            const is404 = err?.status === 404;
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Delete Failed',
+              detail: is404 ? 'User not found.' : (err?.error?.message || 'Failed to delete resume. Please try again.'),
+              life: 2500
+            });
+          }
+        });
       }
-      if (this.user) {
-        (this.user as any).resumeFileSize = null;
-      }
-      this.toastService.add({
-        summary: 'Success',
-        severity: 'success',
-        detail: 'Resume deleted successfully.',
-        life: 2500,
-      });
-    }
+    });
   }
   getDaysAgo(dateString: string): number {
     if (!dateString) return 0;

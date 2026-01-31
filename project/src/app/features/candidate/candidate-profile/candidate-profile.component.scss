@@ -2810,6 +2810,11 @@
   }
 }
 
+:host ::ng-deep .p-confirm-dialog.p-dialog {
+  width: 420px !important;
+  max-width: 90vw;
+}
+
 :host ::ng-deep .p-confirm-dialog .p-dialog-footer {
   display: flex !important;
   align-items: center;
@@ -2819,7 +2824,7 @@
 
 :host ::ng-deep .p-confirm-dialog .p-dialog-footer .p-button {
   border-radius: 24px;
-  height: 48px;
+  height: 36px;
   padding: 0 28px;
 }
 

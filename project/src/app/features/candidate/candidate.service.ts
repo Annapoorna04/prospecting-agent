@@ -456,6 +456,12 @@ export class CandidateService {
         return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadresume?userID=${userID}`, formData)
     }
 
+    deleteCandidateResume(userID: number): Observable<any> {
+        return this.http.delete<any>(`${environment.aggBaseUrl}/Candidate/deletecandidateresume`, {
+            params: new HttpParams().set('userID', userID.toString())
+        });
+    }
+
     getAvailabilityRedirect(token?: any) {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
         return this.http.get<any>(url).pipe(
