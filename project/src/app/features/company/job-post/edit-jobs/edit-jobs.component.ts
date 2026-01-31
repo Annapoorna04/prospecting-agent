@@ -3110,9 +3110,11 @@ export class EditJobsComponent implements OnInit {
     }
     this.jobInterviewRounds = this.jobInterviewRounds.filter((x: any) => !x.isDeleted);
     for (const x of this.jobInterviewRounds) {
+      const isNewRound = !x.jobPostInterviewDetailID || x.jobPostInterviewDetailID === 0;
+      if (!isNewRound) continue;
       if (x.interviewType === 1) {
         const hasAllSkills = this.requiredListSkills.every((skill: any) =>
-          x.jobPostBotInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+          x.jobPostBotInterviewRoundSkillDetails?.some((item: any) => item.skillID === skill.skillID)
         );
         if (!hasAllSkills) {
           this.toastService.add({
@@ -3124,7 +3126,7 @@ export class EditJobsComponent implements OnInit {
         }
       } else if (x.interviewType == 2 && x.interviewingType == "Technical") {
         const hasAllSkills = this.requiredListSkills.every((skill: any) =>
-          x.jobPostInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+          x.jobPostInterviewRoundSkillDetails?.some((item: any) => item.skillID === skill.skillID)
         );
         if (!hasAllSkills) {
           this.toastService.add({
@@ -4821,9 +4823,12 @@ export class EditJobsComponent implements OnInit {
     }
     this.jobInterviewRounds = this.jobInterviewRounds.filter((x: any) => !x.isDeleted);
     for (const x of this.jobInterviewRounds) {
+      // Only require all Desired Skills for new rounds (added via Add Interview Round). Existing rounds are not required to have newly added skills.
+      const isNewRound = !x.jobPostInterviewDetailID || x.jobPostInterviewDetailID === 0;
+      if (!isNewRound) continue;
       if (x.interviewType === 1) {
         const hasAllSkills = this.requiredListSkills.every((skill: any) =>
-          x.jobPostBotInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+          x.jobPostBotInterviewRoundSkillDetails?.some((item: any) => item.skillID === skill.skillID)
         );
         if (!hasAllSkills) {
           this.toastService.add({
@@ -4835,7 +4840,7 @@ export class EditJobsComponent implements OnInit {
         }
       } else if (x.interviewType == 2 && x.interviewingType == "Technical") {
         const hasAllSkills = this.requiredListSkills.every((skill: any) =>
-          x.jobPostInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+          x.jobPostInterviewRoundSkillDetails?.some((item: any) => item.skillID === skill.skillID)
         );
         if (!hasAllSkills) {
           this.toastService.add({
