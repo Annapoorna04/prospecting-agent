@@ -585,12 +585,26 @@ Hello.greet("World")`
   
   // Language Selection
   onLanguageChange(event: any) {
-    this.selectedLanguage = event.value;
-    this.setLanguageSnippet(event.value);
+    const lang = this.getLanguageFromEvent(event);
+    this.selectedLanguage = lang;
+    this.setLanguageSnippet(lang);
     this.editorOptions = {
       ...this.editorOptions,
-      language: this.getMonacoLanguage(event.value)
+      language: this.getMonacoLanguage(lang)
     };
+    // Defer so Monaco applies new options first; then set snippet (avoids wrong model / timing)
+    setTimeout(() => {
+      if (this.editorInstance?.getModel()) {
+        this.editorInstance.getModel().setValue(this.userCode);
+      }
+    }, 0);
+  }
+
+  /** Normalize language from dropdown event (PrimeNG can pass value or object; sometimes null). */
+  private getLanguageFromEvent(event: any): string {
+    const raw = event?.value != null ? event.value : this.selectedLanguage;
+    const value = typeof raw === 'string' ? raw : (raw?.value != null ? raw.value : this.selectedLanguage);
+    return (value && typeof value === 'string') ? value.toLowerCase().trim() : (this.selectedLanguage || 'javascript');
   }
   
   getMonacoLanguage(language: string): string {
@@ -620,7 +634,8 @@ Hello.greet("World")`
   }
   
   setLanguageSnippet(language: string) {
-    this.userCode = this.languageSnippets[language] || '';
+    const key = (language && typeof language === 'string') ? language.toLowerCase().trim() : '';
+    this.userCode = this.languageSnippets[key] ?? this.languageSnippets['javascript'] ?? '';
   }
 
   /**

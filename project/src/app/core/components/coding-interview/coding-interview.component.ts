@@ -106,6 +106,30 @@ export class CodingInterviewComponent implements OnDestroy {
     { label: 'Dart', value: 'dart' },
     { label: 'Elixir', value: 'elixir' }
   ];
+
+  /** Snippets for all dropdown languages so the correct code shows when user changes language. */
+  languageSnippets: Record<string, string> = {
+    javascript: `// JavaScript Solution\nfunction twoSum(nums, target) {\n  // Your code here\n  \n}\n`,
+    python: `# Python Solution\ndef two_sum(nums, target):\n    # Your code here\n    pass\n`,
+    java: `// Java Solution\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Your code here\n        \n    }\n}`,
+    c: `// C Solution\nint* twoSum(int* nums, int numsSize, int target, int* returnSize) {\n    // Your code here\n    return NULL;\n}\n`,
+    cpp: `// C++ Solution\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Your code here\n        \n    }\n};`,
+    csharp: `// C# Solution\npublic class Solution {\n    public int[] TwoSum(int[] nums, int target) {\n        // Your code here\n        return null;\n    }\n}\n`,
+    go: `// Go Solution\nfunc twoSum(nums []int, target int) []int {\n    // Your code here\n    return nil\n}\n`,
+    rust: `// Rust Solution\nimpl Solution {\n    pub fn two_sum(nums: Vec<i32>, target: i32) -> Vec<i32> {\n        // Your code here\n        vec![]\n    }\n}\n`,
+    typescript: `// TypeScript Solution\nfunction twoSum(nums: number[], target: number): number[] {\n  // Your code here\n  return [];\n}\n`,
+    ruby: `# Ruby Solution\ndef two_sum(nums, target)\n  # Your code here\n  []\nend\n`,
+    php: `// PHP Solution\nclass Solution {\n    function twoSum($nums, $target) {\n        // Your code here\n        return [];\n    }\n}\n`,
+    swift: `// Swift Solution\nclass Solution {\n    func twoSum(_ nums: [Int], _ target: Int) -> [Int] {\n        // Your code here\n        return []\n    }\n}\n`,
+    kotlin: `// Kotlin Solution\nclass Solution {\n    fun twoSum(nums: IntArray, target: Int): IntArray {\n        // Your code here\n        return intArrayOf()\n    }\n}\n`,
+    scala: `// Scala Solution\nobject Solution {\n    def twoSum(nums: Array[Int], target: Int): Array[Int] = {\n        // Your code here\n        Array()\n    }\n}\n`,
+    perl: `# Perl Solution\nsub two_sum {\n    my ($nums, $target) = @_;\n    # Your code here\n    return [];\n}\n`,
+    haskell: `-- Haskell Solution\ntwoSum :: [Int] -> Int -> [Int]\ntwoSum nums target = undefined  -- Your code here\n`,
+    r: `# R Solution\ntwo_sum <- function(nums, target) {\n  # Your code here\n  c()\n}\n`,
+    shell: `# Shell Solution\n# Your code here\n`,
+    dart: `// Dart Solution\nList<int> twoSum(List<int> nums, int target) {\n  // Your code here\n  return [];\n}\n`,
+    elixir: `# Elixir Solution\ndefmodule Solution do\n  def two_sum(nums, target) do\n    # Your code here\n    []\n  end\nend\n`
+  };
   
   // Timer
   totalMinutes = 60; // 60 minutes for coding test
@@ -1226,14 +1250,8 @@ export class CodingInterviewComponent implements OnDestroy {
   }
   
   setLanguageSnippet(language: string): void {
-    const snippets: any = {
-      javascript: `// JavaScript Solution\nfunction twoSum(nums, target) {\n  // Your code here\n  \n}\n`,
-      python: `# Python Solution\ndef two_sum(nums, target):\n    # Your code here\n    pass\n`,
-      java: `// Java Solution\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Your code here\n        \n    }\n}`,
-      cpp: `// C++ Solution\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Your code here\n        \n    }\n};`
-    };
-    
-    this.userCode = snippets[language] || snippets['javascript'];
+    const key = (language && typeof language === 'string') ? language.toLowerCase().trim() : '';
+    this.userCode = this.languageSnippets[key] ?? this.languageSnippets['javascript'] ?? '';
   }
 
   /**
@@ -1348,12 +1366,26 @@ export class CodingInterviewComponent implements OnDestroy {
 
   // Language Change
   onLanguageChange(event: any): void {
-    this.selectedLanguage = event.value;
-    this.setLanguageSnippet(event.value);
+    const lang = this.getLanguageFromEvent(event);
+    this.selectedLanguage = lang;
+    this.setLanguageSnippet(lang);
     this.editorOptions = {
       ...this.editorOptions,
-      language: this.getMonacoLanguage(event.value)
+      language: this.getMonacoLanguage(lang)
     };
+    // Defer so Monaco applies new options first; then set snippet (avoids wrong model / timing)
+    setTimeout(() => {
+      if (this.editorInstance?.getModel()) {
+        this.editorInstance.getModel().setValue(this.userCode);
+      }
+    }, 0);
+  }
+
+  /** Normalize language from dropdown event (PrimeNG can pass value or object; sometimes null). */
+  private getLanguageFromEvent(event: any): string {
+    const raw = event?.value != null ? event.value : this.selectedLanguage;
+    const value = typeof raw === 'string' ? raw : (raw?.value != null ? raw.value : this.selectedLanguage);
+    return (value && typeof value === 'string') ? value.toLowerCase().trim() : (this.selectedLanguage || 'javascript');
   }
   
   getMonacoLanguage(language: string): string {
