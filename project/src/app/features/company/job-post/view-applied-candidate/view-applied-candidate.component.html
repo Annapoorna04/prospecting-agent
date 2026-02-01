@@ -307,23 +307,14 @@
                 </div>
               </div>
               <div class="candidate-details-col">
-                <div class="candidate-details-label">Preferred Location</div>
+                <div class="candidate-details-label">Highest Education</div>
                 <div class="candidate-details-value ellipsis">
-                  <ng-container
-                    *ngIf="(appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async) as prefCityName; else noPrefCity">{{prefCityName}}</ng-container>
-                  <ng-template #noPrefCity>N/A</ng-template>
+                  {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} -
+                  {{appliedListData?.educations[0]?.school || 'N/A'}}
                 </div>
               </div>
               <div class="candidate-details-col">
-                <div class="candidate-details-label">Current CTC</div>
-                <div class="candidate-details-value ellipsis">{{appliedListData?.currentCTC || 'N/A'}}</div>
-              </div>
-            </div>
-            <div class="candidate-details-row education-row">
-              <div class="candidate-details-label">Highest Education :</div>
-              <div class="candidate-details-value education-value ellipsis">
-                {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} -
-                {{appliedListData?.educations[0]?.school || 'N/A'}}
+                <!-- Empty column for alignment -->
               </div>
             </div>
             <div class="candidate-details-row skills-row">
