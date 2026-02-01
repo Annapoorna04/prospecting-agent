@@ -615,8 +615,8 @@ export class CalendarNewComponent implements OnInit {
       const eventStart = new Date(event.start as string | Date);
       const eventEnd = new Date(event.end as string | Date);
       const dateKey = eventStart.toISOString().split('T')[0]; 
-      const startTime = eventStart.toTimeString().substring(0, 5); 
-      const endTime = eventEnd.toTimeString().substring(0, 5);
+      const startTime = `${String(eventStart.getUTCHours()).padStart(2, '0')}:${String(eventStart.getUTCMinutes()).padStart(2, '0')}`; 
+      const endTime = `${String(eventEnd.getUTCHours()).padStart(2, '0')}:${String(eventEnd.getUTCMinutes()).padStart(2, '0')}`;
       const slotKey = `${dateKey}_${startTime}_${endTime}`;
       
       if (!seenSlots.has(slotKey)) {
@@ -818,28 +818,43 @@ export class CalendarNewComponent implements OnInit {
   }
   getDayAbbreviationForDate(date: Date): string {
     const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-    return days[date.getDay()];
+    return days[date.getUTCDay()];
   }
   getDateNumber(date: Date): string {
-    return date.getDate().toString().padStart(2, '0');
+    return date.getUTCDate().toString().padStart(2, '0');
   }
   isCurrentDate(date: Date): boolean {
-    const today = new Date();
+    const nowUTC = new Date();
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
-    const apiDate = new Date(date.getTime() + (offsetMinutes * 60000));
-    const apiToday = new Date(today.getTime() + (offsetMinutes * 60000));
-    return apiDate.toDateString() === apiToday.toDateString();
+    const todayInApiTimezone = new Date(nowUTC.getTime() + (offsetMinutes * 60000));
+    const todayDateStr = `${todayInApiTimezone.getUTCFullYear()}-${String(todayInApiTimezone.getUTCMonth() + 1).padStart(2, '0')}-${String(todayInApiTimezone.getUTCDate()).padStart(2, '0')}`;
+    return this.formatDateForAPITimezone(date) === todayDateStr;
   }
   updateWeekViewHeaders(): void {
     if (this.currentView === 'week' && this.calendarComponent) {
       const headerCells = document.querySelectorAll('.fc-timegrid .fc-col-header-cell');
+      const nowUTC = new Date();
+      const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+      const todayInApiTimezone = new Date(nowUTC.getTime() + (offsetMinutes * 60000));
+      const todayDateStr = `${todayInApiTimezone.getUTCFullYear()}-${String(todayInApiTimezone.getUTCMonth() + 1).padStart(2, '0')}-${String(todayInApiTimezone.getUTCDate()).padStart(2, '0')}`;
       headerCells.forEach((cell: any) => {
-        const date = new Date(cell.getAttribute('data-date'));
-        const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
-        const apiDate = new Date(date.getTime() + (offsetMinutes * 60000));
+        const dateStr = cell.getAttribute('data-date');
+        let cellDateInApiTimezone: string;
+        let apiDate: Date;
+        if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+          const [year, month, day] = dateStr.split('-').map(Number);
+          const utcDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0, 0));
+          const dateInApiTz = new Date(utcDate.getTime() + (offsetMinutes * 60000));
+          cellDateInApiTimezone = `${dateInApiTz.getUTCFullYear()}-${String(dateInApiTz.getUTCMonth() + 1).padStart(2, '0')}-${String(dateInApiTz.getUTCDate()).padStart(2, '0')}`;
+          apiDate = dateInApiTz;
+        } else {
+          const cellDate = new Date(dateStr);
+          cellDateInApiTimezone = this.formatDateForAPITimezone(cellDate);
+          apiDate = new Date(cellDate.getTime() + (offsetMinutes * 60000));
+        }
         const dayAbbr = this.getDayAbbreviationForDate(apiDate);
         const dayNum = this.getDateNumber(apiDate);
-        const isToday = this.isCurrentDate(date);
+        const isToday = cellDateInApiTimezone === todayDateStr;
         const cushion = cell.querySelector('.fc-col-header-cell-cushion');
         if (cushion) {
           cushion.innerHTML = `
@@ -853,14 +868,13 @@ export class CalendarNewComponent implements OnInit {
     }
   }
   getDateTimeForWeekday(dayIndex: number, time: string): string {
-    const today = new Date();
+    const nowUTC = new Date();
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
-    const apiToday = new Date(today.getTime() + (offsetMinutes * 60000));
-    const currentDayIndex = apiToday.getDay();
+    const apiToday = new Date(nowUTC.getTime() + (offsetMinutes * 60000));
+    const currentDayIndex = apiToday.getUTCDay();
     const daysToAdd = (dayIndex - currentDayIndex + 7) % 7;
-    const date = new Date(today);
-    date.setDate(today.getDate() + daysToAdd);
-    return this.combineDateTime(date, time);
+    const targetDate = new Date(Date.UTC(apiToday.getUTCFullYear(), apiToday.getUTCMonth(), apiToday.getUTCDate() + daysToAdd, 12, 0, 0, 0));
+    return this.combineDateTime(targetDate, time);
   }
   getDateTimeForDate(date: Date, time: string): string {
     return this.combineDateTime(date, time);
@@ -869,11 +883,9 @@ export class CalendarNewComponent implements OnInit {
     if (!time || typeof time !== 'string') {
     }
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
-    const dateISO = date.toISOString().split('T')[0]; 
-    const [y, m, d] = dateISO.split('-').map(Number);
-    const year = y;
-    const month = m - 1; 
-    const day = d;
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    const day = date.getUTCDate();
     
     let hourNum: number;
     let minuteNum: number;
@@ -912,9 +924,15 @@ export class CalendarNewComponent implements OnInit {
       dateAdjustment = 1;
       utcHour -= 24;
     }
-    const resultDate = new Date(Date.UTC(year, month, day + dateAdjustment, utcHour, utcMinute, 0, 0));
     
-    return resultDate.toISOString();
+    const browserOffsetMinutes = -new Date().getTimezoneOffset();
+    const apiOffsetMinutes = offsetMinutes;
+    const displayAdjustment = browserOffsetMinutes - apiOffsetMinutes;
+    
+    const utcDate = new Date(Date.UTC(year, month, day + dateAdjustment, utcHour, utcMinute, 0, 0));
+    const adjustedForDisplay = new Date(utcDate.getTime() - (displayAdjustment * 60000));
+    
+    return adjustedForDisplay.toISOString();
   }
   handleCalendarToggle() {
     this.calendarVisible.update((bool) => !bool);
@@ -1101,7 +1119,7 @@ export class CalendarNewComponent implements OnInit {
   checkAvailabilityDayWise(targetDate: Date): boolean {
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
     const apiDate = new Date(targetDate.getTime() + (offsetMinutes * 60000));
-    let day = apiDate.getDay()
+    let day = apiDate.getUTCDay()
     let dayName: any = this.daysItems.filter((e: any) => {
       return e.index == day
     })
@@ -3585,9 +3603,9 @@ export class CalendarNewComponent implements OnInit {
   formatDateForAPITimezone(date: Date): string {
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
     const apiDate = new Date(date.getTime() + (offsetMinutes * 60000));
-    const year = apiDate.getFullYear();
-    const month = String(apiDate.getMonth() + 1).padStart(2, '0');
-    const day = String(apiDate.getDate()).padStart(2, '0');
+    const year = apiDate.getUTCFullYear();
+    const month = String(apiDate.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(apiDate.getUTCDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
   syncDataStructures(): void {
