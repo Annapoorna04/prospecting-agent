@@ -3578,6 +3578,26 @@
     }
   }
 
+  // Align Expiry Date calendar icon button with input
+  .p-calendar-w-btn {
+    display: flex !important;
+    align-items: center !important;
+
+    .p-inputtext {
+      flex: 1;
+      min-height: 38px;
+    }
+
+    .p-datepicker-trigger,
+    .p-button-icon-only {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      align-self: stretch !important;
+      min-height: 38px !important;
+    }
+  }
+
   // Restore field boxes for skill dropdowns
   .skill-dropdown,
   .exp-dropdown {
