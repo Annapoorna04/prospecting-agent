@@ -1195,7 +1195,15 @@ export class EditJobsComponent implements OnInit {
       let botData: any = JSON.parse(
         JSON.stringify(this.botInterviewRoundFromArray.value)
       );
-      data['jobPostBotInterviewRoundSkillDetails'] = botData;
+      data['jobPostBotInterviewRoundSkillDetails'] = botData.map((skill: any) => ({
+        ...skill,
+        beginnerTimeDuration: this.botInterview?.beginnerTimeDuration ?? skill.beginnerTimeDuration,
+        intermediateTimeDuration: this.botInterview?.intermediateTimeDuration ?? skill.intermediateTimeDuration,
+        expertTimeDuration: this.botInterview?.expertTimeDuration ?? skill.expertTimeDuration,
+        beginnerWeightage: this.botInterview?.beginnerWeightage ?? skill.beginnerWeightage,
+        intermediateWeightage: this.botInterview?.intermediateWeightage ?? skill.intermediateWeightage,
+        expertWeightage: this.botInterview?.expertWeightage ?? skill.expertWeightage,
+      }));
       data['interviewRoundSkills'] = [];
       data.botInterviewTotalQuestion = totalQuestion;
       data.botInterviewQualifyingMarks = Math.ceil(
@@ -1299,7 +1307,6 @@ export class EditJobsComponent implements OnInit {
         const relevantSkillsData = JSON.parse(
           JSON.stringify(this.relevantSkillsForRoundArray.value)
         );
-        // Add skillName to each skill object for proper display
         if (relevantSkillsData && relevantSkillsData.length > 0) {
           relevantSkillsData.forEach((skill: any) => {
             if (skill.skillID && !skill.skillName) {
@@ -1407,7 +1414,6 @@ export class EditJobsComponent implements OnInit {
             (val: any) => this.applyMonthsToYearAndMonths(val.intRelExp * 12)
           );
         if (data.interviewType === 2 && data.interviewingType === 'Non-Technical') {
-          // Ensure skillName is included in relevantSkillsForRound
           const relevantSkillsData = data.relevantSkillsForRound || [];
           if (relevantSkillsData.length > 0) {
             relevantSkillsData.forEach((skill: any) => {
@@ -4223,27 +4229,15 @@ export class EditJobsComponent implements OnInit {
           ...this.jobPostInterviewModel[index],
         };
         if (selectedData.interviewType == 1) {
+          const round = this.jobInterviewRounds[index] ?? this.jobPostInterviewModel[index];
+          const skillDetails = round?.jobPostBotInterviewRoundSkillDetails?.[0];
           this.botInterview = {
-            beginnerWeightage:
-              this.jobPostInterviewModel[index]
-                ?.jobPostBotInterviewRoundSkillDetails?.[0]?.beginnerWeightage,
-            intermediateWeightage:
-              this.jobPostInterviewModel[index]
-                ?.jobPostBotInterviewRoundSkillDetails?.[0]
-                .intermediateWeightage,
-            expertWeightage:
-              this.jobPostInterviewModel[index]
-                .jobPostBotInterviewRoundSkillDetails?.[0].expertWeightage,
-            beginnerTimeDuration:
-              this.jobPostInterviewModel[index]
-                .jobPostBotInterviewRoundSkillDetails?.[0].beginnerTimeDuration,
-            intermediateTimeDuration:
-              this.jobPostInterviewModel[index]
-                .jobPostBotInterviewRoundSkillDetails?.[0]
-                .intermediateTimeDuration,
-            expertTimeDuration:
-              this.jobPostInterviewModel[index]
-                .jobPostBotInterviewRoundSkillDetails?.[0].expertTimeDuration,
+            beginnerWeightage: skillDetails?.beginnerWeightage,
+            intermediateWeightage: skillDetails?.intermediateWeightage,
+            expertWeightage: skillDetails?.expertWeightage,
+            beginnerTimeDuration: skillDetails?.beginnerTimeDuration,
+            intermediateTimeDuration: skillDetails?.intermediateTimeDuration,
+            expertTimeDuration: skillDetails?.expertTimeDuration,
           };
         }
         break;
@@ -5210,8 +5204,9 @@ export class EditJobsComponent implements OnInit {
     );
   }
   sortBotInterviewRoundArray() {
-    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving');
-    const psID = defaultSkills.find((x: any) => x.skillName == 'Problem Solving').skillID;
+    let defaultSkills = this.skillOptions?.filter((x: any) => x.skillName == 'Problem Solving') ?? [];
+    const problemSolvingSkill = defaultSkills.find((x: any) => x.skillName == 'Problem Solving');
+    const psID = problemSolvingSkill?.skillID ?? null;
     const sortedArray = this.botInterviewRoundFromArray.controls
       .map((control) => control as FormGroup)
       .sort((a: FormGroup, b: FormGroup) => {
@@ -5221,8 +5216,8 @@ export class EditJobsComponent implements OnInit {
         const skillID_B = b.get('skillID')?.value;
         if (isRequired_A && !isRequired_B) return -1;
         if (!isRequired_A && isRequired_B) return 1;
-        if (skillID_A === psID) return 1;
-        if (skillID_B === psID) return -1;
+        if (psID != null && skillID_A === psID) return 1;
+        if (psID != null && skillID_B === psID) return -1;
         return 0;
       });
     this.botInterviewRoundFromArray.clear();

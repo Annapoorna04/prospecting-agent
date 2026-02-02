@@ -309,7 +309,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     }
     this.isInitialized = true;
     this.checkurl = this.activatedRoute.snapshot.url[ 1 ].path;
-    this.loadingService.showLoading();
+    setTimeout(() => this.loadingService.showLoading(), 0);
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
     const queryParamsSub = this.activatedRoute.queryParams.subscribe((params: any) => {
       if (params?.activeTab) {
@@ -452,12 +452,12 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       )
       .subscribe({
         next: () => {
-          this.loadingService.hideLoading();
+          setTimeout(() => this.loadingService.hideLoading(), 0);
         },
         error: (err) => {
           const errorMessage = this.userService.getErrorMassage();
           const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
-          this.loadingService.hideLoading();
+          setTimeout(() => this.loadingService.hideLoading(), 0);
           this.toastService.add({
             summary: 'View Jobs',
             severity: 'error',
@@ -475,7 +475,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
         mobile: this.candidateService.getUserMobile().split('-')
       }
       this.setupApplyForm();
-      this.loadingService.showLoading();
+      setTimeout(() => this.loadingService.showLoading(), 0);
       if (!this.clientPage) {
         this.candidateService.getCandidateData().subscribe({
           next: (data: any) => {
@@ -484,12 +484,12 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
             if (this.loggedInCandidate.user.resume.split('.')[ 1 ] == 'pdf') {
               this.uploadedFileType = 'application/pdf'
             }
-            this.loadingService.hideLoading();
+            setTimeout(() => this.loadingService.hideLoading(), 0);
           }
         })
       }
       else {
-        this.loadingService.hideLoading();
+        setTimeout(() => this.loadingService.hideLoading(), 0);
       }
     }
   }

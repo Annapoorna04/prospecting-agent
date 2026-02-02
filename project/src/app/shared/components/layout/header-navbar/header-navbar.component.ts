@@ -342,21 +342,29 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     const userProfileCollection = collection(this.firestore, 'notifications');
     let loginData: any = this.userService.getLoginData()
     let loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
-    onSnapshot(userProfileCollection, (snapshot: any) => {
-      this.allNotification = [];
-      snapshot.docs.forEach((doc: any) => {
-        const data = doc.data();
-        if (data.UserId == loggedInUserID) {
-          data.id = doc.id;
-          this.allNotification.push(data);
+    onSnapshot(
+      userProfileCollection,
+      (snapshot: any) => {
+        this.allNotification = [];
+        snapshot.docs.forEach((doc: any) => {
+          const data = doc.data();
+          if (data.UserId == loggedInUserID) {
+            data.id = doc.id;
+            this.allNotification.push(data);
+          }
+        });
+        this.allNotification.sort((a, b) => {
+          const timeA = a.NotificationTime?.seconds || 0;
+          const timeB = b.NotificationTime?.seconds || 0;
+          return timeB - timeA;
+        });
+      },
+      (err: any) => {
+        if (err?.code === 'permission-denied') {
+          this.allNotification = [];
         }
-      });
-      this.allNotification.sort((a, b) => {
-        const timeA = a.NotificationTime?.seconds || 0;
-        const timeB = b.NotificationTime?.seconds || 0;
-        return timeB - timeA;
-      });
-    });
+      }
+    );
     onMessage(this.msg, (payload: any) => {
     });
   }

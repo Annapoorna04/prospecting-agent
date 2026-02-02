@@ -518,7 +518,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
             key !== 'interviewSearch' && !validControls.includes(key)
           );
           if (hasInvalidControls) {
-            console.warn('Clearing corrupted filter data from localStorage');
             localStorage.removeItem("job-interviews-filter");
           }
         }
