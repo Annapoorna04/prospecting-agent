@@ -117,7 +117,9 @@
                                             </div>
                                         </td>
                                         <td class="company-name-cell">{{data.companyName}}</td>
-                                        <td class="date-time-cell">{{data.interviewDate | date: 'MMM d, y; HH:mm' }}
+                                        <td class="date-time-cell">
+                                            {{ (data.localDate || data.interviewDate) | date: 'MMM d, y' }};
+                                            {{ data.localTime || data.startTime }}
                                         </td>
                                         <td class="earnings-cell">${{data.netEarnings}}</td>
                                     </tr>

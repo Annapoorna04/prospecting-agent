@@ -192,7 +192,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
           searchParameter: '',
           minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.startDate : '',
           maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.endDate : '',
-          status: [],
+          status: ['ACTIVE'],
           jobTypeID: [],
           jobPostedby: [],
           pageOffSet: this.pageOffSet,
