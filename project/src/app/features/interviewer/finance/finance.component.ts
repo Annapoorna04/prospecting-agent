@@ -149,11 +149,12 @@ export class FinanceComponent {
             this.earningLogTotalPages = Math.ceil(this.totalInterviews / this.rows);
   
             this.interviewResponse.forEach((x: any) => {
-              let utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
-              x.startTime = utcStartTime.time;
-  
-              let utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
-              x.endTime = utcEndTime.time;
+              const utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
+              const utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
+              x.localDate = utcStartTime?.date;
+              x.localTime = utcStartTime?.time;
+              x.startTime = utcStartTime?.time;
+              x.endTime = utcEndTime?.time;
   
               const start = this.parseTimeToDate(x.startTime);
               const end = this.parseTimeToDate(x.endTime);
@@ -481,12 +482,13 @@ export class FinanceComponent {
             this.earningLogTotalPages = Math.ceil(this.totalInterviews / this.rows);
             
             this.interviewResponse.forEach((x: any) => {
-              let utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
-              x.startTime = utcStartTime.time;
-              
-              let utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
-              x.endTime = utcEndTime.time;
-              
+              const utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
+              const utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
+              x.localDate = utcStartTime?.date;
+              x.localTime = utcStartTime?.time;
+              x.startTime = utcStartTime?.time;
+              x.endTime = utcEndTime?.time;
+
               const start = this.parseTimeToDate(x.startTime);
               const end = this.parseTimeToDate(x.endTime);
               let diff = (end.getTime() - start.getTime()) / (1000 * 60);
