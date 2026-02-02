@@ -215,7 +215,7 @@
                                           <ng-container *ngIf="!interviewData?.botRemainingTime">
                                              <ng-container
                                                 *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveValue">
-                                                {{ convertUtcDateToUserTimezone(interviewData.activeFrom) | date:'d MMM yyyy : HH:mm' }}
+                                                {{ formatDateInApiTimezone(interviewData.activeFrom) }}
                                              </ng-container>
                                              <ng-template #noLinkActiveValue>
                                                 <span style="color: #999;">-</span>
@@ -253,7 +253,7 @@
                                           <ng-container *ngIf="!interviewData?.botRemainingTime">
                                              <ng-container
                                                 *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntilValue">
-                                                {{ convertUtcDateToUserTimezone(interviewData.activeUntil) | date:'d MMM yyyy : HH:mm' }}
+                                                {{ formatDateInApiTimezone(interviewData.activeUntil) }}
                                              </ng-container>
                                              <ng-template #noLinkActiveUntilValue>
                                                 <span style="color: #999;">-</span>
