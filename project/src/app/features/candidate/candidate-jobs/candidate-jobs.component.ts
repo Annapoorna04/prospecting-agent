@@ -11,7 +11,8 @@ import { IAppState } from '../../../core/store/core.state';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CommonService } from '../../../shared/services/common.service';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { CurrencyCode } from '../../company/job-post/enums/job-masters-enum';
 
 @Component({
@@ -95,6 +96,9 @@ export class CandidateJobsComponent {
   suggestions: any[] = []
   public routerSubscription: Subscription | undefined;
   applyingJobIds: Set<number> = new Set(); // Track which jobs are currently being applied to
+  private searchInput$ = new Subject<void>();
+  private searchInputSubscription?: Subscription;
+  private searchRequestId = 0;
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
@@ -216,6 +220,20 @@ export class CandidateJobsComponent {
     if (isPlatformBrowser(this.platformId)) {
       window.addEventListener('jobSearch', this.handleJobSearchEvent);
     }
+    if (this.companyPage) {
+      this.searchInputSubscription = this.searchInput$
+        .pipe(debounceTime(400))
+        .subscribe(() => {
+          this.pageOffSet = 1;
+          this.onSearch(true);
+        });
+    }
+  }
+
+  onSearchInput(): void {
+    if (this.companyPage) {
+      this.searchInput$.next();
+    }
   }
   increaseAppliedJobCount(count: number) {
     this.searchJobResponse.data.totalApplied = count;
@@ -286,6 +304,8 @@ export class CandidateJobsComponent {
   }
 
   onSearch(isManual: boolean) {
+    this.searchRequestId++;
+    const currentRequestId = this.searchRequestId;
     this.loaderService.showLoading()
     this.loading = true;
     
@@ -324,6 +344,7 @@ export class CandidateJobsComponent {
     if (this.clientPage) {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
+          if (currentRequestId !== this.searchRequestId) return;
           // Ensure response has proper structure
           if (res && res.data) {
             if (!res.data.searchJobDataList) {
@@ -359,6 +380,7 @@ export class CandidateJobsComponent {
           this.applyLocationFilter();
         },
         error: (err) => {
+          if (currentRequestId !== this.searchRequestId) return;
           this.loading = false;
           this.loaderService.hideLoading();
           this.onerror(err);
@@ -367,6 +389,7 @@ export class CandidateJobsComponent {
     } else {
       this.candidateService.searchPostedJWithParamForJobMatches(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
+          if (currentRequestId !== this.searchRequestId) return;
           console.log('Job Search Screen API Response:', res);
           console.log('Total jobs received:', res?.data?.searchJobDataList?.length);
           
@@ -412,6 +435,7 @@ export class CandidateJobsComponent {
           this.applyLocationFilter();
         },
         error: (err) => {
+          if (currentRequestId !== this.searchRequestId) return;
           this.loading = false;
           this.loaderService.hideLoading();
           this.onerror(err);
@@ -619,6 +643,7 @@ export class CandidateJobsComponent {
 }
 
   ngOnDestroy(): void {
+    this.searchInputSubscription?.unsubscribe();
     if(isPlatformBrowser(this.platformId)){
       localStorage.removeItem('candidate-jobs-filter');
       localStorage.removeItem('candidate-jobs-salaryRange-filter');
@@ -909,6 +934,69 @@ export class CandidateJobsComponent {
     }
   }
 
+  getCurrencyForJob(job: any): string | undefined {
+    if (job?.currency) {
+      const normalized = String(job.currency).toUpperCase().trim();
+      if (['USD', 'INR', 'AED', '1', '2', '3'].includes(normalized)) {
+        return job.currency;
+      }
+    }
+    const locations = job?.location || job?.jobPostLocations || [];
+    const cities = this.masterData?.cities || this.cities || [];
+    const states = this.masterData?.states || [];
+    const countries = this.masterData?.countries || [];
+    for (const loc of locations) {
+      const locStr = String(loc || '').trim();
+      if (!locStr) continue;
+      const city = cities.find((c: ICity) =>
+        c.cityName?.toLowerCase() === locStr.toLowerCase()
+      );
+      if (city) {
+        const state = states.find((s: { stateID: number; countryID: number }) =>
+          s.stateID === city.stateID
+        );
+        if (state) {
+          const country = countries.find((c: { countryID: number }) =>
+            c.countryID === state.countryID
+          );
+          if (country) {
+            const currency = this.getCurrencyByCountryId(country.countryID);
+            if (currency) return currency;
+          }
+        }
+      }
+    }
+    for (const loc of locations) {
+      const locStr = String(loc || '').toLowerCase();
+      if (locStr.includes('maharashtra') || locStr.includes('telangana') || locStr.includes('india') ||
+          ['mumbai', 'pune', 'hyderabad', 'delhi', 'bangalore', 'chennai', 'ahmadnagar', 'vijayawada'].some(c => locStr.includes(c))) {
+        return CurrencyCode.INR;
+      }
+      if (locStr.includes('dubai') || locStr.includes('abu dhabi') || locStr.includes('sharjah') ||
+          locStr.includes('uae') || locStr.includes('ajman') || locStr.includes('fujairah')) {
+        return CurrencyCode.AED;
+      }
+      if (locStr.includes('usa') || locStr.includes('united states') || locStr.includes('canada')) {
+        return CurrencyCode.USD;
+      }
+    }
+    return undefined;
+  }
+
+  private getCurrencyByCountryId(countryID: number): string | undefined {
+    switch (countryID) {
+      case 39:
+      case 233:
+        return CurrencyCode.USD;
+      case 231:
+        return CurrencyCode.AED;
+      case 101:
+        return CurrencyCode.INR;
+      default:
+        return undefined;
+    }
+  }
+
   getCurrencySymbol(currency?: string): string {
     if (!currency) {
       return '$'; 
@@ -934,8 +1022,9 @@ export class CandidateJobsComponent {
     }
   }
 
-  formatSalary(compensation: number | undefined, payScalePeriod: number | undefined, minPay?: number, maxPay?: number | null, currency?: string): string {
-    const currencySymbol = this.getCurrencySymbol(currency);
+  formatSalary(compensation: number | undefined, payScalePeriod: number | undefined, minPay?: number, maxPay?: number | null, currency?: string, job?: any): string {
+    const resolvedCurrency = currency || (job ? this.getCurrencyForJob(job) : undefined);
+    const currencySymbol = this.getCurrencySymbol(resolvedCurrency);
 
     if (minPay !== undefined && maxPay !== null && maxPay !== undefined) {
       const formattedMin = `${currencySymbol}${minPay.toLocaleString()}`;

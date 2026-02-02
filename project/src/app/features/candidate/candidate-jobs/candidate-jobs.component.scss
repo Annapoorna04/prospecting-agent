@@ -152,6 +152,11 @@
         display: flex;
         align-items: center;
         justify-content: center;
+
+        &.search-icon-clickable {
+          pointer-events: auto;
+          cursor: pointer;
+        }
       }
 
       .search-bar {
