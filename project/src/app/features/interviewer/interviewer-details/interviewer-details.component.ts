@@ -2153,18 +2153,29 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     
     this.interviewerservice.interviewerSkillsDetailsSubmit(skillsPayload).subscribe({
       next: (data: any) => {
+        // Extract response data (created skills from backend)
+        // Response structure: { success: true, data: [...] } or { data: { data: [...] } }
+        let createdSkills = [];
+        if (data?.data) {
+          createdSkills = Array.isArray(data.data) ? data.data : (data.data?.data || []);
+        } else if (Array.isArray(data)) {
+          createdSkills = data;
+        }
+
+        // Update localStorage with created skills (use response data, not original payload)
         const userDetailObject = {
           ...this.loginData,
           userDetail: {
             ...this.loginData.userDetail,
-            userSkills: skillsPayload
+            userSkills: createdSkills.length > 0 ? createdSkills : skillsPayload
           }
         };
         localStorage.setItem('loginData', JSON.stringify(userDetailObject));
         this.loginData = userDetailObject;
         
-        // Schedule bot interview automatically after skills are created
-        this.scheduleBotInterviewForFreelancer(skillsPayload);
+        // Schedule bot interview using the API response data (contains created skills with userSkillID)
+        // Pass both createdSkills and original payload for fallback
+        this.scheduleBotInterviewForFreelancer(createdSkills.length > 0 ? createdSkills : skillsPayload);
         
         this.router.navigate([ '/interviewer/dashboard' ]);
       },
@@ -2179,6 +2190,15 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     });
   }
 
+  /**
+   * Calls POST FreelancerInterview/Create (CreateFreelancerInterview) with InterviewType = BotInterview.
+   * Backend creates schedule, 72h token, and sends e-bot screening email (SendManualBotInterviewConfirmEmail).
+   * 
+   * Handles skills with skillID: 0 (resume-parsed skills) by sending empty skillIDs array.
+   * Backend will then load skills from UserSkills table. If UserSkills also have skillID: 0,
+   * backend will throw "No skills found" - this is expected and indicates skills need to be
+   * matched/linked to existing skills in the system first.
+   */
   scheduleBotInterviewForFreelancer(skillsPayload: any[]): void {
     try {
       const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
@@ -2188,17 +2208,18 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         return;
       }
 
-      // Get unique skill IDs from the payload
+      // Extract unique skill IDs from the payload
+      // Filter out null/undefined/0 values - skills with skillID: 0 are resume-parsed skills
+      // that haven't been matched to existing skills in the system yet
       const skillIDs = skillsPayload
         .filter(skill => skill.skillID && skill.skillID !== null && skill.skillID !== 0)
         .map(skill => skill.skillID)
         .filter((id, index, self) => self.indexOf(id) === index); // Remove duplicates
 
-      if (skillIDs.length === 0) {
-        return;
-      }
-
-      // Schedule interview for current date/time
+      // If all skills have skillID: 0 (resume-parsed), send empty array
+      // Backend will attempt to load from UserSkills table
+      // Note: If UserSkills also have skillID: 0, backend will fail with "No skills found"
+      // In that case, skills need to be matched/linked to existing skills first
       const now = new Date();
       const startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0);
 
@@ -2206,20 +2227,24 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         freelancerUserID: freelancerUserId,
         interviewType: 1, // BotInterview
         scheduledBy: freelancerUserId,
-        startTime: startTime, // Keep as Date object - HTTP client will serialize it
-        skillIDs: skillIDs
+        startTime: startTime,
+        skillIDs: skillIDs // Empty array if all skills have skillID: 0
       };
 
       this.freelancerInterviewService.scheduleBoInterview(interviewRequest).subscribe({
         next: (response: any) => {
-          
+          // Success - backend created interview and sent e-bot email
+          console.log('[scheduleBotInterviewForFreelancer] Bot interview scheduled successfully', response);
         },
         error: (error: any) => {
-         
+          // Log error but don't block navigation - user can schedule manually later
+          console.error('[scheduleBotInterviewForFreelancer] Failed to schedule bot interview:', error);
+          // If error is "No skills found", it means skills with skillID: 0 need to be matched first
+          // This is expected for resume-parsed skills that haven't been linked to existing skills
         }
       });
     } catch (error) {
-     
+      console.error('[scheduleBotInterviewForFreelancer] Exception:', error);
     }
   }
 
