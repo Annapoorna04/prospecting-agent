@@ -230,6 +230,13 @@ export class CandidateProfileComponent implements OnInit {
   workPermitForm: any;
   newWorkPermitForm: any;
   degrees: any[] = [];
+  get yearOptions(): { label: string; value: number }[] {
+    const endYear = new Date().getFullYear() + 100;
+    return Array.from({ length: endYear - 1949 }, (_, i) => ({
+      label: String(1950 + i),
+      value: 1950 + i
+    }));
+  }
   fieldsOfStudy: any[] = [];
   workPermitTypes: any[] = [];
   countries: any[] = [];
@@ -393,6 +400,7 @@ export class CandidateProfileComponent implements OnInit {
         this.formattedCity.push({
           name: `${cityData.cityName}-${stateTemp[ 0 ].stateName}-${counterTemp[ 0 ].countryName}`,
           id: `${cityData.cityID}-${stateTemp[ 0 ].stateID}-${counterTemp[ 0 ].countryID}`,
+          cityID: cityData.cityID,
           city: cityData.cityName,
         });
       });
@@ -793,15 +801,15 @@ export class CandidateProfileComponent implements OnInit {
       institute: new FormControl('', [ Validators.required ]),
       degreeID: new FormControl('', [ Validators.required ]),
       fieldOfStudy: new FormControl('', [ Validators.required ]),
-      startYear: new FormControl('', [ Validators.required ]),
-      endYear: new FormControl('', [ Validators.required ])
+      startDateYear: new FormControl<number | null>(null, [ Validators.required ]),
+      endDateYear: new FormControl<number | null>(null, [ Validators.required ])
     });
     this.newEducationForm = new FormGroup({
       institute: new FormControl('', [ Validators.required ]),
       degreeID: new FormControl('', [ Validators.required ]),
       fieldOfStudy: new FormControl('', [ Validators.required ]),
-      startYear: new FormControl('', [ Validators.required ]),
-      endYear: new FormControl('', [ Validators.required ])
+      startDateYear: new FormControl<number | null>(null, [ Validators.required ]),
+      endDateYear: new FormControl<number | null>(null, [ Validators.required ])
     });
     this.employmentForm = new FormGroup({
       companyName: new FormControl('', [ Validators.required ]),
@@ -2907,12 +2915,22 @@ export class CandidateProfileComponent implements OnInit {
   }
   openEducationEditModal(education: any): void {
     this.selectedEducation = education;
+    const startYear = education.startDateYear
+      ? Number(education.startDateYear)
+      : education.startDate
+        ? new Date(education.startDate).getFullYear()
+        : null;
+    const endYear = education.endDateYear
+      ? Number(education.endDateYear)
+      : education.endDate
+        ? new Date(education.endDate).getFullYear()
+        : null;
     this.educationForm.patchValue({
       institute: education.school,
       degreeID: education.degreeID,
       fieldOfStudy: education.fieldofStudy,
-      startYear: education.startDate ? new Date(education.startDate) : null,
-      endYear: education.endDate ? new Date(education.endDate) : null
+      startDateYear: startYear,
+      endDateYear: endYear
     });
     this.showEducationEditModal = true;
   }
@@ -2933,20 +2951,29 @@ export class CandidateProfileComponent implements OnInit {
     if (!this.selectedEducation || !this.userEducations) return 0;
     return this.userEducations.findIndex(edu => edu.userEducationID === this.selectedEducation.userEducationID);
   }
+  private getYearFromValue(value: Date | number | null): number | null {
+    if (value == null) return null;
+    if (typeof value === 'number') return value;
+    const year = new Date(value).getFullYear();
+    return isNaN(year) ? null : year;
+  }
+
   updateEducation(): void {
     if (this.educationForm.valid && this.selectedEducation) {
       const formValue = this.educationForm.value;
+      const startYear = this.getYearFromValue(formValue.startDateYear);
+      const endYear = this.getYearFromValue(formValue.endDateYear);
       const updatedEducation = {
         ...this.selectedEducation,
         school: formValue.institute,
         degreeID: formValue.degreeID,
         fieldofStudy: formValue.fieldOfStudy,
-        startDate: formValue.startYear,
-        endDate: formValue.endYear,
-        startDateMonth: formValue.startYear ? new Date(formValue.startYear).getMonth() + 1 : this.selectedEducation.startDateMonth,
-        endDateMonth: formValue.endYear ? new Date(formValue.endYear).getMonth() + 1 : this.selectedEducation.endDateMonth,
-        startDateYear: formValue.startYear ? new Date(formValue.startYear).getFullYear() : this.selectedEducation.startDateYear,
-        endDateYear: formValue.endYear ? new Date(formValue.endYear).getFullYear() : this.selectedEducation.endDateYear
+        startDate: startYear ? new Date(startYear, 0, 1) : null,
+        endDate: endYear ? new Date(endYear, 0, 1) : null,
+        startDateMonth: null,
+        endDateMonth: null,
+        startDateYear: startYear ?? this.selectedEducation.startDateYear,
+        endDateYear: endYear ?? this.selectedEducation.endDateYear
       };
       this.candidateService.putCandidateEducations([ updatedEducation ]).subscribe({
         next: (response: any) => {
@@ -2971,20 +2998,22 @@ export class CandidateProfileComponent implements OnInit {
   addEducation(): void {
     if (this.newEducationForm.valid) {
       const formValue = this.newEducationForm.value;
+      const startYear = this.getYearFromValue(formValue.startDateYear);
+      const endYear = this.getYearFromValue(formValue.endDateYear);
       const newEducation = {
         userProfileID: this.loginData?.userDetail?.userProfileID,
         school: formValue.institute,
         degreeID: formValue.degreeID,
         fieldofStudy: formValue.fieldOfStudy,
-        startDate: formValue.startYear,
-        endDate: formValue.endYear,
+        startDate: startYear ? new Date(startYear, 0, 1) : null,
+        endDate: endYear ? new Date(endYear, 0, 1) : null,
         userEducationID: 0,
         activities: '',
         grade: '',
-        startDateMonth: formValue.startYear ? new Date(formValue.startYear).getMonth() + 1 : '',
-        endDateMonth: formValue.endYear ? new Date(formValue.endYear).getMonth() + 1 : '',
-        startDateYear: formValue.startYear ? new Date(formValue.startYear).getFullYear() : '',
-        endDateYear: formValue.endYear ? new Date(formValue.endYear).getFullYear() : '',
+        startDateMonth: null,
+        endDateMonth: null,
+        startDateYear: startYear ?? '',
+        endDateYear: endYear ?? '',
         gradingsystemID: 1
       };
       this.candidateService.postCandidateEducations([ newEducation ]).subscribe({
