@@ -22,26 +22,46 @@ jobs:
 
           ALLOWED=false
 
-          # ===== ONLY VALID FLOWS =====
+          # ==================================================
+          # 1️⃣ Feature branches → DEV (ALLOWED)
+          #    Anything EXCEPT env branches can go to DEV
+          # ==================================================
+          if [[ "$BASE" == "DEV" && "$HEAD" != "QA" && "$HEAD" != "main" && "$HEAD" != "DEMO24" ]]; then
+            ALLOWED=true
+          fi
+
+          # ==================================================
+          # 2️⃣ DEV → QA
+          # ==================================================
           if [[ "$HEAD" == "DEV" && "$BASE" == "QA" ]]; then
             ALLOWED=true
           fi
 
+          # ==================================================
+          # 3️⃣ QA → main
+          # ==================================================
           if [[ "$HEAD" == "QA" && "$BASE" == "main" ]]; then
             ALLOWED=true
           fi
 
+          # ==================================================
+          # 4️⃣ QA → DEMO24
+          # ==================================================
           if [[ "$HEAD" == "QA" && "$BASE" == "DEMO24" ]]; then
             ALLOWED=true
           fi
-          # ============================
 
+          # ==================================================
+          # FINAL DECISION
+          # ==================================================
           if [[ "$ALLOWED" != "true" ]]; then
             echo "❌ INVALID MERGE DIRECTION"
-            echo "Allowed only:"
-            echo "  DEV → QA"
-            echo "  QA → main"
-            echo "  QA → DEMO24"
+            echo ""
+            echo "Allowed merge paths:"
+            echo "  - feature/* → DEV"
+            echo "  - DEV → QA"
+            echo "  - QA → main"
+            echo "  - QA → DEMO24"
             exit 1
           fi
 
