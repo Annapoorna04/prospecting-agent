@@ -482,15 +482,10 @@ export class FinanceComponent {
             this.earningLogTotalPages = Math.ceil(this.totalInterviews / this.rows);
             
             this.interviewResponse.forEach((x: any) => {
-              // Convert interview date & time to interviewer’s local timezone
               const utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
               const utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
-
-              // Keep separate local date/time fields for display (to match Interviews tab)
               x.localDate = utcStartTime?.date;
               x.localTime = utcStartTime?.time;
-
-              // Use converted 24h times for duration/earnings calculations
               x.startTime = utcStartTime?.time;
               x.endTime = utcEndTime?.time;
 
