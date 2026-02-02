@@ -3962,7 +3962,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.toastService.add({
             severity: 'error',
             summary: 'Maximum round reached',
-            detail: `Current round is equal to toal round`,
+            detail: `Current round is equal to total round`,
             life: 2500
           });
           return
