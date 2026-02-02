@@ -1,0 +1,48 @@
+name: Validate Merge Direction
+
+on:
+  pull_request:
+    branches:
+      - DEV
+      - QA
+      - DEMO24
+      - main
+
+jobs:
+  validate-direction:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check allowed merge paths
+        run: |
+          BASE="${{ github.base_ref }}"
+          HEAD="${{ github.head_ref }}"
+
+          echo "PR from $HEAD → $BASE"
+
+          ALLOWED=false
+
+          # ===== ONLY VALID FLOWS =====
+          if [[ "$HEAD" == "DEV" && "$BASE" == "QA" ]]; then
+            ALLOWED=true
+          fi
+
+          if [[ "$HEAD" == "QA" && "$BASE" == "main" ]]; then
+            ALLOWED=true
+          fi
+
+          if [[ "$HEAD" == "QA" && "$BASE" == "DEMO24" ]]; then
+            ALLOWED=true
+          fi
+          # ============================
+
+          if [[ "$ALLOWED" != "true" ]]; then
+            echo "❌ INVALID MERGE DIRECTION"
+            echo "Allowed only:"
+            echo "  DEV → QA"
+            echo "  QA → main"
+            echo "  QA → DEMO24"
+            exit 1
+          fi
+
+          echo "✅ Valid merge direction"
