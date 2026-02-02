@@ -177,7 +177,7 @@
               <div *ngFor="let skill of candidateDetails?.userSkills" class="skill-chip">
                 <span class="skill-name">{{ getSkillNameForAppliedData(skill) }}</span>
                 <span class="skill-exp" *ngIf="skill.yearsOfExperience">{{
-                  formatSkillYearsOfExperience(skill.yearsOfExperience) }}</span>
+                  applyMonthsToYearAndMonths(skill.yearsOfExperience) }}</span>
               </div>
             </ng-container>
             <ng-template #noSkills>
@@ -361,7 +361,7 @@
             <div *ngFor="let skill of appliedListData?.userSkills" class="skill-chip">
               <span class="skill-name">{{ getSkillNameForAppliedData(skill) }}</span>
               <span class="skill-exp" *ngIf="skill.yearsOfExperience">{{
-                formatSkillYearsOfExperience(skill.yearsOfExperience) }}</span>
+                applyMonthsToYearAndMonths(skill.yearsOfExperience) }}</span>
             </div>
           </ng-container>
           <ng-template #noAppliedSkills>

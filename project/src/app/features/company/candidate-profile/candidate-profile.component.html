@@ -112,7 +112,7 @@
                 <div *ngFor="let skill of userSkills" class="skill-chip">
                   <span class="skill-name">{{ getSkillName(skill) }}</span>
                   <span class="skill-exp">{{ skill.yearsOfExperience != null ?
-                    formatYearsOfExperience(skill.yearsOfExperience)
+                    applyMonthsToYearAndMonths(skill.yearsOfExperience)
                     : '' }}</span>
                 </div>
               </div>
@@ -153,8 +153,10 @@
                         margin-bottom: 0.5rem;"></i>
                         <h3>{{ resumeFileType.toUpperCase() }} Resume Available</h3>
                         <div class="download-message">
-                          <p class="file-description">This resume is in {{ resumeFileType.toUpperCase() }} format and cannot be previewed directly in the browser.</p>
-                          <button class="btn btn-primary download-btn" (click)="downloadDocument()" [disabled]="!isResumeLoaded()">
+                          <p class="file-description">This resume is in {{ resumeFileType.toUpperCase() }} format and
+                            cannot be previewed directly in the browser.</p>
+                          <button class="btn btn-primary download-btn" (click)="downloadDocument()"
+                            [disabled]="!isResumeLoaded()">
                             <i class="pi pi-download"></i> Download Resume
                           </button>
                         </div>
