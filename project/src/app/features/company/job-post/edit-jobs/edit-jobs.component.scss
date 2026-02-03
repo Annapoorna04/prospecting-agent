@@ -874,6 +874,24 @@ input:checked+.slider .off {
   border-radius: 8px !important;
 }
 
+::ng-deep .p-dialog-content {
+  overflow: visible !important;
+}
+
+::ng-deep .p-datepicker {
+  z-index: 9999 !important;
+  position: absolute !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+::ng-deep .p-calendar-panel {
+  z-index: 9999 !important;
+  position: absolute !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+
 // Tag styling from post-job component
 .selected-tags {
   margin-top: 2px;

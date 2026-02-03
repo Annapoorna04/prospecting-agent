@@ -2903,6 +2903,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     })
   }
   redirectToManualScheduler(data: any) {
+    if (this.jobData?.status?.toUpperCase() === 'CLOSED') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Cannot Schedule Interview',
+        detail: 'Interviews cannot be scheduled for closed jobs.',
+        life: 3000
+      });
+      return;
+    }
+
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
     const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
     if (titleToSend) {
@@ -3369,6 +3379,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.scheduledDateTime = event;
   }
   openConfirmationDialog(appliedListData: any) {
+    if (this.jobData?.status?.toUpperCase() === 'CLOSED') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Cannot Schedule Interview',
+        detail: 'Interviews cannot be scheduled for closed jobs.',
+        life: 3000
+      });
+      return;
+    }
+
     this.selectedApplicantData = appliedListData;
     this.currentMonth = new Date();
     this.dateTimeError = false;
@@ -3951,6 +3971,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.closeMenu();
   }
   onActionClick(mode: string, data: any) {
+    if (this.jobData?.status?.toUpperCase() === 'CLOSED') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Action Not Allowed',
+        detail: 'This action cannot be performed for closed jobs.',
+        life: 3000
+      });
+      return;
+    }
+
     this.manualScheduleData.userID = data.userID
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
@@ -4164,24 +4194,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const interviewTypeName = this.getInterviewTypeName(data?.interviewType);
     const isBot = interviewTypeName?.toLowerCase().includes('bot');
     const isCodingTest = interviewTypeName?.toLowerCase().includes('coding test');
+    const isJobClosed = this.jobData?.status?.toUpperCase() === 'CLOSED';
     const menuItems = [
       {
         label: 'Push to next round',
         command: () => {
           this.onActionClick('Push to next round', data);
         },
-        disabled: ![ 'rejected', 'notshortlisted' ].includes(data?.status?.toLowerCase()),
+        disabled: ![ 'rejected', 'notshortlisted' ].includes(data?.status?.toLowerCase()) || isJobClosed,
       },
       {
         label: 'Special Round',
         command: () => {
           this.onActionClick('Special Round', data);
         },
-        disabled: data?.status === 'SpecialInterviewScheduled',
+        disabled: data?.status === 'SpecialInterviewScheduled' || isJobClosed,
       },
     ];
-    const filteredItems = menuItems.filter(item => !item.disabled);
-    return filteredItems;
+    return menuItems;
   }
   getFirstSkills(appliedListData: any): string {
     if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
