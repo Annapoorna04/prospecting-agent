@@ -2198,10 +2198,55 @@ export class InterviewerProfileComponent implements OnInit {
     const redirectUrl = this.loginData?.user?.role === 'Interviewer'
       ? `${origin}/interviewer/view-profile`
       : `${origin}/jobseeker/view-profile`;
+    
+    const userProfileID = this.loginData?.userDetail?.userProfileID || 
+                         this.loginData?.user?.userProfileID || 
+                         this.loginData?.userProfileID;
+    
+    this.commonService.checkKYCVerification(userProfileID).subscribe({
+      next: (kycData: any) => {
+        let selfieImage = '';
+        let documentImage = '';
+        
+        if (kycData?.data?.kycDetails?.photo) {
+          const photoPath = kycData.data.kycDetails.photo;
+          
+          this.commonService.getFiles(photoPath).subscribe({
+            next: (blob: Blob) => {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const base64String = reader.result as string;
+                const base64Data = base64String.includes(',') ? base64String.split(',')[1] : base64String;
+                
+                selfieImage = base64Data;
+                documentImage = base64Data;
+                
+                this.callPlaidVerificationLink(selfieImage, documentImage, redirectUrl);
+              };
+              reader.onerror = () => {
+                this.callPlaidVerificationLink('', '', redirectUrl);
+              };
+              reader.readAsDataURL(blob);
+            },
+            error: () => {
+              this.callPlaidVerificationLink('', '', redirectUrl);
+            }
+          });
+        } else {
+          this.callPlaidVerificationLink('', '', redirectUrl);
+        }
+      },
+      error: () => {
+        this.callPlaidVerificationLink('', '', redirectUrl);
+      }
+    });
+  }
+
+  private callPlaidVerificationLink(selfieImage: string, documentImage: string, redirectUrl: string) {
     let payload = {
       userID: this.loginData?.user?.userID,
-      selfieImage: '',
-      documentImage: '',
+      selfieImage: selfieImage,
+      documentImage: documentImage,
       createdBy: this.loginData?.user.email,
       userReferences: '',
       redirect_url: redirectUrl
