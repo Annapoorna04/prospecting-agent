@@ -548,6 +548,11 @@
       background: linear-gradient(90deg, #FF5B5B 0%, #CC0000 100%);
       border-color: #CC0000;
     }
+
+    &.bot-interview-expired-badge {
+      background: linear-gradient(90deg, #9E9E9E 0%, #616161 100%);
+      border-color: #616161;
+    }
     
     .badge-text {
       color: #FFFFFF;

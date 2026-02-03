@@ -25,7 +25,8 @@ export class LoginComponent {
   publicKey: string = '';
   guid: string = '';
   isLoading = false;
-  isButtonLoading = false; 
+  isButtonLoading = false;
+  isPublicKeyReady: boolean = false; 
   constructor(
     private router: Router,
     private userService: UserService,
@@ -92,14 +93,32 @@ export class LoginComponent {
 
   companyFeature: any
   fetchPublicKey() {
+    this.isPublicKeyReady = false;
     this.userService.getPublicKey().subscribe({
       next: (response) => {
-        this.publicKey = response.data.publicKey;
-        this.guid = response.data.keyGuid;
-
+        if (response?.data?.publicKey && response?.data?.keyGuid) {
+          this.publicKey = response.data.publicKey;
+          this.guid = response.data.keyGuid;
+          this.isPublicKeyReady = true;
+        } else {
+          console.error('Invalid public key response:', response);
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to initialize encryption. Please refresh the page.',
+            life: 5000
+          });
+        }
       },
       error: (error) => {
 
+        this.isPublicKeyReady = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to initialize encryption. Please refresh the page.',
+          life: 5000
+        });
       }
     })
   }
@@ -130,15 +149,69 @@ export class LoginComponent {
 
   login() {
     if (this.loginForm.valid) {
+      if (!this.isPublicKeyReady || !this.guid || !this.publicKey) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Please Wait',
+          detail: 'Encryption is still initializing. Please wait a moment and try again.',
+          life: 3000
+        });
+        if (!this.isPublicKeyReady) {
+          this.fetchPublicKey();
+        }
+        return;
+      }
+
       // Set button loading state immediately
       this.isButtonLoading = true;
       
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
+      if (!email || !password) {
+        this.isButtonLoading = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Login Failed',
+          detail: 'Email and password are required.',
+          life: 3000
+        });
+        return;
+      }
+
       const encryptedPassword = this.encryptPassword(password);
       const userType = this.userService.getUserType(this.pageType);
-      const fCMToken = sessionStorage.getItem('FCM_TOKEN')
-      const loginPayload: ILoginRequestPayload = { email, password: encryptedPassword, userType, fCMToken, keyGuid: this.guid };
+      
+      if (!userType) {
+        this.isButtonLoading = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Login Failed',
+          detail: 'Invalid user type. Please refresh the page.',
+          life: 3000
+        });
+        return;
+      }
+
+      const fCMToken = sessionStorage.getItem('FCM_TOKEN') || null;
+      
+      if (!this.guid || this.guid.trim() === '') {
+        this.isButtonLoading = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Login Failed',
+          detail: 'Encryption key is not ready. Please refresh the page.',
+          life: 3000
+        });
+        return;
+      }
+
+      const loginPayload: ILoginRequestPayload = { 
+        email, 
+        password: encryptedPassword, 
+        userType, 
+        fCMToken, 
+        keyGuid: this.guid 
+      };
       this.userService.loginPayload.next({ email, userType });
       this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({

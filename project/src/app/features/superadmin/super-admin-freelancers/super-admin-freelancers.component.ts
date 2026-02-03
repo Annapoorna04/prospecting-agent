@@ -219,7 +219,6 @@ export class SuperAdminFreelancersComponent {
     this.experienceRange = [0, 100];
     this.currentDate = this.formatDate(new Date())
     this.buildForm();
-    
     this.getCardData();
     this.loginData = this.userService.getLoginData();
     this.activatedRoute.queryParams.subscribe((params) => {
@@ -229,8 +228,8 @@ export class SuperAdminFreelancersComponent {
           searchParameter: params['searchParameter'] || '',
           minExp: params['minExp'] || 0,
           maxExp: params['maxExp'] || null,
-          minJoiningDate: params['minJoiningDate'] || null,
-          maxJoiningDate: params['maxJoiningDate'] || null,
+          minJoiningDate: params['minJoiningDate'] ? new Date(params['minJoiningDate']) : null,
+          maxJoiningDate: params['maxJoiningDate'] ? new Date(params['maxJoiningDate']) : null,
           isIDVerified: params['isIDVerified'] && (params['isIDVerified'] == 'true' ? true : false) || null,
           isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
           approvalPendingStatus: params['approvalPendingStatus'] || null,
@@ -244,8 +243,8 @@ export class SuperAdminFreelancersComponent {
           maxExp: params['maxExp'] || null,
           pageOffSet: pageOffSet,
           pageSize: pageSize,
-          minJoiningDate: params['minJoiningDate'] || null,
-          maxJoiningDate: params['maxJoiningDate'] || null,
+          minJoiningDate: this.appliedFilters.minJoiningDate,
+          maxJoiningDate: this.appliedFilters.maxJoiningDate,
           sortByAsc: params['sortByAsc'] === 'true', 
           isIDVerified: params['isIDVerified'] && (params['isIDVerified'] == 'true' ? true : false) || null,
           isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
@@ -335,18 +334,25 @@ export class SuperAdminFreelancersComponent {
 
   fetchAllFreelancers(){
   this.loadingService.showLoading()
-    
     // Use applied filters if they exist, otherwise use current form values for pagination/sorting only
     const filtersToUse = Object.keys(this.appliedFilters).length > 0 
       ? { ...this.appliedFilters, pageOffSet: this.filterForm.value.pageOffSet, pageSize: this.filterForm.value.pageSize, sortByAsc: this.filterForm.value.sortByAsc }
       : { ...this.filterForm.value };
-    
-    // Format dates if they are Date objects
-    if(filtersToUse.minJoiningDate && filtersToUse.minJoiningDate instanceof Date){
-      filtersToUse.minJoiningDate = this.formatDate(filtersToUse.minJoiningDate);
+    if (filtersToUse.minJoiningDate) {
+      const minDate = new Date(filtersToUse.minJoiningDate);
+      if (!isNaN(minDate.getTime())) {
+        filtersToUse.minJoiningDate = this.formatDate(minDate);
+      } else {
+        filtersToUse.minJoiningDate = null;
+      }
     }
-    if(filtersToUse.maxJoiningDate && filtersToUse.maxJoiningDate instanceof Date){
-      filtersToUse.maxJoiningDate = this.formatDate(filtersToUse.maxJoiningDate);
+    if (filtersToUse.maxJoiningDate) {
+      const maxDate = new Date(filtersToUse.maxJoiningDate);
+      if (!isNaN(maxDate.getTime())) {
+        filtersToUse.maxJoiningDate = this.formatDate(maxDate);
+      } else {
+        filtersToUse.maxJoiningDate = null;
+      }
     }
     
     const queryParams = {
@@ -491,19 +497,19 @@ export class SuperAdminFreelancersComponent {
       searchParameter: formValues.searchParameter ? formValues.searchParameter.trim() : '',
       minExp: formValues.minExp || 0,
       maxExp: formValues.maxExp || null,
-      minJoiningDate: formValues.minJoiningDate || null,
-      maxJoiningDate: formValues.maxJoiningDate || null,
+      minJoiningDate: formValues.minJoiningDate ? new Date(formValues.minJoiningDate) : null,
+      maxJoiningDate: formValues.maxJoiningDate ? new Date(formValues.maxJoiningDate) : null,
       isIDVerified: formValues.isIDVerified,
       isActive: formValues.isActive,
       approvalPendingStatus: formValues.approvalPendingStatus,
     };
-    
+
     const queryParams = {
       searchParameter: this.appliedFilters.searchParameter || '',
       minExp: this.appliedFilters.minExp || 0,
       maxExp: this.appliedFilters.maxExp || '',
-      minJoiningDate: this.appliedFilters.minJoiningDate || '',
-      maxJoiningDate: this.appliedFilters.maxJoiningDate || '',
+      minJoiningDate: this.appliedFilters.minJoiningDate ? (this.appliedFilters.minJoiningDate as Date).toISOString() : '',
+      maxJoiningDate: this.appliedFilters.maxJoiningDate ? (this.appliedFilters.maxJoiningDate as Date).toISOString() : '',
       isIDVerified: this.appliedFilters.isIDVerified,
       isActive: this.appliedFilters.isActive,
       approvalPendingStatus: this.appliedFilters.approvalPendingStatus,
@@ -941,7 +947,7 @@ export class SuperAdminFreelancersComponent {
 
   /**
    * Get bot interview status for a freelancer
-   * Returns: "Interview Scheduled", "Interview Passed", "Interview Failed", or null
+   * Returns: "Interview Scheduled", "Interview Passed", "Interview Failed", "Link Expired", or null
    */
   getBotInterviewStatus(freelancer: any): string | null {
     if (!freelancer.botInterviewStatus) {
@@ -955,6 +961,8 @@ export class SuperAdminFreelancersComponent {
       return 'Interview Passed';
     } else if (status === 'failed') {
       return 'Interview Failed';
+    } else if (status === 'expired') {
+      return 'Link Expired';
     }
     
     return null;
@@ -973,6 +981,8 @@ export class SuperAdminFreelancersComponent {
       return 'bot-interview-passed-badge';
     } else if (status === 'Interview Failed') {
       return 'bot-interview-failed-badge';
+    } else if (status === 'Link Expired') {
+      return 'bot-interview-expired-badge';
     }
     return '';
   }
