@@ -443,6 +443,9 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
                   this.masterData.qualifications
                 );
               this.getJobSummaryData();
+              if (this.jobPostData?.status?.toUpperCase() === 'DRAFTED' && (this.activeTabIndex === 1 || this.activeTabIndex === 2)) {
+                this.activeTabIndex = 0;
+              }
               if (!this.clientPage) {
                 this.fetchCompanyUsers(this.companyId);
               }

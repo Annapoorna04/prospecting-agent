@@ -369,7 +369,7 @@
             </ng-container>
           </p-tabPanel>
 
-          <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+          <p-tabPanel *ngIf="(checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)) && (jobPostData?.status?.toUpperCase() !== 'DRAFTED')"
             header="Jobseekers Applied">
             <div *ngIf="activeTabIndex == 1">
               <div *ngIf="isTabRefreshing" class="d-flex justify-content-center align-items-center" style="height: 200px;">
@@ -380,7 +380,7 @@
                 [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
             </div>
           </p-tabPanel>
-          <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+          <p-tabPanel *ngIf="(checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)) && (jobPostData?.status?.toUpperCase() !== 'DRAFTED')"
             header="Scheduled Interviews">
             <div *ngIf="isTabRefreshing" class="d-flex justify-content-center align-items-center" style="height: 200px;">
               <hb-spinner></hb-spinner>
