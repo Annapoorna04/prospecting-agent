@@ -22,7 +22,7 @@
                 <div class="job-summary-heading">Job Summary</div>
                 <div class="job-summary-content">
                   <div class="job-summary-rectangles">
-                    <div class="summary-rectangle">
+                    <div class="summary-rectangle" *ngIf="jobPostData?.status?.toUpperCase() !== 'DRAFTED'">
                       <div class="summary-text">
                         <div class="summary-number">
                           {{ totalCandidatesApplied }}
@@ -49,7 +49,7 @@
                         <img src="assets/images-v2/Group2.svg" alt="Shortlisted" />
                       </div>
                     </div>
-                    <div class="summary-rectangle">
+                    <div class="summary-rectangle" *ngIf="jobPostData?.status?.toUpperCase() !== 'DRAFTED'">
                       <div class="summary-text">
                         <div class="summary-number">
                           {{ interviewScheduledCount }}
@@ -108,8 +108,8 @@
                     </div>
                   </div>
 
-                  <!-- Right Side Rectangles (25% width) -->
-                  <div class="right-side-rectangles">
+                  <!-- Right Side Rectangles (25% width) - hide for draft jobs -->
+                  <div class="right-side-rectangles" *ngIf="jobPostData?.status?.toUpperCase() !== 'DRAFTED'">
                     <div class="right-rectangle">
                       <div class="left-section">
                         <div class="rectangle-icon">
