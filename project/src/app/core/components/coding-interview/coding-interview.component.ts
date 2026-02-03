@@ -549,6 +549,9 @@ export class CodingInterviewComponent implements OnDestroy {
         this.isScreenSharingActive = true;
         this.showScreenPermissionModal = false;
         this.loadingService.hideLoading();
+
+        // Initiate upload before "Start Coding Interview" so it's ready when user clicks
+        await this.ensureUploadInitiated();
         
         this.toastService.add({
           severity: 'success',
@@ -704,6 +707,40 @@ export class CodingInterviewComponent implements OnDestroy {
     this.isFullscreen = false;
   }
   
+  /** Initiate multipart upload early (before "Start Coding Interview"). Called when camera/screen setup succeeds. */
+  async ensureUploadInitiated(): Promise<void> {
+    if (this.uploadId) {
+      return;
+    }
+    if (this.token && (!this.interviewScheduleID || this.interviewScheduleID > 1e12)) {
+      return;
+    }
+    try {
+      const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
+      const initRes = await firstValueFrom(
+        this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
+      );
+      this.uploadId = initRes.uploadId;
+      this.uploadKey = initRes.key;
+      this.chunkIndex = 1;
+      this.uploadedParts = [];
+      this.pendingUploads = [];
+      this.bufferChunks = [];
+      this.uploadCompleted = false;
+      console.log('Upload initiated (before Start Coding Interview)');
+    } catch (error: unknown) {
+      const err = error as { message?: string; error?: string | { message?: string } };
+      const message = err?.message || (typeof err?.error === 'string' ? err.error : err?.error?.message) || 'Unknown error';
+      console.warn('Pre-initiate upload failed:', message);
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Upload Prep',
+        detail: 'Recording upload will start when you begin the interview.',
+        life: 5000
+      });
+    }
+  }
+
   // Recording with AWS S3 Upload
   async startRecording() {
     if (!this.screenStream || !this.screenStream.active) {
@@ -727,19 +764,21 @@ export class CodingInterviewComponent implements OnDestroy {
     }
 
     try {
-      // Initiate multipart upload
-      const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
-      const initRes = await firstValueFrom(
-        this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
-      );
-      this.uploadId = initRes.uploadId;
-      this.uploadKey = initRes.key;
+      // Use pre-initiated upload if available (from ensureUploadInitiated), otherwise initiate now
+      if (!this.uploadId) {
+        const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
+        const initRes = await firstValueFrom(
+          this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
+        );
+        this.uploadId = initRes.uploadId;
+        this.uploadKey = initRes.key;
+      }
       this.chunkIndex = 1;
       this.uploadedParts = [];
       this.pendingUploads = [];
       this.bufferChunks = [];
       this.uploadCompleted = false;
-      
+
       // Setup MediaRecorder
       const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
         ? 'video/webm;codecs=vp9'
@@ -782,6 +821,8 @@ export class CodingInterviewComponent implements OnDestroy {
         const completeRes = await firstValueFrom(this.commonService
           .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts));
         this.uploadCompleted = true; // Mark upload as completed
+        this.uploadId = '';
+        this.uploadKey = ''; // Clear so restart initiates a new upload
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
           this.recordingStooppedByUser = false;
