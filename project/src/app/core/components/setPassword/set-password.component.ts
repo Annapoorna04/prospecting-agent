@@ -1,4 +1,4 @@
-import { Component} from '@angular/core';
+import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -44,7 +44,7 @@ export class SetPassword {
     this.route.queryParams.subscribe((params: any) => {
       this.token = params['token'];
       this.email = params['email'];
-      this.userType = params['userType']
+      this.userType = params['userType'];
       if (this.token) {
         this.token = this.token.replace(/ /g, '+');
 
@@ -121,21 +121,35 @@ export class SetPassword {
       const payload = this.resetPasswordFormGroup.getRawValue();
       this.commonService.setPassword(payload).subscribe({
         next: (response: { success: any; message: any }) => {
+          this.loadingService.hideLoading();
+          const normalizedUserType = (this.userType || '').toUpperCase();
+          const targetUrl =
+            normalizedUserType === 'EXTERNAL_INTERVIEWER'
+              ? '/login/interviewer'
+              : normalizedUserType === 'CANDIDATE'
+                ? '/login/candidate'
+                : '/login/company';
           this.toastService.add({
             severity: 'success',
             summary: 'Set Password',
             detail: response?.message,
           });
-          if(this.userType === 'EXTERNAL_INTERVIEWER'){
-            this.rotuer.navigate(['/login/interviewer']);
-          } else if(this.userType === 'CANDIDATE'){
-             this.rotuer.navigate(['/login/candidate']);
+          // Clear auth state so login page does not see stale "logged in" user and redirect to 404
+          if (typeof window !== 'undefined') {
+            sessionStorage.removeItem('auth-token');
+            localStorage.removeItem('loginData');
+            localStorage.removeItem('hiperbrains-state');
           }
-          else {
-              this.rotuer.navigate(['/login/company']);
+          // Use full page navigation to avoid Angular router 404 when navigating to login
+          const fullUrl = typeof window !== 'undefined' ? window.location.origin + targetUrl : targetUrl;
+          if (typeof window !== 'undefined') {
+            window.location.href = fullUrl;
+          } else {
+            this.rotuer.navigateByUrl(targetUrl);
           }
         },
         error: (error: any) => {
+          this.loadingService.hideLoading();
           let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
           this.toastService.add({
             severity: 'error',
