@@ -78,7 +78,7 @@
         <i class="pi pi-refresh"></i>
         Retry Setup
       </button>
-      <button class="btn-primary" (click)="startInterview()" [disabled]="!isCameraOn || !isScreenSharingActive">
+      <button class="btn-primary" (click)="startInterview()" [disabled]="!isCameraOn || !isScreenSharingActive || (token && !challengeText)">
         <i class="pi pi-play"></i>
         Start Coding Interview
       </button>
