@@ -708,9 +708,24 @@ export class CodingInterviewComponent implements OnDestroy {
   async startRecording() {
     if (!this.screenStream || !this.screenStream.active) {
       console.error('No screen stream available');
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Recording Error',
+        detail: 'Screen share is not active. Please share your screen again and then start the test.'
+      });
       return;
     }
-    
+
+    // When using token, ensure we have a real interview ID from the API (not fallback)
+    if (this.token && (!this.interviewScheduleID || this.interviewScheduleID > 1e12)) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Please Wait',
+        detail: 'Test is still loading. Please wait a moment and try again.'
+      });
+      return;
+    }
+
     try {
       // Initiate multipart upload
       const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
@@ -780,12 +795,17 @@ export class CodingInterviewComponent implements OnDestroy {
       
       console.log('Recording started with AWS S3 upload');
       
-    } catch (error) {
+    } catch (error: unknown) {
+      const err = error as { message?: string; error?: string | { message?: string }; status?: number };
+      const message =
+        err?.message ||
+        (typeof err?.error === 'string' ? err.error : err?.error?.message) ||
+        (typeof err === 'string' ? err : 'Unknown error');
       console.error('Recording error:', error);
       this.toastService.add({
         severity: 'error',
         summary: 'Recording Error',
-        detail: 'Failed to start recording. Please try again.'
+        detail: `Failed to start recording: ${message}. Please check your connection and try again.`
       });
     }
   }
