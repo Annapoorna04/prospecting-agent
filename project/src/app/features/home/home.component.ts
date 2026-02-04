@@ -268,10 +268,25 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   onRoleSelected(role: 'company' | 'jobseeker' | 'interviewer') {
     this.selectedRole = role;
-    if (role === 'company') {
+    if (role === 'jobseeker') {
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.removeItem('loginData');
+        const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
+        sessionStorage.removeItem('redirectAfterLogin');
+        if (redirectUrl) {
+          sessionStorage.setItem('redirectAfterLogin', redirectUrl);
+        }
+      }
+      this.router.navigateByUrl('/login/candidate').catch((error) => {
+        console.error('Navigation error for jobseeker:', error);
+        setTimeout(() => {
+          this.router.navigate(['/login/candidate']).catch(() => {
+            window.location.href = '/home';
+          });
+        }, 100);
+      });
+    } else if (role === 'company') {
       this.router.navigate(['/login/company']);
-    } else if (role === 'jobseeker') {
-      this.router.navigate(['/login/candidate']);
     } else if (role === 'interviewer') {
       this.router.navigate(['/login/interviewer']);
     }
