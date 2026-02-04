@@ -148,12 +148,13 @@
                   <span class="reject-text">Reject</span>
                 </button> -->
 
-                <!-- Shortlist Button - show only for Applied status -->
-                <button
-                  *ngIf="['applied'].includes(appliedListData.status?.toLowerCase()) && !appliedListData.isAutomatic"
-                  class="shortlist-btn" (click)="onManualShortlistForApplied(appliedListData)">
-                  <span class="shortlist-text">Shortlist</span>
-                </button>
+               <button
+                 *ngIf="['applied'].includes(appliedListData.status?.toLowerCase()) && !appliedListData.isAutomatic"
+                 class="shortlist-btn"
+                 [disabled]="jobData?.status?.toUpperCase() === 'CLOSED'"
+                 (click)="onManualShortlistForApplied(appliedListData)">
+                 <span class="shortlist-text">Shortlist</span>
+               </button>
 
 
                 <!-- Schedule Bot/Coding Test Button - show only for Shortlisted status and Bot/Coding Test interview types -->
