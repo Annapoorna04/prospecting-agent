@@ -262,6 +262,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   countFetchSubject = new Subject<void>();
   isFetchingCounts: boolean = false;
   isFetchingInterviews: boolean = false;
+  private pendingRefetchAfterTabSwitch: boolean = false;
   isSuperAdmin: boolean = false;
   selectedCompanyID?: number | null;
   cachedCounts: { [ key: string ]: { counts: { [ key: string ]: number }; timestamp: number } } = {};
@@ -760,6 +761,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   }
   fetchAllInterviews() {
     if (this.isFetchingInterviews) {
+      this.pendingRefetchAfterTabSwitch = true;
       return;
     }
     this.isFetchingInterviews = true;
@@ -857,6 +859,11 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         this.loader.hideLoading()
         this.isFetchingInterviews = false;
         this.cdr.detectChanges();
+        if (this.pendingRefetchAfterTabSwitch) {
+          this.pendingRefetchAfterTabSwitch = false;
+          this.fetchAllInterviews();
+          return;
+        }
         if (this.showSubTabs && !this.isFetchingCounts) {
           setTimeout(() => {
             this.getAllTabCounts();
@@ -874,6 +881,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         this.isLoading = false;
         this.loader.hideLoading()
         this.isFetchingInterviews = false;
+        if (this.pendingRefetchAfterTabSwitch) {
+          this.pendingRefetchAfterTabSwitch = false;
+          this.fetchAllInterviews();
+        }
       }
     })
   }
@@ -1258,7 +1269,9 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   onViewInterview(interviewData: InterviewSchedule) {
     const isSuperAdminRoute = this.router.url.includes('/superAdmin/interviews');
     const baseRoute = isSuperAdminRoute ? 'superAdmin' : 'company';
-    this.router.navigate([ `${baseRoute}/view-interview/${interviewData.interviewScheduleID}` ])
+    this.router.navigate([ `${baseRoute}/view-interview/${interviewData.interviewScheduleID}` ], {
+      queryParams: { returnTab: this.activeTab }
+    });
   }
   onCancelInterview(interviewData: InterviewSchedule) {
     if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
@@ -2439,13 +2452,11 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (this.dateOption === 'single' && this.filterForm.value?.minDate) {
       return;
     }
-    
     const today = this.getTodayInApiTimezone();
     const tomorrow = new Date(today);
     tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
     const endOfToday = new Date(tomorrow.getTime() - 1);
     endOfToday.setUTCHours(23, 59, 59, 999);
-    
     if (this.activeTab === 'today') {
       this.filterForm.patchValue({
         minDate: today,
@@ -2458,12 +2469,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       }, { emitEvent: false });
     } else if (this.activeTab === 'history') {
       const yesterdayEnd = new Date(today.getTime() - 1);
-      if (!this.filterForm.value?.minDate) {
-        this.filterForm.patchValue({
-          minDate: null,
-          maxDate: yesterdayEnd
-        }, { emitEvent: false });
-      }
+      this.filterForm.patchValue({
+        minDate: null,
+        maxDate: yesterdayEnd
+      }, { emitEvent: false });
     }
   }
   private filterInterviewsByTab(interviews: any[]): any[] {

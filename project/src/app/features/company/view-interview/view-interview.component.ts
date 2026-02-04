@@ -48,6 +48,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   appliedDate: string | null = null;
   profileImageError: boolean = false;
   navigationSource: string = 'default';
+  returnTab: string | null = null;
   appliedListData: any;
   isAppliedListDataLoaded: boolean = false;
   videoPopup: boolean = false;
@@ -237,6 +238,9 @@ export class ViewInterviewComponent implements AfterViewInit {
       this.masterData = masterData;
       if (params[ 'source' ]) {
         this.navigationSource = params[ 'source' ];
+      }
+      if (params[ 'returnTab' ] && [ 'today', 'scheduled', 'history' ].includes(params[ 'returnTab' ])) {
+        this.returnTab = params[ 'returnTab' ];
       }
       if (this.interviewId === 0 || !this.interviewId) {
         const candidateID = params[ 'candidateID' ] ? Number(params[ 'candidateID' ]) : null;
@@ -542,7 +546,13 @@ export class ViewInterviewComponent implements AfterViewInit {
     } else return 'company'
   }
   onBack() {
-    window.history.back();
+    if (this.returnTab) {
+      const isSuperAdminRoute = this.router.url.includes('/superAdmin/');
+      const baseRoute = isSuperAdminRoute ? 'superAdmin' : 'company';
+      this.router.navigate([ `${baseRoute}/interviews` ], { queryParams: { tab: this.returnTab } });
+    } else {
+      window.history.back();
+    }
   }
   videoLinks: string[] | null = null;
   videoLink: WritableSignal<string> = signal<string>('');
