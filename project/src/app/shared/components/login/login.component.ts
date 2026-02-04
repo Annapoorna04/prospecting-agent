@@ -379,6 +379,7 @@ export class LoginComponent {
               // Check for stored redirect URL
               const redirectUrl = sessionStorage.getItem('redirectLink');
               if (redirectUrl) {
+                // For deep links, enable post-login navigation flow handling
                 sessionStorage.setItem('postLoginNavigation', 'true');
                 this.loadingService.showLoading();
                 
@@ -386,16 +387,13 @@ export class LoginComponent {
                   this.navigateToRedirectUrl(redirectUrl);
                 }, 2000);
               } else {
-                sessionStorage.setItem('postLoginNavigation', 'true');
                 this.loadingService.showLoading();
                 setTimeout(() => {
                   this.router.navigate([`/jobseeker/candidate-dashboard`]).then(() => {
                     setTimeout(() => {
-                      sessionStorage.removeItem('postLoginNavigation');
                       this.loadingService.hideLoading();
                     }, 300);
                   }).catch(() => {
-                    sessionStorage.removeItem('postLoginNavigation');
                     this.loadingService.hideLoading();
                   });
                 }, 2000);
