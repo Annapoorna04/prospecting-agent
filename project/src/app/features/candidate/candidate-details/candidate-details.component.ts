@@ -3246,13 +3246,16 @@ export class CandidateDetailsComponent implements OnInit {
           }
         } else {
           // New user - create userProfileID via API
+          const phoneNumber = this.candidateFormGroup.get('phoneNumber')?.value;
+          const countryCode = this.changedCountryCode || this.defaultPhoneCountryCode || '';
+          const formattedPhoneNumber = phoneNumber && countryCode ? `${countryCode}-${phoneNumber}` : phoneNumber;
           const basicDetailsPayload = {
             userID: this.candidateFormGroup.get('userID')?.value,
             userProfileID: 0, // New user, let API create userProfileID
             firstName: this.candidateFormGroup.get('firstName')?.value,
             lastName: this.candidateFormGroup.get('lastName')?.value,
             email: this.candidateFormGroup.get('email')?.value,
-            phoneNumber: this.candidateFormGroup.get('phoneNumber')?.value,
+            mobile: formattedPhoneNumber,
             countryID: this.candidateFormGroup.get('countryID')?.value,
             stateID: this.candidateFormGroup.get('stateID')?.value,
             cityID: this.candidateFormGroup.get('cityID')?.value,
@@ -4069,13 +4072,16 @@ export class CandidateDetailsComponent implements OnInit {
         }
       } else {
 
+        const phoneNumber = this.candidateFormGroup.get('phoneNumber')?.value;
+        const countryCode = this.changedCountryCode || this.defaultPhoneCountryCode || '';
+        const formattedPhoneNumber = phoneNumber && countryCode ? `${countryCode}-${phoneNumber}` : phoneNumber;
         const basicDetailsPayload = {
           userID: this.candidateFormGroup.get('userID')?.value,
           userProfileID: 0,
           firstName: this.candidateFormGroup.get('firstName')?.value,
           lastName: this.candidateFormGroup.get('lastName')?.value,
           email: this.candidateFormGroup.get('email')?.value,
-          phoneNumber: this.candidateFormGroup.get('phoneNumber')?.value,
+          mobile: formattedPhoneNumber,
           countryID: this.candidateFormGroup.get('countryID')?.value,
           stateID: this.candidateFormGroup.get('stateID')?.value,
           cityID: this.candidateFormGroup.get('cityID')?.value,
