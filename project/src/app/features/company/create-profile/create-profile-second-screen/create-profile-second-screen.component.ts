@@ -127,12 +127,26 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.obs = this.createCompanyUserForm?.controls[ 'address' ]?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        if (this.currentSelectedLocation?.name === data) {
-          this.showSuggestionDropdown = false
-          return
+        const value = (data || '').toString().trim();
+        // If the value comes from a selection (full_address / description / name),
+        // do NOT trigger autocomplete again.
+        if (
+          this.currentSelectedLocation &&
+          (
+            this.currentSelectedLocation?.name === value ||
+            this.currentSelectedLocation?.full_address === value ||
+            this.currentSelectedLocation?.description === value
+          )
+        ) {
+          this.showSuggestionDropdown = false;
+          return;
         }
-        let temp = data
-        this.serachLocations(temp)
+        if (!value) {
+          this.showSuggestionDropdown = false;
+          this.locationSuggestionList = [];
+          return;
+        }
+        this.serachLocations(value);
       });
     this.loginData = this.userService.getLoginData();
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
@@ -592,97 +606,88 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       }
     }
   }
-  currentSelectedLocation: any
+  currentSelectedLocation: any;
   private isUpdatingFromPlaceDetails = false;
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data;
-    this.isUpdatingFromPlaceDetails = true;
-    this.loadingService.showLoading();
-    try {
-      let result = await lastValueFrom(
-        this.companyService.getPlaceDetailLocal(
-          this.currentSelectedLocation.place_id
-        )
+    this.showSuggestionDropdown = false;
+    this.locationSuggestionList = [];
+
+    const fullAddress = data?.full_address || data?.description || '';
+    this.createCompanyUserForm.get('address')?.setValue(fullAddress);
+
+    const countryName = (data?.country || '').toString().trim();
+    const stateName = (data?.state || '').toString().trim();
+    const districtName = (data?.district || '').toString().trim();
+    const postalCode = (data?.postal_code || '').toString().trim();
+
+    if (countryName && this.masterData?.countries?.length) {
+      const countryListTemp: any[] = this.masterData.countries;
+      const matchedCountry = countryListTemp.find(
+        (c: any) =>
+          c?.label &&
+          c.label.toLowerCase().trim() === countryName.toLowerCase()
       );
-      this.showSuggestionDropdown = false;
-      this.currentSelectedLocation = result?.result;
-      this.createCompanyUserForm.get('address')?.setValue(result?.result?.name);
-      let temp = result?.result;
-      let countryListTemp: any = this.masterData?.countries;
-      let selectedCountry: any;
-      let selectedState: any;
-      let selectedCity: any;
-      temp.address_components.forEach((e: any) => {
-        if (e?.types?.includes('country')) {
-          selectedCountry = countryListTemp.filter((daat: any) => {
-            const match = daat.label.toLowerCase().trim() === e?.long_name.toLowerCase().trim();
-            return match;
-          });
-          if (selectedCountry.length > 0) {
-            this.createCompanyUserForm.get('stateID')?.setValue(null, { emitEvent: false });
-            this.createCompanyUserForm.get('cityID')?.setValue(null, { emitEvent: false });
-            this.createCompanyUserForm.get('countryID')?.setValue(selectedCountry[ 0 ]);
-            const countryIdValue = selectedCountry[ 0 ].value;
-            this.states = (this.masterData?.statesRaw || this.masterData?.states || [])
-              .filter((s: any) => s.countryID === countryIdValue)
-              .map((s: any) => ({ label: s.stateName, value: s.stateID, countryID: s.countryID }))
-              .sort((a: any, b: any) => a.label.localeCompare(b.label));
-          }
-        }
-      });
-      temp.address_components.forEach((e: any) => {
-        if (e?.types && e?.types?.includes('administrative_area_level_1')) {
-          selectedState = this.states?.filter((daat: any) => {
-            const match = daat.label.toLowerCase().trim() === e?.long_name.toLowerCase().trim();
-            return match;
-          });
-          if (selectedState && selectedState.length > 0) {
-            this.createCompanyUserForm.get('cityID')?.setValue(null, { emitEvent: false });
-            this.createCompanyUserForm.get('stateID')?.setValue(selectedState[ 0 ]);
-            const stateIdValue = selectedState[ 0 ].value;
-            this.cities = (this.masterData?.citiesRaw || this.masterData?.cities || [])
-              .filter((c: any) => c.stateID === stateIdValue)
-              .map((c: any) => ({ label: c.cityName, value: c.cityID, stateID: c.stateID }))
-              .sort((a: any, b: any) => a.label.localeCompare(b.label));
-          }
-        }
-      });
-      for (const e of temp.address_components) {
-        if (
-          e?.types &&
-          (e?.types?.includes('administrative_area_level_2') ||
-            e?.types?.includes('administrative_area_level_3') ||
-            e?.types?.includes('locality'))
-        ) {
-          selectedCity = this.cities?.filter((data: any) => {
-            const match = data.label.toLowerCase().trim() === e?.long_name.toLowerCase().trim();
-            return match;
-          });
-          if (selectedCity && selectedCity.length > 0) {
-            this.createCompanyUserForm.get('cityID')?.setValue(selectedCity[ 0 ]);
-            break;
-          }
-        }
+
+      if (matchedCountry) {
+        this.isUpdatingFromPlaceDetails = true;
+        this.createCompanyUserForm.get('stateID')?.setValue(null, { emitEvent: false });
+        this.createCompanyUserForm.get('cityID')?.setValue(null, { emitEvent: false });
+        this.createCompanyUserForm.get('countryID')?.setValue(matchedCountry);
+
+        this.setStates(matchedCountry);
       }
-      temp.address_components.forEach((e: any) => {
-        if (e?.types && e?.types?.includes('postal_code')) {
-          this.createCompanyUserForm.get('postalCode')?.setValue(e?.long_name);
-        }
-      });
-      this.cdr.detectChanges();
-    } catch (error) {
-      console.error('Error in getPlaceDetails:', error);
     }
-    finally {
-      this.isUpdatingFromPlaceDetails = false;
-      this.loadingService.hideLoading();
+
+    if (stateName && this.states?.length) {
+      const matchedState = this.states.find(
+        (s: any) =>
+          s?.label &&
+          s.label.toLowerCase().trim() === stateName.toLowerCase()
+      );
+
+      if (matchedState) {
+        this.createCompanyUserForm.get('cityID')?.setValue(null, { emitEvent: false });
+        this.createCompanyUserForm.get('stateID')?.setValue(matchedState);
+
+        this.setCities(matchedState as any);
+      }
     }
+
+    if (districtName && this.cities?.length) {
+      const matchedCity = this.cities.find(
+        (c: any) =>
+          c?.label &&
+          c.label.toLowerCase().trim() === districtName.toLowerCase()
+      );
+
+      if (matchedCity) {
+        this.createCompanyUserForm.get('cityID')?.setValue(matchedCity);
+      }
+    }
+
+    if (postalCode) {
+      this.createCompanyUserForm.get('postalCode')?.setValue(postalCode);
+    }
+
+    this.isUpdatingFromPlaceDetails = false;
+    this.cdr.detectChanges();
   }
   async serachLocations(data: any) {
-    if (!data) return
-    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    this.showSuggestionDropdown = true
-    this.locationSuggestionList = result.predictions
+    if (!data) return;
+
+    const query = data.replace(/,/g, '%2c').replace(/ /g, '%20');
+    const result = await lastValueFrom(
+      this.companyService.searchLocationsLocal(query)
+    );
+
+    const features = Array.isArray(result?.features) ? result.features : [];
+    this.locationSuggestionList = features.map((f: any) => ({
+      ...f,
+      description: f?.full_address || ''
+    }));
+
+    this.showSuggestionDropdown = this.locationSuggestionList.length > 0;
   }
   obs: Subscription = new Subscription
   locationSuggestionList: any = []
@@ -1136,16 +1141,6 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.locationSuggestionList = [];
   }
   private showAutoFillIssueToast(): void {
-    if (this.isManualSelection || this.autoFillToastShown) {
-      return;
-    }
-    this.autoFillToastShown = true;
-    this.toastService.add({
-      severity: 'warn',
-      summary: 'Autofill Issue',
-      detail: 'Please reselect the State and City to proceed further',
-      life: 5000
-    });
   }
   onAddressAutoFill(): void {
     this.closeAddressDropdown();

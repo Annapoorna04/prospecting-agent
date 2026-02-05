@@ -163,7 +163,7 @@
                 <input type="text" class="input" formControlName="addressLine1"
                   placeholder="Enter floor/building number"
                   [ngClass]="{'error': submitted && location.get('addressLine1')?.errors}"
-                  (focus)="showSuggestionDropdowns[i] = true" (input)="onAddressLine1Input(i)" (blur)="hideDropdown(i)"
+                  (focus)="onAddressLine1Focus(i)" (input)="onAddressLine1Input(i, $event)" (blur)="hideDropdown(i)"
                   autocomplete="off" />
                 <div *ngIf="submitted && location.get('addressLine1')?.errors" class="error-messages">
                   <small class="block text-danger" *ngIf="location.get('addressLine1')?.errors?.['required']">
