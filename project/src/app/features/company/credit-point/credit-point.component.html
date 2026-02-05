@@ -374,12 +374,9 @@
                           (mouseenter)="hoveredCard = data.subscriptionID"
                           (mouseleave)="hoveredCard = null"
                           (click)="selectedDiv(data.subscriptionID)">
-                          
-                          <!-- Active Plan Badge for Current Plan -->
-                          <div class="active-plan-badge">
+                          <div class="active-plan-badge" *ngIf="isPayAsYouGoPlan() || currentPlanDetails?.companySubscriptionPlan?.paymentCycle === selectedSubscriptionType">
                             Active Plan
                           </div>
-                          
                           <div class="plan-price-row">
                             <span class="plan-price">
                               <span class="plan-price-amount">${{selectedSubscriptionType == 'monthly' ? data.monthlyCost : data.yearlyCost}}</span><span class="plan-price-period">/{{selectedSubscriptionType == 'monthly' ? 'month' : 'year'}}</span>
