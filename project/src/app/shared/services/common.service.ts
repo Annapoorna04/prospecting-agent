@@ -48,6 +48,10 @@ export class CommonService {
     return this.http.get<IMasterData>(url);
   }
 
+  getFeedbackPrompt(interviewID: number): Observable<any> {
+    return this.http.get(`${this.aggBaseUrl}/ScheduleInterview/getfeedbackpromt?interviewID=${interviewID}`);
+  }
+
   getRand(): number {
     return Math.floor(Math.random() * 1000) + 1;
   }
