@@ -5,8 +5,17 @@ import { InterviewerService } from '../../interviewer.service';
 import { CandidateService } from '../../../candidate/candidate.service';
 import { UserService } from '../../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { CommonService } from '../../../../shared/services/common.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
+
+export interface AIFeedbackResponse {
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+  overallFit: string;
+  interviewerNotes: string;
+}
 
 @Component({
   selector: 'hb-view-edit-feedback',
@@ -54,6 +63,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
   readonly MIN_CHAR_COUNT = 200;
   private readonly TOAST_LIFE_MS = 6000;
 
+  @Input() hideAIButton: boolean = false;
+  isAILoading: boolean = false;
+  aiFeedback: AIFeedbackResponse | null = null;
+  showAIFeedback: boolean = false;
+
   rating = [ {
     value: 1,
     label: '1'
@@ -100,6 +114,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     private userService: UserService,
     private messageService: MessageService,
     private loadingService: LoadingSpinnerService,
+    private commonService: CommonService,
     private route: ActivatedRoute,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object
@@ -892,14 +907,6 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     }
   }
 
-  writeWithAI() {
-    this.toastMessage.emit({
-      severity: 'info',
-      summary: 'AI Assistant',
-      detail: 'AI writing feature coming soon!'
-    });
-  }
-
   initializeSliderBackground() {
     if (!isPlatformBrowser(this.platformId)) {
       return;
@@ -1638,6 +1645,154 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     } else {
       return '#797979';
     }
+  }
+
+  writeWithAI(): void {
+    const interviewID = this.roomDetails?.interviewScheduleID ?? this.interviewId ?? this.feedFormCandidate.get('interviewScheduleID')?.value;
+    if (interviewID == null || interviewID === '') {
+      this.notifyToast('warn', 'Unable to Generate Feedback',
+        'Interview ID is required. Please open this form with a valid interview to use Write with AI.');
+      return;
+    }
+
+    this.isAILoading = true;
+    this.showSpinner?.emit();
+
+    this.commonService.getFeedbackPrompt(Number(interviewID)).subscribe({
+      next: (response: any) => {
+        this.isAILoading = false;
+        this.hideSpinner?.emit();
+
+        if (!response || response.success === false || (response.success !== undefined && !response.success)) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+          return;
+        }
+
+        const responseMessage = this.extractMessage(response);
+        if (responseMessage?.toLowerCase().includes('error retrieving transcriptions: notfound')) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+          return;
+        }
+
+        const parsedResponse = this.parseAIResponse(response);
+        if (!parsedResponse || Object.keys(parsedResponse).length === 0) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+          return;
+        }
+
+        const formattedResponse = this.formatAIResponse(parsedResponse);
+        if (!formattedResponse?.trim()) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+          return;
+        }
+
+        this.feedFormCandidate.get('backgroundExperience')?.setValue(formattedResponse);
+        this.backgroundExperienceCharCount = formattedResponse.length;
+        this.updateTextareaValidation('backgroundExperience', formattedResponse);
+      },
+      error: (error: any) => {
+        this.isAILoading = false;
+        this.hideSpinner?.emit();
+        const errorMessage = this.extractMessage(error);
+        if (errorMessage?.toLowerCase().includes('error retrieving transcriptions: notfound')) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+        } else {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+        }
+      }
+    });
+  }
+
+  private extractMessage(payload: any): string | null {
+    if (!payload) return null;
+    if (typeof payload === 'string') return payload;
+    if (payload?.message && payload?.message !== payload) {
+      const nested = this.extractMessage(payload.message);
+      if (nested) return nested;
+    }
+    if (payload?.error && payload?.error !== payload) {
+      const nested = this.extractMessage(payload.error);
+      if (nested) return nested;
+    }
+    if (payload?.detail && payload?.detail !== payload) {
+      const nested = this.extractMessage(payload.detail);
+      if (nested) return nested;
+    }
+    if (payload?.statusText) return payload.statusText;
+    if (payload?.status && payload?.status !== 200) return `${payload.status}`;
+    try {
+      return JSON.stringify(payload);
+    } catch {
+      return null;
+    }
+  }
+
+  private parseAIResponse(response: any): any {
+    if (!response) return null;
+    if (typeof response === 'string') {
+      try {
+        return JSON.parse(response);
+      } catch {
+        return { overallEvaluation: { Message: response } };
+      }
+    }
+    return response;
+  }
+
+  private formatAIResponse(response: any): string {
+    if (!response) return '';
+
+    const {
+      strengthsObserved,
+      areasForImprovement,
+      overallEvaluation,
+      finalRecommendation
+    } = response;
+
+    let formattedText = '';
+
+    if (strengthsObserved && typeof strengthsObserved === 'object') {
+      formattedText += 'STRENGTHS OBSERVED:\n';
+      Object.entries(strengthsObserved).forEach(([ key, value ]) => {
+        const formattedKey = String(key).replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        formattedText += `• ${formattedKey}: ${value}\n`;
+      });
+      formattedText += '\n';
+    }
+
+    if (areasForImprovement && typeof areasForImprovement === 'object') {
+      formattedText += 'AREAS FOR IMPROVEMENT:\n';
+      Object.entries(areasForImprovement).forEach(([ key, value ]) => {
+        const formattedKey = String(key).replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        formattedText += `• ${formattedKey}: ${value}\n`;
+      });
+      formattedText += '\n';
+    }
+
+    if (overallEvaluation && typeof overallEvaluation === 'object') {
+      formattedText += 'OVERALL EVALUATION:\n';
+      Object.entries(overallEvaluation).forEach(([ key, value ]) => {
+        const formattedKey = String(key).replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        formattedText += `• ${formattedKey}: ${value}\n`;
+      });
+      formattedText += '\n';
+    }
+
+    if (finalRecommendation && typeof finalRecommendation === 'object') {
+      formattedText += 'FINAL RECOMMENDATION:\n';
+      Object.entries(finalRecommendation).forEach(([ key, value ]) => {
+        const formattedKey = String(key).replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        formattedText += `• ${formattedKey}: ${value}\n`;
+      });
+    }
+
+    return formattedText.trim();
   }
 
   private initializeFitAssessmentOptions(): void {

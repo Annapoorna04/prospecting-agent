@@ -41,6 +41,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   items: any[] = []
   candidateDetails: CandidateDetails = {} as CandidateDetails;
   jobDetails: JobDetails = {} as JobDetails;
+  jobPostInterviewDetails: any[] = [];
   interviewRoundDetails: any = {};
   allInterviewRoundDetails: any[] = [];
   userLoginType: string = '';
@@ -163,6 +164,41 @@ export class ViewInterviewComponent implements AfterViewInit {
       return interviewTypeName;
     }
     return null;
+  }
+  private getConfiguredRoundTypeForPDF(roundNumber: number): string {
+    if (!this.jobPostInterviewDetails || this.jobPostInterviewDetails.length === 0) {
+      return 'Virtual (Non-Tech)';
+    }
+    const roundConfig = this.jobPostInterviewDetails.find((r: any) => r.round === roundNumber)
+      ?? this.jobPostInterviewDetails[roundNumber - 1];
+    if (!roundConfig) {
+      return 'Virtual (Non-Tech)';
+    }
+    const interviewType = roundConfig.interviewType;
+    const interviewingType = (roundConfig.interviewingType || '').toString().toLowerCase();
+
+    if (interviewType === 1) {
+      return 'eBot (MCQ + Proctoring)';
+    }
+    if (interviewType === 4) {
+      return 'Coding Test';
+    }
+    if (interviewType === 2 || interviewType === 3) {
+      if (interviewingType === 'technical') {
+        return 'Virtual (Technical)';
+      }
+      if (interviewingType === 'non-technical' || interviewingType === 'non technical') {
+        return 'Virtual (Non-Tech)';
+      }
+      return 'Virtual Interview';
+    }
+    if (typeof interviewType === 'number') {
+      const nameFromMaster = this.getInterviewTypeName(interviewType);
+      if (nameFromMaster && nameFromMaster !== 'N/A') {
+        return nameFromMaster;
+      }
+    }
+    return 'Virtual (Non-Tech)';
   }
   formatStatusDisplayName(status: string | null | undefined): string {
     if (!status) return 'N/A';
@@ -491,11 +527,12 @@ export class ViewInterviewComponent implements AfterViewInit {
   fetchJobSkills(jobPostID: number): void {
     this.jobPostService.getJobPostByJobPostId(jobPostID).subscribe({
       next: (jobData: any) => {
-        if (jobData?.success && jobData?.data?.jobPostSkills && this.jobDetails) {
+        if (jobData?.success && jobData?.data && this.jobDetails) {
           this.jobDetails = {
             ...this.jobDetails,
-            jobPostSkills: jobData.data.jobPostSkills
+            jobPostSkills: jobData.data.jobPostSkills || this.jobDetails.jobPostSkills
           };
+          this.jobPostInterviewDetails = jobData.data.jobPostInterviewDetails || [];
         }
       },
       error: (error) => {
@@ -1067,6 +1104,15 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   async generateInterviewTimelinePDFAsBase64(): Promise<string> {
     try {
+      if ((!this.jobPostInterviewDetails || this.jobPostInterviewDetails.length === 0) && this.jobDetails?.jobPostID) {
+        try {
+          const jobPostRes: any = await firstValueFrom(this.jobPostService.getJobPostByJobPostId(this.jobDetails.jobPostID));
+          this.jobPostInterviewDetails = jobPostRes?.data?.jobPostInterviewDetails ?? jobPostRes?.jobPostInterviewDetails ?? [];
+        } catch {
+          this.jobPostInterviewDetails = [];
+        }
+      }
+
       // Load company logo before PDF generation
       let companyLogoDataUrl: string | null = null;
       try {
@@ -1804,9 +1850,10 @@ export class ViewInterviewComponent implements AfterViewInit {
       const actualRoundsCount = this.allInterviewRoundDetails?.length || interviewRounds.length;
       const totalRounds = Math.max(actualRoundsCount, this.jobDetails?.rounds || actualRoundsCount);
       for (let i = interviewRounds.length; i < totalRounds; i++) {
+        const pendingRoundNumber = i + 1;
         interviewRounds.push({
-          round: `Round ${i + 1}`,
-          type: 'Virtual (Non-Tech)',
+          round: `Round ${pendingRoundNumber}`,
+          type: this.getConfiguredRoundTypeForPDF(pendingRoundNumber),
           date: 'Pending',
           score: '-',
           result: 'Pending',
@@ -4790,6 +4837,7 @@ export class ViewInterviewComponent implements AfterViewInit {
                           createdBYName: jobData.data.createdBYName,
                           jobPostSkills: jobData.data.jobPostSkills || []
                         };
+                        this.jobPostInterviewDetails = jobData.data.jobPostInterviewDetails || [];
                         setTimeout(() => {
                           this.calculateDynamicHeight();
                         }, 200);
@@ -4843,6 +4891,7 @@ export class ViewInterviewComponent implements AfterViewInit {
                             createdBYName: jobData.data.createdBYName,
                             jobPostSkills: jobData.data.jobPostSkills || []
                           };
+                          this.jobPostInterviewDetails = jobData.data.jobPostInterviewDetails || [];
                           setTimeout(() => {
                             this.calculateDynamicHeight();
                           }, 200);
