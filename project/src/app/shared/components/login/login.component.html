@@ -2,8 +2,8 @@
   <div class="row g-0">
     <div class="right-side">
       <div class="form-container">
-        <div class="back-button">
-          <a href="/"><img src="../../../../assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow"> Back</a>
+        <div class="back-button" (click)="navigateToHome()" role="button" tabindex="0" (keydown.enter)="navigateToHome()">
+          <img src="../../../../assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow"> Back
         </div>
 
         <h1 class="create-account-title">Welcome Back</h1>

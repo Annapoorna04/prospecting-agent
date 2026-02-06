@@ -17,10 +17,16 @@
 </head>
 
 <body class="mat-typography">
-  <!-- <div id="google_translate_widget" class="google-translate">
+  <div id="google_translate_widget" class="google-translate">
     <div id="google_translate_custom" class="google-translate-custom notranslate" translate="no" lang="en"></div>
     <div id="google_translate_element"></div>
-  </div> -->
+  </div>
+  <div id="translation-spinner" class="translation-spinner-overlay" style="display: none;">
+    <div class="translation-spinner-content">
+      <div class="translation-spinner"></div>
+      <span class="translation-spinner-text">Loading...</span>
+    </div>
+  </div>
   <app-root></app-root>
   <script src="https://code.jquery.com/jquery-3.3.1.js" integrity="sha256-2Kok7MbOyxpgUVvAk/HJ2jigOSYS2auK4Pfzbm7uH60="
     crossorigin="anonymous"></script>
@@ -172,13 +178,9 @@
         function syncSelectedLabel() {
           var option = null;
           var currentValue = googleSelect.value;
-          
-          // If there's a selected index, use that option
           if (googleSelect.selectedIndex >= 0) {
             option = googleSelect.options[googleSelect.selectedIndex];
           }
-          
-          // If no option found but there's a value, try to find the option by value
           if (!option && currentValue) {
             for (var i = 0; i < googleSelect.options.length; i++) {
               if (googleSelect.options[i].value === currentValue) {
@@ -187,13 +189,10 @@
               }
             }
           }
-          
-          // If still no option, default to English (en)
           if (!option) {
             var defaultOption = { value: 'en', text: 'English' };
             option = defaultOption;
           }
-          
           var label = getLabelForOption(option);
           selectedLabel.textContent = label;
           selectedLabel.classList.add('selected');
@@ -353,6 +352,278 @@
         $('body').trigger('click');
       }, 2000);
     });
+  </script>
+  <script>
+    (function () {
+      var TranslationManager = {
+        isTranslating: false,
+        currentLanguage: 'en',
+        translationTimeout: null,
+        apiUpdateTimeout: null,
+        contentElement: null,
+        observer: null,
+        checkInterval: null,
+        maxWaitTime: 15000,
+        apiReadyTimeout: null,
+        apiReadyListener: null,
+        init: function () {
+          var self = this;
+          if (typeof window !== 'undefined') { window.__apiRequestCount = window.__apiRequestCount || 0; }
+          this.contentElement = document.querySelector('app-root') || document.querySelector('main') || document.body;
+          this.waitForGoogleTranslate(function () {
+            self.setupLanguageListener();
+            self.checkInitialLanguage();
+          });
+        },
+        waitForGoogleTranslate: function (callback) {
+          var self = this;
+          var attempts = 0;
+          var maxAttempts = 40;
+          var checkInterval = setInterval(function () {
+            var googleSelect = document.querySelector('#google_translate_element select');
+            if (googleSelect || attempts >= maxAttempts) {
+              clearInterval(checkInterval);
+              if (googleSelect) {
+                callback();
+              }
+            }
+            attempts++;
+          }, 250);
+        },
+        setupLanguageListener: function () {
+          var self = this;
+          var googleSelect = document.querySelector('#google_translate_element select');
+          if (!googleSelect) return;
+          this.currentLanguage = googleSelect.value || 'en';
+          googleSelect.addEventListener('change', function () {
+            var newLanguage = googleSelect.value || 'en';
+            if (newLanguage !== 'en' && newLanguage !== self.currentLanguage) {
+              self.hideContent();
+              self.currentLanguage = newLanguage;
+              self.waitForTranslation();
+            } else if (newLanguage === 'en') {
+              self.showContent();
+              self.currentLanguage = newLanguage;
+            }
+          });
+          var selectObserver = new MutationObserver(function (mutations) {
+            var newLanguage = googleSelect.value || 'en';
+            if (newLanguage !== self.currentLanguage && newLanguage !== 'en') {
+              self.hideContent();
+              self.currentLanguage = newLanguage;
+              self.waitForTranslation();
+            } else if (newLanguage === 'en' && self.currentLanguage !== 'en') {
+              self.showContent();
+              self.currentLanguage = newLanguage;
+            }
+          });
+          selectObserver.observe(googleSelect, {
+            attributes: true,
+            attributeFilter: ['value'],
+            childList: false,
+            subtree: false
+          });
+        },
+        checkInitialLanguage: function () {
+          var self = this;
+          var googleSelect = document.querySelector('#google_translate_element select');
+          if (googleSelect) {
+            var initialLanguage = googleSelect.value || 'en';
+            if (initialLanguage !== 'en') {
+              this.currentLanguage = initialLanguage;
+              if (this.hasTranslatedContent()) {
+                this.showContent();
+              } else {
+                this.hideContent();
+                this.waitForTranslation();
+              }
+            } else {
+              this.showContent();
+            }
+          } else {
+            setTimeout(function () {
+              self.checkInitialLanguage();
+            }, 500);
+          }
+        },
+        hideContent: function () {
+          if (this.contentElement) {
+            this.contentElement.style.visibility = 'hidden';
+            this.contentElement.style.opacity = '0';
+            this.isTranslating = true;
+          }
+          var spinner = document.getElementById('translation-spinner');
+          if (spinner) {
+            spinner.style.display = 'flex';
+          }
+        },
+        showContent: function () {
+          if (this.contentElement) {
+            this.contentElement.style.visibility = 'visible';
+            this.contentElement.style.opacity = '1';
+            this.isTranslating = false;
+          }
+          var spinner = document.getElementById('translation-spinner');
+          if (spinner) {
+            spinner.style.display = 'none';
+          }
+          this.cleanup();
+        },
+        tryShowContentWhenReady: function () {
+          var self = this;
+          var count = typeof window !== 'undefined' ? (window.__apiRequestCount || 0) : 0;
+          if (count === 0) {
+            setTimeout(function () { self.showContent(); }, 300);
+            return;
+          }
+          if (self.apiReadyListener) return;
+          self.apiReadyListener = function () {
+            if (self.apiReadyTimeout) clearTimeout(self.apiReadyTimeout);
+            self.apiReadyTimeout = setTimeout(function () {
+              window.removeEventListener('apiRequestsComplete', self.apiReadyListener);
+              self.apiReadyListener = null;
+              self.apiReadyTimeout = null;
+              self.showContent();
+            }, 300);
+          };
+          window.addEventListener('apiRequestsComplete', self.apiReadyListener);
+          var remaining = Math.max(500, self.maxWaitTime - (Date.now() - (self._waitStartTime || Date.now())));
+          self.apiReadyTimeout = setTimeout(function () {
+            if (self.apiReadyListener) {
+              window.removeEventListener('apiRequestsComplete', self.apiReadyListener);
+              self.apiReadyListener = null;
+            }
+            self.apiReadyTimeout = null;
+            self.showContent();
+          }, remaining);
+        },
+        waitForTranslation: function () {
+          var self = this;
+          this._waitStartTime = Date.now();
+          var startTime = this._waitStartTime;
+          var lastBodyHTML = document.body.innerHTML;
+          var stableCount = 0;
+          var requiredStableChecks = 3;
+          if (this.translationTimeout) {
+            clearTimeout(this.translationTimeout);
+          }
+          if (this.checkInterval) {
+            clearInterval(this.checkInterval);
+          }
+          this.observer = new MutationObserver(function (mutations) {
+            self.checkTranslationComplete(startTime, lastBodyHTML, stableCount, requiredStableChecks);
+          });
+          this.observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'lang', 'dir']
+          });
+          this.checkInterval = setInterval(function () {
+            var currentHTML = document.body.innerHTML;
+            if (currentHTML !== lastBodyHTML) {
+              lastBodyHTML = currentHTML;
+              stableCount = 0;
+            } else {
+              stableCount++;
+              if (stableCount >= requiredStableChecks) {
+                var hasTranslatedContent = self.hasTranslatedContent();
+                if (hasTranslatedContent || (Date.now() - startTime) > 1000) {
+                  self.tryShowContentWhenReady();
+                }
+              }
+            }
+            if (Date.now() - startTime > self.maxWaitTime) {
+              self.showContent();
+            }
+          }, 150);
+          this.translationTimeout = setTimeout(function () {
+            self.showContent();
+          }, this.maxWaitTime);
+        },
+        checkTranslationComplete: function (startTime, lastBodyHTML, stableCount, requiredStableChecks) {
+          var self = this;
+          var currentHTML = document.body.innerHTML;
+          if (currentHTML !== lastBodyHTML) {
+            return;
+          }
+          var hasTranslated = this.hasTranslatedContent();
+          if (hasTranslated && (Date.now() - startTime) > 500) {
+            self.tryShowContentWhenReady();
+          }
+        },
+        hasTranslatedContent: function () {
+          var body = document.body;
+          var html = document.documentElement;
+          var hasGoogClass = body.classList.contains('translated-ltr') ||
+            body.classList.contains('translated-rtl') ||
+            html.classList.contains('translated-ltr') ||
+            html.classList.contains('translated-rtl');
+          var currentLang = html.getAttribute('lang') || body.getAttribute('lang');
+          var isTranslated = currentLang && currentLang !== 'en';
+          var googFrame = document.querySelector('iframe.goog-te-banner-frame, iframe[src*="translate"]');
+          return hasGoogClass || isTranslated || !!googFrame;
+        },
+        cleanup: function () {
+          if (this.observer) {
+            this.observer.disconnect();
+            this.observer = null;
+          }
+          if (this.checkInterval) {
+            clearInterval(this.checkInterval);
+            this.checkInterval = null;
+          }
+          if (this.translationTimeout) {
+            clearTimeout(this.translationTimeout);
+            this.translationTimeout = null;
+          }
+          if (this.apiUpdateTimeout) {
+            clearTimeout(this.apiUpdateTimeout);
+            this.apiUpdateTimeout = null;
+          }
+          if (this.apiReadyTimeout) {
+            clearTimeout(this.apiReadyTimeout);
+            this.apiReadyTimeout = null;
+          }
+          if (this.apiReadyListener && typeof window !== 'undefined') {
+            window.removeEventListener('apiRequestsComplete', this.apiReadyListener);
+            this.apiReadyListener = null;
+          }
+        }
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          TranslationManager.init();
+        });
+      } else {
+        setTimeout(function () {
+          TranslationManager.init();
+        }, 100);
+      }
+      var originalPushState = history.pushState;
+      var originalReplaceState = history.replaceState;
+      function handleNavigation() {
+        var googleSelect = document.querySelector('#google_translate_element select');
+        if (googleSelect) {
+          var currentLang = googleSelect.value || 'en';
+          if (currentLang !== 'en') {
+            TranslationManager.hideContent();
+            setTimeout(function () {
+              TranslationManager.waitForTranslation();
+            }, 100);
+          }
+        }
+      }
+      history.pushState = function () {
+        originalPushState.apply(history, arguments);
+        handleNavigation();
+      };
+      history.replaceState = function () {
+        originalReplaceState.apply(history, arguments);
+        handleNavigation();
+      };
+      window.addEventListener('popstate', handleNavigation);
+    })();
   </script>
 </body>
 

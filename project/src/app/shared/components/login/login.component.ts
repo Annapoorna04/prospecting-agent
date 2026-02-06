@@ -587,6 +587,10 @@ export class LoginComponent {
     this.router.navigate(['signup', this.pageType]);
   }
 
+  navigateToHome() {
+    this.router.navigate(['/home']);
+  }
+
   private navigateToRedirectUrl(redirectUrl: string) {
     if (!sessionStorage.getItem('postLoginNavigation')) {
       return;

@@ -36,6 +36,70 @@ html[dir="rtl"] body {
   text-align: right;
 }
 
+app-root,
+main.main {
+  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+}
+
+app-root[style*="visibility: hidden"],
+main.main[style*="visibility: hidden"] {
+  position: relative;
+  pointer-events: none;
+}
+
+app-root[style*="opacity: 0"],
+main.main[style*="opacity: 0"] {
+  pointer-events: none;
+}
+
+.translation-spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.60);
+  backdrop-filter: blur(4px);
+  z-index: 999999;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.translation-spinner-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.translation-spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #23c140;
+  border-radius: 50%;
+  width: 80px;
+  height: 80px;
+  animation: translation-spin 1s linear infinite;
+}
+
+.translation-spinner-text {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+}
+
+@keyframes translation-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 .google-translate {
   position: fixed;
   top: 72px;
@@ -263,7 +327,6 @@ p {
   font-family: "Poppins", sans-serif !important;
 }
 
-
 ::ng-deep .p-overlaypanel-content {
   z-index: 1020px !important;
   padding: 0 !important;
@@ -470,7 +533,6 @@ label {
   color: var(--blue);
 }
 
-
 //p-tab small screen
 @media screen and (max-width: 600px) {
   .p-tabview .p-tabview-nav .p-tabview-ink-bar {
@@ -586,7 +648,6 @@ textarea {
   transition: border .2s;
   outline: none;
 }
-
 
 .p-dropdown:not(.p-disabled).p-focus {
   outline: 0 none;
@@ -1001,7 +1062,6 @@ textarea {
 .fc .fc-timegrid-divider {
   display: none !important;
 }
-
 
 // .p-column-filter-buttonbar .p-button {
 //   // background: var(--blue) !important;
@@ -1511,7 +1571,6 @@ button {
   min-height: 140px !important;
 }
 
-
 .sideMenuItem .p-menuitem-link {
   left: 0% !important;
   top: unset !important;
@@ -1544,7 +1603,6 @@ ul {
   background: #d7d7d7 !important;
 }
 
-
 .disabled-dropdown .p-dropdown {
   background: #d7d7d7 !important;
 
@@ -1557,8 +1615,6 @@ ul {
 .p-autocomplete .p-autocomplete-multiple-container .p-autocomplete-token {
   background: #C6E3FF !important;
 }
-
-
 
 .ui-tooltip {
   background-color: #333;
@@ -1616,8 +1672,6 @@ ul {
   background-color: white !important;
 }
 
-
-
 .setAvailabitily .p-tabview .p-tabview-nav li .p-tabview-nav-link {
   padding: 0rem !important;
 }
@@ -1626,7 +1680,6 @@ ul {
   height: 40px !important;
   margin-top: 6px !important;
 }
-
 
 .candidate-update-menu .p-menuitem-link {
   left: 0% !important;
@@ -1856,7 +1909,6 @@ input::placeholder {
   align-items: stretch;
 }
 
-
 .w-auto {
   width: auto;
 }
@@ -1866,7 +1918,6 @@ input::placeholder {
     width: percentage(calc($i / ($i + 1)));
   }
 }
-
 
 .w-full {
   width: 100%;
@@ -1899,7 +1950,6 @@ input::placeholder {
 .w-fit {
   width: fit-content;
 }
-
 
 @media screen and (max-width: 991px) {
   .gap-maintain-sm {
