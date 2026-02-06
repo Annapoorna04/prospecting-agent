@@ -1126,15 +1126,17 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     const postalControl = this.interviewerFormGroup.controls.postalCode;
     postalControl.clearValidators();
     if (countryId === 39) {
+      this.isCanada = true;
       postalControl.setValidators([
         Validators.required,
         Validators.pattern(/^[A-Za-z0-9\s\-]{5,10}$/)
       ]);
     } else {
+      this.isCanada = false;
       postalControl.setValidators([
         Validators.required,
         Validators.minLength(5),
-        Validators.maxLength(10),
+        Validators.maxLength(6),
         Validators.pattern(/^\d+$/)
       ]);
     }
