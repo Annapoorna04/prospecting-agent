@@ -412,12 +412,12 @@
                     </div>
                   </div>
 
-                  <!-- Other Plans Section -->
-                  <div class="other-plans-section">
+                  <!-- Other Plans Section - only show when there are other plans -->
+                  <div class="other-plans-section" *ngIf="getOtherPlans().length">
                     <h3 class="section-title">Other Plans</h3>
                     <div class="plan-cards-row other-plans-row">
-                      <ng-container *ngFor="let data of subscriptionPlan">
-                        <div *ngIf="data.subscriptionID != loginData?.subscriptionID" class="plan-card other-plan-card"
+                      <ng-container *ngFor="let data of getOtherPlans()">
+                        <div class="plan-card other-plan-card"
                           [ngClass]="{'active': newSelectedTab == data.subscriptionID}"
                           (mouseenter)="hoveredCard = data.subscriptionID"
                           (mouseleave)="hoveredCard = null"
