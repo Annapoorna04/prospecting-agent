@@ -708,8 +708,12 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (!this.dateFilter) return;
     
     const today = this.getTodayInApiTimezone();
-    const tomorrow = new Date(today);
-    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    const tomorrow = new Date(Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate() + 1,
+      0, 0, 0, 0
+    ));
     const endOfToday = new Date(tomorrow.getTime() - 1);
     endOfToday.setUTCHours(23, 59, 59, 999);
     
@@ -838,9 +842,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
             return formData
           })
         }
-        if (this.showSubTabs) {
-          allInterviews = this.filterInterviewsByTab(allInterviews);
-        }
+
         this.totalRecords = data.data.totalRecords || 0;
         if (allInterviews && allInterviews.length > 0) {
           this.interviewList = allInterviews;
@@ -861,7 +863,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         this.cdr.detectChanges();
         if (this.pendingRefetchAfterTabSwitch) {
           this.pendingRefetchAfterTabSwitch = false;
-          this.fetchAllInterviews();
+
           return;
         }
         if (this.showSubTabs && !this.isFetchingCounts) {
@@ -883,7 +885,6 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         this.isFetchingInterviews = false;
         if (this.pendingRefetchAfterTabSwitch) {
           this.pendingRefetchAfterTabSwitch = false;
-          this.fetchAllInterviews();
         }
       }
     })
@@ -2192,18 +2193,19 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       minDate: this.getTodayStartDate(),
       maxDate: this.getTodayEndDate()
     };
-    const tomorrow = new Date();
-    tomorrow.setHours(0, 0, 0, 0);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    const today = this.getTodayInApiTimezone();
+    const tomorrow = new Date(Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate() + 1,
+      0, 0, 0, 0
+    ));
     const scheduledPayload = {
       ...basePayload,
       minDate: tomorrow,
       maxDate: null
     };
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const yesterdayEnd = new Date(today);
-    yesterdayEnd.setTime(yesterdayEnd.getTime() - 1);
+    const yesterdayEnd = new Date(today.getTime() - 1);
     const historyPayload = {
       ...basePayload,
       minDate: null,
@@ -2235,6 +2237,26 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
           delete cleanPayload[ key ];
         }
       });
+      if (cleanPayload.minDate) {
+        const minDate = new Date(cleanPayload.minDate);
+        const minDateUTC = new Date(Date.UTC(
+          minDate.getUTCFullYear(),
+          minDate.getUTCMonth(),
+          minDate.getUTCDate(),
+          0, 0, 0, 0
+        ));
+        cleanPayload.minDate = minDateUTC.toISOString();
+      }
+      if (cleanPayload.maxDate) {
+        const maxDate = new Date(cleanPayload.maxDate);
+        const maxDateUTC = new Date(Date.UTC(
+          maxDate.getUTCFullYear(),
+          maxDate.getUTCMonth(),
+          maxDate.getUTCDate(),
+          23, 59, 59, 999
+        ));
+        cleanPayload.maxDate = maxDateUTC.toISOString();
+      }
       this.service.getinterviewsforcompany(cleanPayload).subscribe({
         next: (data: any) => {
           const count = data.data?.totalRecords || 0;
@@ -2263,35 +2285,67 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
     this.isFetchingCounts = true;
     const searchTermValue = this.filterForm.value.searchParameter?.trim() || '';
-    const basePayload = {
-      ...this.filterForm.value,
-      pageSize: 10000,
+
+    const basePayload: any = {
+      searchParameter: searchTermValue || undefined,
       pageOffSet: 1,
-      interviewStatus: [],
-      minDate: null,
-      maxDate: null
+      pageSize: 10,
+      jobPostID: this.filterForm.value.jobPostID || null,
+      sortBy: false,
+      bulkAction: 'Reschedule',
+      candidateId: this.filterForm.value.candidateId || null,
+      companyID: this.isSuperAdmin ? (this.selectedCompanyID || null) : this.filterForm.value.companyID,
+      interviewRound: this.filterForm.value.interviewRound || [],
+      interviewStatus: this.filterForm.value.interviewStatus || [],
+      interviewType: this.filterForm.value.interviewType || [],
+      isJobSeekerProfileTab: this.filterForm.value.isJobSeekerProfileTab || false,
+      isNoAccess: this.filterForm.value.isNoAccess || false,
+      IsSpecialRound: this.filterForm.value.IsSpecialRound || false,
+      userID: this.filterForm.value.userID
     };
-    if (!searchTermValue) {
-      delete basePayload.searchParameter;
-    }
-    this.service.getinterviewsforcompany(basePayload).subscribe({
-      next: (data: any) => {
-        let allInterviews = data.data.interviewSearchData || [];
-        if (allInterviews && allInterviews.length > 0) {
-          allInterviews = allInterviews.map((interviewData: any) => {
-            let formData = { ...interviewData }
-            if (!formData.localTime) {
-               
-              let utcTime = this.convertUtcToUserTimezone(
-                { date: formData?.inteviewDate, time: formData?.startTime }
-              )
-              formData.localDate = utcTime.date
-              formData.localTime = utcTime.time
-            }
-            return formData
-          })
+    
+    Object.keys(basePayload).forEach((key: string) => {
+      const value = basePayload[ key ];
+      if (value === null || value === undefined ||
+        (Array.isArray(value) && value.length === 0)) {
+        if (key === 'companyID' && this.isSuperAdmin && value === null) {
+         
+        } else {
+          delete basePayload[ key ];
         }
-        if (searchTermValue) {
+      }
+    });
+    
+    if (this.isSuperAdmin && basePayload.companyID === null) {
+      delete basePayload.companyID;
+    }
+    
+    if (searchTermValue) {
+    
+      const allPayload = {
+        ...basePayload,
+        pageSize: 10000,
+        interviewStatus: [],
+        minDate: null,
+        maxDate: null
+      };
+      this.service.getinterviewsforcompany(allPayload).subscribe({
+        next: (data: any) => {
+          let allInterviews = data.data.interviewSearchData || [];
+          if (allInterviews && allInterviews.length > 0) {
+            allInterviews = allInterviews.map((interviewData: any) => {
+              let formData = { ...interviewData }
+              if (!formData.localTime) {
+                let utcTime = this.convertUtcToUserTimezone(
+                  { date: formData?.inteviewDate, time: formData?.startTime }
+                )
+                formData.localDate = utcTime.date
+                formData.localTime = utcTime.time
+              }
+              return formData
+            })
+          }
+        
           const searchTermLower = searchTermValue.toLowerCase();
           allInterviews = allInterviews.filter((interview: any) => {
             const candidateMatch = interview.candidate?.toLowerCase().includes(searchTermLower);
@@ -2300,68 +2354,142 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
             );
             return candidateMatch || interviewerMatch;
           });
-        }
-        const todayCount = this.getTodayInterviewsCount(allInterviews);
-        const today = this.getTodayInApiTimezone();
-        const tomorrow = new Date(today);
-        tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-        const scheduledCount = allInterviews.filter((interview: any) => {
-          const interviewDate = this.getInterviewDateInUserTimezone(interview);
-          if (!interviewDate) return false;
-          const interviewDateUTC = new Date(Date.UTC(
-            interviewDate.getUTCFullYear(),
-            interviewDate.getUTCMonth(),
-            interviewDate.getUTCDate(),
-            0, 0, 0, 0
-          ));
-          return interviewDateUTC >= tomorrow;
-        }).length;
-        const historyCount = allInterviews.filter((interview: any) => {
-          const interviewDate = this.getInterviewDateInUserTimezone(interview);
-          if (!interviewDate) return false;
-          const interviewDateUTC = new Date(Date.UTC(
-            interviewDate.getUTCFullYear(),
-            interviewDate.getUTCMonth(),
-            interviewDate.getUTCDate(),
-            0, 0, 0, 0
-          ));
-          return interviewDateUTC < today;
-        }).length;
-        this.allInterviewTabCounts = {
-          today: todayCount,
-          scheduled: scheduledCount,
-          history: historyCount
-        };
-        const cacheKey = this.getCountCacheKey();
-        this.cachedCounts[ cacheKey ] = {
-          counts: { ...this.allInterviewTabCounts },
-          timestamp: Date.now()
-        };
-        if (searchTermValue) {
-          this.currentSearchTerm = this.filterForm.value.searchParameter?.trim() || '';
+        
+          const todayCount = this.getTodayInterviewsCount(allInterviews);
+          const today = this.getTodayInApiTimezone();
+          const tomorrow = new Date(today);
+          tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+          const scheduledCount = allInterviews.filter((interview: any) => {
+            const interviewDate = this.getInterviewDateInUserTimezone(interview);
+            if (!interviewDate) return false;
+            const interviewDateUTC = new Date(Date.UTC(
+              interviewDate.getUTCFullYear(),
+              interviewDate.getUTCMonth(),
+              interviewDate.getUTCDate(),
+              0, 0, 0, 0
+            ));
+            return interviewDateUTC >= tomorrow;
+          }).length;
+          const historyCount = allInterviews.filter((interview: any) => {
+            const interviewDate = this.getInterviewDateInUserTimezone(interview);
+            if (!interviewDate) return false;
+            const interviewDateUTC = new Date(Date.UTC(
+              interviewDate.getUTCFullYear(),
+              interviewDate.getUTCMonth(),
+              interviewDate.getUTCDate(),
+              0, 0, 0, 0
+            ));
+            return interviewDateUTC < today;
+          }).length;
+          this.allInterviewTabCounts = {
+            today: todayCount,
+            scheduled: scheduledCount,
+            history: historyCount
+          };
+          this.currentSearchTerm = searchTermValue;
           this.searchResultCounts = {
             today: todayCount,
             scheduled: scheduledCount,
             history: historyCount,
             total: allInterviews.length
           };
-        } else {
-          this.currentSearchTerm = '';
-          this.searchResultCounts = {
-            today: 0,
-            scheduled: 0,
-            history: 0,
-            total: 0
+          const cacheKey = this.getCountCacheKey();
+          this.cachedCounts[ cacheKey ] = {
+            counts: { ...this.allInterviewTabCounts },
+            timestamp: Date.now()
           };
+          this.isFetchingCounts = false;
+          this.updateSearchResultCounts();
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => {
+          this.isFetchingCounts = false;
         }
+      });
+    } else {
+    
+      const todayPayload = {
+        ...basePayload,
+        minDate: this.getTodayStartDate(),
+        maxDate: this.getTodayEndDate()
+      };
+      const today = this.getTodayInApiTimezone();
+    
+      const tomorrow = new Date(Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate() + 1,
+        0, 0, 0, 0
+      ));
+      const scheduledPayload = {
+        ...basePayload,
+        minDate: tomorrow,
+        maxDate: null
+      };
+      const yesterdayEnd = new Date(today.getTime() - 1);
+      const historyPayload = {
+        ...basePayload,
+        minDate: null,
+        maxDate: yesterdayEnd
+      };
+      
+    
+      const formatPayloadForApi = (payload: any) => {
+        const formatted = { ...payload };
+        if (formatted.minDate) {
+          const minDate = new Date(formatted.minDate);
+          const minDateUTC = new Date(Date.UTC(
+            minDate.getUTCFullYear(),
+            minDate.getUTCMonth(),
+            minDate.getUTCDate(),
+            0, 0, 0, 0
+          ));
+          formatted.minDate = minDateUTC.toISOString();
+        }
+        if (formatted.maxDate) {
+          const maxDate = new Date(formatted.maxDate);
+          const maxDateUTC = new Date(Date.UTC(
+            maxDate.getUTCFullYear(),
+            maxDate.getUTCMonth(),
+            maxDate.getUTCDate(),
+            23, 59, 59, 999
+          ));
+          formatted.maxDate = maxDateUTC.toISOString();
+        }
+        return formatted;
+      };
+      
+      const countPromises = [
+        this.fetchCountForTabSimple('today', formatPayloadForApi(todayPayload)),
+        this.fetchCountForTabSimple('scheduled', formatPayloadForApi(scheduledPayload)),
+        this.fetchCountForTabSimple('history', formatPayloadForApi(historyPayload))
+      ];
+      
+      Promise.all(countPromises).then(([ todayCount, scheduledCount, historyCount ]) => {
+        this.allInterviewTabCounts = {
+          today: todayCount,
+          scheduled: scheduledCount,
+          history: historyCount
+        };
+        this.currentSearchTerm = '';
+        this.searchResultCounts = {
+          today: 0,
+          scheduled: 0,
+          history: 0,
+          total: 0
+        };
+        const cacheKey = this.getCountCacheKey();
+        this.cachedCounts[ cacheKey ] = {
+          counts: { ...this.allInterviewTabCounts },
+          timestamp: Date.now()
+        };
         this.isFetchingCounts = false;
         this.updateSearchResultCounts();
         this.cdr.detectChanges();
-      },
-      error: (err: any) => {
+      }).catch((err) => {
         this.isFetchingCounts = false;
-      }
-    });
+      });
+    }
   }
   private getCountCacheKey(): string {
     const formValue = this.filterForm.value;
@@ -2453,8 +2581,13 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
     const today = this.getTodayInApiTimezone();
-    const tomorrow = new Date(today);
-    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+
+    const tomorrow = new Date(Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate() + 1,
+      0, 0, 0, 0
+    ));
     const endOfToday = new Date(tomorrow.getTime() - 1);
     endOfToday.setUTCHours(23, 59, 59, 999);
     if (this.activeTab === 'today') {
