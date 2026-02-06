@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, OnDestroy, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, OnDestroy, PLATFORM_ID, Renderer2, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable, tap } from 'rxjs';
@@ -103,7 +103,8 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     private loadingService: LoadingSpinnerService,
     private elRef: ElementRef,
     private renderer: Renderer2,
-    private privilegeService: SuperAdminPrivilegeService
+    private privilegeService: SuperAdminPrivilegeService,
+    private cdr: ChangeDetectorRef
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     if (isPlatformBrowser(this.platformId)) {
@@ -358,6 +359,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
           const timeB = b.NotificationTime?.seconds || 0;
           return timeB - timeA;
         });
+        this.cdr.detectChanges();
       },
       (err: any) => {
         if (err?.code === 'permission-denied') {
