@@ -77,6 +77,8 @@ export class CompanyManagementComponent implements OnInit {
         return this.canAccessUserManagement();
       case 'company-profile':
         return this.canAccessCompanyProfile();
+      case 'brand-config':
+        return this.canAccessCompanyProfile();
       case 'apps-integration':
         return this.canAccessAppsIntegration();
       case 'job-board-sync':

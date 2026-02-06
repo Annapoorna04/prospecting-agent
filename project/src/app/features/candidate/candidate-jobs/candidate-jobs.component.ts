@@ -2,7 +2,7 @@ import { Component, ElementRef, Inject, PLATFORM_ID, ViewChild } from '@angular/
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { JobSearcher, SearchJobResponse } from '../candidate';
-import { ICity, ICountry } from '../../../shared/models/master-data.model';
+import { ICity, ICountry, IState } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
@@ -14,6 +14,8 @@ import { CommonService } from '../../../shared/services/common.service';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { CurrencyCode } from '../../company/job-post/enums/job-masters-enum';
+import { BrandThemeService } from '../../../shared/services/brand-theme.service';
+import { CompanyService } from '../../company/services/company.service';
 
 @Component({
   selector: 'hb-candidate-jobs',
@@ -92,6 +94,9 @@ export class CandidateJobsComponent {
   clientPage = false
   companyPage: any = false
   params: any
+  companyBoardLogoUrl: string | null = null;
+  /** Company name from branding API; used for navbar initial avatar when logo is missing or loading. */
+  companyBoardNameForAvatar: string | null = null;
   searchValue: any = ''
   suggestions: any[] = []
   public routerSubscription: Subscription | undefined;
@@ -108,14 +113,37 @@ export class CandidateJobsComponent {
     private router: Router,
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private Route: ActivatedRoute) {
+    private Route: ActivatedRoute,
+    private brandThemeService: BrandThemeService,
+    private companyService: CompanyService) {
     this.Route.params.subscribe((e: any) => {
-      this.params = e
-    })
+      this.params = e;
+    });
   }
   ngOnInit(): void {
+    this.currentUrl = this.router.url
+    this.clientPage = this.router.url.startsWith('/jobseeker') ? false : this.router.url.startsWith('/jobs') ? true : false
+    this.companyPage = this.router.url.startsWith('/jobs/career') ? true : false
 
     if (isPlatformBrowser(this.platformId)) {
+      if (this.companyPage) {
+        this.initializeBrandingForCareerPage();
+      } else {
+        const loginDataRaw = localStorage.getItem('loginData');
+        if (loginDataRaw) {
+          try {
+            const loginData = JSON.parse(loginDataRaw);
+            const companyId = loginData?.companyID ?? null;
+            this.brandThemeService.loadTheme(companyId, {
+              primaryColor: loginData?.themeColour || undefined
+            });
+          } catch {
+            this.brandThemeService.loadTheme();
+          }
+        } else {
+          this.brandThemeService.loadTheme();
+        }
+      }
       let data: any = localStorage.getItem('hiperbrains-state');
       if (data) {
         data = JSON.parse(data)
@@ -142,9 +170,6 @@ export class CandidateJobsComponent {
       }
     });
 
-    this.currentUrl = this.router.url
-    this.clientPage = this.router.url.startsWith('/jobseeker') ? false : this.router.url.startsWith('/jobs') ? true : false
-    this.companyPage = this.router.url.startsWith('/jobs/career') ? true : false
     this.pageOffSet = 1;
     this.isSortByNew = false; // Default to false as per API requirement
     
@@ -155,6 +180,7 @@ export class CandidateJobsComponent {
       this.sortBy = 'postedDate';
       this.sortOrder = 'desc';
       this.selectedPostedTime = '6months'; // Set default for career page
+      // Navbar shows company initial avatar until logo is loaded; no HiperBrains fallback
     }
     
     this.selectedCity = [];
@@ -934,13 +960,64 @@ export class CandidateJobsComponent {
     }
   }
 
+  /**
+   * Formats job location with country: "Chennai, India" or "Chennai, Mumbai, India" when same country,
+   * or "Chennai, India; Dubai, UAE" when different countries.
+   */
+  formatJobLocation(job: any): string {
+    const locations = job?.location || job?.jobPostLocations || [];
+    if (!locations || locations.length === 0) return 'Location not specified';
+
+    const cities = this.masterData?.cities || this.cities || [];
+    const states = (this.masterData?.states || []) as IState[];
+    const countries = (this.masterData?.countries || []) as ICountry[];
+
+    const pairs: { cityName: string; countryName: string }[] = [];
+    for (const loc of locations) {
+      const locStr = String(loc || '').trim();
+      if (!locStr) continue;
+      const city = cities.find((c: ICity) => c.cityName?.toLowerCase() === locStr.toLowerCase());
+      if (city) {
+        const state = states.find(s => s.stateID === city.stateID);
+        const country = state ? countries.find(c => c.countryID === state.countryID) : null;
+        const countryName = country?.countryName ?? '';
+        pairs.push({ cityName: locStr, countryName });
+      } else {
+        pairs.push({ cityName: locStr, countryName: '' });
+      }
+    }
+
+    if (pairs.length === 0) return 'Location not specified';
+    const withCountry = pairs.filter(p => p.countryName);
+    const withoutCountry = pairs.filter(p => !p.countryName);
+    const parts: string[] = [];
+    if (withCountry.length > 0) {
+      const uniqueCountries = [...new Set(withCountry.map(p => p.countryName))];
+      if (uniqueCountries.length === 1) {
+        parts.push(`${withCountry.map(p => p.cityName).join(', ')}, ${uniqueCountries[0]}`);
+      } else {
+        parts.push(withCountry.map(p => `${p.cityName}, ${p.countryName}`).join('; '));
+      }
+    }
+    if (withoutCountry.length > 0) {
+      parts.push(withoutCountry.map(p => p.cityName).join(', '));
+    }
+    return parts.join('; ') || 'Location not specified';
+  }
+
   getCurrencyForJob(job: any): string | undefined {
+    const locationCurrency = this.getCurrencyForJobFromLocation(job);
+    if (locationCurrency) return locationCurrency;
     if (job?.currency) {
       const normalized = String(job.currency).toUpperCase().trim();
       if (['USD', 'INR', 'AED', '1', '2', '3'].includes(normalized)) {
         return job.currency;
       }
     }
+    return undefined;
+  }
+
+  private getCurrencyForJobFromLocation(job: any): string | undefined {
     const locations = job?.location || job?.jobPostLocations || [];
     const cities = this.masterData?.cities || this.cities || [];
     const states = this.masterData?.states || [];
@@ -1060,7 +1137,98 @@ export class CandidateJobsComponent {
   }
 
   getCompanyLogoUrl(companyName: string | undefined): string {
+    if (this.companyPage && this.companyBoardLogoUrl) {
+      return this.companyBoardLogoUrl;
+    }
     return 'assets/images/dummy-company-logo.png';
+  }
+
+  private loadCompanyBoardLogo(companyLogoPath: string): void {
+    if (!companyLogoPath) {
+      return;
+    }
+    if (companyLogoPath.startsWith('http://') || companyLogoPath.startsWith('https://')) {
+      this.companyBoardLogoUrl = companyLogoPath;
+      return;
+    }
+
+    this.commonService.getFiles(companyLogoPath).subscribe({
+      next: (blob: Blob) => {
+        const url = URL.createObjectURL(blob);
+        this.companyBoardLogoUrl = url;
+      },
+      error: () => {
+        // Keep companyBoardLogoUrl null so navbar shows company initial avatar
+      }
+    });
+  }
+
+  private loadCompanyLogoById(companyId: number): void {
+    if (!companyId) {
+      return;
+    }
+    this.companyService.getBrandingByCompanyId(companyId).subscribe({
+      next: (response: any) => {
+        const data = response?.data;
+        if (!data) {
+          return;
+        }
+        this.applyBrandingFromResponse(data);
+      },
+      error: () => {
+      }
+    });
+  }
+
+  private initializeBrandingForCareerPage(): void {
+    const companyCode = this.params?.companyId;
+
+    if (companyCode) {
+      this.companyService.getBrandingByCompanyCode(companyCode).subscribe({
+        next: (response: any) => {
+          const data = response?.data;
+          if (!data) {
+            return;
+          }
+          this.applyBrandingFromResponse(data);
+        },
+        error: () => {
+        }
+      });
+    }
+  }
+
+  private applyBrandingFromResponse(data: any): void {
+    const primary = data?.themePrimaryColor;
+    const secondary = data?.themeSecondaryColor;
+    const companyId = data?.companyID ?? null;
+    this.companyBoardNameForAvatar = data?.companyName ?? null;
+
+    if (primary || secondary) {
+      const fallbackPrimary = '#22bd52';
+      const fallbackSecondary = '#004d73';
+      this.brandThemeService.updateTheme(
+        {
+          primaryColor: primary || fallbackPrimary,
+          secondaryColor: secondary || fallbackSecondary
+        },
+        companyId
+      );
+    }
+
+    const logo = data?.companyLogo;
+    if (logo) {
+      this.loadCompanyBoardLogo(logo);
+    }
+  }
+
+  /** Navbar: company logo URL when available, otherwise company initial avatar (for loading or when logo absent). */
+  get navbarLogoOrAvatarUrl(): string {
+    if (this.companyBoardLogoUrl) {
+      return this.companyBoardLogoUrl;
+    }
+    const nameOrCode = this.companyBoardNameForAvatar ?? this.params?.companyId;
+    return this.getCompanyInitialsAvatar(nameOrCode);
   }
 
   getCompanyInitials(companyName: string | undefined): string {

@@ -1467,6 +1467,23 @@ export class CompanyService {
     return this.http.get<{ success: boolean; statusCode: number; data: IClientConfiguration[]; message: string }>(url);
   }
 
+  // Public branding endpoints (aggregator API)
+  getBrandingByCompanyCode(companyCode: string) {
+    const url = `${environment.apiUrl}/Company/getbranding?companyCode=${encodeURIComponent(companyCode)}`;
+    return this.http.get<any>(url);
+  }
+
+  getBrandingByCompanyId(companyId: number) {
+    const url = `${environment.apiUrl}/Company/getbranding?companyID=${companyId}`;
+    return this.http.get<any>(url);
+  }
+
+  updateBranding(companyID: number, themePrimaryColor: string, themeSecondaryColor: string) {
+    const url = `${environment.apiUrl}/Company/updatebranding`;
+    const body = { companyID, themePrimaryColor, themeSecondaryColor };
+    return this.http.post<any>(url, body);
+  }
+
   sendJobBoardShareEmail(companyID: number,toEmail: string,jobBoardUrl: string,companyName?: string,invitedByName?: string) {
     const url = `${environment.apiUrl}/Company/sendjobboardshareemail`;
     const body = { companyID, toEmail, jobBoardUrl, companyName, invitedByName };

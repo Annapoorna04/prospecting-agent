@@ -43,6 +43,12 @@
         Company profile
       </button>
       <button class="tab-button"
+              [class.active]="isActiveTab('brand-config')"
+              (click)="setActiveTab('brand-config')"
+              *ngIf="canAccessCompanyProfile()">
+        Brand Configurations
+      </button>
+      <button class="tab-button"
               [class.active]="isActiveTab('apps-integration')"
               (click)="setActiveTab('apps-integration')"
               *ngIf="canAccessAppsIntegration()">
@@ -79,6 +85,11 @@
       <div class="content-placeholder">
         <hb-view-company-profile #viewCompanyProfile></hb-view-company-profile>
       </div>
+    </div>
+
+    <!-- Brand Configurations Tab -->
+    <div *ngIf="isActiveTab('brand-config') && canAccessCompanyProfile()" class="tab-panel">
+      <hb-company-brand-config></hb-company-brand-config>
     </div>
 
     <!-- Apps Integration Tab -->

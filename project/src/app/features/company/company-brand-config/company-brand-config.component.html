@@ -1,0 +1,232 @@
+<div class="brand-config-page">
+  <div class="brand-config-layout">
+    <!-- Left: Controls -->
+    <section class="brand-config-panel">
+      <header class="panel-header">
+        <div class="panel-title-row">
+          <img src="assets/images-v2/Colour.svg" alt="Branding icon" class="panel-title-icon" />
+          <div class="panel-title-text">
+            <h2>Brand Your Job Board</h2>
+            <p class="panel-subtitle">
+              Customize colors to match your company identity. Changes appear instantly in the preview.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div class="color-section">
+        <label class="section-label">Primary Color</label>
+        <p class="section-helper">Used for CTAs, banners, highlights, links, and primary buttons.</p>
+        <div class="color-input-row">
+          <input
+            class="color-picker"
+            type="color"
+            [(ngModel)]="theme.primaryColor"
+            (ngModelChange)="onPrimaryColorChange($event)" />
+          <input
+            class="hex-input"
+            type="text"
+            maxlength="7"
+            [(ngModel)]="theme.primaryColor"
+            (ngModelChange)="onPrimaryColorChange($event || '#22bd52')" />
+        </div>
+      </div>
+
+      <div class="color-section">
+        <label class="section-label">Secondary Color</label>
+        <p class="section-helper">Used for accents, tags, badges, and secondary buttons.</p>
+        <div class="color-input-row">
+          <input
+            class="color-picker"
+            type="color"
+            [(ngModel)]="theme.secondaryColor"
+            (ngModelChange)="onSecondaryColorChange($event)" />
+          <input
+            class="hex-input"
+            type="text"
+            maxlength="7"
+            [(ngModel)]="theme.secondaryColor"
+            (ngModelChange)="onSecondaryColorChange($event || '#004d73')" />
+        </div>
+      </div>
+
+      <div class="preview-helper">
+        <div class="preview-icon">i</div>
+        <div class="preview-text">
+          <h3>Preview in Real-Time</h3>
+          <p>All changes are reflected instantly in the preview panel. Save when you're happy with the results.</p>
+        </div>
+      </div>
+
+      <footer class="panel-footer">
+        <button
+          type="button"
+          class="btn btn-save"
+          [disabled]="isSaving"
+          (click)="onSaveBranding()">
+          {{ isSaving ? 'Saving…' : 'Save Branding' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-reset"
+          (click)="onResetToDefault()">
+          Reset to Default
+        </button>
+      </footer>
+    </section>
+
+    <!-- Right: Preview -->
+    <section class="brand-preview">
+      <header class="preview-header">
+        <h2>
+          <span class="preview-header-title">Branding Preview</span>
+          <span class="preview-header-separator"> — </span>
+          <span class="preview-header-subtitle">Changes update in real-time</span>
+        </h2>
+      </header>
+
+      <div class="preview-device">
+        <div class="laptop-frame">
+          <div class="laptop-bezel">
+            <div class="laptop-camera"></div>
+            <div class="laptop-screen">
+              <div class="device-screen">
+                <div class="job-board-header">
+                  <div class="job-board-header-inner">
+                    <div class="logo-pill">
+                      <img
+                        *ngIf="companyLogoUrl"
+                        [src]="companyLogoUrl"
+                        alt="Company Logo" />
+                    </div>
+                    <button class="signup-btn" type="button">Sign up</button>
+                  </div>
+                </div>
+
+                <div class="job-board-banner">
+                  <div class="banner-title">Get job Opportunities Faster and Fairer</div>
+                  <div class="banner-search">
+                    <div class="search-input-mock">
+                      <svg class="search-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M9 17C13.4183 17 17 13.4183 17 9C17 4.58172 13.4183 1 9 1C4.58172 1 1 4.58172 1 9C1 13.4183 4.58172 17 9 17Z" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M19 19L14.65 14.65" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span class="search-placeholder">Search for job role here</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="job-board-body">
+                  <div class="job-list">
+                    <ng-container *ngIf="previewJobs && previewJobs.length; else previewEmptyState">
+                      <div class="job-card" *ngFor="let job of previewJobs">
+                        <div class="job-card-main">
+                          <div class="job-meta">
+                            <div class="job-title-row">
+                              <div class="job-title-pill">{{ job.title }}</div>
+                              <div class="job-tag-pill job-tag-pill--time">
+                                {{ formatPostedDate(job.postedDate) }}
+                              </div>
+                            </div>
+                            <div class="job-sub-row">
+                              <div class="job-sub-pill">
+                                {{ job.location && job.location.length ? job.location.join(', ') : 'Location not specified' }}
+                                <ng-container *ngIf="job.minPay && job.maxPay">
+                                  · {{ job.currency || '' }} {{ job.minPay | number:'1.0-0' }} - {{ job.maxPay | number:'1.0-0' }}
+                                </ng-container>
+                                <ng-container *ngIf="getModeOfWorkLabel(job.modeOfWork)">
+                                  · {{ getModeOfWorkLabel(job.modeOfWork) }}
+                                </ng-container>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="job-actions">
+                            <button class="bookmark-btn" type="button">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M19 21L12 16L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                              </svg>
+                            </button>
+                            <button class="primary-cta" type="button">Apply</button>
+                          </div>
+                        </div>
+                        <ng-container *ngIf="getPreviewSkills(job) as skills">
+                          <div class="job-tags-row" *ngIf="skills.length">
+                            <span class="skill-pill" *ngFor="let skill of skills | slice:0:3">{{ skill }}</span>
+                            <span class="skill-pill skill-pill--more" *ngIf="skills.length > 3">
+                              +{{ skills.length - 3 }} more
+                            </span>
+                          </div>
+                        </ng-container>
+                      </div>
+                    </ng-container>
+
+                    <ng-template #previewEmptyState>
+                      <div class="job-card job-card--empty">
+                        <div class="job-card-main">
+                          <div class="job-meta">
+                            <div class="job-title-row">
+                              <div class="job-title-pill">No jobs posted yet</div>
+                            </div>
+                            <div class="job-sub-row">
+                              <div class="job-sub-pill">
+                                Once you publish jobs, a live preview of them will appear here.
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </div>
+
+                  <aside class="filters-panel">
+                    <div class="filters-header-row">
+                      <div class="filters-title-pill">Add Preferences</div>
+                      <div class="filters-link-pill">Clear all</div>
+                    </div>
+
+                    <div class="filters-chip-group">
+                      <div class="filters-label-pill">Work location preference</div>
+                      <div class="filters-chip-row">
+                        <span class="filter-chip filter-chip--active">Pune</span>
+                        <span class="filter-chip">Hyderabad</span>
+                        <span class="filter-chip">Mumbai</span>
+                      </div>
+                    </div>
+
+                    <div class="filters-chip-group">
+                      <div class="filters-label-pill">Salary</div>
+                      <div class="filters-salary-inputs">
+                        <div class="filters-salary-input">0</div>
+                        <span class="filters-salary-separator">to</span>
+                        <div class="filters-salary-input">100000</div>
+                      </div>
+                    </div>
+
+                    <div class="filters-chip-group">
+                      <div class="filters-label-pill">Job posted</div>
+                      <div class="filters-jobposted-select">
+                        <div class="filters-select-field">
+                          <span>Last 6 months</span>
+                          <span class="filters-select-arrow"></span>
+                        </div>
+                        <div class="filters-select-dropdown">
+                          <div class="filters-select-option">Last Week</div>
+                          <div class="filters-select-option">Last 15 days</div>
+                          <div class="filters-select-option">This month</div>
+                          <div class="filters-select-option">Last 3 months</div>
+                          <div class="filters-select-option">Last 6 months</div>
+                        </div>
+                      </div>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="laptop-base"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
