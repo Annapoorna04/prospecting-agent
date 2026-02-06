@@ -18,19 +18,38 @@
 
 .panel-header {
   margin-bottom: 20px;
+}
 
-  h2 {
-    margin: 0 0 4px;
-    font-size: 18px;
-    font-weight: 600;
-    color: #101828;
-  }
+.panel-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
 
-  .panel-subtitle {
-    margin: 0;
-    font-size: 12px;
-    color: #6b7280;
-  }
+.panel-title-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.panel-title-text h2 {
+  margin: 0 0 4px;
+  color: #101828;
+  font-family: Poppins, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.panel-title-text .panel-subtitle {
+  margin: 0;
+  color: #4A5565;
+  font-family: Poppins, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
 }
 
 .color-section {
@@ -78,8 +97,8 @@
   outline: none;
 
   &:focus {
-    border-color: var(--brand-primary, #0195DA);
-    box-shadow: 0 0 0 1px var(--brand-primary-soft, rgba(1, 149, 218, 0.15));
+    border-color: var(--brand-primary, #22bd52);
+    box-shadow: 0 0 0 1px var(--brand-primary-soft, rgba(34, 189, 82, 0.15));
   }
 }
 
@@ -98,27 +117,34 @@
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background: var(--brand-primary-soft, rgba(1, 149, 218, 0.08));
-  color: var(--brand-primary, #0195DA);
+  background: #EFF4FF;
+  color: #1447E6;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 400;
+  font-family: Arial, sans-serif;
+  line-height: 16px;
 }
 
 .preview-text {
   h3 {
     margin: 0 0 2px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #111827;
+    font-size: 12px;
+    font-weight: 400;
+    color: #1C398E;
+    font-family: Arial, sans-serif;
+    line-height: 20px;
   }
 
   p {
     margin: 0;
     font-size: 11px;
-    color: #6b7280;
+    color: #1447E6;
+    font-family: Arial, sans-serif;
+    font-weight: 400;
+    line-height: 16px;
   }
 }
 
@@ -132,43 +158,30 @@
   align-items: center;
   justify-content: center;
   height: 40px;
-  border-radius: 999px;
+  border-radius: 34px;
   border: 1px solid transparent;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
   padding: 0 28px;
-  width: auto;
+  width: 300px;
   margin-bottom: 8px;
 }
 
 .btn-save {
-  background: var(--brand-primary, #0195DA);
-  border-color: var(--brand-primary, #0195DA);
+  border-radius: 34px;
+  border: 1px solid #19B00C;
+  background: #19B00C;
   color: #ffffff;
-  box-shadow: 0 12px 18px var(--brand-primary-soft, rgba(1, 149, 218, 0.35));
-
-  &:hover:not(:disabled) {
-    filter: brightness(0.97);
-    transform: translateY(-1px);
-  }
-
-  &:disabled {
-    opacity: 0.65;
-    cursor: default;
-    box-shadow: none;
-  }
+  box-shadow: none;
 }
 
 .btn-reset {
+  border-radius: 34px;
+  border: 1px solid var(--Primary-Green, #22BD52);
   background: #ffffff;
-  border-color: #d1d5db;
-  color: #111827;
-
-  &:hover {
-    background: #f9fafb;
-  }
+  color: var(--Primary-Green, #22BD52);
 }
 
 .brand-preview {
@@ -184,15 +197,22 @@
 
   h2 {
     margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: #111827;
+    font-family: Poppins, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    color: var(--Text-Heading, #101828);
   }
 
-  p {
-    margin: 4px 0 0;
-    font-size: 11px;
-    color: #6b7280;
+  .preview-header-subtitle {
+    color: #878787;
+    text-align: center;
+    font-family: Poppins, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
   }
 }
 
@@ -212,7 +232,7 @@
 }
 
 .job-board-header {
-  padding: 10px 18px 0;
+  padding: 10px 18px 10px;
   background: #ffffff;
 }
 
@@ -243,33 +263,57 @@
   padding: 8px 18px;
   border-radius: 999px;
   border: none;
-  background: var(--brand-primary, #0195DA);
+  background: var(--brand-primary, #22bd52);
   color: #ffffff;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 8px 18px var(--brand-primary-soft, rgba(1, 149, 218, 0.3));
+  box-shadow: 0 8px 18px var(--brand-primary-soft, rgba(34, 189, 82, 0.3));
 }
 
 .job-board-banner {
-  padding: 12px 18px 18px;
-  background: var(--brand-primary, #0195DA);
+  margin-top: 8px;
+  padding: 24px 18px 26px;
+  background: var(--brand-primary, #22bd52);
   color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .banner-title {
-  font-size: 16px;
-  font-weight: 500;
-  margin-bottom: 14px;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  max-width: 520px;
 }
 
 .banner-search {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+
   .search-input-mock {
     width: 100%;
-    height: 38px;
+    max-width: 540px;
+    height: 40px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.96);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
   }
+}
+
+.search-icon {
+  margin-right: 8px;
+}
+
+.search-placeholder {
+  font-size: 12px;
+  color: #6b7280;
 }
 
 .job-board-body {
@@ -288,8 +332,12 @@
 .job-card {
   background: #ffffff;
   border-radius: 18px;
-  padding: 10px 12px 8px;
+  padding: 8px 10px 8px;
   border: 1px solid #e5e7eb;
+}
+
+.job-card--empty {
+  opacity: 0.8;
 }
 
 .job-card-main {
@@ -318,18 +366,26 @@
 }
 
 .job-title-pill {
-  width: 120px;
-  height: 12px;
-  border-radius: 999px;
-  background: #111827;
-  opacity: 0.09;
+  max-width: 170px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .job-tag-pill {
-  width: 64px;
-  height: 16px;
+  min-width: 64px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
+  padding: 2px 8px;
+  background: var(--brand-secondary-soft, #fef3c7);
+  color: var(--brand-secondary, #f59e0b);
+  font-size: 10px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .job-tag-pill--time {
@@ -337,13 +393,15 @@
 }
 
 .job-sub-row {
-  .job-sub-pill {
-    width: 90px;
-    height: 10px;
-    border-radius: 999px;
-    background: #6b7280;
-    opacity: 0.14;
-  }
+  margin-top: 4px;
+}
+
+.job-sub-pill {
+  font-size: 11px;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .primary-cta {
@@ -355,7 +413,7 @@
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  background: var(--brand-primary, #0195DA);
+  background: var(--brand-primary, #22bd52);
   color: #ffffff;
 }
 
@@ -363,7 +421,7 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  border: 2px solid var(--brand-primary, #0195DA);
+  border: 2px solid var(--brand-primary, #22bd52);
   background: #ffffff;
   box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
 }
@@ -375,15 +433,17 @@
 }
 
 .skill-pill {
-  width: 56px;
-  height: 18px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--brand-secondary-soft, rgba(250, 204, 21, 0.25));
+  font-size: 10px;
+  color: var(--brand-secondary, #f59e0b);
+  white-space: nowrap;
 }
 
 .skill-pill--more {
-  width: 40px;
   background: #e5e7eb;
+  color: #4b5563;
 }
 
 .filters-panel {
@@ -401,18 +461,15 @@
 }
 
 .filters-title-pill {
-  width: 80px;
-  height: 12px;
-  border-radius: 999px;
-  background: #111827;
-  opacity: 0.15;
+  font-size: 12px;
+  font-weight: 600;
+  color: #111827;
 }
 
 .filters-link-pill {
-  width: 52px;
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(34, 197, 94, 0.08);
+  font-size: 11px;
+  color: var(--brand-primary, #22bd52);
+  cursor: pointer;
 }
 
 .filters-chip-group {
@@ -420,11 +477,9 @@
 }
 
 .filters-label-pill {
-  width: 70px;
-  height: 10px;
-  border-radius: 999px;
-  background: #6b7280;
-  opacity: 0.2;
+  font-size: 11px;
+  font-weight: 500;
+  color: #4b5563;
   margin-bottom: 6px;
 }
 
@@ -435,37 +490,89 @@
 }
 
 .filter-chip {
-  width: 52px;
-  height: 18px;
+  padding: 2px 10px;
   border-radius: 999px;
   border: 1px solid var(--brand-secondary-soft, rgba(250, 204, 21, 0.3));
   background: #ffffff;
+  font-size: 10px;
+  color: #4b5563;
 }
 
-.filters-timeline {
+.filter-chip--active {
+  background: var(--brand-secondary-soft, rgba(250, 204, 21, 0.25));
+}
+
+.filter-chip--input {
+  border-color: #e5e7eb;
+}
+
+.filters-salary-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filters-salary-input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  padding: 0 10px;
+  font-size: 11px;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+}
+
+.filters-salary-separator {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.filters-jobposted-select {
   margin-top: 6px;
 }
 
-.timeline-label-pill {
-  width: 72px;
-  height: 10px;
-  border-radius: 999px;
-  background: #6b7280;
-  opacity: 0.2;
-  margin-bottom: 6px;
-}
-
-.timeline-rows {
+.filters-select-field {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #d1fae5;
+  background: #f0fdf4;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 11px;
+  color: #111827;
 }
 
-.timeline-row {
-  width: 100%;
-  height: 18px;
-  border-radius: 999px;
-  background: #f3f4f6;
+.filters-select-arrow {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #6b7280;
+}
+
+.filters-select-dropdown {
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+  padding: 4px 0;
+}
+
+.filters-select-option {
+  padding: 6px 10px;
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.filters-select-option:hover {
+  background: #f9fafb;
 }
 
 @media (max-width: 1024px) {

@@ -1205,8 +1205,8 @@ export class CandidateJobsComponent {
     this.companyBoardNameForAvatar = data?.companyName ?? null;
 
     if (primary || secondary) {
-      const fallbackPrimary = '#0195DA';
-      const fallbackSecondary = '#FFA41B';
+      const fallbackPrimary = '#22bd52';
+      const fallbackSecondary = '#004d73';
       this.brandThemeService.updateTheme(
         {
           primaryColor: primary || fallbackPrimary,

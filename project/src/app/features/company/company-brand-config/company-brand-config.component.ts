@@ -5,6 +5,8 @@ import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
 import { CompanyService } from '../services/company.service';
+import { CandidateService } from '../../candidate/candidate.service';
+import { JobSearcher, SearchJobDataList, SearchJobResponse } from '../../candidate/candidate';
 
 @Component({
   selector: 'hb-company-brand-config',
@@ -16,9 +18,13 @@ export class CompanyBrandConfigComponent implements OnInit {
   companyLogoUrl: string | null = null;
 
   theme: BrandTheme = {
-    primaryColor: '#0195DA',
-    secondaryColor: '#FFA41B'
+    primaryColor: '#22bd52',
+    secondaryColor: '#004d73'
   };
+
+  /** Live preview jobs pulled from candidate job board APIs for this company. */
+  previewJobs: SearchJobDataList[] = [];
+  previewLoading = false;
 
   isSaving = false;
 
@@ -28,7 +34,8 @@ export class CompanyBrandConfigComponent implements OnInit {
     private readonly commonService: CommonService,
     private readonly loadingService: LoadingSpinnerService,
     private readonly toastService: MessageService,
-    private readonly companyService: CompanyService
+    private readonly companyService: CompanyService,
+    private readonly candidateService: CandidateService
   ) {}
 
   ngOnInit(): void {
@@ -51,6 +58,122 @@ export class CompanyBrandConfigComponent implements OnInit {
         }
       });
     }
+
+    this.loadPreviewJobs(loginData);
+  }
+
+  /** Fallback-friendly skills list for preview (supports multiple API shapes). */
+  getPreviewSkills(job: any): string[] {
+    if (!job) {
+      return [];
+    }
+
+    const fromJobPost = Array.isArray(job.jobPostSkills) ? job.jobPostSkills : [];
+    const fromJobSkills = Array.isArray((job as any).jobSkills) ? (job as any).jobSkills : [];
+
+    return fromJobPost.length ? fromJobPost : fromJobSkills;
+  }
+
+  /** Match candidate-jobs behaviour for \"x minutes/hours/days ago\" label. */
+  formatPostedDate(postedDate: string | undefined): string {
+    if (!postedDate) return 'Recently posted';
+
+    try {
+      const date = new Date(postedDate);
+      const now = new Date();
+      const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+      if (diffInSeconds < 60) {
+        return 'Just now';
+      }
+
+      const diffInMinutes = Math.floor(diffInSeconds / 60);
+      if (diffInMinutes < 60) {
+        return `${diffInMinutes} ${diffInMinutes === 1 ? 'minute' : 'minutes'} ago`;
+      }
+
+      const diffInHours = Math.floor(diffInMinutes / 60);
+      if (diffInHours < 24) {
+        return `${diffInHours} ${diffInHours === 1 ? 'hour' : 'hours'} ago`;
+      }
+
+      const diffInDays = Math.floor(diffInHours / 24);
+      if (diffInDays < 7) {
+        return `${diffInDays} ${diffInDays === 1 ? 'day' : 'days'} ago`;
+      }
+
+      const diffInWeeks = Math.floor(diffInDays / 7);
+      if (diffInWeeks < 4) {
+        return `${diffInWeeks} ${diffInWeeks === 1 ? 'week' : 'weeks'} ago`;
+      }
+
+      const diffInMonths = Math.floor(diffInDays / 30);
+      if (diffInMonths < 12) {
+        return `${diffInMonths} ${diffInMonths === 1 ? 'month' : 'months'} ago`;
+      }
+
+      const diffInYears = Math.floor(diffInDays / 365);
+      return `${diffInYears} ${diffInYears === 1 ? 'year' : 'years'} ago`;
+    } catch {
+      return 'Recently posted';
+    }
+  }
+
+  /** Map modeOfWork number to label for preview (On-site / Remote / Hybrid). */
+  getModeOfWorkLabel(modeOfWork?: number): string {
+    switch (modeOfWork) {
+      case 1:
+        return 'On-site';
+      case 2:
+        return 'Remote';
+      case 3:
+        return 'Hybrid';
+      default:
+        return '';
+    }
+  }
+
+  /** Load a small slice of the real job board data for this company to show in the branding preview. */
+  private loadPreviewJobs(loginData: any): void {
+    const companyCode = loginData?.companyCode;
+    if (!companyCode) {
+      this.previewJobs = [];
+      return;
+    }
+
+    const payload: JobSearcher = {
+      jobTitle: null,
+      cityID: [],
+      countryID: 0,
+      minSalary: 0,
+      maxSalary: null,
+      maxExp: null,
+      minExp: 0,
+      modeOfWork: [],
+      jobTypeID: [],
+      pageOffSet: 1,
+      sortByNew: false,
+      companyCode,
+      userID: 0,
+      searchParam: '',
+      jobPostedTime: '6months',
+      sortBy: 'postedDate',
+      sortOrder: 'desc',
+      pageSize: 5
+    };
+
+    this.previewLoading = true;
+    this.candidateService.searchPostedJWithParamForJobMatches(payload).subscribe({
+      next: (res: SearchJobResponse) => {
+        this.previewLoading = false;
+        const list = res?.data?.searchJobDataList || [];
+        this.previewJobs = list.slice(0, 4);
+      },
+      error: () => {
+        this.previewLoading = false;
+        this.previewJobs = [];
+      }
+    });
   }
 
   onPrimaryColorChange(value: string): void {
@@ -127,8 +250,8 @@ export class CompanyBrandConfigComponent implements OnInit {
 
   onResetToDefault(): void {
     this.theme = {
-      primaryColor: '#0195DA',
-      secondaryColor: '#FFA41B'
+      primaryColor: '#22bd52',
+      secondaryColor: '#004d73'
     };
     this.brandThemeService.updateTheme(this.theme, this.companyId);
   }

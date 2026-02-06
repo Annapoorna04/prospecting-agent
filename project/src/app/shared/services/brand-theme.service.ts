@@ -8,8 +8,8 @@ export interface BrandTheme {
 }
 
 const DEFAULT_THEME: BrandTheme = {
-  primaryColor: '#0195DA',
-  secondaryColor: '#FFA41B'
+  primaryColor: '#22bd52',
+  secondaryColor: '#004d73'
 };
 
 const STORAGE_KEY_PREFIX = 'hb_brand_theme_company_';
