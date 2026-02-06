@@ -1,0 +1,150 @@
+<div class="brand-config-page">
+  <div class="brand-config-layout">
+    <!-- Left: Controls -->
+    <section class="brand-config-panel">
+      <header class="panel-header">
+        <h2>Brand Your Job Board</h2>
+        <p class="panel-subtitle">
+          Customize colors to match your company identity. Changes appear instantly in the preview.
+        </p>
+      </header>
+
+      <div class="color-section">
+        <label class="section-label">Primary Color</label>
+        <p class="section-helper">Used for CTAs, banners, highlights, links, and primary buttons.</p>
+        <div class="color-input-row">
+          <input
+            class="color-picker"
+            type="color"
+            [(ngModel)]="theme.primaryColor"
+            (ngModelChange)="onPrimaryColorChange($event)" />
+          <input
+            class="hex-input"
+            type="text"
+            maxlength="7"
+            [(ngModel)]="theme.primaryColor"
+            (ngModelChange)="onPrimaryColorChange($event || '#0195DA')" />
+        </div>
+      </div>
+
+      <div class="color-section">
+        <label class="section-label">Secondary Color</label>
+        <p class="section-helper">Used for accents, tags, badges, and secondary buttons.</p>
+        <div class="color-input-row">
+          <input
+            class="color-picker"
+            type="color"
+            [(ngModel)]="theme.secondaryColor"
+            (ngModelChange)="onSecondaryColorChange($event)" />
+          <input
+            class="hex-input"
+            type="text"
+            maxlength="7"
+            [(ngModel)]="theme.secondaryColor"
+            (ngModelChange)="onSecondaryColorChange($event || '#FFA41B')" />
+        </div>
+      </div>
+
+      <div class="preview-helper">
+        <div class="preview-icon">i</div>
+        <div class="preview-text">
+          <h3>Preview in Real-Time</h3>
+          <p>All changes are reflected instantly in the preview panel. Save when you're happy with the results.</p>
+        </div>
+      </div>
+
+      <footer class="panel-footer">
+        <button
+          type="button"
+          class="btn btn-save"
+          [disabled]="isSaving"
+          (click)="onSaveBranding()">
+          {{ isSaving ? 'Saving…' : 'Save Branding' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-reset"
+          (click)="onResetToDefault()">
+          Reset to Default
+        </button>
+      </footer>
+    </section>
+
+    <!-- Right: Preview -->
+    <section class="brand-preview">
+      <header class="preview-header">
+        <h2>Branding Preview</h2>
+        <p>Changes update in real-time</p>
+      </header>
+
+      <div class="preview-device">
+        <div class="device-screen">
+          <div class="job-board-header">
+            <div class="job-board-header-inner">
+              <div class="logo-pill">
+                <img
+                  *ngIf="companyLogoUrl"
+                  [src]="companyLogoUrl"
+                  alt="Company Logo" />
+              </div>
+              <button class="signup-btn" type="button">Sign up</button>
+            </div>
+          </div>
+
+          <div class="job-board-banner">
+            <div class="banner-title">Get job Opportunities Faster and Fairer</div>
+            <div class="banner-search">
+              <div class="search-input-mock"></div>
+            </div>
+          </div>
+
+          <div class="job-board-body">
+            <div class="job-list">
+              <div class="job-card" *ngFor="let _ of [1,2,3,4,5]">
+                <div class="job-card-main">
+                  <div class="job-meta">
+                    <div class="job-title-row">
+                      <div class="job-title-pill"></div>
+                      <div class="job-tag-pill job-tag-pill--time"></div>
+                    </div>
+                    <div class="job-sub-row">
+                      <div class="job-sub-pill"></div>
+                    </div>
+                  </div>
+                  <div class="job-actions">
+                    <button class="bookmark-btn" type="button"></button>
+                    <button class="primary-cta" type="button">Apply</button>
+                  </div>
+                </div>
+                <div class="job-tags-row">
+                  <span class="skill-pill" *ngFor="let _ of [1,2,3]"></span>
+                  <span class="skill-pill skill-pill--more"></span>
+                </div>
+              </div>
+            </div>
+
+            <aside class="filters-panel">
+              <div class="filters-header-row">
+                <div class="filters-title-pill"></div>
+                <div class="filters-link-pill"></div>
+              </div>
+              <div class="filters-chip-group" *ngFor="let _ of [1,2,3,4]">
+                <div class="filters-label-pill"></div>
+                <div class="filters-chip-row">
+                  <span class="filter-chip" *ngFor="let _ of [1,2,3]"></span>
+                </div>
+              </div>
+              <div class="filters-timeline">
+                <div class="timeline-label-pill"></div>
+                <div class="timeline-rows">
+                  <div class="timeline-row" *ngFor="let _ of [1,2,3,4]"></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+

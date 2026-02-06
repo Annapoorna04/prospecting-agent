@@ -70,6 +70,7 @@ import { InterviewsUpcomingInterviewsComponent } from './company-dashboard/dashb
 import { InterviewerService } from '../interviewer/interviewer.service';
 import { CompanyAppsIntegrationComponent } from './twowaysyncupcalendar/apps-integration.component';
 import { CompanyJobBoardSyncComponent } from './job-board-sync/job-board-sync.component';
+import { CompanyBrandConfigComponent } from './company-brand-config/company-brand-config.component';
 
 
 @NgModule({
@@ -135,7 +136,8 @@ import { CompanyJobBoardSyncComponent } from './job-board-sync/job-board-sync.co
     PendingActionComponent,
     InterviewsUpcomingInterviewsComponent,
     CompanyAppsIntegrationComponent,
-    CompanyJobBoardSyncComponent
+    CompanyJobBoardSyncComponent,
+    CompanyBrandConfigComponent
   ],
   imports: [
     SharedModule,
