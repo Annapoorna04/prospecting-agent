@@ -34,6 +34,12 @@ export class CreditPointComponent implements OnInit, OnDestroy {
   selectedSubscriptionType = 'monthly';
   subscriptionPlan: any[] = [];
   newSelectedTab: any = 0; // No default selection
+
+  /** Plans excluding the current user's plan; used to show/hide and render Other Plans section */
+  getOtherPlans(): any[] {
+    if (!this.subscriptionPlan?.length || this.loginData?.subscriptionID == null) return [];
+    return this.subscriptionPlan.filter((p: any) => p.subscriptionID !== this.loginData?.subscriptionID);
+  }
   hoveredCard: number | null = null;
   topupDropdown: any[] = [{
     label: 100,
