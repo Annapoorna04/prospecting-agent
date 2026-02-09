@@ -502,7 +502,7 @@ export class UserService {
   }
 
   getUserType(loginType: string): string {
-    switch (loginType) {
+    switch (loginType?.toLowerCase()) {
       case 'company':
         return userRoleConstants.companyAdmin;
       case 'candidate':
@@ -511,6 +511,7 @@ export class UserService {
         // return userRoleConstants.interviewerInternal;
         return userRoleConstants.interviewerExternal;
       case 'admin':
+      case 'superadmin':
         return userRoleConstants.superAdmin;
       default:
         return '';

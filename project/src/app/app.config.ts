@@ -17,6 +17,7 @@ import { provideFirestore, getFirestore } from '@angular/fire/firestore';
 import { demoInterceptor } from './core/helpers/auth.interceptor';
 import { MessageService } from 'primeng/api';
 import { domainUrlInterceptor } from './core/helpers/domain-url.interceptor';
+import { apiRequestCountInterceptor } from './core/helpers/api-request-count.interceptor';
 import { provideEnvironmentNgxMask } from 'ngx-mask'
 import { MsalModule, MSAL_INSTANCE } from '@azure/msal-angular';
 import { InteractionType, IPublicClientApplication, PublicClientApplication } from '@azure/msal-browser';
@@ -73,7 +74,7 @@ export const appConfig: ApplicationConfig = {
     provideEnvironmentNgxMask(),
     provideRouter(routes, inMemoryScrollingFeature),
     provideClientHydration(withHttpTransferCacheOptions({ includePostRequests: true })),
-    provideHttpClient(withInterceptors([demoInterceptor, domainUrlInterceptor])),
+    provideHttpClient(withInterceptors([apiRequestCountInterceptor, demoInterceptor, domainUrlInterceptor])),
     provideStore({ [coreFeatureKey]: coreReducer, error: errorReducer }, { metaReducers: metaReducer }),
     provideStoreDevtools({
       name: 'Hiperbrains App',
