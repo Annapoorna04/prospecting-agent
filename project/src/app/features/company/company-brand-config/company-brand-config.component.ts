@@ -41,11 +41,82 @@ export class CompanyBrandConfigComponent implements OnInit {
   ngOnInit(): void {
     const loginData = this.userService.getLoginData() as any;
     this.companyId = loginData?.companyID ?? null;
+    const companyCode = loginData?.companyCode ?? null;
 
     const existing = this.brandThemeService.loadTheme(this.companyId, {
       primaryColor: loginData?.themeColour || undefined
     });
     this.theme = { ...existing };
+
+    if (companyCode) {
+      this.companyService.getBrandingByCompanyCode(companyCode).subscribe({
+        next: (response: any) => {
+          const data = response?.data;
+          if (!data) {
+            return;
+          }
+
+          const fallbackPrimary = '#22bd52';
+          const fallbackSecondary = '#004d73';
+
+          const apiPrimary = data.themePrimaryColor as string | null | undefined;
+          const apiSecondary = data.themeSecondaryColor as string | null | undefined;
+
+          const primary =
+            (apiPrimary && apiPrimary.trim()) ||
+            existing.primaryColor ||
+            fallbackPrimary;
+          const secondary =
+            (apiSecondary && apiSecondary.trim()) ||
+            existing.secondaryColor ||
+            fallbackSecondary;
+
+          const theme: BrandTheme = {
+            primaryColor: primary,
+            secondaryColor: secondary
+          };
+
+          this.theme = theme;
+          this.brandThemeService.updateTheme(theme, this.companyId);
+        },
+        error: () => {
+        }
+      });
+    } else if (this.companyId) {
+      this.companyService.getBrandingByCompanyId(this.companyId).subscribe({
+        next: (response: any) => {
+          const data = response?.data;
+          if (!data) {
+            return;
+          }
+
+          const fallbackPrimary = '#22bd52';
+          const fallbackSecondary = '#004d73';
+
+          const apiPrimary = data.themePrimaryColor as string | null | undefined;
+          const apiSecondary = data.themeSecondaryColor as string | null | undefined;
+
+          const primary =
+            (apiPrimary && apiPrimary.trim()) ||
+            existing.primaryColor ||
+            fallbackPrimary;
+          const secondary =
+            (apiSecondary && apiSecondary.trim()) ||
+            existing.secondaryColor ||
+            fallbackSecondary;
+
+          const theme: BrandTheme = {
+            primaryColor: primary,
+            secondaryColor: secondary
+          };
+
+          this.theme = theme;
+          this.brandThemeService.updateTheme(theme, this.companyId);
+        },
+        error: () => {
+        }
+      });
+    }
 
     const logoPath = loginData?.companyLogoPath;
     if (logoPath) {

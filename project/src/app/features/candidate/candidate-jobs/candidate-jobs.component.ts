@@ -171,7 +171,7 @@ export class CandidateJobsComponent {
     });
 
     this.pageOffSet = 1;
-    this.isSortByNew = false; // Default to false as per API requirement
+    this.isSortByNew = false;
     
     // Initialize filteredCities as empty for career page before master data loads
     if (this.companyPage) {
@@ -180,6 +180,7 @@ export class CandidateJobsComponent {
       this.sortBy = 'postedDate';
       this.sortOrder = 'desc';
       this.selectedPostedTime = '6months'; // Set default for career page
+      this.isSortByNew = true;
       // Navbar shows company initial avatar until logo is loaded; no HiperBrains fallback
     }
     
@@ -201,7 +202,7 @@ export class CandidateJobsComponent {
       modeOfWork: [],
       jobTypeID: [],
       pageOffSet: 1,
-      sortByNew: this.companyPage ? false : this.isSortByNew, // false for career page only
+      sortByNew: this.isSortByNew,
       companyCode: this.companyPage ? this.params?.companyId : null,
       userID: (this.companyPage || this.clientPage) ? null : this.candidateService.getUserID(),
       searchParam: '',
@@ -348,7 +349,7 @@ export class CandidateJobsComponent {
       modeOfWork: this.selectedWorkModes || [],
       jobTypeID: this.selectedJobTypes || [],
       pageOffSet: this.pageOffSet || 1,
-      sortByNew: this.companyPage ? false : this.isSortByNew, // false for career page only
+      sortByNew: this.isSortByNew,
       companyCode: this.companyPage ? this.params?.companyId : null,
       userID: (this.companyPage || this.clientPage) ? null : this.candidateService.getUserID(),
       searchParam: this.searchValue ? this.searchValue : '',
@@ -457,8 +458,11 @@ export class CandidateJobsComponent {
           }
           this.loaderService.hideLoading();
           
-          // Apply client-side location filtering
+          this.applyJobPostedTimeFilter();
           this.applyLocationFilter();
+          if (this.companyPage) {
+            this.applyClientSideSorting();
+          }
         },
         error: (err) => {
           if (currentRequestId !== this.searchRequestId) return;
@@ -498,6 +502,87 @@ export class CandidateJobsComponent {
       this.searchJobResponse.data.searchJobDataList = filteredJobs;
       this.searchJobResponse.data.totalRecords = filteredJobs.length;
     }
+  }
+
+  private applyJobPostedTimeFilter(): void {
+    const list = this.searchJobResponse?.data?.searchJobDataList;
+    if (!list || !Array.isArray(list) || !this.selectedPostedTime) {
+      return;
+    }
+    let maxAgeDays: number;
+    switch (this.selectedPostedTime) {
+      case 'week':
+        maxAgeDays = 7;
+        break;
+      case '15days':
+        maxAgeDays = 15;
+        break;
+      case 'month':
+        maxAgeDays = 30;
+        break;
+      case '3months':
+        maxAgeDays = 90;
+        break;
+      case '6months':
+        maxAgeDays = 180;
+        break;
+      default:
+        return;
+    }
+
+    const now = new Date().getTime();
+    const msPerDay = 24 * 60 * 60 * 1000;
+
+    const filtered = list.filter(job => {
+      if (!job?.postedDate) {
+        return false;
+      }
+      const date = new Date(job.postedDate).getTime();
+      if (Number.isNaN(date)) {
+        return false;
+      }
+      const diffDays = (now - date) / msPerDay;
+      return diffDays <= maxAgeDays;
+    });
+
+    this.searchJobResponse.data.searchJobDataList = filtered;
+    this.searchJobResponse.data.totalRecords = filtered.length;
+  }
+
+  private applyClientSideSorting(): void {
+    if (!this.companyPage) {
+      return;
+    }
+
+    const list = this.searchJobResponse?.data?.searchJobDataList;
+    if (!list || !Array.isArray(list) || list.length === 0) {
+      return;
+    }
+
+    const getTime = (job: any): number => {
+      if (!job?.postedDate) return 0;
+      const t = new Date(job.postedDate).getTime();
+      return Number.isNaN(t) ? 0 : t;
+    };
+
+    const sortMode = this.selectedSortBy || 'newest-first';
+    const sortedList = [...list];
+    
+    if (sortMode === 'oldest-first') {
+      sortedList.sort((a, b) => {
+        const aTime = getTime(a);
+        const bTime = getTime(b);
+        return aTime - bTime;
+      });
+    } else if (sortMode === 'newest-first') {
+      sortedList.sort((a, b) => {
+        const aTime = getTime(a);
+        const bTime = getTime(b);
+        return bTime - aTime;
+      });
+    }
+    
+    this.searchJobResponse.data.searchJobDataList = sortedList;
   }
 
   onerror(err: any): void {
@@ -950,7 +1035,8 @@ export class CandidateJobsComponent {
       
       const diffInMonths = Math.floor(diffInDays / 30);
       if (diffInMonths < 12) {
-        return `${diffInMonths} ${diffInMonths === 1 ? 'month' : 'months'} ago`;
+        const months = diffInMonths === 0 ? 1 : diffInMonths;
+        return `${months} ${months === 1 ? 'month' : 'months'} ago`;
       }
       
       const diffInYears = Math.floor(diffInDays / 365);
@@ -1485,5 +1571,15 @@ export class CandidateJobsComponent {
     return this.pageOffSet || 1;
   }
 
+  get hasActiveFilters(): boolean {
+    const hasSearch = !!this.searchValue && this.searchValue.toString().trim().length > 0;
+    const hasLocations = Array.isArray(this.selectedLocations) && this.selectedLocations.length > 0;
+    const hasJobTypes = Array.isArray(this.selectedJobTypes) && this.selectedJobTypes.length > 0;
+    const hasWorkModes = Array.isArray(this.selectedWorkModes) && this.selectedWorkModes.length > 0;
+    const hasExperienceFilter = this.experienceRange && (this.experienceRange[0] !== 0 || this.experienceRange[1] !== 30);
+    const hasSalaryFilter = this.minSalary !== this.MIN_SALARY || this.maxSalary !== this.MAX_SALARY;
+
+    return hasSearch || hasLocations || hasJobTypes || hasWorkModes || hasExperienceFilter || hasSalaryFilter;
+  }
 }
 
