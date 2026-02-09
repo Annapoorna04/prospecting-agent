@@ -165,13 +165,8 @@
 
       <!-- Empty State -->
       <div class="empty-state" *ngIf="!loading && searchJobResponse?.data?.searchJobDataList?.length === 0">
-        <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
-          <circle cx="60" cy="60" r="50" fill="#f3f4f6"/>
-          <path d="M60 30C43.43 30 30 43.43 30 60c0 24 30 30 30 30s30-6 30-30c0-16.57-13.43-30-30-30zm0 40c-5.52 0-10-4.48-10-10s4.48-10 10-10 10 4.48 10 10-4.48 10-10 10z" fill="#9ca3af"/>
-        </svg>
-        <h3>No jobs found</h3>
-        <p>Try adjusting your preferences or expanding the search radius</p>
-        <button class="primary-btn" (click)="clearFilter()" type="button">
+        <div class="no-data-text">No Data Found.</div>
+        <button *ngIf="hasActiveFilters" class="clear-filters-link" (click)="clearFilter()" type="button">
           Clear Filters
         </button>
       </div>

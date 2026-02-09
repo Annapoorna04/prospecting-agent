@@ -1485,5 +1485,15 @@ export class CandidateJobsComponent {
     return this.pageOffSet || 1;
   }
 
+  get hasActiveFilters(): boolean {
+    const hasSearch = !!this.searchValue && this.searchValue.toString().trim().length > 0;
+    const hasLocations = Array.isArray(this.selectedLocations) && this.selectedLocations.length > 0;
+    const hasJobTypes = Array.isArray(this.selectedJobTypes) && this.selectedJobTypes.length > 0;
+    const hasWorkModes = Array.isArray(this.selectedWorkModes) && this.selectedWorkModes.length > 0;
+    const hasExperienceFilter = this.experienceRange && (this.experienceRange[0] !== 0 || this.experienceRange[1] !== 30);
+    const hasSalaryFilter = this.minSalary !== this.MIN_SALARY || this.maxSalary !== this.MAX_SALARY;
+
+    return hasSearch || hasLocations || hasJobTypes || hasWorkModes || hasExperienceFilter || hasSalaryFilter;
+  }
 }
 
