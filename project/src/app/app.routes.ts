@@ -51,14 +51,15 @@ export const routes: Routes = [
   {
     path: 'stripe', loadChildren: () => import('./features/company/stripe-test/stripe.module').then(m => m.StripeModule),
   },
-  {
-    path: 'jobs', component: CandidateJobsComponent,
-  },
+  // Put more specific jobs/career routes before the generic /jobs route
   {
     path: 'jobs/career/:companyId', component: CandidateJobsComponent,
   },
   {
     path: 'jobs/career/:id1/:jobpost_id', component: CandidateJobDetailsComponent,
+  },
+  {
+    path: 'jobs', component: CandidateJobsComponent,
   },
   {
     path: 'jobs/view-job-detils/:jobpost_id', component: CandidateJobDetailsComponent
