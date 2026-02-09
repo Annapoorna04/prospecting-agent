@@ -104,7 +104,7 @@ export class CandidateProfileViewComponent implements OnInit {
     { label: 'All', value: 'all' },
     { label: 'Bot', value: 1 },
     { label: 'Virtual', value: 2 },
-    { label: 'Coding-Test', value: 3 }
+    { label: 'Coding-Test', value: 4 }
   ];
   currentSortOption: any = { label: 'Descending by date', value: false };
   constructor(
