@@ -1248,6 +1248,102 @@
                             </app-custom-dropdown>
                         </div>
                         <ng-container *ngIf="botAutoLevel">
+                            <div class="bot-table-scroll-container">
+                                <table class="table table-bordered bot-table-ui"
+                                    style="width: 100%;margin-top: 1.5rem !important;margin: 0;">
+                                    <thead>
+                                        <tr>
+                                            <th class="table-heading">Skill</th>
+                                            <th class="table-heading">Beginner level questions</th>
+                                            <th class="table-heading">Intermediate level questions</th>
+                                            <th class="table-heading">Expert level questions</th>
+                                            <th class="table-heading">Pass Percentage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody formArrayName="jobPostBotInterviewRoundSkillDetails">
+                                        <ng-container
+                                            *ngFor="let data of botInterviewRoundFromArray.controls; let pointIndex = index">
+                                            <tr [formGroupName]="pointIndex">
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div *ngIf="isProblemSolvingSkill(botInterviewRoundFromArray.value[pointIndex])"
+                                                            class="me-2">
+                                                            <input type="checkbox"
+                                                                [checked]="botInterviewRoundFromArray.value[pointIndex].checked"
+                                                                (change)="onProblemSolvingCheckboxChange($event, pointIndex)"
+                                                                class="form-check-input">
+                                                        </div>
+                                                        {{botInterviewRoundFromArray.value[pointIndex].skillName ||
+                                                        (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe
+                                                        : 'skillID' | async)}}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control" formControlName="beginner"
+                                                        placeholder="Enter number of questions" min="0" step="1"
+                                                        (input)="handleNumberInput($event)" />
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control"
+                                                        formControlName="intermediate"
+                                                        placeholder="Enter number of questions" min="0" step="1"
+                                                        (input)="handleNumberInput($event)" />
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control" formControlName="expert"
+                                                        placeholder="Enter number of questions" min="0" step="1"
+                                                        (input)="handleNumberInput($event)" />
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control"
+                                                        formControlName="passPercentage" placeholder="Enter percentage"
+                                                        min="0" step="1" (input)="handleNumberInput($event)" />
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                        <!-- Scores row -->
+                                        <tr>
+                                            <td>Scores (per question)</td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.beginnerWeightage" placeholder="1" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.intermediateWeightage" placeholder="2" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.expertWeightage" placeholder="3" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td></td>
+                                        </tr>
+                                        <!-- Time row -->
+                                        <tr>
+                                            <td>Time (sec per question)</td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.beginnerTimeDuration" placeholder="30" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.intermediateTimeDuration" placeholder="60"
+                                                    min="0" step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.expertTimeDuration" placeholder="90" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </ng-container>
+                    </ng-container>
+
+                    <!-- Manual Mode -->
+                    <ng-container *ngIf="botQuestionMode === 'manual'">
+                        <div class="bot-table-scroll-container">
                             <table class="table table-bordered bot-table-ui"
                                 style="width: 100%;margin-top: 1.5rem !important;margin: 0;">
                                 <thead>
@@ -1265,6 +1361,7 @@
                                         <tr [formGroupName]="pointIndex">
                                             <td>
                                                 <div class="d-flex align-items-center">
+                                                    <!-- Checkbox for Problem Solving skill -->
                                                     <div *ngIf="isProblemSolvingSkill(botInterviewRoundFromArray.value[pointIndex])"
                                                         class="me-2">
                                                         <input type="checkbox"
@@ -1273,29 +1370,29 @@
                                                             class="form-check-input">
                                                     </div>
                                                     {{botInterviewRoundFromArray.value[pointIndex].skillName ||
-                                                    (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe
-                                                    : 'skillID' | async)}}
+                                                    (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
+                                                    'skillID' | async)}}
                                                 </div>
                                             </td>
                                             <td>
                                                 <input type="number" class="form-control" formControlName="beginner"
                                                     placeholder="Enter number of questions" min="0" step="1"
-                                                    (input)="handleNumberInput($event)" />
+                                                    (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                             </td>
                                             <td>
                                                 <input type="number" class="form-control" formControlName="intermediate"
                                                     placeholder="Enter number of questions" min="0" step="1"
-                                                    (input)="handleNumberInput($event)" />
+                                                    (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                             </td>
                                             <td>
                                                 <input type="number" class="form-control" formControlName="expert"
                                                     placeholder="Enter number of questions" min="0" step="1"
-                                                    (input)="handleNumberInput($event)" />
+                                                    (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                             </td>
                                             <td>
-                                                <input type="number" class="form-control"
-                                                    formControlName="passPercentage" placeholder="Enter percentage"
-                                                    min="0" step="1" (input)="handleNumberInput($event)" />
+                                                <input type="number" class="form-control" formControlName="passPercentage"
+                                                    placeholder="Enter percentage" min="0" step="1"
+                                                    (input)="handleNumberInput($event); onProblemSolvingFieldChange(pointIndex)" />
                                             </td>
                                         </tr>
                                     </ng-container>
@@ -1311,9 +1408,9 @@
                                                 step="1" [ngModelOptions]="{standalone: true}"
                                                 (input)="handleNumberInput($event)" /></td>
                                         <td><input type="number" class="form-control"
-                                                [(ngModel)]="botInterview.expertWeightage" placeholder="3" min="0"
-                                                step="1" [ngModelOptions]="{standalone: true}"
-                                                (input)="handleNumberInput($event)" /></td>
+                                                [(ngModel)]="botInterview.expertWeightage" placeholder="3" min="0" step="1"
+                                                [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" />
+                                        </td>
                                         <td></td>
                                     </tr>
                                     <!-- Time row -->
@@ -1324,8 +1421,8 @@
                                                 step="1" [ngModelOptions]="{standalone: true}"
                                                 (input)="handleNumberInput($event)" /></td>
                                         <td><input type="number" class="form-control"
-                                                [(ngModel)]="botInterview.intermediateTimeDuration" placeholder="60"
-                                                min="0" step="1" [ngModelOptions]="{standalone: true}"
+                                                [(ngModel)]="botInterview.intermediateTimeDuration" placeholder="60" min="0"
+                                                step="1" [ngModelOptions]="{standalone: true}"
                                                 (input)="handleNumberInput($event)" /></td>
                                         <td><input type="number" class="form-control"
                                                 [(ngModel)]="botInterview.expertTimeDuration" placeholder="90" min="0"
@@ -1335,99 +1432,7 @@
                                     </tr>
                                 </tbody>
                             </table>
-                        </ng-container>
-                    </ng-container>
-
-                    <!-- Manual Mode -->
-                    <ng-container *ngIf="botQuestionMode === 'manual'">
-                        <table class="table table-bordered bot-table-ui"
-                            style="width: 100%;margin-top: 1.5rem !important;margin: 0;">
-                            <thead>
-                                <tr>
-                                    <th class="table-heading">Skill</th>
-                                    <th class="table-heading">Beginner level questions</th>
-                                    <th class="table-heading">Intermediate level questions</th>
-                                    <th class="table-heading">Expert level questions</th>
-                                    <th class="table-heading">Pass Percentage</th>
-                                </tr>
-                            </thead>
-                            <tbody formArrayName="jobPostBotInterviewRoundSkillDetails">
-                                <ng-container
-                                    *ngFor="let data of botInterviewRoundFromArray.controls; let pointIndex = index">
-                                    <tr [formGroupName]="pointIndex">
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <!-- Checkbox for Problem Solving skill -->
-                                                <div *ngIf="isProblemSolvingSkill(botInterviewRoundFromArray.value[pointIndex])"
-                                                    class="me-2">
-                                                    <input type="checkbox"
-                                                        [checked]="botInterviewRoundFromArray.value[pointIndex].checked"
-                                                        (change)="onProblemSolvingCheckboxChange($event, pointIndex)"
-                                                        class="form-check-input">
-                                                </div>
-                                                {{botInterviewRoundFromArray.value[pointIndex].skillName ||
-                                                (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
-                                                'skillID' | async)}}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" formControlName="beginner"
-                                                placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" formControlName="intermediate"
-                                                placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" formControlName="expert"
-                                                placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" formControlName="passPercentage"
-                                                placeholder="Enter percentage" min="0" step="1"
-                                                (input)="handleNumberInput($event); onProblemSolvingFieldChange(pointIndex)" />
-                                        </td>
-                                    </tr>
-                                </ng-container>
-                                <!-- Scores row -->
-                                <tr>
-                                    <td>Scores (per question)</td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.beginnerWeightage" placeholder="1" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.intermediateWeightage" placeholder="2" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.expertWeightage" placeholder="3" min="0" step="1"
-                                            [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" />
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <!-- Time row -->
-                                <tr>
-                                    <td>Time (sec per question)</td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.beginnerTimeDuration" placeholder="30" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.intermediateTimeDuration" placeholder="60" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.expertTimeDuration" placeholder="90" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        </div>
                     </ng-container>
                 </div>
                 }
