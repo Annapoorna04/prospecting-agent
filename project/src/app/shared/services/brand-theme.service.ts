@@ -33,29 +33,41 @@ export class BrandThemeService {
    * otherwise fall back to provided defaults.
    */
   loadTheme(companyId?: number | null, fallback?: Partial<BrandTheme>): BrandTheme {
-    let theme: BrandTheme = {
-      ...DEFAULT_THEME,
-      ...(fallback ?? {})
+    let themePartial: Partial<BrandTheme> = {
+      ...DEFAULT_THEME
     };
+
+    if (fallback) {
+      if (fallback.primaryColor) {
+        themePartial.primaryColor = fallback.primaryColor;
+      }
+      if (fallback.secondaryColor) {
+        themePartial.secondaryColor = fallback.secondaryColor;
+      }
+    }
 
     if (isPlatformBrowser(this.platformId) && companyId) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_PREFIX + companyId);
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<BrandTheme>;
-          theme = {
-            ...theme,
-            ...parsed
-          };
+          if (parsed.primaryColor) {
+            themePartial.primaryColor = parsed.primaryColor;
+          }
+          if (parsed.secondaryColor) {
+            themePartial.secondaryColor = parsed.secondaryColor;
+          }
         }
       } catch {
         // ignore parsing errors and keep fallback/default theme
       }
     }
 
-    this.themeSubject.next(theme);
-    this.applyThemeToDocument(theme);
-    return theme;
+    const finalTheme = this.ensureValidTheme(themePartial);
+
+    this.themeSubject.next(finalTheme);
+    this.applyThemeToDocument(finalTheme);
+    return finalTheme;
   }
 
   /**
@@ -63,11 +75,11 @@ export class BrandThemeService {
    * and push CSS variables for immediate visual changes.
    */
   updateTheme(theme: Partial<BrandTheme>, companyId?: number | null): void {
-    const current = this.themeSubject.value;
-    const merged: BrandTheme = {
+    const current = this.themeSubject.value ?? DEFAULT_THEME;
+    const merged = this.ensureValidTheme({
       ...current,
       ...theme
-    };
+    });
 
     this.themeSubject.next(merged);
     this.applyThemeToDocument(merged);
@@ -102,6 +114,9 @@ export class BrandThemeService {
    * Utility: convert hex color into rgba with alpha.
    */
   private applyAlpha(hex: string, alpha: number): string {
+    if (!hex) {
+      return `rgba(0, 0, 0, ${alpha})`;
+    }
     const cleaned = hex.replace('#', '');
     if (cleaned.length !== 6) {
       return hex;
@@ -110,6 +125,19 @@ export class BrandThemeService {
     const g = parseInt(cleaned.substring(2, 4), 16);
     const b = parseInt(cleaned.substring(4, 6), 16);
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  private ensureValidTheme(theme: Partial<BrandTheme>): BrandTheme {
+    const primary =
+      theme.primaryColor && theme.primaryColor.trim()
+        ? theme.primaryColor
+        : DEFAULT_THEME.primaryColor;
+    const secondary =
+      theme.secondaryColor && theme.secondaryColor.trim()
+        ? theme.secondaryColor
+        : DEFAULT_THEME.secondaryColor;
+
+    return { primaryColor: primary, secondaryColor: secondary };
   }
 }
 
