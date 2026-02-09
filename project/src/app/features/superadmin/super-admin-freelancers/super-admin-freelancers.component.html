@@ -350,29 +350,29 @@
   [style]="{ width: '480px' }" [draggable]="false" [resizable]="false"
   (onHide)="deactiveConfirmation = false; deactivationConfirmed = false; deactivationReason = ''">
   @if (this.deactivationConfirmed && this.selectedFreelancer.isActive) {
-    <div class="mt-3">
-      <span style="font-weight: 500;">Please provide a reason for deactivation.</span>
-    </div>
-    <textarea class="mt-2" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="deactivationReason"
-      placeholder="Enter the reason for deactivation..."></textarea>
+  <div class="mt-3">
+    <span style="font-weight: 500;">Please provide a reason for deactivation.</span>
+  </div>
+  <textarea class="mt-2" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="deactivationReason"
+    placeholder="Enter the reason for deactivation..."></textarea>
   } @else {
-    <div class="mt-2 d-flex justify-content-center">
-      <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
-        style="width: 186px; height: 186px; margin-bottom: 20px;">
-    </div>
-    <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">
-      {{message}}
-    </span>
+  <div class="mt-2 d-flex justify-content-center">
+    <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
+      style="width: 186px; height: 186px; margin-bottom: 20px;">
+  </div>
+  <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">
+    {{message}}
+  </span>
   }
   <p-footer class="dialog-footer">
-    <button class="button-cancel" type="button" pButton label="Cancel" 
+    <button class="button-cancel" type="button" pButton label="Cancel"
       (click)="deactiveConfirmation = false; deactivationConfirmed = false; deactivationReason = ''"></button>
-    @if (this.deactivationConfirmed && this.selectedFreelancer.isActive) {
-      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Deactivate" 
-        (click)="deactive()" [disabled]="!deactivationReason || deactivationReason.trim().length === 0"></button>
+    @if (this.deactivationConfirmed && this.selectedFreelancer?.isActive) {
+    <button type="button" pButton class="button-save" icon="pi pi-check" label="Deactivate" 
+    (click)="deactive()" [disabled]="!deactivationReason || deactivationReason.trim().length === 0"></button>
     } @else {
-      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" 
-        (click)="deactivePopup()"></button>
+    <button type="button" pButton class="button-save" icon="pi pi-check" label="Yes"
+      (click)="deactivePopup()"></button>
     }
   </p-footer>
 </p-dialog>
