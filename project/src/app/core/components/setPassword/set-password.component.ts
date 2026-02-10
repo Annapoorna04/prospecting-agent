@@ -12,8 +12,8 @@ import { RegisterValidators } from '../../../shared/validators/register-validato
   styleUrl: './set-password.component.scss',
 })
 export class SetPassword {
-  showPassword: boolean = true;
-  showConfirmPassword: boolean = true;
+  showPassword: boolean = false;
+  showConfirmPassword: boolean = false;
   token: string = '';
   email: string = '';
   images = {
