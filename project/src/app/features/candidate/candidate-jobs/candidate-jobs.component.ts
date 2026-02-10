@@ -119,6 +119,12 @@ export class CandidateJobsComponent {
     this.Route.params.subscribe((e: any) => {
       this.params = e;
     });
+    const initialUrl = this.router.url || '';
+    this.currentUrl = initialUrl;
+    this.companyPage = initialUrl.startsWith('/jobs/career');
+    this.clientPage = initialUrl.startsWith('/jobseeker')
+      ? false
+      : initialUrl.startsWith('/jobs') && !this.companyPage;
   }
   ngOnInit(): void {
     this.currentUrl = this.router.url
