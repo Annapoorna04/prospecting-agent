@@ -97,8 +97,8 @@ export class InterviewerProfileComponent implements OnInit {
   interviewTypeList: any = []
   interviewStatusList = [
     { label: 'All', value: 'all' },
-    { label: 'Shortlisted', value: 'AppShortlisted' },
-    { label: 'Not Shortlisted', value: 'AppNotShortlisted' },
+    { label: 'Shortlisted', value: 'Shortlisted' },
+    { label: 'Not Shortlisted', value: 'NotShortlisted' },
     { label: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
     { label: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
     { label: 'Cancelled By Company', value: 'CancelledByCompany' },
@@ -117,8 +117,8 @@ export class InterviewerProfileComponent implements OnInit {
     if (!this.interviewStatusList || this.interviewStatusList.length === 0) {
       this.interviewStatusList = [
         { label: 'All', value: 'all' },
-        { label: 'Shortlisted', value: 'AppShortlisted' },
-        { label: 'Not Shortlisted', value: 'AppNotShortlisted' },
+        { label: 'Shortlisted', value: 'Shortlisted' },
+        { label: 'Not Shortlisted', value: 'NotShortlisted' },
         { label: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
         { label: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
         { label: 'Cancelled By Company', value: 'CancelledByCompany' },
