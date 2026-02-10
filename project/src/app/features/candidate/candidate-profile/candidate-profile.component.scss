@@ -185,8 +185,14 @@
     overflow-y: auto;
   }
 
-// Basic Details Modal Styles
+// Basic Details Modal Styles - Cancel hover: white text
 .basic-details-modal {
+  .modal-footer .cancel-btn:hover {
+    background-color: var(--Primary-Green, #22BD52) !important;
+    border-color: var(--Primary-Green, #22BD52) !important;
+    color: #ffffff !important;
+  }
+
   .modal-header-content {
     display: flex;
     justify-content: space-between;
@@ -2804,6 +2810,11 @@
   }
 }
 
+:host ::ng-deep .p-confirm-dialog.p-dialog {
+  width: 420px !important;
+  max-width: 90vw;
+}
+
 :host ::ng-deep .p-confirm-dialog .p-dialog-footer {
   display: flex !important;
   align-items: center;
@@ -2813,7 +2824,7 @@
 
 :host ::ng-deep .p-confirm-dialog .p-dialog-footer .p-button {
   border-radius: 24px;
-  height: 48px;
+  height: 36px;
   padding: 0 28px;
 }
 
@@ -3602,6 +3613,12 @@
 
 // Personal Info Modal Styles
 .personal-info-modal {
+  .modal-footer .cancel-btn:hover {
+    background-color: var(--Primary-Green, #22BD52) !important;
+    border-color: var(--Primary-Green, #22BD52) !important;
+    color: #ffffff !important;
+  }
+
   // Force 2-column layout for desktop
   .form-row {
     display: grid !important;

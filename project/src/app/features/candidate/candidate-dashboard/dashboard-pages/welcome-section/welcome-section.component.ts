@@ -367,10 +367,9 @@ export class WelcomeSectionComponent implements OnInit {
       { name: 'firstName&lastname', hasData: !!(this.user?.firstName && this.user?.lastname), weight: 1 },
       { name: 'email', hasData: !!(this.user?.email), weight: 1 },
       { name: 'mobile', hasData: !!(this.user?.mobile), weight: 1 },
-      { name: 'address', hasData: !!(this.userDetails?.address), weight: 1 },
       { name: 'cityID', hasData: !!(this.userDetails?.cityID), weight: 1 },
       { name: 'stateID', hasData: !!(this.userDetails?.stateID), weight: 1 },
-      { name: 'countryID', hasData: !!(this.userDetails?.countryID), weight: 1 },
+      { name: 'countryID', hasData: !!(this.user?.countryID), weight: 1 },
       { name: 'postalCode', hasData: !!(this.userDetails?.postalCode), weight: 1 },
       
       // Professional Info
@@ -398,7 +397,8 @@ export class WelcomeSectionComponent implements OnInit {
       { name: 'resume', hasData: !!(this.pdfUrl), weight: 1 },
       
       // Profile Photo
-      { name: 'profilePhoto', hasData: !!(this.userProfile && this.userProfile.userProfile), weight: 1 }
+      { name: 'profilePhoto', hasData: !!this.userProfile, weight: 1 },
+      { name: 'isIDVerified', hasData: !!(this.user?.isIDVerified), weight: 1 },
     ];
     
     const totalWeight = sections.reduce((sum, section) => sum + section.weight, 0);

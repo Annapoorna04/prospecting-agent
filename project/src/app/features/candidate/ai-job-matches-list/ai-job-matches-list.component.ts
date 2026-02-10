@@ -10,6 +10,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subscription } from 'rxjs';
+import { CurrencyCode } from '../../company/job-post/enums/job-masters-enum';
 
 interface LocationOption {
   cityID: number;
@@ -29,35 +30,35 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   // Constants
   readonly MIN_SALARY = 0;
   readonly MAX_SALARY = 100000;
-  
+
   jobMatches: any[] = [];
   filteredJobMatches: any[] = [];
   loading = true;
   isLoadingMore = false;
   loadingProgress = 0; // Percentage of data loaded
-  
+
   // Event listener reference for cleanup
   private searchEventListener: any;
   private routeParamsSubscription?: Subscription;
-  
+
   // Filter options
   preferredLocations: LocationOption[] = [];
   milesRadius: number = 50; // Default 50 miles
   milesOptions: number[] = [0, 25, 50, 75, 100, 125, 150, 175, 200];
-  
+
   // Master data
   cities: any[] = [];
   masterData: any;
-  
+
   // Pagination
   totalJobs: number = 0;
   totalPages: number = 0;
   pageSize: number = 10;
-  
+
   // Additional filter properties
   locationSearchQuery: string = '';
   filteredCities: any[] = [];
-  
+
   // Tab functionality
   activeTab: string = 'ai-matches'; // 'ai-matches', 'applied', 'saved'
   appliedJobs: any[] = [];
@@ -85,7 +86,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     { value: 'date-desc', label: 'Descending by date' },
     { value: 'date-asc', label: 'Ascending by date' }
   ];
-  
+
   // Custom dropdown properties
   isJobPostedDropdownOpen: boolean = false;
   jobPostedOptions = [
@@ -106,7 +107,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private store: Store<IAppState>,
     private fb: FormBuilder
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // Check for tab query parameter
@@ -126,7 +127,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     this.buildFilterForm();
     this.loadMasterData();
     this.loadUserPreferences();
-    
+
     // Subscribe to route query params to update title dynamically
     this.routeParamsSubscription = this.route.queryParams.subscribe(params => {
       const fromSearch = params['fromSearch'];
@@ -136,7 +137,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
         this.pageTitle = 'Job Matches';
       }
     });
-    
+
     // Load data based on active tab
     if (this.activeTab === 'applied') {
       this.loadAppliedJobs();
@@ -145,7 +146,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     } else {
       this.loadJobMatches();
     }
-    
+
     this.setupFilterListeners();
     this.setupSearchListener();
   }
@@ -155,13 +156,13 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     if (typeof window === 'undefined') {
       return; // Skip in SSR
     }
-    
+
     this.searchEventListener = (event: any) => {
       const searchValue = event.detail?.searchValue;
       if (searchValue !== undefined) {
         // Update query params to maintain the fromSearch flag
         // The subscription will automatically update the title
-        this.router.navigate([], { 
+        this.router.navigate([], {
           queryParams: { fromSearch: 'true' },
           queryParamsHandling: 'merge'
         });
@@ -189,7 +190,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       minSalary: [this.MIN_SALARY],
       maxSalary: [null],
       jobPostedTime: ['6months'],
-      sortBy: ['postedDate'], // default for applied header UX
+      sortBy: ['matchPercentage'], // default for better job match UX consistency
       sortOrder: ['desc'],
       pageOffSet: [1],
       pageSize: [this.pageSize],
@@ -201,7 +202,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     // Listen to filter changes and reset to page 1
     // Only set up listeners for simple value fields that benefit from debouncing
     const debouncedFields = ['minSalary', 'maxSalary'];
-    
+
     debouncedFields.forEach(fieldName => {
       this.filterForm.get(fieldName)?.valueChanges
         .pipe(
@@ -231,7 +232,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       next: (response) => {
         if (response.success && response.data) {
           const userProfile = response.data;
-          
+
           // Get preferred locations from user job preferences
           if (userProfile.userLocationPreferences && userProfile.userLocationPreferences.length > 0) {
             this.preferredLocations = userProfile.userLocationPreferences.map((loc: any) => {
@@ -245,7 +246,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
                 countryID: city?.countryID
               };
             });
-            
+
             // Don't pre-select locations - let user choose if they want to filter
             // this.selectedLocations = this.preferredLocations.map(loc => loc.cityID);
           }
@@ -260,7 +261,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   loadJobMatches(): void {
     this.loading = true;
     const formValues = this.filterForm.value;
-    
+
     const payload: JobSearcher = {
       jobTitle: null,
       cityID: formValues.cityID || [],
@@ -304,22 +305,22 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   enrichJobData(job: any): any {
     const baseMatchPercentage = job.matchPercentage || 0;
-    
+
     // Handle both jobSkills (new API) and jobPostSkills (Saved API)
     const skills = job.jobSkills || job.jobPostSkills || [];
-    
+
     // Calculate individual match percentages for hover overlay
     const workExperienceMatch = Math.min(100, this.calculateWorkExperienceMatch(job));
     const skillsMatch = Math.min(100, this.calculateSkillsMatch(job));
     const locationMatch = Math.min(100, this.calculateLocationMatch(job));
     const educationMatch = Math.min(100, this.calculateEducationMatch(job));
-    
+
     return {
       ...job,
       formattedPostedDate: job.postedDate ? moment(job.postedDate).fromNow() : 'Unknown',
-      formattedSalary: this.formatSalary(job.minPay, job.maxPay, job.payScalePeriod),
-      locationString: (job.location || job.jobPostLocations || []).length > 0 
-        ? (job.location || job.jobPostLocations).join(', ') 
+      formattedSalary: this.formatSalary(job.minPay, job.maxPay, job.payScalePeriod, job.currency),
+      locationString: (job.location || job.jobPostLocations || []).length > 0
+        ? (job.location || job.jobPostLocations).join(', ')
         : 'Location not specified',
       modeOfWorkLabel: this.getModeOfWorkLabel(job.modeOfWork),
       skills: skills,
@@ -333,7 +334,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       locationMatch: locationMatch,
       educationMatch: educationMatch,
       isSaved: job.isSaved || false,
-      isApplied: job.isApplied || false,
+      isApplied: job.isApplied || this.candidateService.isJobLocallyApplied(job.jobPostID),
       companyLogoUrl: this.getCompanyLogoUrl(job.companyName),
       jobTypeLabel: job.jobType,
       rounds: job.rounds,
@@ -350,9 +351,9 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   onSortChange(sortBy: string): void {
     const currentSortBy = this.filterForm.get('sortBy')?.value;
     const currentSortOrder = this.filterForm.get('sortOrder')?.value;
-    
+
     console.log('Sort clicked:', sortBy, 'Current:', currentSortBy, currentSortOrder);
-    
+
     if (currentSortBy === sortBy) {
       // Toggle sort order
       const newOrder = currentSortOrder === 'desc' ? 'asc' : 'desc';
@@ -368,7 +369,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
         sortOrder: 'desc'
       });
     }
-    
+
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
     if (this.activeTab === 'saved') {
       this.applySavedJobsFilters();
@@ -377,9 +378,37 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatSalary(minPay: number, maxPay: number, payScalePeriod: number): string {
-    if (!minPay && !maxPay) return 'Salary not specified';
+  getCurrencySymbol(currency?: string): string {
+    if (!currency) {
+      return '$'; // Default to USD
+    }
     
+    const normalizedCurrency = currency.toString().toUpperCase().trim();
+    
+    switch (normalizedCurrency) {
+      case CurrencyCode.INR:
+      case 'INR':
+      case '2':
+        return '₹';
+      case CurrencyCode.USD:
+      case 'USD':
+      case '1':
+        return '$';
+      case CurrencyCode.AED:
+      case 'AED':
+      case '3':
+        return 'AED '; // AED typically uses the code
+      default:
+        return '$'; // Default to USD
+    }
+  }
+
+  formatSalary(minPay: number, maxPay: number, payScalePeriod: number, currency?: string): string {
+    if (!minPay && !maxPay) return 'Salary not specified';
+
+    // Get the currency symbol
+    const currencySymbol = this.getCurrencySymbol(currency);
+
     // Map payScalePeriod to readable format
     // 1 = Hourly, 2 = Daily, 3 = Monthly, 4 = Yearly
     const periodMap: { [key: number]: string } = {
@@ -388,16 +417,16 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       3: 'per month',
       4: 'per year'
     };
-    
+
     const period = periodMap[payScalePeriod] || '';
-    
+
     if (minPay && maxPay && minPay !== maxPay) {
-      const formattedMin = `$${minPay.toLocaleString()}`;
-      const formattedMax = `$${maxPay.toLocaleString()}`;
+      const formattedMin = `${currencySymbol}${minPay.toLocaleString()}`;
+      const formattedMax = `${currencySymbol}${maxPay.toLocaleString()}`;
       return period ? `${formattedMin}-${formattedMax} ${period}` : `${formattedMin}-${formattedMax}`;
     } else {
       const amount = minPay || maxPay;
-      const formattedAmount = `$${amount.toLocaleString()}`;
+      const formattedAmount = `${currencySymbol}${amount.toLocaleString()}`;
       return period ? `${formattedAmount} ${period}` : formattedAmount;
     }
   }
@@ -417,11 +446,11 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   getCompanyInitials(companyName: string): string {
     if (!companyName || companyName.trim() === '') return '';
-    
+
     // Clean the company name by trimming and removing extra spaces
     const cleanName = companyName.trim().replace(/\s+/g, ' ');
     const words = cleanName.split(' ').filter(word => word.length > 0);
-    
+
     if (words.length >= 2) {
       // Take first letter of first two words
       const firstInitial = words[0][0] || '';
@@ -434,7 +463,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       // Single character - duplicate it
       return (words[0] + words[0]).toUpperCase();
     }
-    
+
     // Fallback - return empty string to show grey background
     return '';
   }
@@ -442,7 +471,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   getCompanyInitialsAvatar(companyName: string): string {
     const initials = this.getCompanyInitials(companyName);
     const backgroundColor = this.getColorFromString(companyName);
-    
+
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
         <rect width="48" height="48" fill="${backgroundColor}" rx="6"/>
@@ -452,23 +481,23 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
         </text>
       </svg>
     `;
-    
+
     return 'data:image/svg+xml;base64,' + btoa(svg);
   }
 
   getColorFromString(str: string): string {
     if (!str) return '#6366f1';
-    
+
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
-    
+
     const colors = [
       '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6',
       '#06b6d4', '#f97316', '#84cc16', '#a855f7', '#14b8a6', '#f43f5e'
     ];
-    
+
     return colors[Math.abs(hash) % colors.length];
   }
 
@@ -479,27 +508,27 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   getMatchReasons(job: any): string[] {
     const reasons: string[] = [];
-    
+
     if (job.matchedSkills && job.matchedSkills.length > 0) {
       reasons.push('Skills');
     }
-    
+
     if (job.jobSkills && job.jobSkills.length > 0 && !reasons.includes('Skills')) {
       reasons.push('Skills');
     }
-    
+
     if (job.rounds) {
       reasons.push('Experience');
     }
-    
+
     if (reasons.length === 0) {
       return ['Experience', 'Skills', 'Location', 'Education'];
     }
-    
+
     if (reasons.length > 0 && !reasons.includes('Education')) {
       reasons.push('Education');
     }
-    
+
     return reasons;
   }
 
@@ -509,7 +538,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   saveJob(job: any): void {
     const newSavedState = !job.isSaved;
-    
+
     const payload = {
       userID: this.candidateService.getUserID(),
       jobPostID: job.jobPostID,
@@ -583,8 +612,8 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     this.activeTab = tab;
     this.loading = true;
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false }); // Reset to first page when switching tabs
-    
-    switch(tab) {
+
+    switch (tab) {
       case 'ai-matches':
         this.loadJobMatches();
         break;
@@ -603,7 +632,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     const sortOrder = this.filterForm.get('sortOrder')?.value || 'desc';
     // Map sortBy/sortOrder to API's isAscending boolean
     const isAscending = sortBy === 'postedDate' && sortOrder === 'asc';
-    
+
     const payload: any = {
       jobTitle: null,
       cityID: [],
@@ -649,7 +678,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     this.candidateService.getSavedJobs(this.candidateService.getUserID(), currentPage, this.pageSize).subscribe({
       next: (response) => {
         if (response.success && response.data.searchJobDataList) {
-          this.savedJobs = response.data.searchJobDataList.map((job: any) => 
+          this.savedJobs = response.data.searchJobDataList.map((job: any) =>
             this.enrichJobData(job)
           );
           // Store total records for pagination
@@ -682,7 +711,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       filtered = filtered.filter(job => {
         const jobLocations = job.location || job.jobPostLocations || [];
         return jobLocations.some((loc: string) => {
-          const city = this.cities.find(c => 
+          const city = this.cities.find(c =>
             c.cityName.toLowerCase() === loc.toLowerCase()
           );
           return city && selectedLocations.includes(city.cityID);
@@ -725,7 +754,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     // Apply sorting
     const sortBy = formValues.sortBy || 'postedDate';
     const sortOrder = formValues.sortOrder || 'desc';
-    
+
     filtered.sort((a, b) => {
       let aValue: any;
       let bValue: any;
@@ -751,10 +780,10 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     });
 
     // Check if any filters are applied
-    const hasFilters = selectedLocations.length > 0 || 
-                      minSalary > this.MIN_SALARY || 
-                      maxSalary || 
-                      (jobPostedTime && jobPostedTime !== '6months');
+    const hasFilters = selectedLocations.length > 0 ||
+      minSalary > this.MIN_SALARY ||
+      maxSalary ||
+      (jobPostedTime && jobPostedTime !== '6months');
 
     // Update filtered results and pagination
     if (hasFilters) {
@@ -778,7 +807,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   // Additional methods for the new UI
   onLocationSearch(event: any): void {
     const query = this.locationSearchQuery.toLowerCase().trim();
-    
+
     if (query.length === 0) {
       // Don't show any cities when search is empty
       this.filteredCities = [];
@@ -793,7 +822,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   toggleLocation(cityID: number, cityName: string): void {
     const currentLocations = this.filterForm.get('cityID')?.value || [];
     const index = currentLocations.indexOf(cityID);
-    
+
     if (index > -1) {
       // Remove location if already selected
       currentLocations.splice(index, 1);
@@ -801,10 +830,10 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       // Add location if not selected
       currentLocations.push(cityID);
     }
-    
+
     this.filterForm.patchValue({ cityID: [...currentLocations] }); // Create new array reference
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
-    
+
     // Re-apply filtering based on active tab
     if (this.activeTab === 'saved') {
       this.applySavedJobsFilters();
@@ -818,7 +847,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     const updatedLocations = currentLocations.filter((id: number) => id !== locationId);
     this.filterForm.patchValue({ cityID: updatedLocations });
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
-    
+
     // Re-apply filtering based on active tab
     if (this.activeTab === 'saved') {
       this.applySavedJobsFilters();
@@ -826,7 +855,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       this.loadJobMatches();
     }
   }
-  
+
   getSelectedLocations(): number[] {
     return this.filterForm.get('cityID')?.value || [];
   }
@@ -839,14 +868,14 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   onSalaryChange(): void {
     const minSalary = this.filterForm.get('minSalary')?.value;
     const maxSalary = this.filterForm.get('maxSalary')?.value;
-    
+
     // Update form values
     this.filterForm.patchValue({
       minSalary: minSalary || this.MIN_SALARY,
       maxSalary: maxSalary || null,
       pageOffSet: 1
     });
-    
+
     // Re-apply filtering based on active tab
     if (this.activeTab === 'saved') {
       this.applySavedJobsFilters();
@@ -858,7 +887,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   onPostedTimeChange(): void {
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
-    
+
     // Re-apply filtering based on active tab
     if (this.activeTab === 'saved') {
       this.applySavedJobsFilters();
@@ -899,7 +928,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   clearAllFilters(): void {
     this.locationSearchQuery = '';
     this.filteredCities = []; // Don't show cities by default
-    
+
     // Reset form to initial values
     this.filterForm.patchValue({
       cityID: [],
@@ -911,7 +940,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       pageOffSet: 1,
       searchParam: ''
     });
-    
+
     // Re-apply filtering based on active tab
     if (this.activeTab === 'saved') {
       this.loadSavedJobs();
@@ -927,7 +956,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     const userExperience = 5; // This should come from user profile
     const jobMinExp = job.minExp || 0;
     const jobMaxExp = job.maxExp || 10;
-    
+
     if (userExperience >= jobMinExp && userExperience <= jobMaxExp) {
       return 90; // High match
     } else if (userExperience >= jobMinExp - 1 && userExperience <= jobMaxExp + 1) {
@@ -941,9 +970,9 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     // Calculate based on matched skills vs total job skills
     const jobSkills = job.jobSkills || job.jobPostSkills || [];
     const matchedSkills = job.matchedSkills || [];
-    
+
     if (jobSkills.length === 0) return 0;
-    
+
     const matchRatio = matchedSkills.length / jobSkills.length;
     return Math.round(matchRatio * 100);
   }
@@ -952,14 +981,14 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     // Calculate based on location preference
     const selectedLocations = this.getSelectedLocations();
     const jobLocations = job.location || job.jobPostLocations || [];
-    
+
     if (!jobLocations || jobLocations.length === 0 || selectedLocations.length === 0) {
       return 0;
     }
 
     // Check if any job location matches selected preferences
     for (const jobLocationName of jobLocations) {
-      const jobCity = this.cities.find(c => 
+      const jobCity = this.cities.find(c =>
         c.cityName.toLowerCase() === jobLocationName.toLowerCase()
       );
 
@@ -976,11 +1005,11 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     // This is a simplified calculation - you can enhance based on actual data
     const userEducation = 'Bachelor'; // This should come from user profile
     const jobEducation = job.education || 'Bachelor';
-    
+
     const educationLevels = ['High School', 'Diploma', 'Bachelor', 'Master', 'PhD'];
     const userLevel = educationLevels.indexOf(userEducation);
     const jobLevel = educationLevels.indexOf(jobEducation);
-    
+
     if (userLevel >= jobLevel) {
       return 80; // User meets or exceeds requirements
     } else {
@@ -1013,14 +1042,14 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       } else if (this.activeTab === 'saved') {
         this.loadSavedJobs();
       }
-      
+
       // Scroll to top of the job list
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
   }
-  
+
   getCurrentPage(): number {
     return this.filterForm.get('pageOffSet')?.value || 1;
   }

@@ -382,6 +382,55 @@ textarea {
 ::ng-deep .custom-dropdown {
     width: 250px !important;
     // border-radius: 24px !important;
+    min-height: 32px !important;
+    height: auto !important;
+    
+    .selected-option {
+      min-height: 32px !important;
+      padding: 4px 12px !important;
+      
+      span {
+        font-size: 12px !important; // Normal size at 100% resolution
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+        font-family: 'Poppins', sans-serif !important;
+        
+        // Responsive font sizing for selected text
+        @media screen and (max-width: 1600px) {
+          font-size: 11px !important;
+        }
+        
+        @media screen and (max-width: 1366px) {
+          font-size: 11px !important;
+        }
+        
+        @media screen and (max-width: 1280px) {
+          font-size: 10px !important;
+        }
+        
+        @media screen and (max-width: 1024px) {
+          font-size: 10px !important;
+        }
+        
+        @media screen and (max-width: 960px) {
+          font-size: 9px !important;
+        }
+        
+        @media screen and (max-width: 768px) {
+          font-size: 9px !important;
+        }
+        
+        @media screen and (max-width: 640px) {
+          font-size: 8px !important;
+        }
+        
+        @media screen and (max-width: 480px) {
+          font-size: 8px !important;
+        }
+      }
+    }
 }
 
 ::ng-deep .custom-dropdown .placeholder {
@@ -393,6 +442,480 @@ textarea {
     font-weight: 400;
     line-height: 130%;
     /* 15.6px */
+}
+
+::ng-deep .custom-dropdown .dropdown-menu.show .option span {
+  font-size: 12px !important; // Normal size at 100% resolution
+  font-family: 'Poppins', sans-serif !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  
+  // Responsive font sizing only for smaller screens (not at 100% resolution)
+  @media screen and (max-width: 1600px) {
+    font-size: 11px !important;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    font-size: 11px !important;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    font-size: 10px !important;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    font-size: 10px !important;
+  }
+  
+  @media screen and (max-width: 960px) {
+    font-size: 9px !important;
+  }
+  
+  @media screen and (max-width: 768px) {
+    font-size: 9px !important;
+  }
+  
+  @media screen and (max-width: 640px) {
+    font-size: 8px !important;
+  }
+  
+  @media screen and (max-width: 480px) {
+    font-size: 8px !important;
+  }
+}
+
+// Responsive styles for Bulk Upload Type dropdown (Step 1)
+::ng-deep app-custom-dropdown.bulk-upload-type-dropdown {
+  width: 100%;
+  
+  .custom-dropdown {
+    width: 100%;
+    min-height: 32px !important;
+    height: auto !important;
+    
+    .selected-option {
+      min-height: 32px !important;
+      padding: 4px 12px !important;
+      display: flex;
+      align-items: center;
+      
+      span {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+        font-family: 'Poppins', sans-serif;
+        
+        // Responsive font sizing
+        @media screen and (max-width: 1600px) {
+          font-size: 11px;
+        }
+        
+        @media screen and (max-width: 1366px) {
+          font-size: 11px;
+        }
+        
+        @media screen and (max-width: 1280px) {
+          font-size: 10px;
+        }
+        
+        @media screen and (max-width: 1024px) {
+          font-size: 10px;
+        }
+        
+        @media screen and (max-width: 960px) {
+          font-size: 9px;
+        }
+        
+        @media screen and (max-width: 768px) {
+          font-size: 9px;
+        }
+        
+        @media screen and (max-width: 640px) {
+          font-size: 8px;
+        }
+        
+        @media screen and (max-width: 480px) {
+          font-size: 8px;
+        }
+      }
+    }
+    
+    .dropdown-menu {
+      width: 100% !important;
+      
+      .option {
+        padding: 6px 12px;
+        
+        @media screen and (max-width: 1024px) {
+          padding: 5px 10px;
+        }
+        
+        @media screen and (max-width: 768px) {
+          padding: 4px 8px;
+        }
+        
+        @media screen and (max-width: 480px) {
+          padding: 3px 6px;
+        }
+        
+        span {
+          font-size: 12px !important;
+          font-family: 'Poppins', sans-serif !important;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: block;
+          width: 100%;
+          
+          // Responsive font sizing
+          @media screen and (max-width: 1600px) {
+            font-size: 11px !important;
+          }
+          
+          @media screen and (max-width: 1366px) {
+            font-size: 11px !important;
+          }
+          
+          @media screen and (max-width: 1280px) {
+            font-size: 10px !important;
+          }
+          
+          @media screen and (max-width: 1024px) {
+            font-size: 10px !important;
+          }
+          
+          @media screen and (max-width: 960px) {
+            font-size: 9px !important;
+          }
+          
+          @media screen and (max-width: 768px) {
+            font-size: 9px !important;
+          }
+          
+          @media screen and (max-width: 640px) {
+            font-size: 8px !important;
+          }
+          
+          @media screen and (max-width: 480px) {
+            font-size: 8px !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive styles for Status dropdown (in filters)
+::ng-deep app-custom-dropdown.bulk-upload-status-dropdown {
+  width: 150px !important;
+  
+  @media screen and (max-width: 1600px) {
+    width: 140px !important;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    width: 130px !important;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    width: 120px !important;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    width: 110px !important;
+  }
+  
+  @media screen and (max-width: 960px) {
+    width: 100px !important;
+  }
+  
+  @media screen and (max-width: 768px) {
+    width: 90px !important;
+  }
+  
+  @media screen and (max-width: 640px) {
+    width: 80px !important;
+  }
+  
+  @media screen and (max-width: 480px) {
+    width: 70px !important;
+  }
+  
+  .custom-dropdown {
+    width: 100%;
+    min-height: 32px !important;
+    height: auto !important;
+    
+    .selected-option {
+      min-height: 32px !important;
+      padding: 4px 12px !important;
+      display: flex;
+      align-items: center;
+      
+      span {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+        font-family: 'Poppins', sans-serif;
+        
+        // Responsive font sizing
+        @media screen and (max-width: 1600px) {
+          font-size: 11px;
+        }
+        
+        @media screen and (max-width: 1366px) {
+          font-size: 11px;
+        }
+        
+        @media screen and (max-width: 1280px) {
+          font-size: 10px;
+        }
+        
+        @media screen and (max-width: 1024px) {
+          font-size: 10px;
+        }
+        
+        @media screen and (max-width: 960px) {
+          font-size: 9px;
+        }
+        
+        @media screen and (max-width: 768px) {
+          font-size: 9px;
+        }
+        
+        @media screen and (max-width: 640px) {
+          font-size: 8px;
+        }
+        
+        @media screen and (max-width: 480px) {
+          font-size: 8px;
+        }
+      }
+    }
+    
+    .dropdown-menu {
+      width: 100% !important;
+      
+      .option {
+        padding: 6px 12px;
+        
+        @media screen and (max-width: 1024px) {
+          padding: 5px 10px;
+        }
+        
+        @media screen and (max-width: 768px) {
+          padding: 4px 8px;
+        }
+        
+        @media screen and (max-width: 480px) {
+          padding: 3px 6px;
+        }
+        
+        span {
+          font-size: 12px !important;
+          font-family: 'Poppins', sans-serif !important;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: block;
+          width: 100%;
+          
+          // Responsive font sizing
+          @media screen and (max-width: 1600px) {
+            font-size: 11px !important;
+          }
+          
+          @media screen and (max-width: 1366px) {
+            font-size: 11px !important;
+          }
+          
+          @media screen and (max-width: 1280px) {
+            font-size: 10px !important;
+          }
+          
+          @media screen and (max-width: 1024px) {
+            font-size: 10px !important;
+          }
+          
+          @media screen and (max-width: 960px) {
+            font-size: 9px !important;
+          }
+          
+          @media screen and (max-width: 768px) {
+            font-size: 9px !important;
+          }
+          
+          @media screen and (max-width: 640px) {
+            font-size: 8px !important;
+          }
+          
+          @media screen and (max-width: 480px) {
+            font-size: 8px !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive styles for Upload Type Filter dropdown (in filters)
+::ng-deep app-custom-dropdown.bulk-upload-type-filter-dropdown {
+  width: 150px !important;
+  
+  @media screen and (max-width: 1600px) {
+    width: 140px !important;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    width: 130px !important;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    width: 120px !important;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    width: 110px !important;
+  }
+  
+  @media screen and (max-width: 960px) {
+    width: 100px !important;
+  }
+  
+  @media screen and (max-width: 768px) {
+    width: 90px !important;
+  }
+  
+  @media screen and (max-width: 640px) {
+    width: 80px !important;
+  }
+  
+  @media screen and (max-width: 480px) {
+    width: 70px !important;
+  }
+  
+  .custom-dropdown {
+    width: 100%;
+    min-height: 32px !important;
+    height: auto !important;
+    
+    .selected-option {
+      min-height: 32px !important;
+      padding: 4px 12px !important;
+      display: flex;
+      align-items: center;
+      
+      span {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+        font-family: 'Poppins', sans-serif;
+        
+        // Responsive font sizing
+        @media screen and (max-width: 1600px) {
+          font-size: 11px;
+        }
+        
+        @media screen and (max-width: 1366px) {
+          font-size: 11px;
+        }
+        
+        @media screen and (max-width: 1280px) {
+          font-size: 10px;
+        }
+        
+        @media screen and (max-width: 1024px) {
+          font-size: 10px;
+        }
+        
+        @media screen and (max-width: 960px) {
+          font-size: 9px;
+        }
+        
+        @media screen and (max-width: 768px) {
+          font-size: 9px;
+        }
+        
+        @media screen and (max-width: 640px) {
+          font-size: 8px;
+        }
+        
+        @media screen and (max-width: 480px) {
+          font-size: 8px;
+        }
+      }
+    }
+    
+    .dropdown-menu {
+      width: 100% !important;
+      
+      .option {
+        padding: 6px 12px;
+        
+        @media screen and (max-width: 1024px) {
+          padding: 5px 10px;
+        }
+        
+        @media screen and (max-width: 768px) {
+          padding: 4px 8px;
+        }
+        
+        @media screen and (max-width: 480px) {
+          padding: 3px 6px;
+        }
+        
+        span {
+          font-size: 12px !important;
+          font-family: 'Poppins', sans-serif !important;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: block;
+          width: 100%;
+          
+          // Responsive font sizing
+          @media screen and (max-width: 1600px) {
+            font-size: 11px !important;
+          }
+          
+          @media screen and (max-width: 1366px) {
+            font-size: 11px !important;
+          }
+          
+          @media screen and (max-width: 1280px) {
+            font-size: 10px !important;
+          }
+          
+          @media screen and (max-width: 1024px) {
+            font-size: 10px !important;
+          }
+          
+          @media screen and (max-width: 960px) {
+            font-size: 9px !important;
+          }
+          
+          @media screen and (max-width: 768px) {
+            font-size: 9px !important;
+          }
+          
+          @media screen and (max-width: 640px) {
+            font-size: 8px !important;
+          }
+          
+          @media screen and (max-width: 480px) {
+            font-size: 8px !important;
+          }
+        }
+      }
+    }
+  }
 }
 
 .step-box,

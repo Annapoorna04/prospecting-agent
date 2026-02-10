@@ -24,6 +24,9 @@ import { AddEnterpricePlanComponent } from './enterprice-plan-setup/add-enterpri
 import { InterviewsComponent } from '../company/interviews/interviews.component';
 import { SuperAdminChatComponent } from './super-admin-chat/super-admin-chat.component';
 import { ViewFreelancerInterviewComponent } from './super-admin-freelancers/view-freelancer-interview/view-freelancer-interview.component';
+import { SuperAdminRoleManagementWrapperComponent } from './super-admin-role-management/super-admin-role-management-wrapper.component';
+import { ReportGenerationComponent } from './report-generation/report-generation.component';
+import { SuperAdminPrivilegeGuard } from '../../core/guards/super-admin-privilege.guard';
 
 
 export const routes: Routes = [
@@ -56,7 +59,17 @@ export const routes: Routes = [
       { path: 'interviews', component:InterviewsComponent},
       { path: 'view-interview/:id', component: ViewInterviewComponent },
       { path: 'view-freelancer-interview/:id', component: ViewFreelancerInterviewComponent },
-      { path: 'chat', component:SuperAdminChatComponent}
+      { path: 'chat', component:SuperAdminChatComponent},
+      { path: 'role-management', component: SuperAdminRoleManagementWrapperComponent },
+      { 
+        path: 'generate-report', 
+        component: ReportGenerationComponent,
+        canActivate: [SuperAdminPrivilegeGuard],
+        data: {
+          requiredFeature: 'Generate Report',
+          requiredActivity: 'View'
+        }
+      }
     ],
   },
 ];

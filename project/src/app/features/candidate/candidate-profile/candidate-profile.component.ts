@@ -4,6 +4,8 @@ import {
   FormArray,
   FormControl,
   FormGroup,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import {
@@ -91,6 +93,7 @@ export class CandidateProfileComponent implements OnInit {
   selectedEmployment: any = null;
   selectedWorkPermit: any = null;
   todayDate = new Date();
+  maxDob: Date = this.calculateMaxDob();
   user!: UserData;
   userDetails!: any;
   originalLocationValue: any = null;
@@ -227,6 +230,13 @@ export class CandidateProfileComponent implements OnInit {
   workPermitForm: any;
   newWorkPermitForm: any;
   degrees: any[] = [];
+  get yearOptions(): { label: string; value: number }[] {
+    const endYear = new Date().getFullYear() + 100;
+    return Array.from({ length: endYear - 1949 }, (_, i) => ({
+      label: String(1950 + i),
+      value: 1950 + i
+    }));
+  }
   fieldsOfStudy: any[] = [];
   workPermitTypes: any[] = [];
   countries: any[] = [];
@@ -253,9 +263,9 @@ export class CandidateProfileComponent implements OnInit {
   states: IState[] = [];
   cities: ICity[] = [];
   gender: any[] = [
-    { name: 'Male', value: 'male' },
-    { name: 'Female', value: 'female' },
-    { name: 'Others', value: 'others' },
+    { name: 'male', value: 'male' },
+    { name: 'female', value: 'female' },
+    { name: 'others', value: 'others' },
   ];
   items = [
     {
@@ -299,10 +309,9 @@ export class CandidateProfileComponent implements OnInit {
       { hasData: !!(this.user?.firstName && this.user?.lastname), weight: 1 },
       { hasData: !!(this.user?.email), weight: 1 },
       { hasData: !!(this.user?.mobile), weight: 1 },
-      { hasData: !!(this.userDetails?.address), weight: 1 },
       { hasData: !!(this.userDetails?.cityID), weight: 1 },
       { hasData: !!(this.userDetails?.stateID), weight: 1 },
-      { hasData: !!(this.userDetails?.countryID), weight: 1 },
+      { hasData: !!(this.user?.countryID), weight: 1 },
       { hasData: !!(this.userDetails?.postalCode), weight: 1 },
       { hasData: !!(this.userDetails?.professionalSummary), weight: 1 },
       { hasData: !!(this.userDetails?.jobTitle), weight: 1 },
@@ -314,7 +323,8 @@ export class CandidateProfileComponent implements OnInit {
       { hasData: !!(this.userWorkPermits && this.userWorkPermits.length > 0), weight: 1 },
       { hasData: !!(this.userLocationPreferences && this.userLocationPreferences.length > 0), weight: 1 },
       { hasData: !!(this.pdfUrl), weight: 1 },
-      { hasData: !!(this.userProfile && this.userProfile.userProfile), weight: 1 }
+      { hasData: !!this.userProfile, weight: 1 },
+      { hasData: !!(this.user?.isIDVerified), weight: 1 }
     ];
     const totalWeight = sections.reduce((sum, section) => sum + section.weight, 0);
     const completedWeight = sections.reduce((sum, section) => sum + (section.hasData ? section.weight : 0), 0);
@@ -390,6 +400,7 @@ export class CandidateProfileComponent implements OnInit {
         this.formattedCity.push({
           name: `${cityData.cityName}-${stateTemp[ 0 ].stateName}-${counterTemp[ 0 ].countryName}`,
           id: `${cityData.cityID}-${stateTemp[ 0 ].stateID}-${counterTemp[ 0 ].countryID}`,
+          cityID: cityData.cityID,
           city: cityData.cityName,
         });
       });
@@ -555,15 +566,29 @@ export class CandidateProfileComponent implements OnInit {
     if (!e.validNumber) {
       this.isVerified = '';
     }
-    this.selectedCountryName = e?.countryName;
+    this.selectedCountryName = e?.countryName ? e.countryName : this.masterData?.countries?.find((c: any) => c.countryID === this.candidateFormGroup?.get('countryID')?.value)?.countryName ?? '';
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
+    
+
+    let isValidPhone = e.validNumber;
+    const phoneNumber = e.number?.toString().trim();
+    const indianPhonePattern = /^[6-9]\d{9}$/;
+    
+    const isIndianNumber = phoneNumber && indianPhonePattern.test(phoneNumber);
+    
+    if (e.countryCode == '+91') { 
+      if (phoneNumber && !indianPhonePattern.test(phoneNumber)) {
+        isValidPhone = false;
+      }
+    } else if (isIndianNumber) {
+      isValidPhone = false;
+    }
+    
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
-    this.candidateFormGroup
-      ?.get('mobileISDCode')
-      ?.setValue(e?.countryCode);
-    this.selectedCountry = e?.countryCode?.substring(1);
+    this.candidateFormGroup?.get('mobileISDCode')?.setValue(e?.countryCode?.slice(1));
+    this.selectedCountry = e.countryCode.slice(1);
     this.number = e.countryCode + '-' + e.number;
-    this.isPhoneValid = e.validNumber;
+    this.isPhoneValid = isValidPhone;
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
@@ -743,7 +768,7 @@ export class CandidateProfileComponent implements OnInit {
         this.userDetails?.dateOfBirth
           ? new Date(this.userDetails?.dateOfBirth)
           : null,
-        [ Validators.required ]
+        [ Validators.required, this.minimumAgeValidator(18) ]
       ),
       language: new FormControl(
         this.userDetails?.language ? this.userDetails?.language : null
@@ -776,15 +801,15 @@ export class CandidateProfileComponent implements OnInit {
       institute: new FormControl('', [ Validators.required ]),
       degreeID: new FormControl('', [ Validators.required ]),
       fieldOfStudy: new FormControl('', [ Validators.required ]),
-      startYear: new FormControl('', [ Validators.required ]),
-      endYear: new FormControl('', [ Validators.required ])
+      startDateYear: new FormControl<number | null>(null, [ Validators.required ]),
+      endDateYear: new FormControl<number | null>(null, [ Validators.required ])
     });
     this.newEducationForm = new FormGroup({
       institute: new FormControl('', [ Validators.required ]),
       degreeID: new FormControl('', [ Validators.required ]),
       fieldOfStudy: new FormControl('', [ Validators.required ]),
-      startYear: new FormControl('', [ Validators.required ]),
-      endYear: new FormControl('', [ Validators.required ])
+      startDateYear: new FormControl<number | null>(null, [ Validators.required ]),
+      endDateYear: new FormControl<number | null>(null, [ Validators.required ])
     });
     this.employmentForm = new FormGroup({
       companyName: new FormControl('', [ Validators.required ]),
@@ -1388,11 +1413,47 @@ export class CandidateProfileComponent implements OnInit {
   saveData(type: any) {
     this.spinnerService.showLoading();
     if (type === 'skills') {
+      const skillData = this.keySkillsFormGroup.value.keySkillData;
+      const selectedSkillIds = skillData.map((s: any) => s.skillID).filter((id: any) => id != null && id !== '');
+      const selectedSkillNames = skillData.map((s: any) => (s.skillName || '').toString().trim().toLowerCase()).filter((n: string) => n);
+      const uniqueIds = new Set(selectedSkillIds);
+      const uniqueNames = new Set(selectedSkillNames);
+      if (uniqueIds.size < selectedSkillIds.length || uniqueNames.size < selectedSkillNames.length) {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Duplicate skill',
+          detail: 'You cannot add the same skill more than once. Please remove the duplicate.',
+          life: 4000,
+        });
+        return;
+      }
+
+      if (this.modalFunctionality === 'add' && this.userSkills?.length > 0) {
+        const existingNames = new Set(this.userSkills.map((s: any) => (s.skillName || '').toString().trim().toLowerCase()));
+        const existingIds = new Set(this.userSkills.map((s: any) => s.skillID));
+        const duplicateExisting = skillData.some((s: any) => {
+          const name = (s.skillName || '').toString().trim().toLowerCase();
+          return (name && existingNames.has(name)) || (s.skillID && existingIds.has(s.skillID));
+        });
+        if (duplicateExisting) {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'Skill already added',
+            detail: 'One or more selected skills are already in your profile. Please choose different skills.',
+            life: 4000,
+          });
+          return;
+        }
+      }
+
       let payload: any[] = [];
-      this.keySkillsFormGroup.value.keySkillData.forEach((skill: any) => {
+      skillData.forEach((skill: any) => {
         const totalExperienceInMonths = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
         payload.push({
           skillId: skill.skillID,
+          skillName: skill.skillName || '',
           userProfileId: this.loginData?.userDetail?.userProfileID || 0,
           yearsOfExperience: totalExperienceInMonths,
           createdBy: this.loginData?.email,
@@ -2179,7 +2240,7 @@ export class CandidateProfileComponent implements OnInit {
     const professionalFormValue = !skipProfessionalDetails ? this.professionalDetailsFormGroup.value : {};
     const resolvedGender = skipProfessionalDetails
       ? this.userDetails?.gender ?? null
-      : professionalFormValue.gender ?? this.userDetails?.gender ?? null;
+      : (this.normalizeDropdownValue(professionalFormValue.gender) ?? this.userDetails?.gender ?? null);
     const resolvedDateOfBirth = skipProfessionalDetails
       ? this.userDetails?.dateOfBirth ?? null
       : professionalFormValue.dateOfBirth
@@ -2189,10 +2250,10 @@ export class CandidateProfileComponent implements OnInit {
         : this.userDetails?.dateOfBirth ?? null;
     const resolvedLanguage = skipProfessionalDetails
       ? this.userDetails?.language ?? ''
-      : professionalFormValue.language ?? this.userDetails?.language ?? '';
+      : (this.normalizeDropdownValue(professionalFormValue.language) ?? this.userDetails?.language ?? '');
     const resolvedMaritalStatus = skipProfessionalDetails
       ? this.userDetails?.maritalStatus ?? null
-      : professionalFormValue.maritalStatus ?? this.userDetails?.maritalStatus ?? null;
+      : (this.normalizeDropdownValue(professionalFormValue.maritalStatus) ?? this.userDetails?.maritalStatus ?? null);
     const summaryFromForm = this.candidateFormGroup.get('professionalSummary')?.value;
     const finalSummary = summaryFromForm || this.summaryValue || this.userDetails?.professionalSummary || '';
     const mobileCountryCode = this.selectedCountry || (
@@ -2330,22 +2391,50 @@ export class CandidateProfileComponent implements OnInit {
     })
   }
   deleteResume() {
-    if (confirm('Are you sure you want to delete your resume?')) {
-      this.pdfUrl = null;
-      this.resumeFileSize = 0;
-      if (this.userDetails) {
-        this.userDetails.resumeFileSize = null;
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete your resume?',
+      header: 'Delete Resume',
+      accept: () => {
+        const userId = this.loginData?.user?.userID || this.loginData?.userID;
+        if (!userId) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Delete Failed',
+            detail: 'User not found. Please login again.',
+            life: 2500
+          });
+          return;
+        }
+        this.candidateService.deleteCandidateResume(userId).subscribe({
+          next: () => {
+            this.pdfUrl = null;
+            this.resumeFileSize = 0;
+            if (this.userDetails) {
+              this.userDetails.resumeFileSize = null;
+            }
+            if (this.user) {
+              (this.user as any).resumeFileSize = null;
+            }
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Resume Deleted',
+              detail: 'Resume has been deleted successfully.',
+              life: 2500
+            });
+            this.ngOnInit();
+          },
+          error: (err: any) => {
+            const is404 = err?.status === 404;
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Delete Failed',
+              detail: is404 ? 'User not found.' : (err?.error?.message || 'Failed to delete resume. Please try again.'),
+              life: 2500
+            });
+          }
+        });
       }
-      if (this.user) {
-        (this.user as any).resumeFileSize = null;
-      }
-      this.toastService.add({
-        summary: 'Success',
-        severity: 'success',
-        detail: 'Resume deleted successfully.',
-        life: 2500,
-      });
-    }
+    });
   }
   getDaysAgo(dateString: string): number {
     if (!dateString) return 0;
@@ -2760,10 +2849,55 @@ export class CandidateProfileComponent implements OnInit {
     const redirectUrl = this.loginData?.user?.role === 'Interviewer'
       ? `${origin}/interviewer/view-profile`
       : `${origin}/jobseeker/view-profile`;
+    
+    const userProfileID = this.loginData?.userDetail?.userProfileID || 
+                         this.loginData?.user?.userProfileID || 
+                         this.loginData?.userProfileID;
+    
+    this.commonService.checkKYCVerification(userProfileID).subscribe({
+      next: (kycData: any) => {
+        let selfieImage = '';
+        let documentImage = '';
+        
+        if (kycData?.data?.kycDetails?.photo) {
+          const photoPath = kycData.data.kycDetails.photo;
+          
+          this.commonService.getFiles(photoPath).subscribe({
+            next: (blob: Blob) => {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const base64String = reader.result as string;
+                const base64Data = base64String.includes(',') ? base64String.split(',')[1] : base64String;
+                
+                selfieImage = base64Data;
+                documentImage = base64Data;
+                
+                this.callPlaidVerificationLink(selfieImage, documentImage, redirectUrl);
+              };
+              reader.onerror = () => {
+                this.callPlaidVerificationLink('', '', redirectUrl);
+              };
+              reader.readAsDataURL(blob);
+            },
+            error: () => {
+              this.callPlaidVerificationLink('', '', redirectUrl);
+            }
+          });
+        } else {
+          this.callPlaidVerificationLink('', '', redirectUrl);
+        }
+      },
+      error: () => {
+        this.callPlaidVerificationLink('', '', redirectUrl);
+      }
+    });
+  }
+
+  private callPlaidVerificationLink(selfieImage: string, documentImage: string, redirectUrl: string) {
     let payload = {
       userID: this.loginData?.user?.userID,
-      selfieImage: '',
-      documentImage: '',
+      selfieImage: selfieImage,
+      documentImage: documentImage,
       createdBy: this.loginData?.user.email,
       userReferences: '',
       redirect_url: redirectUrl
@@ -2826,12 +2960,22 @@ export class CandidateProfileComponent implements OnInit {
   }
   openEducationEditModal(education: any): void {
     this.selectedEducation = education;
+    const startYear = education.startDateYear
+      ? Number(education.startDateYear)
+      : education.startDate
+        ? new Date(education.startDate).getFullYear()
+        : null;
+    const endYear = education.endDateYear
+      ? Number(education.endDateYear)
+      : education.endDate
+        ? new Date(education.endDate).getFullYear()
+        : null;
     this.educationForm.patchValue({
       institute: education.school,
       degreeID: education.degreeID,
       fieldOfStudy: education.fieldofStudy,
-      startYear: education.startDate ? new Date(education.startDate) : null,
-      endYear: education.endDate ? new Date(education.endDate) : null
+      startDateYear: startYear,
+      endDateYear: endYear
     });
     this.showEducationEditModal = true;
   }
@@ -2852,20 +2996,29 @@ export class CandidateProfileComponent implements OnInit {
     if (!this.selectedEducation || !this.userEducations) return 0;
     return this.userEducations.findIndex(edu => edu.userEducationID === this.selectedEducation.userEducationID);
   }
+  private getYearFromValue(value: Date | number | null): number | null {
+    if (value == null) return null;
+    if (typeof value === 'number') return value;
+    const year = new Date(value).getFullYear();
+    return isNaN(year) ? null : year;
+  }
+
   updateEducation(): void {
     if (this.educationForm.valid && this.selectedEducation) {
       const formValue = this.educationForm.value;
+      const startYear = this.getYearFromValue(formValue.startDateYear);
+      const endYear = this.getYearFromValue(formValue.endDateYear);
       const updatedEducation = {
         ...this.selectedEducation,
         school: formValue.institute,
         degreeID: formValue.degreeID,
         fieldofStudy: formValue.fieldOfStudy,
-        startDate: formValue.startYear,
-        endDate: formValue.endYear,
-        startDateMonth: formValue.startYear ? new Date(formValue.startYear).getMonth() + 1 : this.selectedEducation.startDateMonth,
-        endDateMonth: formValue.endYear ? new Date(formValue.endYear).getMonth() + 1 : this.selectedEducation.endDateMonth,
-        startDateYear: formValue.startYear ? new Date(formValue.startYear).getFullYear() : this.selectedEducation.startDateYear,
-        endDateYear: formValue.endYear ? new Date(formValue.endYear).getFullYear() : this.selectedEducation.endDateYear
+        startDate: startYear ? new Date(startYear, 0, 1) : null,
+        endDate: endYear ? new Date(endYear, 0, 1) : null,
+        startDateMonth: null,
+        endDateMonth: null,
+        startDateYear: startYear ?? this.selectedEducation.startDateYear,
+        endDateYear: endYear ?? this.selectedEducation.endDateYear
       };
       this.candidateService.putCandidateEducations([ updatedEducation ]).subscribe({
         next: (response: any) => {
@@ -2890,20 +3043,22 @@ export class CandidateProfileComponent implements OnInit {
   addEducation(): void {
     if (this.newEducationForm.valid) {
       const formValue = this.newEducationForm.value;
+      const startYear = this.getYearFromValue(formValue.startDateYear);
+      const endYear = this.getYearFromValue(formValue.endDateYear);
       const newEducation = {
         userProfileID: this.loginData?.userDetail?.userProfileID,
         school: formValue.institute,
         degreeID: formValue.degreeID,
         fieldofStudy: formValue.fieldOfStudy,
-        startDate: formValue.startYear,
-        endDate: formValue.endYear,
+        startDate: startYear ? new Date(startYear, 0, 1) : null,
+        endDate: endYear ? new Date(endYear, 0, 1) : null,
         userEducationID: 0,
         activities: '',
         grade: '',
-        startDateMonth: formValue.startYear ? new Date(formValue.startYear).getMonth() + 1 : '',
-        endDateMonth: formValue.endYear ? new Date(formValue.endYear).getMonth() + 1 : '',
-        startDateYear: formValue.startYear ? new Date(formValue.startYear).getFullYear() : '',
-        endDateYear: formValue.endYear ? new Date(formValue.endYear).getFullYear() : '',
+        startDateMonth: null,
+        endDateMonth: null,
+        startDateYear: startYear ?? '',
+        endDateYear: endYear ?? '',
         gradingsystemID: 1
       };
       this.candidateService.postCandidateEducations([ newEducation ]).subscribe({
@@ -3322,7 +3477,7 @@ export class CandidateProfileComponent implements OnInit {
     if (this.userDetails) {
       this.professionalDetailsFormGroup.patchValue({
         dateOfBirth: this.userDetails.dateOfBirth ? new Date(this.userDetails.dateOfBirth) : null,
-        gender: this.userDetails.gender || null,
+        gender: this.userDetails.gender ? this.userDetails.gender.toLowerCase() : null,
         language: this.userDetails.language || null,
         maritalStatus: this.userDetails.maritalStatus || null
       }, { emitEvent: false });
@@ -3341,6 +3496,52 @@ export class CandidateProfileComponent implements OnInit {
   }
   getFormControlKeys(formGroup: any): string[] {
     return formGroup ? Object.keys(formGroup.controls) : [];
+  }
+  private normalizeDropdownValue(value: any): any {
+    if (value === undefined || value === null) {
+      return value;
+    }
+    if (typeof value === 'object') {
+      if ('value' in value && value.value !== undefined && value.value !== null) {
+        return value.value;
+      }
+      if ('name' in value && value.name !== undefined && value.name !== null) {
+        return value.name;
+      }
+    }
+    return value;
+  }
+  private calculateMaxDob(): Date {
+    const today = new Date();
+    return new Date(
+      today.getFullYear() - 18,
+      today.getMonth(),
+      today.getDate()
+    );
+  }
+  minimumAgeValidator(minAge: number): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value;
+      if (!value) {
+        return null;
+      }
+      const dob = value instanceof Date ? value : new Date(value);
+      if (isNaN(dob.getTime())) {
+        return null;
+      }
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const monthDiff = today.getMonth() - dob.getMonth();
+      if (
+        monthDiff < 0 ||
+        (monthDiff === 0 && today.getDate() < dob.getDate())
+      ) {
+        age--;
+      }
+      return age >= minAge
+        ? null
+        : { minAge: { requiredAge: minAge, actualAge: age } };
+    };
   }
   onDateSelect(event: any): void {
     const dateControl = this.professionalDetailsFormGroup.get('dateOfBirth');
@@ -3696,6 +3897,46 @@ export class CandidateProfileComponent implements OnInit {
     } catch (error) {
       return '';
     }
+  }
+  /** Returns true if the skill at the given index is a duplicate (same skill in another row or already in profile when adding). */
+  isSkillDuplicateInModal(index: number): boolean {
+    const formArray = this.keySkillsFormArray;
+    if (!formArray || !formArray.at(index)) return false;
+    const currentSkillID = formArray.at(index).get('skillID')?.value;
+    const currentSkillName = (formArray.at(index).get('skillName')?.value || '').toString().trim();
+    if (!currentSkillID && !currentSkillName) return false;
+
+    const norm = (s: string) => (s || '').toString().trim().toLowerCase();
+
+    // Duplicate within the form: same skill in another row
+    const isDuplicateInForm = formArray.controls.some((ctrl, i) => {
+      if (i === index) return false;
+      const otherId = ctrl.get('skillID')?.value;
+      const otherName = (ctrl.get('skillName')?.value || '').toString().trim();
+      if (currentSkillID && otherId && currentSkillID === otherId) return true;
+      if (currentSkillName && otherName && norm(currentSkillName) === norm(otherName)) return true;
+      return false;
+    });
+    if (isDuplicateInForm) return true;
+
+    // When adding, also check if skill already exists in profile
+    if (this.modalFunctionality === 'add' && this.userSkills?.length > 0) {
+      const alreadyInProfile = this.userSkills.some((s: any) => {
+        const existingId = s.skillID;
+        const existingName = (s.skillName || '').toString().trim();
+        if (currentSkillID && existingId && currentSkillID === existingId) return true;
+        if (currentSkillName && existingName && norm(currentSkillName) === norm(existingName)) return true;
+        return false;
+      });
+      if (alreadyInProfile) return true;
+    }
+    return false;
+  }
+  /** Returns true if any skill row in the modal is a duplicate (used to disable Save/Update). */
+  hasAnyDuplicateSkillInModal(): boolean {
+    const formArray = this.keySkillsFormArray;
+    if (!formArray) return false;
+    return formArray.controls.some((_, i) => this.isSkillDuplicateInModal(i));
   }
   openSkillsModal(): void {
     this.modalType = 'skills';

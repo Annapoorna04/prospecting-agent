@@ -5,11 +5,11 @@ export const environment = {
   //apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
   //aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
   // apiUrl: 'https://localhost:7193/api',
-  // aggBaseUrl: 'https://localhost:7193/api',
+  //aggBaseUrl: 'https://localhost:7193/api',
   // apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
   // aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
-  apiUrl: 'https://aggregatordev.hiperbrains.com/api',
-  aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
+   apiUrl: 'https://aggregatordev.hiperbrains.com/api',
+   aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',
   tokenHeaderKeyNode: 'x-access-token',
@@ -35,9 +35,9 @@ export const environment = {
   },
   microsoftAuth: {
     clientId: 'b86a6136-fdff-4e22-b8ff-4fc914e8f23a',
-    authority: 'https://login.microsoftonline.com/d88524c5-2999-4aac-a82a-115ca2a19ad5',
+    authority: 'https://login.microsoftonline.com/organizations',
     redirectUri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200',
-    scopes: ['User.Read', 'Calendars.ReadWrite']
+    scopes: ['User.Read', 'Calendars.ReadWrite', 'offline_access','Calendars.Read']
   },
   googleAuth: {
     clientId: '155950413276-q99070ro748cbfb2o3b4g996iu6jptcs.apps.googleusercontent.com',

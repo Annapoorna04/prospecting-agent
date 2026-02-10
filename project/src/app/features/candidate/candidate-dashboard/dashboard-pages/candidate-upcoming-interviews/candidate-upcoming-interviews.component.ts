@@ -1,8 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { CandidateService, TJobSeekerInterviewSchedule } from '../../../candidate.service';
 import { Router } from '@angular/router';
-import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
-import { MessageService } from 'primeng/api';
+import { AvailabilityService } from '../../../../../shared/components/weekly-hours/weekly-hour.service';
+import { firstValueFrom } from 'rxjs';
 
 interface ExtendedInterview {
   interviewscheduleID?: number;
@@ -10,6 +10,7 @@ interface ExtendedInterview {
   jobRole?: string;
   scheduledDate?: Date;
   startTime?: string;
+  interviewDateTime?: string;
   profilePhoto?: string;
   notProfilePhoto?: string;
   localDate?: string;
@@ -36,200 +37,177 @@ export class CandidateUpcomingInterviewsComponent implements OnInit {
   @Input() endDate: Date | null = null;
 
   allInterviews: ExtendedInterview[] = [];
+  private utcOffset: string = '+00:00';
+  private utcOffsetFetched: boolean = false;
+
+  private readonly INTERVIEW_TYPES: Record<number, string> = { 1: 'Bot', 2: 'Virtual', 4: 'Coding Test' };
+  private readonly ROUNDS: Record<number, string> = { 1: 'First', 2: 'Second', 3: 'Third', 4: 'Final' };
 
   constructor(
     private candidateService: CandidateService,
-    private router: Router
+    private router: Router,
+    private availabilityService: AvailabilityService
   ) {}
 
   ngOnInit(): void {
     if (this.userId > 0) {
-      this.loadInterviews();
+      this.ensureUtcOffset().then(() => this.loadInterviews());
     }
   }
 
-  loadInterviews(): void {
+  private async ensureUtcOffset(): Promise<void> {
+    if (this.utcOffsetFetched) return;
+    
+    const stored = this.availabilityService.currentUtcOffset;
+    if (stored && stored !== '+00:00') {
+      this.utcOffset = stored;
+      this.utcOffsetFetched = true;
+      return;
+    }
+
+    try {
+      this.utcOffsetFetched = true;
+      await firstValueFrom(this.availabilityService.getAvailabilityByUser());
+      this.utcOffset = this.availabilityService.currentUtcOffset || '+00:00';
+    } catch (err) {
+      console.error('Error fetching utcOffset:', err);
+      this.utcOffset = '+00:00';
+    }
+  }
+
+  private loadInterviews(): void {
     this.candidateService.getJobSeekerInterviewSchedule(this.userId, this.startDate || undefined, this.endDate || undefined).subscribe({
-      next: (res) => {
-        if (res?.success && res?.data) {
-          const interviews = res.data;
-          this.processInterviews(interviews);
-        }
-      },
-      error: (err) => {
-        console.error('Error loading interviews:', err);
-      }
+      next: (res) => res?.success && res?.data && this.processInterviews(res.data),
+      error: (err) => console.error('Error loading interviews:', err)
     });
   }
 
-  processInterviews(interviews: TJobSeekerInterviewSchedule): void {
-    console.log('Processing interviews:', interviews);
-    console.log('Today interviews:', interviews.todayInterview);
-    console.log('Upcoming interviews:', interviews.upCommingInterview);
-    
-    // Combine today's interviews and upcoming interviews
+  private processInterviews(interviews: TJobSeekerInterviewSchedule): void {
+    const processInterview = (interview: any) => {
+      const utcDateTime = interview.interviewDateTime || this.buildUtcDateTime(interview.scheduledDate, interview.startTime);
+      const localDateTime = this.convertUtcToLocal(utcDateTime);
+      const { date: localDate, time: localTime } = this.formatDateTime(localDateTime);
+      const minutesDiff = this.getMinutesUntil(localDateTime);
+      
+      return {
+        ...interview,
+        localDate,
+        localTime,
+        showReminder: minutesDiff > 0 && minutesDiff <= 60,
+        reminderText: this.getReminderText(minutesDiff),
+        showJoinNow: !!(interview.joinLink?.trim()),
+        interviewType: interview.interviewType || 2,
+        currentRound: interview.currentRound || 1
+      };
+    };
+
     this.allInterviews = [
-      ...(interviews.todayInterview || []).map((interview: any) => ({
-        ...interview,
-        localDate: this.formatDate(interview.scheduledDate),
-        localTime: this.formatTime(interview.startTime),
-        showReminder: this.shouldShowReminder(interview),
-        reminderText: this.getReminderText(interview),
-        showJoinNow: this.shouldShowJoinNow(interview),
-        interviewType: interview.interviewType || 2, // Default to Virtual
-        currentRound: interview.currentRound || 1 // Default to First
-      })),
-      ...(interviews.upCommingInterview || []).map((interview: any) => ({
-        ...interview,
-        localDate: this.formatDate(interview.scheduledDate),
-        localTime: this.formatTime(interview.startTime),
-        showReminder: this.shouldShowReminder(interview),
-        reminderText: this.getReminderText(interview),
-        showJoinNow: this.shouldShowJoinNow(interview),
-        interviewType: interview.interviewType || 2, // Default to Virtual
-        currentRound: interview.currentRound || 1 // Default to First
-      }))
+      ...(interviews.todayInterview || []).map(processInterview),
+      ...(interviews.upCommingInterview || []).map(processInterview)
     ];
-    
-    console.log('Processed all interviews:', this.allInterviews);
   }
 
-  navigateToJobDetails(JobPostID : number | undefined) {
-    if (JobPostID ) {
-      this.router.navigate([`jobseeker/view-job-details/${JobPostID }`]);
+  private buildUtcDateTime(scheduledDate: any, startTime?: string): string {
+    if (!scheduledDate || !startTime) return '';
+    try {
+      const date = new Date(scheduledDate);
+      const [h, m] = startTime.split(':').map(Number);
+      date.setUTCHours(h || 0, m || 0, 0, 0);
+      return date.toISOString();
+    } catch {
+      return '';
     }
   }
 
-  navigateToInterviewView(scheduledId: number | undefined) {
-    this.router.navigate([`jobseeker/view-interview/${scheduledId}`])
+  private convertUtcToLocal(utcDateTime: string | undefined): Date | null {
+    if (!utcDateTime) return null;
+    try {
+      const utcDate = new Date(utcDateTime);
+      if (isNaN(utcDate.getTime())) return null;
+      if (!this.utcOffset || this.utcOffset === '+00:00') return utcDate;
+      
+      const offsetMs = this.parseOffsetToMs(this.utcOffset);
+      return new Date(utcDate.getTime() + offsetMs);
+    } catch {
+      return null;
+    }
   }
 
-  onViewAll() {
+  private parseOffsetToMs(offset: string): number {
+    const match = offset.match(/^([+-])(\d{1,2}):(\d{2})$/);
+    if (!match) return 0;
+    const [, sign, h, m] = match;
+    return (sign === '-' ? -1 : 1) * (parseInt(h) * 60 + parseInt(m)) * 60000;
+  }
+
+  private formatDateTime(date: Date | null): { date: string; time: string } {
+    if (!date) return { date: '', time: '' };
+    try {
+      const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+      const t = new Date(Date.UTC(2000, 0, 1, date.getUTCHours(), date.getUTCMinutes()));
+      return {
+        date: d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }),
+        time: t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' })
+      };
+    } catch {
+      return { date: '', time: '' };
+    }
+  }
+
+  private getMinutesUntil(date: Date | null): number {
+    if (!date) return 0;
+    return Math.ceil((date.getTime() - Date.now()) / 60000);
+  }
+
+  private getReminderText(minutesDiff: number): string {
+    if (minutesDiff <= 0) return '';
+    if (minutesDiff < 60) return `Starts in ${minutesDiff} minute${minutesDiff !== 1 ? 's' : ''}`;
+    const hours = Math.floor(minutesDiff / 60);
+    return `Starts in ${hours} hour${hours !== 1 ? 's' : ''}`;
+  }
+
+  navigateToJobDetails(jobPostID: number | undefined): void {
+    if (jobPostID) this.router.navigate([`jobseeker/view-job-details/${jobPostID}`]);
+  }
+
+  navigateToInterviewView(scheduledId: number | undefined): void {
+    if (scheduledId) this.router.navigate([`jobseeker/view-interview/${scheduledId}`]);
+  }
+
+  onViewAll(): void {
     this.router.navigateByUrl('/jobseeker/interviews');
   }
 
   getInterviewTypeText(interviewType: number | undefined): string {
-    if (!interviewType) return 'Virtual'; // Default to Virtual
-    switch (interviewType) {
-      case 1: return 'Bot';
-      case 2: return 'Virtual';
-      case 4: return 'Coding Test';
-      default: return 'Virtual';
-    }
+    return this.INTERVIEW_TYPES[interviewType || 2] || 'Virtual';
   }
 
   getRoundText(currentRound: number | undefined): string {
-    if (!currentRound) return 'First'; // Default to First
-    switch (currentRound) {
-      case 1: return 'First';
-      case 2: return 'Second';
-      case 3: return 'Third';
-      case 4: return 'Final';
-      default: return 'First';
-    }
-  }
-
-  shouldShowReminder(interview: any): boolean {
-    if (!interview.scheduledDate || !interview.startTime) return false;
-    
-    const interviewDate = new Date(interview.scheduledDate);
-    const now = new Date();
-    const timeDiff = interviewDate.getTime() - now.getTime();
-    const minutesDiff = Math.ceil(timeDiff / (1000 * 60));
-    
-    return minutesDiff > 0 && minutesDiff <= 60; // Show reminder if interview is within 1 hour
-  }
-
-  getReminderText(interview: any): string {
-    if (!interview.scheduledDate || !interview.startTime) return '';
-    
-    const interviewDate = new Date(interview.scheduledDate);
-    const now = new Date();
-    const timeDiff = interviewDate.getTime() - now.getTime();
-    const minutesDiff = Math.ceil(timeDiff / (1000 * 60));
-    
-    if (minutesDiff <= 0) return '';
-    
-    if (minutesDiff < 60) {
-      return `Starts in ${minutesDiff} minute${minutesDiff !== 1 ? 's' : ''}`;
-    } else {
-      const hoursDiff = Math.floor(minutesDiff / 60);
-      return `Starts in ${hoursDiff} hour${hoursDiff !== 1 ? 's' : ''}`;
-    }
-  }
-
-  shouldShowJoinNow(interview: any): boolean {
-    return !!(interview.joinLink && interview.joinLink.trim() !== '');
+    return this.ROUNDS[currentRound || 1] || 'First';
   }
 
   getJobTitle(jobRole: string | undefined): string {
     if (!jobRole) return '';
-    
-    // Handle format: "BOT : SDE 212 Round:1"
-    if (jobRole.includes('BOT : ')) {
-      const parts = jobRole.split('BOT : ')[1];
-      if (parts) {
-        const titlePart = parts.split(' Round:')[0];
-        return titlePart.trim();
-      }
-    }
-    
-    // Handle format: "SDE 212 Round:1" (without BOT prefix)
-    if (jobRole.includes(' Round:')) {
-      const titlePart = jobRole.split(' Round:')[0];
-      return titlePart.trim();
-    }
-    
-    // If no pattern matches, return the original string
-    return jobRole.trim();
+    const match = jobRole.match(/(?:BOT\s*:\s*)?(.+?)(?:\s+Round:\d+)?$/);
+    return match ? match[1].trim() : jobRole.trim();
   }
 
   formatDate(dateString: string | undefined): string {
     if (!dateString) return '';
-    
     try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    } catch (error) {
-      console.error('Error formatting date:', error);
+      return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch {
       return dateString;
     }
   }
 
   formatTime(timeString: string | undefined): string {
     if (!timeString) return '';
-    
     try {
-      // Handle different time formats
-      if (timeString.includes(':')) {
-        // If it's already in HH:MM format
-        const [hours, minutes] = timeString.split(':');
-        const hour = parseInt(hours, 10);
-        const minute = parseInt(minutes, 10);
-        
-        const date = new Date();
-        date.setHours(hour, minute);
-        
-        return date.toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        });
-      } else {
-        // If it's in a different format, try to parse it
-        const date = new Date(`2000-01-01T${timeString}`);
-        return date.toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        });
-      }
-    } catch (error) {
-      console.error('Error formatting time:', error);
+      const [h, m] = timeString.includes(':') ? timeString.split(':').map(Number) : [0, 0];
+      const date = new Date(2000, 0, 1, h, m);
+      return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    } catch {
       return timeString;
     }
   }

@@ -9,10 +9,8 @@
             <div class="d-flex justify-items-between align-items-center flex-wrap "
                style="gap: 20px;justify-content: space-between;">
                <div class="d-flex flex-wrap" style="gap: 8px;">
-                  <button type="button" class="btn btn-outline-success me-1" (click)="copyLink()"
-                     style="height: 34px !important;">
-                     <img src="assets/images-v2/share-04.svg" alt="Share"
-                        style="width: 18px; height: 18px; margin-right: 6px;" /> Share job board
+                  <button type="button" class="btn btn-outline-success me-1 share-job-board-btn" (click)="copyLink()">
+                     <img src="assets/images-v2/share-04.svg" alt="Share" /> Share job board
                   </button>
                   <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " type="button"
                      class="btn btn-success me-1" (click)="showAiHiringPopup()">
@@ -44,11 +42,11 @@
                   </div>
                   <!-- Sort dropdown on the right -->
                   <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-                     <span style="white-space: nowrap;">Sort by:</span>
+                     <span class="sort-by-label">Sort by:</span>
                      <app-custom-dropdown [options]="sortByOption" [optionLabel]="'name'" [optionValue]="'value'"
                         [selectedOption]="filterFormGroup.controls.sortBy.value"
                         (selectionChange)="filterFormGroup.controls.sortBy.setValue($event); onChangeSortBy($event)"
-                        [placeholder]="'Sort by'" [showCheckmark]="true" [searchable]="false" style="width: 178px;">
+                        [placeholder]="'Sort by'" [showCheckmark]="true" [searchable]="false" class="sort-by-dropdown">
                      </app-custom-dropdown>
                   </div>
                </div>
@@ -63,81 +61,88 @@
 
             <ng-container *ngIf="!isLoading">
                <div *ngFor="let data of jobList;" class="tile job-card-layout" style="position:relative;">
-               <div class="d-flex flex-row justify-content-between align-items-start w-100" style="gap: 0;">
-                  <!-- Left: Title, code, meta info, share -->
-                  <div class="job-card-left flex-grow-1" style="min-width: 0;">
-                     <div class="d-flex align-items-center" style="gap: 10px;">
-                        <div class="job-title-custom" [pTooltip]="data?.title" tooltipPosition="top"
-                           (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') || data?.pociDs?.includes(loginData.userID) )  ? onJobTitleClick(data) : showUnauthorized()">
-                           {{data?.title | customtitlecase }}
-                        </div>
-                        <span class="fs-14 job-code-custom">#{{data?.jobPostCode}}</span>
-                     </div>
-                     <div class="d-flex flex-row justify-content-between">
-                        <div class="d-flex flex-column align-items-start meta-row">
-                           <span class="meta-label date-meta">
-                              <img src="assets/images-v2/calendar.svg" alt="Calendar" class="job-post-icon" />
-                              <span>{{data?.postedDate | date:'mediumDate'}}</span>
-                           </span>
-                           <span class="meta-label date-meta">
-                              <img src="assets/images-v2/location.svg" alt="Map Marker" class="job-post-icon" />
-                              <span>{{getDisplayLocation(data)}}</span>
-                           </span>
-                        </div>
-                        <div class="d-flex flex-column align-items-start meta-row">
-                           <span class="meta-label date-meta">
-                              <img src="assets/images-v2/clock.svg" alt="Clock" class="job-post-icon" />
-                              <span>Valid till - {{data?.expiryDate|date:'MMMM d, y'}}</span>
-                           </span>
-                           <span class="meta-label date-meta">
-                              <img src="assets/images-v2/users.svg" alt="Users" class="job-post-icon" />
-                              <span>Open Position - {{data?.requirement}}</span>
-                           </span>
-                        </div>
-                        <div class="d-flex flex-column align-items-start meta-row">
-                           <span class="stat-blue" style="cursor: pointer;" (click)="candidateAppliedClick(data)">
-                              Jobseeker Applied : {{data?.candidatesAppliedCount}}
-                           </span>
-                           <span class="stat-blue" style="cursor: pointer;" (click)="interviewScheduledClick(data)">
-                              Interview Scheduled : {{data?.interviewCount}}
-                           </span>
-                        </div>
-                     </div>
-
-                  </div>
-
-                  <!-- Right: Applies, Interview Scheduled, button, menu -->
-                  <div class="job-card-right d-flex flex-column align-items-end justify-content-between"
-                     style="min-width: 220px; height: 100%; position: relative;">
-                     <div style="width: 100%; display: flex; justify-content: flex-end;">
-                        <button type="button" class="btn btn-outline-success" style="width: 130px;"
-                           (click)="onJobTitleClick(data)">View details</button>
-                        <ng-container *ngIf="data?.menuItemList?.length > 0">
-                           <div (click)="menu.toggle($event)" style="cursor: pointer; margin-top: 4px;">
-                              <span class="material-symbols-outlined">more_vert</span>
+                  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start w-100"
+                     style="gap: 0;">
+                     <!-- Left: Title, code, meta info, share -->
+                     <div class="job-card-left flex-grow-1" style="min-width: 0;">
+                        <div class="d-flex align-items-center" style="gap: 10px;">
+                           <div class="job-title-custom" [pTooltip]="data?.title" tooltipPosition="top"
+                              (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') || data?.pociDs?.includes(loginData.userID) )  ? onJobTitleClick(data) : showUnauthorized()">
+                              {{data?.title | customtitlecase }}
                            </div>
-                           <p-menu #menu [model]="data?.menuItemList" [popup]="true">
-                              <ng-template pTemplate="item" let-item>
-                                 <div class="hover-div" style="padding: 10px; cursor: pointer; background-color: #fff;"
-                                    (click)="onActionClick(item.label, data)">
-                                    <div>
-                                       <span> {{ item?.label }}</span>
+                           <span class="fs-14 job-code-custom">#{{data?.jobPostCode}}</span>
+                        </div>
+                        <div class="d-flex flex-column flex-md-row justify-content-between">
+                           <div class="d-flex flex-column align-items-start meta-row">
+                              <span class="meta-label date-meta">
+                                 <img src="assets/images-v2/calendar.svg" alt="Calendar" class="job-post-icon" />
+                                 <span>{{data?.postedDate | date:'mediumDate'}}</span>
+                              </span>
+                              <span class="meta-label date-meta">
+                                 <img src="assets/images-v2/location.svg" alt="Map Marker" class="job-post-icon" />
+                                 <span>{{getDisplayLocation(data)}}</span>
+                              </span>
+                           </div>
+                           <div class="d-flex flex-column align-items-start meta-row">
+                              <span class="meta-label date-meta">
+                                 <img src="assets/images-v2/clock.svg" alt="Clock" class="job-post-icon" />
+                                 <span>Valid till - {{data?.expiryDate|date:'MMMM d, y'}}</span>
+                              </span>
+                              <span class="meta-label date-meta">
+                                 <img src="assets/images-v2/users.svg" alt="Users" class="job-post-icon" />
+                                 <span>Open Position - {{data?.requirement}}</span>
+                              </span>
+                           </div>
+                           <div class="d-flex flex-column align-items-start meta-row" *ngIf="data?.status?.toUpperCase() !== 'DRAFTED'">
+                              <span class="stat-blue" style="cursor: pointer;" (click)="candidateAppliedClick(data)">
+                                 Jobseeker Applied : {{data?.candidatesAppliedCount}}
+                              </span>
+                              <span class="stat-blue" style="cursor: pointer;" (click)="interviewScheduledClick(data)">
+                                 Interview Scheduled : {{data?.interviewCount}}
+                              </span>
+                           </div>
+                        </div>
+
+                     </div>
+
+                     <!-- Right: Applies, Interview Scheduled, button, menu -->
+                     <div
+                        class="job-card-right d-flex flex-column align-items-end justify-content-between custom-right-card"
+                        style="height: 100%; position: relative;">
+                        <div style="width: 100%; display: flex; justify-content: flex-end;">
+                           <button type="button" class="btn btn-outline-success" style="width: 130px;"
+                              (click)="onJobTitleClick(data)">View details</button>
+                           <ng-container *ngIf="data?.hasJobPostingAccess && data?.menuItemList?.length > 0">
+                              <div (click)="menu.toggle($event)" style="cursor: pointer; margin-top: 4px;">
+                                 <img src="assets/images-v2/3dots.svg" alt="Menu" style="width: 20px; height: 16px;" />
+                              </div>
+                              <p-menu #menu [model]="data?.menuItemList" [popup]="true">
+                                 <ng-template pTemplate="item" let-item>
+                                    <div class="hover-div"
+                                       style="padding: 10px; cursor: pointer; background-color: #fff;"
+                                       (click)="onActionClick(item.label, data)">
+                                       <div>
+                                          <span> {{ item?.label }}</span>
+                                       </div>
                                     </div>
-                                 </div>
-                              </ng-template>
-                           </p-menu>
-                        </ng-container>
+                                 </ng-template>
+                              </p-menu>
+                           </ng-container>
+                           <div *ngIf="!data?.hasJobPostingAccess || !data?.menuItemList?.length"
+                              (click)="onMenuClick($event, data)" style="cursor: pointer; margin-top: 4px;">
+                              <img src="assets/images-v2/3dots.svg" alt="Menu" style="width: 20px; height: 16px;" />
+                           </div>
+                        </div>
                      </div>
                   </div>
-               </div>
-               <div class="d-flex flex-row" style="justify-content: space-between;">
-                  <span class="meta-label date-meta">
-                     <span>Posted On: {{data?.postedDate|date:'MMMM d, y'}} | Posted By: {{data?.postedBY}}</span>
-                  </span>
-                  <!-- <span class="meta-label date-meta">
+                  <div class="d-flex flex-column flex-md-row" style="justify-content: space-between;">
+                     <span class="meta-label date-meta">
+                        <span>Posted On: {{data?.postedDate|date:'MMMM d, y'}} | Posted By: {{data?.postedBY}}</span>
+                     </span>
+                     <!-- <span class="meta-label date-meta">
                      <span>Posted by: {{data?.postedBY}}</span>
                   </span> -->
-                  <!-- <span class="meta-label date-meta">
+                     <!-- <span class="meta-label date-meta">
                      <span>Posted by:</span>
                      <div class="profile-picture" *ngIf="!data?.postedByAvatarUrl" style="display: inline-block;">
                         <div class="initials-circle" [style.background]="getInitialsColor({name: data?.postedBYName})" 
@@ -149,24 +154,24 @@
                           style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;" />
                           <span class="stat-blue" style="cursor: pointer;"> {{data?.postedBYName}}</span>
                   </span> -->
-                  <div class="share-row d-flex align-items-center" style="margin-top: 0; gap: 4px;">
-                     <span class="share-via-label">Share via :</span>
-                     <span class="share-icon-wrapper">
-                        <img src="assets/icons/facebook.png" alt="facebook" class="share-icon-img"
-                           (click)="shareJobOnPlatform('facebook', data?.jobPostID)" />
-                     </span>
-                     <span class="share-icon-wrapper">
-                        <img src="assets/icons/linkedin.png" alt="linkedin" class="share-icon-img"
-                           (click)="shareJobOnPlatform('linkedin', data?.jobPostID)" />
-                     </span>
-                     <span class="share-icon-wrapper">
-                        <img src="assets/icons/twitter.png" alt="twitter" class="share-icon-img"
-                           (click)="shareJobOnPlatform('twitter', data?.jobPostID)" />
-                     </span>
-                  </div>
+                     <div class="share-row d-flex align-items-center" style="margin-top: 0; gap: 4px;">
+                        <span class="share-via-label">Share via :</span>
+                        <span class="share-icon-wrapper">
+                           <img src="assets/icons/facebook.png" alt="facebook" class="share-icon-img"
+                              (click)="shareJobOnPlatform('facebook', data?.jobPostID)" />
+                        </span>
+                        <span class="share-icon-wrapper">
+                           <img src="assets/icons/linkedin.png" alt="linkedin" class="share-icon-img"
+                              (click)="shareJobOnPlatform('linkedin', data?.jobPostID)" />
+                        </span>
+                        <span class="share-icon-wrapper">
+                           <img src="assets/icons/twitter.png" alt="twitter" class="share-icon-img"
+                              (click)="shareJobOnPlatform('twitter', data?.jobPostID)" />
+                        </span>
+                     </div>
 
+                  </div>
                </div>
-            </div>
             </ng-container>
             <div class="d-flex justify-content-center mb-2" *ngIf="!isLoading">
                <app-custom-pagination [currentPage]="jobDashboardResponse?.currentPage || filterParams.pageOffSet"
@@ -203,7 +208,8 @@
                         <ng-container *ngIf="showDropdown">
                            <app-custom-dropdown [options]="selectedDate" [optionLabel]="'label'" [optionValue]="'label'"
                               [selectedOption]="selectDate" (selectionChange)="onChangeSelectDate($event)"
-                              [placeholder]="'Select Date'" [showCheckmark]="true" [searchable]="false">
+                              [placeholder]="'Select Date'" [showCheckmark]="true" [searchable]="false"
+                              class="select-date-dropdown">
                            </app-custom-dropdown>
                         </ng-container>
                      </div>
@@ -248,7 +254,7 @@
                                  type="checkbox" [checked]="checkedJobPosted[jobPostedBy.createdBy]"
                                  class="me-2 checkbox" (change)="onChangeJobPostedBy(jobPostedBy, $event)">
                               <div class="filter-fields d-flex justify-content-between w-100 align-items-center gap-2">
-                                 <span><label for="-email "
+                                 <span><label for="-email " class="job-postedby-email"
                                        style="word-break: break-all;">{{jobPostedBy?.createdBy}}</label></span>
                                  <span class="job-postedby-count">{{jobPostedBy?.count}}</span>
                               </div>
@@ -312,11 +318,12 @@
    </ng-template>
 </p-dialog>
 
-<p-confirmDialog #cd [style]="{width: '40vw'}">
-   <ng-template pTemplate="message">
+<p-confirmDialog #cd>
+   <ng-template pTemplate="header"></ng-template>
+   <ng-template pTemplate="icon"></ng-template>
+   <ng-template pTemplate="message" let-message>
       <div class="confirmation-content">
-         <h2>Confirmation</h2>
-         <p>Are you sure you want to delete this role?</p>
+         <p>{{ message.message }}</p>
       </div>
    </ng-template>
    <ng-template pTemplate="footer" style="padding: 0 20px 20px 20px !important;">

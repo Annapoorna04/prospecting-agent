@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { LoadingSpinnerService } from '../../../services/loading-spinner.service';
 import { Subscription } from 'rxjs';
 
@@ -11,9 +11,15 @@ export class SpinnerComponent implements OnDestroy {
   loading: boolean = false;
   private subscription: Subscription;
 
-  constructor(private loadingService: LoadingSpinnerService) {
+  constructor(
+    private loadingService: LoadingSpinnerService,
+    private cdr: ChangeDetectorRef
+  ) {
     this.subscription = this.loadingService.loading$.subscribe((value: boolean) => {
-      this.loading = value;
+      setTimeout(() => {
+        this.loading = value;
+        this.cdr.markForCheck();
+      }, 0);
     });
   }
 

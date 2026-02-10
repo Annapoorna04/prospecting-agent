@@ -22,6 +22,7 @@ import { PaymentService } from '../../company/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { FreelancerInterviewService } from '../../superadmin/services/freelancer-interview.service';
 @Component({
   selector: 'hb-interviewer-profile',
   templateUrl: './interviewer-profile.component.html',
@@ -202,6 +203,9 @@ export class InterviewerProfileComponent implements OnInit {
     };
   selectedCountryName: string = '';
   originalLocationValue: any = null;
+  ebotScreeningStatus: 'completed' | 'pending' | 'scheduled' | 'failed' | null = null;
+  ebotScreeningMessage: string = '';
+
   constructor(private toastService: MessageService,
     private userService: UserService, private candidateService: CandidateService,
     private store: Store<IAppState>,
@@ -214,7 +218,8 @@ export class InterviewerProfileComponent implements OnInit {
     private router: Router,
     private loadingService: LoadingSpinnerService,
     private jobPostService: PostJobService,
-    private interviewerService: InterviewerService
+    private interviewerService: InterviewerService,
+    private freelancerInterviewService: FreelancerInterviewService
   ) {
   }
   checkExpiringSoon(idExpirationDate: any) {
@@ -227,6 +232,157 @@ export class InterviewerProfileComponent implements OnInit {
       isExpiringSoon,
       daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
     };
+  }
+
+  loadEbotScreeningStatus(freelancerUserId: number): void {
+    if (!freelancerUserId) {
+      this.ebotScreeningStatus = null;
+      this.ebotScreeningMessage = '';
+      return;
+    }
+
+    this.freelancerInterviewService.getInterviewsByFreelancerId(freelancerUserId).subscribe(
+      (response: any) => {
+        // Handle both direct array response and wrapped response
+        let interviews = [];
+        if (Array.isArray(response)) {
+          interviews = response;
+        } else if (response?.data && Array.isArray(response.data)) {
+          interviews = response.data;
+        } else if (response?.success && response?.data && Array.isArray(response.data)) {
+          interviews = response.data;
+        }
+
+        if (interviews.length === 0) {
+          // No interviews found
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Pending';
+          return;
+        }
+
+        // Filter for bot interviews (interviewType = 1)
+        const botInterviews = interviews.filter((interview: any) => 
+          interview.interviewType === 1 || interview.interviewType === 'BotInterview'
+        );
+
+        if (botInterviews.length === 0) {
+          // No bot interview scheduled
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Pending';
+          return;
+        }
+
+        // Sort by StartTime descending (most recent first) - matching API logic
+        botInterviews.sort((a: any, b: any) => {
+          const dateA = new Date(a.startTime || a.scheduledDate || 0).getTime();
+          const dateB = new Date(b.startTime || b.scheduledDate || 0).getTime();
+          return dateB - dateA;
+        });
+
+        // Get the latest bot interview (matching API: OrderByDescending StartTime, FirstOrDefault)
+        const latestBotInterview = botInterviews[0];
+        
+        // Handle enum values - convert to string if needed
+        // Enum can come as: "Completed", "completed", 3 (number), or "3" (string)
+        let status = '';
+        if (typeof latestBotInterview.status === 'number') {
+          // Handle enum number: 1=Scheduled, 2=InProgress, 3=Completed, 4=Cancelled, 5=Expired, 6=Failed
+          const statusMap: { [key: number]: string } = {
+            1: 'scheduled',
+            2: 'inprogress',
+            3: 'completed',
+            4: 'cancelled',
+            5: 'expired',
+            6: 'failed'
+          };
+          status = statusMap[latestBotInterview.status] || '';
+        } else {
+          status = (latestBotInterview.status?.toString() || latestBotInterview.status || '').toLowerCase().trim();
+        }
+
+        // IMPORTANT: Check for "completed" status FIRST, before checking for tokens
+        // This ensures failed interviews are detected even if token exists
+        if (status === 'completed') {
+          // Check if results exist and have PassedStatus
+          const results = latestBotInterview.results || [];
+          
+          if (Array.isArray(results) && results.length > 0) {
+            // Check if ANY result has Failed status (matching API logic)
+            const hasFailedResult = results.some((result: any) => {
+              const passedStatus = (result.passedStatus?.toString() || result.passedStatus || '').toLowerCase().trim();
+              return passedStatus === 'failed';
+            });
+            
+            const hasPassedResult = results.some((result: any) => {
+              const passedStatus = (result.passedStatus?.toString() || result.passedStatus || '').toLowerCase().trim();
+              return passedStatus === 'passed';
+            });
+
+            if (hasFailedResult) {
+              this.ebotScreeningStatus = 'failed';
+              this.ebotScreeningMessage = 'Ebot screening: Failed';
+            } else if (hasPassedResult) {
+              this.ebotScreeningStatus = 'completed';
+              this.ebotScreeningMessage = 'Ebot screening: Passed';
+            } else {
+              // Completed but no clear pass/fail status
+              this.ebotScreeningStatus = 'completed';
+              this.ebotScreeningMessage = 'Ebot screening: Completed';
+            }
+          } else {
+            // Completed but no results in response
+            this.ebotScreeningStatus = 'completed';
+            this.ebotScreeningMessage = 'Ebot screening: Completed';
+          }
+          return;
+        }
+
+        // Match API logic exactly:
+        // 1. If status is "scheduled"
+        if (status === 'scheduled') {
+          this.ebotScreeningStatus = 'scheduled';
+          this.ebotScreeningMessage = 'Ebot screening: Scheduled';
+          return;
+        }
+
+        // 2. If status is "inprogress"
+        if (status === 'inprogress') {
+          this.ebotScreeningStatus = 'scheduled';
+          this.ebotScreeningMessage = 'Ebot screening: In Progress';
+          return;
+        }
+
+        // 3. If status is "failed" (direct status)
+        if (status === 'failed') {
+          this.ebotScreeningStatus = 'failed';
+          this.ebotScreeningMessage = 'Ebot screening: Failed';
+          return;
+        }
+
+        // 4. If status is "cancelled"
+        if (status === 'cancelled') {
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Cancelled';
+          return;
+        }
+
+        // 5. If status is "expired"
+        if (status === 'expired') {
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Expired';
+          return;
+        }
+
+        // Default to pending
+        this.ebotScreeningStatus = 'pending';
+        this.ebotScreeningMessage = 'Ebot screening: Pending';
+      },
+      (error: any) => {
+        console.error('Error loading ebot screening status:', error);
+        this.ebotScreeningStatus = null;
+        this.ebotScreeningMessage = '';
+      }
+    );
   }
   openBasicUpdateModal() {
     this.ngOnInit();
@@ -246,14 +402,24 @@ export class InterviewerProfileComponent implements OnInit {
     this.route.queryParamMap.subscribe((e: any) => {
       this.transactionStatus = e.params.payment_status;
       this.paymentId = e.params.paymentid;
-      if (this.transactionStatus == 'success') {
-        let userDetailObject = { ...this.loginData }
+      const userID = this.loginData?.user?.userID;
+      if (userID) {
+        this.candidateService.retrieveIDVerificationStatus({ userID }).subscribe({
+          next: (res: any) => {
+          },
+          error: (err: any) => {
+            console.error('Failed to retrieve verification status');
+          }
+        });
+      }
+      if (this.transactionStatus === 'success') {
+        let userDetailObject = { ...this.loginData };
         userDetailObject.isPaymentDoneForIDVerification = true;
-        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject));
         this.loginData = userDetailObject;
-        this.handleSuccess()
-      } else if (this.transactionStatus == 'error') {
-        this.handleError()
+        this.handleSuccess();
+      } else if (this.transactionStatus === 'error') {
+        this.handleError();
       }
     })
     this.store.select(selectMasterData)?.subscribe(masterData => {
@@ -322,6 +488,8 @@ export class InterviewerProfileComponent implements OnInit {
           this.lastUpdatedDate = null;
         }
         this.interviewerDetails = interviewerDetails
+        // Load ebot screening status
+        this.loadEbotScreeningStatus(interviewerDetails.data.user.userID);
         this.user = this.interviewerDetails.data.user;
         this.userDetails = this.interviewerDetails.data.userDetails;
         this.userSkills = this.interviewerDetails.data.userSkills;
@@ -1901,17 +2069,18 @@ export class InterviewerProfileComponent implements OnInit {
     this.spinnerService.showLoading();
     this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
       next: (data: any) => {
-        if (data.data) {
-          this.spinnerService.hideLoading();
+        if (!data.data) {
+          this.router.navigate(['/id-verification']);
           this.checkPayment();
         } else {
           this.spinnerService.hideLoading();
-          let userDetailObject = { ...this.loginData, isKYC: false }
-          localStorage.setItem('loginData', JSON.stringify(userDetailObject))
-          this.loginData = userDetailObject
-          this.router.navigate([ '/user-idverification' ])
+          let userDetailObject = { ...this.loginData, isKYC: false };
+          localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+          this.loginData = userDetailObject;
+          this.router.navigate(['/user-idverification']);
         }
-      }, error: (err: Error) => {
+      },
+      error: (err: Error) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'error',
@@ -1919,7 +2088,7 @@ export class InterviewerProfileComponent implements OnInit {
           detail: this.userService.getErrorMassage()
         });
       }
-    })
+    });
   }
   goToPayment() {
     this.spinnerService.showLoading();
@@ -1946,13 +2115,14 @@ export class InterviewerProfileComponent implements OnInit {
     })
   }
   checkPayment() {
-    this.commonService.getPaymentStatus(this.loginData.userID).subscribe({
+    this.commonService.getPaymentStatus(this.loginData.user.userID).subscribe({
       next: (data: any) => {
         this.spinnerService.hideLoading();
         if (!data.data.allowForIDVerification) {
           this.confirmationService.confirm({
-            message: 'Are you sure you want to verify?',
+            message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration.<br><br>To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
             header: 'ID Verification',
+            icon: 'pi pi-info-circle',
             accept: () => {
               this.goToPayment()
             },
@@ -1986,6 +2156,16 @@ export class InterviewerProfileComponent implements OnInit {
     this.paymentService.sucessIdVerificationPayment(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
+          this.user.isIDVerified = true;
+          let userDetailObject = {
+            ...this.loginData,
+            user: {
+              ...this.loginData.user,
+              isIDVerified: true
+            }
+          };
+          localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+          this.loginData = userDetailObject;
           setTimeout(() => {
             this.toastService.add({
               severity: 'success',
@@ -2014,12 +2194,62 @@ export class InterviewerProfileComponent implements OnInit {
     });
   }
   getPlaidURL() {
+    const origin = window.location.origin;
+    const redirectUrl = this.loginData?.user?.role === 'Interviewer'
+      ? `${origin}/interviewer/view-profile`
+      : `${origin}/jobseeker/view-profile`;
+    
+    const userProfileID = this.loginData?.userDetail?.userProfileID || 
+                         this.loginData?.user?.userProfileID || 
+                         this.loginData?.userProfileID;
+    
+    this.commonService.checkKYCVerification(userProfileID).subscribe({
+      next: (kycData: any) => {
+        let selfieImage = '';
+        let documentImage = '';
+        
+        if (kycData?.data?.kycDetails?.photo) {
+          const photoPath = kycData.data.kycDetails.photo;
+          
+          this.commonService.getFiles(photoPath).subscribe({
+            next: (blob: Blob) => {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const base64String = reader.result as string;
+                const base64Data = base64String.includes(',') ? base64String.split(',')[1] : base64String;
+                
+                selfieImage = base64Data;
+                documentImage = base64Data;
+                
+                this.callPlaidVerificationLink(selfieImage, documentImage, redirectUrl);
+              };
+              reader.onerror = () => {
+                this.callPlaidVerificationLink('', '', redirectUrl);
+              };
+              reader.readAsDataURL(blob);
+            },
+            error: () => {
+              this.callPlaidVerificationLink('', '', redirectUrl);
+            }
+          });
+        } else {
+          this.callPlaidVerificationLink('', '', redirectUrl);
+        }
+      },
+      error: () => {
+        this.callPlaidVerificationLink('', '', redirectUrl);
+      }
+    });
+  }
+
+  private callPlaidVerificationLink(selfieImage: string, documentImage: string, redirectUrl: string) {
     let payload = {
       userID: this.loginData?.user?.userID,
-      selfieImage: '',
-      documentImage: '',
+      selfieImage: selfieImage,
+      documentImage: documentImage,
       createdBy: this.loginData?.user.email,
       userReferences: '',
+      redirect_url: redirectUrl
     };
     this.commonService.getPlaidVerificationLink(payload).subscribe({
       next: (response: any) => {
@@ -2033,7 +2263,7 @@ export class InterviewerProfileComponent implements OnInit {
         let userDetailObject = { ...this.loginData }
         localStorage.setItem('loginData', JSON.stringify(userDetailObject))
         this.loginData = userDetailObject
-        window.open(response.data.shareable_url, '_blank');
+        window.location.href = response.data.shareable_url
         this.spinnerService.hideLoading()
       }, error: (err: any) => {
         let error: any = sessionStorage.getItem('errorMassage')
@@ -2120,12 +2350,55 @@ export class InterviewerProfileComponent implements OnInit {
     }
   }
   deleteProfilePhoto() {
-    this.userImageUrl = this.images.dummy;
-    this.validImage = false;
-    this.userProfile = { userProfile: '', userProfileFileType: '' };
-    this.imageData = null;
-    this.updateBasicDetails();
-    this.closeProfilePhotoModal();
+    this.confirmationService.confirm({
+      message: 'Remove profile photo?',
+      header: 'Remove Photo',
+      accept: () => {
+        const userId = this.loginData?.user?.userID || this.loginData?.userID;
+        if (!userId) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'User not found. Please login again.',
+            life: 2500
+          });
+          return;
+        }
+        this.userService.deleteProfilePhoto(userId).subscribe({
+          next: () => {
+            this.userImageUrl = this.images.dummy;
+            this.validImage = false;
+            this.userProfile = { userProfile: '', userProfileFileType: '' };
+            this.imageData = null;
+            const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+            if (loginData?.user) {
+              loginData.user.profilePhoto = null;
+              localStorage.setItem('loginData', JSON.stringify(loginData));
+            }
+            if (this.headerCompnent) {
+              this.headerCompnent.setUserImage();
+            }
+            this.closeProfilePhotoModal();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Profile photo removed',
+              detail: 'Your profile photo has been removed.',
+              life: 2500
+            });
+            this.ngOnInit();
+          },
+          error: (err: any) => {
+            const is404 = err?.status === 404;
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Could not remove photo',
+              detail: is404 ? 'User not found or could not remove photo.' : (err?.error?.message || 'Could not remove profile photo. Please try again.'),
+              life: 2500
+            });
+          }
+        });
+      }
+    });
   }
   onCertificateSubmitted(certificateData: any): void {
     this.spinnerService.showLoading();
@@ -2389,16 +2662,39 @@ export class InterviewerProfileComponent implements OnInit {
       message: 'Are you sure you want to delete this resume?',
       header: 'Delete Resume',
       accept: () => {
-        this.isUploading = false;
-        this.pdfUrl = null;
-        this.resumeFileName = '';
-        this.resumeFileSize = null;
-        this.lastUpdatedDate = null;
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Resume Deleted',
-          detail: 'Resume has been deleted successfully.',
-          life: 2500
+        const userId = this.loginData?.user?.userID || this.loginData?.userID;
+        if (!userId) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Delete Failed',
+            detail: 'User ID not found. Please login again.',
+            life: 2500
+          });
+          return;
+        }
+        this.interviewerService.deleteFreelancerResume(userId).subscribe({
+          next: () => {
+            this.isUploading = false;
+            this.pdfUrl = null;
+            this.resumeFileName = '';
+            this.resumeFileSize = null;
+            this.lastUpdatedDate = null;
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Resume Deleted',
+              detail: 'Resume has been deleted successfully.',
+              life: 2500
+            });
+            this.ngOnInit();
+          },
+          error: (err: any) => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Delete Failed',
+              detail: err.error?.message || 'Failed to delete resume. Please try again.',
+              life: 2500
+            });
+          }
         });
       }
     });

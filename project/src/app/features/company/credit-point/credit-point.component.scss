@@ -476,6 +476,18 @@
 }
 
 .table-container {
+  min-height: 240px;
+
+  .no-data-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #444;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
   .table-title {
     font-size: 18px;
     font-weight: 600;
@@ -1293,6 +1305,7 @@
 
     .plans-container {
       display: flex;
+      flex-direction: row;
       gap: 24px;
       
     }
@@ -1319,6 +1332,20 @@
       justify-content: space-between;
       flex-wrap: nowrap;
       align-items: stretch;
+      
+      &.current-plan-row {
+        .plan-card {
+          flex: 1;
+          max-width: 100%;
+        }
+      }
+      
+      &.other-plans-row {
+        .plan-card {
+          flex: 1;
+          min-width: 0;
+        }
+      }
 
                       .plan-card {
           background: #FFFFFF;

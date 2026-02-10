@@ -1,7 +1,7 @@
 <div class="page-container" style="overflow: unset;" *ngIf="jobPostData; else loading">
   <div [class]="user === 'company' ? 'page-content' : ''">
     <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
-    <div class="container-fluid" style="padding: 0 2rem;">
+    <div class="container-fluid" style="padding: 0 1rem;">
       <div class="job-header-row">
         <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="onBack()" />
         <div class="job-title-flex">
@@ -22,7 +22,7 @@
                 <div class="job-summary-heading">Job Summary</div>
                 <div class="job-summary-content">
                   <div class="job-summary-rectangles">
-                    <div class="summary-rectangle">
+                    <div class="summary-rectangle" *ngIf="jobPostData?.status?.toUpperCase() !== 'DRAFTED'">
                       <div class="summary-text">
                         <div class="summary-number">
                           {{ totalCandidatesApplied }}
@@ -49,7 +49,7 @@
                         <img src="assets/images-v2/Group2.svg" alt="Shortlisted" />
                       </div>
                     </div>
-                    <div class="summary-rectangle">
+                    <div class="summary-rectangle" *ngIf="jobPostData?.status?.toUpperCase() !== 'DRAFTED'">
                       <div class="summary-text">
                         <div class="summary-number">
                           {{ interviewScheduledCount }}
@@ -108,8 +108,8 @@
                     </div>
                   </div>
 
-                  <!-- Right Side Rectangles (25% width) -->
-                  <div class="right-side-rectangles">
+                  <!-- Right Side Rectangles (25% width) - hide for draft jobs -->
+                  <div class="right-side-rectangles" *ngIf="jobPostData?.status?.toUpperCase() !== 'DRAFTED'">
                     <div class="right-rectangle">
                       <div class="left-section">
                         <div class="rectangle-icon">
@@ -156,7 +156,7 @@
                 </div>
               </div>
 
-              <div #editJobsSection>
+              <div #editJobsSection *ngIf="activeTabIndex === 0">
                 <hb-edit-jobs (ngAfterViewInit)="onEditJobsComponentInit()"></hb-edit-jobs>
               </div>
 
@@ -369,7 +369,7 @@
             </ng-container>
           </p-tabPanel>
 
-          <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+          <p-tabPanel *ngIf="(checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)) && (jobPostData?.status?.toUpperCase() !== 'DRAFTED')"
             header="Jobseekers Applied">
             <div *ngIf="activeTabIndex == 1">
               <div *ngIf="isTabRefreshing" class="d-flex justify-content-center align-items-center" style="height: 200px;">
@@ -380,7 +380,7 @@
                 [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
             </div>
           </p-tabPanel>
-          <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+          <p-tabPanel *ngIf="(checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)) && (jobPostData?.status?.toUpperCase() !== 'DRAFTED')"
             header="Scheduled Interviews">
             <div *ngIf="isTabRefreshing" class="d-flex justify-content-center align-items-center" style="height: 200px;">
               <hb-spinner></hb-spinner>

@@ -1311,6 +1311,11 @@ export class CompanyService {
     return this.http.get(url);
   }
 
+  reschedulecodinginterview(interviewID: number) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/reschedulecodinginterview?interviewID=${interviewID}`;
+    return this.http.get(url);
+  }
+
   botManualSchedule(interviewData: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/schedulebotinterview`;
     return this.http.post(url, interviewData);
@@ -1462,6 +1467,23 @@ export class CompanyService {
     return this.http.get<{ success: boolean; statusCode: number; data: IClientConfiguration[]; message: string }>(url);
   }
 
+  // Public branding endpoints (aggregator API)
+  getBrandingByCompanyCode(companyCode: string) {
+    const url = `${environment.apiUrl}/Company/getbranding?companyCode=${encodeURIComponent(companyCode)}`;
+    return this.http.get<any>(url);
+  }
+
+  getBrandingByCompanyId(companyId: number) {
+    const url = `${environment.apiUrl}/Company/getbranding?companyID=${companyId}`;
+    return this.http.get<any>(url);
+  }
+
+  updateBranding(companyID: number, themePrimaryColor: string, themeSecondaryColor: string) {
+    const url = `${environment.apiUrl}/Company/updatebranding`;
+    const body = { companyID, themePrimaryColor, themeSecondaryColor };
+    return this.http.post<any>(url, body);
+  }
+
   sendJobBoardShareEmail(companyID: number,toEmail: string,jobBoardUrl: string,companyName?: string,invitedByName?: string) {
     const url = `${environment.apiUrl}/Company/sendjobboardshareemail`;
     const body = { companyID, toEmail, jobBoardUrl, companyName, invitedByName };
@@ -1476,6 +1498,29 @@ export class CompanyService {
 
   sendRecordingShareEmail(payload: any): Observable<any> {
     return this.http.post(`${environment.aggBaseUrl}/company/sendrecordingshareemail`, payload);
+  }
+
+  // Get shareable link for interview timeline PDF
+  getInterviewTimelineShareLink(interviewId: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/company/getInterviewTimelineShareLink?interviewId=${interviewId}`;
+    return this.http.get<any>(url);
+  }
+
+  // Send interview timeline PDF link via email
+  sendInterviewTimelineShareEmail(payload: {
+    companyID: number;
+    toEmail: string;
+    timelineUrl: string;
+    interviewId: number;
+    candidateName: string;
+    jobTitle: string;
+    companyName: string;
+    invitedByName: string;
+    pdfAttachment: string;
+    pdfFileName: string;
+  }): Observable<any> {
+    const url = `${environment.aggBaseUrl}/company/sendInterviewTimelineShareEmail`;
+    return this.http.post<any>(url, payload);
   }
 
   // Coding Test API Methods
@@ -1498,11 +1543,11 @@ export class CompanyService {
   evaluatecodingquestions(payload: any): Observable<any> {
     const url = `${environment.aggBaseUrl}/Common/evaluatecodingquestions`;
     const body = {
-      userCode: payload.userCode,
+      userCode: typeof payload.userCode === 'string' ? payload.userCode : String(payload.userCode ?? ''),
       programmingLanguage: payload.programmingLanguage,
       testCases: payload.testCases || [],
-      description: payload.description || '',
-      expectedOutput: payload.expectedOutput || ''
+      description: typeof payload.description === 'string' ? payload.description : String(payload.description ?? ''),
+      expectedOutput: typeof payload.expectedOutput === 'string' ? payload.expectedOutput : String(payload.expectedOutput ?? '')
     };
     return this.http.post<any>(url, body);
   }
@@ -1526,6 +1571,11 @@ export class CompanyService {
       ? `${environment.aggBaseUrl}/ScheduleInterview/getcodingtestresults`
       : `${environment.aggBaseUrl}/CodingTest/getcodingtestresults`;
     const url = `${baseUrl}?interviewScheduleID=${interviewScheduleID}`;
+    return this.http.get<any>(url);
+  }
+
+  getJobMatch(userID: number, jobPostID: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getjobmatch?userID=${userID}&jobPostID=${jobPostID}`;
     return this.http.get<any>(url);
   }
 

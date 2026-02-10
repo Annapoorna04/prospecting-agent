@@ -37,6 +37,7 @@
 
 .topbar-dropdown {
   min-width: 270px;
+  max-width: 90vw;
   padding: 0;
 }
 
@@ -46,6 +47,51 @@
 
 .topbar-dropdown a {
   color: var(--gray);
+}
+
+// Global Navbar Styles (Moved from bottom)
+.navbar {
+  z-index: 999;
+  padding: 5px 18px;
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #E9E9E9;
+}
+
+.navbar-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.main-nav-wrapper {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  width: 100%;
+  align-items: center;
+}
+
+.navbar-collapse {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar-nav-centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 0;
+}
+
+.nav-right-section {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-left: auto;
 }
 
 .topnavbar {
@@ -237,6 +283,12 @@
 
     .material-symbols-outlined {
       font-size: 20px;
+    }
+
+    img {
+      width: 20px;
+      height: 20px;
+      filter: brightness(0);
     }
   }
 }
@@ -728,6 +780,134 @@ hr {
   font-family: Poppins !important;
   font-size: 14px !important;
   font-weight: 400 !important;
+  position: relative;
+}
+
+// Super Admin Dropdown Styles
+.dropdown-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-toggle {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+
+  // Hide any default dropdown caret/icons from Bootstrap
+  &::after {
+    display: none !important;
+  }
+
+  i {
+    font-size: 12px;
+    transition: transform 0.3s ease;
+    margin-left: 4px;
+    
+    &.rotate {
+      transform: rotate(180deg);
+    }
+  }
+
+  &.active-dropdown {
+    color: #22BD52 !important;
+  }
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border: 1px solid #E9E9E9;
+  border-radius: 8px;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+  z-index: 1000;
+  margin-top: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  padding: 8px 0;
+  pointer-events: none;
+
+  &.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .dropdown-item {
+    display: block;
+    padding: 10px 16px;
+    color: #333;
+    text-decoration: none;
+    font-family: Poppins, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    transition: background-color 0.2s ease;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: #f5f5f5;
+      color: #22BD52;
+    }
+
+    &.active {
+      background-color: #EBF9FF;
+      color: #22BD52;
+      font-weight: 500;
+    }
+  }
+}
+
+.nav-link-disabled {
+  cursor: default;
+  color: #333 !important;
+  opacity: 0.7;
+  
+  &:hover {
+    color: #333 !important;
+  }
+}
+
+// Responsive dropdown styles
+@media screen and (max-width: 1230px) {
+  .dropdown-menu {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    box-shadow: none;
+    border: none;
+    border-top: 1px solid #E9E9E9;
+    margin-top: 0;
+    padding: 0;
+    display: none;
+
+    &.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 12px 20px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+  }
+
+  .dropdown-wrapper {
+    width: 100%;
+  }
+
+  .dropdown-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 
@@ -760,11 +940,14 @@ tr:last-child {
 @media screen and (max-width: 1230px) {
   .logo {
     width: 235px;
+    max-width: 100%;
+    height: auto;
   }
 
   .main-nav-wrapper {
     display: flex;
     flex-direction: column;
+    align-items: stretch; // Ensure children take full width (fixing centered hamburger)
   }
 
   .container-fluid,
@@ -774,8 +957,16 @@ tr:last-child {
 
   .nav-label-section {
     display: flex;
-    justify-content: center !important;
+    justify-content: flex-start !important;
     flex: 1;
+  }
+
+  // Override centered class for mobile
+  .navbar-nav-centered {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    width: 100%;
+    margin: 0 !important;
   }
 
   .credit-balance {
@@ -789,23 +980,27 @@ tr:last-child {
     order: 3;
     width: 100%;
     margin-top: 10px;
+    align-items: flex-start !important;
   }
 
   .navbar-nav {
     flex-direction: column !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     gap: 10px !important;
   }
 
   .nav-item {
     width: 100%;
-    text-align: center;
+    text-align: left;
+    padding-left: 20px;
   }
 
   .navbar-wrapper {
     display: flex;
     gap: 10px;
     align-items: center;
+    width: 100%; // Ensure it takes full width for left alignment of hamburger
+    justify-content: flex-start; // Explicitly start from left
   }
 }
 
@@ -873,20 +1068,28 @@ tr:last-child {
 }
 
 .company-logo-circle {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .company-initials-avatar {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
 }
 
@@ -1552,50 +1755,7 @@ ul {
   }
 }
 
-// Styles moved from inline styles
-.navbar {
-  z-index: 999;
-  padding: 5px 18px;
-  background-color: #ffffff !important;
-  border-bottom: 1px solid #E9E9E9;
-}
 
-.navbar-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.main-nav-wrapper {
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  width: 100%;
-  align-items: center;
-}
-
-.navbar-collapse {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.navbar-nav-centered {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 15px;
-  margin: 0;
-}
-
-.nav-right-section {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  margin-left: auto;
-}
 
 .navbar-nav-right {
   display: flex;

@@ -14,20 +14,30 @@ export class TopRecruiterComponent implements OnInit, OnChanges {
   @Output() onStartLoading = new EventEmitter<void>();
   @Output() onFinishLoading = new EventEmitter<void>();
   recruiters: ITopRecruiterItem[] = [];
+  private isLoadingData = false; // Guard to prevent duplicate calls
+  private isInitialLoad = true;
 
   constructor(private companyService: CompanyService, private userService: UserService) {}
 
   ngOnInit(): void {
     this.loadTopRecruiters();
+    this.isInitialLoad = false;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['dateFilterParams'] || changes['selectedUser']) {
+    // Only reload if inputs changed and not on initial load
+    if ((changes['dateFilterParams'] || changes['selectedUser']) && !this.isInitialLoad && !this.isLoadingData) {
       this.loadTopRecruiters();
     }
   }
 
   loadTopRecruiters(): void {
+    // Prevent duplicate calls
+    if (this.isLoadingData) {
+      return;
+    }
+    
+    this.isLoadingData = true;
     this.onStartLoading.emit();
     const loginData: any = this.userService.getLoginData();
     const companyID = loginData?.companyID;
@@ -47,14 +57,17 @@ export class TopRecruiterComponent implements OnInit, OnChanges {
           if (res?.success && res?.data) {
             this.recruiters = res.data;
           }
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         },
         error: (err) => {
           // Optionally handle error
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         }
       });
     } else {
+      this.isLoadingData = false;
       this.onFinishLoading.emit();
     }
   }

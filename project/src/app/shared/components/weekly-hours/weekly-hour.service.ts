@@ -364,9 +364,9 @@ export class AvailabilityService {
             return 0;
         }
     }
-    convertToUtc(data: any) {
+    convertToUtc(data: any, utcOffset?: string) {
         try {
-            let temp = this.convertToTargetTimeZoneInterviews(data)
+            let temp = this.convertToTargetTimeZoneInterviews(data, utcOffset)
 
             return { time: temp?.time, date: temp?.date }
         } catch (e) {
@@ -1370,7 +1370,7 @@ export class AvailabilityService {
     }
 
 
-    convertToTargetTimeZoneInterviews(datetimeObject: any) {
+    convertToTargetTimeZoneInterviews(datetimeObject: any, utcOffset?: string) {
         if (!datetimeObject || !datetimeObject.date || !datetimeObject.time || typeof datetimeObject.date !== 'string' || typeof datetimeObject.time !== 'string') {
             return null; // Input validation: ensure date and time are present and of correct type
         }
@@ -1396,15 +1396,39 @@ export class AvailabilityService {
             millisecond: timeUTC.millisecond
         });
 
-        // Get the current local timezone
-        const localTimeZone = DateTime.local().zoneName;
+       
+        let combinedDateTimeLocal: DateTime;
+        if (utcOffset && utcOffset !== '+00:00' && utcOffset !== '') {
+         
+            const offsetMatch = utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+            if (offsetMatch) {
+               
+                const offsetString = `UTC${utcOffset}`;
+                combinedDateTimeLocal = combinedDateTimeUTC.setZone(offsetString);
+            } else {
 
-        // Convert combinedDateTimeUTC to local timezone
-        const combinedDateTimeLocal = combinedDateTimeUTC.setZone(localTimeZone);
+                combinedDateTimeLocal = combinedDateTimeUTC.setZone(DateTime.local().zoneName);
+            }
+        } else {
+            
+            combinedDateTimeLocal = combinedDateTimeUTC.setZone(DateTime.local().zoneName);
+        }
 
         // Format the resulting date and time
         const formattedDateTime = combinedDateTimeLocal.toFormat("yyyy-MM-dd'T'HH:mm:ssZZZ");
-        const formattedTime = timeUTC.setZone(localTimeZone).toFormat('HH:mm');
+
+        let formattedTime: string;
+        if (utcOffset && utcOffset !== '+00:00' && utcOffset !== '') {
+            const offsetMatch = utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+            if (offsetMatch) {
+                const offsetString = `UTC${utcOffset}`;
+                formattedTime = timeUTC.setZone(offsetString).toFormat('HH:mm');
+            } else {
+                formattedTime = timeUTC.setZone(DateTime.local().zoneName).toFormat('HH:mm');
+            }
+        } else {
+            formattedTime = timeUTC.setZone(DateTime.local().zoneName).toFormat('HH:mm');
+        }
 
         return {
             date: this.convertToDateISOString(formattedDateTime).split('T')[0],

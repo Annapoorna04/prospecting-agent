@@ -29,7 +29,7 @@ export class InviteFreelancersComponent {
     }),
     lastName: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required]
+      validators: [Validators.required, Validators.minLength(3)]
     }),
     companyRoleIDs: new FormControl<Array<number>>([]),
     userType: new FormControl<string | null>(null, {

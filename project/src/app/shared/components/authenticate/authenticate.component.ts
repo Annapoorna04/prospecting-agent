@@ -29,7 +29,7 @@ export class AuthenticateComponent implements AfterViewInit {
   constructor(private route: ActivatedRoute,
     private commonService: CommonService,
     private store: Store<IAppState>,
-    private router: Router,  
+    private router: Router,
     private renderer2: Renderer2,
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -65,10 +65,19 @@ export class AuthenticateComponent implements AfterViewInit {
     this.switchTab();
   }
 
+  private getDashboardUrlForSession(session: string | null): string {
+    if (!session) return '/home';
+    if (session === pageTypeConstants.candidate) return '/jobseeker/candidate-dashboard';
+    return `/${session}/dashboard`;
+  }
+
   ngAfterViewInit() {
     this.currentUser$.subscribe(userData => {
-      if (userData !== null) {
-        this.router.navigateByUrl(`/${this.currentSession}/dashboard`);
+      // Only redirect if user is actually logged in (has token), not just rehydrated state
+      const hasAuthToken = isPlatformBrowser(this.platformId) && !!sessionStorage.getItem('auth-token');
+      if (userData !== null && hasAuthToken) {
+        const url = this.getDashboardUrlForSession(this.currentSession);
+        this.router.navigateByUrl(url);
       }
     })
   }
@@ -79,14 +88,14 @@ export class AuthenticateComponent implements AfterViewInit {
 
   changeTab(event: any) {
     event.index === 0 ? this.router.navigate(['login', this.pageType]) : this.router.navigate(['signup', this.pageType]);
-    
+
   }
   images = {
     compbg: `/assets/app-images/compnay-log-bg.png`,
     jobseeker: `/assets/app-images/jobseeker.png`,
     interviewer: `/assets/app-images/interviewer-icon.svg`,
     interviewerimg: `/assets/app-images/interviewer-image.png`,
-  }  
+  }
 
   removeScriptFromIndex() {
     if (this.script && this.script.parentNode) {

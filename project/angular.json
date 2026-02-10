@@ -40,7 +40,7 @@
               "@mediapipe/face_mesh",
               "@mediapipe/control_utils",
               "@mediapipe/drawing_utils"
-           ],
+            ],
             "polyfills": [
               "zone.js"
             ],
@@ -50,12 +50,36 @@
               "src/favicon.ico",
               "src/assets",
               "src/web.config",
-              { "glob": "**/*", "input": "node_modules/ng2-pdfjs-viewer/pdfjs", "output": "/assets/pdfjs" },
-              { "glob": "**/*", "input": "node_modules/monaco-editor", "output": "/assets/monaco/" },
-              { "glob": "**/*", "input": "node_modules/@mediapipe/face_mesh", "output": "/assets/mediapipe/face_mesh" },
-              { "glob": "**/*", "input": "node_modules/@mediapipe/camera_utils", "output": "/assets/mediapipe/camera_utils" },
-              { "glob": "**/*", "input": "node_modules/@mediapipe/control_utils", "output": "/assets/mediapipe/control_utils" },
-              { "glob": "**/*", "input": "node_modules/@mediapipe/drawing_utils", "output": "/assets/mediapipe/drawing_utils" },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ng2-pdfjs-viewer/pdfjs",
+                "output": "/assets/pdfjs"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/monaco-editor",
+                "output": "/assets/monaco/"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@mediapipe/face_mesh",
+                "output": "/assets/mediapipe/face_mesh"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@mediapipe/camera_utils",
+                "output": "/assets/mediapipe/camera_utils"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@mediapipe/control_utils",
+                "output": "/assets/mediapipe/control_utils"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@mediapipe/drawing_utils",
+                "output": "/assets/mediapipe/drawing_utils"
+              },
               "src/firebase-messaging-sw.js"
             ],
             "styles": [
@@ -70,7 +94,8 @@
               "src/styles.scss"
             ],
             "scripts": [
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
+              "node_modules/mammoth/mammoth.browser.min.js"
             ],
             "server": "src/main.server.ts",
             "prerender": {
@@ -97,8 +122,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "4mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "8mb",
+                  "maximumError": "10mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -117,8 +142,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "8mb",
-                  "maximumError": "9mb"
+                  "maximumWarning": "10mb",
+                  "maximumError": "12mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -146,8 +171,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "8mb",
-                  "maximumError": "9mb"
+                  "maximumWarning": "10mb",
+                  "maximumError": "12mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -174,8 +199,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "8mb",
-                  "maximumError": "9mb"
+                  "maximumWarning": "10mb",
+                  "maximumError": "12mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -207,8 +232,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "8mb",
-                  "maximumError": "9mb"
+                  "maximumWarning": "10mb",
+                  "maximumError": "12mb"
                 },
                 {
                   "type": "anyComponentStyle",

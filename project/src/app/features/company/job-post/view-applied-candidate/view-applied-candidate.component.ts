@@ -93,6 +93,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   candidateFormGroup: any
   professionalDetailsFormGroup: any
   keySkillsFormGroup: any
+  workPermitFormArray!: FormArray;
+  showWorkPermitAddError = false;
+  workPermitTypes: any[] = [
+    { name: 'Work Permit', value: 'Work Permit' },
+    { name: 'Permanent Residency', value: 'Permanent Residency' },
+  ];
   isFresher: boolean = false;
   selectedCountry: any
   isVerified: string = ''
@@ -234,6 +240,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   verifiedPhoneNumber: string = '';
   verifiedCountryDetail: any = null;
   rescheduleBotPopup: boolean = false;
+  rescheduleCodingTestPopup: boolean = false;
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
   locationFilterList: any = []
@@ -361,6 +368,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loginData = this.userService.getLoginData();
+      this.workPermitFormArray = this.fb.array([]);
       this.interviewForm = this.fb.group({
         date3: [ '' ],
         jobPostCode: [ this.jobData?.jobPostCode, Validators.required ],
@@ -641,7 +649,35 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   private checkForDuplicateEmailBeforeParsing() {
     this.startParsingAnimation();
     this.isFromResumeParse = true;
-    this.candidateService.parseResume(this.file).subscribe({
+    
+    // Extract job data for parseResume endpoint
+    const jobDescription = this.jobData?.description || '';
+    
+    // Extract required skills as comma-separated string
+    let requiredSkills = '';
+    if (this.jobData?.jobPostSkills && Array.isArray(this.jobData.jobPostSkills) && this.masterData?.skills) {
+      const skillNames = this.jobData.jobPostSkills.map((jobSkill: any) => {
+        const masterSkill = this.masterData.skills.find((s: any) => s.skillID === jobSkill.skillID);
+        return masterSkill?.skillName || jobSkill.skillName || '';
+      }).filter((name: string) => name.trim() !== '');
+      requiredSkills = skillNames.join(', ');
+    }
+    
+    // Extract job locations as comma-separated string
+    let jobLocation = '';
+    if (this.jobData?.jobPostLocations && Array.isArray(this.jobData.jobPostLocations) && this.masterData?.cities) {
+      const locationNames = this.jobData.jobPostLocations.map((jobLoc: any) => {
+        const masterCity = this.masterData.cities.find((c: any) => c.cityID === jobLoc.cityID);
+        return masterCity?.cityName || '';
+      }).filter((name: string) => name.trim() !== '');
+      jobLocation = locationNames.join(', ');
+    }
+    // If no locations found, send "remote"
+    if (!jobLocation || jobLocation.trim() === '') {
+      jobLocation = 'remote';
+    }
+    
+    this.candidateService.parseResume(this.file, jobDescription, requiredSkills, jobLocation).subscribe({
       next: (res: any) => {
         this.parserDetails = res;
         this.loginData.userDetail ||= {};
@@ -1365,6 +1401,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         skillsFA.push(this.createKeySkillFormArray());
       }
     }
+    if (this.workPermitFormArray) {
+      this.workPermitFormArray.clear();
+    }
+    this.showWorkPermitAddError = false;
     this.parserDetails = null;
     this.isParsing = false;
     this.visibleParsingSteps = [];
@@ -1527,7 +1567,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
       const countryID = this.candidateFormGroup?.value?.countryID;
-      const mobile = this.candidateFormGroup?.value?.mobile || '';
+      const mobileRaw = this.candidateFormGroup?.value?.mobile || '';
+      const mobileISDCode = (this.candidateFormGroup?.value?.mobileISDCode || '').toString().trim();
+      const mobile = mobileISDCode
+        ? `${mobileISDCode} ${mobileRaw}`.trim()
+        : mobileRaw;
       const firstName = this.candidateFormGroup?.value?.firstName || '';
       const lastName = this.candidateFormGroup?.value?.lastName || '';
       let finalCountryID = countryID;
@@ -1608,7 +1652,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-      if (!mobile || mobile.trim() === '') {
+      if (!mobileRaw || mobileRaw.trim() === '') {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
@@ -1618,6 +1662,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
+      // Prepare work permits
+      const workPermits = this.workPermitFormArray.controls.map((control: any) => {
+        const formValue = control.value;
+        if (formValue.workPermitType && formValue.countryID && formValue.expiryDate) {
+          return {
+            userWorkPermitID: formValue.userWorkPermitID || 0,
+            workPermitType: formValue.workPermitType,
+            countryID: formValue.countryID,
+            expiryDate: formValue.expiryDate,
+            description: formValue.description || ''
+          };
+        }
+        return null;
+      }).filter((wp: any) => wp !== null);
+
       const payload = {
         countryID: finalCountryID,
         mobile: mobile,
@@ -1638,6 +1697,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         maritalStatus: parsed?.maritalStatus || '',
         dateOfBirth: this.professionalDetailsFormGroup?.value?.dateOfBirth || null,
         userSkills: cleanedSkills,
+        userWorkPermits: workPermits,
+        matchAnalysis: this.parserDetails?.matchAnalysis ? JSON.stringify(this.parserDetails.matchAnalysis) : '',
         updateUser: this.updateUserFlag
       };
       this.cs.postCandidateInvitation2(payload).subscribe({
@@ -2807,6 +2868,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (this.jobPostCode) {
       queryParams.push(`jobCode=${this.jobPostCode}`);
     }
+    // Pass jobPostID from the API response (available as jobId or jobData.jobPostID)
+    const jobPostID = this.jobId || this.jobData?.jobPostID;
+    if (jobPostID) {
+      queryParams.push(`jobPostID=${jobPostID}`);
+    }
     const queryString = queryParams.join('&');
     this.router.navigateByUrl(`company/view-interview/${data.interviewScheduleID}?${queryString}`);
   }
@@ -2837,6 +2903,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     })
   }
   redirectToManualScheduler(data: any) {
+    if (this.jobData?.status?.toUpperCase() === 'CLOSED') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Cannot Schedule Interview',
+        detail: 'Interviews cannot be scheduled for closed jobs.',
+        life: 3000
+      });
+      return;
+    }
+
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
     const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
     if (titleToSend) {
@@ -3282,19 +3358,70 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     })
   }
+  reinitiateCodingTest(interviewID: number) {
+    this.loader.showLoading()
+    this.companySerice.reschedulecodinginterview(interviewID).subscribe({
+      next: (res: any) => {
+        this.loader.hideLoading();
+        this.rescheduleCodingTestPopup = true;
+      }, error: (err: Error) => {
+        this.loader.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          detail: error,
+          summary: 'Reinitiate Coding Test',
+        });
+      }
+    })
+  }
   onDateSelected(event: Date) {
     this.scheduledDateTime = event;
   }
   openConfirmationDialog(appliedListData: any) {
+    if (this.jobData?.status?.toUpperCase() === 'CLOSED') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Cannot Schedule Interview',
+        detail: 'Interviews cannot be scheduled for closed jobs.',
+        life: 3000
+      });
+      return;
+    }
+
     this.selectedApplicantData = appliedListData;
-    this.scheduledDateTime = null;
     this.currentMonth = new Date();
     this.dateTimeError = false;
     this.showConfirmationDialog = true;
     this.calendarView = 'date';
     this.generateAvailableTimes();
-    this.generateCalendar();
     this.initializeMonthYearData();
+    // Set default time based on current time (rounded down to current 30-minute interval)
+    this.selectedTime = this.getDefaultTime();
+    // Set default scheduledDateTime with today's date and default time
+    const now = new Date();
+    const [hours, minutes] = this.selectedTime.split(':');
+    this.scheduledDateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(hours), parseInt(minutes), 0, 0);
+    this.generateCalendar(); // Generate calendar to show selected date
+  }
+  getDefaultTime(): string {
+    const now = new Date();
+    let currentHour = now.getHours();
+    let currentMinute = now.getMinutes();
+    
+    // Round down to current 30-minute interval (00 or 30)
+    if (currentMinute >= 30) {
+      currentMinute = 30;
+    } else {
+      currentMinute = 0;
+    }
+    
+    // Handle overflow past midnight
+    if (currentHour >= 24) {
+      currentHour = 0;
+    }
+    
+    return `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
   }
   closeBotInterviewPopup() {
     this.showConfirmationDialog = false;
@@ -3561,6 +3688,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
   onRescheduleBotInterview() {
     this.rescheduleBotPopup = false;
+    this.fetchAllCandidate();
+  }
+  onRescheduleCodingTestInterview() {
+    this.rescheduleCodingTestPopup = false;
     this.fetchAllCandidate();
   }
   fetchAllInterviewers(event: any) {
@@ -3840,6 +3971,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.closeMenu();
   }
   onActionClick(mode: string, data: any) {
+    if (this.jobData?.status?.toUpperCase() === 'CLOSED') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Action Not Allowed',
+        detail: 'This action cannot be performed for closed jobs.',
+        life: 3000
+      });
+      return;
+    }
+
     this.manualScheduleData.userID = data.userID
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
@@ -3851,7 +3992,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.toastService.add({
             severity: 'error',
             summary: 'Maximum round reached',
-            detail: `Current round is equal to toal round`,
+            detail: `Current round is equal to total round`,
             life: 2500
           });
           return
@@ -4053,24 +4194,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const interviewTypeName = this.getInterviewTypeName(data?.interviewType);
     const isBot = interviewTypeName?.toLowerCase().includes('bot');
     const isCodingTest = interviewTypeName?.toLowerCase().includes('coding test');
+    const isJobClosed = this.jobData?.status?.toUpperCase() === 'CLOSED';
     const menuItems = [
       {
         label: 'Push to next round',
         command: () => {
           this.onActionClick('Push to next round', data);
         },
-        disabled: ![ 'rejected', 'notshortlisted' ].includes(data?.status?.toLowerCase()),
+        disabled: ![ 'rejected', 'notshortlisted' ].includes(data?.status?.toLowerCase()) || isJobClosed,
       },
       {
         label: 'Special Round',
         command: () => {
           this.onActionClick('Special Round', data);
         },
-        disabled: data?.status === 'SpecialInterviewScheduled',
+        disabled: data?.status === 'SpecialInterviewScheduled' || isJobClosed,
       },
     ];
-    const filteredItems = menuItems.filter(item => !item.disabled);
-    return filteredItems;
+    return menuItems;
   }
   getFirstSkills(appliedListData: any): string {
     if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
@@ -4651,5 +4792,63 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
     return null;
+  }
+
+  getMatchPercentageClass(percentage: number): string {
+    if (percentage > 60) {
+      return 'match-percentage-high';
+    } else if (percentage < 40) {
+      return 'match-percentage-low';
+    } else {
+      return 'match-percentage-medium';
+    }
+  }
+
+  // Work Permit Methods
+  createWorkPermitFormGroup(data?: any): FormGroup {
+    return this.fb.group({
+      workPermitType: [data?.workPermitType || '', []],
+      countryID: [data?.countryID || '', []],
+      expiryDate: [data?.expiryDate ? new Date(data.expiryDate) : null, []],
+      description: [data?.description || '', []],
+      userWorkPermitID: [data?.userWorkPermitID || 0]
+    });
+  }
+
+  addWorkPermit(): void {
+    if (!this.canAddWorkPermit()) {
+      this.showWorkPermitAddError = true;
+      return;
+    }
+    this.showWorkPermitAddError = false;
+    this.workPermitFormArray.push(this.createWorkPermitFormGroup());
+  }
+
+  removeWorkPermit(index: number): void {
+    if (this.workPermitFormArray && this.workPermitFormArray.length > 0 && index >= 0 && index < this.workPermitFormArray.length) {
+      this.workPermitFormArray.removeAt(index);
+    }
+  }
+
+  getWorkPermitFormGroup(index: number): FormGroup {
+    return this.workPermitFormArray.at(index) as FormGroup;
+  }
+
+  getWorkPermitControl(index: number, controlName: string): FormControl {
+    return this.getWorkPermitFormGroup(index).get(controlName) as FormControl;
+  }
+
+  canAddWorkPermit(): boolean {
+    if (!this.workPermitFormArray || this.workPermitFormArray.length === 0) {
+      return true;
+    }
+    const controls = this.workPermitFormArray.controls;
+    for (let i = 0; i < controls.length; i++) {
+      const formValue = (controls[i] as FormGroup).value;
+      if (!formValue.workPermitType || !formValue.countryID || !formValue.expiryDate) {
+        return false;
+      }
+    }
+    return true;
   }
 }

@@ -34,6 +34,12 @@ export class CreditPointComponent implements OnInit, OnDestroy {
   selectedSubscriptionType = 'monthly';
   subscriptionPlan: any[] = [];
   newSelectedTab: any = 0; // No default selection
+
+  /** Plans excluding the current user's plan; used to show/hide and render Other Plans section */
+  getOtherPlans(): any[] {
+    if (!this.subscriptionPlan?.length || this.loginData?.subscriptionID == null) return [];
+    return this.subscriptionPlan.filter((p: any) => p.subscriptionID !== this.loginData?.subscriptionID);
+  }
   hoveredCard: number | null = null;
   topupDropdown: any[] = [{
     label: 100,
@@ -876,7 +882,9 @@ export class CreditPointComponent implements OnInit, OnDestroy {
 
 
   calculatePageSize(dataLength: number): number {
-    if (dataLength <= 5) {
+    if (dataLength <= 0) {
+      return 10; // default page size, will result in 0 items sliced
+    } else if (dataLength <= 5) {
       return dataLength; // Show all data in 1 page
     } else if (dataLength <= 10) {
       return dataLength; // Show all data in 1 page
@@ -1060,10 +1068,10 @@ export class CreditPointComponent implements OnInit, OnDestroy {
     
     // Calculate pagination for both tables
     const calculatedPageSize = this.calculatePageSize(this.usageData.length);
-    this.usageTotalPages = Math.ceil(this.usageData.length / calculatedPageSize);
+    this.usageTotalPages = this.usageData.length === 0 ? 1 : Math.ceil(this.usageData.length / calculatedPageSize);
     
     const historyPageSize = this.calculatePageSize(this.historyData.length);
-    this.historyTotalPages = Math.ceil(this.historyData.length / historyPageSize);
+    this.historyTotalPages = this.historyData.length === 0 ? 1 : Math.ceil(this.historyData.length / historyPageSize);
     
     // Set initial data based on active tab
     this.updateTableData();
@@ -1071,19 +1079,31 @@ export class CreditPointComponent implements OnInit, OnDestroy {
 
   updateTableData() {
     if (this.activeTab === 'usage') {
-      const calculatedPageSize = this.calculatePageSize(this.usageData.length);
-      const startIndex = (this.usageCurrentPage - 1) * calculatedPageSize;
-      const endIndex = startIndex + calculatedPageSize;
-      this.plans = this.usageData.slice(startIndex, endIndex);
-      this.totalPages = this.usageTotalPages;
-      this.currentPage = this.usageCurrentPage;
+      if (this.usageData.length === 0) {
+        this.plans = [];
+        this.totalPages = 1;
+        this.currentPage = 1;
+      } else {
+        const calculatedPageSize = this.calculatePageSize(this.usageData.length);
+        const startIndex = (this.usageCurrentPage - 1) * calculatedPageSize;
+        const endIndex = startIndex + calculatedPageSize;
+        this.plans = this.usageData.slice(startIndex, endIndex);
+        this.totalPages = this.usageTotalPages;
+        this.currentPage = this.usageCurrentPage;
+      }
     } else {
-      const historyPageSize = this.calculatePageSize(this.historyData.length);
-      const startIndex = (this.historyCurrentPage - 1) * historyPageSize;
-      const endIndex = startIndex + historyPageSize;
-      this.plans = this.historyData.slice(startIndex, endIndex);
-      this.totalPages = this.historyTotalPages;
-      this.currentPage = this.historyCurrentPage;
+      if (this.historyData.length === 0) {
+        this.plans = [];
+        this.totalPages = 1;
+        this.currentPage = 1;
+      } else {
+        const historyPageSize = this.calculatePageSize(this.historyData.length);
+        const startIndex = (this.historyCurrentPage - 1) * historyPageSize;
+        const endIndex = startIndex + historyPageSize;
+        this.plans = this.historyData.slice(startIndex, endIndex);
+        this.totalPages = this.historyTotalPages;
+        this.currentPage = this.historyCurrentPage;
+      }
     }
   }
 

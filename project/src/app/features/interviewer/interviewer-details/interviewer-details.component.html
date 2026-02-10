@@ -153,7 +153,9 @@
         </div>
         <div class="form-group">
           <label class="form-label">Zip/Postal Code</label>
-          <input type="text" formControlName="postalCode" class="form-control" placeholder="Enter Zip/Postal Code" />
+          <input type="text" formControlName="postalCode" class="form-control" placeholder="Enter Zip/Postal Code"
+            [maxlength]="isCanada ? 10 : 6" (input)="limitDigits($event, isCanada ? 10 : 6)" hbFilterZipcode
+            [zipCodeValidator]="true" />
         </div>
       </div>
 
@@ -240,7 +242,9 @@
             <div class="experience-divider" *ngIf="i < EducationalQualificationFormGroups.length - 1"></div>
           </div>
           <div class="form-group full-width text-center mt-3">
-            <button type="button" class="btn btn-outline-success add-more-btn" (click)="addEducationalQualification()">+
+            <button type="button" class="btn btn-outline-success add-more-btn" 
+              (click)="addEducationalQualification()"
+              [disabled]="!canAddMoreEducation()">+
               Add More</button>
           </div>
         </div>
@@ -305,9 +309,28 @@
             <div class="form-group">
               <label>End Date</label>
               <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('endDate'))"
-                placeholder="End Date" [showIcon]="true"></hb-calendar-input>
+                placeholder="End Date" [showIcon]="true"
+                [disabled]="exp.get('isWorkingCurrently')?.value"></hb-calendar-input>
             </div>
           </div>
+          <div class="form-group full-width" *ngIf="i === 0" style="margin-top: 16px;">
+            <label class="checkbox-label-working">
+              <div class="custom-checkbox-small">
+                <input type="checkbox" formControlName="isWorkingCurrently"
+                  (change)="onExperienceWorkingToggled(i)" />
+                <div class="checkbox-custom-small">
+                  <img src="assets/images-v2/check.svg" alt="check" class="check-icon-small" />
+                </div>
+              </div>
+              I am currently working here
+            </label>
+          </div>
+          <small class="block text-danger" *ngIf="exp.get('employmentType')?.value && exp.errors?.['fullTimeSameDate']">
+            For Full Time employment, start date and end date cannot be the same.
+          </small>
+          <small class="block text-danger" *ngIf="exp.errors?.['duplicateFullTimeDates']">
+            Another Full Time experience already has the same start and end dates. Use different dates or remove the duplicate.
+          </small>
         </div>
 
         <div class="form-group full-width text-center mt-3">
@@ -343,14 +366,18 @@
             </hb-skill-dropdown>
           </div>
           <div class="col-md-3">
-            <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions" [selectedOption]="skill.years"
-              [searchable]="true" [placeholder]="'Years'" (selectionChange)="onYearsChange($event, i)">
-            </app-custom-dropdown>
+            <input type="number" class="exp-dropdown" min="0" max="99" maxlength="2" 
+              [value]="skill.years?.value ?? skill.years ?? ''"
+              style="flex:1; height:34px;" 
+              (input)="onSkillYearsInput($event, i); limitDigits($event, 2)" 
+              placeholder="Years" />
           </div>
           <div class="col-md-3">
-            <app-custom-dropdown class="exp-dropdown" [options]="monthOptions" [selectedOption]="skill.months"
-              [searchable]="true" [placeholder]="'Months'" (selectionChange)="onMonthsChange($event, i)">
-            </app-custom-dropdown>
+            <input type="number" class="exp-dropdown" min="0" max="11" maxlength="2" 
+              [value]="skill.months?.value ?? skill.months ?? ''"
+              style="flex:1; height:34px;" 
+              (input)="onSkillMonthsInput($event, i); limitDigits($event, 2)" 
+              placeholder="Months" />
           </div>
           <div class="col-md-2">
             <label class="primary-checkbox">

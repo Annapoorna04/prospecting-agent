@@ -18,6 +18,7 @@ import { MessageService } from 'primeng/api';
 import { CandidateService } from '../../candidate/candidate.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { FreelancerInterviewService } from '../../superadmin/services/freelancer-interview.service';
 
 @Component({
   selector: 'hb-interviewer-dashboard',
@@ -90,6 +91,9 @@ export class InterviewerDashboardComponent implements OnInit {
   }
 
   availableBalance: number = 0;
+  ebotScreeningStatus: 'completed' | 'pending' | 'scheduled' | 'failed' | null = null;
+  ebotScreeningMessage: string = '';
+  ebotInterviewToken: string | null = null;
 
   constructor(
     private router: Router,
@@ -101,7 +105,8 @@ export class InterviewerDashboardComponent implements OnInit {
     private interviewerService: InterviewerService,
     private cdr: ChangeDetectorRef,
     private commonService: CommonService,
-    private availabilityService: AvailabilityService
+    private availabilityService: AvailabilityService,
+    private freelancerInterviewService: FreelancerInterviewService
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.loginData = this.userServuce.getLoginData()
@@ -121,18 +126,20 @@ export class InterviewerDashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.userID = this.loginData?.userID || 0;
+    this.userID = this.loginData?.user?.userID || this.loginData?.userID || 0;
 
     this.currentUser$.subscribe(user => {
       if (user) {
         this.selectedUser = user;
         this.userID = user.userID || 0;
+        this.loadEbotScreeningStatus(this.userID);
       }
     });
 
     if (this.userID) {
       this.getDashboardData();
       this.getAvailableBalance();
+      this.loadEbotScreeningStatus(this.userID);
       this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
         this.candidateAvailability = res;
         this.loadingService.hideLoading();
@@ -628,6 +635,199 @@ export class InterviewerDashboardComponent implements OnInit {
         this.availableBalance = 0;
       }
     });
+  }
+
+  loadEbotScreeningStatus(freelancerUserId: number): void {
+    if (!freelancerUserId) {
+      this.ebotScreeningStatus = null;
+      this.ebotScreeningMessage = '';
+      this.ebotInterviewToken = null;
+      return;
+    }
+
+    this.freelancerInterviewService.getInterviewsByFreelancerId(freelancerUserId).subscribe(
+      (response: any) => {
+        // Handle both direct array response and wrapped response
+        let interviews = [];
+        if (Array.isArray(response)) {
+          interviews = response;
+        } else if (response?.data && Array.isArray(response.data)) {
+          interviews = response.data;
+        } else if (response?.success && response?.data && Array.isArray(response.data)) {
+          interviews = response.data;
+        }
+
+        if (interviews.length === 0) {
+          // No interviews found
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Pending';
+          this.ebotInterviewToken = null;
+          return;
+        }
+
+        // Filter for bot interviews (interviewType = 1)
+        const botInterviews = interviews.filter((interview: any) => 
+          interview.interviewType === 1 || interview.interviewType === 'BotInterview'
+        );
+
+        if (botInterviews.length === 0) {
+          // No bot interview scheduled
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Pending';
+          this.ebotInterviewToken = null;
+          return;
+        }
+
+        // Sort by StartTime descending (most recent first) - matching API logic
+        botInterviews.sort((a: any, b: any) => {
+          const dateA = new Date(a.startTime || a.scheduledDate || 0).getTime();
+          const dateB = new Date(b.startTime || b.scheduledDate || 0).getTime();
+          return dateB - dateA;
+        });
+
+        // Get the latest bot interview (matching API: OrderByDescending StartTime, FirstOrDefault)
+        const latestBotInterview = botInterviews[0];
+        
+        // Handle enum values - convert to string if needed
+        // Enum can come as: "Completed", "completed", 3 (number), or "3" (string)
+        let status = '';
+        if (typeof latestBotInterview.status === 'number') {
+          // Handle enum number: 1=Scheduled, 2=InProgress, 3=Completed, 4=Cancelled, 5=Expired, 6=Failed
+          const statusMap: { [key: number]: string } = {
+            1: 'scheduled',
+            2: 'inprogress',
+            3: 'completed',
+            4: 'cancelled',
+            5: 'expired',
+            6: 'failed'
+          };
+          status = statusMap[latestBotInterview.status] || '';
+        } else {
+          status = (latestBotInterview.status?.toString() || latestBotInterview.status || '').toLowerCase().trim();
+        }
+        
+        const now = new Date();
+
+        // IMPORTANT: Check for "completed" status FIRST, before checking for tokens
+        // This ensures failed interviews are detected even if token exists
+        if (status === 'completed') {
+          // Check if results exist and have PassedStatus
+          // Results might be in the response or might need to be checked
+          const results = latestBotInterview.results || [];
+          
+          if (Array.isArray(results) && results.length > 0) {
+            // Check if ANY result has Failed status (matching API logic)
+            const hasFailedResult = results.some((result: any) => {
+              const passedStatus = (result.passedStatus?.toString() || result.passedStatus || '').toLowerCase().trim();
+              return passedStatus === 'failed';
+            });
+            
+            const hasPassedResult = results.some((result: any) => {
+              const passedStatus = (result.passedStatus?.toString() || result.passedStatus || '').toLowerCase().trim();
+              return passedStatus === 'passed';
+            });
+
+            if (hasFailedResult) {
+              this.ebotScreeningStatus = 'failed';
+              this.ebotScreeningMessage = 'Ebot screening: Failed';
+              this.ebotInterviewToken = null;
+              return;
+            } else if (hasPassedResult) {
+              this.ebotScreeningStatus = 'completed';
+              this.ebotScreeningMessage = 'Ebot screening: Passed';
+              this.ebotInterviewToken = null;
+              return;
+            } else {
+              // Completed but no clear pass/fail status
+              this.ebotScreeningStatus = 'completed';
+              this.ebotScreeningMessage = 'Ebot screening: Completed';
+              this.ebotInterviewToken = null;
+              return;
+            }
+          } else {
+            // Completed but no results in response - might need to fetch separately
+            // For now, show as completed (results might be loading or not included in this endpoint)
+            this.ebotScreeningStatus = 'completed';
+            this.ebotScreeningMessage = 'Ebot screening: Completed';
+            this.ebotInterviewToken = null;
+            return;
+          }
+        }
+
+        // Match API logic exactly:
+        // 1. If status is "scheduled" -> "Scheduled"
+        if (status === 'scheduled') {
+          this.ebotScreeningStatus = 'scheduled';
+          this.ebotScreeningMessage = 'Ebot screening: Scheduled';
+          this.ebotInterviewToken = latestBotInterview.interviewToken || null;
+          return;
+        }
+
+        // 2. If status is "inprogress" -> "In Progress"
+        if (status === 'inprogress') {
+          this.ebotScreeningStatus = 'scheduled';
+          this.ebotScreeningMessage = 'Ebot screening: In Progress';
+          this.ebotInterviewToken = latestBotInterview.interviewToken || null;
+          return;
+        }
+
+        // 3. If status is "failed" (direct status)
+        if (status === 'failed') {
+          this.ebotScreeningStatus = 'failed';
+          this.ebotScreeningMessage = 'Ebot screening: Failed';
+          this.ebotInterviewToken = null;
+          return;
+        }
+
+        // 4. If status is "cancelled"
+        if (status === 'cancelled') {
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Cancelled';
+          this.ebotInterviewToken = null;
+          return;
+        }
+
+        // 5. If status is "expired"
+        if (status === 'expired') {
+          this.ebotScreeningStatus = 'pending';
+          this.ebotScreeningMessage = 'Ebot screening: Expired';
+          this.ebotInterviewToken = null;
+          return;
+        }
+
+        // 6. For any other status or if interview has token and not expired, show as scheduled
+        if (latestBotInterview.interviewToken) {
+          // Check if expired
+          const isExpired = latestBotInterview.expiryDate ? 
+            new Date(latestBotInterview.expiryDate) <= now :
+            (latestBotInterview.endTime ? new Date(latestBotInterview.endTime) <= now : false);
+
+          if (!isExpired) {
+            this.ebotScreeningStatus = 'scheduled';
+            this.ebotScreeningMessage = 'Ebot screening: Scheduled';
+            this.ebotInterviewToken = latestBotInterview.interviewToken;
+            return;
+          }
+        }
+
+        // No active interview found - set to pending but don't set token (no interview to take)
+        this.ebotScreeningStatus = 'pending';
+        this.ebotScreeningMessage = 'Ebot screening: Pending';
+        this.ebotInterviewToken = null;
+      },
+      (error: any) => {
+        console.error('Error loading ebot screening status:', error);
+        this.ebotScreeningStatus = null;
+        this.ebotScreeningMessage = '';
+        this.ebotInterviewToken = null;
+      }
+    );
+  }
+
+  navigateToEbotInterview(): void {
+    if (this.ebotInterviewToken) {
+      this.router.navigate(['/freelancer-interview'], { queryParams: { token: this.ebotInterviewToken } });
+    }
   }
 
 

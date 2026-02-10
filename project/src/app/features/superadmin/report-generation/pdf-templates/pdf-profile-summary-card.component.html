@@ -1,0 +1,32 @@
+<div class="profile-summary-card">
+  <div class="profile-left-section">
+    <div class="photo-container">
+      <div class="profile-image">
+        <img
+          [src]="companyLogoUrl"
+          [alt]="company?.companyName || 'Company Logo'"
+          (error)="onImageError($event)"
+          onerror="this.src='../../../../assets/icons/logo-1 1.svg'"
+        />
+      </div>
+    </div>
+  </div>
+  <div class="profile-right-section">
+    <h2 class="company-name">{{ company?.companyName || 'N/A' }}</h2>
+    <div class="company-info">
+      <div class="info-item" *ngIf="company?.email">
+        <span class="material-symbols-outlined info-icon">mail</span>
+        <span class="info-text">{{ company.email }}</span>
+      </div>
+      <div class="info-item" *ngIf="company?.location">
+        <span class="material-symbols-outlined info-icon">location_on</span>
+        <span class="info-text">{{ company.location }}</span>
+      </div>
+      <div class="info-item" *ngIf="company?.website">
+        <span class="material-symbols-outlined info-icon">link</span>
+        <span class="info-text">{{ company.website }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+

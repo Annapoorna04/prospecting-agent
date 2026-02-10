@@ -1,0 +1,325 @@
+// ============================================
+// PDF Page Break Management System
+// ============================================
+
+// Base container - ensures proper print context
+.pdf-template-container {
+  // Print-specific optimizations
+  @media print {
+    // Force exact color rendering
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    
+    // Set minimum page margins
+    @page {
+      margin: 15mm;
+      size: A4 portrait;
+    }
+  }
+}
+
+// ============================================
+// Page Break Utility Classes
+// ============================================
+
+// Prevent breaking inside (use for complete sections)
+.pdf-no-break {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+  -webkit-column-break-inside: avoid !important;
+  orphans: 3;
+  widows: 3;
+}
+
+// Force page break before (use for major sections)
+.pdf-break-before {
+  page-break-before: always !important;
+  break-before: page !important;
+  -webkit-page-break-before: always !important;
+}
+
+// Company group section with page break
+.company-group-section.pdf-break-before {
+  page-break-before: always !important;
+  break-before: page !important;
+  -webkit-page-break-before: always !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+// Prevent page break after (keep with next element)
+.pdf-no-break-after {
+  page-break-after: avoid !important;
+  break-after: avoid !important;
+}
+
+// Prevent page break before (keep with previous element)
+.pdf-no-break-before {
+  page-break-before: avoid !important;
+  break-before: avoid !important;
+}
+
+// Keep together (for related content)
+.pdf-keep-together {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+  page-break-after: avoid !important;
+  break-after: avoid !important;
+  orphans: 4;
+  widows: 4;
+}
+
+// Legacy class support (for backward compatibility)
+.page-break-avoid {
+  @extend .pdf-no-break;
+}
+
+.page-break-before {
+  @extend .pdf-break-before;
+}
+
+// ============================================
+// Component-Specific Break Rules
+// ============================================
+
+// Company Group Section
+.company-group-section {
+  @extend .pdf-no-break;
+  margin-bottom: 48px;
+  
+  // Force page break for all company sections except first
+  &[data-page-break="before"] {
+    page-break-before: always !important;
+    break-before: page !important;
+    -webkit-page-break-before: always !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  
+  // Header should stay with details
+  .company-name-header {
+    @extend .pdf-no-break-after;
+    @extend .pdf-no-break;
+  }
+  
+  // Details should stay together
+  .company-details-section {
+    @extend .pdf-keep-together;
+    @extend .pdf-no-break-before;
+  }
+}
+
+// Statistics Container
+.statistics-container {
+  @extend .pdf-no-break;
+  
+  .statistics-section {
+    @extend .pdf-keep-together;
+    
+    // Interview subsections should stay together but can break independently
+    &.interview-subsection {
+      @extend .pdf-keep-together;
+      margin-bottom: 8px;
+    }
+    
+    // Section title should stay with content
+    .section-title {
+      @extend .pdf-no-break-after;
+    }
+    
+    // Grid should not break
+    .statistics-grid {
+      @extend .pdf-no-break;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      
+      // Individual cards should not break
+      .stat-card {
+        @extend .pdf-no-break;
+        min-height: fit-content;
+      }
+    }
+  }
+}
+
+// Financial Container
+.financial-container {
+  @extend .pdf-no-break;
+  
+  // All major sections should not break
+  .credits-meter-container,
+  .credit-usage-breakdown,
+  .subscription-details-container {
+    @extend .pdf-keep-together;
+  }
+  
+  // Usage items should not break individually
+  .usage-item {
+    @extend .pdf-no-break;
+  }
+  
+  // Progress bars should not break
+  .feature-usage-progress {
+    @extend .pdf-keep-together;
+  }
+  
+  // Subscription grid should not break
+  .subscription-grid {
+    @extend .pdf-no-break;
+    
+    .subscription-item {
+      @extend .pdf-no-break;
+    }
+  }
+}
+
+// Tables
+.pdf-table {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+  
+  // Table rows should not break
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  
+  // Table headers should repeat on each page
+  thead {
+    display: table-header-group;
+  }
+  
+  // Table footers should repeat on each page
+  tfoot {
+    display: table-footer-group;
+  }
+}
+
+// Company Table
+.company-table-container {
+  @extend .pdf-no-break;
+  
+  .table-title {
+    @extend .pdf-no-break-after;
+  }
+}
+
+// Company section - ensure entire section doesn't break and starts on new page when needed
+.company-section {
+  @extend .pdf-no-break;
+  margin-bottom: 20px;
+  
+  // Ensure child containers also don't break
+  > * {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+
+// Ensure proper spacing for PDF
+.pdf-section {
+  margin-bottom: 20px;
+}
+
+// Remove interactive states for PDF
+.stat-card:hover,
+.benefit-item:hover,
+.location-item:hover {
+  transform: none;
+  box-shadow: inherit;
+}
+
+// ============================================
+// Print Media Query Enhancements
+// ============================================
+
+@media print {
+  // Ensure all containers respect break rules
+  .pdf-template-container {
+    // Prevent breaking in main sections
+    > * {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+  
+  // Better handling for flex/grid layouts
+  .statistics-grid,
+  .company-details-grid,
+  .subscription-grid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  
+  // Interview subsections should not break
+  .interview-subsection {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  
+  // Ensure progress bars don't break
+  .progress-bar,
+  .multi-segment-progress-bar {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  
+  // Lists should not break awkwardly
+  .usage-list {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+
+// ============================================
+// Visual Page Break Markers (for html2pdf)
+// ============================================
+
+.pdf-page-break-marker {
+  display: block;
+  page-break-before: always !important;
+  break-before: page !important;
+  height: 1px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  clear: both;
+  
+  // Make it invisible but still functional
+  visibility: hidden;
+  overflow: hidden;
+}
+
+// Spacer div that physically pushes content to next page
+.pdf-page-break-spacer {
+  display: block !important;
+  width: 100% !important;
+  page-break-after: always !important;
+  break-after: page !important;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  border: none;
+  // Make it invisible but keep the height
+  visibility: hidden;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+// Force page break using pseudo-elements (alternative method)
+.pdf-break-before::before {
+  content: '';
+  display: block;
+  page-break-before: always;
+  break-before: page;
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+

@@ -102,6 +102,7 @@ export class CandidateDetailsComponent implements OnInit {
   candidateFormGroup: any
   keySkillsFormGroup: any
   experienceFormGroup: any
+  workPermitFormGroup: any
   educationalQualificationFormGroup: any;
   verificationFromGroup: any
   userProfileIDResponse: number = 0;
@@ -235,6 +236,7 @@ export class CandidateDetailsComponent implements OnInit {
   private isRestoringFormData: boolean = false;
   private isManuallySettingSection: boolean = false;
   private phonePickerFixed: boolean = false;
+  private inferredStateIDFromCity: number | null = null;
   constructor(private userService: UserService,
     private commonService: CommonService,
     private candidateservice: CandidateSharedService,
@@ -424,35 +426,48 @@ export class CandidateDetailsComponent implements OnInit {
         const routeSection = +params.id;
         if (!this.activeSection || this.activeSection !== routeSection) {
           this.activeSection = routeSection;
-        } else {
-        }
-        if (this.activeSection == 1) {
-          if (!this.candidateFormGroup) {
-            this.buildFristPageData();
-          }
-          this.cd.detectChanges();
-        } else if (this.activeSection == 2) {
-          if (!this.experienceFormGroup) {
-            this.buildSecondPageData();
-          }
-          if (this.isParsedResumeFlow && this.parserDetails) {
-            this.setPageTwoValuesFromParser(this.parserDetails);
-          }
-          this.watchFormStatusForParsedFlow();
-          this.cd.detectChanges();
-        } else if (this.activeSection == 3) {
-          if (!this.keySkillsFormGroup) {
-            this.buildThirdPageData();
-          }
-          if (this.userSkills.length === 0 && !this.isParsedResumeFlow) {
-            this.addSkillsRow();
-          }
-          this.cd.detectChanges();
-          if (this.parserDetails) {
-            this.setPageThreeValuesFromParser(this.parserDetails);
-          }
         }
       } else {
+        this.activeSection = 1;
+        if (!this.location.path().includes('/jobseeker/jobseeker-registration/1')) {
+          this.location.replaceState('/jobseeker/jobseeker-registration/1');
+        }
+      }
+      
+      const resumePath = this.loginData?.user?.resume || this.loginData?.userDetail?.resumePath;
+      if (this.activeSection === 1 && resumePath) {
+        this.loadAndParseExistingResume();
+      }
+      
+      if (this.activeSection === 1 && this.loginData?.userDetail?.userProfileID) {
+        this.loadExistingDataFromLogin();
+      }
+      
+      if (this.activeSection == 1) {
+        if (!this.candidateFormGroup) {
+          this.buildFristPageData();
+        }
+        this.cd.detectChanges();
+      } else if (this.activeSection == 2) {
+        if (!this.experienceFormGroup) {
+          this.buildSecondPageData();
+        }
+        if (this.isParsedResumeFlow && this.parserDetails) {
+          this.setPageTwoValuesFromParser(this.parserDetails);
+        }
+        this.watchFormStatusForParsedFlow();
+        this.cd.detectChanges();
+      } else if (this.activeSection == 3) {
+        if (!this.keySkillsFormGroup) {
+          this.buildThirdPageData();
+        }
+        if (this.userSkills.length === 0 && !this.isParsedResumeFlow) {
+          this.addSkillsRow();
+        }
+        this.cd.detectChanges();
+        if (this.parserDetails) {
+          this.setPageThreeValuesFromParser(this.parserDetails);
+        }
       }
     });
     if (this.editorComponent?.quillEditor) {
@@ -573,7 +588,7 @@ export class CandidateDetailsComponent implements OnInit {
             return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
           });
           if (selectedCity.length > 0) {
-            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[ 0 ].cityID);
+            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
             break;
           }
         }
@@ -847,6 +862,23 @@ export class CandidateDetailsComponent implements OnInit {
           });
         }
       });
+    } else if (this.uploadedResume && typeof this.uploadedResume === 'object' && (this.uploadedResume as any).path) {
+      // Handle resume object with path property (from existing resume)
+      const resumePath = (this.uploadedResume as any).path;
+      this.commonService.getFiles(resumePath).subscribe({
+        next: (res: Blob) => {
+          const url = URL.createObjectURL(res);
+          window.open(url, '_blank');
+        },
+        error: (err: Error) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Resume not available',
+            detail: 'Failed to view resume.',
+            life: 3000
+          });
+        }
+      });
     } else {
       this.toastService.add({
         severity: 'error',
@@ -866,6 +898,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.changedCountryCode = '';
     this.isPhoneCanada = false;
     this.phonePickerFixed = false;
+    this.inferredStateIDFromCity = null;
     if (this.candidateFormGroup) {
       this.candidateFormGroup.get('phoneNumber')?.setValue('');
       this.candidateFormGroup.get('stateID')?.setValue('');
@@ -1123,6 +1156,10 @@ export class CandidateDetailsComponent implements OnInit {
       firstExp.get('endDate')?.disable();
       this.setDefaultEmploymentTypeForExperience(firstExp);
     }
+    // Initialize work permit form group
+    this.workPermitFormGroup = new FormGroup({
+      workPermitData: new FormArray([this.createWorkPermitFormArray()])
+    });
     this._secondPageDataBuilt = true;
   }
   buildEducationalQualificationFormGroup() {
@@ -1249,6 +1286,53 @@ export class CandidateDetailsComponent implements OnInit {
   }
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
+  }
+  get workPermitFormArray() {
+    return this.workPermitFormGroup?.get('workPermitData') as FormArray;
+  }
+  createWorkPermitFormArray(data?: any) {
+    const userProfileID = this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse || 0;
+    return new FormGroup({
+      userProfileID: new FormControl(userProfileID),
+      userWorkPermitID: new FormControl(data?.userWorkPermitID ? data?.userWorkPermitID : 0),
+      workPermitType: new FormControl(
+        data?.workPermitType ? data?.workPermitType : ''
+      ),
+      countryID: new FormControl(data?.countryID ? data?.countryID : '', {
+        nonNullable: true,
+      }),
+      expiryDate: new FormControl(
+        data?.expiryDate ? new Date(data?.expiryDate) : ''
+      ),
+      description: new FormControl(data?.description ? data?.description : ''),
+    });
+  }
+  addWorkPermit() {
+    if (!this.workPermitFormGroup) {
+      this.workPermitFormGroup = new FormGroup({
+        workPermitData: new FormArray([])
+      });
+    }
+    this.workPermitFormArray.push(this.createWorkPermitFormArray());
+  }
+  removeWorkPermitData(index: any) {
+    this.workPermitFormArray.removeAt(index);
+  }
+  onWorkPermitCountryChange(event: any, index: number) {
+    const wpGroup = this.workPermitFormArray.at(index) as FormGroup;
+    if (event && typeof event === 'object' && event.countryID) {
+      wpGroup.get('countryID')?.setValue(event.countryID);
+    } else if (typeof event === 'number' || typeof event === 'string') {
+      wpGroup.get('countryID')?.setValue(event);
+    }
+  }
+  onWorkPermitTypeChange(event: any, index: number) {
+    const wpGroup = this.workPermitFormArray.at(index) as FormGroup;
+    if (event && typeof event === 'object' && event.value) {
+      wpGroup.get('workPermitType')?.setValue(event.value);
+    } else if (typeof event === 'string') {
+      wpGroup.get('workPermitType')?.setValue(event);
+    }
   }
   onExperienceTypeChange() {
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
@@ -1390,7 +1474,7 @@ export class CandidateDetailsComponent implements OnInit {
     const fullTimeType = jobTypes.find(
       (type: any) => typeof type?.jobTypeName === 'string' && type.jobTypeName.toLowerCase().includes('full')
     );
-    const selectedType = fullTimeType || jobTypes[ 0 ];
+    const selectedType = fullTimeType || jobTypes[0];
     if (!selectedType) {
       return null;
     }
@@ -1789,13 +1873,50 @@ export class CandidateDetailsComponent implements OnInit {
       this.cities = [];
       this.cityOptions = [];
       this.selectedCity = null;
+      this.inferredStateIDFromCity = null;
       return;
     }
     if (stateId) {
+      const previousStateID = this.candidateFormGroup.get('stateID')?.value;
+      const currentCityID = this.candidateFormGroup.get('cityID')?.value;
+      
+      // Check if state is changing
+      const isStateChanging = previousStateID !== stateId;
+      
+      // If state is changing, clear city unless new state matches inferred state
+      if (isStateChanging) {
+        const shouldRetainCity = this.inferredStateIDFromCity !== null && 
+                                  Number(stateId) === Number(this.inferredStateIDFromCity);
+        
+        if (!shouldRetainCity) {
+          // Clear city when state changes to a different state
+          this.candidateFormGroup.get('cityID')?.setValue(null);
+          this.selectedCity = null;
+        }
+      }
+      
       this.candidateFormGroup.get('stateID')?.setValue(stateId);
       this.candidateFormGroup.get('stateID')?.markAsTouched();
       this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
+      
+      // Populate cities for the selected state
       this.setCities(stateId);
+      
+      // If new state matches inferred state and city should be retained, validate city
+      if (this.inferredStateIDFromCity !== null && 
+          Number(stateId) === Number(this.inferredStateIDFromCity) && 
+          currentCityID) {
+        // Verify city is still valid for the new state
+        setTimeout(() => {
+          const citiesForState = this.masterData?.cities?.filter((c: any) => c.stateID === Number(stateId)) || [];
+          const isCityValid = citiesForState.some((c: any) => c.cityID === currentCityID);
+          if (!isCityValid) {
+            this.candidateFormGroup.get('cityID')?.setValue(null);
+            this.selectedCity = null;
+          }
+        }, 100);
+      }
+      
       setTimeout(() => {
         this.setCities(stateId);
       }, 500);
@@ -1805,7 +1926,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.candidateFormGroup?.get('postalCode')?.setValue('')
   }
   selectedItems: any[] | undefined;
-  Languageitemss: any = [ "Nepali", "English", "Spanish" ];
+  Languageitemss: any = ["Nepali", "English", "Spanish"];
   clearValue() {
     this.Languageitemss = null;
   }
@@ -1905,7 +2026,7 @@ export class CandidateDetailsComponent implements OnInit {
   setPhoto(idx: number) {
     this.isCaptured = true;
     let image = new Image();
-    image.src = this.captures[ idx ];
+    image.src = this.captures[idx];
     this.drawImageToCanvas(image);
   }
   drawImageToCanvas(image: any) {
@@ -2011,7 +2132,7 @@ export class CandidateDetailsComponent implements OnInit {
     userDetailObject.user.isIDVerified = true;
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.loginData = userDetailObject;
-    this.router.navigate([ '/jobseeker/candidate-dashboard' ])
+    this.router.navigate(['/jobseeker/candidate-dashboard'])
   }
   verifyExperience(e: any, formGrading?: any, index?: any) {
     if (e.target.value.endsWith('.0')) {
@@ -2074,7 +2195,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.loadingResume = true;
     this.isParsedResumeFlow = true;
     this.currentParsingStep = 0;
-    this.candidateservice.parseResume(this.file).subscribe({
+    this.candidateservice.parseResume(this.file, '', '', '').subscribe({
       next: (res: any) => {
         this.parserDetails = res;
         this.loginData.userDetail = this.loginData.userDetail || {};
@@ -2222,6 +2343,9 @@ export class CandidateDetailsComponent implements OnInit {
     const countryID = country?.countryID ?? null;
     if (countryID) {
       this.selectedCountryID = countryID;
+      this.candidateFormGroup.get('countryID')?.setValue(countryID);
+      // Always populate state options when country is set, even if state is not parsed
+      this.setStates(countryID);
     }
     if (!this.candidateFormGroup.get('firstName')?.value) {
       this.candidateFormGroup.get('firstName')?.setValue(basic.firstName ?? '');
@@ -2232,10 +2356,6 @@ export class CandidateDetailsComponent implements OnInit {
     if (!this.candidateFormGroup.get('email')?.value) {
       this.candidateFormGroup.get('email')?.setValue(basic.email ?? '');
     }
-    if (countryID) {
-      this.candidateFormGroup.get('countryID')?.setValue(countryID);
-      this.setStates(countryID);
-    }
     if (basic.Mobile) {
       const phoneNumber = basic.Mobile;
       this.isParsedResumeFlow = true;
@@ -2243,7 +2363,11 @@ export class CandidateDetailsComponent implements OnInit {
       if (phoneData) {
         const validatedData = this.validateNumberAgainstCountries(phoneData.number);
         if (validatedData) {
-          this.candidateFormGroup.get('phoneNumber')?.setValue(validatedData.number);
+          const phoneControl = this.candidateFormGroup.get('phoneNumber');
+          if (phoneControl) {
+            phoneControl.setValue(validatedData.number);
+            phoneControl.updateValueAndValidity();
+          }
           this.changedCountryCode = validatedData.countryCode;
           if (this.masterData?.countries) {
             let country;
@@ -2281,25 +2405,40 @@ export class CandidateDetailsComponent implements OnInit {
         if (numberOnly.length >= 10) {
           const validatedPhoneData = this.validateNumberAgainstCountries(numberOnly);
           if (validatedPhoneData) {
-            this.candidateFormGroup.get('phoneNumber')?.setValue(validatedPhoneData.number);
+            const phoneControl = this.candidateFormGroup.get('phoneNumber');
+            if (phoneControl) {
+              phoneControl.setValue(validatedPhoneData.number);
+              phoneControl.updateValueAndValidity();
+            }
             this.changedCountryCode = validatedPhoneData.countryCode;
             this.defaultPhoneCountryCode = validatedPhoneData.countryCode;
             this.updatePhonePickerWithCountryCode(validatedPhoneData.countryCode, validatedPhoneData.number, validatedPhoneData.preferredCountry);
           } else {
             const originalPhoneData = this.parsePhoneNumber(phoneNumber);
+            const phoneControl = this.candidateFormGroup.get('phoneNumber');
             if (originalPhoneData) {
-              this.candidateFormGroup.get('phoneNumber')?.setValue(originalPhoneData.number);
+              if (phoneControl) {
+                phoneControl.setValue(originalPhoneData.number);
+                phoneControl.updateValueAndValidity();
+              }
               this.changedCountryCode = originalPhoneData.countryCode;
               this.updatePhonePickerWithCountryCode(originalPhoneData.countryCode, originalPhoneData.number);
             } else {
-              this.candidateFormGroup.get('phoneNumber')?.setValue(numberOnly);
+              if (phoneControl) {
+                phoneControl.setValue(numberOnly);
+                phoneControl.updateValueAndValidity();
+              }
               setTimeout(() => {
                 this.isParsedResumeFlow = false;
               }, 300);
             }
           }
         } else {
-          this.candidateFormGroup.get('phoneNumber')?.setValue(numberOnly);
+          const phoneControl = this.candidateFormGroup.get('phoneNumber');
+          if (phoneControl) {
+            phoneControl.setValue(numberOnly);
+            phoneControl.updateValueAndValidity();
+          }
           setTimeout(() => {
             this.isParsedResumeFlow = false;
           }, 300);
@@ -2308,7 +2447,11 @@ export class CandidateDetailsComponent implements OnInit {
     } else if (basic.phoneNumber) {
       const phoneData = this.parsePhoneNumber(String(basic.phoneNumber));
       if (phoneData) {
-        this.candidateFormGroup.get('phoneNumber')?.setValue(phoneData.number);
+        const phoneControl = this.candidateFormGroup.get('phoneNumber');
+        if (phoneControl) {
+          phoneControl.setValue(phoneData.number);
+          phoneControl.updateValueAndValidity();
+        }
         this.defaultPhoneCountryCode = phoneData.countryCode;
         if (phoneData.countryCode === '+1') {
           const validatedData = this.validateNumberAgainstCountries(phoneData.number);
@@ -2323,7 +2466,11 @@ export class CandidateDetailsComponent implements OnInit {
           }
         }
       } else {
-        this.candidateFormGroup.get('phoneNumber')?.setValue(String(basic.phoneNumber));
+        const phoneControl = this.candidateFormGroup.get('phoneNumber');
+        if (phoneControl) {
+          phoneControl.setValue(String(basic.phoneNumber));
+          phoneControl.updateValueAndValidity();
+        }
       }
     }
     let stateID: any;
@@ -2367,7 +2514,11 @@ export class CandidateDetailsComponent implements OnInit {
         );
       if (matchedCity) {
         cityID = matchedCity.cityID;
-        stateID = matchedCity.stateID;
+        const inferredState = matchedCity.stateID;
+        if (!parsedStateName && inferredState) {
+          this.inferredStateIDFromCity = inferredState;
+        }
+        stateID = inferredState;
       }
     }
     if (!stateID && parsedStateName && availableStates.length) {
@@ -2396,6 +2547,7 @@ export class CandidateDetailsComponent implements OnInit {
         );
       if (matchedState) {
         stateID = matchedState.stateID;
+        this.inferredStateIDFromCity = null;
       }
     }
     if (!cityID && parsedCityName && stateID && availableCities.length) {
@@ -2441,36 +2593,45 @@ export class CandidateDetailsComponent implements OnInit {
     });
     const stateControl = this.candidateFormGroup.get('stateID');
     const cityControl = this.candidateFormGroup.get('cityID');
+    
+    if (cityID && !stateID && this.inferredStateIDFromCity) {
+      stateID = this.inferredStateIDFromCity;
+    }
+    
     if (stateControl) {
       if (stateID) {
         stateControl.setValue(stateID);
+        stateControl.markAsTouched();
         this.setCities(stateID);
       } else {
-        stateControl.setValue('');
-        cityControl?.setValue('');
+        if (!cityID) {
+          stateControl.setValue('');
+          cityControl?.setValue('');
+        }
+        if (countryID && (!this.stateOptions || this.stateOptions.length === 0)) {
+          this.setStates(countryID);
+        }
       }
+      stateControl.updateValueAndValidity();
     }
     if (cityControl) {
       if (cityID) {
         cityControl.setValue(cityID);
+        cityControl.markAsTouched();
       } else {
         cityControl.setValue('');
+        const currentStateID = this.candidateFormGroup.get('stateID')?.value;
+        if (currentStateID && (!this.cityOptions || this.cityOptions.length === 0)) {
+          this.setCities(currentStateID);
+        }
       }
+      cityControl.updateValueAndValidity();
     }
     this.selectedCountryID = countryID;
-    if (stateID) {
-      this.candidateFormGroup.get('stateID')?.markAsTouched();
-      this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
-    } else {
-      this.candidateFormGroup.get('stateID')?.markAsUntouched();
-    }
-    if (cityID) {
-      this.candidateFormGroup.get('cityID')?.markAsTouched();
-      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
-    } else {
-      this.candidateFormGroup.get('cityID')?.markAsUntouched();
-    }
+    
     this.candidateFormGroup.updateValueAndValidity();
+    
+    this.cd.detectChanges();
     setTimeout(() => {
       this.cd.detectChanges();
     }, 0);
@@ -2505,7 +2666,7 @@ export class CandidateDetailsComponent implements OnInit {
         } else if (edu.startDate) {
           const match = edu.startDate.match(/\d{4}/);
           if (match) {
-            startYearDate = new Date(parseInt(match[ 0 ]), 0, 1);
+            startYearDate = new Date(parseInt(match[0]), 0, 1);
           }
         }
         if (edu.endDateYear) {
@@ -2513,7 +2674,7 @@ export class CandidateDetailsComponent implements OnInit {
         } else if (edu.endDate) {
           const match = edu.endDate.match(/\d{4}/);
           if (match) {
-            endYearDate = new Date(parseInt(match[ 0 ]), 0, 1);
+            endYearDate = new Date(parseInt(match[0]), 0, 1);
           }
         }
         return {
@@ -2526,6 +2687,26 @@ export class CandidateDetailsComponent implements OnInit {
       const eduFormArray = this.fb.array(eduArray.map((e: any) => this.fb.group(e)));
       this.educationalQualificationFormGroup.setControl('educationalArrayData', eduFormArray);
     }
+    
+    setTimeout(() => {
+      const currentCountryID = this.candidateFormGroup.get('countryID')?.value;
+      const currentStateID = this.candidateFormGroup.get('stateID')?.value;
+      
+      if (currentCountryID && (!this.stateOptions || this.stateOptions.length === 0)) {
+        this.setStates(currentCountryID);
+      }
+      
+      if (currentStateID && (!this.cityOptions || this.cityOptions.length === 0)) {
+        this.setCities(currentStateID);
+      }
+      
+      this.candidateFormGroup.updateValueAndValidity();
+      this.candidateFormGroup.get('phoneNumber')?.updateValueAndValidity();
+      this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
+      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
+      this.candidateFormGroup.get('countryID')?.updateValueAndValidity();
+      this.cd.detectChanges();
+    }, 100);
   }
   setPageTwoValuesFromParser(parsedResume: any) {
     const experienceData: any[] = this.parserDetails?.experience || [];
@@ -2560,7 +2741,7 @@ export class CandidateDetailsComponent implements OnInit {
           industryID = matchedIndustry?.industryID ?? null;
         }
         if (exp.noticePeriod && i === 0) {
-          const [ period, type ] = exp.noticePeriod.split(' ');
+          const [period, type] = exp.noticePeriod.split(' ');
           expForm.get('endDate')?.disable();
           expForm.patchValue({
             noticePeriod: period || '',
@@ -2777,7 +2958,34 @@ export class CandidateDetailsComponent implements OnInit {
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input?.files && input.files.length > 0) {
-      this.file = input.files[ 0 ];
+      const selectedFile = input.files[ 0 ];
+      const fileSize = selectedFile.size;
+      const mime = selectedFile.type;
+      if (fileSize > 5 * 1024 * 1024) {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Resume file size should be less than 5MB.'
+        });
+        input.value = '';
+        this.file = null;
+        this.uploadedResume = null;
+        return;
+      }
+
+      if (![ 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ].includes(mime)) {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Only PDF, DOC, and DOCX files are allowed.'
+        });
+        input.value = '';
+        this.file = null;
+        this.uploadedResume = null;
+        return;
+      }
+
+      this.file = selectedFile;
       this.uploadedResume = this.file;
       if (this.isParsing) {
         input.value = '';
@@ -2789,6 +2997,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.changedCountryCode = '';
       this.isPhoneCanada = false;
       this.phonePickerFixed = false;
+      this.inferredStateIDFromCity = null;
       if (this.candidateFormGroup) {
         this.candidateFormGroup.get('phoneNumber')?.setValue('');
         this.candidateFormGroup.get('stateID')?.setValue('');
@@ -2889,7 +3098,7 @@ export class CandidateDetailsComponent implements OnInit {
     const phoneControl = this.candidateFormGroup?.get('phoneNumber');
     if (!phoneControl) return false;
     const errors = phoneControl.errors;
-    if (errors && errors[ 'invalidPhoneNumber' ]) {
+    if (errors && errors['invalidPhoneNumber']) {
       return true;
     }
     const phoneNumber = phoneControl.value;
@@ -2941,120 +3150,222 @@ export class CandidateDetailsComponent implements OnInit {
           .filter((edu: any) => edu !== null && edu !== undefined)
           .map((edu: any) => this.cleanEducationPayload(edu))
           .filter((edu: any) => edu !== null && (edu.school || edu.degreeID));
-        const basicDetailsPayload = {
-          userID: this.candidateFormGroup.get('userID')?.value,
-          firstName: this.candidateFormGroup.get('firstName')?.value,
-          lastName: this.candidateFormGroup.get('lastName')?.value,
-          email: this.candidateFormGroup.get('email')?.value,
-          phoneNumber: this.candidateFormGroup.get('phoneNumber')?.value,
-          countryID: this.candidateFormGroup.get('countryID')?.value,
-          stateID: this.candidateFormGroup.get('stateID')?.value,
-          cityID: this.candidateFormGroup.get('cityID')?.value,
-          postalCode: this.candidateFormGroup.get('postalCode')?.value,
-          overallExperience: this.candidateFormGroup.get('overallExperience')?.value,
-          isKYC: true
-        };
-        this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
-          next: (res) => {
-            if (res?.data?.userProfileID) {
-              this.loginData.userDetail = this.loginData.userDetail || {};
-              this.loginData.userDetail.userProfileID = res.data.userProfileID;
-              this.userProfileIDResponse = res.data.userProfileID;
-              localStorage.setItem('loginData', JSON.stringify(this.loginData));
-            }
+        // Use existing userProfileID if available, don't create new one
+        const existingUserProfileID = this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse || 0;
+        
+        // If userProfileID already exists, skip the create API call to avoid creating a new one
+        if (existingUserProfileID > 0) {
+          // User already has userProfileID, preserve it and just update education if needed
+          this.userProfileIDResponse = existingUserProfileID;
+          this.showBasicDetailsSuccess = true;
+          setTimeout(() => {
+            this.showBasicDetailsSuccess = false;
+          }, 5000);
+          
+          if (rawEducationData.length > 0) {
+            const finalUserProfileID = existingUserProfileID;
+            const cleanedEducation = rawEducationData.map((edu: any) => {
+              const startDate = edu.startDateYear ? new Date(edu.startDateYear) : null;
+              const endDate = edu.endDateYear ? new Date(edu.endDateYear) : null;
+              return {
+                userProfileID: Number(finalUserProfileID),
+                school: edu.school || '',
+                degreeID: (edu.degreeID && typeof edu.degreeID === 'object') ? edu.degreeID.value : edu.degreeID,
+                fieldofStudy: edu.fieldOfStudy || '',
+                startDate: startDate ? startDate.toISOString() : null,
+                endDate: endDate ? endDate.toISOString() : null,
+                userEducationID: edu.userEducationID || 0, // Preserve existing ID if updating
+                activities: edu.activities || '',
+                grade: edu.grade || '',
+                gradingSystemID: edu.gradingSystemID || 1
+              };
+            });
+            const educationPayload = {
+              userSkills: [],
+              userEmployments: [],
+              userEducation: cleanedEducation,
+              userWorkPermits: [],
+              userQualifications: [],
+              userCareerBreaks: [],
+              userJobPreferences: null,
+              userDetailID: 0,
+              userProfileID: Number(finalUserProfileID),
+              overalLExperience: 0,
+              createdBy: this.loginData?.user?.email || '',
+              createdDate: new Date().toISOString()
+            };
+            this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
+              next: (eduRes) => {
+                let educationDataToStore = cleanedEducation;
+                if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
+                  educationDataToStore = eduRes.data.userEducation;
+                }
+                if (educationDataToStore && educationDataToStore.length > 0) {
+                  const userDetailObject = {
+                    ...this.loginData,
+                    userEducation: [ ...educationDataToStore ]
+                  };
+                  localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+                  this.loginData = userDetailObject;
+                }
+                if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
+                  const success = this.ensureDataPersistence('userEducation', eduRes.data.userEducation);
+                  if (success) {
+                  } else {
+                    console.error('[onNext] Failed to store education data from API response');
+                  }
+                } else if (cleanedEducation && cleanedEducation.length > 0) {
+                  const success = this.ensureDataPersistence('userEducation', cleanedEducation);
+                  if (success) {
+                  } else {
+                    console.error('[onNext] Failed to store education data from form data');
+                  }
+                }
+                this.isSubmittingStep1 = false;
+                this.goToSection(2);
+                if (!this.experienceFormGroup) {
+                  this.buildSecondPageData();
+                }
+              },
+              error: (eduErr) => {
+                this.isSubmittingStep1 = false;
+                console.error('[onNext] Section 1: Education API error', eduErr);
+                this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save education details.' });
+              }
+            });
+          } else {
+            this.isSubmittingStep1 = false;
             this.showBasicDetailsSuccess = true;
             setTimeout(() => {
               this.showBasicDetailsSuccess = false;
             }, 5000);
-            if (rawEducationData.length > 0) {
-              const userProfileIDFromResponse = res?.data?.userProfileID || 0;
-              const cleanedEducation = rawEducationData.map((edu: any) => {
-                const startDate = edu.startDateYear ? new Date(edu.startDateYear) : null;
-                const endDate = edu.endDateYear ? new Date(edu.endDateYear) : null;
-                return {
-                  userProfileID: Number(userProfileIDFromResponse),
-                  school: edu.school || '',
-                  degreeID: (edu.degreeID && typeof edu.degreeID === 'object') ? edu.degreeID.value : edu.degreeID,
-                  fieldofStudy: edu.fieldOfStudy || '',
-                  startDate: startDate ? startDate.toISOString() : null,
-                  endDate: endDate ? endDate.toISOString() : null,
-                  userEducationID: 0,
-                  activities: edu.activities || '',
-                  grade: edu.grade || '',
-                  gradingSystemID: edu.gradingSystemID || 1
-                };
-              });
-              const educationPayload = {
-                userSkills: [],
-                userEmployments: [],
-                userEducation: cleanedEducation,
-                userWorkPermits: [],
-                userQualifications: [],
-                userCareerBreaks: [],
-                userJobPreferences: null,
-                userDetailID: 0,
-                userProfileID: Number(userProfileIDFromResponse),
-                overalLExperience: 0,
-                createdBy: this.loginData?.user?.email || '',
-                createdDate: new Date().toISOString()
-              };
-              this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
-                next: (eduRes) => {
-                  let educationDataToStore = cleanedEducation;
-                  if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
-                    educationDataToStore = eduRes.data.userEducation;
-                  }
-                  if (educationDataToStore && educationDataToStore.length > 0) {
-                    const userDetailObject = {
-                      ...this.loginData,
-                      userEducation: [ ...educationDataToStore ]
-                    };
-                    localStorage.setItem('loginData', JSON.stringify(userDetailObject));
-                    this.loginData = userDetailObject;
-                  }
-                  if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
-                    const success = this.ensureDataPersistence('userEducation', eduRes.data.userEducation);
-                    if (success) {
-                    } else {
-                      console.error('[onNext] Failed to store education data from API response');
-                    }
-                  } else if (cleanedEducation && cleanedEducation.length > 0) {
-                    const success = this.ensureDataPersistence('userEducation', cleanedEducation);
-                    if (success) {
-                    } else {
-                      console.error('[onNext] Failed to store education data from form data');
-                    }
-                  }
-                  this.isSubmittingStep1 = false;
-                  this.goToSection(2);
-                  if (!this.experienceFormGroup) {
-                    this.buildSecondPageData();
-                  }
-                },
-                error: (eduErr) => {
-                  this.isSubmittingStep1 = false;
-                  console.error('[onNext] Section 1: Education API error', eduErr);
-                  this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save education details.' });
-                }
-              });
-            } else {
-              this.isSubmittingStep1 = false;
+            this.goToSection(2);
+            if (!this.experienceFormGroup) {
+              this.buildSecondPageData();
+            }
+          }
+        } else {
+          // New user - create userProfileID via API
+          const phoneNumber = this.candidateFormGroup.get('phoneNumber')?.value;
+          const countryCode = this.changedCountryCode || this.defaultPhoneCountryCode || '';
+          const formattedPhoneNumber = phoneNumber && countryCode ? `${countryCode}-${phoneNumber}` : phoneNumber;
+          const basicDetailsPayload = {
+            userID: this.candidateFormGroup.get('userID')?.value,
+            userProfileID: 0, // New user, let API create userProfileID
+            firstName: this.candidateFormGroup.get('firstName')?.value,
+            lastName: this.candidateFormGroup.get('lastName')?.value,
+            email: this.candidateFormGroup.get('email')?.value,
+            mobile: formattedPhoneNumber,
+            countryID: this.candidateFormGroup.get('countryID')?.value,
+            stateID: this.candidateFormGroup.get('stateID')?.value,
+            cityID: this.candidateFormGroup.get('cityID')?.value,
+            postalCode: this.candidateFormGroup.get('postalCode')?.value,
+            overallExperience: this.candidateFormGroup.get('overallExperience')?.value,
+            isKYC: true
+          };
+          this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
+            next: (res) => {
+              // New user - update userProfileID from response
+              if (res?.data?.userProfileID) {
+                this.loginData.userDetail = this.loginData.userDetail || {};
+                this.loginData.userDetail.userProfileID = res.data.userProfileID;
+                this.userProfileIDResponse = res.data.userProfileID;
+                localStorage.setItem('loginData', JSON.stringify(this.loginData));
+              }
               this.showBasicDetailsSuccess = true;
               setTimeout(() => {
                 this.showBasicDetailsSuccess = false;
               }, 5000);
-              this.goToSection(2);
-              if (!this.experienceFormGroup) {
-                this.buildSecondPageData();
+              if (rawEducationData.length > 0) {
+                const finalUserProfileID = res?.data?.userProfileID || this.userProfileIDResponse || 0;
+                const cleanedEducation = rawEducationData.map((edu: any) => {
+                  const startDate = edu.startDateYear ? new Date(edu.startDateYear) : null;
+                  const endDate = edu.endDateYear ? new Date(edu.endDateYear) : null;
+                  return {
+                    userProfileID: Number(finalUserProfileID),
+                    school: edu.school || '',
+                    degreeID: (edu.degreeID && typeof edu.degreeID === 'object') ? edu.degreeID.value : edu.degreeID,
+                    fieldofStudy: edu.fieldOfStudy || '',
+                    startDate: startDate ? startDate.toISOString() : null,
+                    endDate: endDate ? endDate.toISOString() : null,
+                    userEducationID: 0,
+                    activities: edu.activities || '',
+                    grade: edu.grade || '',
+                    gradingSystemID: edu.gradingSystemID || 1
+                  };
+                });
+                const educationPayload = {
+                  userSkills: [],
+                  userEmployments: [],
+                  userEducation: cleanedEducation,
+                  userWorkPermits: [],
+                  userQualifications: [],
+                  userCareerBreaks: [],
+                  userJobPreferences: null,
+                  userDetailID: 0,
+                  userProfileID: Number(finalUserProfileID),
+                  overalLExperience: 0,
+                  createdBy: this.loginData?.user?.email || '',
+                  createdDate: new Date().toISOString()
+                };
+                this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
+                  next: (eduRes) => {
+                    let educationDataToStore = cleanedEducation;
+                    if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
+                      educationDataToStore = eduRes.data.userEducation;
+                    }
+                    if (educationDataToStore && educationDataToStore.length > 0) {
+                      const userDetailObject = {
+                        ...this.loginData,
+                        userEducation: [ ...educationDataToStore ]
+                      };
+                      localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+                      this.loginData = userDetailObject;
+                    }
+                    if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
+                      const success = this.ensureDataPersistence('userEducation', eduRes.data.userEducation);
+                      if (success) {
+                      } else {
+                        console.error('[onNext] Failed to store education data from API response');
+                      }
+                    } else if (cleanedEducation && cleanedEducation.length > 0) {
+                      const success = this.ensureDataPersistence('userEducation', cleanedEducation);
+                      if (success) {
+                      } else {
+                        console.error('[onNext] Failed to store education data from form data');
+                      }
+                    }
+                    this.isSubmittingStep1 = false;
+                    this.goToSection(2);
+                    if (!this.experienceFormGroup) {
+                      this.buildSecondPageData();
+                    }
+                  },
+                  error: (eduErr) => {
+                    this.isSubmittingStep1 = false;
+                    console.error('[onNext] Section 1: Education API error', eduErr);
+                    this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save education details.' });
+                  }
+                });
+              } else {
+                this.isSubmittingStep1 = false;
+                this.showBasicDetailsSuccess = true;
+                setTimeout(() => {
+                  this.showBasicDetailsSuccess = false;
+                }, 5000);
+                this.goToSection(2);
+                if (!this.experienceFormGroup) {
+                  this.buildSecondPageData();
+                }
               }
+            },
+            error: (err) => {
+              this.isSubmittingStep1 = false;
+              console.error('[onNext] Section 1: Basic details API error', err);
+              this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save basic details.' });
             }
-          },
-          error: (err) => {
-            this.isSubmittingStep1 = false;
-            console.error('[onNext] Section 1: Basic details API error', err);
-            this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save basic details.' });
-          }
-        });
+          });
+        }
       } else {
         this.isSubmittingStep1 = false;
         this.goToSection(2);
@@ -3375,6 +3686,11 @@ export class CandidateDetailsComponent implements OnInit {
       .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName))
       .map((c: any) => ({ label: c.countryName, value: c.countryID, ...c }));
   }
+  getSelectedWorkPermitCountry(index: number) {
+    const wp = this.workPermitFormArray.at(index);
+    const countryID = wp?.get('countryID')?.value;
+    return this.countryOptions.find(opt => opt.value === countryID) || null;
+  }
   get selectedCountry() {
     const countryID = this.candidateFormGroup?.get('countryID')?.value;
     return this.countryOptions.find(c => c.value === countryID) || null;
@@ -3495,10 +3811,10 @@ export class CandidateDetailsComponent implements OnInit {
   }
   onSkillChange(event: any, i: number) {
     if (!event) {
-      this.userSkills[ i ].skillID = null;
-      this.userSkills[ i ].skillName = '';
-      this.userSkills[ i ].hasError = false;
-      this.userSkills[ i ].errorMessage = '';
+      this.userSkills[i].skillID = null;
+      this.userSkills[i].skillName = '';
+      this.userSkills[i].hasError = false;
+      this.userSkills[i].errorMessage = '';
       this.syncUserSkillsToFormArray();
       this.cd.detectChanges();
       return;
@@ -3572,7 +3888,14 @@ export class CandidateDetailsComponent implements OnInit {
     this.syncUserSkillsToFormArray();
   }
   onMonthsChange(event: any, i: number) {
-    const value = parseInt((event.target as HTMLInputElement)?.value || '0', 10);
+    let value = parseInt((event.target as HTMLInputElement)?.value || '0', 10);
+    if (isNaN(value)) {
+      value = 0;
+    }
+    if (value > 11) {
+      value = 11;
+      (event.target as HTMLInputElement).value = value.toString();
+    }
     this.userSkills[ i ].months = value;
     this.userSkills[ i ].yearsOfExperience = this.calculateYearsOfExpInMonths(this.userSkills[ i ].years || 0, value);
     this.syncUserSkillsToFormArray();
@@ -3666,46 +3989,33 @@ export class CandidateDetailsComponent implements OnInit {
           };
         })
         .filter((edu: any) => edu.school || edu.degreeID);
-      const basicDetailsPayload = {
-        userID: this.candidateFormGroup.get('userID')?.value,
-        firstName: this.candidateFormGroup.get('firstName')?.value,
-        lastName: this.candidateFormGroup.get('lastName')?.value,
-        email: this.candidateFormGroup.get('email')?.value,
-        phoneNumber: this.candidateFormGroup.get('phoneNumber')?.value,
-        countryID: this.candidateFormGroup.get('countryID')?.value,
-        stateID: this.candidateFormGroup.get('stateID')?.value,
-        cityID: this.candidateFormGroup.get('cityID')?.value,
-        postalCode: this.candidateFormGroup.get('postalCode')?.value,
-        overallExperience: this.candidateFormGroup.get('overallExperience')?.value,
-        isKYC: true
-      };
-      const educationPayload = {
-        candidateDetailsDTO: {
-          userSkills: [],
-          userEmployments: [],
-          userEducation: cleanedEducation,
-          userWorkPermits: [],
-          userQualifications: [],
-          userCareerBreaks: [],
-          userJobPreferences: null,
-          userDetailID: 0,
-          userID: Number(this.loginData?.user?.userID),
-          userProfileID: this.loginData?.userDetail?.userProfileID || 0,
-          overalLExperience: Number(this.candidateFormGroup?.get('overallExperience')?.value) || 0,
-          createdBy: this.loginData?.user?.email || '',
-          createdDate: new Date().toISOString(),
-          isKYC: true
-        }
-      };
-      this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
-        next: (res) => {
-          if (res?.data?.userProfileID) {
-            this.loginData.userDetail = this.loginData.userDetail || {};
-            this.loginData.userDetail.userProfileID = res.data.userProfileID;
-            localStorage.setItem('loginData', JSON.stringify(this.loginData));
-          }
-          if (cleanedEducation.length > 0) {
-            educationPayload.candidateDetailsDTO.userProfileID = this.loginData?.userDetail?.userProfileID || 0;
+
+      const existingUserProfileID = this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse || 0;
+
+      if (existingUserProfileID > 0) {
+
+        this.userProfileIDResponse = existingUserProfileID;
+        
+        if (cleanedEducation.length > 0) {
+          const finalUserProfileID = existingUserProfileID;
+          const educationPayload = {
+            candidateDetailsDTO: {
+              userSkills: [],
+              userEmployments: [],
+              userEducation: cleanedEducation,
+              userWorkPermits: [],
+              userQualifications: [],
+              userCareerBreaks: [],
+              userJobPreferences: null,
+              userDetailID: 0,
+              userID: Number(this.loginData?.user?.userID),
+              userProfileID: finalUserProfileID,
+              overalLExperience: Number(this.candidateFormGroup?.get('overallExperience')?.value) || 0,
+              createdBy: this.loginData?.user?.email || '',
+              createdDate: new Date().toISOString(),
+              isKYC: true
+            }
+          };
             this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
               next: (eduRes) => {
                 let educationDataToStore = cleanedEducation;
@@ -3746,25 +4056,129 @@ export class CandidateDetailsComponent implements OnInit {
                 this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save education details.' });
               }
             });
-          } else {
-            this.goToSection(2);
-            if (!this.experienceFormGroup) {
-              this.buildSecondPageData();
-            }
-            if (this.isParsedResumeFlow && this.parserDetails) {
-              this.setPageTwoValuesFromParser(this.parserDetails);
-            }
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Phone verification successful. You can now proceed with your profile creation.'
-            });
+        } else {
+          this.goToSection(2);
+          if (!this.experienceFormGroup) {
+            this.buildSecondPageData();
           }
-        },
-        error: (err) => {
-          this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save basic details.' });
+          if (this.isParsedResumeFlow && this.parserDetails) {
+            this.setPageTwoValuesFromParser(this.parserDetails);
+          }
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Phone verification successful. You can now proceed with your profile creation.'
+          });
         }
-      });
+      } else {
+
+        const phoneNumber = this.candidateFormGroup.get('phoneNumber')?.value;
+        const countryCode = this.changedCountryCode || this.defaultPhoneCountryCode || '';
+        const formattedPhoneNumber = phoneNumber && countryCode ? `${countryCode}-${phoneNumber}` : phoneNumber;
+        const basicDetailsPayload = {
+          userID: this.candidateFormGroup.get('userID')?.value,
+          userProfileID: 0,
+          firstName: this.candidateFormGroup.get('firstName')?.value,
+          lastName: this.candidateFormGroup.get('lastName')?.value,
+          email: this.candidateFormGroup.get('email')?.value,
+          mobile: formattedPhoneNumber,
+          countryID: this.candidateFormGroup.get('countryID')?.value,
+          stateID: this.candidateFormGroup.get('stateID')?.value,
+          cityID: this.candidateFormGroup.get('cityID')?.value,
+          postalCode: this.candidateFormGroup.get('postalCode')?.value,
+          overallExperience: this.candidateFormGroup.get('overallExperience')?.value,
+          isKYC: true
+        };
+        const finalUserProfileID = 0; 
+        const educationPayload = {
+          candidateDetailsDTO: {
+            userSkills: [],
+            userEmployments: [],
+            userEducation: cleanedEducation,
+            userWorkPermits: [],
+            userQualifications: [],
+            userCareerBreaks: [],
+            userJobPreferences: null,
+            userDetailID: 0,
+            userID: Number(this.loginData?.user?.userID),
+            userProfileID: finalUserProfileID,
+            overalLExperience: Number(this.candidateFormGroup?.get('overallExperience')?.value) || 0,
+            createdBy: this.loginData?.user?.email || '',
+            createdDate: new Date().toISOString(),
+            isKYC: true
+          }
+        };
+        this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
+          next: (res) => {
+
+            if (res?.data?.userProfileID) {
+              this.loginData.userDetail = this.loginData.userDetail || {};
+              this.loginData.userDetail.userProfileID = res.data.userProfileID;
+              this.userProfileIDResponse = res.data.userProfileID;
+              localStorage.setItem('loginData', JSON.stringify(this.loginData));
+            }
+            if (cleanedEducation.length > 0) {
+              educationPayload.candidateDetailsDTO.userProfileID = res?.data?.userProfileID || this.userProfileIDResponse || 0;
+              this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
+                next: (eduRes) => {
+                  let educationDataToStore = cleanedEducation;
+                  if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
+                    educationDataToStore = eduRes.data.userEducation;
+                  }
+                  if (educationDataToStore && educationDataToStore.length > 0) {
+                    const userDetailObject = {
+                      ...this.loginData,
+                      userEducation: [ ...educationDataToStore ]
+                    };
+                    localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+                    this.loginData = userDetailObject;
+                  }
+                  if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
+                    const success = this.ensureDataPersistence('userEducation', eduRes.data.userEducation);
+                    if (success) {
+                    }
+                  } else if (cleanedEducation && cleanedEducation.length > 0) {
+                    const success = this.ensureDataPersistence('userEducation', cleanedEducation);
+                    if (success) {
+                    }
+                  }
+                  this.goToSection(2);
+                  if (!this.experienceFormGroup) {
+                    this.buildSecondPageData();
+                  }
+                  if (this.isParsedResumeFlow && this.parserDetails) {
+                    this.setPageTwoValuesFromParser(this.parserDetails);
+                  }
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: 'Phone verification successful. You can now proceed with your profile creation.'
+                  });
+                },
+                error: (eduErr) => {
+                  this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save education details.' });
+                }
+              });
+            } else {
+              this.goToSection(2);
+              if (!this.experienceFormGroup) {
+                this.buildSecondPageData();
+              }
+              if (this.isParsedResumeFlow && this.parserDetails) {
+                this.setPageTwoValuesFromParser(this.parserDetails);
+              }
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Phone verification successful. You can now proceed with your profile creation.'
+              });
+            }
+          },
+          error: (err) => {
+            this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save basic details.' });
+          }
+        });
+      }
     } else {
       this.goToSection(2);
       if (!this.experienceFormGroup) {
@@ -3783,6 +4197,26 @@ export class CandidateDetailsComponent implements OnInit {
   submitExperience(): void {
     this.isSubmittingStep2 = true;
     if (this.isFresher) {
+      // Prepare work permit data for fresher
+      let cleanedWorkPermitPayload: any[] = [];
+      if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
+        cleanedWorkPermitPayload = this.workPermitFormArray.value
+          .map((wp: any) => {
+            if (!wp.workPermitType || !wp.countryID || !wp.expiryDate) {
+              return null;
+            }
+            const currentUserProfileID = this.loginData?.userDetail?.userProfileID || 0;
+            return {
+              userProfileID: wp.userProfileID || currentUserProfileID,
+              userWorkPermitID: wp.userWorkPermitID || 0,
+              workPermitType: wp.workPermitType,
+              countryID: wp.countryID,
+              expiryDate: wp.expiryDate ? new Date(wp.expiryDate).toISOString() : null,
+              description: wp.description || ''
+            };
+          })
+          .filter((wp: any) => wp !== null);
+      }
       const finalPayload = {
         userSkills: [],
         userQualifications: null,
@@ -3794,7 +4228,7 @@ export class CandidateDetailsComponent implements OnInit {
         userProjects: [],
         userJobPreferences: null,
         userProfileID: this.loginData?.userDetail?.userProfileID || 0,
-        userWorkPermits: null
+        userWorkPermits: cleanedWorkPermitPayload
       };
       this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
         next: (response) => {
@@ -3850,6 +4284,38 @@ export class CandidateDetailsComponent implements OnInit {
       this.toastService.add({ severity: 'error', summary: 'Please fill all required fields in Experience section.' });
       return;
     }
+    // Validate work permits if any are added (only validate if at least one field is filled)
+    if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
+      for (let i = 0; i < this.workPermitFormArray.length; i++) {
+        const wpGroup = this.workPermitFormArray.at(i) as FormGroup;
+        const workPermitTypeControl = wpGroup.get('workPermitType');
+        const countryIDControl = wpGroup.get('countryID');
+        const expiryDateControl = wpGroup.get('expiryDate');
+        const hasWorkPermitType = workPermitTypeControl?.value && workPermitTypeControl.value.trim() !== '';
+        const hasCountryID = countryIDControl?.value;
+        const hasExpiryDate = expiryDateControl?.value;
+        const hasAnyData = hasWorkPermitType || hasCountryID || hasExpiryDate;
+        if (hasAnyData) {
+          if (!workPermitTypeControl?.value || workPermitTypeControl.value.trim() === '') {
+            isValid = false;
+            workPermitTypeControl?.setErrors({ required: true });
+          }
+          if (!countryIDControl?.value) {
+            isValid = false;
+            countryIDControl?.setErrors({ required: true });
+          }
+          if (!expiryDateControl?.value) {
+            isValid = false;
+            expiryDateControl?.setErrors({ required: true });
+          }
+        }
+      }
+      if (!isValid) {
+        this.isSubmittingStep2 = false;
+        this.toastService.add({ severity: 'error', summary: 'Please fill all required fields in Work Permit section.' });
+        return;
+      }
+    }
     const experienceFormValue = this.experienceFormGroup.value;
     const cleanedExperiencePayload = this.cleanPayload(experienceFormValue.experienceData);
     const userID = Number(this.loginData?.user?.userID);
@@ -3865,6 +4331,25 @@ export class CandidateDetailsComponent implements OnInit {
       employment.userID = userID;
       employment.userProfileID = currentUserProfileID;
     });
+    // Prepare work permit data
+    let cleanedWorkPermitPayload: any[] = [];
+    if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
+      cleanedWorkPermitPayload = this.workPermitFormArray.value
+        .map((wp: any) => {
+          if (!wp.workPermitType || !wp.countryID || !wp.expiryDate) {
+            return null;
+          }
+          return {
+            userProfileID: wp.userProfileID || currentUserProfileID,
+            userWorkPermitID: wp.userWorkPermitID || 0,
+            workPermitType: wp.workPermitType,
+            countryID: wp.countryID,
+            expiryDate: wp.expiryDate ? new Date(wp.expiryDate).toISOString() : null,
+            description: wp.description || ''
+          };
+        })
+        .filter((wp: any) => wp !== null);
+    }
     const finalPayload = {
       userSkills: [],
       userQualifications: null,
@@ -3876,7 +4361,7 @@ export class CandidateDetailsComponent implements OnInit {
       userProjects: [],
       userJobPreferences: null,
       userProfileID: this.loginData?.userDetail?.userProfileID || 0,
-      userWorkPermits: null
+      userWorkPermits: cleanedWorkPermitPayload
     };
     this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
       next: (response) => {
@@ -3887,7 +4372,7 @@ export class CandidateDetailsComponent implements OnInit {
         if (employmentDataToStore && employmentDataToStore.length > 0) {
           const userDetailObject = {
             ...this.loginData,
-            employments: [ ...employmentDataToStore ]
+            employments: [...employmentDataToStore]
           };
           localStorage.setItem('loginData', JSON.stringify(userDetailObject));
           this.loginData = userDetailObject;
@@ -4026,13 +4511,15 @@ export class CandidateDetailsComponent implements OnInit {
       const hasSkillName = skill.skillName && skill.skillName.trim() !== '';
       return hasValidSkillID || hasSkillName;
     });
+    // Use existing userProfileID if available
+    const existingUserProfileID = this.loginData?.userDetail?.userProfileID || this.userProfileIDResponse || 0;
     const apiPayload = skillsPayload.map((skill: any) => {
       const totalExperienceInMonths = (skill.yearsOfExperience || 0) * 12 + (skill.monthsOfExperience || 0);
       const payload: any = {
         skillId: skill.skillID || 0,
-        userProfileId: skill.userProfileID || this.loginData?.userDetail?.userProfileID || 0,
+        userProfileId: existingUserProfileID > 0 ? existingUserProfileID : (skill.userProfileID || 0),
         yearsOfExperience: totalExperienceInMonths,
-        createdBy: this.loginData?.email || '',
+        createdBy: this.loginData?.user?.email || this.loginData?.email || '',
         createdDate: new Date().toISOString(),
         isActive: true
       };
@@ -4087,6 +4574,7 @@ export class CandidateDetailsComponent implements OnInit {
           detail: response?.message || 'Skills have been saved successfully.',
           life: 3000
         });
+        this.uploadResumeIfAvailable();   
         window.location.href = '/jobseeker/candidate-dashboard';
       },
       error: (error) => {
@@ -4361,7 +4849,7 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return null;
   }
-  phoneNumberValidator(control: AbstractControl): { [ key: string ]: any } | null {
+  phoneNumberValidator(control: AbstractControl): { [key: string]: any } | null {
     const phoneNumber = control.value;
     if (!phoneNumber) return null;
     const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
@@ -4641,7 +5129,7 @@ export class CandidateDetailsComponent implements OnInit {
     testNumbers.forEach(number => {
       const result = this.parsePhoneNumber(number);
     });
-    const numbersToValidate = [ "3307483108", "9407454442", "1234567890" ];
+    const numbersToValidate = ["3307483108", "9407454442", "1234567890"];
     numbersToValidate.forEach(number => {
       const result = this.validateNumberAgainstCountries(number);
     });
@@ -4824,7 +5312,7 @@ export class CandidateDetailsComponent implements OnInit {
     if (maxLen === 0) {
       return 0;
     }
-    const distance = dp[ lenA ][ lenB ];
+    const distance = dp[lenA][lenB];
     return (maxLen - distance) / maxLen;
   }
   private updatePhonePickerWithCountryCode(countryCode: string, phoneNumber: string, preferredCountry?: string) {
@@ -4910,7 +5398,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.keySkillsFormGroup?.reset();
     this.experienceFormGroup?.reset();
     this.educationalQualificationFormGroup?.reset();
-    this.router.navigate([ '/' ]);
+    this.router.navigate(['/']);
   }
   onSkillDropdownSelect(option: any, i: number) {
     const skillControl = this.keySkillArray?.at(i);
@@ -5334,5 +5822,222 @@ export class CandidateDetailsComponent implements OnInit {
     const parsed = this.parsePhoneNumber(phoneNumber);
     const indianPattern = /^[6-9]\d{9}$/;
     const isIndian = indianPattern.test(phoneNumber);
+  }
+  limitDigits(event: any, maxLength: number) {
+    if (event.target.value.length > maxLength) {
+      event.target.value = event.target.value.slice(0, maxLength);
+    }
+  }
+
+  private loadAndParseExistingResume(): void {
+    const resumePath = this.loginData?.user?.resume || this.loginData?.userDetail?.resumePath;
+    if (!resumePath) {
+      return;
+    }
+    
+    const fileName = resumePath.split('/').pop() || 'resume.pdf';
+    this.inputFileName = fileName;
+    
+    const resumeFileObject = {
+      name: fileName,
+      size: 0,
+      path: resumePath,
+      type: fileName.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    };
+    this.uploadedResume = resumeFileObject;
+    this.commonService.getFiles(resumePath).subscribe({
+      next: (blob: Blob) => {
+
+        const file = new File([blob], 'resume.pdf', { type: blob.type || 'application/pdf' });
+        this.uploadedResume = file;
+        this.file = file;
+        this.inputFileName = file.name;
+        
+        this.isParsedResumeFlow = true;
+        this.currentParsingStep = 0;
+        this.startParsingAnimation();
+        
+        this.candidateservice.parseResume(file, '', '', '').subscribe({
+          next: (res: any) => {
+            this.parserDetails = res;
+            this.loginData.userDetail = this.loginData.userDetail || {};
+            
+
+            if (!this.candidateFormGroup) {
+              this.buildFristPageData();
+            }
+            if (!this.experienceFormGroup) {
+              this.buildSecondPageData();
+            }
+            if (!this.keySkillsFormGroup) {
+              this.buildThirdPageData();
+            }
+            
+
+            this.setPageOneValuesFromParser(this.parserDetails);
+            this.setPageTwoValuesFromParser(this.parserDetails);
+            this.setPageThreeValuesFromParser(this.parserDetails);
+            this.clearValidatorsForResumeParser();
+            this.hideManualEntry = true;
+            this.resumeParsingCompleted = true;
+            this.filledFormPopup = true;
+            this.endParsingAnimation();
+            this.hideLoadingScreen();
+          },
+          error: (error: any) => {
+            console.error('Error parsing existing resume:', error);
+            this.endParsingAnimation(false);
+            this.hideLoadingScreen();
+           
+          }
+        });
+      },
+      error: (error: any) => {
+        console.error('Error loading existing resume:', error);
+
+      }
+    });
+  }
+  
+
+  private loadExistingDataFromLogin(): void {
+    if (!this.loginData?.userDetail?.userProfileID) {
+      return;
+    }
+    
+
+    if (this.loginData?.skills && Array.isArray(this.loginData.skills) && this.loginData.skills.length > 0) {
+      this.userSkills = this.loginData.skills.map((skill: any) => {
+        const totalMonths = skill.yearsOfExperience || 0;
+        const years = Math.floor(totalMonths / 12);
+        const months = totalMonths % 12;
+        return {
+          skillID: skill.skillID || 0,
+          skillName: skill.skillName || '',
+          years: years,
+          months: months,
+          yearsOfExperience: totalMonths,
+          primary: skill.isPrimary || false,
+          userSkillID: skill.userSkillID || 0,
+          userProfileID: skill.userProfileID || this.loginData?.userDetail?.userProfileID,
+          hasError: false,
+          errorMessage: ''
+        };
+      });
+      
+
+      if (this.keySkillsFormGroup) {
+        this.syncUserSkillsToFormArray();
+      }
+    }
+    
+
+    if (this.loginData?.userEducation && Array.isArray(this.loginData.userEducation) && this.loginData.userEducation.length > 0) {
+      if (!this.educationalQualificationFormGroup) {
+        this.buildEducationalQualificationFormGroup();
+      }
+      const eduArray = this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray;
+      if (eduArray) {
+
+        while (eduArray.length > 0) {
+          eduArray.removeAt(0);
+        }
+        
+        this.loginData.userEducation.forEach((edu: any) => {
+          const eduForm = this.createEducationalQualificationArray();
+          const startDate = edu.startDate ? new Date(edu.startDate) : null;
+          const endDate = edu.endDate ? new Date(edu.endDate) : null;
+          eduForm.patchValue({
+            userEducationID: edu.userEducationID || 0,
+            school: edu.school || '',
+            degreeID: edu.degreeID || null,
+            fieldOfStudy: edu.fieldofStudy || edu.fieldOfStudy || '',
+            startDateYear: startDate,
+            endDateYear: endDate,
+            grade: edu.grade || '',
+            gradingSystemID: edu.gradingSystemID || 1,
+            activities: edu.activities || ''
+          });
+          eduArray.push(eduForm);
+        });
+      }
+    }
+    
+    if (this.loginData?.userEmployments && Array.isArray(this.loginData.userEmployments) && this.loginData.userEmployments.length > 0) {
+      if (!this.experienceFormGroup) {
+        this.buildSecondPageData();
+      }
+      const expArray = this.experienceFormGroup.get('experienceData') as FormArray;
+      if (expArray) {
+
+        while (expArray.length > 0) {
+          expArray.removeAt(0);
+        }
+
+        this.loginData.userEmployments.forEach((emp: any, index: number) => {
+          const expForm = index === 0 ? this.createxperienceFormArray(true) : this.createAdditionalExperienceFormArray();
+          const startDate = emp.startDate ? new Date(emp.startDate) : null;
+          const endDate = emp.endDate ? new Date(emp.endDate) : null;
+          const isWorkingCurrently = emp.isWorkingCurrently || false;
+          
+          expForm.patchValue({
+            userEmploymentID: emp.userEmploymentID || 0,
+            companyName: emp.companyName || '',
+            jobTitle: emp.jobTitle || '',
+            employmentType: emp.employmentType || '',
+            industryID: emp.industryID || '',
+            jobDescription: emp.jobDescription || '',
+            countryID: emp.countryID || '',
+            stateID: emp.stateID || '',
+            cityID: emp.cityID || '',
+            startDate: startDate,
+            endDate: endDate,
+            isWorkingCurrently: isWorkingCurrently,
+            noticePeriod: emp.noticePeriod || '',
+            noticeType: emp.noticeType || 'days'
+          });
+          
+          if (isWorkingCurrently) {
+            expForm.get('endDate')?.disable();
+          } else {
+            expForm.get('endDate')?.enable();
+          }
+          
+          this.setDefaultEmploymentTypeForExperience(expForm);
+          expArray.push(expForm);
+        });
+      }
+    }
+    
+    this.cd.detectChanges();
+  }
+  
+  private uploadResumeIfAvailable(): void {
+    const userID = this.loginData?.user?.userID;
+    if (!userID) {
+      return;
+    }
+    
+    let resumeFile: File | null = null;
+    
+    if (this.file && this.file instanceof File) {
+      resumeFile = this.file;
+    }
+    else if (this.uploadedResume && this.uploadedResume instanceof File) {
+      resumeFile = this.uploadedResume;
+    }
+    
+    if (resumeFile) {
+      this.cs.uploadCanddiateResume(userID, resumeFile).subscribe({
+        next: () => {
+         
+          console.log('Resume uploaded successfully after skills creation');
+        },
+        error: (err: any) => {
+
+          console.error('Failed to upload resume after skills creation:', err);
+        }
+      });
+    }
   }
 }

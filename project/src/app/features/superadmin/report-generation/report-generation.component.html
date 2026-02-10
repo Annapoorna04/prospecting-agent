@@ -1,0 +1,489 @@
+<hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
+<div class="container-fluid report-container">
+  <!-- Access Denied Message -->
+  <div class="card" *ngIf="!canView">
+    <div class="card-body text-center p-4">
+      <h2>Access Denied</h2>
+      <p class="text-muted">You don't have permission to view Generate Report.</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="card modern-report-card" *ngIf="canView">
+    <div class="card-header modern-card-header">
+      <div class="header-content">
+        <div class="d-flex align-items-center">
+          <span class="material-symbols-outlined me-2" style="cursor: pointer;" (click)="onBack()">arrow_back</span>
+          <h2 class="card-title mb-0">
+            <i class="pi pi-file-pdf"></i> Generate Report
+          </h2>
+        </div>
+        <p class="card-subtitle">Create comprehensive reports with customizable filters and options</p>
+      </div>
+    </div>
+    <div class="card-body modern-card-body">
+      <form [formGroup]="reportForm" (ngSubmit)="generateReport()">
+        <!-- Main Form Fields -->
+        <div class="form-section">
+        <div class="row">
+            <!-- Report Name -->
+            <div class="col-md-6 mb-3">
+              <label class="modern-form-label">
+                <i class="pi pi-file-edit"></i> Report Name <span class="text-danger">*</span>
+              </label>
+            <p-dropdown 
+              formControlName="reportType"
+              [options]="reportTypes"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Report Name"
+              [style]="{'width':'100%'}">
+            </p-dropdown>
+          </div>
+
+          <!-- Time Interval Selection -->
+            <div class="col-md-6 mb-3">
+              <label class="modern-form-label">
+                <i class="pi pi-calendar"></i> Time Interval <span class="text-danger">*</span>
+              </label>
+            <p-dropdown 
+              formControlName="timeInterval"
+              [options]="timeIntervals"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Time Interval"
+              [disabled]="reportForm.get('companySelection')?.value === 'selected'"
+              [style]="{'width':'100%'}">
+            </p-dropdown>
+              <small class="form-hint" *ngIf="reportForm.get('companySelection')?.value !== 'selected'">Filters company registration date range</small>
+              <small class="form-hint text-muted" *ngIf="reportForm.get('companySelection')?.value === 'selected'">Time interval is disabled when selecting specific companies</small>
+          </div>
+
+          <!-- Custom Date Range (shown when Custom Range is selected) -->
+            <div class="col-md-12 mb-3" *ngIf="showCustomDateRange && reportForm.get('companySelection')?.value !== 'selected'">
+              <label class="modern-form-label">
+                <i class="pi pi-calendar-times"></i> Custom Date Range <span class="text-danger">*</span>
+              </label>
+              <div class="d-flex gap-3 custom-date-range-wrapper">
+                <div class="flex-fill date-picker-wrapper">
+                  <p-calendar 
+                    formControlName="startDate"
+                    placeholder="Start Date"
+                    [maxDate]="getMaxDateForStartDate()"
+                    [appendTo]="'body'"
+                    dateFormat="yy-mm-dd"
+                    [showIcon]="false"
+                    class="date-picker"
+                    [style]="{'width':'100%'}">
+                  </p-calendar>
+                  <img src="/assets/images-v2/calendar.svg" alt="Calendar" class="custom-calendar-icon" />
+                </div>
+                <div class="flex-fill date-picker-wrapper end-date">
+                  <p-calendar 
+                    formControlName="endDate"
+                    placeholder="End Date"
+                    [maxDate]="getCurrentDate()"
+                    [minDate]="reportForm.get('startDate')?.value"
+                    [appendTo]="'body'"
+                    dateFormat="yy-mm-dd"
+                    [showIcon]="false"
+                    class="date-picker"
+                    [style]="{'width':'100%'}">
+                  </p-calendar>
+                  <img src="/assets/images-v2/calendar.svg" alt="Calendar" class="custom-calendar-icon" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Company Selection Section -->
+        <div class="form-section">
+          <label class="modern-form-label">
+            <i class="pi pi-building"></i> Company Selection
+          </label>
+          <div class="company-selection-group">
+            <div class="radio-option">
+              <p-radioButton 
+                name="companySelection"
+                value="all"
+                formControlName="companySelection"
+                inputId="companyAll">
+              </p-radioButton>
+              <label for="companyAll" class="radio-label">All Companies</label>
+            </div>
+            <div class="radio-option">
+              <p-radioButton 
+                name="companySelection"
+                value="selected"
+                formControlName="companySelection"
+                inputId="companySelected">
+              </p-radioButton>
+              <label for="companySelected" class="radio-label">Select Specific Companies</label>
+            </div>
+            </div>
+            <p-multiSelect 
+              *ngIf="reportForm.get('companySelection')?.value === 'selected'"
+              [(ngModel)]="selectedCompanies"
+              [options]="companies"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Companies"
+              [ngModelOptions]="{standalone: true}"
+            [style]="{'width':'100%'}"
+            class="mt-2">
+          </p-multiSelect>
+        </div>
+
+        <!-- Advanced Options Section -->
+        <div class="row" *ngIf="canUpdate">
+          <div class="col-12 mb-2">
+            <div class="advanced-options-toggle mb-2">
+              <p-checkbox 
+                formControlName="showAdvancedOptions"
+                [binary]="true"
+                inputId="showAdvancedOptions">
+              </p-checkbox>
+              <label for="showAdvancedOptions" class="ms-2 advanced-options-label">
+                <i class="pi pi-cog"></i> Show Advanced Options
+              </label>
+            </div>
+            
+            <div class="advanced-options-section" *ngIf="reportForm.get('showAdvancedOptions')?.value">
+              
+              <!-- Statistics Filter (for Company Summary reports) -->
+              <div class="option-group" *ngIf="reportForm.get('reportType')?.value === 'CompanySummary'">
+                <!-- <!-- <div class="d-flex align-items-center gap-3 mb-2">
+                  <p-checkbox 
+                    formControlName="applyFilterToStats"
+                    [binary]="true"
+                    inputId="applyFilterToStats">
+                  </p-checkbox>
+                  <label for="applyFilterToStats" class="option-label">
+                    Apply Time Interval Filter to Statistics
+                  </label>
+                </div> -->
+                <!-- <small class="text-muted d-block ms-5 mb-3">
+                  Filter job posts, interviews, candidates, and team statistics by the selected time interval.
+                </small> -->
+                 
+                <!-- Statistics Time Interval Dropdown -->
+                <div class="ms-5 mb-3" *ngIf="reportForm.get('applyFilterToStats')?.value">
+                  <label class="modern-form-label mb-2">
+                    <i class="pi pi-calendar"></i> Statistics Time Interval
+                  </label>
+                  <p-dropdown 
+                    formControlName="statsTimeInterval"
+                    [options]="timeIntervals"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Select Time Interval"
+                    [style]="{'width':'100%'}">
+                  </p-dropdown>
+                  
+                  <!-- Custom Date Range for Statistics -->
+                  <div class="mt-3" *ngIf="showStatsCustomDateRange">
+                    <div class="d-flex gap-3">
+                      <div class="flex-fill date-picker-wrapper">
+                        <p-calendar 
+                          formControlName="statsStartDate"
+                          placeholder="Start Date"
+                          [maxDate]="getMaxDateForStartDate()"
+                          [appendTo]="'body'"
+                          [style]="{'width':'100%'}"
+                          dateFormat="yy-mm-dd"
+                          showIcon="false">
+                        </p-calendar>
+                        <img src="/assets/images-v2/calendar.svg" alt="Calendar" class="custom-calendar-icon" />
+                      </div>
+                      <div class="flex-fill date-picker-wrapper end-date">
+                        <p-calendar 
+                          formControlName="statsEndDate"
+                          placeholder="End Date"
+                          [maxDate]="getCurrentDate()"
+                          [minDate]="reportForm.get('statsStartDate')?.value"
+                          [appendTo]="'body'"
+                          [style]="{'width':'100%'}"
+                          dateFormat="yy-mm-dd"
+                          showIcon="false">
+                        </p-calendar>
+                        <img src="/assets/images-v2/calendar.svg" alt="Calendar" class="custom-calendar-icon" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Financial Activity Filter (for Company Financial reports) -->
+              <!-- <div class="option-group" *ngIf="reportForm.get('reportType')?.value === 'CompanyFinancial'">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <p-checkbox 
+                    formControlName="applyFilterToFinancials"
+                    [binary]="true"
+                    inputId="applyFilterToFinancials">
+                  </p-checkbox>
+                  <label for="applyFilterToFinancials" class="option-label">
+                    Apply Time Interval Filter to Financial Data
+                  </label>
+                </div>
+                <small class="text-muted d-block ms-5 mb-3">
+                  Filter transactions, payments, and credit usage by the selected time interval.
+                </small>
+              </div> -->
+
+              <!-- Include Inactive Companies -->
+              <!-- <div class="option-group">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <p-checkbox 
+                    formControlName="includeInactiveCompanies"
+                    [binary]="true"
+                    inputId="includeInactiveCompanies">
+                  </p-checkbox>
+                  <label for="includeInactiveCompanies" class="option-label">
+                    Include Inactive Companies
+                  </label>
+                </div>
+                <small class="text-muted d-block ms-5 mb-3">
+                  Include companies that are currently inactive in the report.
+                </small>
+              </div> -->
+
+              <!-- Group By (for Company Summary reports) -->
+              <div class="option-group" *ngIf="reportForm.get('reportType')?.value === 'CompanySummary'">
+                <label class="modern-form-label mb-2">
+                  <i class="pi pi-sitemap"></i> Group Companies By
+                </label>
+                <p-dropdown 
+                  formControlName="groupBy"
+                  [options]="groupByOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="No Grouping"
+              [style]="{'width':'100%'}">
+                </p-dropdown>
+                <small class="form-hint mt-2">
+                  Organize companies in the report by subscription plan, status, or location.
+                </small>
+              </div>
+
+              <!-- Send Report Email To -->
+              <div class="option-group">
+                <label class="modern-form-label mb-2">
+                  <i class="pi pi-envelope"></i> Send Report Email To
+                </label>
+                <input 
+                  type="email"
+                  formControlName="recipientEmail"
+                  placeholder="Enter email address (e.g., user@example.com)"
+                  class="form-control"
+                  [style]="{'width':'100%', 'padding': '10px', 'border': '1px solid #ddd', 'border-radius': '4px'}">
+                <small class="form-hint mt-2">
+                  Enter an email address to receive the generated report via email. Leave empty to skip email sending.
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="row" *ngIf="canUpdate">
+          <div class="col-12">
+            <div class="generate-button-section">
+            <p-button 
+              label="Generate Report"
+              icon="pi pi-file-pdf"
+              [loading]="isGenerating"
+              [disabled]="reportForm.invalid || isGenerating"
+              type="submit"
+                styleClass="p-button-primary generate-btn">
+            </p-button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Progress Section for Async Report Generation -->
+  <!-- Show progress card during data fetching or PDF generation, hide once PDFs are ready -->
+  <div class="report-progress-card mt-4" *ngIf="canView && isGenerating && !(pdfBlobUrl || pdfBlobs.length > 0)">
+    <div class="progress-header">
+      <div class="progress-title-section">
+        <h3 class="progress-title">Report Generation in Progress</h3>
+        <!-- <span class="job-id-badge">Job #{{ reportJobId }}</span> -->
+      </div>
+      <p-button 
+        *ngIf="canDelete"
+        label="Cancel" 
+        icon="pi pi-times"
+        (onClick)="cancelReportGeneration()"
+        [disabled]="reportProgress.status !== 'Processing' && reportProgress.status !== 'Pending'"
+        styleClass="p-button-text p-button-danger p-button-sm">
+      </p-button>
+    </div>
+    
+    <div class="progress-content">
+      <!-- Status Badge -->
+      <div class="status-badge-container">
+        <span class="status-badge" [ngClass]="{
+          'status-pending': reportProgress.status === 'Pending',
+          'status-processing': reportProgress.status === 'Processing' || reportProgress.status === 'GeneratingPDF',
+          'status-completed': reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors',
+          'status-failed': reportProgress.status === 'Failed',
+          'status-cancelled': reportProgress.status === 'Cancelled'
+        }">
+          <i class="pi pi-clock" *ngIf="reportProgress.status === 'Pending'"></i>
+          <i class="pi pi-spin pi-spinner" *ngIf="reportProgress.status === 'Processing' || reportProgress.status === 'GeneratingPDF'"></i>
+          <i class="pi pi-check-circle" *ngIf="reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors'"></i>
+          <i class="pi pi-times-circle" *ngIf="reportProgress.status === 'Failed'"></i>
+          <i class="pi pi-ban" *ngIf="reportProgress.status === 'Cancelled'"></i>
+          {{ reportProgress.status === 'GeneratingPDF' ? 'Generating PDF' : (reportProgress.status || 'Initializing...') }}
+        </span>
+      </div>
+      
+      <!-- Current Step Message -->
+      <div class="current-step-message" *ngIf="reportProgress.currentStep">
+        <p class="step-text">
+          <i class="pi pi-info-circle"></i>
+          {{ reportProgress.currentStep }}
+        </p>
+      </div>
+      
+      <!-- Progress Bar - Show for all cases -->
+      <div class="progress-bar-wrapper" *ngIf="reportProgress.status">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="reportProgress.progressPercentage" 
+               [ngClass]="{
+                 'progress-completed': reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors',
+                 'progress-failed': reportProgress.status === 'Failed',
+                 'progress-cancelled': reportProgress.status === 'Cancelled'
+               }"></div>
+        </div>
+        <div class="progress-stats">
+          <span class="progress-count" *ngIf="reportProgress.status === 'GeneratingPDF' && reportProgress.pdfGenerationProgress.totalChunks > 0">
+            PDF Part {{ reportProgress.pdfGenerationProgress.currentChunk }} of {{ reportProgress.pdfGenerationProgress.totalChunks }}
+          </span>
+          <span class="progress-percentage">{{ reportProgress.progressPercentage.toFixed(1) }}%</span>
+        </div>
+      </div>
+      
+      <!-- Completion Message - Only show when PDFs are actually ready -->
+      <div class="completion-message" *ngIf="(reportProgress.status === 'Completed' || reportProgress.status === 'CompletedWithErrors') && (pdfBlobUrl || pdfBlobs.length > 0) && !isGenerating">
+        <p class="message-text">
+          <i class="pi pi-check-circle"></i>
+          Report generation completed successfully. PDF{{ pdfBlobs.length > 1 ? 's are' : ' is' }} displayed below.
+        </p>
+      </div>
+      
+      <!-- Error Message -->
+      <div class="error-message" *ngIf="reportProgress.status === 'Failed'">
+        <p class="message-text">
+          <i class="pi pi-times-circle"></i>
+          {{ reportProgress.currentStep || 'An error occurred during report generation' }}
+        </p>
+      </div>
+      
+      <!-- Cancelled Message -->
+      <div class="cancelled-message" *ngIf="reportProgress.status === 'Cancelled'">
+        <p class="message-text">
+          <i class="pi pi-ban"></i>
+          {{ reportProgress.currentStep || 'Report generation was cancelled' }}
+        </p>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- PDF Viewer Section - Single PDF (only when no chunked PDFs) -->
+  <div class="card mt-4" id="pdf-viewer-section" *ngIf="canView && pdfBlobUrl && !isGenerating && pdfBlobs.length === 0">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h3>Generated Report</h3>
+        <p-button 
+          label="Download PDF"
+          icon="pi pi-download"
+          (onClick)="downloadPDF()"
+          styleClass="p-button-primary p-button-sm">
+        </p-button>
+        <p-button 
+          label="Go back"
+          icon="pi pi-plus"
+          (onClick)="generateNewReport()"
+          styleClass="p-button-primary p-button-sm ms-2">
+        </p-button>
+      </div>
+    <div class="card-body p-0">
+      <iframe 
+        [src]="pdfSafeUrl" 
+        style="width: 100%; height: 800px; border: none;">
+      </iframe>
+    </div>
+  </div>
+
+  <!-- PDF Viewer Section - Multiple PDFs (Chunked) -->
+  <div class="mt-4" id="pdf-viewer-section" *ngIf="canView && pdfBlobs.length > 0 && !isGenerating">
+    <!-- Merged PDF Section (if available) - Show only merged PDF when it exists -->
+    <div class="card mb-4" *ngIf="pdfBlobUrl && pdfSafeUrl">
+      <div class="card-header d-flex justify-content-between align-items-center bg-success text-white">
+        <h3 class="mb-0">
+          <i class="pi pi-file-pdf"></i> Generated Report
+        </h3>
+        <p-button 
+          label="Download PDF"
+          icon="pi pi-download"
+          (onClick)="downloadPDF()"
+          styleClass="p-button-light p-button-sm">
+        </p-button>
+        <p-button 
+          label="Generate New Report"
+          icon="pi pi-plus"
+          (onClick)="generateNewReport()"
+          styleClass="p-button-outlined p-button-light p-button-sm ms-2">
+        </p-button>
+      </div>
+      <div class="card-body p-0">
+        <iframe 
+          [src]="pdfSafeUrl" 
+          style="width: 100%; height: 800px; border: none;">
+        </iframe>
+      </div>
+    </div>
+    
+    <!-- Individual PDF Parts - Only show if merged PDF is NOT available -->
+    <div *ngIf="!pdfBlobUrl || !pdfSafeUrl">
+      <div class="card mb-3" *ngFor="let pdf of pdfBlobs; let i = index">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h3>Generated Report - Part {{ i + 1 }} of {{ pdfBlobs.length }}</h3>
+          <p-button 
+            [label]="'Download Part ' + (i + 1)"
+            icon="pi pi-download"
+            (onClick)="downloadPDF(i)"
+            styleClass="p-button-primary p-button-sm">
+          </p-button>
+          <p-button 
+            label="Generate New Report"
+            icon="pi pi-plus"
+            (onClick)="generateNewReport()"
+            styleClass="p-button-outlined p-button-sm ms-2">
+          </p-button>
+        </div>
+        <div class="card-body p-0">
+          <iframe 
+            [src]="pdf.safeUrl" 
+            style="width: 100%; height: 800px; border: none;">
+          </iframe>
+        </div>
+      </div>
+      
+      <!-- Download All Button - Only show if merged PDF is NOT available -->
+      <div class="text-center mt-3" *ngIf="pdfBlobs.length > 1 && (!pdfBlobUrl || !pdfSafeUrl)">
+        <p-button 
+          label="Download All Individual PDFs"
+          icon="pi pi-download"
+          (onClick)="downloadAllIndividualPDFs()"
+          styleClass="p-button-secondary">
+        </p-button>
+      </div>
+    </div>
+  </div>
+</div>
+<hb-spinner></hb-spinner>

@@ -1,70 +1,70 @@
 .applied-jobs-head-group {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
 }
 
 .applied-jobs-head {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
 }
 
 .applied-jobs-head-section {
-    width: 75%;
+  width: 75%;
 }
 
 .applied-jobs-head-img {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    // width: 25%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  // width: 25%;
 }
 
 .applied-jobs-head-details {
-    display: flex;
-    flex-direction: row;
-    gap: 4px;
-} 
-
-.filter-interviewer-head {
-    height: max-content;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
 }
 
-.apply-clear-filter{
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-  
-    >button {
-      padding: 14px !important;
-    }
+.filter-interviewer-head {
+  height: max-content;
+}
+
+.apply-clear-filter {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  >button {
+    padding: 14px !important;
   }
+}
 
 .applied-jobs-body-head {
-    display: flex;
-    flex-direction: row;
-    width: 20%;
-    font-weight: 600;
-    font-size: 14px;
-    color: #686b70;
+  display: flex;
+  flex-direction: row;
+  width: 20%;
+  font-weight: 600;
+  font-size: 14px;
+  color: #686b70;
 }
 
 .applied-jobs-body-value {
-    display: flex;
-    flex-direction: row;
-    width: 80%;
+  display: flex;
+  flex-direction: row;
+  width: 80%;
 }
 
 .center-text {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 // .material-symbols-outlined {
@@ -72,38 +72,38 @@
 // }
 
 .phone-display-button {
-    padding: 2px 10px;
-    color: white !important;
-    border-radius: 99px;
-    background-color: #22BD52;
+  padding: 2px 10px;
+  color: white !important;
+  border-radius: 99px;
+  background-color: #22BD52;
 }
 
 .phone-display-button-outline {
-    width: fit-content;
-    padding: 2px 10px;
-    color: #22BD52 !important;
-    border: 1px solid #22BD52;
-    border-radius: 99px;
+  width: fit-content;
+  padding: 2px 10px;
+  color: #22BD52 !important;
+  border: 1px solid #22BD52;
+  border-radius: 99px;
 }
 
 .filter-panel {
-    ::ng-deep .p-panel-toggler {
-        width: inherit;
-        height: inherit;
-    }
+  ::ng-deep .p-panel-toggler {
+    width: inherit;
+    height: inherit;
+  }
 
-    ::ng-deep .p-panel-header {
-        margin-bottom: 6px;
-    }
+  ::ng-deep .p-panel-header {
+    margin-bottom: 6px;
+  }
 }
 
 .home-breadcrum {
-    padding-top: 2%;
-    padding-bottom: 2%;
+  padding-top: 2%;
+  padding-bottom: 2%;
 
-    a {
-        color: #22BD52;
-    }
+  a {
+    color: #22BD52;
+  }
 }
 
 @media screen and (max-width: 490px) {
@@ -126,44 +126,47 @@
 // }
 
 ::ng-deep .p-panel {
-    box-shadow: none;
-  
-    .p-panel-header {
-      padding: 0;
-    }
-  
-    .p-panel-content {
-      padding: 0;
-    }
+  box-shadow: none;
+
+  .p-panel-header {
+    padding: 0;
+  }
+
+  .p-panel-content {
+    padding: 0;
+  }
+}
+
+.page-content .sticky-filter {
+  position: sticky;
+  top: -300px;
+  z-index: 998;
+}
+
+@media screen and (max-width: 765px) {
+  .home-icon {
+    display: none;
   }
 
   .page-content .sticky-filter {
-    position: sticky; 
-    top: -300px;
-    z-index: 998;
+    position: unset;
   }
-  
-  @media screen and (max-width: 765px) {
-    .home-icon {
-      display: none;
-    }
-    .page-content .sticky-filter {
-      position: unset;
-    }
-    .page-content {
-      overflow: auto !important;
-    }
-  }  
 
-  @media screen and (min-width: 767px) and (max-width: 865px) {
-    .count-interviewtype {
-      flex-direction: column !important;
-      align-items: start !important;
-    }
-    .count-val {
-      margin-left: 25px !important;
-    }
+  .page-content {
+    overflow: auto !important;
   }
+}
+
+@media screen and (min-width: 767px) and (max-width: 865px) {
+  .count-interviewtype {
+    flex-direction: column !important;
+    align-items: start !important;
+  }
+
+  .count-val {
+    margin-left: 25px !important;
+  }
+}
 
 // Remove old paginator styles since we're using custom pagination
 // :host ::ng-deep .p-paginator{
@@ -190,6 +193,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .initials-circle {
@@ -254,8 +265,24 @@
   font-weight: 500;
 }
 
-.skills-container {
-  margin-left: -64px;
+// Interviewer card row styling
+.interviewer-row-1 {
+  margin-bottom: 16px;
+  align-items: center;
+
+  .profile-picture {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+  }
+}
+
+.interviewer-row-2 {
+  margin-bottom: 16px;
+}
+
+.interviewer-row-3 {
+  margin-top: 0;
 }
 
 .skill-tag {
@@ -286,11 +313,11 @@
   .p-dropdown {
     border-radius: 24px !important;
   }
-  
+
   .p-dropdown-trigger {
     border-radius: 24px !important;
   }
-  
+
   .p-dropdown-panel {
     border-radius: 12px !important;
   }
@@ -354,6 +381,300 @@
     .figma-select option:hover {
       background-color: transparent !important;
       color: #202124;
+    }
+  }
+}
+
+// Responsive styles for Sort by label
+.sort-by-label {
+  color: #686B89;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  margin-right: 8px;
+  white-space: nowrap;
+  font-size: 12px; // Normal size at 100% resolution
+
+  // Responsive font sizing only for smaller screens (not at 100% resolution)
+  @media screen and (max-width: 1600px) {
+    font-size: 11px;
+  }
+
+  @media screen and (max-width: 1366px) {
+    font-size: 11px;
+  }
+
+  @media screen and (max-width: 1280px) {
+    font-size: 10px;
+  }
+
+  @media screen and (max-width: 1024px) {
+    font-size: 10px;
+  }
+
+  @media screen and (max-width: 960px) {
+    font-size: 9px;
+  }
+
+  @media screen and (max-width: 768px) {
+    font-size: 9px;
+    white-space: normal;
+  }
+
+  @media screen and (max-width: 640px) {
+    font-size: 8px;
+  }
+
+  @media screen and (max-width: 480px) {
+    font-size: 8px;
+    white-space: normal;
+  }
+}
+
+// Additional global styles for dropdown menu options (when menu is appended to body)
+::ng-deep .custom-dropdown {
+  min-height: 32px !important;
+  height: auto !important;
+
+  .selected-option {
+    min-height: 32px !important;
+    padding: 4px 12px !important;
+
+    span {
+      font-size: 12px !important; // Normal size at 100% resolution
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+      font-family: 'Poppins', sans-serif !important;
+
+      // Responsive font sizing for selected text
+      @media screen and (max-width: 1600px) {
+        font-size: 11px !important;
+      }
+
+      @media screen and (max-width: 1366px) {
+        font-size: 11px !important;
+      }
+
+      @media screen and (max-width: 1280px) {
+        font-size: 10px !important;
+      }
+
+      @media screen and (max-width: 1024px) {
+        font-size: 10px !important;
+      }
+
+      @media screen and (max-width: 960px) {
+        font-size: 9px !important;
+      }
+
+      @media screen and (max-width: 768px) {
+        font-size: 9px !important;
+      }
+
+      @media screen and (max-width: 640px) {
+        font-size: 8px !important;
+      }
+
+      @media screen and (max-width: 480px) {
+        font-size: 8px !important;
+      }
+    }
+  }
+}
+
+::ng-deep .custom-dropdown .dropdown-menu.show .option span {
+  font-size: 12px !important; // Normal size at 100% resolution
+  font-family: 'Poppins', sans-serif !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  // Responsive font sizing only for smaller screens (not at 100% resolution)
+  @media screen and (max-width: 1600px) {
+    font-size: 11px !important;
+  }
+
+  @media screen and (max-width: 1366px) {
+    font-size: 11px !important;
+  }
+
+  @media screen and (max-width: 1280px) {
+    font-size: 10px !important;
+  }
+
+  @media screen and (max-width: 1024px) {
+    font-size: 10px !important;
+  }
+
+  @media screen and (max-width: 960px) {
+    font-size: 9px !important;
+  }
+
+  @media screen and (max-width: 768px) {
+    font-size: 9px !important;
+  }
+
+  @media screen and (max-width: 640px) {
+    font-size: 8px !important;
+  }
+
+  @media screen and (max-width: 480px) {
+    font-size: 8px !important;
+  }
+}
+
+// Responsive styles for the sort dropdown text and width
+::ng-deep app-custom-dropdown.sort-by-dropdown {
+  width: 178px; // Normal width at 100% resolution
+
+  // Responsive width only for smaller screens (not at 100% resolution)
+  @media screen and (max-width: 1600px) {
+    width: 160px;
+  }
+
+  @media screen and (max-width: 1366px) {
+    width: 150px;
+  }
+
+  @media screen and (max-width: 1280px) {
+    width: 160px;
+  }
+
+  @media screen and (max-width: 1024px) {
+    width: 130px;
+  }
+
+  @media screen and (max-width: 960px) {
+    width: 120px;
+  }
+
+  @media screen and (max-width: 768px) {
+    width: 110px;
+  }
+
+  @media screen and (max-width: 640px) {
+    width: 100px;
+  }
+
+  @media screen and (max-width: 480px) {
+    width: 90px;
+  }
+
+  .custom-dropdown {
+    width: 100%;
+    min-height: 32px !important;
+    height: auto !important;
+
+    .selected-option {
+      min-height: 32px !important;
+      padding: 4px 12px !important;
+      display: flex;
+      align-items: center;
+
+      span {
+        font-size: 12px; // Normal size at 100% resolution
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+
+        // Responsive font sizing only for smaller screens (not at 100% resolution)
+        @media screen and (max-width: 1600px) {
+          font-size: 11px;
+        }
+
+        @media screen and (max-width: 1366px) {
+          font-size: 11px;
+        }
+
+        @media screen and (max-width: 1280px) {
+          font-size: 10px;
+        }
+
+        @media screen and (max-width: 1024px) {
+          font-size: 10px;
+        }
+
+        @media screen and (max-width: 960px) {
+          font-size: 9px;
+        }
+
+        @media screen and (max-width: 768px) {
+          font-size: 9px;
+        }
+
+        @media screen and (max-width: 640px) {
+          font-size: 8px;
+        }
+
+        @media screen and (max-width: 480px) {
+          font-size: 8px;
+        }
+      }
+    }
+
+    .dropdown-menu {
+      width: 100% !important;
+
+      .option {
+        padding: 6px 12px;
+
+        @media screen and (max-width: 1024px) {
+          padding: 5px 10px;
+        }
+
+        @media screen and (max-width: 768px) {
+          padding: 4px 8px;
+        }
+
+        @media screen and (max-width: 480px) {
+          padding: 3px 6px;
+        }
+
+        span {
+          font-size: 12px !important; // Normal size at 100% resolution
+          font-family: 'Poppins', sans-serif !important;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: block;
+          width: 100%;
+
+          // Responsive font sizing only for smaller screens (not at 100% resolution)
+          @media screen and (max-width: 1600px) {
+            font-size: 11px !important;
+          }
+
+          @media screen and (max-width: 1366px) {
+            font-size: 11px !important;
+          }
+
+          @media screen and (max-width: 1280px) {
+            font-size: 10px !important;
+          }
+
+          @media screen and (max-width: 1024px) {
+            font-size: 10px !important;
+          }
+
+          @media screen and (max-width: 960px) {
+            font-size: 9px !important;
+          }
+
+          @media screen and (max-width: 768px) {
+            font-size: 9px !important;
+          }
+
+          @media screen and (max-width: 640px) {
+            font-size: 8px !important;
+          }
+
+          @media screen and (max-width: 480px) {
+            font-size: 8px !important;
+          }
+        }
+      }
     }
   }
 }
@@ -526,7 +847,7 @@
   .p-slider-range {
     background-color: #004D73 !important;
   }
-  
+
   .p-slider-track {
     background-color: #004D73 !important;
   }
@@ -874,4 +1195,59 @@
       }
     }
   }
+}
+
+// Interviewer card meta information row (email and type)
+.interviewer-meta-row {
+  font-size: 12px;
+  color: #797979;
+  margin: 0;
+}
+
+.interviewer-meta-text {
+  color: #797979;
+}
+
+.interviewer-meta-separator {
+  font-size: 18px;
+  line-height: 0;
+  margin: 0px 2px;
+  color: #797979;
+}
+
+// Interviewer details row container
+.interviewer-details-row {
+  margin-top: 12px;
+  gap: 0;
+  justify-content: flex-start;
+}
+
+// Individual detail item container
+.interviewer-detail-item {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-right: 24px;
+
+  &:last-child {
+    margin-right: 0;
+  }
+
+  @media screen and (max-width: 1200px) {
+    margin-right: 16px;
+  }
+
+  @media screen and (max-width: 992px) {
+    margin-right: 12px;
+  }
+}
+
+// Detail label styling
+.interviewer-detail-label {
+  font-size: 11px;
+  color: #797979;
+}
+
+// Detail value styling
+.interviewer-detail-value {
+  font-size: 12px;
 }

@@ -7,6 +7,18 @@
     <div class="candidate-title-flex">
       <span class="candidate-title-figma">{{ candidateDetails.name }}</span>
     </div>
+    <div class="timeline-actions">
+      <button class="share-timeline-btn" (click)="showShareTimelineModal = true" 
+              [title]="'Share Interview Timeline PDF'">
+        <img src="assets/images-v2/share-04.svg" alt="Share" class="share-icon" />
+        <span>Share Timeline PDF</span>
+      </button>
+      <button class="download-timeline-btn" (click)="downloadInterviewTimelinePDF()" [disabled]="isDownloadingPDF" 
+              [title]="isDownloadingPDF ? 'Generating PDF...' : 'Download Interview Timeline as PDF'">
+        <img src="assets/images-v2/Download_Resume.svg" alt="Download" class="download-icon" />
+        <span>{{ isDownloadingPDF ? 'Generating...' : 'Download Timeline PDF' }}</span>
+      </button>
+    </div>
   </div>
 
   <!-- Main Content Container -->
@@ -174,11 +186,73 @@
           </div>
         </div>
       </div>
+
+      <!-- Match Analysis Card (Separate Card Below Candidate Details) -->
+      <div class="match-analysis-card" *ngIf="isFromDefaultSource() && matchAnalysisData">
+        <div class="section-heading">Match Analysis</div>
+        
+        <div class="match-analysis-content">
+          <!-- Overall Match -->
+          <div class="overall-match">
+            <div class="overall-match-percentage" 
+                 [ngClass]="getMatchColorClass(matchAnalysisData.overallMatchPercentage || 0)">
+              {{ matchAnalysisData.overallMatchPercentage || 0 }}%
+            </div>
+            <div class="overall-match-label">Overall Match</div>
+          </div>
+
+          <!-- Match Breakdown -->
+          <div class="match-breakdown">
+            <div class="match-item">
+              <div class="match-label">Skills Match</div>
+              <div class="match-percentage" 
+                   [ngClass]="getMatchColorClass(matchAnalysisData.skillMatchPercentage || 0)">
+                {{ matchAnalysisData.skillMatchPercentage || 0 }}%
+              </div>
+            </div>
+            <div class="match-item">
+              <div class="match-label">Experience Match</div>
+              <div class="match-percentage" 
+                   [ngClass]="getMatchColorClass(matchAnalysisData.experienceMatchPercentage || 0)">
+                {{ matchAnalysisData.experienceMatchPercentage || 0 }}%
+              </div>
+            </div>
+            <div class="match-item">
+              <div class="match-label">Location Match</div>
+              <div class="match-percentage" 
+                   [ngClass]="getMatchColorClass(matchAnalysisData.locationMatchPercentage || 0)">
+                {{ matchAnalysisData.locationMatchPercentage || 0 }}%
+              </div>
+            </div>
+          </div>
+
+          <!-- Matching Skills -->
+          <div class="matching-skills-section" *ngIf="matchAnalysisData.matchingSkills && matchAnalysisData.matchingSkills.length > 0">
+            <div class="skills-section-title">Matching Skills:</div>
+            <div class="skills-tags-container">
+              <div *ngFor="let skill of matchAnalysisData.matchingSkills" class="skill-tag matching-skill">
+                {{ skill }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Missing Skills -->
+          <div class="missing-skills-section" *ngIf="matchAnalysisData.missingSkills && matchAnalysisData.missingSkills.length > 0">
+            <div class="skills-section-title missing-title">Missing Skills:</div>
+            <div class="skills-tags-container">
+              <div *ngFor="let skill of matchAnalysisData.missingSkills" class="skill-tag missing-skill">
+                {{ skill }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Applied Candidate Details Section (30% width) -->
     <!-- Show this when navigated from Jobseekers Applied page -->
-    <div class="job-seeker-info-container" *ngIf="isFromJobseekersApplied() && appliedListData">
+    <div class="applied-candidate-column" *ngIf="isFromJobseekersApplied()">
+      <div class="job-seeker-info-container" *ngIf="appliedListData">
       <!-- Section Heading -->
       <div class="section-heading">Jobseeker Information</div>
 
@@ -295,6 +369,68 @@
           </ng-template>
         </div>
       </div>
+    </div>
+
+      <!-- Match Analysis Card (Separate Card Below Candidate Details) -->
+      <div class="match-analysis-card" *ngIf="matchAnalysisData">
+      <div class="section-heading">Match Analysis</div>
+      
+      <div class="match-analysis-content">
+        <!-- Overall Match -->
+        <div class="overall-match">
+          <div class="overall-match-percentage" 
+               [ngClass]="getMatchColorClass(matchAnalysisData.overallMatchPercentage || 0)">
+            {{ matchAnalysisData.overallMatchPercentage || 0 }}%
+          </div>
+          <div class="overall-match-label">Overall Match</div>
+        </div>
+
+        <!-- Match Breakdown -->
+        <div class="match-breakdown">
+          <div class="match-item">
+            <div class="match-label">Skills Match</div>
+            <div class="match-percentage" 
+                 [ngClass]="getMatchColorClass(matchAnalysisData.skillMatchPercentage || 0)">
+              {{ matchAnalysisData.skillMatchPercentage || 0 }}%
+            </div>
+          </div>
+          <div class="match-item">
+            <div class="match-label">Experience Match</div>
+            <div class="match-percentage" 
+                 [ngClass]="getMatchColorClass(matchAnalysisData.experienceMatchPercentage || 0)">
+              {{ matchAnalysisData.experienceMatchPercentage || 0 }}%
+            </div>
+          </div>
+          <div class="match-item">
+            <div class="match-label">Location Match</div>
+            <div class="match-percentage" 
+                 [ngClass]="getMatchColorClass(matchAnalysisData.locationMatchPercentage || 0)">
+              {{ matchAnalysisData.locationMatchPercentage || 0 }}%
+            </div>
+          </div>
+        </div>
+
+        <!-- Matching Skills -->
+        <div class="matching-skills-section" *ngIf="matchAnalysisData.matchingSkills && matchAnalysisData.matchingSkills.length > 0">
+          <div class="skills-section-title">Matching Skills:</div>
+          <div class="skills-tags-container">
+            <div *ngFor="let skill of matchAnalysisData.matchingSkills" class="skill-tag matching-skill">
+              {{ skill }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Missing Skills -->
+        <div class="missing-skills-section" *ngIf="matchAnalysisData.missingSkills && matchAnalysisData.missingSkills.length > 0">
+          <div class="skills-section-title missing-title">Missing Skills:</div>
+          <div class="skills-tags-container">
+            <div *ngFor="let skill of matchAnalysisData.missingSkills" class="skill-tag missing-skill">
+              {{ skill }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     </div>
 
     <div class="interview-container" *ngIf="shouldShowInterviewTimeline()">
@@ -510,11 +646,24 @@
                       View detailed analysis
                     </button>
 
+                    <!-- Separator line between feedback and coding test buttons -->
+                    <div class="button-separator"
+                      *ngIf="((!isBotInterview(i) && !isCodingTestInterview(i) && shouldShowInterviewerJobseekerFeedback(i) && userType !== 'CANDIDATE') || 
+                             (!isBotInterview(i) && !isCodingTestInterview(i) && shouldShowInterviewerJobseekerFeedback(i)) || 
+                             (isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE')) &&
+                             (!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && allInterviewRoundDetails[i]?.codingFeedback?.length)">
+                    </div>
+
                     <!-- View Existing Coding Test Results -->
                     <img class="feedback-btn coding-test-btn"
                       *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && allInterviewRoundDetails[i]?.codingFeedback?.length"
                       (click)="viewCodingTestResults(i)" title="View Coding Test Results"
                       src="assets/images-v2/codingtestresult.svg" alt="Coding Test Result">
+                    <!-- View Coding Test Report -->
+                    <img class="feedback-btn coding-test-btn"
+                      *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && allInterviewRoundDetails[i]?.codingFeedback?.length"
+                      (click)="viewCodingTestReport(i)" title="View Coding Test Report"
+                      src="assets/images-v2/Coding Test Report.svg" alt="Download">
                   </div>
                 </div>
               </div>
@@ -582,9 +731,11 @@
             </video>
 
             <!-- Custom Speed Control -->
-            <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" class="custom-speed-control">
+            <button type="button" *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" class="custom-speed-control"
+              (click)="cyclePlaybackSpeed(); $event.stopPropagation()" title="Click to change playback speed"
+              [attr.aria-label]="'Playback speed ' + playbackRate + 'x. Click to change.'">
               <span class="speed-text">{{ playbackRate }}x</span>
-            </div>
+            </button>
 
             <!-- Video Control Overlays -->
             <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink() && isVideoPaused"
@@ -877,8 +1028,6 @@
     <div class="coding-test-header">
       <h2 class="coding-test-title">Coding Test Analysis</h2>
       <div class="coding-test-header-actions">
-        <img src="assets/images-v2/Download_Resume.svg" alt="Download" class="download-icon"
-          (click)="downloadCodingTestReportPDF()" title="Download Coding Test Report">
         <button class="close-btn" (click)="CodingTestPopup = false">
           <img src="assets/images-v2/Close.svg" alt="Close" />
         </button>
@@ -1096,69 +1245,89 @@
         </div>
         }
       </div>
+    </div>
+  </div>
+</div>
+}
 
-      <!-- Detailed Test Results (Collapsible) -->
-      <div class="detailed-results-section">
-        <div *ngIf="parsedCodingFeedback.length > 1" class="test-navigation">
-          <button pButton type="button" label="Previous" class="coding-test-nav-btn"
-            (click)="currentTestIndex = Math.max(currentTestIndex - 1, 0)" [disabled]="currentTestIndex === 0">
-          </button>
-          <span class="test-counter">Test {{ currentTestIndex + 1 }} of {{ parsedCodingFeedback.length }}</span>
-          <button pButton type="button" label="Next" class="coding-test-nav-btn"
-            (click)="currentTestIndex = Math.min(currentTestIndex + 1, parsedCodingFeedback.length - 1)"
-            [disabled]="currentTestIndex === parsedCodingFeedback.length - 1">
-          </button>
+@if (CodingTestReportPopup) {
+<div class="coding-test-overlay" (click)="CodingTestReportPopup = false">
+  <div class="coding-test-container coding-test-report-container" (click)="$event.stopPropagation()">
+    <div class="coding-test-report-header">
+      <div class="coding-test-header-top-actions">
+        <img src="assets/images-v2/Download_Resume.svg" alt="Download" class="download-icon"
+          (click)="downloadCodingTestReportPDF()" title="Download Coding Test Report">
+        <button class="close-btn" (click)="CodingTestReportPopup = false">
+          <img src="assets/images-v2/Close.svg" alt="Close" />
+        </button>
+      </div>
+      <div class="coding-test-header-content">
+        <div class="coding-test-header-left">
+          <img src="assets/images-v2/coding.svg" alt="Coding" class="coding-icon-small">
+          <h2 class="coding-test-title">Coding Test</h2>
+        </div>
+        <div class="report-info-box">
+          <div style="font-family: 'Poppins', sans-serif; font-size: 9px; color: #444; line-height: 17px;">
+            <div>Job Title: {{ jobDetails?.title || 'N/A' }}</div>
+            <div>JobSeeker: {{ candidateDetails?.name || 'N/A' }}</div>
+            <div>Interview ID: {{ interviewId || 'N/A' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="coding-test-content">
+      <!-- Questions List -->
+      <div *ngFor="let fb of parsedCodingFeedbackForReport; let i = index" class="report-question-section" style="margin-bottom: 30px;">
+        <!-- Question Title -->
+        <div style="font-family: 'Poppins', sans-serif; font-weight: bold; font-size: 10px; color: #004D73; margin-bottom: 7px;">
+          Q{{ i + 1 }}: {{ fb.title || 'Untitled' }}
         </div>
 
-        <div class="detailed-feedback-section">
-          <div class="mb-4">
-            <span style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px;">Question
-              Details:</span>
-            <div style="font-family: 'Poppins', sans-serif; font-size: 12px; margin-top: 4px;">
-              {{ parsedCodingFeedback[currentTestIndex]?.title || 'N/A' }}
+        <!-- Description -->
+        <div *ngIf="fb.description" style="font-family: 'Poppins', sans-serif; font-size: 9px; color: #004D73; margin-bottom: 10px; line-height: 1.5;">
+          {{ fb.description }}
+        </div>
+
+        <!-- Expected Output -->
+        <div *ngIf="fb.expectedOutput" style="margin-bottom: 10px;">
+          <div style="font-family: 'Poppins', sans-serif; font-weight: bold; font-size: 9px; color: #101828; margin-bottom: 5px;">
+            Expected Output
+          </div>
+          <div style="font-family: 'Poppins', sans-serif; font-size: 9px; color: #444; line-height: 17px;">
+            {{ fb.expectedOutput }}
+          </div>
+        </div>
+
+        <!-- Submitted Code -->
+        <div *ngIf="fb.userCode" style="margin-bottom: 10px;">
+          <div style="font-family: 'Poppins', sans-serif; font-weight: bold; font-size: 9px; color: #101828; margin-bottom: 5px;">
+            Submitted Code
+          </div>
+          <div style="background-color: #F5F5F5; border-radius: 4px; padding: 12px; font-family: 'Courier New', monospace; font-size: 9px; color: #333; white-space: pre-wrap; overflow-x: auto;">
+            {{ fb.userCode }}
+          </div>
+        </div>
+
+        <!-- Test Cases -->
+        <div *ngIf="fb.testCases && fb.testCases.length > 0" style="margin-bottom: 10px;">
+          <div style="font-family: 'Poppins', sans-serif; font-weight: bold; font-size: 9px; color: #101828; margin-bottom: 5px; margin-top: 5px;">
+            Test Cases
+          </div>
+          <div style="font-family: 'Poppins', sans-serif; font-size: 9px; color: #444; line-height: 17px;">
+            <div *ngFor="let tc of fb.testCases; let j = index">
+              TC{{ j + 1 }}: {{ tc.message || tc.name || 'N/A' }}
             </div>
           </div>
+        </div>
 
-          <div class="mb-4" *ngIf="parsedCodingFeedback[currentTestIndex]?.description">
-            <span style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px;">Description:</span>
-            <div style="font-family: 'Poppins', sans-serif; font-size: 12px; margin-top: 4px;">
-              {{ parsedCodingFeedback[currentTestIndex]?.description }}
-            </div>
+        <!-- Score -->
+        <div style="margin-top: 10px;">
+          <div style="font-family: 'Poppins', sans-serif; font-weight: bold; font-size: 9px; color: #101828; margin-bottom: 5px;">
+            Score
           </div>
-
-          <div class="mb-4" *ngIf="parsedCodingFeedback[currentTestIndex]?.feedback">
-            <span style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px;">Feedback:</span>
-            <div style="font-family: 'Poppins', sans-serif; font-size: 12px; margin-top: 4px;">
-              {{ parsedCodingFeedback[currentTestIndex]?.feedback }}
-            </div>
-          </div>
-
-          <div class="mb-2">
-            <span style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px;">Test Case
-              Results:</span>
-          </div>
-
-          <div style="max-height: 300px; overflow: auto;">
-            <div *ngFor="let test of parsedCodingFeedback[currentTestIndex]?.testCases" class="mb-3">
-              <div class="mb-1 d-flex align-items-center" [ngClass]="test.passed ? 'text-success' : 'text-danger'"
-                style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 12px;">
-                {{ test.passed ? 'Passed' : 'Failed' }}
-                <i class="pi ms-2" [ngClass]="test.passed ? 'pi-check-circle' : 'pi-times'"
-                  style="font-size: 1rem;"></i>
-              </div>
-
-              <div class="text-primary mb-1"
-                style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 12px;">
-                {{ test.name }}
-              </div>
-
-              <div class="border rounded p-3" [ngClass]="test.passed
-                ? 'bg-success bg-opacity-10 text-success border-success'
-                : 'bg-danger bg-opacity-10 text-danger border-danger'"
-                style="font-family: 'Poppins', sans-serif; font-size: 12px;">
-                {{ test.message }}
-              </div>
-            </div>
+          <div style="font-family: 'Poppins', sans-serif; font-size: 9px; color: #AC9203;">
+            {{ fb.score || 0 }}
           </div>
         </div>
       </div>
@@ -1166,6 +1335,7 @@
   </div>
 </div>
 }
+
 <p-dialog header="Share Recording Link" [(visible)]="showShareDialog" [modal]="true" [closable]="true"
   [draggable]="false" [resizable]="false" [style]="{ width: '400px' }" [contentStyle]="{ 'padding': '1.5rem' }"
   [baseZIndex]="10000">
@@ -1215,4 +1385,54 @@
     <button pButton type="button" label="Copy/Send Link" style="background-color: #1ba80f;"
       (click)="copyLinkOnly()"></button>
   </ng-template>
+</p-dialog>
+
+<!-- Share Interview Timeline PDF Modal -->
+<p-dialog [(visible)]="showShareTimelineModal" [modal]="true" [style]="{width: '600px'}" [baseZIndex]="10000"
+  [draggable]="false" [resizable]="false" [closable]="true" [header]="''" [styleClass]="'share-timeline-modal'">
+  <div class="share-timeline-content">
+    <button class="close-modal-btn" (click)="showShareTimelineModal = false">
+      <img src="assets/images-v2/x-close.svg" alt="Close" />
+    </button>
+
+    <div class="share-header">
+      <h3 class="share-title">Share Interview Timeline</h3>
+      <p class="share-subtitle">Share the interview timeline PDF with your team</p>
+    </div>
+
+    <div class="separator-line"></div>
+
+    <div class="candidate-info-section">
+      <div class="candidate-info-row">
+        <span class="candidate-info-label">Candidate:</span>
+        <span class="candidate-info-value">{{ candidateDetails?.name || 'N/A' }}</span>
+      </div>
+      <div class="candidate-info-row">
+        <span class="candidate-info-label">Job Post:</span>
+        <span class="candidate-info-value">{{ jobDetails?.title || 'N/A' }}</span>
+      </div>
+    </div>
+
+    <div class="shareable-link-section">
+      <div class="link-content-box">
+        <div class="link-text-content">
+          <h4 class="link-title">Invite people to view timeline via a sharable link</h4>
+          <p class="link-description">Anyone with the link can view</p>
+        </div>
+        <button class="copy-link-btn" (click)="copyTimelineLink()">
+          <img src="assets/images-v2/safearea.svg" alt="Safe Area" class="chain-icon" />
+          Copy link
+        </button>
+      </div>
+    </div>
+
+    <div class="email-sharing-section">
+      <h4 class="email-title">Send timeline PDF via email id</h4>
+      <div class="email-input-container">
+        <input type="email" class="email-input" placeholder="Enter email address" [(ngModel)]="shareTimelineEmail"
+          (keyup.enter)="sendTimelineEmail()" />
+        <button class="send-btn" (click)="sendTimelineEmail()">Send</button>
+      </div>
+    </div>
+  </div>
 </p-dialog>

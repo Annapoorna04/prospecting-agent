@@ -40,8 +40,8 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   ]
   sortBy: any = 10
   sortByList = [
-    { name: 'Total experience asc', value: 'Experience_Asc' },
-    { name: 'Total experience desc', value: 'Experience_Dsc' }
+    { name: 'Date asc', value: 'Date_Asc' },
+    { name: 'Date desc', value: 'Date_Dsc' }
   ]
   jobStatus = [
     { name: 'Applied', value: 'Applied' },
@@ -107,6 +107,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   public routerSubscription: Subscription | undefined;
   private searchSubscription: Subscription | undefined;
   showExtraType: boolean = false;
+  private experienceSlideTimeout: any = null;
   constructor(private loader: LoadingSpinnerService,
     private userService: UserService,
     private service: PostJobService,
@@ -120,7 +121,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   }
   ngOnInit(): void {
     this.loginData = this.userService.getLoginData()
-    this.experienceRange = [ 0, 100 ];
+    this.experienceRange = [0, 100];
     this.loadSkillsFromService()
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
@@ -202,16 +203,16 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   }
   buildForm() {
     this.filterForm = this.fb.group({
-      searchParameter: [ '' ],
-      minExp: [ 0 ],
-      maxExp: [ 30 ],
-      pageOffSet: [ 1 ],
-      pageSize: [ 10 ],
-      interviewerStatus: [ 'all' ],
-      sortBy: [ 'Experience_Asc' ],
-      companyID: [ this.loginData.companyID ],
-      companyUserID: [ this.loginData.userID ],
-      skillNames: [ [] ]
+      searchParameter: [''],
+      minExp: [0],
+      maxExp: [30],
+      pageOffSet: [1],
+      pageSize: [10],
+      interviewerStatus: ['all'],
+      sortBy: ['Date_Dsc'],
+      companyID: [this.loginData.companyID],
+      companyUserID: [this.loginData.userID],
+      skillNames: [[]]
     })
   }
   vel = 1;
@@ -237,21 +238,21 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     this.statusTemp = ''
     this.searchStatus('')
     this.fetchAllInterviewers()
-    this.experienceRange = [ 0, 100 ];
+    this.experienceRange = [0, 100];
   }
   fetchAllInterviewers() {
     this.isLoading = true;
     this.loader.showLoading()
     const payload = { ...this.filterForm.value };
-    
+
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("interviewers-filter", JSON.stringify(this.filterForm.value));
     }
     this.service.getAllInterviewers(payload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
-          if (Array.isArray(data.data[ key ])) {
-            this.setValueCount(data.data[ key ])
+          if (Array.isArray(data.data[key])) {
+            this.setValueCount(data.data[key])
           }
         })
         this.paginationArray = []
@@ -260,6 +261,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
+        this.loadProfilePhotos()
         this.isLoading = false;
         this.loader.hideLoading()
       },
@@ -271,14 +273,14 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   }
   setValueCount(data: any) {
     if (data.length == 0) return
-    let temp = Object.keys(data[ 0 ])[ 0 ]
+    let temp = Object.keys(data[0])[0]
     if (temp.startsWith('interviewerType')) {
       data.forEach((element: any) => {
         let indexTemp = this.interviewerType.findIndex((interviewer: any) => element.interviewerType === interviewer.value)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
-          formObject[ indexTemp ].count = element.count
-          formObject[ indexTemp ].display = true
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
           this.interviewerType = formObject
           this.interviewerTypeMaster = JSON.parse(JSON.stringify(this.interviewerType))
         }
@@ -289,8 +291,8 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         let indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
-          formObject[ indexTemp ].count = element.count
-          formObject[ indexTemp ].display = true
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
           this.IndustryFilterList = formObject
           this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
         }
@@ -301,8 +303,8 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         let indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
-          formObject[ indexTemp ].count = element.count
-          formObject[ indexTemp ].display = true
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
           this.locationFilterList = formObject
           this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
         }
@@ -313,8 +315,8 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         let indexTemp = this.interviewerType.findIndex((statusData: any) => element.interviewerStatus.toLowerCase() === statusData.name.toLowerCase())
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
-          formObject[ indexTemp ].count = element.count
-          formObject[ indexTemp ].display = true
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
           this.interviewerType = formObject
           this.interviewerTypeMaster = JSON.parse(JSON.stringify(this.interviewerType))
         }
@@ -325,8 +327,8 @@ export class InterviewersComponent implements OnInit, OnDestroy {
         let indexTemp = this.skillsFilterListMaster.findIndex((skill: any) => element.skillName === skill.skillName)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.skillsFilterListMaster))
-          formObject[ indexTemp ].count = element.count
-          formObject[ indexTemp ].display = true
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
           this.skillsFilterListMaster = formObject
           let currentIndex = this.skillsFilterList.findIndex((skill: any) => element.skillName === skill.skillName)
           if (currentIndex != -1) {
@@ -463,11 +465,26 @@ export class InterviewersComponent implements OnInit, OnDestroy {
       this.interviewerType = this.interviewerTypeMaster
     }
   }
+  updateExperienceDisplay() {
+    const maxExperience = 30;
+    this.displayMinExperience = Math.round(this.experienceRange[0] / 100 * maxExperience);
+    this.displayMaxExperience = Math.round(this.experienceRange[1] / 100 * maxExperience);
+  }
+  onExperienceSlideEnd() {
+    // Clear any existing timeout
+    if (this.experienceSlideTimeout) {
+      clearTimeout(this.experienceSlideTimeout);
+    }
+    // Wait 1 second after sliding stops before making API call
+    this.experienceSlideTimeout = setTimeout(() => {
+      this.configureExperienceRange();
+    }, 1000);
+  }
   configureExperienceRange() {
     const maxExperience = 30;
-    this.displayMinExperience = Math.round(this.experienceRange[ 0 ] / 100 * maxExperience);
-    this.displayMaxExperience = Math.round(this.experienceRange[ 1 ] / 100 * maxExperience);
-    if (this.experienceRange[ 1 ] === 100) {
+    this.displayMinExperience = Math.round(this.experienceRange[0] / 100 * maxExperience);
+    this.displayMaxExperience = Math.round(this.experienceRange[1] / 100 * maxExperience);
+    if (this.experienceRange[1] === 100) {
       this.filterForm.get('maxExp')?.setValue(null)
     } else {
       this.filterForm.get('maxExp')?.setValue(this.displayMaxExperience)
@@ -494,23 +511,23 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     if (!name) return '';
     const nameParts = name.trim().split(' ');
     if (nameParts.length === 1) {
-      return nameParts[ 0 ].charAt(0).toUpperCase();
+      return nameParts[0].charAt(0).toUpperCase();
     } else {
-      return (nameParts[ 0 ].charAt(0) + nameParts[ nameParts.length - 1 ].charAt(0)).toUpperCase();
+      return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
     }
   }
   getInitialsColor(data: any): string {
-    const colors = [ '#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2' ];
+    const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
     if (data?.name) {
       let hash = 0;
       for (let i = 0; i < data.name.length; i++) {
         hash = data.name.charCodeAt(i) + ((hash << 5) - hash);
       }
       const index = Math.abs(hash) % colors.length;
-      return colors[ index ];
+      return colors[index];
     }
     const index = data?.userID ? data.userID % colors.length : 0;
-    return colors[ index ];
+    return colors[index];
   }
   handleNavigation(targetUrl: string): void {
     const allowedRoutes = [
@@ -532,6 +549,9 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     }
     if (this.searchSubscription) {
       this.searchSubscription.unsubscribe();
+    }
+    if (this.experienceSlideTimeout) {
+      clearTimeout(this.experienceSlideTimeout);
     }
   }
   openFeedbackModal(interviewer: any) {
@@ -610,9 +630,61 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     }
   }
   shouldShowFeedbackButton(interviewer: any): boolean {
+    if (this.loginData && interviewer && (interviewer.id === this.loginData.userID || interviewer.userID === this.loginData.userID)) {
+      return false;
+    }
     return !interviewer?.isRatingFeedbackActive;
   }
   shouldShowRating(interviewer: any): boolean {
     return interviewer?.isRatingFeedbackActive === true;
+  }
+  loadProfilePhotos() {
+    if (!this.candidateList || this.candidateList.length === 0) {
+      return;
+    }
+    this.candidateList.forEach((interviewer: any) => {
+      if (interviewer?.profilePhoto && typeof interviewer.profilePhoto === 'string' && interviewer.profilePhoto.trim() !== '') {
+        interviewer.imageError = false;
+        interviewer.profilePhotoUrl = null;
+        this.commonService.getFiles(interviewer.profilePhoto).subscribe({
+          next: (res: Blob) => {
+            if (res && res.size > 0) {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                interviewer.profilePhotoUrl = url;
+                interviewer.imageError = false;
+              };
+              img.onerror = () => {
+                interviewer.imageError = true;
+                interviewer.profilePhotoUrl = null;
+                URL.revokeObjectURL(url);
+              };
+            } else {
+              interviewer.imageError = true;
+              interviewer.profilePhotoUrl = null;
+            }
+          },
+          error: () => {
+            interviewer.imageError = true;
+            interviewer.profilePhotoUrl = null;
+          }
+        });
+      } else {
+        interviewer.imageError = true;
+        interviewer.profilePhotoUrl = null;
+      }
+    });
+  }
+  onImageError(interviewer: any) {
+    if (interviewer?.profilePhotoUrl) {
+      URL.revokeObjectURL(interviewer.profilePhotoUrl);
+    }
+    interviewer.imageError = true;
+    interviewer.profilePhotoUrl = null;
+  }
+  isDummyPhoto(photoUrl: string): boolean {
+    return photoUrl === this.images.dummy;
   }
 }

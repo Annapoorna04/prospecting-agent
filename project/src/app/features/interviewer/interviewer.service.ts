@@ -167,6 +167,12 @@ export class InterviewerService {
     });
   }
 
+  deleteFreelancerResume(userID: number): Observable<any> {
+    return this.http.delete<any>(`${environment.aggBaseUrl}/Interviewer/deletefreelancerresume`, {
+      params: new HttpParams().set('userID', userID.toString())
+    });
+  }
+
   getInterviewCount(externalInterviewerUserId: number, month: number, year: number): Observable<any> {
     const url = `${environment.aggBaseUrl}/Interviewer/getinterviewcount?externalInterviewerUserId=${externalInterviewerUserId}&month=${month}&year=${year}`;
     return this.http.get<any>(url);

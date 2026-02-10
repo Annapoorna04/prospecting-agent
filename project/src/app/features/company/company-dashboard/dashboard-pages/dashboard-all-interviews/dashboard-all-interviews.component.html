@@ -58,7 +58,7 @@
             <tr *ngFor="let week of calendar">
                 <td *ngFor="let day of week; let i = index" [ngClass]="{'calendar-weekend': i === 5 || i === 6}">
                     <div class="date-num" [ngClass]="{'today': day.isToday}">
-                        {{ day.date ? day.date.getDate() : '' }}
+                        {{ day.date ? day.date.getUTCDate() : '' }}
                     </div>
                     <div class="calendar-counts" *ngIf="day.date">
                         <!-- Company dashboard view -->

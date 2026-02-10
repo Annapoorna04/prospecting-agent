@@ -25,12 +25,16 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   @Output() onStartLoading = new EventEmitter<void>();
   @Output() onFinishLoading = new EventEmitter<void>();
   calendar: CalendarDay[][] = [];
+  // Initialize with current month/year so they're correct even if ngOnChanges fires before ngOnInit
   currentMonth: number = 0;
-  currentYear: number = 0;
+  currentYear: number = 2025;
   today: Date = new Date();
+  todayInApiTimezone: string = ''; 
   interviewCounts: any[] = [];
   availabilityData: any = null;
   isInterviewerDashboard: boolean = false;
+  private isLoadingData = false; // Guard to prevent duplicate calls
+  utcOffset: string = '+00:00'; // Default to UTC
 
   constructor(
     private router: Router,
@@ -40,17 +44,60 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) {
+    if ((changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) && !this.isLoadingData) {
+      if (changes[ 'selectedUser' ]) {
+        this.fetchUtcOffset();
+      }
       this.loadInterviewData();
     }
   }
 
   ngOnInit(): void {
-    const now = new Date();
-    this.currentMonth = now.getMonth();
-    this.currentYear = now.getFullYear();
+    const nowUTC = new Date();
+    this.currentYear = nowUTC.getUTCFullYear();
+    this.currentMonth = nowUTC.getUTCMonth();
+    this.fetchUtcOffset();
     this.loadInterviewData();
-    this.fetchData();
+  }
+
+  fetchUtcOffset(): void {
+    const loginData: any = this.userService.getLoginData();
+    const userID = this.selectedUser?.userID || loginData?.userID;
+    
+    if (userID) {
+      this.companyService.getCompanyUser(userID).subscribe({
+        next: (res: any) => {
+          const newUtcOffset = res?.data?.utcOffset || '+00:00';
+          if (this.utcOffset !== newUtcOffset) {
+            this.utcOffset = newUtcOffset;
+            this.updateCurrentDateInApiTimezone();
+            if (!this.isLoadingData) {
+              this.loadInterviewData();
+            }
+          } else if (!this.utcOffset || this.utcOffset === '+00:00') {
+            this.utcOffset = newUtcOffset;
+            this.updateCurrentDateInApiTimezone();
+          }
+        },
+        error: () => {
+          this.utcOffset = '+00:00';
+          this.updateCurrentDateInApiTimezone();
+        }
+      });
+    } else {
+      this.updateCurrentDateInApiTimezone();
+    }
+  }
+
+  updateCurrentDateInApiTimezone(): void {
+   
+    const nowUTC = new Date();
+    const offsetMinutes = this.parseUtcOffsetToMinutes(this.utcOffset);
+   
+    const dateInApiTimezone = new Date(nowUTC.getTime() + (offsetMinutes * 60 * 1000));
+    this.currentYear = dateInApiTimezone.getUTCFullYear();
+    this.currentMonth = dateInApiTimezone.getUTCMonth();
+    this.todayInApiTimezone = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-${String(dateInApiTimezone.getUTCDate()).padStart(2, '0')}`;
   }
 
   loadInterviewData(): void {
@@ -68,8 +115,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     
     if (this.availabilityData.userAvailabilityDateTime) {
       this.availabilityData.userAvailabilityDateTime.forEach((dateItem: any) => {
-        const date = new Date(dateItem.date);
-        const dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+        const dateStr = this.convertUtcDateToApiTimezone(dateItem.date);
 
         if (!counts[ dateStr ]) {
           counts[ dateStr ] = { availableSlots: 0, interviews: 0 };
@@ -89,14 +135,16 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
 
     
     if (this.availabilityData.userAvailabilityDayTime) {
-      const currentDate = new Date(this.currentYear, this.currentMonth, 1);
-      const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
+     
+      const lastDay = new Date(Date.UTC(this.currentYear, this.currentMonth + 1, 0));
+      const daysInMonth = lastDay.getUTCDate();
 
       
-      for (let day = 1; day <= lastDay.getDate(); day++) {
-        const date = new Date(this.currentYear, this.currentMonth, day);
-        const dayOfWeek = this.getDayOfWeekName(date.getDay());
-        const dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+      for (let day = 1; day <= daysInMonth; day++) {
+       
+        const dateInApiTz = new Date(Date.UTC(this.currentYear, this.currentMonth, day, 12, 0, 0, 0));
+        const dayOfWeek = this.getDayOfWeekName(dateInApiTz.getUTCDay());
+        const dateStr = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
         
         const dayAvailability = this.availabilityData.userAvailabilityDayTime.find((dayItem: any) => dayItem.day === dayOfWeek);
@@ -130,7 +178,60 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     return days[ dayIndex ];
   }
 
+  parseUtcOffsetToMinutes(utcOffset: string): number {
+    if (!utcOffset) return 0;
+    
+    try {
+      if (typeof utcOffset === 'string') {
+        const match = utcOffset.match(/^([+-])(\d{1,2}):(\d{2})$/);
+        if (match) {
+          const [_, sign, hours, minutes] = match;
+          const offsetMinutes = parseInt(hours) * 60 + parseInt(minutes);
+          return sign === '-' ? -offsetMinutes : offsetMinutes;
+        }
+      }
+      return 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  convertUtcDateToApiTimezone(utcDateString: string): string {
+    if (!utcDateString) return '';
+    
+    try {
+      let utcDate: Date;
+      
+      if (utcDateString.includes('T') || utcDateString.includes('Z')) {
+        utcDate = new Date(utcDateString);
+      } else {
+       
+        const [year, month, day] = utcDateString.split('-').map(Number);
+        utcDate = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+      }
+      
+     
+      const offsetMinutes = this.parseUtcOffsetToMinutes(this.utcOffset);
+      const dateInApiTimezone = new Date(utcDate.getTime() + (offsetMinutes * 60 * 1000));
+      
+      
+      const year = dateInApiTimezone.getUTCFullYear();
+      const month = String(dateInApiTimezone.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(dateInApiTimezone.getUTCDate()).padStart(2, '0');
+      
+      return `${year}-${month}-${day}`;
+    } catch (error) {
+      console.error('Error converting UTC date to API timezone:', error);
+      return utcDateString;
+    }
+  }
+
   fetchData(): void {
+    if (this.isLoadingData) {
+      return;
+    }
+    
+    this.isLoadingData = true;
     this.onStartLoading.emit();
     const loginData: any = this.userService.getLoginData();
     const companyID = loginData?.companyID;
@@ -145,11 +246,13 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
         next: (res) => {
           this.interviewCounts = res?.success && res?.data ? res.data : [];
           this.buildCalendar();
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         },
         error: () => {
           this.interviewCounts = [];
           this.buildCalendar();
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         }
       });
@@ -160,12 +263,14 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
           this.availabilityData = res?.data;
           this.processAvailabilityData();
           this.buildCalendar();
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         },
         error: () => {
           this.availabilityData = null;
           this.interviewCounts = [];
           this.buildCalendar();
+          this.isLoadingData = false;
           this.onFinishLoading.emit();
         }
       });
@@ -173,6 +278,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
       console.log('No companyID or userID available');
       this.interviewCounts = [];
       this.buildCalendar();
+      this.isLoadingData = false;
       this.onFinishLoading.emit();
     }
   }
@@ -180,31 +286,40 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   buildCalendar(): void {
     const year = this.currentYear;
     const month = this.currentMonth;
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
+
+    const firstDay = new Date(Date.UTC(year, month, 1, 12, 0, 0, 0));
+    const lastDay = new Date(Date.UTC(year, month + 1, 0, 12, 0, 0, 0));
+    const daysInMonth = lastDay.getUTCDate();
     
-    let startDayOfWeek = firstDay.getDay() - 1;
+    let startDayOfWeek = firstDay.getUTCDay() - 1;
     if (startDayOfWeek < 0) startDayOfWeek = 6; 
     
     const prevMonth = month === 0 ? 11 : month - 1;
     const prevYear = month === 0 ? year - 1 : year;
-    const prevMonthLastDay = new Date(prevYear, prevMonth + 1, 0).getDate();
+    const prevMonthLastDay = new Date(Date.UTC(prevYear, prevMonth + 1, 0, 12, 0, 0, 0)).getUTCDate();
     
     const nextMonth = month === 11 ? 0 : month + 1;
     const nextYear = month === 11 ? year + 1 : year;
     
     const countMap: { [ date: string ]: { botCount: number; virtualCount: number; codingCount: number; availableSlots: number; interviews: number } } = {};
     this.interviewCounts.forEach((item: any) => {
-      const dateObj = new Date(item.date);
-      const dateStr = dateObj.getFullYear() + '-' + String(dateObj.getMonth() + 1).padStart(2, '0') + '-' + String(dateObj.getDate()).padStart(2, '0');
-      countMap[ dateStr ] = {
-        botCount: item.botCount || 0,
-        virtualCount: item.virtualCount || 0,
-        codingCount: item.codingCount || 0,
-        availableSlots: item.availableSlots || 0,
-        interviews: item.interviews || 0
-      };
+      const dateStr = this.convertUtcDateToApiTimezone(item.date);
+      
+      if (countMap[ dateStr ]) {
+        countMap[ dateStr ].botCount += (item.botCount || 0);
+        countMap[ dateStr ].virtualCount += (item.virtualCount || 0);
+        countMap[ dateStr ].codingCount += (item.codingCount || 0);
+        countMap[ dateStr ].availableSlots += (item.availableSlots || 0);
+        countMap[ dateStr ].interviews += (item.interviews || 0);
+      } else {
+        countMap[ dateStr ] = {
+          botCount: item.botCount || 0,
+          virtualCount: item.virtualCount || 0,
+          codingCount: item.codingCount || 0,
+          availableSlots: item.availableSlots || 0,
+          interviews: item.interviews || 0
+        };
+      }
     });
     const calendar: CalendarDay[][] = [];
     let week: CalendarDay[] = [];
@@ -212,7 +327,9 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     
     for (let j = 0; j < 7; j++) {
       if (j < startDayOfWeek) {
-        const dateObj = new Date(prevYear, prevMonth, prevMonthLastDay - startDayOfWeek + j + 1);
+        const dayNum = prevMonthLastDay - startDayOfWeek + j + 1;
+        const dateObj = new Date(Date.UTC(prevYear, prevMonth, dayNum, 12, 0, 0, 0));
+        const dateStr = `${prevYear}-${String(prevMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
         week.push({
           date: dateObj,
           botCount: 0,
@@ -220,11 +337,11 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
           codingCount: 0,
           availableSlots: 0,
           interviews: 0,
-          isToday: this.isToday(dateObj),
+          isToday: this.isToday(dateStr),
         });
       } else {
-        const dateObj = new Date(year, month, dayCounter);
-        const dateStr = dateObj.getFullYear() + '-' + String(dateObj.getMonth() + 1).padStart(2, '0') + '-' + String(dateObj.getDate()).padStart(2, '0');
+        const dateObj = new Date(Date.UTC(year, month, dayCounter, 12, 0, 0, 0));
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCounter).padStart(2, '0')}`;
         const counts = countMap[ dateStr ] || { botCount: 0, virtualCount: 0, codingCount: 0, availableSlots: 0, interviews: 0 };
         week.push({
           date: dateObj,
@@ -233,7 +350,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
           codingCount: counts.codingCount,
           availableSlots: counts.availableSlots,
           interviews: counts.interviews,
-          isToday: this.isToday(dateObj),
+          isToday: this.isToday(dateStr),
         });
         dayCounter++;
       }
@@ -245,8 +362,8 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
       week = [];
       for (let j = 0; j < 7; j++) {
         if (dayCounter > daysInMonth) {
-          
-          const dateObj = new Date(nextYear, nextMonth, nextMonthDay);
+          const dateObj = new Date(Date.UTC(nextYear, nextMonth, nextMonthDay, 12, 0, 0, 0));
+          const dateStr = `${nextYear}-${String(nextMonth + 1).padStart(2, '0')}-${String(nextMonthDay).padStart(2, '0')}`;
           week.push({
             date: dateObj,
             botCount: 0,
@@ -254,12 +371,12 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
             codingCount: 0,
             availableSlots: 0,
             interviews: 0,
-            isToday: this.isToday(dateObj),
+            isToday: this.isToday(dateStr),
           });
           nextMonthDay++;
         } else {
-          const dateObj = new Date(year, month, dayCounter);
-          const dateStr = dateObj.getFullYear() + '-' + String(dateObj.getMonth() + 1).padStart(2, '0') + '-' + String(dateObj.getDate()).padStart(2, '0');
+          const dateObj = new Date(Date.UTC(year, month, dayCounter, 12, 0, 0, 0));
+          const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCounter).padStart(2, '0')}`;
           const counts = countMap[ dateStr ] || { botCount: 0, virtualCount: 0, codingCount: 0, availableSlots: 0, interviews: 0 };
           week.push({
             date: dateObj,
@@ -268,7 +385,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
             codingCount: counts.codingCount,
             availableSlots: counts.availableSlots,
             interviews: counts.interviews,
-            isToday: this.isToday(dateObj),
+            isToday: this.isToday(dateStr),
           });
           dayCounter++;
         }
@@ -278,19 +395,25 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     this.calendar = calendar;
   }
 
-  isToday(date: Date | null): boolean {
+  isToday(date: Date | string | null): boolean {
     if (!date) return false;
-    const today = this.today;
-    return (
-      date.getDate() === today.getDate() &&
-      date.getMonth() === today.getMonth() &&
-      date.getFullYear() === today.getFullYear()
-    );
+   
+    const dateStr = typeof date === 'string' ? date : this.formatDateInApiTimezone(date);
+    return dateStr === this.todayInApiTimezone;
+  }
+
+  formatDateInApiTimezone(date: Date): string {
+   
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   isCurrentMonth(date: Date | null): boolean {
     if (!date) return false;
-    return date.getMonth() === this.currentMonth && date.getFullYear() === this.currentYear;
+   
+    return date.getUTCMonth() === this.currentMonth && date.getUTCFullYear() === this.currentYear;
   }
 
   prevMonth(): void {

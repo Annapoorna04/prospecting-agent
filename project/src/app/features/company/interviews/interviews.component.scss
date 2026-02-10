@@ -1435,3 +1435,465 @@ input:checked+.slider .off {
 .p-tabview .p-tabview-panels {
   background-color: #FCFCFC !important;
 }
+
+// Responsive styles for Sort by label
+.sort-by-label {
+  color: #686B89;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  margin-right: 8px;
+  white-space: nowrap;
+  font-size: 12px; // Normal size at 100% resolution
+  
+  // Responsive font sizing only for smaller screens (not at 100% resolution)
+  @media screen and (max-width: 1600px) {
+    font-size: 11px;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    font-size: 11px;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    font-size: 10px;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    font-size: 10px;
+  }
+  
+  @media screen and (max-width: 960px) {
+    font-size: 9px;
+  }
+  
+  @media screen and (max-width: 768px) {
+    font-size: 9px;
+    white-space: normal;
+  }
+  
+  @media screen and (max-width: 640px) {
+    font-size: 8px;
+  }
+  
+  @media screen and (max-width: 480px) {
+    font-size: 8px;
+    white-space: normal;
+  }
+}
+
+// Additional global styles for dropdown menu options (when menu is appended to body)
+::ng-deep .custom-dropdown {
+  min-height: 32px !important;
+  height: auto !important;
+  
+  .selected-option {
+    min-height: 32px !important;
+    padding: 4px 12px !important;
+  }
+}
+
+::ng-deep .custom-dropdown .dropdown-menu.show .option span {
+  font-size: 12px !important; // Normal size at 100% resolution
+  font-family: 'Poppins', sans-serif !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  
+  // Responsive font sizing only for smaller screens (not at 100% resolution)
+  @media screen and (max-width: 1600px) {
+    font-size: 11px !important;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    font-size: 11px !important;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    font-size: 10px !important;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    font-size: 10px !important;
+  }
+  
+  @media screen and (max-width: 960px) {
+    font-size: 9px !important;
+  }
+  
+  @media screen and (max-width: 768px) {
+    font-size: 9px !important;
+  }
+  
+  @media screen and (max-width: 640px) {
+    font-size: 8px !important;
+  }
+  
+  @media screen and (max-width: 480px) {
+    font-size: 8px !important;
+  }
+}
+
+// Responsive styles for the sort dropdown text and width
+.filter-bar {
+  ::ng-deep app-custom-dropdown.sort-by-dropdown {
+    width: 178px; // Normal width at 100% resolution
+    
+    // Responsive width only for smaller screens (not at 100% resolution)
+    @media screen and (max-width: 1600px) {
+      width: 160px;
+    }
+    
+    @media screen and (max-width: 1366px) {
+      width: 150px;
+    }
+    
+    @media screen and (max-width: 1280px) {
+      width: 160px;
+    }
+    
+    @media screen and (max-width: 1024px) {
+      width: 130px;
+    }
+    
+    @media screen and (max-width: 960px) {
+      width: 120px;
+    }
+    
+    @media screen and (max-width: 768px) {
+      width: 110px;
+    }
+    
+    @media screen and (max-width: 640px) {
+      width: 100px;
+    }
+    
+    @media screen and (max-width: 480px) {
+      width: 90px;
+    }
+    
+    .custom-dropdown {
+      width: 100%;
+      min-height: 32px !important;
+      height: auto !important;
+      
+      .selected-option {
+        min-height: 32px !important;
+        padding: 4px 12px !important;
+        display: flex;
+        align-items: center;
+        
+        span {
+          font-size: 12px; // Normal size at 100% resolution
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          line-height: 1.2;
+          
+          // Responsive font sizing only for smaller screens (not at 100% resolution)
+          @media screen and (max-width: 1600px) {
+            font-size: 11px;
+          }
+          
+          @media screen and (max-width: 1366px) {
+            font-size: 11px;
+          }
+          
+          @media screen and (max-width: 1280px) {
+            font-size: 10px;
+          }
+          
+          @media screen and (max-width: 1024px) {
+            font-size: 10px;
+          }
+          
+          @media screen and (max-width: 960px) {
+            font-size: 9px;
+          }
+          
+          @media screen and (max-width: 768px) {
+            font-size: 9px;
+          }
+          
+          @media screen and (max-width: 640px) {
+            font-size: 8px;
+          }
+          
+          @media screen and (max-width: 480px) {
+            font-size: 8px;
+          }
+        }
+      }
+      
+      .dropdown-menu {
+        width: 100% !important;
+        
+        .option {
+          padding: 6px 12px;
+          
+          @media screen and (max-width: 1024px) {
+            padding: 5px 10px;
+          }
+          
+          @media screen and (max-width: 768px) {
+            padding: 4px 8px;
+          }
+          
+          @media screen and (max-width: 480px) {
+            padding: 3px 6px;
+          }
+          
+          span {
+            font-size: 12px !important; // Normal size at 100% resolution
+            font-family: 'Poppins', sans-serif !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            width: 100%;
+            
+            // Responsive font sizing only for smaller screens (not at 100% resolution)
+            @media screen and (max-width: 1600px) {
+              font-size: 11px !important;
+            }
+            
+            @media screen and (max-width: 1366px) {
+              font-size: 11px !important;
+            }
+            
+            @media screen and (max-width: 1280px) {
+              font-size: 10px !important;
+            }
+            
+            @media screen and (max-width: 1024px) {
+              font-size: 10px !important;
+            }
+            
+            @media screen and (max-width: 960px) {
+              font-size: 9px !important;
+            }
+            
+            @media screen and (max-width: 768px) {
+              font-size: 9px !important;
+            }
+            
+            @media screen and (max-width: 640px) {
+              font-size: 8px !important;
+            }
+            
+            @media screen and (max-width: 480px) {
+              font-size: 8px !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive styles for the Select Date dropdown in filter panel
+.filter-panel {
+  ::ng-deep app-custom-dropdown.select-date-dropdown {
+    width: 100%;
+    
+    .custom-dropdown {
+      width: 100%;
+      min-height: 32px !important;
+      height: auto !important;
+      
+      .selected-option {
+        min-height: 32px !important;
+        padding: 4px 12px !important;
+        display: flex;
+        align-items: center;
+        
+        span {
+          font-size: 12px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          line-height: 1.2;
+          font-family: 'Poppins', sans-serif;
+          
+          // Responsive font sizing for Select Date dropdown text
+          @media screen and (max-width: 1920px) {
+            font-size: 12px;
+          }
+          
+          @media screen and (max-width: 1600px) {
+            font-size: 11px;
+          }
+          
+          @media screen and (max-width: 1366px) {
+            font-size: 11px;
+          }
+          
+          @media screen and (max-width: 1280px) {
+            font-size: 10px;
+          }
+          
+          @media screen and (max-width: 1024px) {
+            font-size: 10px;
+          }
+          
+          @media screen and (max-width: 960px) {
+            font-size: 9px;
+          }
+          
+          @media screen and (max-width: 768px) {
+            font-size: 9px;
+          }
+          
+          @media screen and (max-width: 640px) {
+            font-size: 8px;
+          }
+          
+          @media screen and (max-width: 480px) {
+            font-size: 8px;
+          }
+        }
+      }
+      
+      .dropdown-menu {
+        width: 100% !important;
+        
+        .option {
+          padding: 6px 12px;
+          
+          @media screen and (max-width: 1024px) {
+            padding: 5px 10px;
+          }
+          
+          @media screen and (max-width: 768px) {
+            padding: 4px 8px;
+          }
+          
+          @media screen and (max-width: 480px) {
+            padding: 3px 6px;
+          }
+          
+          span {
+            font-size: 12px !important; // Normal size at 100% resolution
+            font-family: 'Poppins', sans-serif !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            width: 100%;
+            
+            // Responsive font sizing only for smaller screens (not at 100% resolution)
+            @media screen and (max-width: 1600px) {
+              font-size: 11px !important;
+            }
+            
+            @media screen and (max-width: 1366px) {
+              font-size: 11px !important;
+            }
+            
+            @media screen and (max-width: 1280px) {
+              font-size: 10px !important;
+            }
+            
+            @media screen and (max-width: 1024px) {
+              font-size: 10px !important;
+            }
+            
+            @media screen and (max-width: 960px) {
+              font-size: 9px !important;
+            }
+            
+            @media screen and (max-width: 768px) {
+              font-size: 9px !important;
+            }
+            
+            @media screen and (max-width: 640px) {
+              font-size: 8px !important;
+            }
+            
+            @media screen and (max-width: 480px) {
+              font-size: 8px !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Additional global styles for Select Date dropdown menu options (when menu is appended to body)
+::ng-deep .select-date-dropdown .custom-dropdown .dropdown-menu.show .option span {
+  font-size: 12px !important;
+  font-family: 'Poppins', sans-serif !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  
+  // Responsive font sizing for Select Date dropdown option text
+  @media screen and (max-width: 1920px) {
+    font-size: 12px !important;
+  }
+  
+  @media screen and (max-width: 1600px) {
+    font-size: 11px !important;
+  }
+  
+  @media screen and (max-width: 1366px) {
+    font-size: 11px !important;
+  }
+  
+  @media screen and (max-width: 1280px) {
+    font-size: 10px !important;
+  }
+  
+  @media screen and (max-width: 1024px) {
+    font-size: 10px !important;
+  }
+  
+  @media screen and (max-width: 960px) {
+    font-size: 9px !important;
+  }
+  
+  @media screen and (max-width: 768px) {
+    font-size: 9px !important;
+  }
+  
+  @media screen and (max-width: 640px) {
+    font-size: 8px !important;
+  }
+  
+  @media screen and (max-width: 480px) {
+    font-size: 8px !important;
+  }
+}
+
+::ng-deep .cancel-btn-style {
+  padding: 6px 16px;
+  border: 1px solid #22BD52;
+  border-radius: 20px;
+  background: white;
+  color: #22BD52;
+  font-size: 12px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep .add-reason-btn {
+  background: #22BD52 !important;
+  color: white !important;
+  border: 1px solid #22BD52 !important;
+  
+  &:disabled {
+    background: #cccccc !important;
+    color: #666666 !important;
+    border: 1px solid #cccccc !important;
+    cursor: not-allowed;
+  }
+}
+
+.reason-popup-heading {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  margin-bottom: 8px;
+}

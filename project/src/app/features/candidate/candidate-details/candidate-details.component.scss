@@ -2514,6 +2514,14 @@ select.disabled-field {
   font-size: 14px;
 }
 
+textarea.experience-field {
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: none !important;
+  resize: both;
+  overflow: auto;
+}
+
 .calendar-bordered .p-inputtext,
 .calendar-bordered input {
   border: 1px solid #ccc !important;

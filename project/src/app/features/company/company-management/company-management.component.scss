@@ -212,3 +212,53 @@
   --border-color: #e0e0e0;
   --background-light: #ffffff;
 }
+
+.tab-panel {
+  ::ng-deep {
+    hb-view-company-profile {
+      .fixed-footer-btns {
+        display: none !important;
+      }
+      
+      .color-bg {
+        padding-bottom: 120px !important;
+      }
+    }
+  }
+}
+
+.combined-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.07);
+  z-index: 100;
+  
+  .footer-actions {
+    padding: 10px 32px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    border-bottom: 1px solid #E9E9E9;
+    
+    .btn-success {
+      width: 140px;
+      min-height: 36px;
+      max-height: 36px;
+    }
+  }
+  
+  hb-email-footer {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .combined-footer {
+    .footer-actions {
+      padding: 12px 8px;
+    }
+  }
+}

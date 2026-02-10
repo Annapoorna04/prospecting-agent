@@ -106,6 +106,30 @@ export class CodingInterviewComponent implements OnDestroy {
     { label: 'Dart', value: 'dart' },
     { label: 'Elixir', value: 'elixir' }
   ];
+
+  /** Snippets for all dropdown languages so the correct code shows when user changes language. */
+  languageSnippets: Record<string, string> = {
+    javascript: `// JavaScript Solution\nfunction twoSum(nums, target) {\n  // Your code here\n  \n}\n`,
+    python: `# Python Solution\ndef two_sum(nums, target):\n    # Your code here\n    pass\n`,
+    java: `// Java Solution\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Your code here\n        \n    }\n}`,
+    c: `// C Solution\nint* twoSum(int* nums, int numsSize, int target, int* returnSize) {\n    // Your code here\n    return NULL;\n}\n`,
+    cpp: `// C++ Solution\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Your code here\n        \n    }\n};`,
+    csharp: `// C# Solution\npublic class Solution {\n    public int[] TwoSum(int[] nums, int target) {\n        // Your code here\n        return null;\n    }\n}\n`,
+    go: `// Go Solution\nfunc twoSum(nums []int, target int) []int {\n    // Your code here\n    return nil\n}\n`,
+    rust: `// Rust Solution\nimpl Solution {\n    pub fn two_sum(nums: Vec<i32>, target: i32) -> Vec<i32> {\n        // Your code here\n        vec![]\n    }\n}\n`,
+    typescript: `// TypeScript Solution\nfunction twoSum(nums: number[], target: number): number[] {\n  // Your code here\n  return [];\n}\n`,
+    ruby: `# Ruby Solution\ndef two_sum(nums, target)\n  # Your code here\n  []\nend\n`,
+    php: `// PHP Solution\nclass Solution {\n    function twoSum($nums, $target) {\n        // Your code here\n        return [];\n    }\n}\n`,
+    swift: `// Swift Solution\nclass Solution {\n    func twoSum(_ nums: [Int], _ target: Int) -> [Int] {\n        // Your code here\n        return []\n    }\n}\n`,
+    kotlin: `// Kotlin Solution\nclass Solution {\n    fun twoSum(nums: IntArray, target: Int): IntArray {\n        // Your code here\n        return intArrayOf()\n    }\n}\n`,
+    scala: `// Scala Solution\nobject Solution {\n    def twoSum(nums: Array[Int], target: Int): Array[Int] = {\n        // Your code here\n        Array()\n    }\n}\n`,
+    perl: `# Perl Solution\nsub two_sum {\n    my ($nums, $target) = @_;\n    # Your code here\n    return [];\n}\n`,
+    haskell: `-- Haskell Solution\ntwoSum :: [Int] -> Int -> [Int]\ntwoSum nums target = undefined  -- Your code here\n`,
+    r: `# R Solution\ntwo_sum <- function(nums, target) {\n  # Your code here\n  c()\n}\n`,
+    shell: `# Shell Solution\n# Your code here\n`,
+    dart: `// Dart Solution\nList<int> twoSum(List<int> nums, int target) {\n  // Your code here\n  return [];\n}\n`,
+    elixir: `# Elixir Solution\ndefmodule Solution do\n  def two_sum(nums, target) do\n    # Your code here\n    []\n  end\nend\n`
+  };
   
   // Timer
   totalMinutes = 60; // 60 minutes for coding test
@@ -525,6 +549,9 @@ export class CodingInterviewComponent implements OnDestroy {
         this.isScreenSharingActive = true;
         this.showScreenPermissionModal = false;
         this.loadingService.hideLoading();
+
+        // Initiate upload before "Start Coding Interview" so it's ready when user clicks
+        await this.ensureUploadInitiated();
         
         this.toastService.add({
           severity: 'success',
@@ -680,15 +707,15 @@ export class CodingInterviewComponent implements OnDestroy {
     this.isFullscreen = false;
   }
   
-  // Recording with AWS S3 Upload
-  async startRecording() {
-    if (!this.screenStream || !this.screenStream.active) {
-      console.error('No screen stream available');
+  /** Initiate multipart upload early (before "Start Coding Interview"). Called when camera/screen setup succeeds. */
+  async ensureUploadInitiated(): Promise<void> {
+    if (this.uploadId) {
       return;
     }
-    
+    if (this.token && (!this.interviewScheduleID || this.interviewScheduleID > 1e12)) {
+      return;
+    }
     try {
-      // Initiate multipart upload
       const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
       const initRes = await firstValueFrom(
         this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
@@ -700,7 +727,58 @@ export class CodingInterviewComponent implements OnDestroy {
       this.pendingUploads = [];
       this.bufferChunks = [];
       this.uploadCompleted = false;
-      
+      console.log('Upload initiated (before Start Coding Interview)');
+    } catch (error: unknown) {
+      const err = error as { message?: string; error?: string | { message?: string } };
+      const message = err?.message || (typeof err?.error === 'string' ? err.error : err?.error?.message) || 'Unknown error';
+      console.warn('Pre-initiate upload failed:', message);
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Upload Prep',
+        detail: 'Recording upload will start when you begin the interview.',
+        life: 5000
+      });
+    }
+  }
+
+  // Recording with AWS S3 Upload
+  async startRecording() {
+    if (!this.screenStream || !this.screenStream.active) {
+      console.error('No screen stream available');
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Recording Error',
+        detail: 'Screen share is not active. Please share your screen again and then start the test.'
+      });
+      return;
+    }
+
+    // When using token, ensure we have a real interview ID from the API (not fallback)
+    if (this.token && (!this.interviewScheduleID || this.interviewScheduleID > 1e12)) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Please Wait',
+        detail: 'Test is still loading. Please wait a moment and try again.'
+      });
+      return;
+    }
+
+    try {
+      // Use pre-initiated upload if available (from ensureUploadInitiated), otherwise initiate now
+      if (!this.uploadId) {
+        const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
+        const initRes = await firstValueFrom(
+          this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
+        );
+        this.uploadId = initRes.uploadId;
+        this.uploadKey = initRes.key;
+      }
+      this.chunkIndex = 1;
+      this.uploadedParts = [];
+      this.pendingUploads = [];
+      this.bufferChunks = [];
+      this.uploadCompleted = false;
+
       // Setup MediaRecorder
       const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
         ? 'video/webm;codecs=vp9'
@@ -743,6 +821,8 @@ export class CodingInterviewComponent implements OnDestroy {
         const completeRes = await firstValueFrom(this.commonService
           .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts));
         this.uploadCompleted = true; // Mark upload as completed
+        this.uploadId = '';
+        this.uploadKey = ''; // Clear so restart initiates a new upload
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
           this.recordingStooppedByUser = false;
@@ -756,12 +836,17 @@ export class CodingInterviewComponent implements OnDestroy {
       
       console.log('Recording started with AWS S3 upload');
       
-    } catch (error) {
+    } catch (error: unknown) {
+      const err = error as { message?: string; error?: string | { message?: string }; status?: number };
+      const message =
+        err?.message ||
+        (typeof err?.error === 'string' ? err.error : err?.error?.message) ||
+        (typeof err === 'string' ? err : 'Unknown error');
       console.error('Recording error:', error);
       this.toastService.add({
         severity: 'error',
         summary: 'Recording Error',
-        detail: 'Failed to start recording. Please try again.'
+        detail: `Failed to start recording: ${message}. Please check your connection and try again.`
       });
     }
   }
@@ -1144,7 +1229,8 @@ export class CodingInterviewComponent implements OnDestroy {
             // Set the first question as challenge text
             if (codingQuestions && codingQuestions.length > 0) {
               this.challengeText = codingQuestions[0];
-              
+              this.applyLanguageAndSampleFromChallenge();
+
               if (typeof res.data.isFacialTracking === 'boolean') {
                 this.isFacialTracking = res.data.isFacialTracking;
                 if (this.trackingIntegration) {
@@ -1178,7 +1264,6 @@ export class CodingInterviewComponent implements OnDestroy {
                 this.candidateID = parseInt(res.data.candidateId) || this.candidateID;
               }
               
-              this.setLanguageSnippet(this.selectedLanguage);
               this.loadingService.hideLoading();
               
               console.log('✅ Coding test questions loaded successfully');
@@ -1226,32 +1311,169 @@ export class CodingInterviewComponent implements OnDestroy {
   }
   
   setLanguageSnippet(language: string): void {
-    const snippets: any = {
-      javascript: `// JavaScript Solution\nfunction twoSum(nums, target) {\n  // Your code here\n  \n}\n`,
-      python: `# Python Solution\ndef two_sum(nums, target):\n    # Your code here\n    pass\n`,
-      java: `// Java Solution\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Your code here\n        \n    }\n}`,
-      cpp: `// C++ Solution\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Your code here\n        \n    }\n};`
-    };
-    
-    this.userCode = snippets[language] || snippets['javascript'];
+    const key = (language && typeof language === 'string') ? language.toLowerCase().trim() : '';
+    this.userCode = this.languageSnippets[key] ?? this.languageSnippets['javascript'] ?? '';
   }
-  
+
+  /**
+   * Applies language and sample code from the API challenge (languageOrModel, sampleCode).
+   * Call after setting challengeText from getcodingtestquestions response.
+   */
+  applyLanguageAndSampleFromChallenge(): void {
+    if (!this.challengeText) return;
+    const c = this.challengeText;
+    if (c.languageOrModel != null && c.languageOrModel !== '') {
+      const normalized = this.normalizeApiLanguage(c.languageOrModel);
+      this.selectedLanguage = normalized;
+      this.ensureLanguageInDropdown(normalized, c.languageOrModel);
+      this.editorOptions = {
+        ...this.editorOptions,
+        language: this.getMonacoLanguage(this.selectedLanguage)
+      };
+    }
+    if (c.sampleCode != null && c.sampleCode !== '') {
+      this.userCode = c.sampleCode;
+    } else if (c.languageOrModel != null && c.languageOrModel !== '') {
+      this.setLanguageSnippet(this.selectedLanguage);
+    }
+  }
+
+  private ensureLanguageInDropdown(value: string, displayLabel?: string): void {
+    const exists = this.languages.some((l: { value: string }) => l.value === value);
+    if (!exists && value) {
+      this.languages = [...this.languages, { label: displayLabel || value, value }];
+    }
+  }
+
+  private normalizeApiLanguage(apiLang: string): string {
+    if (!apiLang || typeof apiLang !== 'string') return this.selectedLanguage;
+    const normalized = apiLang.trim().toLowerCase();
+    const mapping: Record<string, string> = {
+      javascript: 'javascript',
+      js: 'javascript',
+      python: 'python',
+      py: 'python',
+      java: 'java',
+      c: 'c',
+      'c++': 'cpp',
+      cpp: 'cpp',
+      'c#': 'csharp',
+      csharp: 'csharp',
+      cs: 'csharp',
+      go: 'go',
+      golang: 'go',
+      rust: 'rust',
+      typescript: 'typescript',
+      ts: 'typescript',
+      ruby: 'ruby',
+      rb: 'ruby',
+      php: 'php',
+      swift: 'swift',
+      kotlin: 'kotlin',
+      scala: 'scala',
+      perl: 'perl',
+      pl: 'perl',
+      haskell: 'haskell',
+      hs: 'haskell',
+      r: 'r',
+      shell: 'shell',
+      bash: 'shell',
+      sh: 'shell',
+      dart: 'dart',
+      elixir: 'elixir',
+      ex: 'elixir',
+      'configuration/model-driven': 'plaintext',
+      'configuration': 'plaintext',
+      'model-driven': 'plaintext'
+    };
+    return mapping[normalized] ?? normalized;
+  }
+
+  /** For display: API testCase.input can be a string or an object. */
+  getTestCaseInputDisplay(testCase: { input?: string | object; expectedOutput?: string | object }): string {
+    if (testCase?.input == null) return '';
+    if (typeof testCase.input === 'string') return testCase.input;
+    try {
+      return JSON.stringify(testCase.input, null, 2);
+    } catch {
+      return String(testCase.input);
+    }
+  }
+
+  /** For display: API testCase.expectedOutput can be a string or an object. */
+  getTestCaseExpectedOutputDisplay(testCase: { expectedOutput?: string | object }): string {
+    if (testCase?.expectedOutput == null) return '';
+    if (typeof testCase.expectedOutput === 'string') return testCase.expectedOutput;
+    try {
+      return JSON.stringify(testCase.expectedOutput, null, 2);
+    } catch {
+      return String(testCase.expectedOutput);
+    }
+  }
+
+  /** Returns testCases with input stringified for API (backend expects input as string, not object). */
+  private getTestCasesForApi(): { input: string; expectedOutput: string; explanation?: string }[] {
+    const cases = this.challengeText?.testCases || [];
+    return cases.map((tc: { input?: string | object; expectedOutput?: string | object; explanation?: string }) => ({
+      input: typeof tc.input === 'object' && tc.input !== null
+        ? JSON.stringify(tc.input)
+        : (tc.input != null ? String(tc.input) : ''),
+      expectedOutput: typeof tc.expectedOutput === 'object' && tc.expectedOutput !== null
+        ? JSON.stringify(tc.expectedOutput)
+        : (tc.expectedOutput != null ? String(tc.expectedOutput) : ''),
+      ...(tc.explanation != null && { explanation: typeof tc.explanation === 'string' ? tc.explanation : String(tc.explanation) })
+    }));
+  }
+
   // Language Change
   onLanguageChange(event: any): void {
-    this.selectedLanguage = event.value;
-    this.setLanguageSnippet(event.value);
+    const lang = this.getLanguageFromEvent(event);
+    this.selectedLanguage = lang;
+    this.setLanguageSnippet(lang);
     this.editorOptions = {
       ...this.editorOptions,
-      language: this.getMonacoLanguage(event.value)
+      language: this.getMonacoLanguage(lang)
     };
+    // Defer so Monaco applies new options first; then set snippet (avoids wrong model / timing)
+    setTimeout(() => {
+      if (this.editorInstance?.getModel()) {
+        this.editorInstance.getModel().setValue(this.userCode);
+      }
+    }, 0);
+  }
+
+  /** Normalize language from dropdown event (PrimeNG can pass value or object; sometimes null). */
+  private getLanguageFromEvent(event: any): string {
+    const raw = event?.value != null ? event.value : this.selectedLanguage;
+    const value = typeof raw === 'string' ? raw : (raw?.value != null ? raw.value : this.selectedLanguage);
+    return (value && typeof value === 'string') ? value.toLowerCase().trim() : (this.selectedLanguage || 'javascript');
   }
   
   getMonacoLanguage(language: string): string {
-    const map: any = {
-      'cpp': 'cpp',
-      'csharp': 'csharp'
+    const languageMap: Record<string, string> = {
+      javascript: 'javascript',
+      python: 'python',
+      java: 'java',
+      c: 'c',
+      cpp: 'cpp',
+      csharp: 'csharp',
+      go: 'go',
+      rust: 'rust',
+      typescript: 'typescript',
+      ruby: 'ruby',
+      php: 'php',
+      swift: 'swift',
+      kotlin: 'kotlin',
+      scala: 'scala',
+      perl: 'perl',
+      haskell: 'haskell',
+      r: 'r',
+      shell: 'shell',
+      dart: 'dart',
+      elixir: 'elixir',
+      plaintext: 'plaintext'
     };
-    return map[language] || language;
+    return languageMap[language] ?? 'plaintext';
   }
   
   onEditorInit(editor: any): void {
@@ -1309,13 +1531,13 @@ export class CodingInterviewComponent implements OnDestroy {
     this.isBuildingCode = true;
     
     const payload = {
-      userCode: this.userCode,
+      userCode: String(this.userCode ?? ''),
       programmingLanguage: this.selectedLanguage,
-      testCases: this.challengeText?.testCases || [],
+      testCases: this.getTestCasesForApi(),
       description: this.challengeText?.description || '',
       expectedOutput: this.challengeText?.expectedOutput || ''
     };
-    
+
     // Call real API
     this.companyService.evaluatecodingquestions(payload).subscribe({
       next: (res: any) => {
@@ -1384,15 +1606,15 @@ export class CodingInterviewComponent implements OnDestroy {
       clearInterval(this.interval);
     }
     
-    // Evaluate code
+    // Evaluate code – stringify testCase.input when object so API receives strings
     const payload = {
-      userCode: this.userCode,
+      userCode: String(this.userCode ?? ''),
       programmingLanguage: this.selectedLanguage,
-      testCases: this.challengeText?.testCases || [],
+      testCases: this.getTestCasesForApi(),
       description: this.challengeText?.description || '',
       expectedOutput: this.challengeText?.expectedOutput || ''
     };
-    
+
     // Call real API
     this.companyService.evaluatecodingquestions(payload).subscribe({
       next: (res: any) => {
@@ -1441,7 +1663,7 @@ export class CodingInterviewComponent implements OnDestroy {
       totalScore: this.evaluationResults?.totalScore || 100,
       feedback: this.evaluationResults?.feedback || '',
       testCases: this.evaluationResults?.testCases || [],
-      userCode: this.userCode,
+      userCode: String(this.userCode ?? ''),
       title: this.challengeText?.title || '',
       description: this.challengeText?.description || '',
       expectedOutput: this.challengeText?.expectedOutput || '',

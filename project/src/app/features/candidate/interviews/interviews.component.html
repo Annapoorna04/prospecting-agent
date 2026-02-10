@@ -42,7 +42,14 @@
                <div class="d-flex flex-row gap-3 w-100">
                   <div class="d-flex flex-column align-items-start" style="width: 50px; flex-shrink: 0;">
                      <div class="profile-picture">
-                        <div class="initials-circle" [style.background]="getInitialsColor(interviewData)">
+                        <img *ngIf="interviewData?.showProfilePhoto && interviewData?.profilePhotoUrl" 
+                             [src]="interviewData.profilePhotoUrl" 
+                             alt="Profile" 
+                             class="profile-image"
+                             (error)="interviewData.showProfilePhoto = false" />
+                        <div *ngIf="!interviewData?.showProfilePhoto || !interviewData?.profilePhotoUrl" 
+                             class="initials-circle" 
+                             [style.background]="getInitialsColor(interviewData)">
                            {{ getInitials(interviewData?.candidate || '') }}
                         </div>
                      </div>
@@ -64,7 +71,7 @@
                         </div>
                         <div class="d-flex align-items-center gap-2">
                            <button
-                              *ngIf="!(interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending')"
+                              *ngIf="!(isCodingTestInterview(interviewData) || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending')"
                               pTooltip="Cancel Interview" tooltipPosition="top"
                               (click)="onCancelInterview(interviewData)"
                               [ngStyle]="{'border-radius': '24px', 'border': '1px solid #FF0004', 'box-shadow': '0 1px 2px 0 rgba(16, 24, 40, 0.05)', 'display': 'flex', 'height': '28px', 'padding': '10px 5px', 'justify-content': 'center', 'align-items': 'center', 'gap': '8px', 'background': 'white', 'cursor': 'pointer'}"
@@ -73,7 +80,7 @@
                                  style="width: 16px; height: 16px;" />
                            </button>
                            <button
-                              *ngIf="!(interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending')"
+                              *ngIf="!(isCodingTestInterview(interviewData) || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending')"
                               pTooltip="Reschedule Interview" tooltipPosition="left"
                               (click)="rescheduleInterviewSlotSelection(interviewData)"
                               [ngStyle]="{'border-radius': '24px', 'border': '1px solid #22BD52', 'box-shadow': '0 1px 2px 0 rgba(16, 24, 40, 0.05)', 'display': 'flex', 'width': '28px', 'height': '28px', 'padding': '10px 4px', 'justify-content': 'center', 'align-items': 'center', 'gap': '8px', 'flex-shrink': '0', 'background': 'white', 'cursor': 'pointer'}"
@@ -121,8 +128,7 @@
                         <div>
                            <div style="font-size: 11px; color: #797979;">Interview Date</div>
                            <div style="font-size: 12px;">
-                              {{ !interviewData?.localDate ? 'N/A' : interviewData?.localDate |
-                              date:'mediumDate' }}
+                              {{ interviewData?.localDateFormatted || 'N/A' }}
                            </div>
                         </div>
                         <div>
@@ -278,12 +284,15 @@
    <p-dialog [(visible)]="showReasonForCancelPopup" [modal]="true" header="Reason For Cancel Interview"
       [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
       (onHide)="closesReasonForCancelPopup()">
-      <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-2">
+         <h3 class="reason-popup-heading">Reason For Cancel Interview</h3>
          <textarea id="message" pInputTextarea [(ngModel)]="reasonForCancel" style="height: 140px"
             (ngModelChange)="validateReasonForCancelInput()"></textarea>
-         <div class="flex justify-end">
+         <div class="flex justify-between items-center">
+            <button (click)="closesReasonForCancelPopup()" pButton type="button" label="Cancel"
+               class="cancel-btn-style"></button>
             <button (click)="addReasonForCancelAndSubmit()" pButton type="button" label="Add Reason"
-               class="p-button-primary mb-3" [disabled]="isInvalidCancelReason"></button>
+               class="cancel-btn-style add-reason-btn" [disabled]="isInvalidCancelReason"></button>
          </div>
       </div>
    </p-dialog>

@@ -34,7 +34,7 @@ export class InviteJobseekersComponent {
     }),
     lastName: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required]
+      validators: [Validators.required, Validators.minLength(3)]
     }),
     userType: new FormControl<string | null>(null, {
       nonNullable: true

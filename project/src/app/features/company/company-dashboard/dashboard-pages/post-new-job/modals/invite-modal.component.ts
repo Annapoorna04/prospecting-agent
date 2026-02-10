@@ -8,8 +8,10 @@ import { LoadingSpinnerService } from '../../../../../../shared/services/loading
 import { CompanyService } from '../../../../services/company.service';
 import { UserService } from '../../../../../../shared/services/user.service';
 import { CandidateSharedService } from '../../../../../../shared/services/candidate.service';
+import { SuperAdminServiceService } from '../../../../../superadmin/super-admin-service.service';
+import { Optional } from '@angular/core';
 
-export type InviteType = 'company' | 'jobseeker' | 'freelancer';
+export type InviteType = 'company' | 'jobseeker' | 'freelancer' | 'superadmin';
 
 @Component({
   selector: 'hb-invite-modal',
@@ -18,13 +20,16 @@ export type InviteType = 'company' | 'jobseeker' | 'freelancer';
 })
 export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   @Input() type: InviteType = 'company';
+  @Input() selectedFeatureActivities: any[] = [];
   @Output() done = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
+  @Output() formDataReady = new EventEmitter<any>();
 
   titleMap: Record<InviteType, string> = {
     company: 'Invite company member',
     jobseeker: 'Invite jobseeker',
-    freelancer: 'Invite freelance interviewer'
+    freelancer: 'Invite freelance interviewer',
+    superadmin: 'Invite SuperAdmin user'
   };
 
   form = new FormGroup({
@@ -95,7 +100,8 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     private toast: MessageService,
     private companyService: CompanyService,
     private candidateService: CandidateSharedService,
-    private loading: LoadingSpinnerService
+    private loading: LoadingSpinnerService,
+    @Optional() private superAdminService?: SuperAdminServiceService
   ) { }
 
   ngOnInit(): void {
@@ -161,6 +167,7 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   private configureValidators(): void {
     this.form.controls.roleId.clearValidators();
     this.form.controls.email.clearValidators();
+    this.form.controls.lastName.clearValidators();
 
     if (this.type === 'company') {
       this.form.controls.roleId.addValidators([Validators.required]);
@@ -169,6 +176,20 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         Validators.email,
         Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
         this.companyEmailValidator()
+      ]);
+      this.form.controls.lastName.addValidators([
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(50),
+        Validators.pattern(/^[a-zA-Z]+$/)
+      ]);
+    } else if (this.type === 'superadmin') {
+      // For superadmin, roleId is not required (we use featureActivities instead)
+      this.form.controls.roleId.setValue(null);
+      this.form.controls.email.addValidators([
+        Validators.required,
+        Validators.email,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
       ]);
     } else {
       this.form.controls.roleId.setValue(null);
@@ -179,29 +200,48 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
       ]);
     }
 
+    if (this.type === 'superadmin') {
+      this.form.controls.lastName.addValidators([
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(50),
+        Validators.pattern(/^[a-zA-Z]+$/)
+      ]);
+    } else if (this.type === 'jobseeker' || this.type === 'freelancer') {
+      this.form.controls.lastName.addValidators([
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(50),
+        Validators.pattern(/^[a-zA-Z]+$/)
+      ]);
+    }
+
     this.form.controls.roleId.updateValueAndValidity({ emitEvent: false });
     this.form.controls.email.updateValueAndValidity({ emitEvent: false });
+    this.form.controls.lastName.updateValueAndValidity({ emitEvent: false });
     this.setupEmailValidation();
   }
 
   private loadRolesIfNeeded(): void {
-    if (this.type !== 'company') return;
-    const companyId = this.loginData?.companyID;
-    if (companyId) {
-      this.companyService.getallrolesandprivilege(companyId).subscribe({
-        next: (res: any) => {
-          this.roles = (res?.data || []).filter((r: any) => r.companyRoleName !== 'COMPANY ADMIN');
-        },
-        error: () => {
-          this.roles = [];
-          this.toast.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to load user roles'
-          });
-        }
-      });
+    if (this.type === 'company') {
+      const companyId = this.loginData?.companyID;
+      if (companyId) {
+        this.companyService.getallrolesandprivilege(companyId).subscribe({
+          next: (res: any) => {
+            this.roles = (res?.data || []).filter((r: any) => r.companyRoleName !== 'COMPANY ADMIN');
+          },
+          error: () => {
+            this.roles = [];
+            this.toast.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to load user roles'
+            });
+          }
+        });
+      }
     }
+    // For superadmin, we don't load roles - we use feature-activities instead
   }
 
   onCancel(): void {
@@ -226,6 +266,14 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
       this.inviteCompanyMember();
     } else if (this.type === 'jobseeker') {
       this.inviteJobseeker();
+    } else if (this.type === 'superadmin') {
+      // For superadmin, emit form data and let parent handle submission
+      this.formDataReady.emit({
+        firstName: this.form.value.firstName,
+        lastName: this.form.value.lastName,
+        email: this.form.value.email
+      });
+      this.isSubmitting = false;
     } else {
       this.inviteFreelancer();
     }
@@ -239,12 +287,17 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
       if (control && control.errors && control.touched) {
         const fieldErrors = control.errors;
         Object.keys(fieldErrors).forEach(errorKey => {
-          const fieldMessages = this.validationMessages[key];
-          if (fieldMessages && typeof errorKey === 'string') {
-            const message = fieldMessages[errorKey];
-            if (message) {
-              errors.push(message);
+          let message: string | undefined;
+          if (key === 'lastName' && errorKey === 'minlength' && (this.type === 'company' || this.type === 'jobseeker' || this.type === 'freelancer')) {
+            message = 'Last name must be at least 3 characters long';
+          } else {
+            const fieldMessages = this.validationMessages[key];
+            if (fieldMessages && typeof errorKey === 'string') {
+              message = fieldMessages[errorKey];
             }
+          }
+          if (message) {
+            errors.push(message);
           }
         });
       }
@@ -276,6 +329,9 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         if (control.touched) {
           const errors = control.errors;
           const firstError = Object.keys(errors)[0];
+          if (fieldName === 'lastName' && firstError === 'minlength' && (this.type === 'company' || this.type === 'jobseeker' || this.type === 'freelancer')) {
+            return 'Last name must be at least 3 characters long';
+          }
           const fieldMessages = this.validationMessages[fieldName];
           if (fieldMessages && typeof firstError === 'string') {
             return fieldMessages[firstError] || '';
@@ -289,6 +345,8 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   getEmailValidationMessage(): string {
     if (this.type === 'company') {
       return 'Please enter a valid company email address';
+    } else if (this.type === 'superadmin') {
+      return 'Please enter a valid email address';
     } else {
       return 'Please enter a valid email address';
     }
@@ -484,6 +542,79 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  private inviteSuperAdmin(): void {
+    const { firstName, lastName, email } = this.form.value;
+
+    if (!this.validateRequiredFields(firstName, lastName, email)) {
+      this.isSubmitting = false;
+      return;
+    }
+
+    if (!this.superAdminService) {
+      this.toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'SuperAdmin service not available'
+      });
+      this.isSubmitting = false;
+      return;
+    }
+
+    // Use selectedFeatureActivities if available, otherwise empty array
+    const featureActivities = this.selectedFeatureActivities && this.selectedFeatureActivities.length > 0 
+      ? this.selectedFeatureActivities 
+      : [];
+
+    if (featureActivities.length === 0) {
+      this.toast.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please select at least one feature-activity permission.'
+      });
+      this.isSubmitting = false;
+      return;
+    }
+
+    const payload: any = {
+      firstName,
+      lastName,
+      email,
+      featureActivities: featureActivities,
+      invitedBy: this.loginData.email
+    };
+
+    this.loading.showLoading();
+    this.superAdminService.invitesuperadminuser(payload).subscribe({
+      next: (res: any) => {
+        this.loading.hideLoading();
+        this.isSubmitting = false;
+        if (res?.success || res?.statusCode === 200) {
+          this.toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res?.message || 'SuperAdmin user invitation sent successfully.'
+          });
+          this.done.emit();
+        } else {
+          this.toast.add({
+            severity: 'error',
+            summary: 'Invite Failed',
+            detail: res?.message || 'Unable to send SuperAdmin user invite.'
+          });
+        }
+      },
+      error: (error) => {
+        this.loading.hideLoading();
+        this.isSubmitting = false;
+        this.toast.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage() || 'Failed to send invitation'
+        });
+      }
+    });
+  }
+
   private validateRequiredFields(...fields: any[]): boolean {
     for (const field of fields) {
       if (!field || (typeof field === 'string' && field.trim() === '')) {
@@ -548,7 +679,7 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     if (value) {
       this.form.controls.email.markAsTouched();
       this.form.controls.email.updateValueAndValidity({ emitEvent: false });
-      if (this.type === 'company') {
+      if (this.type === 'company' && this.mailFormat) {
         const email = value.toLowerCase();
         const isValidCompanyEmail = email.endsWith(`@${this.mailFormat.toLowerCase()}`);
         if (!isValidCompanyEmail) {

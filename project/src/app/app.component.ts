@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet, UrlTree } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterOutlet, UrlTree } from '@angular/router';
 import { CoreModule } from './core/core.module';
 import { CommonService } from './shared/services/common.service';
 import { CompanyService } from './features/company/services/company.service';
@@ -119,12 +119,42 @@ export class AppComponent implements OnInit {
 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationEnd) {
+        // Immediately redirect if we ended up on 404 during post-login flow
+        if (event.url === '/404' || event.urlAfterRedirects === '/404') {
+          const postLoginNavigation = sessionStorage.getItem('postLoginNavigation');
+          if (postLoginNavigation === 'true') {
+            const redirectUrl = sessionStorage.getItem('redirectLink');
+            if (redirectUrl) {
+              sessionStorage.removeItem('postLoginNavigation');
+              sessionStorage.removeItem('redirectLink');
+              // Use setTimeout to ensure this happens after current navigation cycle
+              setTimeout(() => {
+                this.router.navigateByUrl(redirectUrl).catch(() => {
+                  this.router.navigate(['/jobseeker/candidate-dashboard']);
+                });
+              }, 0);
+              return;
+            }
+            sessionStorage.removeItem('postLoginNavigation');
+            setTimeout(() => {
+              this.router.navigate(['/jobseeker/candidate-dashboard']);
+            }, 0);
+            return;
+          }
+        }
         this.handleRoute(this.router.url);
       }
     });
   }
 
   private async handleRoute(data: any) {
+    // Skip route handling if we're in post-login navigation flow to prevent 404
+    const postLoginNavigation = sessionStorage.getItem('postLoginNavigation');
+    if (postLoginNavigation === 'true' && data.startsWith('/jobseeker')) {
+      // Allow navigation to proceed without interference
+      return;
+    }
+    
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
       let loginData: any = {};

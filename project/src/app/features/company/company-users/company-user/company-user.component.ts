@@ -42,7 +42,7 @@ export class CompanyUserComponent implements OnInit {
     }),
     lastName: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required]
+      validators: [Validators.required, Validators.minLength(3)]
     }),
     companyRoleIDs: new FormControl<Array<number>>([], { validators: [Validators.required] }),
     userType: new FormControl<string | null>('COMPANY_USER', {

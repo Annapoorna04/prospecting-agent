@@ -23,7 +23,7 @@
                                 alt="Start hiring illustration" (error)="onEmptyImageError($event)" />
                             <div class="copy">
                                 <div class="empty-title">
-                                    Welcome to Hiperbrain!
+                                    Welcome to your Hiring Copilot
                                 </div>
                                 <div class="empty-subtitle">You're all set to start hiring like a pro.</div>
                                 <div class="empty-caption">Post your first job to kickstart your hiring journey.</div>
@@ -89,7 +89,7 @@
                             <app-custom-dropdown [options]="dateFilterOptions" optionLabel="label" optionValue="value"
                                 placeholder="This month" [ngModel]="selectedDateFilter"
                                 [ngModelOptions]="{ standalone: true }" (ngModelChange)="onDateFilterChange($event)"
-                                style="width: 200px;">
+                                [showClear]="true" class="view-duration-dropdown">
                             </app-custom-dropdown>
                         </div>
 
@@ -244,6 +244,7 @@
                             <div class="col-md-6 statistics-card">
                                 <hb-performance-statistics [selectedUser]="selectedUser"
                                     [dateFilterParams]="dateFilterParams"
+                                    [cardData]="cardData"
                                     (onStartLoading)="onChildComponentStartLoading()"
                                     (onFinishLoading)="onChildComponentFinishLoading()"></hb-performance-statistics>
                             </div>
@@ -400,6 +401,7 @@
                             <div class="col-md-6 mt-2">
                                 <hb-performance-statistics [selectedUser]="selectedUser"
                                     [dateFilterParams]="dateFilterParams"
+                                    [cardData]="cardData"
                                     (onStartLoading)="onChildComponentStartLoading()"
                                     (onFinishLoading)="onChildComponentFinishLoading()"></hb-performance-statistics>
                             </div>

@@ -12,10 +12,12 @@
                         <span class="navbar-toggler-icon"></span>
                     </button>
                 </div>
-                <div class="navbar-brand company-logo logo-clickable" (click)="onLogoClick()" *ngIf="userTypeString !== 'COMPANY_ADMIN' && userTypeString !== 'COMPANY_USER'">
+                <div class="navbar-brand company-logo logo-clickable" (click)="onLogoClick()"
+                    *ngIf="userTypeString !== 'COMPANY_ADMIN' && userTypeString !== 'COMPANY_USER'">
                     <img [src]="images.logo" class="logo" alt="hiperbrains-log">
                 </div>
-                <div class="navbar-brand logo-clickable" (click)="onLogoClick()" *ngIf="userTypeString === 'COMPANY_ADMIN' || userTypeString === 'COMPANY_USER'">
+                <div class="navbar-brand logo-clickable" (click)="onLogoClick()"
+                    *ngIf="userTypeString === 'COMPANY_ADMIN' || userTypeString === 'COMPANY_USER'">
                     <div class="company-logo-circle">
                         <ng-container *ngIf="validCompanyLogo && !showCompanyInitials; else companyInitialsAvatar">
                             <img [src]="companyLogoUrl" alt="Company Logo" />
@@ -46,11 +48,54 @@
                 <!-- Navigation Menu - Centered -->
                 <div class="nav-label-section">
                     <ul class="navbar-nav navbar-nav-centered" *ngIf="Temppage !== '/change-password/temp-password'">
-                        <ng-container *ngFor="let data of getRoleBasedList(userTypeString)">
-                            <li class="nav-item" *ngIf="userTypeString">
-                                <a class="nav-link" aria-current="page" routerLinkActive="activeRoute"
-                                    [routerLink]="data.route">{{data.name}}</a>
-                            </li>
+                        <!-- Super Admin Menu with Dropdowns -->
+                        <ng-container *ngIf="userTypeString === 'SUPER_ADMIN'">
+                            <ng-container *ngFor="let category of getRoleBasedList(userTypeString)">
+                                <li class="nav-item" *ngIf="category.hasAccess">
+                                    <!-- Regular Menu Item (non-category) -->
+                                    <ng-container *ngIf="!category.isCategory">
+                                        <a *ngIf="!category.isNonClickable" class="nav-link"
+                                            [routerLink]="category.route" routerLinkActive="activeRoute"
+                                            [routerLinkActiveOptions]="category.queryParams ? {exact: false} : {exact: true}">
+                                            {{category.name}}
+                                        </a>
+                                        <span *ngIf="category.isNonClickable" class="nav-link nav-link-disabled">
+                                            {{category.name}}
+                                        </span>
+                                    </ng-container>
+
+                                    <!-- Category with Dropdown -->
+                                    <div *ngIf="category.isCategory" class="dropdown-wrapper">
+                                        <a class="nav-link dropdown-toggle"
+                                            [class.active-dropdown]="activeDropdown === category.name"
+                                            (click)="toggleDropdown(category.name, $event)">
+                                            {{category.name}}
+                                            <i class="pi pi-chevron-down"
+                                                [class.rotate]="activeDropdown === category.name"></i>
+                                        </a>
+                                        <div class="dropdown-menu" [class.show]="activeDropdown === category.name"
+                                            *ngIf="activeDropdown === category.name" (click)="$event.stopPropagation()">
+                                            <ng-container *ngFor="let item of category.items">
+                                                <a *ngIf="item.hasAccess" class="dropdown-item"
+                                                    [class.active]="isSuperAdminRouteActive(item)"
+                                                    (click)="navigateToSuperAdminRoute(item)">
+                                                    {{item.name}}
+                                                </a>
+                                            </ng-container>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Regular Menu Items (Company, Candidate, Interviewer) -->
+                        <ng-container *ngIf="userTypeString !== 'SUPER_ADMIN'">
+                            <ng-container *ngFor="let data of getRoleBasedList(userTypeString)">
+                                <li class="nav-item" *ngIf="userTypeString">
+                                    <a class="nav-link" aria-current="page" routerLinkActive="activeRoute"
+                                        [routerLink]="data.route">{{data.name}}</a>
+                                </li>
+                            </ng-container>
                         </ng-container>
                     </ul>
                 </div>
@@ -70,8 +115,8 @@
                             <p-autoComplete [appendTo]="null" [(ngModel)]="searchValue" [suggestions]="suggestions"
                                 (completeMethod)="onSearch($event)" (onSelect)="onSearchSubmit()"
                                 (onFocus)="onSearchFocus()" (keydown.enter)="onSearchSubmit()"
-                                placeholder="Search Job Here" [dropdown]="true" [showEmptyMessage]="false"
-                                class="search-input" />
+                                (ngModelChange)="onSearchValueChange($event)" placeholder="Search Job Here"
+                                [dropdown]="true" [showEmptyMessage]="false" class="search-input" />
                         </div>
                     </div>
                 </div>
@@ -108,7 +153,7 @@
                                     <div class="notification-header">
                                         <h5 class="notification-title">Notifications</h5>
                                         <button class="close-btn" (click)="toggleNotoficationOff()">
-                                            <span class="material-symbols-outlined">close</span>
+                                            <img src="assets/images-v2/x-close.svg" alt="Close" />
                                         </button>
                                     </div>
 
@@ -284,10 +329,8 @@
                                                     class="pi pi-user-edit"></i>View/Edit
                                                 Company Profile</a> -->
                                                 <a *ngIf="userTypeString == 'COMPANY_USER' || userTypeString == 'COMPANY_ADMIN' "
-                                                    routerLink="/company/view-user"><i
-                                                        class="pi pi-user-edit"></i>View/Edit
-                                                    User
-                                                    Profile</a>
+                                                    (click)="onViewEditUserProfileClick($event)"><i
+                                                        class="pi pi-user-edit"></i>View/Edit User Profile</a>
                                                 <a routerLink="/company/set-availability"><i
                                                         class="pi pi-calendar"></i>Set Availability Options</a>
                                             </ng-template>
@@ -304,11 +347,11 @@
                                             <a *ngIf="Temppage !== '/change-password/temp-password'"
                                                 (click)="openChangePassword(); op1.toggle($event)">
                                                 <i class="pi pi-key"></i>Change Password</a>
-                                            <a *ngIf="Temppage !== '/change-password/temp-password'"
+                                            <!-- <a *ngIf="Temppage !== '/change-password/temp-password'"
                                                 (click)="op1.toggle($event)" routerLink="/multifactor-authentication">
                                                 <i class="pi pi-lock"></i>
                                                 <span>Two-factor authentication</span>
-                                            </a>
+                                            </a> -->
                                             <a *ngIf="Temppage !== '/change-password/temp-password'"
                                                 (click)="onContactUsClick(); op1.toggle($event)"><i
                                                     class="pi pi-envelope"></i>Contact Us</a>

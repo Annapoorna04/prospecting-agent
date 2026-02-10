@@ -79,10 +79,10 @@
                   <div class="test-case-header">Test Case {{ i + 1 }}</div>
                   <div class="test-case-content">
                     <div class="test-input">
-                      <strong>Input:</strong> {{ testCase.input }}
+                      <strong>Input:</strong> {{ getTestCaseInputDisplay(testCase) }}
                     </div>
                     <div class="test-output">
-                      <strong>Expected Output:</strong> {{ testCase.expectedOutput }}
+                      <strong>Expected Output:</strong> {{ getTestCaseExpectedOutputDisplay(testCase) }}
                     </div>
                     <div class="test-explanation" *ngIf="testCase.explanation">
                       <strong>Explanation:</strong> {{ testCase.explanation }}

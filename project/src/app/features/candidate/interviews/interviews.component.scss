@@ -40,6 +40,13 @@
   letter-spacing: 1px;
 }
 
+.profile-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .tile1 {
   background: white;
   box-shadow: 0px 2px 8px 2px rgba(0, 0, 0, 0.08);
@@ -1929,5 +1936,38 @@ th {
   
   .filter-section-content {
     padding-left: 20px;
+  }
+}
+
+.reason-popup-heading {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  margin-bottom: 8px;
+}
+
+::ng-deep .cancel-btn-style {
+  padding: 6px 16px;
+  border: 1px solid #22BD52;
+  border-radius: 20px;
+  background: white;
+  color: #22BD52;
+  font-size: 12px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep .add-reason-btn {
+  background: #22BD52 !important;
+  color: white !important;
+  border: 1px solid #22BD52 !important;
+  
+  &:disabled {
+    background: #cccccc !important;
+    color: #666666 !important;
+    border: 1px solid #cccccc !important;
+    cursor: not-allowed;
   }
 }

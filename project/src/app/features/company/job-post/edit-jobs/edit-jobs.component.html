@@ -84,7 +84,7 @@
                                 Remote
                             </ng-container>
                             <ng-template #countryValue>
-                                {{ companyLocations[0]?.countryID | idToNamePipe : "countryID" | async }}
+                                {{ getCountryNames() || '—' }}
                             </ng-template>
                         </div>
                     </div>
@@ -96,7 +96,7 @@
                                 Remote
                             </ng-container>
                             <ng-template #locationValue>
-                                {{ companyLocations[0]?.cityID | idToNamePipe : "cityID" | async }}
+                                {{ getLocationNames() || '—' }}
                             </ng-template>
                         </div>
                     </div>
@@ -104,10 +104,10 @@
                         <div class="job-label">Open Positions</div>
                         <div class="job-text">{{jobPostData?.requirement}}</div>
                     </div>
-                    <div class="info-item">
+                    <!-- <div class="info-item">
                         <div class="job-label">Applied On</div>
                         <div class="job-text">July 1, 2025</div>
-                    </div>
+                    </div> -->
                     <div class="info-item">
                         <div class="job-label">Valid Till</div>
                         <div class="job-text">{{jobPostData?.expiryDate | date:'mediumDate'}}</div>
@@ -271,8 +271,10 @@
                                             jobInterviewRounds.interviewerRelevantExperience,
                                             jobInterviewRounds.interviewType,
                                             jobInterviewRounds.relevantSkillsForRound,
-                                            jobInterviewRounds.interviewingType) }}</td>
-                                        <td class="interview-body-cell">{{ jobInterviewRounds.interviewType == 1 || jobInterviewRounds.interviewType == 4 ? '' :
+                                            jobInterviewRounds.interviewingType,
+                                            jobInterviewRounds.interviewRoundSkills) }}</td>
+                                        <td class="interview-body-cell">{{ jobInterviewRounds.interviewType == 1 ||
+                                            jobInterviewRounds.interviewType == 4 ? '' :
                                             jobInterviewRounds.interviewerExperence }}</td>
                                         <td class="interview-body-cell">{{ jobInterviewRounds.includeExternalInterviewer
                                             ? 'Yes' : 'No' }}</td>
@@ -313,7 +315,7 @@
                                         [selectedOption]="jobPostFormGroup.controls.status.value"
                                         [placeholder]="'Select Status'" [optionLabel]="'name'" [optionValue]="'code'"
                                         [ngClass]="{'error-border': validationErrors['status']}"
-                                        (selectionChange)="jobPostFormGroup.controls.status.setValue($event); clearFieldError('status')">
+                                        (selectionChange)="jobPostFormGroup.controls.status.setValue($event?.code ?? $event); clearFieldError('status')">
                                     </app-custom-dropdown>
                                     <div *ngIf="validationErrors['status']" class="error-message">
                                         {{ fieldErrorMessages['status'] }}
@@ -326,6 +328,7 @@
                                 <textarea class="form-control job-description-textarea" [(ngModel)]="quillValue"
                                     placeholder="Enter job description" rows="6"
                                     [ngClass]="{'error-border': validationErrors['jobDescription']}"
+                                    (ngModelChange)="jobPostFormGroup.patchValue({ jobDescription: $event })"
                                     (input)="clearFieldError('jobDescription')"></textarea>
                                 <div *ngIf="validationErrors['jobDescription']" class="error-message">
                                     {{ fieldErrorMessages['jobDescription'] }}
@@ -335,7 +338,7 @@
                         <ng-template pTemplate="footer">
                             <div class="d-flex gap-2" style="justify-content: space-between;">
                                 <button (click)="showHeaderModal = false;" class="btn btn-outline">Cancel</button>
-                                <button class="btn btn-success" type="submit"
+                                <button class="btn btn-success" type="button"
                                     (click)="onSave(editSections.JobPostHeader,true)"
                                     [disabled]="isDetailValid() || checkHeaderUpdating()">Save Changes</button>
                             </div>
@@ -345,7 +348,7 @@
                     <!-- basic details modal================================================================================ -->
                     <p-dialog header="Edit job post" [(visible)]="showBasicDetailsModal"
                         [style]="{width: 'clamp(180px, 80%, 900px)'}" [modal]="true"
-                        [contentStyle]="{'overflow':'auto'}">
+                        [contentStyle]="{'overflow':'visible'}">
                         <div [formGroup]="jobPostFormGroup">
                             <div class="edit-job-post">Edit Job Post</div>
                             <div class="row">
@@ -398,7 +401,7 @@
                                             [control]="jobPostFormGroup.controls.expiryDate" view="date"
                                             [required]="true" dateFormat="dd/mm/yy" [readonlyInput]="false"
                                             [showIcon]="true" inputId="icon" [placeholder]="'Select date'"
-                                            [minDate]="currentDate" appendTo="body"></hb-calendar-input>
+                                            [minDate]="currentDate"></hb-calendar-input>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
@@ -486,8 +489,7 @@
                                 <!-- Row 5: Point of Contact, Watchers -->
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label class="form-label">Point of Contact<span
-                                                class="required">*</span></label>
+                                        <label class="form-label">Point of Contact</label>
                                         <app-custom-dropdown class="custom-dropdown" [options]="companyUsers || []"
                                             [selectedOption]="null" [placeholder]="'Select POC'" [optionLabel]="'poc'"
                                             [optionValue]="'userID'" [searchable]="true"
@@ -621,16 +623,14 @@
                                 <div class="skill-row">
                                     <div class="skill-column">
                                         <label class="form-label">Skill<span class="required">*</span></label>
-                                        <hb-skill-dropdown
-                                            [selectedOption]="skill_ctrl.skill.value"
-                                            [placeholder]="'Select Skill'"
-                                            [allowAddNew]="true"
+                                        <hb-skill-dropdown [selectedOption]="skill_ctrl.skill.value"
+                                            [placeholder]="'Select Skill'" [allowAddNew]="true"
                                             [createdBy]="loginData?.email || ''"
-                                            [error]="isSkillDuplicate('required', i)"
+                                            [error]="getDuplicateSkillError('required', i)"
                                             (selectionChange)="onRequiredSkillChange($event, i)">
                                         </hb-skill-dropdown>
-                                        <div *ngIf="isSkillDuplicate('required', i)" class="error-message">
-                                            This skill is already added.
+                                        <div *ngIf="getDuplicateSkillError('required', i)" class="error-message">
+                                            {{ getDuplicateSkillMessage('required', i) }}
                                         </div>
                                     </div>
                                     <div class="experience-column">
@@ -638,6 +638,7 @@
                                         <input type="number" class="form-control" [formControl]="skill_ctrl.experience"
                                             placeholder="Enter years of experience" min="1" max="99" step="1"
                                             (input)="validateExperienceYears($event, skill_ctrl)"
+                                            (blur)="onExperienceYearsBlur($event, skill_ctrl)"
                                             (keypress)="onlyNumbers($event)">
                                     </div>
                                     <div class="experience-column">
@@ -646,6 +647,7 @@
                                             [formControl]="skill_ctrl.experienceMonths"
                                             placeholder="Enter months of experience" min="0" max="11" step="1"
                                             (input)="validateExperienceMonths($event, skill_ctrl)"
+                                            (blur)="onExperienceMonthsBlur($event, skill_ctrl)"
                                             (keypress)="onlyNumbers($event)">
                                     </div>
                                     <div class="delete-column">
@@ -682,16 +684,14 @@
                                 <div class="skill-row">
                                     <div class="skill-column">
                                         <label class="form-label">Skill<span class="required">*</span></label>
-                                        <hb-skill-dropdown
-                                            [selectedOption]="skill_ctrl.skill.value"
-                                            [placeholder]="'Select Skill'"
-                                            [allowAddNew]="true"
+                                        <hb-skill-dropdown [selectedOption]="skill_ctrl.skill.value"
+                                            [placeholder]="'Select Skill'" [allowAddNew]="true"
                                             [createdBy]="loginData?.email || ''"
-                                            [error]="isSkillDuplicate('desired', i)"
+                                            [error]="getDuplicateSkillError('desired', i)"
                                             (selectionChange)="onDesiredSkillChange($event, i)">
                                         </hb-skill-dropdown>
-                                        <div *ngIf="isSkillDuplicate('desired', i)" class="error-message">
-                                            This skill is already added.
+                                        <div *ngIf="getDuplicateSkillError('desired', i)" class="error-message">
+                                            {{ getDuplicateSkillMessage('desired', i) }}
                                         </div>
                                     </div>
                                     <div class="experience-column">
@@ -699,6 +699,7 @@
                                         <input type="number" class="form-control" [formControl]="skill_ctrl.experience"
                                             placeholder="Enter years of experience" min="1" max="99" step="1"
                                             (input)="validateExperienceYears($event, skill_ctrl)"
+                                            (blur)="onExperienceYearsBlur($event, skill_ctrl)"
                                             (keypress)="onlyNumbers($event)">
                                     </div>
                                     <div class="experience-column">
@@ -707,6 +708,7 @@
                                             [formControl]="skill_ctrl.experienceMonths"
                                             placeholder="Enter months of experience" min="0" max="11" step="1"
                                             (input)="validateExperienceMonths($event, skill_ctrl)"
+                                            (blur)="onExperienceMonthsBlur($event, skill_ctrl)"
                                             (keypress)="onlyNumbers($event)">
                                     </div>
                                     <div class="delete-column">
@@ -763,7 +765,7 @@
         </div>
     </ng-container>
     <ng-container *ngIf="jobPostData">
-        <p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteJobModal" [modal]="true"
+        <p-dialog header="Confirm Delete" [(visible)]="deleteJobModal" [modal]="true"
             [contentStyle]="{'overflow':'auto'}" [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false"
             [resizable]="false">
             <ng-template pTemplate="body">
@@ -773,10 +775,11 @@
                 </p>
             </ng-template>
             <ng-template pTemplate="footer">
-                <button pButton class="p-button-danger" style="margin-right: 10px;" type="button" label="Delete"
-                    (click)="onJobPostDelete(selectedCategoryToBeDeleted,selectedDataToBeDeleted)"></button>
-                <button pButton type="button" label="Cancel" (click)="deleteJobModal = false;"
-                    class="p-button-outlined p-button-tertiary"></button>
+                <div class="d-flex gap-2" style="justify-content: space-between;">
+                    <button type="button" class="btn btn-outline" (click)="deleteJobModal = false;">Cancel</button>
+                    <button type="button" class="btn btn-success"
+                        (click)="onJobPostDelete(selectedCategoryToBeDeleted,selectedDataToBeDeleted)">Delete</button>
+                </div>
             </ng-template>
         </p-dialog>
 
@@ -897,10 +900,8 @@
                                         *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index"
                                         [formGroupName]="i">
                                         <td class="table-cell">
-                                            <hb-skill-dropdown
-                                                [selectedOption]="skillRow.get('skillID')?.value"
-                                                [placeholder]="'Select Skill'"
-                                                [allowAddNew]="true"
+                                            <hb-skill-dropdown [selectedOption]="skillRow.get('skillID')?.value"
+                                                [placeholder]="'Select Skill'" [allowAddNew]="true"
                                                 [createdBy]="loginData?.email || ''"
                                                 [error]="hasDuplicateRelevantSkill(i)"
                                                 (selectionChange)="onRelevantSkillChange($event, i)"
@@ -1047,8 +1048,14 @@
                                     *ngFor="let data of interviewRoundFromArray.controls; let pointIndex = index">
                                     <tr [formGroupName]="pointIndex">
                                         <td style="padding: 10px;">
-                                            {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
-                                            'skillID' | async}}
+                                            <ng-container
+                                                *ngIf="interviewRoundFromArray.value[pointIndex].skillName; else skillNameFromPipe">
+                                                {{interviewRoundFromArray.value[pointIndex].skillName}}
+                                            </ng-container>
+                                            <ng-template #skillNameFromPipe>
+                                                {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
+                                                'skillID' | async}}
+                                            </ng-template>
                                         </td>
                                         <td style="padding: 10px;">
                                             {{
@@ -1241,6 +1248,102 @@
                             </app-custom-dropdown>
                         </div>
                         <ng-container *ngIf="botAutoLevel">
+                            <div class="bot-table-scroll-container">
+                                <table class="table table-bordered bot-table-ui"
+                                    style="width: 100%;margin-top: 1.5rem !important;margin: 0;">
+                                    <thead>
+                                        <tr>
+                                            <th class="table-heading">Skill</th>
+                                            <th class="table-heading">Beginner level questions</th>
+                                            <th class="table-heading">Intermediate level questions</th>
+                                            <th class="table-heading">Expert level questions</th>
+                                            <th class="table-heading">Pass Percentage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody formArrayName="jobPostBotInterviewRoundSkillDetails">
+                                        <ng-container
+                                            *ngFor="let data of botInterviewRoundFromArray.controls; let pointIndex = index">
+                                            <tr [formGroupName]="pointIndex">
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div *ngIf="isProblemSolvingSkill(botInterviewRoundFromArray.value[pointIndex])"
+                                                            class="me-2">
+                                                            <input type="checkbox"
+                                                                [checked]="botInterviewRoundFromArray.value[pointIndex].checked"
+                                                                (change)="onProblemSolvingCheckboxChange($event, pointIndex)"
+                                                                class="form-check-input">
+                                                        </div>
+                                                        {{botInterviewRoundFromArray.value[pointIndex].skillName ||
+                                                        (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe
+                                                        : 'skillID' | async)}}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control" formControlName="beginner"
+                                                        placeholder="Enter number of questions" min="0" step="1"
+                                                        (input)="handleNumberInput($event)" />
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control"
+                                                        formControlName="intermediate"
+                                                        placeholder="Enter number of questions" min="0" step="1"
+                                                        (input)="handleNumberInput($event)" />
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control" formControlName="expert"
+                                                        placeholder="Enter number of questions" min="0" step="1"
+                                                        (input)="handleNumberInput($event)" />
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control"
+                                                        formControlName="passPercentage" placeholder="Enter percentage"
+                                                        min="0" step="1" (input)="handleNumberInput($event)" />
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                        <!-- Scores row -->
+                                        <tr>
+                                            <td>Scores (per question)</td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.beginnerWeightage" placeholder="1" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.intermediateWeightage" placeholder="2" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.expertWeightage" placeholder="3" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td></td>
+                                        </tr>
+                                        <!-- Time row -->
+                                        <tr>
+                                            <td>Time (sec per question)</td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.beginnerTimeDuration" placeholder="30" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.intermediateTimeDuration" placeholder="60"
+                                                    min="0" step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td><input type="number" class="form-control"
+                                                    [(ngModel)]="botInterview.expertTimeDuration" placeholder="90" min="0"
+                                                    step="1" [ngModelOptions]="{standalone: true}"
+                                                    (input)="handleNumberInput($event)" /></td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </ng-container>
+                    </ng-container>
+
+                    <!-- Manual Mode -->
+                    <ng-container *ngIf="botQuestionMode === 'manual'">
+                        <div class="bot-table-scroll-container">
                             <table class="table table-bordered bot-table-ui"
                                 style="width: 100%;margin-top: 1.5rem !important;margin: 0;">
                                 <thead>
@@ -1258,6 +1361,7 @@
                                         <tr [formGroupName]="pointIndex">
                                             <td>
                                                 <div class="d-flex align-items-center">
+                                                    <!-- Checkbox for Problem Solving skill -->
                                                     <div *ngIf="isProblemSolvingSkill(botInterviewRoundFromArray.value[pointIndex])"
                                                         class="me-2">
                                                         <input type="checkbox"
@@ -1266,29 +1370,29 @@
                                                             class="form-check-input">
                                                     </div>
                                                     {{botInterviewRoundFromArray.value[pointIndex].skillName ||
-                                                    (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe
-                                                    : 'skillID' | async)}}
+                                                    (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
+                                                    'skillID' | async)}}
                                                 </div>
                                             </td>
                                             <td>
                                                 <input type="number" class="form-control" formControlName="beginner"
                                                     placeholder="Enter number of questions" min="0" step="1"
-                                                    (input)="handleNumberInput($event)" />
+                                                    (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                             </td>
                                             <td>
                                                 <input type="number" class="form-control" formControlName="intermediate"
                                                     placeholder="Enter number of questions" min="0" step="1"
-                                                    (input)="handleNumberInput($event)" />
+                                                    (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                             </td>
                                             <td>
                                                 <input type="number" class="form-control" formControlName="expert"
                                                     placeholder="Enter number of questions" min="0" step="1"
-                                                    (input)="handleNumberInput($event)" />
+                                                    (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                             </td>
                                             <td>
-                                                <input type="number" class="form-control"
-                                                    formControlName="passPercentage" placeholder="Enter percentage"
-                                                    min="0" step="1" (input)="handleNumberInput($event)" />
+                                                <input type="number" class="form-control" formControlName="passPercentage"
+                                                    placeholder="Enter percentage" min="0" step="1"
+                                                    (input)="handleNumberInput($event); onProblemSolvingFieldChange(pointIndex)" />
                                             </td>
                                         </tr>
                                     </ng-container>
@@ -1304,9 +1408,9 @@
                                                 step="1" [ngModelOptions]="{standalone: true}"
                                                 (input)="handleNumberInput($event)" /></td>
                                         <td><input type="number" class="form-control"
-                                                [(ngModel)]="botInterview.expertWeightage" placeholder="3" min="0"
-                                                step="1" [ngModelOptions]="{standalone: true}"
-                                                (input)="handleNumberInput($event)" /></td>
+                                                [(ngModel)]="botInterview.expertWeightage" placeholder="3" min="0" step="1"
+                                                [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" />
+                                        </td>
                                         <td></td>
                                     </tr>
                                     <!-- Time row -->
@@ -1317,8 +1421,8 @@
                                                 step="1" [ngModelOptions]="{standalone: true}"
                                                 (input)="handleNumberInput($event)" /></td>
                                         <td><input type="number" class="form-control"
-                                                [(ngModel)]="botInterview.intermediateTimeDuration" placeholder="60"
-                                                min="0" step="1" [ngModelOptions]="{standalone: true}"
+                                                [(ngModel)]="botInterview.intermediateTimeDuration" placeholder="60" min="0"
+                                                step="1" [ngModelOptions]="{standalone: true}"
                                                 (input)="handleNumberInput($event)" /></td>
                                         <td><input type="number" class="form-control"
                                                 [(ngModel)]="botInterview.expertTimeDuration" placeholder="90" min="0"
@@ -1328,99 +1432,7 @@
                                     </tr>
                                 </tbody>
                             </table>
-                        </ng-container>
-                    </ng-container>
-
-                    <!-- Manual Mode -->
-                    <ng-container *ngIf="botQuestionMode === 'manual'">
-                        <table class="table table-bordered bot-table-ui"
-                            style="width: 100%;margin-top: 1.5rem !important;margin: 0;">
-                            <thead>
-                                <tr>
-                                    <th class="table-heading">Skill</th>
-                                    <th class="table-heading">Beginner level questions</th>
-                                    <th class="table-heading">Intermediate level questions</th>
-                                    <th class="table-heading">Expert level questions</th>
-                                    <th class="table-heading">Pass Percentage</th>
-                                </tr>
-                            </thead>
-                            <tbody formArrayName="jobPostBotInterviewRoundSkillDetails">
-                                <ng-container
-                                    *ngFor="let data of botInterviewRoundFromArray.controls; let pointIndex = index">
-                                    <tr [formGroupName]="pointIndex">
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <!-- Checkbox for Problem Solving skill -->
-                                                <div *ngIf="isProblemSolvingSkill(botInterviewRoundFromArray.value[pointIndex])"
-                                                    class="me-2">
-                                                    <input type="checkbox"
-                                                        [checked]="botInterviewRoundFromArray.value[pointIndex].checked"
-                                                        (change)="onProblemSolvingCheckboxChange($event, pointIndex)"
-                                                        class="form-check-input">
-                                                </div>
-                                                {{botInterviewRoundFromArray.value[pointIndex].skillName ||
-                                                (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
-                                                'skillID' | async)}}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" formControlName="beginner"
-                                                placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" formControlName="intermediate"
-                                                placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" formControlName="expert"
-                                                placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" formControlName="passPercentage"
-                                                placeholder="Enter percentage" min="0" step="1"
-                                                (input)="handleNumberInput($event); onProblemSolvingFieldChange(pointIndex)" />
-                                        </td>
-                                    </tr>
-                                </ng-container>
-                                <!-- Scores row -->
-                                <tr>
-                                    <td>Scores (per question)</td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.beginnerWeightage" placeholder="1" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.intermediateWeightage" placeholder="2" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.expertWeightage" placeholder="3" min="0" step="1"
-                                            [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" />
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <!-- Time row -->
-                                <tr>
-                                    <td>Time (sec per question)</td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.beginnerTimeDuration" placeholder="30" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.intermediateTimeDuration" placeholder="60" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td><input type="number" class="form-control"
-                                            [(ngModel)]="botInterview.expertTimeDuration" placeholder="90" min="0"
-                                            step="1" [ngModelOptions]="{standalone: true}"
-                                            (input)="handleNumberInput($event)" /></td>
-                                    <td></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        </div>
                     </ng-container>
                 </div>
                 }
@@ -1493,10 +1505,9 @@
                     (selectionChange)="onLocationFilterChange($event)" [clearOnSelect]="true"
                     styleClass="filter-dropdown">
                 </app-custom-dropdown>
-                <hb-skill-dropdown [selectedOption]="null" [placeholder]="'Skills'"
-                    [allowAddNew]="false"
-                    [createdBy]="loginData?.email || ''"
-                    (selectionChange)="onSkillFilterChange($event)" styleClass="filter-dropdown">
+                <hb-skill-dropdown [selectedOption]="null" [placeholder]="'Skills'" [allowAddNew]="false"
+                    [createdBy]="loginData?.email || ''" (selectionChange)="onSkillFilterChange($event)"
+                    styleClass="filter-dropdown">
                 </hb-skill-dropdown>
                 <app-custom-dropdown [options]="ratingFilters" [selectedOption]="null"
                     [placeholder]="'4 star and above'" [optionLabel]="'label'" [optionValue]="'value'"

@@ -737,6 +737,67 @@ select.disabled-field {
   }
 }
 
+/* I am currently working here checkbox (matches candidate-details, no Notice Period) */
+.checkbox-label-working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #000;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 34px;
+}
+
+.custom-checkbox-small {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-checkbox-small input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkbox-custom-small {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 1px solid #004D73;
+  background: var(--Primary-50, #F9F5FF);
+  transition: all 0.2s ease;
+}
+
+.check-icon-small {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.custom-checkbox-small input[type="checkbox"]:checked + .checkbox-custom-small {
+  background: #004D73;
+  border-color: #004D73;
+}
+
+.custom-checkbox-small input[type="checkbox"]:checked + .checkbox-custom-small .check-icon-small {
+  opacity: 1;
+  filter: brightness(0) invert(1);
+}
+
+.custom-checkbox-small input[type="checkbox"]:focus + .checkbox-custom-small {
+  outline: 2px solid #004D73;
+  outline-offset: 2px;
+}
+
 .education-vertical-layout {
   display: flex;
   flex-direction: column;
@@ -804,6 +865,29 @@ select.disabled-field {
   min-width: 160px;
   flex: 1 1 0;
   background: transparent;
+}
+
+.exp-dropdown {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    border: 1px solid rgba(25, 176, 12, 0.30);
+    box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15);
+    outline: none;
+  }
+
+  &:focus {
+    border: 1px solid rgba(25, 176, 12, 0.30);
+    box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15);
+    outline: none;
+  }
 }
 
 .primary-checkbox {

@@ -153,8 +153,8 @@
             </app-custom-dropdown>
           </div>
           <div class="form-group">
-            <label for="postalCode">Postal Code</label>
-            <input type="text" id="postalCode" formControlName="postalCode" class="form-control" maxlength="10"
+            <label for="postalCode">Postal/Zip Code</label>
+            <input type="text" id="postalCode" formControlName="postalCode" class="form-control" maxlength="6"
               placeholder="Pin Code" (input)="onPostalCodeInput($event)" />
           </div>
         </div>
@@ -327,6 +327,60 @@
         </div>
       </div>
     </form>
+    <!-- Work Permit Section -->
+    <form [formGroup]="workPermitFormGroup" class="candidate-profile-form" style="margin-top: 3rem;">
+      <div class="form-section">
+        <div class="section-title">
+          <span class="section-number">3</span>
+          <span>Work Permit</span>
+        </div>
+        <div formArrayName="workPermitData" *ngIf="workPermitFormGroup">
+          <div *ngFor="let wp of workPermitFormArray?.controls; let i = index" [formGroupName]="i"
+            class="experience-entry">
+            <div class="experience-header">
+              <h3 class="location-title">Work Permit {{i + 1}}</h3>
+              <div class="delete-btn-container" *ngIf="i > 0">
+                <button type="button" class="delete-exp-btn" (click)="removeWorkPermitData(i)">
+                  <img src="../../../assets/images-v2/delete.svg" style="height: 16px;" alt="Delete" />
+                </button>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Permit Type</label>
+                <app-custom-dropdown [options]="permitType" [formControl]="asFormControl(wp.get('workPermitType'))"
+                  [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Select Permit Type'"
+                  [searchable]="true" (selectionChange)="onWorkPermitTypeChange($event, i)">
+                </app-custom-dropdown>
+              </div>
+              <div class="form-group">
+                <label>Country of Residence</label>
+                <app-custom-dropdown [options]="countryOptions" [formControl]="asFormControl(wp.get('countryID'))"
+                  [selectedOption]="getSelectedWorkPermitCountry(i)" [optionLabel]="'label'" [optionValue]="'value'"
+                  [placeholder]="'Select Country'" [searchable]="true"
+                  (selectionChange)="onWorkPermitCountryChange($event, i)">
+                </app-custom-dropdown>
+              </div>
+              <div class="form-group">
+                <label>Expiry Date</label>
+                <hb-calendar-input class="experience-field" [control]="asFormControl(wp.get('expiryDate'))"
+                  placeholder="Select Expiry Date" [showIcon]="true" [minDate]="todayDate"></hb-calendar-input>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 1rem; margin-bottom: 2rem; max-width: calc((100% - 6rem) / 4);">
+              <label>Description</label>
+              <textarea class="input experience-field" formControlName="description" placeholder="Enter description"
+                style="min-width: 831px; max-width: 831px; width: 100%;"></textarea>
+            </div>
+            <div class="experience-divider" *ngIf="i < workPermitFormArray.length - 1"></div>
+          </div>
+          <div class="form-group full-width text-center mt-3">
+            <button type="button" class="btn btn-outline-success add-more-btn" (click)="addWorkPermit()">+ Add
+              more</button>
+          </div>
+        </div>
+      </div>
+    </form>
     <div class="next-btn-wrapper">
       <div class="left-btns">
         <button type="button" class="btn btn-outline" (click)="onBackClick()">Back</button>
@@ -347,7 +401,7 @@
   <div class="candidate-profile-container" *ngIf="activeSection === 3">
     <div class="form-section">
       <div class="section-title">
-        <span class="section-number">3</span>
+        <span class="section-number">4</span>
         <span>Skills</span>
       </div>
       <div class="skills-list">
@@ -371,11 +425,11 @@
               {{ skill.errorMessage }}
             </div>
           </div>
-          <input type="number" class="exp-dropdown" min="0" max="99" maxlength="2" [(ngModel)]="skill.years"
-            style="flex:1; height:34px;" (input)="onYearsChange($event, i)" placeholder="Years"
+          <input type="number" class="exp-dropdown" min="0" max="50" maxlength="2" [(ngModel)]="skill.years"
+            style="flex:1; height:34px;" (input)="onYearsChange($event, i); limitDigits($event, 2)" placeholder="Years"
             [ngClass]="{'error-field': skill.years === null && (skill.skillID !== null || skill.months !== null)}" />
           <input type="number" class="exp-dropdown" min="0" max="11" maxlength="2" [(ngModel)]="skill.months"
-            style="flex:1; height:34px;" (input)="onMonthsChange($event, i)" placeholder="Months" />
+            style="flex:1; height:34px;" (input)="onMonthsChange($event, i); limitDigits($event, 2)" placeholder="Months" />
           <label class="primary-checkbox" style="flex:1; display:flex; align-items:center;">
             <div class="custom-checkbox">
               <input type="checkbox" [(ngModel)]="skill.primary" />

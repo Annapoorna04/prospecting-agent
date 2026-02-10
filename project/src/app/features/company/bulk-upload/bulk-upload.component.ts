@@ -460,12 +460,13 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
           this.isUploading = false;
           this.selectedFile = null;
           this.resetFileInput();
-          setTimeout(() => {
-            this.showBulkErrorReportTrue = true;
-          });
+          this.userListArray.clear();
           this.failureData = this.finalResult.failureData;
           this.failureData.forEach((e: any) => {
             this.addKeyUserList(e);
+          });
+          setTimeout(() => {
+            this.showBulkErrorReportTrue = true;
           });
           return;
         }
@@ -510,12 +511,13 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
                 this.isUploading = false;
                 this.selectedFile = null;
                 this.resetFileInput();
-                setTimeout(() => {
-                  this.showBulkErrorReportTrue = true;
-                });
+                this.userListArray.clear();
                 this.failureData = this.finalResult.failureData;
                 this.failureData.forEach((e: any) => {
                   this.addKeyUserList(e);
+                });
+                setTimeout(() => {
+                  this.showBulkErrorReportTrue = true;
                 });
                 return;
               }
@@ -528,11 +530,12 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
                   this.resetFileInput();
 
                   if (this.finalResult.failureData.length > 0) {
-                    this.showBulkErrorReportTrue = true;
+                    this.userListArray.clear();
                     this.failureData = this.finalResult.failureData;
                     this.failureData.forEach((e: any) => {
                       this.addKeyUserList(e);
                     });
+                    this.showBulkErrorReportTrue = true;
                   }
 
                   this.toastService.add({
@@ -557,6 +560,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
               this.isUploading = false;
               this.selectedFile = null;
               this.resetFileInput();
+              this.userListArray.clear();
               this.failureData = this.finalResult.failureData;
               this.failureData.forEach((e: any) => {
                 this.addKeyUserList(e);
@@ -582,6 +586,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
         this.isUploading = false;
         this.selectedFile = null;
         this.resetFileInput();
+        this.userListArray.clear();
         this.failureData = this.finalResult.failureData;
         this.failureData.forEach((e: any) => {
           this.addKeyUserList(e);
@@ -770,12 +775,13 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
         this.isUploading = false;
         this.selectedFile = null;
         this.resetFileInput();
-        setTimeout(() => {
-          this.showBulkErrorReportTrue = true;
-        });
+        this.userListArray.clear();
         this.failureData = this.finalResult.failureData;
         this.failureData.forEach((e: any) => {
           this.addKeyUserList(e);
+        });
+        setTimeout(() => {
+          this.showBulkErrorReportTrue = true;
         });
         return;
       }
@@ -820,12 +826,13 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
               this.isUploading = false;
               this.selectedFile = null;
               this.resetFileInput();
-              setTimeout(() => {
-                this.showBulkErrorReportTrue = true;
-              });
+              this.userListArray.clear();
               this.failureData = this.finalResult.failureData;
               this.failureData.forEach((e: any) => {
                 this.addKeyUserList(e);
+              });
+              setTimeout(() => {
+                this.showBulkErrorReportTrue = true;
               });
               return;
             }
@@ -838,11 +845,12 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
                 this.resetFileInput();
 
                 if (this.finalResult.failureData.length > 0) {
-                  this.showBulkErrorReportTrue = true;
+                  this.userListArray.clear();
                   this.failureData = this.finalResult.failureData;
                   this.failureData.forEach((e: any) => {
                     this.addKeyUserList(e);
                   });
+                  this.showBulkErrorReportTrue = true;
                 }
 
                 this.toastService.add({
@@ -867,6 +875,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
             this.isUploading = false;
             this.selectedFile = null;
             this.resetFileInput();
+            this.userListArray.clear();
             this.failureData = this.finalResult.failureData;
             this.failureData.forEach((e: any) => {
               this.addKeyUserList(e);
@@ -891,12 +900,13 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
       this.isUploading = false;
       this.selectedFile = null;
       this.resetFileInput();
-      setTimeout(() => {
-        this.showBulkErrorReportTrue = true;
-      });
+      this.userListArray.clear();
       this.failureData = this.finalResult.failureData;
       this.failureData.forEach((e: any) => {
         this.addKeyUserList(e);
+      });
+      setTimeout(() => {
+        this.showBulkErrorReportTrue = true;
       });
     }
   }
@@ -905,8 +915,8 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     // Determine which service method to call based on the source
     const isJobseeker = source?.toLowerCase().includes('jobseeker') || source?.toLowerCase().includes('candidate');
     const isJobOrder = source?.toLowerCase().includes('job') || source?.toLowerCase().includes('order');
-    
-    const downloadObservable = isJobseeker 
+
+    const downloadObservable = isJobseeker
       ? this.companyService.downloadBulkJobseekerErrorDetails(fileID)
       : this.companyService.downloadBulkJobOrderErrorDetails(fileID);
 
@@ -915,7 +925,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        
+
         if (isJobseeker) {
           a.download = `jobseeker-error-report-${fileID}.xlsx`;
         } else if (isJobOrder) {
@@ -923,7 +933,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
         } else {
           a.download = `log-report-${fileID}.xlsx`;
         }
-        
+
         a.click();
         window.URL.revokeObjectURL(url);
       },

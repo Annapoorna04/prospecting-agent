@@ -1,0 +1,154 @@
+<div class="role-management-container">
+    <form [formGroup]="searchForm" class="header-section">
+        <div class="title-section">
+            <h2 class="page-title">Role Management</h2>
+        </div>
+        <div class="filters-section">
+            <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                <!-- Search input on the left -->
+                <div class="search-bar-container flex-grow-1" style="min-width: 250px;">
+                    <div class="p-input-icon-left p-input-icon-right w-100">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" class="form-control" placeholder="Search by role name..."
+                            [formControlName]="'searchStr'">
+                    </div>
+                </div>
+                <!-- Action button on the right -->
+                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                    <button type="button" class="btn btn-success" (click)="roleAddPopup = true">
+                        Add Role
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        @if(allRoles && allRoles.length > 0){
+        <p-table [value]="allRoles" sortMode="multiple" [tableStyle]="{'min-width': 'max-content'}" class="custom-table">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th scope="col" class="sticky-column sticky-first" pSortableColumn="superAdminRoleName">Role Name
+                        <p-sortIcon field="superAdminRoleName"></p-sortIcon>
+                    </th>
+                    <th scope="col" class="sticky-column sticky-second" pSortableColumn="associatedUsers">Associated Users
+                        <p-sortIcon field="associatedUsers"></p-sortIcon>
+                    </th>
+                    <ng-container *ngFor="let feature of featuresList">
+                        <th scope="col">
+                            {{feature.superAdminFeatureName}}
+                        </th>
+                    </ng-container>
+                    <th scope="col">Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-roles>
+                <tr>
+                    <td class="sticky-column sticky-first">
+                        <span pTooltip="{{roles.description}}" tooltipPosition="right" [showDelay]="200">
+                            {{roles.superAdminRoleName}}
+                        </span>
+                    </td>
+                    <td class="sticky-column sticky-second">{{roles.associatedUsers}}</td>
+
+                    <ng-container *ngFor="let feature of featuresList">
+                        <td>
+                            <ng-container *ngIf="getFeaturePrivilegeForRole(roles, feature.superAdminFeatureId) as featurePrivilege">
+                                <div class="w-full" style="width: 200px;">
+                                    <p-multiSelect class="customDropdown"
+                                        [options]="filteredFeatureList[feature?.superAdminFeatureId]?.featuresActivities"
+                                        [(ngModel)]="featurePrivilege.selectedFeature" appendTo="body"
+                                        (onChange)="checkNoAccessTableData($event, featurePrivilege, roles)"
+                                        [optionLabel]="'superAdminActivityName'" [showToggleAll]="false"
+                                        [optionValue]="'superAdminActivityId'" [placeholder]="'Role'"
+                                        [resetFilterOnHide]="true" [filter]="true">
+                                        <ng-template pTemplate="selectedItems">
+                                            <ng-container *ngIf="isNoAccessSelected(featurePrivilege); else accessCount">
+                                                No Access
+                                            </ng-container>
+                                            <ng-template #accessCount>
+                                                {{featurePrivilege.selectedFeature.length}} access selected
+                                            </ng-template>
+                                        </ng-template>
+                                    </p-multiSelect>
+                                </div>
+                            </ng-container>
+                        </td>
+                    </ng-container>
+                    <td>
+                        <div class="actions-container">
+                            <span class="material-symbols-outlined action-btn delete-btn" pTooltip="Delete Role"
+                                tooltipPosition="top" (click)="deleteRole(roles)">
+                                delete
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+        }
+    </div>
+</div>
+
+<p-dialog [breakpoints]="{ '960px': '60vw','600px': '90vw'  }" [draggable]="false" header="Add Role"
+    [(visible)]="roleAddPopup" [modal]="true" [contentStyle]="{'overflow':'auto'}"
+    [style]="{ width: '60vw', height: '50vh' }" [baseZIndex]="10000" [resizable]="false">
+    <div style="display: flex;flex-direction: column;gap: 10px;">
+        <div class="row">
+            <div class="col-md-5 dialog-label">Name :<span class="required">*</span></div>
+            <div class="col-md-7">
+                <input [type]="'text'" class="w-100" pInputText [(ngModel)]="this.addRoleData.superAdminRoleName"
+                    [placeholder]="'Name'" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-5 dialog-label">Description :<span class="required">*</span></div>
+            <div class="col-md-7">
+                <input [type]="'text'" class="w-100" pInputText [(ngModel)]="this.addRoleData.description"
+                    [placeholder]="'Description'" />
+            </div>
+        </div>
+
+        @if(featuresList?.length > 0){
+        <ng-container *ngFor="let feature of featuresList">
+            <div class="row">
+                <div class="col-md-5 flex items-center dialog-label">
+                    {{ feature.superAdminFeatureName + ' Access Level'}} :<span class="required">*</span>
+                </div>
+                <div class="col-md-7">
+                    <p-multiSelect [options]="feature.featuresActivities" appendTo="body" [showToggleAll]="false"
+                        [(ngModel)]="feature.featurePrivileges" (onChange)="checkNoAccess($event,feature)"
+                        [optionLabel]="'superAdminActivityName'" [optionValue]="'superAdminActivityId'" [placeholder]="'Role'"
+                        [resetFilterOnHide]="true" [filter]="true">
+                    </p-multiSelect>
+                </div>
+            </div>
+        </ng-container>
+        }
+    </div>
+
+    <div class="form-actions" style="padding-bottom: 1.5rem;">
+        <button class="btn btn-outline-secondary" type="button" (click)="closeRoleAddPopup()">Close</button>
+        <button class="btn btn-success" type="submit" (click)="addRole()">Submit</button>
+    </div>
+</p-dialog>
+
+<hb-spinner></hb-spinner>
+
+<p-confirmDialog #cd [style]="{width: '40vw'}">
+    <ng-template pTemplate="message">
+        <div class="confirmation-content">
+            <h2>Confirmation</h2>
+            <p>Are you sure you want to delete this role?</p>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="footer" style="padding: 0 20px 20px 20px !important;">
+        <div class="form-actions">
+            <button type="button" class="btn btn-outline-secondary" (click)="cd.reject()">No</button>
+            <button type="button" class="btn btn-success" (click)="cd.accept()">Yes</button>
+        </div>
+    </ng-template>
+</p-confirmDialog>
+
+

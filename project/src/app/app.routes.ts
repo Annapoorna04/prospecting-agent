@@ -11,6 +11,7 @@ import { ConfirmEmailComponent } from './core/components/confirm-email/confirm-e
 import { ResetPasswordComponent } from './core/components/reset-password/reset-password.component';
 import { ChangeTempPasswordComponent } from './core/components/change-temp-password/change-temp-password.component';
 import { HomeGuard } from './core/guards/home.guard';
+import { Prevent404Guard } from './core/guards/prevent-404.guard';
 import { A404PageComponent } from './core/components/a404-page/a404-page.component';
 import { RedirectedSetAvailability } from './core/components/redirected-set-availability/redirected-availability.component';
 import { SlotSelectionComponent } from './core/components/slot-selection/slot-selection.component';
@@ -50,14 +51,15 @@ export const routes: Routes = [
   {
     path: 'stripe', loadChildren: () => import('./features/company/stripe-test/stripe.module').then(m => m.StripeModule),
   },
-  {
-    path: 'jobs', component: CandidateJobsComponent,
-  },
+  // Put more specific jobs/career routes before the generic /jobs route
   {
     path: 'jobs/career/:companyId', component: CandidateJobsComponent,
   },
   {
     path: 'jobs/career/:id1/:jobpost_id', component: CandidateJobDetailsComponent,
+  },
+  {
+    path: 'jobs', component: CandidateJobsComponent,
   },
   {
     path: 'jobs/view-job-detils/:jobpost_id', component: CandidateJobDetailsComponent
@@ -149,7 +151,7 @@ export const routes: Routes = [
     path: 'chatbot/settings', loadComponent: () => import('./features/chatbot/chatbot-settings/chatbot-settings.component').then(m => m.ChatbotSettingsComponent)
   },
   {
-    path: '404', component: A404PageComponent
+    path: '404', component: A404PageComponent, canActivate: [Prevent404Guard]
   },
   {
     path: '**', redirectTo: '404', pathMatch: 'full'

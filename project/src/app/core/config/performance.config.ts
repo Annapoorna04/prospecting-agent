@@ -91,6 +91,10 @@ export const ADAPTIVE_THRESHOLDS: AdaptiveThresholds = {
  * Detect device capability and return appropriate performance profile
  */
 export async function detectDeviceCapability(): Promise<string> {
+  // FORCE LOW performance mode 
+  return 'LOW';
+  
+  /*
   // Check hardware concurrency (CPU cores)
   const cores = navigator.hardwareConcurrency || 2;
   
@@ -126,6 +130,7 @@ export async function detectDeviceCapability(): Promise<string> {
   } else {
     return 'MEDIUM';
   }
+  */
 }
 
 /**
@@ -136,6 +141,9 @@ export function calculateOptimalProfile(metrics: {
   currentFPS: number;
   droppedFrames: number;
 }): string {
+  return 'LOW';
+  
+  /*
   const { averageProcessingTime, currentFPS, droppedFrames } = metrics;
   
   // If processing is taking too long, downgrade
@@ -159,5 +167,6 @@ export function calculateOptimalProfile(metrics: {
   }
   
   return 'MEDIUM';
+  */
 }
 

@@ -12,11 +12,11 @@
                     <input type="text" class="search-field" formControlName="searchParameter"
                         placeholder="Search by name" />
                     <div class="sort-container d-flex align-items-center" style="gap: 8px;">
-                        <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
+                        <label class="sort-label sort-by-label" style="margin-bottom: 0;">Sort by:</label>
                         <div class="figma-sort-dropdown">
                             <app-custom-dropdown [options]="sortByList" [optionLabel]="'name'" [optionValue]="'value'"
                                 [placeholder]="'Select'" formControlName="sortBy"
-                                (selectionChange)="onSortByChange($event)">
+                                (selectionChange)="onSortByChange($event)" class="sort-by-dropdown">
                             </app-custom-dropdown>
                         </div>
                     </div>
@@ -112,29 +112,14 @@
                                             </div>
                                         </div>
                                         <div class="candidate-details-col">
-                                            <div class="candidate-details-label">Preferred Location</div>
-                                            <div class="candidate-details-value ellipsis">
-                                                <ng-container
-                                                    *ngIf="(appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async) as prefCityName; else noPrefCity">{{prefCityName}}</ng-container>
-                                                <ng-template #noPrefCity>N/A</ng-template>
-                                            </div>
-                                        </div>
-                                        <div class="candidate-details-col">
-                                            <div class="candidate-details-label">Current CTC</div>
-                                            <div class="candidate-details-value experience-salary-value ellipsis">
-                                                {{appliedListData?.expectedSalary | numberWithCommas}}</div>
-                                        </div>
-                                    </div>
-                                    <div class="candidate-details-row">
-                                        <div class="candidate-details-col">
                                             <div class="candidate-details-label">Registration Date</div>
                                             <div class="candidate-details-value">
                                                 {{appliedListData?.regDate | date:'dd MMM, yyyy'}}
                                             </div>
                                         </div>
-                                        <div class="candidate-details-col education-span-col">
+                                        <div class="candidate-details-col">
                                             <div class="candidate-details-label">Highest Education</div>
-                                            <div class="education-details-value">
+                                            <div class="candidate-details-value">
                                                 {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} {{appliedListData?.educations[0]?.school || 'N/A'}}
                                             </div>
                                         </div>

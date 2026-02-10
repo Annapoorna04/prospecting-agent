@@ -58,9 +58,12 @@ export class CandidateSharedService {
     return this.http.post<any>(url, {});
   }
 
-  parseResume(file: File){
+  parseResume(file: File, jobDescription: string = '', requiredSkills: string = '', jobLocation: string = ''){
     const formData = new FormData();
-        formData.append('resume', file);
+    formData.append('resume', file);
+    formData.append('jobDescription', jobDescription);
+    formData.append('requiredSkills', requiredSkills);
+    formData.append('jobLocation', jobLocation);
     return this.http.post<any>(`${environment.aggBaseUrl}/Common/parseResume`, formData);
   }
 

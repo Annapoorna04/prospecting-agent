@@ -467,10 +467,14 @@ export class CalendarNewComponent implements OnInit {
             endDate.setMonth(endDate.getMonth() + 3);
             const currentDate = new Date(startDate);
             while (currentDate <= endDate) {
-              const dayOfWeek = currentDate.getDay();
+              const apiDateString = this.formatDateForAPITimezone(currentDate); // YYYY-MM-DD in API TZ
+              const apiDate = new Date(apiDateString + 'T00:00:00.000Z');
+
+              const dayOfWeek = apiDate.getUTCDay();
               const targetDay = this.getDayNumber(dayAvailability.day);
+
               if (dayOfWeek === targetDay) {
-                const eventDate = new Date(currentDate);
+                const eventDate = apiDate;
                 const startDateTime = this.getDateTimeForDate(eventDate, timeSlot.startTime);
                 const endDateTime = this.getDateTimeForDate(eventDate, timeSlot.endTime);
                 events.push({
@@ -493,7 +497,15 @@ export class CalendarNewComponent implements OnInit {
       });
     }
     this.userAvailabilityDateTime?.forEach((dateAvailability: any) => {
-      const date = new Date(dateAvailability.date);
+      let date: Date;
+      const dateStr = String(dateAvailability.date);
+      if (dateStr.includes('T') && dateStr.includes('Z')) {
+        date = new Date(dateAvailability.date);
+      } else if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        date = new Date(dateStr + 'T00:00:00.000Z');
+      } else {
+        date = new Date(dateAvailability.date);
+      }
       let shouldIncludeEvent = true;
       if (shouldIncludeEvent) {
         const totalSlots = dateAvailability.availabilityTimeDTO.length;
@@ -603,8 +615,8 @@ export class CalendarNewComponent implements OnInit {
       const eventStart = new Date(event.start as string | Date);
       const eventEnd = new Date(event.end as string | Date);
       const dateKey = eventStart.toISOString().split('T')[0]; 
-      const startTime = eventStart.toTimeString().substring(0, 5); 
-      const endTime = eventEnd.toTimeString().substring(0, 5);
+      const startTime = `${String(eventStart.getUTCHours()).padStart(2, '0')}:${String(eventStart.getUTCMinutes()).padStart(2, '0')}`; 
+      const endTime = `${String(eventEnd.getUTCHours()).padStart(2, '0')}:${String(eventEnd.getUTCMinutes()).padStart(2, '0')}`;
       const slotKey = `${dateKey}_${startTime}_${endTime}`;
       
       if (!seenSlots.has(slotKey)) {
@@ -806,25 +818,43 @@ export class CalendarNewComponent implements OnInit {
   }
   getDayAbbreviationForDate(date: Date): string {
     const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-    return days[date.getDay()];
+    return days[date.getUTCDay()];
   }
   getDateNumber(date: Date): string {
-    return date.getDate().toString().padStart(2, '0');
+    return date.getUTCDate().toString().padStart(2, '0');
   }
   isCurrentDate(date: Date): boolean {
-    const today = new Date();
-    return date.getDate() === today.getDate() &&
-      date.getMonth() === today.getMonth() &&
-      date.getFullYear() === today.getFullYear();
+    const nowUTC = new Date();
+    const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+    const todayInApiTimezone = new Date(nowUTC.getTime() + (offsetMinutes * 60000));
+    const todayDateStr = `${todayInApiTimezone.getUTCFullYear()}-${String(todayInApiTimezone.getUTCMonth() + 1).padStart(2, '0')}-${String(todayInApiTimezone.getUTCDate()).padStart(2, '0')}`;
+    return this.formatDateForAPITimezone(date) === todayDateStr;
   }
   updateWeekViewHeaders(): void {
     if (this.currentView === 'week' && this.calendarComponent) {
       const headerCells = document.querySelectorAll('.fc-timegrid .fc-col-header-cell');
+      const nowUTC = new Date();
+      const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+      const todayInApiTimezone = new Date(nowUTC.getTime() + (offsetMinutes * 60000));
+      const todayDateStr = `${todayInApiTimezone.getUTCFullYear()}-${String(todayInApiTimezone.getUTCMonth() + 1).padStart(2, '0')}-${String(todayInApiTimezone.getUTCDate()).padStart(2, '0')}`;
       headerCells.forEach((cell: any) => {
-        const date = new Date(cell.getAttribute('data-date'));
-        const dayAbbr = this.getDayAbbreviationForDate(date);
-        const dayNum = this.getDateNumber(date);
-        const isToday = this.isCurrentDate(date);
+        const dateStr = cell.getAttribute('data-date');
+        let cellDateInApiTimezone: string;
+        let apiDate: Date;
+        if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+          const [year, month, day] = dateStr.split('-').map(Number);
+          const utcDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0, 0));
+          const dateInApiTz = new Date(utcDate.getTime() + (offsetMinutes * 60000));
+          cellDateInApiTimezone = `${dateInApiTz.getUTCFullYear()}-${String(dateInApiTz.getUTCMonth() + 1).padStart(2, '0')}-${String(dateInApiTz.getUTCDate()).padStart(2, '0')}`;
+          apiDate = dateInApiTz;
+        } else {
+          const cellDate = new Date(dateStr);
+          cellDateInApiTimezone = this.formatDateForAPITimezone(cellDate);
+          apiDate = new Date(cellDate.getTime() + (offsetMinutes * 60000));
+        }
+        const dayAbbr = this.getDayAbbreviationForDate(apiDate);
+        const dayNum = this.getDateNumber(apiDate);
+        const isToday = cellDateInApiTimezone === todayDateStr;
         const cushion = cell.querySelector('.fc-col-header-cell-cushion');
         if (cushion) {
           cushion.innerHTML = `
@@ -838,14 +868,13 @@ export class CalendarNewComponent implements OnInit {
     }
   }
   getDateTimeForWeekday(dayIndex: number, time: string): string {
-    const today = new Date();
+    const nowUTC = new Date();
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
-    const apiToday = new Date(today.getTime() + (offsetMinutes * 60000));
-    const currentDayIndex = apiToday.getDay();
+    const apiToday = new Date(nowUTC.getTime() + (offsetMinutes * 60000));
+    const currentDayIndex = apiToday.getUTCDay();
     const daysToAdd = (dayIndex - currentDayIndex + 7) % 7;
-    const date = new Date(today);
-    date.setDate(today.getDate() + daysToAdd);
-    return this.combineDateTime(date, time);
+    const targetDate = new Date(Date.UTC(apiToday.getUTCFullYear(), apiToday.getUTCMonth(), apiToday.getUTCDate() + daysToAdd, 12, 0, 0, 0));
+    return this.combineDateTime(targetDate, time);
   }
   getDateTimeForDate(date: Date, time: string): string {
     return this.combineDateTime(date, time);
@@ -853,24 +882,57 @@ export class CalendarNewComponent implements OnInit {
   combineDateTime(date: Date, time: string): string {
     if (!time || typeof time !== 'string') {
     }
+    const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    const day = date.getUTCDate();
+    
+    let hourNum: number;
+    let minuteNum: number;
     const match12Hour = time.match(/(\d+):(\d+) (AM|PM)/);
     if (match12Hour) {
       const [hours, minutes, period] = match12Hour.slice(1);
-      const adjustedHours = (period === 'PM' ? (parseInt(hours) % 12) + 12 : parseInt(hours) % 12);
-      date.setHours(adjustedHours, parseInt(minutes), 0, 0);
-      return date.toISOString();
-    }
-    const match24Hour = time.match(/(\d+):(\d+)/);
-    if (match24Hour) {
-      const [hours, minutes] = match24Hour.slice(1);
-      const hourNum = parseInt(hours);
-      const minuteNum = parseInt(minutes);
-      if (hourNum >= 0 && hourNum <= 23 && minuteNum >= 0 && minuteNum <= 59) {
-        date.setHours(hourNum, minuteNum, 0, 0);
-        return date.toISOString();
+      hourNum = (period === 'PM' ? (parseInt(hours) % 12) + 12 : parseInt(hours) % 12);
+      minuteNum = parseInt(minutes);
+    } else {
+      const match24Hour = time.match(/(\d+):(\d+)/);
+      if (match24Hour) {
+        const [hours, minutes] = match24Hour.slice(1);
+        hourNum = parseInt(hours);
+        minuteNum = parseInt(minutes);
+        if (hourNum < 0 || hourNum > 23 || minuteNum < 0 || minuteNum > 59) {
+          throw new Error(`Invalid time format: ${time}`);
+        }
+      } else {
+        throw new Error(`Invalid time format: ${time}`);
       }
     }
-    throw new Error(`Invalid time format: ${time}`);
+    
+    let utcHour = hourNum - Math.floor(offsetMinutes / 60);
+    let utcMinute = minuteNum - (offsetMinutes % 60);
+    
+    if (utcMinute < 0) {
+      utcHour -= 1;
+      utcMinute += 60;
+    }
+    
+    let dateAdjustment = 0;
+    if (utcHour < 0) {
+      dateAdjustment = -1;
+      utcHour += 24;
+    } else if (utcHour >= 24) {
+      dateAdjustment = 1;
+      utcHour -= 24;
+    }
+    
+    const browserOffsetMinutes = -new Date().getTimezoneOffset();
+    const apiOffsetMinutes = offsetMinutes;
+    const displayAdjustment = browserOffsetMinutes - apiOffsetMinutes;
+    
+    const utcDate = new Date(Date.UTC(year, month, day + dateAdjustment, utcHour, utcMinute, 0, 0));
+    const adjustedForDisplay = new Date(utcDate.getTime() - (displayAdjustment * 60000));
+    
+    return adjustedForDisplay.toISOString();
   }
   handleCalendarToggle() {
     this.calendarVisible.update((bool) => !bool);
@@ -919,7 +981,6 @@ export class CalendarNewComponent implements OnInit {
     const email = emailMatch ? emailMatch[1] : extendedProps['email'];
     const interviewScheduleID = extendedProps['interviewScheduleID'];
     
-    // Only allow cancellation if the slot has an interviewScheduleID
     if (!interviewScheduleID) {
       this.toastService.add({
         severity: 'warn',
@@ -1058,7 +1119,7 @@ export class CalendarNewComponent implements OnInit {
   checkAvailabilityDayWise(targetDate: Date): boolean {
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
     const apiDate = new Date(targetDate.getTime() + (offsetMinutes * 60000));
-    let day = apiDate.getDay()
+    let day = apiDate.getUTCDay()
     let dayName: any = this.daysItems.filter((e: any) => {
       return e.index == day
     })
@@ -1094,12 +1155,15 @@ export class CalendarNewComponent implements OnInit {
       let schedulerCheck = false
       schedulerCheck = this.checkForScheduledInterview(arg?.date)
       const container = this.renderer.createElement('div');
-      const span = this.renderer.createElement('span');
-      this.renderer.addClass(span, 'material-symbols-outlined');
+      const span = this.renderer.createElement('img');
+      this.renderer.setAttribute(span, 'src', 'assets/images-v2/3dots.svg');
+      this.renderer.setAttribute(span, 'alt', 'Menu');
       this.renderer.setStyle(span, 'cursor', 'pointer');
       this.renderer.setStyle(span, 'position', 'absolute');
       this.renderer.setStyle(span, 'top', '2px');
       this.renderer.setStyle(span, 'left', '2px');
+      this.renderer.setStyle(span, 'width', '20px');
+      this.renderer.setStyle(span, 'height', '16px');
       const span2 = this.renderer.createElement('span');
       this.renderer.addClass(span2, 'material-symbols-outlined');
       this.renderer.setStyle(span2, 'position', 'absolute');
@@ -1117,7 +1181,6 @@ export class CalendarNewComponent implements OnInit {
       const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
       const localDate = new Date(date.getTime() + (offsetMinutes * 60000));
       if (localDate >= selectedStartDate && localDate <= selectedEndDate) {
-        this.renderer.setProperty(span, 'innerHTML', 'more_vert');
         if (this.has1212Data(new Date(arg.date))) {
           this.renderer.setProperty(span2, 'innerHTML', 'event_busy');
         } else {
@@ -3303,10 +3366,29 @@ export class CalendarNewComponent implements OnInit {
         }
       });
     }
-    this._cachedAvailabilityList = availabilityList;
+
+    const uniqueAvailabilityMap = new Map<string, any>();
+    availabilityList.forEach((slot) => {
+      const keyParts = [
+        slot.type || '',
+        slot.repeat || '',
+        slot.utcTime || '',
+        slot.day || '',
+        slot.date || ''
+      ];
+      const key = keyParts.join('|');
+
+      if (!uniqueAvailabilityMap.has(key)) {
+        uniqueAvailabilityMap.set(key, slot);
+      }
+    });
+
+    const dedupedAvailabilityList = Array.from(uniqueAvailabilityMap.values());
+
+    this._cachedAvailabilityList = dedupedAvailabilityList;
     this._lastCacheUpdate = Date.now();
-    this.existingAvailabilityList = availabilityList;
-    return availabilityList;
+    this.existingAvailabilityList = dedupedAvailabilityList;
+    return dedupedAvailabilityList;
   }
   deleteAvailability(availability: any): void {
     try {
@@ -3324,38 +3406,43 @@ export class CalendarNewComponent implements OnInit {
       if (this.isCandidate && loginData) {
         loginData = loginData.user;
       }
-      let formObject: any = {
+      let formObject: ISetAvailability = {
         userAvailabilityDateTime: [],
         userAvailabilityDayTime: [],
-        createdDate: new Date(),
-        userId: loginData?.userID,
+        createdDate: new Date().toISOString(),
+        userID: loginData?.userID,
         createdBy: loginData?.email,
+        token: '',
         dataChangedToUtc: true
       };
       if (availability.type === 'weekly') {
-        const dayData = this.weeklyHoursFormGroup.value[availability.day];
+        const dayFormArray = this.getFromarrayControls(availability.day);
+        const dayData = dayFormArray?.value || [];
+
         if (dayData && dayData.length > 0) {
           const [utcStartTime, utcEndTime] = availability.utcTime.split('-');
           const convertedUtcStart = this.convertTimeToApiTimezone(utcStartTime);
           const convertedUtcEnd = this.convertTimeToApiTimezone(utcEndTime);
+
           const index = dayData.findIndex((slot: any) => {
             const slotStartUTC = this.convertTimeToApiTimezone(slot.startTime);
             const slotEndUTC = this.convertTimeToApiTimezone(slot.endTime);
             return slotStartUTC === convertedUtcStart && slotEndUTC === convertedUtcEnd;
           });
+
           if (index !== -1) {
-            this.getFromarrayControls(availability.day).removeAt(index);
+            dayFormArray.removeAt(index);
           }
         }
-        const availableDayTimes = this.getFromarrayControls(availability.day).value || [];
-        const utcAvailableDayTimes = availableDayTimes.map((slot: any) => ({
+        const remainingDayTimes = (dayFormArray?.value || []) as { startTime: string; endTime: string }[];
+        const utcRemainingDayTimes = remainingDayTimes.map((slot: any) => ({
           ...slot,
           startTime: this.convertTimeToApiTimezone(slot.startTime),
           endTime: this.convertTimeToApiTimezone(slot.endTime)
         }));
         formObject.userAvailabilityDayTime.push({
           day: availability.day,
-          availabilityTimeDTO: utcAvailableDayTimes
+          availabilityTimeDTO: utcRemainingDayTimes
         });
       }
       else if (availability.type === 'date-specific') {
@@ -3391,12 +3478,14 @@ export class CalendarNewComponent implements OnInit {
             }));
             formObject.userAvailabilityDateTime.push({
               date: singleDate.date,
-              availabilityTimeDTO: utcAvailabilityTimeDTO
+              availabilityTimeDTO: utcAvailabilityTimeDTO,
+              weeklyReset: false
             });
           } else {
             formObject.userAvailabilityDateTime.push({
               date: availability.date,
-              availabilityTimeDTO: []
+              availabilityTimeDTO: [],
+              weeklyReset: false
             });
           }
         }
@@ -3514,9 +3603,9 @@ export class CalendarNewComponent implements OnInit {
   formatDateForAPITimezone(date: Date): string {
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
     const apiDate = new Date(date.getTime() + (offsetMinutes * 60000));
-    const year = apiDate.getFullYear();
-    const month = String(apiDate.getMonth() + 1).padStart(2, '0');
-    const day = String(apiDate.getDate()).padStart(2, '0');
+    const year = apiDate.getUTCFullYear();
+    const month = String(apiDate.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(apiDate.getUTCDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
   syncDataStructures(): void {

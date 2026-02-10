@@ -40,6 +40,18 @@
             <span class="detail-value">{{ jobPostData?.industryID ? (masterMapData['industries']?.[jobPostData.industryID] || 'Not Specified') : 'Not Specified' }}</span>
           </div>
         </div>
+
+        <!-- Apply Button Section -->
+        <div class="action-buttons" *ngIf="viewMode === 'job'">
+          <button 
+            class="apply-now-btn" 
+            [disabled]="isApplied || isApplyingJob"
+            [class.applied]="isApplied"
+            (click)="applyToJob()"
+            type="button">
+            {{ isApplied ? 'Applied' : (isApplyingJob ? 'Applying...' : 'Apply Now') }}
+          </button>
+        </div>
       </div>
 
       <!-- Right Side: Main Content Card -->

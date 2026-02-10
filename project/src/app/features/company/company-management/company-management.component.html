@@ -43,10 +43,22 @@
         Company profile
       </button>
       <button class="tab-button"
+              [class.active]="isActiveTab('brand-config')"
+              (click)="setActiveTab('brand-config')"
+              *ngIf="canAccessCompanyProfile()">
+        Brand Configurations
+      </button>
+      <button class="tab-button"
               [class.active]="isActiveTab('apps-integration')"
               (click)="setActiveTab('apps-integration')"
               *ngIf="canAccessAppsIntegration()">
         Apps Integration
+      </button>
+      <button class="tab-button"
+              [class.active]="isActiveTab('job-board-sync')"
+              (click)="setActiveTab('job-board-sync')"
+              *ngIf="canAccessJobBoardSync()">
+        Job board sync
       </button>
     </div>
   </div>
@@ -71,15 +83,31 @@
     <!-- Company Profile Tab -->
     <div *ngIf="isActiveTab('company-profile') && canAccessCompanyProfile()" class="tab-panel">
       <div class="content-placeholder">
-        <hb-view-company-profile></hb-view-company-profile>
+        <hb-view-company-profile #viewCompanyProfile></hb-view-company-profile>
       </div>
+    </div>
+
+    <!-- Brand Configurations Tab -->
+    <div *ngIf="isActiveTab('brand-config') && canAccessCompanyProfile()" class="tab-panel">
+      <hb-company-brand-config></hb-company-brand-config>
     </div>
 
     <!-- Apps Integration Tab -->
     <div *ngIf="isActiveTab('apps-integration') && canAccessAppsIntegration()" class="tab-panel">
       <hb-company-apps-integration></hb-company-apps-integration>
     </div>
+
+    <!-- Job Board Sync Tab -->
+    <div *ngIf="isActiveTab('job-board-sync') && canAccessJobBoardSync()" class="tab-panel">
+      <hb-company-job-board-sync></hb-company-job-board-sync>
+    </div>
   </div>
 </div>
 
-<hb-email-footer></hb-email-footer>
+<div *ngIf="isActiveTab('company-profile') && canAccessCompanyProfile() && isSaveButtonEnabled()" class="combined-footer">
+  <div class="footer-actions">
+    <button type="submit" class="btn btn-success" id="save-profile-btn" 
+            (click)="onSaveCompanyProfile()">Save</button>
+  </div>
+</div>
+<hb-email-footer *ngIf="!isActiveTab('company-profile') || !canAccessCompanyProfile() || !isSaveButtonEnabled()"></hb-email-footer>

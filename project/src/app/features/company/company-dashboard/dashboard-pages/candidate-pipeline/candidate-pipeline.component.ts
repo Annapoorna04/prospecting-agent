@@ -28,6 +28,7 @@ export class CandidatePipelineComponent implements OnInit, OnChanges {
   isLoading = true;
   hasError = false;
   errorMessage = '';
+  private isLoadingData = false; // Guard to prevent duplicate calls
 
   constructor(private companyService: CompanyService, private userService: UserService) {}
 
@@ -36,12 +37,19 @@ export class CandidatePipelineComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['dateFilterParams'] || changes['selectedUser']) {
+    // Prevent duplicate calls - only reload if not already loading and inputs actually changed
+    if ((changes['dateFilterParams'] || changes['selectedUser']) && !this.isLoadingData) {
       this.loadPipelineData();
     }
   }
 
   private loadPipelineData(): void {
+    // Prevent duplicate calls
+    if (this.isLoadingData) {
+      return;
+    }
+    
+    this.isLoadingData = true;
     this.onStartLoading.emit();
     this.isLoading = true;
     this.hasError = false;
@@ -53,6 +61,7 @@ export class CandidatePipelineComponent implements OnInit, OnChanges {
     if (!companyID) {
       // company id is missing from login data
       this.handleError('Unable to load pipeline data');
+      this.isLoadingData = false;
       this.onFinishLoading.emit();
       return;
     }
@@ -60,6 +69,7 @@ export class CandidatePipelineComponent implements OnInit, OnChanges {
     this.companyService.getCandidatePipeline(companyID).subscribe({
       next: (res: any) => {
         this.isLoading = false;
+        this.isLoadingData = false;
         if (res?.success && res?.data) {
           this.pipelineData = res.data;
           this.generatePipelineStages();
@@ -70,6 +80,7 @@ export class CandidatePipelineComponent implements OnInit, OnChanges {
       },
       error: (err) => {
         this.isLoading = false;
+        this.isLoadingData = false;
         this.handleError('Failed to load pipeline data');
         console.error('Error fetching candidate pipeline:', err);
         this.onFinishLoading.emit();

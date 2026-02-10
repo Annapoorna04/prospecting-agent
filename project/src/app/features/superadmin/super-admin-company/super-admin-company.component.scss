@@ -4,6 +4,25 @@
   min-height: 100vh;
 }
 
+// Companies Header Section
+.companies-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #E5E7EB;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+  
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+}
+
 // Companies Container - Single outer container
 .companies-container {
   display: flex;
@@ -467,6 +486,18 @@ p {
         font-size: 14px;
         font-weight: 500;
         color: #222;
+      }
+    }
+    
+    .p-panel-toggler {
+      .p-panel-toggler-icon,
+      span.pi,
+      span[class*="pi-chevron"] {
+        font-family: 'primeicons' !important;
+        
+        &::before {
+          font-family: 'primeicons' !important;
+        }
       }
     }
     

@@ -48,6 +48,10 @@ export class CommonService {
     return this.http.get<IMasterData>(url);
   }
 
+  getFeedbackPrompt(interviewID: number): Observable<any> {
+    return this.http.get(`${this.aggBaseUrl}/ScheduleInterview/getfeedbackpromt?interviewID=${interviewID}`);
+  }
+
   getRand(): number {
     return Math.floor(Math.random() * 1000) + 1;
   }
@@ -652,6 +656,7 @@ export class CommonService {
     AppName: string;
     IsActive: boolean;
     CredentialToken: string;
+    TenantID: string;
   }): Observable<any> {
     const url = `${this.aggBaseUrl}/Common/saveappsintegration`;
     return this.http.post<any>(url, payload);

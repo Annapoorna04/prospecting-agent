@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Location } from '@angular/common';
 import { UserService } from '../../../shared/services/user.service';
@@ -18,6 +18,11 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 export class FinanceComponent {
 
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
+  @ViewChild('stripeConfirmContainer', { read: ElementRef }) stripeConfirmContainer!: ElementRef<HTMLDivElement>;
+
+  get stripeConfirmAppendTo(): HTMLElement | 'body' {
+    return this.stripeConfirmContainer?.nativeElement ?? 'body';
+  }
 
   filterForm: FormGroup = new FormGroup({})
 
@@ -144,11 +149,12 @@ export class FinanceComponent {
             this.earningLogTotalPages = Math.ceil(this.totalInterviews / this.rows);
   
             this.interviewResponse.forEach((x: any) => {
-              let utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
-              x.startTime = utcStartTime.time;
-  
-              let utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
-              x.endTime = utcEndTime.time;
+              const utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
+              const utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
+              x.localDate = utcStartTime?.date;
+              x.localTime = utcStartTime?.time;
+              x.startTime = utcStartTime?.time;
+              x.endTime = utcEndTime?.time;
   
               const start = this.parseTimeToDate(x.startTime);
               const end = this.parseTimeToDate(x.endTime);
@@ -476,12 +482,13 @@ export class FinanceComponent {
             this.earningLogTotalPages = Math.ceil(this.totalInterviews / this.rows);
             
             this.interviewResponse.forEach((x: any) => {
-              let utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
-              x.startTime = utcStartTime.time;
-              
-              let utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
-              x.endTime = utcEndTime.time;
-              
+              const utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
+              const utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
+              x.localDate = utcStartTime?.date;
+              x.localTime = utcStartTime?.time;
+              x.startTime = utcStartTime?.time;
+              x.endTime = utcEndTime?.time;
+
               const start = this.parseTimeToDate(x.startTime);
               const end = this.parseTimeToDate(x.endTime);
               let diff = (end.getTime() - start.getTime()) / (1000 * 60);

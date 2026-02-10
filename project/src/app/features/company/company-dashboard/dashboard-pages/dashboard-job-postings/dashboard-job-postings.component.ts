@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, Input, ViewChild, ElementRef, OnChanges, SimpleChanges, Output, EventEmitter, Inject, PLATFORM_ID } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
@@ -12,6 +13,7 @@ import { Router } from '@angular/router';
 import { CompanyService } from '../../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
+import { UserService } from '../../../../../shared/services/user.service';
 import { isPlatformBrowser } from '@angular/common';
 
 @Component({
@@ -33,7 +35,21 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   currentJobPostID = 0;
   loginData: any = '';
   openMenuIndex: number | null = null;
+  closeJobForm: FormGroup | any;
+  closeJobPostModal = false;
+  isOtherReasons = false;
+  showInterviewPopup = false;
+  jobInterviewData: any[] = [];
+  jobTitle = '';
   private clickOutsideHandler?: (event: Event) => void;
+  private isLoadingData = false; // Guard to prevent duplicate calls
+  private isInitialLoad = true;
+
+  get isUserProfileCreated(): boolean {
+    const loginData: any = this.userService.getLoginData();
+    const userProfileId = loginData?.userProfileID ?? loginData?.userDetail?.userProfileID;
+    return !!(userProfileId && userProfileId !== 0);
+  }
 
   items: any = {
     OPEN: [
@@ -121,11 +137,13 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     private confirmationService: ConfirmationService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
+    private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['dateFilterParams'] || changes['selectedUser']) {
+    // Only reload if inputs changed and not on initial load
+    if ((changes['dateFilterParams'] || changes['selectedUser']) && !this.isInitialLoad && !this.isLoadingData) {
       this.loadJobPostings();
     }
     if (changes['sharedInterviewData'] && this.sharedInterviewData) {
@@ -152,6 +170,12 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   }
 
   loadJobPostings(): void {
+    // Prevent duplicate calls
+    if (this.isLoadingData) {
+      return;
+    }
+    
+    this.isLoadingData = true;
     this.onStartLoading.emit();
     this.loading = true;
     combineLatest([
@@ -168,7 +192,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
           searchParameter: '',
           minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.startDate : '',
           maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.endDate : '',
-          status: [],
+          status: ['ACTIVE'],
           jobTypeID: [],
           jobPostedby: [],
           pageOffSet: this.pageOffSet,
@@ -236,6 +260,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
             } else {
               this.interviewData = [];
               this.loading = false;
+              this.isLoadingData = false;
               this.onFinishLoading.emit();
             }
           },
@@ -243,6 +268,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
             console.error('Error loading job postings:', error);
             this.interviewData = [];
             this.loading = false;
+            this.isLoadingData = false;
             this.onFinishLoading.emit();
           }
         });
@@ -294,9 +320,9 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
 
 
   onActionClick(mode: string, data: any) {
-    this.openMenuIndex = null; 
-    this.currentJobPostID = data?.jobPostID
-    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
+    this.openMenuIndex = null;
+    this.currentJobPostID = data?.jobPostID;
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY);
     if (mode === 'Edit') {
       this.router.navigate(['company', 'jobs', 'view-jobs', data?.jobPostID], {
         queryParams: { showEditJobs: 'true' }
@@ -314,10 +340,18 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
       this.closeJob(data.title);
     } else if (mode === 'Delete') {
       this.deleteJobPost(data?.jobPostID);
+    } else if (mode === 'Onhold') {
+      this.confirmationService.confirm({
+        message: 'Are you sure you want to put this job on hold?',
+        header: 'Put Job on Hold',
+        accept: () => {
+          this.onJobPostUpdateStatus('ONHOLD');
+        },
+        reject: () => {},
+      });
     } else {
       if (mode === 'Reopen') mode = 'REOPEN';
-      if (mode === 'Onhold') mode = 'ONHOLD'
-      this.onJobPostUpdateStatus(mode)
+      this.onJobPostUpdateStatus(mode);
     }
   }
 
@@ -348,28 +382,90 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   }
 
   closeJob(title: string) {
+    this.jobTitle = title;
+    this.jobPostService.getinterviewsforjobpost(this.currentJobPostID).subscribe({
+      next: (res: any) => {
+        if (res?.data?.anyScheduledInterview) {
+          this.showInterviewPopup = true;
+          this.jobInterviewData = res.data.interviewsForJobPostDTOs || [];
+        } else {
+          this.closeJobPostModal = true;
+        }
+      },
+      error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Close Jobs',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
+      }
+    });
   }
 
-  onJobPostUpdateStatus(status: string) {
-    this.loadingService.showLoading();
-    const payload = {
+  onCloseJobConfirm() {
+    this.jobTitle = '';
+    this.showInterviewPopup = false;
+    this.closeJobPostModal = true;
+  }
+
+  onJobPostUpdateStatus(status: string = 'CLOSED') {
+    const payload: any = {
       jobPostID: this.currentJobPostID,
-      status: status
+      status,
+      modifiedBy: this.userService.getLoginUser(),
+      modifiedDate: new Date().toISOString(),
+      cancellationReason: '',
     };
-    
-    this.jobPostService.updateJobPost(payload).subscribe({
+    let summary: string;
+    let detail: string[];
+    if (status === 'CLOSED') {
+      payload.cancellationReason = this.closeJobForm?.controls?.reason?.value ?? '';
+      summary = 'Close';
+      detail = ['closed', 'closing'];
+    } else if (status === 'ONHOLD') {
+      summary = 'Onhold';
+      detail = ['is put on hold', 'placement'];
+    } else if (status === 'REOPEN') {
+      summary = 'Open';
+      detail = ['opened', 'opening'];
+    } else {
+      summary = 'Job';
+      detail = ['updated', 'update'];
+    }
+    this.loadingService.showLoading();
+    this.closeJobPostModal = false;
+    this.jobPostService.changeJobStatus(payload).subscribe({
       next: (response: any) => {
         this.loadingService.hideLoading();
-        if (response.success) {
-          this.toastService.add({ severity: 'success', summary: 'Success', detail: `Job status updated to ${status}` });
-          this.ngOnInit(); 
+        if (response?.statusCode === 200) {
+          this.toastService.add({ severity: 'success', summary: summary + ' Job', detail: 'Job ' + detail[0] + ' successfully.' });
+          this.loadJobPostings();
         } else {
-          this.toastService.add({ severity: 'error', summary: 'Error', detail: response.message || 'Failed to update job status' });
+          this.toastService.add({ severity: 'error', summary: summary + ' Job', detail: 'Job ' + detail[1] + ' failed.' });
         }
       },
       error: (error: any) => {
         this.loadingService.hideLoading();
-        this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to update job status' });
+        this.toastService.add({ severity: 'error', summary: summary + ' Job', detail: 'Job ' + detail[1] + ' failed.' });
+      }
+    });
+  }
+
+  private setupCloseJobForm(): void {
+    this.closeJobForm = new FormGroup({
+      radio: new FormControl('', [Validators.required]),
+      reason: new FormControl(''),
+    });
+    this.closeJobForm.controls.radio.valueChanges.subscribe((x: string) => {
+      if (x === '3') {
+        this.isOtherReasons = true;
+        this.closeJobForm.controls.reason.setValue('');
+      } else if (x === '1') {
+        this.closeJobForm.controls.reason.setValue('Positions fulfilled');
+        this.isOtherReasons = false;
+      } else if (x === '2') {
+        this.closeJobForm.controls.reason.setValue('Job no longer needed - cancelling');
+        this.isOtherReasons = false;
       }
     });
   }
@@ -387,6 +483,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     if (!jobs || jobs.length === 0) {
       this.interviewData = [];
       this.loading = false;
+      this.isLoadingData = false;
       this.onFinishLoading.emit();
       return;
     }
@@ -442,6 +539,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     });
 
     this.loading = false;
+    this.isLoadingData = false;
     this.onFinishLoading.emit();
   }
 
@@ -466,16 +564,17 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
       menuItemList: job.menuItemList || []
     }));
     this.loading = false;
+    this.isLoadingData = false;
     this.onFinishLoading.emit();
   }
 
   
 
   ngOnInit(): void {
-    
+    this.setupCloseJobForm();
     this.clickOutsideHandler = (event: Event) => {
       const target = event.target as HTMLElement;
-      
+
       if (!target.closest('.menu-container')) {
         this.openMenuIndex = null;
       }
@@ -484,6 +583,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
       document.addEventListener('click', this.clickOutsideHandler);
     }
     this.loadJobPostings();
+    this.isInitialLoad = false;
   }
 
   ngOnDestroy(): void {

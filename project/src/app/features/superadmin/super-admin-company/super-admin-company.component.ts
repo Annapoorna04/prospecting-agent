@@ -11,6 +11,7 @@ import { CommonService } from '../../../shared/services/common.service';
 import { Panel } from 'primeng/panel';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { response } from 'express';
+import { SuperAdminPrivilegeService } from '../services/super-admin-privilege.service';
 
 interface FilterParametersComapnyDashboard {
   searchParameter: string;
@@ -313,6 +314,11 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   companyResponse: any;
 
+  // Cached privilege checks
+  canViewCompanies: boolean = false;
+  canUpdateCompanies: boolean = false;
+  canDeleteCompanies: boolean = false;
+
   constructor(
     private superAdminServiceService: SuperAdminServiceService,
     private router: Router,
@@ -325,12 +331,24 @@ export class SuperAdminCompanyComponent implements OnInit {
     private CommonService: CommonService,
     private sanitizer: DomSanitizer,
     private activatedRoute: ActivatedRoute,
+    private privilegeService: SuperAdminPrivilegeService,
   ) {
     this.userImageUrl = this.images.dummy;
   }
 
   changeStatus(status: string, data: any) {
     if (status == 'status') {
+      // Check if user has Update/Delete privilege for status changes
+      if (!this.canUpdateCompanies && !this.canDeleteCompanies) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Access Denied',
+          detail: 'You do not have permission to change company status.',
+          life: 3000
+        });
+        return;
+      }
+      
       this.deactiveConfirmation = true;
       this.selectedCompany = data;
       if (this.activeIndex === 0) {
@@ -344,6 +362,16 @@ export class SuperAdminCompanyComponent implements OnInit {
       }
 
     } else {
+      // Check View privilege for transaction history
+      if (!this.canViewCompanies) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Access Denied',
+          detail: 'You do not have permission to view transaction history.',
+          life: 3000
+        });
+        return;
+      }
       this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}&companyName=${data.name}`);
     }
     console.log("check",data)
@@ -351,6 +379,17 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   changeStatusRegister(label: string, data: any) {
     if (label === 'status') {
+      // Check if user has Update/Delete privilege for status changes
+      if (!this.canUpdateCompanies && !this.canDeleteCompanies) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Access Denied',
+          detail: 'You do not have permission to change company status.',
+          life: 3000
+        });
+        return;
+      }
+      
       this.dialogVisible = true;
       if (this.activeIndex === 1) {
         if (data.status === 'Pending') {
@@ -364,6 +403,16 @@ export class SuperAdminCompanyComponent implements OnInit {
       // this.fetchDeactivateData(data.companyId) 
       this.selectedCompany = data;
     } else if (label === 'Send Reminder') {
+      // Check View privilege for sending reminders
+      if (!this.canViewCompanies) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Access Denied',
+          detail: 'You do not have permission to send reminders.',
+          life: 3000
+        });
+        return;
+      }
       this.fetchSendReminderData(data.email)
     }
   }
@@ -371,6 +420,23 @@ export class SuperAdminCompanyComponent implements OnInit {
 
 
   ngOnInit(): void {
+    // Cache privilege checks once
+    this.canViewCompanies = this.privilegeService.hasPrivilege('Companies Management', 'View');
+    this.canUpdateCompanies = this.privilegeService.hasPrivilege('Companies Management', 'Update');
+    this.canDeleteCompanies = this.privilegeService.canPerformAction('Companies Management', 'Update/Delete');
+    
+    // If user doesn't have View access, redirect or show message
+    if (!this.canViewCompanies) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Access Denied',
+        detail: 'You do not have permission to view Companies Management.',
+        life: 5000
+      });
+      this.router.navigate(['/superAdmin/dashboard']);
+      return;
+    }
+    
     this.buildFilterPayload();
     this.buildRegisterPayload();
     // this.fetchCompanyProfiles();
@@ -814,6 +880,16 @@ export class SuperAdminCompanyComponent implements OnInit {
 
 
   onCompanyNameClick(data: any): void {
+    // Check if user has View privilege
+    if (!this.canViewCompanies) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Access Denied',
+        detail: 'You do not have permission to view company details.',
+        life: 3000
+      });
+      return;
+    }
     this.router.navigateByUrl(`superAdmin/company/view-superadmin-company?companyID=${data.id}`)
   }
 
@@ -1255,6 +1331,10 @@ export class SuperAdminCompanyComponent implements OnInit {
     //   return false;
     // }
     return true;
+  }
+
+  onBack() {
+    window.history.back();
   }
    
   }

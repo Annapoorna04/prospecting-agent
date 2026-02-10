@@ -1,0 +1,49 @@
+name: Block PR if Behind DEV
+
+on:
+  pull_request:
+    branches:
+      - DEV
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check-sync:
+    name: Validate branch is synced with DEV
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          ref: ${{ github.head_ref }}
+
+      - name: Fetch DEV
+        run: git fetch origin DEV
+
+      - name: Check if branch is behind DEV
+        run: |
+          BEHIND=$(git rev-list --left-only --count origin/DEV...HEAD)
+
+          echo "Commits behind DEV: $BEHIND"
+
+          if [ "$BEHIND" -ne 0 ]; then
+            echo "===================================================="
+            echo "❌ MERGE BLOCKED – Branch is BEHIND DEV"
+            echo ""
+            echo "You must sync your branch before this PR can be merged."
+            echo ""
+            echo "Run these commands locally:"
+            echo ""
+            echo "   git checkout ${{ github.head_ref }}"
+            echo "   git pull origin DEV"
+            echo "   git push"
+            echo ""
+            echo "===================================================="
+            exit 1
+          fi
+
+          echo "✅ Branch is fully up to date with DEV"

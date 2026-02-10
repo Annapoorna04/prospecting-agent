@@ -371,8 +371,8 @@
                       <div class="timeline-content">
                         <div class="timeline-header">
                           <div class="timeline-info">
-                            <div class="timeline-date">{{ userEducation.startDate | date : "MMM d, yyyy" }} - {{
-                              userEducation.endDate | date : "MMM d, yyyy" }}</div>
+                            <div class="timeline-date">{{ userEducation.startDate | date : "yyyy" }} - {{
+                              userEducation.endDate ? (userEducation.endDate | date : "yyyy") : "Present" }}</div>
                             <div class="timeline-title">{{ userEducation.school | customtitlecase }}</div>
                             <div class="timeline-subtitle">{{ userEducation.degreeID | idToNamePipe : "degreeID" | async
                               }}{{ userEducation.fieldofStudy ? ', ' + (userEducation.fieldofStudy | customtitlecase) :
@@ -612,13 +612,14 @@
                     [selectedOption]="keySkillsFormArray.controls[pointIndex].get('skillID')?.value"
                     [skillName]="keySkillsFormArray.controls[pointIndex].get('skillName')?.value || ''"
                     [placeholder]="'Skill'" [allowAddNew]="true" [createdBy]="loginData?.email || ''"
-                    [error]="!!(keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched)"
+                    [error]="!!(keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched) || isSkillDuplicateInModal(pointIndex)"
                     (selectionChange)="onSkillChangeInModal($event, pointIndex)">
                   </hb-skill-dropdown>
                   <ng-container>
                     <small class="block text-danger"
                       *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">Please
                       select skill.</small>
+                    <small class="block text-danger" *ngIf="isSkillDuplicateInModal(pointIndex)">Skill already added.</small>
                   </ng-container>
                 </div>
 
@@ -1445,7 +1446,7 @@
         </button>
         <button pButton type="submit" class="update-button" [disabled]="
                 modalType == 'skills'
-                  ? keySkillsFormGroup.invalid
+                  ? (keySkillsFormGroup.invalid || hasAnyDuplicateSkillInModal())
                   : modalType == 'Employment'
                   ? experienceFormGroup.invalid
                   : modalType == 'Education Qualification'
@@ -1720,7 +1721,7 @@
 
               <div class="col-lg-4">
                 <label for="dob">Date of Birth<span class="mandatory">*</span></label>
-                <p-calendar formControlName="dateOfBirth" [showIcon]="true" [maxDate]="todayDate"></p-calendar>
+                <p-calendar formControlName="dateOfBirth" [showIcon]="true" [maxDate]="maxDob"></p-calendar>
                 <ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="professionalDetailsFormGroup.get('dateOfBirth')?.touched && professionalDetailsFormGroup.get('dateOfBirth')?.errors?.['required']">Please
@@ -1776,7 +1777,7 @@
     </ng-template>
   </p-dialog>
 
-  <p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
+  <p-confirmDialog #cd [style]="{width: '420px'}">
     <ng-template let-message pTemplate="message">
       <span class="ms-3" [innerHTML]="message?.message || ''"></span>
     </ng-template>
@@ -1856,9 +1857,9 @@
   </p-dialog>
 
   <!-- Personal Info Modal -->
-  <p-dialog header="Personal Information" [(visible)]="showPersonalInfoModal" [style]="{ width: '650px' }"
+  <p-dialog header="Personal Information" [(visible)]="showPersonalInfoModal" [style]="{ width: '520px' }"
     [modal]="true" (onHide)="closePersonalInfoModal()" [contentStyle]="{ overflow: 'visible' }"
-    styleClass="personal-info-modal">
+    [focusOnShow]="false" styleClass="personal-info-modal">
     <div class="personal-info-content">
       <div [formGroup]="professionalDetailsFormGroup">
         <div class="form-section">
@@ -1867,7 +1868,7 @@
           <div class="form-row">
             <div class="form-field">
               <label for="date-of-birth">Date of Birth<span class="mandatory">*</span></label>
-              <p-calendar formControlName="dateOfBirth" [showIcon]="true" inputId="date-of-birth" [maxDate]="todayDate"
+              <p-calendar formControlName="dateOfBirth" [showIcon]="true" inputId="date-of-birth" [maxDate]="maxDob"
                 [yearRange]="'1900:2030'" [yearNavigator]="true" [monthNavigator]="true" dateFormat="mm/dd/yy"
                 [readonlyInput]="false" [touchUI]="false" placeholder="Select date of birth"
                 (onSelect)="onDateSelect($event)" (onInput)="onDateInput($event)"></p-calendar>
@@ -1879,16 +1880,20 @@
 
             <div class="form-field">
               <label for="language">Language</label>
-              <p-dropdown formControlName="language" inputId="language" [options]="languages" optionLabel="name"
-                optionValue="value" placeholder="Select language"></p-dropdown>
+              <app-custom-dropdown class="select-company-location" [options]="languages" formControlName="language"
+                [placeholder]="'Select language'" [optionLabel]="'name'" [optionValue]="'value'"
+                [searchable]="true" [minSearchLength]="1">
+              </app-custom-dropdown>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-field">
               <label for="gender">Gender<span class="mandatory">*</span></label>
-              <p-dropdown formControlName="gender" inputId="gender" [options]="gender" optionLabel="name"
-                optionValue="value" placeholder="Select gender"></p-dropdown>
+              <app-custom-dropdown class="select-company-location" [options]="gender" formControlName="gender"
+                [placeholder]="'Select gender'" [optionLabel]="'name'" [optionValue]="'value'"
+                [searchable]="true" [minSearchLength]="1">
+              </app-custom-dropdown>
               <small class="error-message"
                 *ngIf="professionalDetailsFormGroup.get('gender')?.errors?.['required'] && professionalDetailsFormGroup.get('gender')?.touched">
                 Please select gender.
@@ -1897,8 +1902,10 @@
 
             <div class="form-field">
               <label for="marital-status">Marital Status</label>
-              <p-dropdown formControlName="maritalStatus" inputId="marital-status" [options]="maritalStatus"
-                optionLabel="name" optionValue="value" placeholder="Select marital status"></p-dropdown>
+              <app-custom-dropdown class="select-company-location" [options]="maritalStatus"
+                formControlName="maritalStatus" [placeholder]="'Select marital status'" [optionLabel]="'name'"
+                [optionValue]="'value'" [searchable]="true" [minSearchLength]="1">
+              </app-custom-dropdown>
             </div>
           </div>
         </div>
@@ -1907,7 +1914,8 @@
     <ng-template pTemplate="footer">
       <div class="modal-footer">
         <button type="button" class="cancel-btn" (click)="closePersonalInfoModal()">Cancel</button>
-        <button type="submit" class="update-btn" [disabled]="professionalDetailsFormGroup.invalid"
+        <button type="submit" class="update-btn"
+          [disabled]="professionalDetailsFormGroup.invalid || professionalDetailsFormGroup.pristine"
           (click)="updateBasicDetails()">Update</button>
       </div>
     </ng-template>
@@ -2041,9 +2049,9 @@
   <!-- Edit Education Modal -->
   <p-dialog header="Edit Education" [(visible)]="showEducationEditModal" [modal]="true" [closable]="false"
     [draggable]="false" [resizable]="false" [style]="{width: 'min(90vw, 600px)', maxHeight: '98vh'}"
-    [baseZIndex]="10000" class="education-modal">
+    [baseZIndex]="10000" [contentStyle]="{'overflow': 'visible'}" [focusTrap]="false" class="education-modal">
 
-    <div class="education-modal-content">
+    <div id="education-edit-modal-content" class="education-modal-content">
       <!-- Education Header with Delete Button -->
       <div class="education-header" *ngIf="selectedEducation">
         <h4 class="education-title">Education {{ getEducationIndex() + 1 }}</h4>
@@ -2094,23 +2102,25 @@
         <!-- Start Year and End Year Row -->
         <div class="form-row">
           <div class="form-field">
-            <label for="startYear">Start Year<span class="required">*</span></label>
-            <p-calendar id="startYear" formControlName="startYear" [showIcon]="true" [yearRange]="'1950:2030'"
-              dateFormat="mm/dd/yy" placeholder="Select start date" class="form-calendar">
-            </p-calendar>
+            <label for="startDateYear">Start Year<span class="required">*</span></label>
+            <hb-dropdown id="startDateYear" optionLabel="label" optionValue="value"
+              placeholder="Select start year" [control]="educationForm.controls.startDateYear"
+              [options]="yearOptions" [showClear]="false" [filter]="true" class="form-dropdown">
+            </hb-dropdown>
             <small class="error-message"
-              *ngIf="educationForm.get('startYear')?.errors?.['required'] && educationForm.get('startYear')?.touched">
+              *ngIf="educationForm.get('startDateYear')?.errors?.['required'] && educationForm.get('startDateYear')?.touched">
               Please select start year.
             </small>
           </div>
 
           <div class="form-field">
-            <label for="endYear">End Year<span class="required">*</span></label>
-            <p-calendar id="endYear" formControlName="endYear" [showIcon]="true" [yearRange]="'1950:2030'"
-              dateFormat="mm/dd/yy" placeholder="Select end date" class="form-calendar">
-            </p-calendar>
+            <label for="endDateYear">End Year<span class="required">*</span></label>
+            <hb-dropdown id="endDateYear" optionLabel="label" optionValue="value"
+              placeholder="Select end year" [control]="educationForm.controls.endDateYear"
+              [options]="yearOptions" [showClear]="false" [filter]="true" class="form-dropdown">
+            </hb-dropdown>
             <small class="error-message"
-              *ngIf="educationForm.get('endYear')?.errors?.['required'] && educationForm.get('endYear')?.touched">
+              *ngIf="educationForm.get('endDateYear')?.errors?.['required'] && educationForm.get('endDateYear')?.touched">
               Please select end year.
             </small>
           </div>
@@ -2133,9 +2143,9 @@
   <!-- Add Education Modal -->
   <p-dialog header="Add Education" [(visible)]="showEducationAddModal" [modal]="true" [closable]="false"
     [draggable]="false" [resizable]="false" [style]="{width: 'min(90vw, 600px)', maxHeight: '90vh'}"
-    [baseZIndex]="10000" class="education-modal">
+    [baseZIndex]="10000" [contentStyle]="{'overflow': 'visible'}" [focusTrap]="false" class="education-modal">
 
-    <div class="education-modal-content">
+    <div id="education-add-modal-content" class="education-modal-content">
       <!-- Education Form -->
       <form [formGroup]="newEducationForm" class="education-form">
         <!-- Institute Field -->
@@ -2177,23 +2187,25 @@
         <!-- Start Year and End Year Row -->
         <div class="form-row">
           <div class="form-field">
-            <label for="newStartYear">Start Year<span class="required">*</span></label>
-            <p-calendar id="newStartYear" formControlName="startYear" [showIcon]="true" [yearRange]="'1950:2030'"
-              dateFormat="mm/dd/yy" placeholder="Select start date" class="form-calendar">
-            </p-calendar>
+            <label for="newStartDateYear">Start Year<span class="required">*</span></label>
+            <hb-dropdown id="newStartDateYear" optionLabel="label" optionValue="value"
+              placeholder="Select start year" [control]="newEducationForm.controls.startDateYear"
+              [options]="yearOptions" [showClear]="false" [filter]="true" class="form-dropdown">
+            </hb-dropdown>
             <small class="error-message"
-              *ngIf="newEducationForm.get('startYear')?.errors?.['required'] && newEducationForm.get('startYear')?.touched">
+              *ngIf="newEducationForm.get('startDateYear')?.errors?.['required'] && newEducationForm.get('startDateYear')?.touched">
               Please select start year.
             </small>
           </div>
 
           <div class="form-field">
-            <label for="newEndYear">End Year<span class="required">*</span></label>
-            <p-calendar id="newEndYear" formControlName="endYear" [showIcon]="true" [yearRange]="'1950:2030'"
-              dateFormat="mm/dd/yy" placeholder="Select end date" class="form-calendar">
-            </p-calendar>
+            <label for="newEndDateYear">End Year<span class="required">*</span></label>
+            <hb-dropdown id="newEndDateYear" optionLabel="label" optionValue="value"
+              placeholder="Select end year" [control]="newEducationForm.controls.endDateYear"
+              [options]="yearOptions" [showClear]="false" [filter]="true" class="form-dropdown">
+            </hb-dropdown>
             <small class="error-message"
-              *ngIf="newEducationForm.get('endYear')?.errors?.['required'] && newEducationForm.get('endYear')?.touched">
+              *ngIf="newEducationForm.get('endDateYear')?.errors?.['required'] && newEducationForm.get('endDateYear')?.touched">
               Please select end year.
             </small>
           </div>
@@ -2257,10 +2269,10 @@
         <div class="form-row">
           <div class="form-field">
             <label for="cityID">Location<span class="required">*</span></label>
-            <hb-dropdown id="cityID" optionLabel="cityName" optionValue="cityID" placeholder="Select location"
-              [control]="employmentForm.controls.cityID" [options]="cities" [showClear]="false" [filter]="true"
-              class="form-dropdown">
-            </hb-dropdown>
+            <p-dropdown [appendTo]="'body'" class="form-dropdown" [options]="formattedCity" [virtualScroll]="true"
+              [virtualScrollItemSize]="20" [formControl]="employmentForm.controls.cityID" dataKey="city"
+              placeholder="Select location" optionLabel="name" optionValue="cityID" [editable]="true">
+            </p-dropdown>
             <small class="error-message"
               *ngIf="employmentForm.get('cityID')?.errors?.['required'] && employmentForm.get('cityID')?.touched">
               Please select location.
@@ -2387,10 +2399,10 @@
         <div class="form-row">
           <div class="form-field">
             <label for="newCityID">Location<span class="required">*</span></label>
-            <hb-dropdown id="newCityID" optionLabel="cityName" optionValue="cityID" placeholder="Select location"
-              [control]="newEmploymentForm.controls.cityID" [options]="cities" [showClear]="false" [filter]="true"
-              class="form-dropdown">
-            </hb-dropdown>
+            <p-dropdown [appendTo]="'body'" class="form-dropdown" [options]="formattedCity" [virtualScroll]="true"
+              [virtualScrollItemSize]="20" [formControl]="newEmploymentForm.controls.cityID" dataKey="city"
+              placeholder="Select location" optionLabel="name" optionValue="cityID" [editable]="true">
+            </p-dropdown>
             <small class="error-message"
               *ngIf="newEmploymentForm.get('cityID')?.errors?.['required'] && newEmploymentForm.get('cityID')?.touched">
               Please select location.
@@ -2528,7 +2540,7 @@
           <div class="form-field">
             <label for="expiryDate">Expiry Date<span class="required">*</span></label>
             <p-calendar id="expiryDate" formControlName="expiryDate" [showIcon]="true" [yearRange]="'1950:2030'"
-              dateFormat="mm/dd/yy" placeholder="Select expiry date" class="form-calendar">
+              dateFormat="mm/dd/yy" placeholder="Select expiry date" class="form-calendar" [minDate]="todayDate">
             </p-calendar>
             <small class="error-message"
               *ngIf="workPermitForm.get('expiryDate')?.errors?.['required'] && workPermitForm.get('expiryDate')?.touched">
@@ -2596,7 +2608,7 @@
           <div class="form-field">
             <label for="newExpiryDate">Expiry Date<span class="required">*</span></label>
             <p-calendar id="newExpiryDate" formControlName="expiryDate" [showIcon]="true" [yearRange]="'1950:2030'"
-              dateFormat="mm/dd/yy" placeholder="Select expiry date" class="form-calendar">
+              dateFormat="mm/dd/yy" placeholder="Select expiry date" class="form-calendar" [minDate]="todayDate">
             </p-calendar>
             <small class="error-message"
               *ngIf="newWorkPermitForm.get('expiryDate')?.errors?.['required'] && newWorkPermitForm.get('expiryDate')?.touched">

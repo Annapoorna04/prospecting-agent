@@ -664,7 +664,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (!this.experienceFormGroup) {
       this.experienceFormGroup = new FormGroup({
         experienceData: new FormArray([ this.createExperienceFormGroup() ])
-      });
+      }, { validators: this.duplicateFullTimeDatesValidator });
     }
     if (!this.experienceFormArray || this.experienceFormArray.length === 0) {
       this.experienceFormArray.push(this.createExperienceFormGroup());
@@ -713,11 +713,41 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     });
   }
   addEducationalQualification() {
+    const existingEducations = this.EducationalQualificationArray?.controls || [];
+    if (existingEducations.length > 0) {
+      const hasFilledEducation = existingEducations.some((eduControl: AbstractControl) => {
+        const school = eduControl.get('school')?.value;
+        const degreeID = eduControl.get('degreeID')?.value;
+        return (school && school.trim() !== '') || (degreeID !== null && degreeID !== undefined && degreeID !== '');
+      });
+      
+      if (!hasFilledEducation) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Education Required',
+          detail: 'Please fill in at least one education entry (Institute or Degree) before adding another.',
+          life: 3000
+        });
+        return;
+      }
+    }
+    
     const eduGroup = this.createEducationalQualificationArray();
     this.EducationalQualificationArray.push(eduGroup);
   }
   removEducationalQualificationData(index: number) {
     this.EducationalQualificationArray.removeAt(index);
+  }
+  canAddMoreEducation(): boolean {
+    const existingEducations = this.EducationalQualificationArray?.controls || [];
+    if (existingEducations.length === 0) {
+      return true;
+    }
+    return existingEducations.some((eduControl: AbstractControl) => {
+      const school = eduControl.get('school')?.value;
+      const degreeID = eduControl.get('degreeID')?.value;
+      return (school && school.trim() !== '') || (degreeID !== null && degreeID !== undefined && degreeID !== '');
+    });
   }
   createKeySkillFormArray() {
     return new FormGroup({
@@ -763,26 +793,18 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       media: new FormControl(''),
       containerName: new FormControl(null),
       userEmploymentID: new FormControl(0)
-    });
-    return group;
-    group.get('isWorkingCurrently')!.valueChanges.subscribe((checked: boolean | null) => {
+    }, { validators: this.fullTimeDateRangeValidator });
+    group.get('isWorkingCurrently')?.valueChanges.subscribe((checked: boolean | null) => {
       if (checked) {
         group.get('endDate')?.disable();
-        group.get('endDateMonth')?.disable();
-        group.get('endDateYear')?.disable();
         group.get('endDate')?.setValue(null);
-        group.get('endDateMonth')?.setValue(null);
-        group.get('endDateYear')?.setValue(null);
       } else {
         group.get('endDate')?.enable();
-        group.get('endDateMonth')?.enable();
-        group.get('endDateYear')?.enable();
       }
     });
     if (group.get('isWorkingCurrently')?.value) {
       group.get('endDate')?.disable();
-      group.get('endDateMonth')?.disable();
-      group.get('endDateYear')?.disable();
+      group.get('endDate')?.setValue(null);
     }
     return group;
   }
@@ -1104,15 +1126,17 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     const postalControl = this.interviewerFormGroup.controls.postalCode;
     postalControl.clearValidators();
     if (countryId === 39) {
+      this.isCanada = true;
       postalControl.setValidators([
         Validators.required,
         Validators.pattern(/^[A-Za-z0-9\s\-]{5,10}$/)
       ]);
     } else {
+      this.isCanada = false;
       postalControl.setValidators([
         Validators.required,
         Validators.minLength(5),
-        Validators.maxLength(10),
+        Validators.maxLength(6),
         Validators.pattern(/^\d+$/)
       ]);
     }
@@ -1185,7 +1209,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     this.isParsing = true;
     this.isFromResumeParse = true;
     this.startParsingAnimation();
-    this.candidateService.parseResume(file).subscribe({
+    this.candidateService.parseResume(file, '', '', '').subscribe({
       next: (res: any) => {
         this.parserDetails = res;
         this.resumeParsingCompleted = true;
@@ -2131,18 +2155,29 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     
     this.interviewerservice.interviewerSkillsDetailsSubmit(skillsPayload).subscribe({
       next: (data: any) => {
+        // Extract response data (created skills from backend)
+        // Response structure: { success: true, data: [...] } or { data: { data: [...] } }
+        let createdSkills = [];
+        if (data?.data) {
+          createdSkills = Array.isArray(data.data) ? data.data : (data.data?.data || []);
+        } else if (Array.isArray(data)) {
+          createdSkills = data;
+        }
+
+        // Update localStorage with created skills (use response data, not original payload)
         const userDetailObject = {
           ...this.loginData,
           userDetail: {
             ...this.loginData.userDetail,
-            userSkills: skillsPayload
+            userSkills: createdSkills.length > 0 ? createdSkills : skillsPayload
           }
         };
         localStorage.setItem('loginData', JSON.stringify(userDetailObject));
         this.loginData = userDetailObject;
         
-        // Schedule bot interview automatically after skills are created
-        this.scheduleBotInterviewForFreelancer(skillsPayload);
+        // Schedule bot interview using the API response data (contains created skills with userSkillID)
+        // Pass both createdSkills and original payload for fallback
+        this.scheduleBotInterviewForFreelancer(createdSkills.length > 0 ? createdSkills : skillsPayload);
         
         this.router.navigate([ '/interviewer/dashboard' ]);
       },
@@ -2157,6 +2192,15 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     });
   }
 
+  /**
+   * Calls POST FreelancerInterview/Create (CreateFreelancerInterview) with InterviewType = BotInterview.
+   * Backend creates schedule, 72h token, and sends e-bot screening email (SendManualBotInterviewConfirmEmail).
+   * 
+   * Handles skills with skillID: 0 (resume-parsed skills) by sending empty skillIDs array.
+   * Backend will then load skills from UserSkills table. If UserSkills also have skillID: 0,
+   * backend will throw "No skills found" - this is expected and indicates skills need to be
+   * matched/linked to existing skills in the system first.
+   */
   scheduleBotInterviewForFreelancer(skillsPayload: any[]): void {
     try {
       const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
@@ -2166,17 +2210,18 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         return;
       }
 
-      // Get unique skill IDs from the payload
+      // Extract unique skill IDs from the payload
+      // Filter out null/undefined/0 values - skills with skillID: 0 are resume-parsed skills
+      // that haven't been matched to existing skills in the system yet
       const skillIDs = skillsPayload
         .filter(skill => skill.skillID && skill.skillID !== null && skill.skillID !== 0)
         .map(skill => skill.skillID)
         .filter((id, index, self) => self.indexOf(id) === index); // Remove duplicates
 
-      if (skillIDs.length === 0) {
-        return;
-      }
-
-      // Schedule interview for current date/time
+      // If all skills have skillID: 0 (resume-parsed), send empty array
+      // Backend will attempt to load from UserSkills table
+      // Note: If UserSkills also have skillID: 0, backend will fail with "No skills found"
+      // In that case, skills need to be matched/linked to existing skills first
       const now = new Date();
       const startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0);
 
@@ -2184,20 +2229,24 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         freelancerUserID: freelancerUserId,
         interviewType: 1, // BotInterview
         scheduledBy: freelancerUserId,
-        startTime: startTime, // Keep as Date object - HTTP client will serialize it
-        skillIDs: skillIDs
+        startTime: startTime,
+        skillIDs: skillIDs // Empty array if all skills have skillID: 0
       };
 
       this.freelancerInterviewService.scheduleBoInterview(interviewRequest).subscribe({
         next: (response: any) => {
-          
+          // Success - backend created interview and sent e-bot email
+          console.log('[scheduleBotInterviewForFreelancer] Bot interview scheduled successfully', response);
         },
         error: (error: any) => {
-         
+          // Log error but don't block navigation - user can schedule manually later
+          console.error('[scheduleBotInterviewForFreelancer] Failed to schedule bot interview:', error);
+          // If error is "No skills found", it means skills with skillID: 0 need to be matched first
+          // This is expected for resume-parsed skills that haven't been linked to existing skills
         }
       });
     } catch (error) {
-     
+      console.error('[scheduleBotInterviewForFreelancer] Exception:', error);
     }
   }
 
@@ -2690,6 +2739,60 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     const regex = /^[2-9]\d{11}$/;
     return value && !regex.test(value) ? { twelveDigits: true } : null;
   }
+  fullTimeDateRangeValidator(group: AbstractControl): ValidationErrors | null {
+    const emp = group.get('employmentType')?.value;
+    const label = typeof emp === 'object' && emp !== null && emp.label != null ? emp.label : (emp ?? '');
+    const isFullTime = String(label).toLowerCase().trim() === 'full time';
+    if (!isFullTime) return null;
+    const startVal = group.get('startDate')?.value;
+    const endVal = group.get('endDate')?.value;
+    if (startVal == null || endVal == null) return null;
+    const start = new Date(startVal);
+    const end = new Date(endVal);
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return null;
+    const sameDay = start.getFullYear() === end.getFullYear() &&
+      start.getMonth() === end.getMonth() &&
+      start.getDate() === end.getDate();
+    return sameDay ? { fullTimeSameDate: true } : null;
+  }
+  duplicateFullTimeDatesValidator(parent: AbstractControl): ValidationErrors | null {
+    const array = parent.get('experienceData') as FormArray | null;
+    if (!array || !array.controls.length) return null;
+    const dateKey = (g: AbstractControl) => {
+      const emp = g.get('employmentType')?.value;
+      const label = typeof emp === 'object' && emp !== null && emp.label != null ? emp.label : (emp ?? '');
+      if (String(label).toLowerCase().trim() !== 'full time') return null;
+      const s = g.get('startDate')?.value;
+      const e = g.get('endDate')?.value;
+      if (s == null || e == null) return null;
+      const start = new Date(s);
+      const end = new Date(e);
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) return null;
+      return `${start.getTime()}_${end.getTime()}`;
+    };
+    const keyToIndices: Record<string, number[]> = {};
+    array.controls.forEach((g, i) => {
+      const k = dateKey(g);
+      if (k != null) {
+        if (!keyToIndices[k]) keyToIndices[k] = [];
+        keyToIndices[k].push(i);
+      }
+    });
+    let hasDuplicates = false;
+    array.controls.forEach((g, i) => {
+      const err = (g as FormGroup).errors;
+      const k = dateKey(g);
+      const isDuplicate = k != null && keyToIndices[k] && keyToIndices[k].length > 1 && keyToIndices[k].includes(i);
+      if (isDuplicate) hasDuplicates = true;
+      if (isDuplicate) {
+        (g as FormGroup).setErrors({ ...err, duplicateFullTimeDates: true });
+      } else if (err && (err as Record<string, unknown>)['duplicateFullTimeDates']) {
+        const { duplicateFullTimeDates: _, ...rest } = err as Record<string, unknown>;
+        (g as FormGroup).setErrors(Object.keys(rest).length ? rest : null);
+      }
+    });
+    return hasDuplicates ? { duplicateFullTimeDates: true } : null;
+  }
   onIDcardChange(event: any) {
     this.verificationFromGroup.get('documentNumber')?.reset();
     if (event.value == 'Aadhar Card') {
@@ -2884,6 +2987,47 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.userSkills[ i ].months?.value
     );
     this.syncUserSkillsToFormArray();
+  }
+  onSkillYearsInput(event: any, i: number) {
+    let value = event.target.value.replace(/[^0-9]/g, '');
+    if (value.length > 2) value = value.slice(0, 2);
+    let num = parseInt(value, 10);
+    if (isNaN(num)) {
+      num = 0;
+    } else if (num > 99) {
+      num = 99;
+    }
+    event.target.value = num === 0 ? '' : num;
+    const numValue = num === 0 ? null : num;
+    this.userSkills[ i ].years = numValue !== null ? { label: numValue.toString(), value: numValue } : null;
+    this.userSkills[ i ].yearsOfExperience = this.calculateYearsOfExpInMonths(
+      this.userSkills[ i ].years?.value ?? 0,
+      this.userSkills[ i ].months?.value ?? 0
+    );
+    this.syncUserSkillsToFormArray();
+  }
+  onSkillMonthsInput(event: any, i: number) {
+    let value = event.target.value.replace(/[^0-9]/g, '');
+    if (value.length > 2) value = value.slice(0, 2);
+    let num = parseInt(value, 10);
+    if (isNaN(num)) {
+      num = 0;
+    } else if (num > 11) {
+      num = 11;
+    }
+    event.target.value = num === 0 ? '' : num;
+    const numValue = num === 0 ? null : num;
+    this.userSkills[ i ].months = numValue !== null ? { label: numValue.toString(), value: numValue } : null;
+    this.userSkills[ i ].yearsOfExperience = this.calculateYearsOfExpInMonths(
+      this.userSkills[ i ].years?.value ?? 0,
+      this.userSkills[ i ].months?.value ?? 0
+    );
+    this.syncUserSkillsToFormArray();
+  }
+  limitDigits(event: any, maxLength: number) {
+    if (event.target.value.length > maxLength) {
+      event.target.value = event.target.value.slice(0, maxLength);
+    }
   }
   calculateYearsOfExpInMonths(years: number = 0, months: number = 0): number {
     return (years * 12) + months;
@@ -3200,17 +3344,15 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   onExperienceWorkingToggled(index: number) {
     const exp = this.experienceFormArray.at(index);
     const isWorking = exp.get('isWorkingCurrently')?.value;
-    const noticePeriodControl = exp.get('noticePeriod');
-    if (!noticePeriodControl) return;
+    const endDateControl = exp.get('endDate');
     if (isWorking) {
-      noticePeriodControl.setValidators([ Validators.required ]);
-      noticePeriodControl.enable();
+      endDateControl?.disable();
+      endDateControl?.setValue(null);
     } else {
-      noticePeriodControl.clearValidators();
-      noticePeriodControl.setValue(null);
-      noticePeriodControl.disable();
+      endDateControl?.enable();
     }
-    noticePeriodControl.updateValueAndValidity();
+    exp.updateValueAndValidity();
+    this.experienceFormGroup?.updateValueAndValidity();
   }
   onNextOrSubmit() {
     if (this.activeSection === 1) {

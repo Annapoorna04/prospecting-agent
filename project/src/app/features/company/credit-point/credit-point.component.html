@@ -55,8 +55,7 @@
                     <!-- Secondary Action Buttons - Positioned to the right of the card -->
                     @if(companyService.getRoleManagementPrivilege(6,'Update')){
                     <div class="secondary-actions-standalone">
-                        <!-- <div class="action-link disabled" (click)="changeSubscription()"> -->
-                        <div class="action-link disabled">
+                        <div class="action-link" (click)="changeSubscription()">
                             <span class="change-subscription-text">Change Subscription</span>
                             <img src="assets/images-v2/Icon_right.svg" alt="arrow" class="action-arrow">
                         </div>
@@ -106,63 +105,71 @@
                     </div>
                     
                     <div class="table-container">
-                        <!-- Credit Point Usage Table -->
-                        <div *ngIf="activeTab === 'usage'">
-                            <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
-                                styleClass="credit-table" [paginator]="false">
-                                <ng-template pTemplate="header">
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Used by</th>
-                                        <th>Points used</th>
-                                        <th>Activity</th>
-                                    </tr>
-                                </ng-template>
-                                <ng-template pTemplate="body" let-plan let-i="rowIndex">
-                                    <tr>
-                                        <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
-                                        <td>{{plan.createdByName}}</td>
-                                        <td class="points-cell" [class.credit]="plan.isCredit" [class.debit]="!plan.isCredit">
-                                            {{plan.point}}
-                                        </td>
-                                        <td>{{plan.description}}</td>
-                                    </tr>
-                                </ng-template>
-                            </p-table>
-                        </div>
+                        <ng-container *ngIf="plans?.length > 0; else noDataTemplate">
+                            <!-- Credit Point Usage Table -->
+                            <div *ngIf="activeTab === 'usage'">
+                                <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
+                                    styleClass="credit-table" [paginator]="false">
+                                    <ng-template pTemplate="header">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Used by</th>
+                                            <th>Points used</th>
+                                            <th>Activity</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                                        <tr>
+                                            <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
+                                            <td>{{plan.createdByName}}</td>
+                                            <td class="points-cell" [class.credit]="plan.isCredit" [class.debit]="!plan.isCredit">
+                                                {{plan.point}}
+                                            </td>
+                                            <td>{{plan.description}}</td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
 
-                        <!-- Subscription/Credit History Table -->
-                        <div *ngIf="activeTab === 'history'">
-                            <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
-                                styleClass="credit-table" [paginator]="false">
-                                <ng-template pTemplate="header">
-                                    <tr>
-                                        <th>Subscription plan</th>
-                                        <th>Date</th>
-                                        <th>Duration</th>
-                                        <th>Points credited</th>
-                                        <th>Credited by</th>
-                                    </tr>
-                                </ng-template>
-                                <ng-template pTemplate="body" let-plan let-i="rowIndex">
-                                    <tr>
-                                        <td>{{getSubscriptionPlan(plan)}}</td>
-                                        <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
-                                        <td>{{getDuration(plan)}}</td>
-                                        <td class="points-cell credit">{{plan.point}}</td>
-                                        <td>{{plan.createdByName}}</td>
-                                    </tr>
-                                </ng-template>
-                            </p-table>
-                        </div>
+                            <!-- Subscription/Credit History Table -->
+                            <div *ngIf="activeTab === 'history'">
+                                <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
+                                    styleClass="credit-table" [paginator]="false">
+                                    <ng-template pTemplate="header">
+                                        <tr>
+                                            <th>Subscription plan</th>
+                                            <th>Date</th>
+                                            <th>Duration</th>
+                                            <th>Points credited</th>
+                                            <th>Credited by</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                                        <tr>
+                                            <td>{{getSubscriptionPlan(plan)}}</td>
+                                            <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
+                                            <td>{{getDuration(plan)}}</td>
+                                            <td class="points-cell credit">{{plan.point}}</td>
+                                            <td>{{plan.createdByName}}</td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
 
-                        <div class="pagination-controls mt-3">
-                            <app-custom-pagination 
-                                [currentPage]="currentPage" 
-                                [totalPages]="totalPages" 
-                                (pageChange)="onPageChange($event)">
-                            </app-custom-pagination>
-                        </div>
+                            <div class="pagination-controls mt-3" *ngIf="totalPages > 1">
+                                <app-custom-pagination 
+                                    [currentPage]="currentPage" 
+                                    [totalPages]="totalPages" 
+                                    (pageChange)="onPageChange($event)">
+                                </app-custom-pagination>
+                            </div>
+                        </ng-container>
+
+                        <ng-template #noDataTemplate>
+                            <div class="no-data-state">
+                                No Data Found.
+                            </div>
+                        </ng-template>
                     </div>
                 </div>
             </div>
@@ -367,12 +374,9 @@
                           (mouseenter)="hoveredCard = data.subscriptionID"
                           (mouseleave)="hoveredCard = null"
                           (click)="selectedDiv(data.subscriptionID)">
-                          
-                          <!-- Active Plan Badge for Current Plan -->
-                          <div class="active-plan-badge">
+                          <div class="active-plan-badge" *ngIf="isPayAsYouGoPlan() || currentPlanDetails?.companySubscriptionPlan?.paymentCycle === selectedSubscriptionType">
                             Active Plan
                           </div>
-                          
                           <div class="plan-price-row">
                             <span class="plan-price">
                               <span class="plan-price-amount">${{selectedSubscriptionType == 'monthly' ? data.monthlyCost : data.yearlyCost}}</span><span class="plan-price-period">/{{selectedSubscriptionType == 'monthly' ? 'month' : 'year'}}</span>
@@ -387,6 +391,17 @@
                               <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> 1 Point = $1 (US Dollar or local currency)</li>
                               <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> You can purchase points to your account using a credit card.</li>
                             </ng-container>
+                            <ng-container *ngIf="data.subscriptionID == 9 || data.subscriptionID == 10">
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Medium size company</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> {{data.monthlyPoints}} points per month</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Gives you {{data.topupDiscount}}% more points</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Additional points can be purchased with discount of {{data.topupDiscount}}%</li>
+                            </ng-container>
+                            <ng-container *ngIf="data.subscriptionID == 11">
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> This is for enterprise customer and reseller</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> 45% discount on our services</li>
+                              <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Minimum commitment of $2500/month from the client</li>
+                            </ng-container>
                           </ul>
                           <button type="button" class="btn choose-plan-btn"
                             (click)="data.subscriptionID == 8 ? onAddNewCredit() : onChoosePlan(data.subscriptionID)">
@@ -397,12 +412,12 @@
                     </div>
                   </div>
 
-                  <!-- Other Plans Section -->
-                  <div class="other-plans-section">
+                  <!-- Other Plans Section - only show when there are other plans -->
+                  <div class="other-plans-section" *ngIf="getOtherPlans().length">
                     <h3 class="section-title">Other Plans</h3>
                     <div class="plan-cards-row other-plans-row">
-                      <ng-container *ngFor="let data of subscriptionPlan">
-                        <div *ngIf="data.subscriptionID != loginData?.subscriptionID" class="plan-card other-plan-card"
+                      <ng-container *ngFor="let data of getOtherPlans()">
+                        <div class="plan-card other-plan-card"
                           [ngClass]="{'active': newSelectedTab == data.subscriptionID}"
                           (mouseenter)="hoveredCard = data.subscriptionID"
                           (mouseleave)="hoveredCard = null"

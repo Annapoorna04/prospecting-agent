@@ -169,7 +169,93 @@ export class MfAuthenticatorComponent implements OnDestroy {
 
             this.candidateService.initializeVariables();
 
-            this.router.navigate([`/jobseeker/candidate-dashboard`]);
+            // Check for save job from career page flow
+            const saveJobFromCareer = sessionStorage.getItem('saveJobFromCareer');
+            if (saveJobFromCareer) {
+              try {
+                const saveJobData = JSON.parse(saveJobFromCareer);
+                sessionStorage.removeItem('saveJobFromCareer');
+                
+                // Show loading spinner to prevent 404 flash
+                this.loadingService.showLoading();
+                
+                // Save the job after login
+                const userEmail = response.data?.user?.email || '';
+                const payload = {
+                  userID: response.data?.user?.userID,
+                  jobPostID: saveJobData.jobPostID,
+                  createdBy: userEmail,
+                  createdDate: new Date().toISOString(),
+                  isActive: true
+                };
+                
+                this.candidateService.saveJob(payload).subscribe({
+                  next: () => {
+                    // Wait for router to be ready to avoid 404 flash
+                    setTimeout(() => {
+                      this.router.navigate(['/jobseeker/ai-job-matches'], {
+                        queryParams: { tab: 'saved' }
+                      }).then(() => {
+                        this.loadingService.hideLoading();
+                      }).catch(() => {
+                        this.loadingService.hideLoading();
+                      });
+                    }, 800);
+                  },
+                  error: (err) => {
+                    // Even if save fails, redirect to saved jobs tab
+                    setTimeout(() => {
+                      this.router.navigate(['/jobseeker/ai-job-matches'], {
+                        queryParams: { tab: 'saved' }
+                      }).then(() => {
+                        this.loadingService.hideLoading();
+                      }).catch(() => {
+                        this.loadingService.hideLoading();
+                      });
+                    }, 800);
+                  }
+                });
+                return;
+              } catch (e) {
+                // If parsing fails, continue with normal flow
+                this.loadingService.hideLoading();
+              }
+            }
+
+            // Check for stored redirect URL
+            const redirectUrl = sessionStorage.getItem('redirectLink');
+            if (redirectUrl) {
+              // Keep redirectLink for guard to use
+              // Set flag to bypass 404 check during post-login navigation
+              sessionStorage.setItem('postLoginNavigation', 'true');
+              // Show loading spinner to prevent 404 flash
+              this.loadingService.showLoading();
+              
+              // Wait longer to ensure all modules and guards are fully loaded
+              // The Prevent404Guard will prevent 404 page from showing
+              setTimeout(() => {
+                this.navigateToRedirectUrl(redirectUrl);
+              }, 2000);
+            } else {
+              // Set flag to bypass 404 check during post-login navigation
+              sessionStorage.setItem('postLoginNavigation', 'true');
+              // Show loading spinner for dashboard navigation
+              this.loadingService.showLoading();
+              // Wait longer to ensure all modules and guards are fully loaded
+              // The Prevent404Guard will prevent 404 page from showing
+              setTimeout(() => {
+                this.router.navigate([`/jobseeker/candidate-dashboard`]).then(() => {
+                  // Clear flag after successful navigation
+                  setTimeout(() => {
+                    sessionStorage.removeItem('postLoginNavigation');
+                    this.loadingService.hideLoading();
+                  }, 300);
+                }).catch(() => {
+                  sessionStorage.removeItem('postLoginNavigation');
+                  this.loadingService.hideLoading();
+                });
+              }, 2000);
+            }
           } else if (this.pageType?.toUpperCase().includes('INTERVIEWER')) {
             if (!response.data?.isEmailConfirmed) {
               this.router.navigate(['/verify-email'], {
@@ -218,5 +304,50 @@ export class MfAuthenticatorComponent implements OnDestroy {
   }
   ngOnDestroy(): void {
     this._destroy.next(true);
+  }
+
+  private navigateToRedirectUrl(redirectUrl: string) {
+    // Check if already navigated
+    if (!sessionStorage.getItem('postLoginNavigation')) {
+      return;
+    }
+
+    const urlParts = redirectUrl.split('/').filter(part => part);
+    if (urlParts.length >= 3 && urlParts[0] === 'jobseeker' && urlParts[1] === 'view-job-details') {
+      const jobId = urlParts[2];
+      this.router.navigate(['/jobseeker', 'view-job-details', jobId]).then(() => {
+        // Clear flag after successful navigation
+        setTimeout(() => {
+          sessionStorage.removeItem('postLoginNavigation');
+          sessionStorage.removeItem('redirectLink');
+          this.loadingService.hideLoading();
+        }, 300);
+      }).catch(() => {
+        sessionStorage.removeItem('postLoginNavigation');
+        sessionStorage.removeItem('redirectLink');
+        this.router.navigate([`/jobseeker/candidate-dashboard`]).then(() => {
+          this.loadingService.hideLoading();
+        }).catch(() => {
+          this.loadingService.hideLoading();
+        });
+      });
+    } else {
+      this.router.navigateByUrl(redirectUrl).then(() => {
+        // Clear flag after successful navigation
+        setTimeout(() => {
+          sessionStorage.removeItem('postLoginNavigation');
+          sessionStorage.removeItem('redirectLink');
+          this.loadingService.hideLoading();
+        }, 300);
+      }).catch(() => {
+        sessionStorage.removeItem('postLoginNavigation');
+        sessionStorage.removeItem('redirectLink');
+        this.router.navigate([`/jobseeker/candidate-dashboard`]).then(() => {
+          this.loadingService.hideLoading();
+        }).catch(() => {
+          this.loadingService.hideLoading();
+        });
+      });
+    }
   }
 }

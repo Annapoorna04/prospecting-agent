@@ -35,10 +35,8 @@
                 Upload Image
               </button>
               <div class="max-file-upload">
-                <small class="block text-danger" *ngIf="companyLogoError">
-                  <p style="text-align: center">
-                    [ Max : 2 MB ] Accepts File Format JPG, PNG, JPEG, WEBP
-                  </p>
+                <small class="block text-danger logo-upload-hint" *ngIf="companyLogoError">
+                  [ Max : 2 MB ] Accepts File Format JPG, PNG, JPEG, WEBP
                 </small>
               </div>
             </div>
@@ -83,13 +81,13 @@
           <div class="form-group">
             <label class="form-label">Industry</label>
             <app-custom-dropdown [options]="industries" [selectedOption]="selectedIndustry"
-              (selectionChange)="onIndustryChange($event)" placeholder="Select">
+              (selectionChange)="onIndustryChange($event)" placeholder="Select" [searchable]="true">
             </app-custom-dropdown>
           </div>
           <div class="form-group">
             <label class="form-label">Company Size</label>
             <app-custom-dropdown [options]="companySizes" [selectedOption]="selectedCompanySize"
-              (selectionChange)="onCompanySizeChange($event)" placeholder="Select">
+              (selectionChange)="onCompanySizeChange($event)" placeholder="Select" [searchable]="true">
             </app-custom-dropdown>
           </div>
           <div class="form-group">
@@ -112,7 +110,7 @@
           <div class="form-group">
             <label class="form-label">Company Revenue per Annum</label>
             <app-custom-dropdown [options]="revenues" [selectedOption]="selectedRevenue"
-              (selectionChange)="onRevenueChange($event)" placeholder="Select">
+              (selectionChange)="onRevenueChange($event)" placeholder="Select" [searchable]="true">
             </app-custom-dropdown>
           </div>
         </div>
@@ -122,13 +120,16 @@
             <div>
               <label class="form-label">Title</label>
               <input type="text" class="input" formControlName="title" placeholder="Enter title"
-                [readonly]="i < companyBenefits.length - 1" />
+                (input)="i === companyBenefits.controls.length - 1 && (showCompanyBenefitFillFirstMessage = false)" />
+              <small class="block text-danger"
+                *ngIf="i === companyBenefits.controls.length - 1 && showCompanyBenefitFillFirstMessage">This field
+                cannot be left blank.</small>
             </div>
-            <div style="position:relative;display:flex;align-items:center;">
+            <div style="position:relative;display:flex;align-items:flex-start;">
               <div style="flex:1;width:100%;">
                 <label class="form-label">Description</label>
-                <input type="text" class="input" formControlName="description" placeholder="Enter your name"
-                  [readonly]="i < companyBenefits.length - 1" />
+                <input type="text" class="input" formControlName="description" placeholder="Enter description"
+                  (input)="i === companyBenefits.controls.length - 1 && (showCompanyBenefitFillFirstMessage = false)" />
               </div>
               <button *ngIf="i > 0" type="button" class="delete-benefit-btn" (click)="removeCompanyBenefit(i)">
                 <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
@@ -162,7 +163,7 @@
                 <input type="text" class="input" formControlName="addressLine1"
                   placeholder="Enter floor/building number"
                   [ngClass]="{'error': submitted && location.get('addressLine1')?.errors}"
-                  (focus)="showSuggestionDropdowns[i] = true" (input)="onAddressLine1Input(i)" (blur)="hideDropdown(i)"
+                  (focus)="onAddressLine1Focus(i)" (input)="onAddressLine1Input(i, $event)" (blur)="hideDropdown(i)"
                   autocomplete="off" />
                 <div *ngIf="submitted && location.get('addressLine1')?.errors" class="error-messages">
                   <small class="block text-danger" *ngIf="location.get('addressLine1')?.errors?.['required']">
@@ -197,8 +198,8 @@
               <div class="form-group">
                 <label class="form-label">State</label>
                 <app-custom-dropdown [options]="getStatesForLocation(location)"
-                  [selectedOption]="location.get('state')?.value"
-                  [searchable]="true" [ngClass]="{'error-border': submitted && location.get('state')?.errors}"
+                  [selectedOption]="location.get('state')?.value" [searchable]="true"
+                  [ngClass]="{'error-border': submitted && location.get('state')?.errors}"
                   (selectionChange)="onLocationStateChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
                 <div *ngIf="submitted && location.get('state')?.errors" class="error-messages">
@@ -210,8 +211,8 @@
               <div class="form-group">
                 <label class="form-label">City</label>
                 <app-custom-dropdown [options]="getCitiesForLocation(location)"
-                  [selectedOption]="location.get('city')?.value"
-                  [searchable]="true" [ngClass]="{'error-border': submitted && location.get('city')?.errors}"
+                  [selectedOption]="location.get('city')?.value" [searchable]="true"
+                  [ngClass]="{'error-border': submitted && location.get('city')?.errors}"
                   (selectionChange)="location.patchValue({city: $event})" placeholder="Select">
                 </app-custom-dropdown>
                 <div *ngIf="submitted && location.get('city')?.errors" class="error-messages">
@@ -245,7 +246,7 @@
               <div class="form-group toggle-group">
                 <label class="toggle-label">
                   <span class="switch">
-                    <input type="checkbox" formControlName="isHeadquarter" />
+                    <input type="checkbox" formControlName="isHeadquarter" (change)="onHeadquarterChange(i, $event)" />
                     <span class="slider round"></span>
                   </span>
                   Mark as headquarter
@@ -363,12 +364,11 @@
 
           <!-- Add More button -->
           <button type="button" class="btn btn-outline-success add-more-btn" (click)="toggleAdditionalSocialMedia()">
-            {{ showAdditionalSocialMedia ? 'Show Less' : 'Add More' }} 
-            <img src="../../../assets/images-v2/chevron-down.svg" 
-                 [alt]="showAdditionalSocialMedia ? 'Chevron Up' : 'Chevron Down'" 
-                 class="chevron-down-icon" 
-                 [ngClass]="{'chevron-up-icon': showAdditionalSocialMedia}" 
-                 [style.transform]="showAdditionalSocialMedia ? 'rotate(180deg)' : 'rotate(0deg)'" />
+            {{ showAdditionalSocialMedia ? 'Show Less' : 'Add More' }}
+            <img src="../../../assets/images-v2/chevron-down.svg"
+              [alt]="showAdditionalSocialMedia ? 'Chevron Up' : 'Chevron Down'" class="chevron-down-icon"
+              [ngClass]="{'chevron-up-icon': showAdditionalSocialMedia}"
+              [style.transform]="showAdditionalSocialMedia ? 'rotate(180deg)' : 'rotate(0deg)'" />
           </button>
         </div>
       </div>
@@ -380,7 +380,8 @@
       <button *ngIf="currentPage > 1" type="button" class="btn btn-outline" (click)="onBack()">Back</button>
     </div>
     <div class="right-btns">
-      <button *ngIf="currentPage > 1" type="button" class="btn btn-link-success" (click)="skipForNow()">Skip for now</button>
+      <button *ngIf="currentPage > 1" type="button" class="btn btn-outline" (click)="skipForNow()">Skip for
+        now</button>
       <button type="button" class="btn btn-success" (click)="currentPage === 3 ? onSave() : onNext()">
         {{ currentPage === 3 ? 'Save' : 'Next' }}
       </button>

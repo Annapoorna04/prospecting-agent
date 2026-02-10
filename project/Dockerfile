@@ -1,39 +1,49 @@
-# Use Node.js 20.x as the base image
-FROM node:20 AS build
+# ====================================
+# Stage 1 – Build Angular App
+# ====================================
+FROM node:20 AS builder
 
-# Set the working directory inside the container
 WORKDIR /app
 
-# Step 1: Update npm to latest
-RUN npm install -g npm@latest
+# Install Angular CLI
+RUN npm install -g npm@latest @angular/cli@17
 
-# Step 2: Install Angular CLI 17
-RUN npm install -g @angular/cli@17
-
-# Copy package.json and package-lock.json to the working directory
+# Copy dependency files first (for caching)
 COPY package*.json ./
-
-# Copy @mobiscroll directory (required for local file dependency)
 COPY @mobiscroll ./@mobiscroll
 
 # Install dependencies
 RUN npm install --force
 
-# Copy the rest of the application code
+# Copy source code
 COPY . .
 
-# Build the Angular app
-RUN npm run build-dev
+# Build based on environment
+ARG BUILD_ENV=dev
 
-# Stage 2: Serve the Angular app using NGINX
+RUN echo "Building for environment: $BUILD_ENV" && \
+    if [ "$BUILD_ENV" = "dev" ]; then npm run build-dev ; \
+    elif [ "$BUILD_ENV" = "qa" ]; then npm run build-qa ; \
+    elif [ "$BUILD_ENV" = "demo" ]; then npm run build-uat ; \
+    else npm run build ; fi
+
+
+# ====================================
+# Stage 2 – Nginx Runtime
+# ====================================
 FROM nginx:alpine
 
-# Copy the built Angular app from the previous stage to NGINX's html directory
-COPY --from=build /app/dist/hiperbrains-ui/browser /usr/share/nginx/html
+# Install envsubst
+RUN apk add --no-cache gettext
 
-COPY default.conf /etc/nginx/conf.d/default.conf
-# Expose port 80 to the outside world
-EXPOSE 80
+# Copy built app
+COPY --from=builder /app/dist/hiperbrains-ui/browser /usr/share/nginx/html
 
-# Start NGINX server
-CMD ["nginx", "-g", "daemon off;"]
+# Copy nginx template
+COPY default.conf.template /etc/nginx/templates/default.conf.template
+
+# Start nginx with env substitution
+CMD envsubst '$API_URL $SERVER_NAME' \
+    < /etc/nginx/templates/default.conf.template \
+    > /etc/nginx/conf.d/default.conf && \
+    nginx -g 'daemon off;'

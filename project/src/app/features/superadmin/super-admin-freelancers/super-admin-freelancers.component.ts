@@ -152,7 +152,7 @@ export class SuperAdminFreelancersComponent {
   deactivationReason: string | null = null
   selectDate: string | null = null;
   freelancerList: any[] = [];
-  first: number = 1;
+  first: number = 0;
   rows: number = 10;
   totalRecords: number = 0;
   checkedInterviewerStatus: { [key: string]: boolean } = {};
@@ -219,7 +219,6 @@ export class SuperAdminFreelancersComponent {
     this.experienceRange = [0, 100];
     this.currentDate = this.formatDate(new Date())
     this.buildForm();
-    
     this.getCardData();
     this.loginData = this.userService.getLoginData();
     this.activatedRoute.queryParams.subscribe((params) => {
@@ -229,26 +228,31 @@ export class SuperAdminFreelancersComponent {
           searchParameter: params['searchParameter'] || '',
           minExp: params['minExp'] || 0,
           maxExp: params['maxExp'] || null,
-          minJoiningDate: params['minJoiningDate'] || null,
-          maxJoiningDate: params['maxJoiningDate'] || null,
+          minJoiningDate: params['minJoiningDate'] ? new Date(params['minJoiningDate']) : null,
+          maxJoiningDate: params['maxJoiningDate'] ? new Date(params['maxJoiningDate']) : null,
           isIDVerified: params['isIDVerified'] && (params['isIDVerified'] == 'true' ? true : false) || null,
           isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
           approvalPendingStatus: params['approvalPendingStatus'] || null,
         };
         
+        const pageOffSet = params['pageOffSet'] || 1;
+        const pageSize = params['pageSize'] || 10;
         this.filterForm.patchValue({
           searchParameter: params['searchParameter'] || '',
           minExp: params['minExp'] || 0,
           maxExp: params['maxExp'] || null,
-          pageOffSet: params['pageOffSet'] || 1,
-          pageSize: params['pageSize'] || 10,
-          minJoiningDate: params['minJoiningDate'] || null,
-          maxJoiningDate: params['maxJoiningDate'] || null,
+          pageOffSet: pageOffSet,
+          pageSize: pageSize,
+          minJoiningDate: this.appliedFilters.minJoiningDate,
+          maxJoiningDate: this.appliedFilters.maxJoiningDate,
           sortByAsc: params['sortByAsc'] === 'true', 
           isIDVerified: params['isIDVerified'] && (params['isIDVerified'] == 'true' ? true : false) || null,
           isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
           approvalPendingStatus: params['approvalPendingStatus'] || null,
         });
+        // Sync first with pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+        this.first = (pageOffSet - 1) * pageSize;
+        this.rows = pageSize;
         
         // Set experience range slider based on query params
         const minExp = params['minExp'] ? Number(params['minExp']) : 0;
@@ -281,6 +285,9 @@ export class SuperAdminFreelancersComponent {
       isActive: null,
       approvalPendingStatus: null,
     });
+    // Sync first with pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+    this.first = 0;
+    this.rows = 10;
   }  
 
   buildForm() {
@@ -326,32 +333,54 @@ export class SuperAdminFreelancersComponent {
   }
 
   fetchAllFreelancers(){
-    this.loadingService.showLoading()
-    
+  this.loadingService.showLoading()
     // Use applied filters if they exist, otherwise use current form values for pagination/sorting only
     const filtersToUse = Object.keys(this.appliedFilters).length > 0 
       ? { ...this.appliedFilters, pageOffSet: this.filterForm.value.pageOffSet, pageSize: this.filterForm.value.pageSize, sortByAsc: this.filterForm.value.sortByAsc }
       : { ...this.filterForm.value };
-    
-    // Format dates if they are Date objects
-    if(filtersToUse.minJoiningDate && filtersToUse.minJoiningDate instanceof Date){
-      filtersToUse.minJoiningDate = this.formatDate(filtersToUse.minJoiningDate);
+    if (filtersToUse.minJoiningDate) {
+      const minDate = new Date(filtersToUse.minJoiningDate);
+      if (!isNaN(minDate.getTime())) {
+        filtersToUse.minJoiningDate = this.formatDate(minDate);
+      } else {
+        filtersToUse.minJoiningDate = null;
+      }
     }
-    if(filtersToUse.maxJoiningDate && filtersToUse.maxJoiningDate instanceof Date){
-      filtersToUse.maxJoiningDate = this.formatDate(filtersToUse.maxJoiningDate);
+    if (filtersToUse.maxJoiningDate) {
+      const maxDate = new Date(filtersToUse.maxJoiningDate);
+      if (!isNaN(maxDate.getTime())) {
+        filtersToUse.maxJoiningDate = this.formatDate(maxDate);
+      } else {
+        filtersToUse.maxJoiningDate = null;
+      }
     }
     
     const queryParams = {
       filter: encodeURIComponent(JSON.stringify(filtersToUse))
     }
-    this.service.getAllInterviewers(filtersToUse).subscribe({
+  this.service.getAllInterviewers(filtersToUse).subscribe({
       next: (res: any) => {
-        this.freelancerList = res.data.freelancers.map((freelancer: any) => {
+     this.freelancerList = res.data.freelancers.map((freelancer: any) => {
           let formData = { ...freelancer };
-          let utcTime = this.availabilityService.convertToUtc({ date: formData?.lastLoginTime, time: formData?.lastLoginDate });
-  
-          formData.localDate = moment.utc(formData?.lastLoginTime).local().format();
-          formData.localTime = utcTime.time;
+          
+          // Safely handle lastLoginDate - it's a DateTime from the API
+          try {
+            // lastLoginDate is the DateTime, lastLoginTime is just a time string (e.g., "02:30 PM")
+            if (formData?.lastLoginDate) {
+              // Convert to Date object if it's a string
+              if (typeof formData.lastLoginDate === 'string') {
+                formData.lastLoginTimeForDisplay = new Date(formData.lastLoginDate);
+              } else if (formData.lastLoginDate instanceof Date) {
+                formData.lastLoginTimeForDisplay = formData.lastLoginDate;
+              } else {
+                formData.lastLoginTimeForDisplay = null;
+              }
+            } else {
+              formData.lastLoginTimeForDisplay = null;
+            }
+          } catch (error) {
+            formData.lastLoginTimeForDisplay = null;
+          }
           
           // Cap experience at 50 years for display
           if (formData.experience && formData.experience > 50) {
@@ -362,6 +391,11 @@ export class SuperAdminFreelancersComponent {
         });
         this.totalRecords = res.data.totalCount;
         // this.rows = res.data.freelancers?.length;
+        // Sync first with current pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+        const currentPageOffSet = this.filterForm.value.pageOffSet || 1;
+        const currentPageSize = this.filterForm.value.pageSize || 10;
+        this.first = (currentPageOffSet - 1) * currentPageSize;
+        this.rows = currentPageSize;
         this.interviewerStatus = res.data.idCounts;
         this.activeStatus[0].count = res.data.activeCount;
         this.activeStatus[1].count = res.data.inActiveCount;
@@ -383,13 +417,13 @@ export class SuperAdminFreelancersComponent {
             freelancer.menuItemList.unshift(this.approveMenu); 
           }
         })
-        this.loadingService.hideLoading();
-        this.cdr.detectChanges();
-
+       this.loadingService.hideLoading();
+      this.cdr.detectChanges();
+ 
       }, error: (err: any) => {
-        this.loadingService.hideLoading();
+     this.loadingService.hideLoading();
         this.cdr.detectChanges();
-      }
+    }
     })
   }
 
@@ -463,19 +497,19 @@ export class SuperAdminFreelancersComponent {
       searchParameter: formValues.searchParameter ? formValues.searchParameter.trim() : '',
       minExp: formValues.minExp || 0,
       maxExp: formValues.maxExp || null,
-      minJoiningDate: formValues.minJoiningDate || null,
-      maxJoiningDate: formValues.maxJoiningDate || null,
+      minJoiningDate: formValues.minJoiningDate ? new Date(formValues.minJoiningDate) : null,
+      maxJoiningDate: formValues.maxJoiningDate ? new Date(formValues.maxJoiningDate) : null,
       isIDVerified: formValues.isIDVerified,
       isActive: formValues.isActive,
       approvalPendingStatus: formValues.approvalPendingStatus,
     };
-    
+
     const queryParams = {
       searchParameter: this.appliedFilters.searchParameter || '',
       minExp: this.appliedFilters.minExp || 0,
       maxExp: this.appliedFilters.maxExp || '',
-      minJoiningDate: this.appliedFilters.minJoiningDate || '',
-      maxJoiningDate: this.appliedFilters.maxJoiningDate || '',
+      minJoiningDate: this.appliedFilters.minJoiningDate ? (this.appliedFilters.minJoiningDate as Date).toISOString() : '',
+      maxJoiningDate: this.appliedFilters.maxJoiningDate ? (this.appliedFilters.maxJoiningDate as Date).toISOString() : '',
       isIDVerified: this.appliedFilters.isIDVerified,
       isActive: this.appliedFilters.isActive,
       approvalPendingStatus: this.appliedFilters.approvalPendingStatus,
@@ -610,9 +644,8 @@ export class SuperAdminFreelancersComponent {
   }
 
   getCurrentPage(): number {
-    // Handle both 0-indexed and 1-indexed first values
-    const adjustedFirst = this.first > 0 ? this.first - 1 : this.first;
-    return Math.floor(adjustedFirst / this.rows) + 1;
+    // first is 0-indexed (0, 10, 20, etc.), so calculate page as: first / rows + 1
+    return Math.floor(this.first / this.rows) + 1;
   }
 
   getTotalPages(): number {
@@ -620,7 +653,9 @@ export class SuperAdminFreelancersComponent {
   }
 
   onCustomPageChange(page: number) {
-    this.first = (page - 1) * this.rows;
+    const pageSize = this.filterForm.value.pageSize || this.rows;
+    this.first = (page - 1) * pageSize;
+    this.rows = pageSize;
     this.filterForm.get('pageOffSet')?.setValue(page);
     this.fetchAllFreelancers();
     this.cdr.detectChanges();
@@ -629,8 +664,12 @@ export class SuperAdminFreelancersComponent {
   onPageChange(event: any){
     console.log(event)
     if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
-      this.filterForm.get('pageOffSet')?.setValue(event.page + 1);
-      this.filterForm.get('pageSize')?.setValue(event.rows);
+      const pageOffSet = event.page + 1;
+      const pageSize = event.rows;
+      this.first = event.page * pageSize; // event.page is 0-indexed
+      this.rows = pageSize;
+      this.filterForm.get('pageOffSet')?.setValue(pageOffSet);
+      this.filterForm.get('pageSize')?.setValue(pageSize);
       this.fetchAllFreelancers();
     }
   }
@@ -906,6 +945,48 @@ export class SuperAdminFreelancersComponent {
     } else return false
   }
 
+  /**
+   * Get bot interview status for a freelancer
+   * Returns: "Interview Scheduled", "Interview Passed", "Interview Failed", "Link Expired", or null
+   */
+  getBotInterviewStatus(freelancer: any): string | null {
+    if (!freelancer.botInterviewStatus) {
+      return null;
+    }
+    
+    const status = freelancer.botInterviewStatus.toLowerCase();
+    if (status === 'scheduled') {
+      return 'Interview Scheduled';
+    } else if (status === 'passed') {
+      return 'Interview Passed';
+    } else if (status === 'failed') {
+      return 'Interview Failed';
+    } else if (status === 'expired') {
+      return 'Link Expired';
+    }
+    
+    return null;
+  }
+
+  /**
+   * Get CSS class for bot interview status badge
+   */
+  getBotInterviewStatusClass(freelancer: any): string {
+    const status = this.getBotInterviewStatus(freelancer);
+    if (!status) return '';
+    
+    if (status === 'Interview Scheduled') {
+      return 'bot-interview-scheduled-badge';
+    } else if (status === 'Interview Passed') {
+      return 'bot-interview-passed-badge';
+    } else if (status === 'Interview Failed') {
+      return 'bot-interview-failed-badge';
+    } else if (status === 'Link Expired') {
+      return 'bot-interview-expired-badge';
+    }
+    return '';
+  }
+
   // Open schedule interview dialog
   openScheduleDialog(freelancer: any) {
     this.selectedFreelancer = freelancer;
@@ -1032,6 +1113,10 @@ export class SuperAdminFreelancersComponent {
     const percentage = (score / totalScore) * 100;
     if (percentage < 50) return 'low-score';
     return '';
+  }
+
+  onBack() {
+    window.history.back();
   }
 
 }

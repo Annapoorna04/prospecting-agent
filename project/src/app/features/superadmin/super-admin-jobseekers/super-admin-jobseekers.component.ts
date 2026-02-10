@@ -59,7 +59,7 @@ export class SuperAdminJobseekersComponent {
   industryTemp: string = ''; // Search term for filtering industries
   showExtraInductry: boolean = false;
   selectAllState: boolean = false;
-  first: number = 1;
+  first: number = 0;
   rows: number = 10;
   skillsTemp: any
 
@@ -154,12 +154,16 @@ export class SuperAdminJobseekersComponent {
         const minExp = params['minExp'] && params['minExp'] !== '' ? Number(params['minExp']) : 0;
         const maxExp = params['maxExp'] && params['maxExp'] !== '' ? Number(params['maxExp']) : null;
         
+        const isIDVerified = params['isIDVerified'] === 'true' ? true : (params['isIDVerified'] === 'false' ? false : null);
+        
+        const pageOffSet = params['pageOffSet'] || 1;
+        const pageSize = params['pageSize'] || 10;
         this.viewJobseekerForm.patchValue({
           searchParameter: params['searchParameter'] || '',
           minExp: minExp,
           maxExp: maxExp,
-          pageOffSet: params['pageOffSet'] || 1,
-          pageSize: params['pageSize'] || 10,
+          pageOffSet: pageOffSet,
+          pageSize: pageSize,
           minSal: params['minSal'] || null,
           maxSal: params['maxSal'] || null,
           sortByAsc: params['sortByAsc'] === 'true',
@@ -168,7 +172,11 @@ export class SuperAdminJobseekersComponent {
           departmentAndRole: params['departmentAndRole'] || null,
           industry: industry,
           location: location,
+          isIDVerified: isIDVerified,
         });
+        // Sync first with pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+        this.first = (pageOffSet - 1) * pageSize;
+        this.rows = pageSize;
       }
       else {
         this.viewJobseekerForm.reset({
@@ -184,7 +192,11 @@ export class SuperAdminJobseekersComponent {
           currentDesignation: null,
           departmentAndRole: null,
           industry: null,
+          isIDVerified: null,
         });
+        // Sync first with pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+        this.first = 0;
+        this.rows = 10;
       }
     })
     this.fetchCandidate();
@@ -260,6 +272,11 @@ export class SuperAdminJobseekersComponent {
         this.candidateList = data.data.searchCandidatesDTO;
         this.totalRecords = data.data.totalRecords;
         this.totalPagesJob = data.data.totalPages;
+        // Sync first with current pageOffSet (pageOffSet is 1-indexed, first is 0-indexed)
+        const currentPageOffSet = this.viewJobseekerForm.value.pageOffSet || 1;
+        const currentPageSize = this.viewJobseekerForm.value.pageSize || 10;
+        this.first = (currentPageOffSet - 1) * currentPageSize;
+        this.rows = currentPageSize;
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
           
@@ -302,7 +319,6 @@ export class SuperAdminJobseekersComponent {
         this.loadingService.hideLoading()
       }
     })
-
   }
 
   setValueCount(data: any) {
@@ -431,7 +447,8 @@ export class SuperAdminJobseekersComponent {
       industry: [[]],
       pageOffSet: 1,
       pageSize: 10,
-      sortBy: 'Experience_Asc'
+      sortBy: 'Experience_Asc',
+      isIDVerified: [null]
     },
       {
         validators: [
@@ -572,7 +589,7 @@ export class SuperAdminJobseekersComponent {
     const minExp = formValues.minExp !== null && formValues.minExp !== undefined ? Number(formValues.minExp) : '';
     const maxExp = formValues.maxExp !== null && formValues.maxExp !== undefined ? Number(formValues.maxExp) : '';
     
-    const queryParams = {
+    const queryParams: any = {
       searchParameter: searchParam,
       location: formValues.location?.join(',') || '',
       skills: formValues.skills || '',
@@ -585,6 +602,11 @@ export class SuperAdminJobseekersComponent {
       departmentAndRole: formValues.departmentAndRole || '',
       industry: formValues.industry?.join(',') || '',
     };
+    
+    // Include isIDVerified if it's set
+    if (formValues.isIDVerified !== null && formValues.isIDVerified !== undefined) {
+      queryParams.isIDVerified = formValues.isIDVerified;
+    }
     
     // Update form with trimmed search parameter
     this.viewJobseekerForm.get('searchParameter')?.setValue(searchParam);
@@ -652,9 +674,8 @@ export class SuperAdminJobseekersComponent {
   }
 
   getCurrentPage(): number {
-    // Handle both 0-indexed and 1-indexed first values
-    const adjustedFirst = this.first > 0 ? this.first - 1 : this.first;
-    return Math.floor(adjustedFirst / this.rows) + 1;
+    // first is 0-indexed (0, 10, 20, etc.), so calculate page as: first / rows + 1
+    return Math.floor(this.first / this.rows) + 1;
   }
 
   getTotalPages(): number {
@@ -662,7 +683,9 @@ export class SuperAdminJobseekersComponent {
   }
 
   onCustomPageChange(page: number) {
-    this.first = (page - 1) * this.rows;
+    const pageSize = this.viewJobseekerForm.value.pageSize || this.rows;
+    this.first = (page - 1) * pageSize;
+    this.rows = pageSize;
     this.viewJobseekerForm.get('pageOffSet')?.setValue(page);
     this.fetchCandidate();
   }
@@ -670,8 +693,12 @@ export class SuperAdminJobseekersComponent {
   onPageChange(event: any) {
     console.log("checking the event", event)
     if (event.page + 1 !== this.viewJobseekerForm.value.pageOffSet || event.rows != this.viewJobseekerForm.value.pageSize) {
-      this.viewJobseekerForm.get('pageOffSet')?.setValue(event.page + 1);
-      this.viewJobseekerForm.get('pageSize')?.setValue(event.rows);
+      const pageOffSet = event.page + 1;
+      const pageSize = event.rows;
+      this.first = event.page * pageSize; // event.page is 0-indexed
+      this.rows = pageSize;
+      this.viewJobseekerForm.get('pageOffSet')?.setValue(pageOffSet);
+      this.viewJobseekerForm.get('pageSize')?.setValue(pageSize);
       this.fetchCandidate()
     }
   }
@@ -759,6 +786,10 @@ export class SuperAdminJobseekersComponent {
       },
 
     })
+  }
+
+  onBack() {
+    this.router.navigate(['/superAdmin/dashboard']);
   }
 
 }

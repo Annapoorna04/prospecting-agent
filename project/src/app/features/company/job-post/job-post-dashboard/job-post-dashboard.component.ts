@@ -75,8 +75,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   isOtherReasons: boolean = false;
   jobType: any;
   selectedJobTypes: string[] = [];
-  checkedJobStatus: { [ key: string ]: boolean } = {};
-  checkedJobPosted: { [ key: string ]: boolean } = {};
+  checkedJobStatus: { [key: string]: boolean } = {};
+  checkedJobPosted: { [key: string]: boolean } = {};
   jobPostedBy: any[] = [];
   originalJobPostedBy: any[] = [];
   jobDashboardResponse: any;
@@ -161,7 +161,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   jobInterviewData: any;
   showInterviewPopup: boolean = false;
   filterParams!: FilterParametersJobDashboard;
-  pageArray: Array<number> = [ 1 ];
+  pageArray: Array<number> = [1];
   searchPostedBy: string = '';
   fethedJobStatus: any
   startDate: any;
@@ -186,7 +186,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.route.queryParams.subscribe((params: any) => {
       if (params?.jobStatus) {
         this.fethedJobStatus = params?.jobStatus
-        this.checkedJobStatus[ this.fethedJobStatus ] = true
+        this.checkedJobStatus[this.fethedJobStatus] = true
       }
       this.startDate = params?.startDate
       this.endDate = params?.endDate
@@ -198,17 +198,29 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   isExpired(date: Date | null | undefined): boolean {
     return !!date && new Date(date) < this.today;
   }
+  onMenuClick(event: Event, data: any) {
+    // This is called when user has no access
+    event.stopPropagation();
+    this.showNoAccessMessage();
+  }
+  showNoAccessMessage() {
+    this.toastService.add({
+      summary: 'No Access',
+      severity: 'error',
+      detail: "You don't have access to job posting actions. Please contact administrator.",
+    });
+  }
   onActionClick(mode: string, data: any) {
     this.currentJobPostID = data?.jobPostID
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     if (mode === 'Edit') {
-      this.router.navigate([ 'company', 'jobs', 'view-jobs', data?.jobPostID ], {
+      this.router.navigate(['company', 'jobs', 'view-jobs', data?.jobPostID], {
         queryParams: { showEditJobs: 'true' }
       });
     } else if (mode === 'Clone') {
       this.loadingService.showLoading();
       setTimeout(() => {
-        this.router.navigate([ 'company', 'jobs', 'clone-jobs', data?.jobPostID ]).then(() => {
+        this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]).then(() => {
           this.loadingService.hideLoading();
         }).catch((error) => {
           this.loadingService.hideLoading();
@@ -218,10 +230,18 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.closeJob(data.title);
     } else if (mode === 'Delete') {
       this.deleteJobPost(data?.jobPostID);
+    } else if (mode === 'Onhold') {
+      this.confirmationService.confirm({
+        message: 'Are you sure you want to put this job on hold?',
+        header: 'Put Job on Hold',
+        accept: () => {
+          this.onJobPostUpdateStatus('ONHOLD');
+        },
+        reject: () => {},
+      });
     } else {
       if (mode === 'Reopen') mode = 'REOPEN';
-      if (mode === 'Onhold') mode = 'ONHOLD'
-      this.onJobPostUpdateStatus(mode)
+      this.onJobPostUpdateStatus(mode);
     }
   }
   deleteJobPost(jobPostID: number) {
@@ -277,13 +297,13 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.filterParams = JSON.parse(filterData);
       this.currentDate;
       if (!this.filterParams.status || this.filterParams.status.length === 0) {
-        this.filterParams.status = [ 'OPEN' ];
+        this.filterParams.status = ['OPEN'];
       }
     } else {
       this.resetFilterParams();
       this.filterParams.status = ['OPEN'];
     }
-    
+
     if (this.fethedJobStatus !== undefined && this.fethedJobStatus !== null) {
       if (this.fethedJobStatus === '') {
         this.filterParams.status = [];
@@ -344,7 +364,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
   private setupCloseJobForm(): void {
     this.closeJobForm = new FormGroup({
-      radio: new FormControl('', [ Validators.required ]),
+      radio: new FormControl('', [Validators.required]),
       reason: new FormControl(''),
     });
   }
@@ -353,7 +373,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       searchParameter: '',
       minDate: '',
       maxDate: '',
-      status: [ 'OPEN' ],
+      status: ['OPEN'],
       jobTypeID: [],
       jobPostedby: [],
       pageOffSet: 1,
@@ -370,7 +390,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.loadingService.showLoading();
     let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
     if (ind != -1 && !this.filterParams.status.includes("ACTIVE")) {
-      this.filterParams.status[ ind ] = 'ACTIVE'
+      this.filterParams.status[ind] = 'ACTIVE'
     }
     let filterData;
     let isMinDateFromLocalStorage: boolean = false;
@@ -397,7 +417,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     } else {
       this.filterParams.maxDate = this.filterParams.maxDate ? this.formatDate(this.filterParams.maxDate) : ''
     }
-    this.filterParams.searchParameter = this.filterParams?.searchParameter?.trim();
+    const trimmedSearch = (this.filterParams?.searchParameter || '').trim();
+    this.filterParams.searchParameter = trimmedSearch.startsWith('#')
+      ? trimmedSearch.substring(1)
+      : trimmedSearch;
     this.setFilterValue();
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-filter", JSON.stringify(this.filterParams));
@@ -439,27 +462,41 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Update');
           let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
           jobData.forEach((e: any) => {
-            let itemList: any = [ ...this.items[ e.status ] ]
-            if (this.loginData?.userType[ 0 ] == 'COMPANY_ADMIN') {
-              e.menuItemList = [ ...itemList ]
+            let itemList: any = [...this.items[e.status]]
+            if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
+              e.menuItemList = [...itemList]
+              e.hasJobPostingAccess = true;
               return
             }
             if (e?.postedBY != this.loginData?.email) {
               if (companyClosePrivilage && comapnyUpdatePrivilage) {
-                e.menuItemList = [ ...itemList ]
+                e.menuItemList = [...itemList]
+                e.hasJobPostingAccess = true;
               }
               else if (comapnyUpdatePrivilage) {
                 itemList = itemList.filter((item: any) => {
                   return item.label == 'Update' || item.label == 'Clone' || item.label == 'Onhold' || item.label == 'Edit' || item.label == 'Reopen';
                 });
+                e.menuItemList = [...itemList];
+                e.hasJobPostingAccess = true;
               }
               else if (companyClosePrivilage) {
                 itemList = itemList.filter((item: any) => {
                   return item.label == 'Close' || item.label == 'Delete';
                 });
+                e.menuItemList = [...itemList];
+                e.hasJobPostingAccess = true;
               }
+              else {
+                // User has no job posting access
+                e.menuItemList = [];
+                e.hasJobPostingAccess = false;
+              }
+            } else {
+              // User posted the job, they have access
+              e.menuItemList = [...itemList]
+              e.hasJobPostingAccess = true;
             }
-            e.menuItemList = [ ...itemList ]
           })
           jobData.forEach((job: any) => {
             if (job.status === "ACTIVE") {
@@ -494,13 +531,13 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       if (jobStaus == 'ACTIVE') {
         jobStaus = 'OPEN';
       }
-      this.checkedJobStatus[ jobStaus ] = true;
+      this.checkedJobStatus[jobStaus] = true;
     });
     this.filterParams.jobTypeID.forEach((jobType) => {
-      this.checkedJobStatus[ jobType ] = true;
+      this.checkedJobStatus[jobType] = true;
     });
     this.filterParams.jobPostedby.forEach((jobPosted) => {
-      this.checkedJobPosted[ jobPosted ] = true;
+      this.checkedJobPosted[jobPosted] = true;
     });
   }
   ngAfterViewInit(): void {
@@ -548,7 +585,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   public postJob(): void {
     this.loadingService.showLoading();
     setTimeout(() => {
-      this.router.navigate([ '/company/jobs/post-job' ]).then(() => {
+      this.router.navigate(['/company/jobs/post-job']).then(() => {
         this.loadingService.hideLoading();
       }).catch((error) => {
         this.loadingService.hideLoading();
@@ -566,7 +603,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     }
     this.loadingService.showLoading();
     setTimeout(() => {
-      this.router.navigate([ '/company/jobs/post-job' ], {
+      this.router.navigate(['/company/jobs/post-job'], {
         queryParams: { aiMode: 'true' }
       }).then(() => {
         this.loadingService.hideLoading();
@@ -579,9 +616,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.postJob();
   }
   onChangeJobStatus(jobStatus: any, event: Event) {
-    this.checkedJobStatus[ jobStatus.jobStatus ] = (event.target as HTMLInputElement).checked;
+    this.checkedJobStatus[jobStatus.jobStatus] = (event.target as HTMLInputElement).checked;
     if (jobStatus.jobStatus === 'OPEN') {
-      this.checkedJobStatus[ 'ACTIVE' ] = (event.target as HTMLInputElement).checked;
+      this.checkedJobStatus['ACTIVE'] = (event.target as HTMLInputElement).checked;
     }
     if ((event.target as HTMLInputElement).checked) {
       this.filterParams.status.push(jobStatus.jobStatus);
@@ -617,11 +654,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     } else {
       this.selectedJobTypes.push(jobTypeID);
     }
-    this.filterParams.jobTypeID = [ ...this.selectedJobTypes ];
+    this.filterParams.jobTypeID = [...this.selectedJobTypes];
     this.getJobs();
   }
   onChangeJobPostedBy(jobPostedBy: any, event: Event) {
-    this.checkedJobPosted[ jobPostedBy.createdBy ] = (event.target as HTMLInputElement).checked;
+    this.checkedJobPosted[jobPostedBy.createdBy] = (event.target as HTMLInputElement).checked;
     if ((event.target as HTMLInputElement).checked) {
       this.filterParams.jobPostedby.push(jobPostedBy.createdBy);
     } else {
@@ -703,16 +740,16 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (status === 'CLOSED') {
       payload.cancellationReason = this.closeJobForm.controls.reason.value;
       summary = 'Close';
-      detail = [ 'closed', 'closing' ];
+      detail = ['closed', 'closing'];
     } else if (status === 'ONHOLD') {
       summary = 'Onhold';
-      detail = [ 'is put on hold', 'placement' ];
+      detail = ['is put on hold', 'placement'];
     } else if (status === 'DRAFTED') {
       summary = 'Draft';
-      detail = [ 'drafted', 'drafting' ];
+      detail = ['drafted', 'drafting'];
     } else if (status === 'REOPEN') {
       summary = 'Open';
-      detail = [ 'opened', 'opening' ];
+      detail = ['opened', 'opening'];
     }
     this.loadingService.showLoading();
     this.closeJobPostModal = false;
@@ -727,14 +764,14 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             this.toastService.add({
               summary: summary + ' Job',
               severity: 'success',
-              detail: 'Job ' + detail[ 0 ] + ' successfully.'
+              detail: 'Job ' + detail[0] + ' successfully.'
             });
           } else {
             this.loadingService.hideLoading();
             this.toastService.add({
               summary: summary + ' Job',
               severity: 'error',
-              detail: 'Job ' + detail[ 1 ] + ' failed.'
+              detail: 'Job ' + detail[1] + ' failed.'
             });
           }
           this.closeJobPostModal = false;
@@ -744,7 +781,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           this.toastService.add({
             summary: summary + ' Job',
             severity: 'error',
-            detail: 'Jobp ' + detail[ 1 ] + ' failed.'
+            detail: 'Jobp ' + detail[1] + ' failed.'
           });
           this.closeJobPostModal = false;
         }
@@ -783,7 +820,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       return 'Remote';
     }
     if (job.jobPostLocations && Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0) {
-      return job.jobPostLocations[ 0 ];
+      return job.jobPostLocations[0];
     }
     return 'Remote';
   }
@@ -965,7 +1002,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     window.open(shareUrl, '_blank');
   }
   onStatusTabClick(tab: string) {
-    this.filterParams.status = [ tab ];
+    this.filterParams.status = [tab];
     this.filterParams.pageOffSet = 1;
     this.getJobs();
   }
@@ -1005,22 +1042,22 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (!name) return '';
     const nameParts = name.trim().split(' ');
     if (nameParts.length === 1) {
-      return nameParts[ 0 ].charAt(0).toUpperCase();
+      return nameParts[0].charAt(0).toUpperCase();
     } else {
-      return (nameParts[ 0 ].charAt(0) + nameParts[ nameParts.length - 1 ].charAt(0)).toUpperCase();
+      return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
     }
   }
   getInitialsColor(data: any): string {
-    const colors = [ '#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2' ];
+    const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
     if (data?.name) {
       let hash = 0;
       for (let i = 0; i < data.name.length; i++) {
         hash = data.name.charCodeAt(i) + ((hash << 5) - hash);
       }
       const index = Math.abs(hash) % colors.length;
-      return colors[ index ];
+      return colors[index];
     }
     const index = data?.userID ? data.userID % colors.length : 0;
-    return colors[ index ];
+    return colors[index];
   }
 }

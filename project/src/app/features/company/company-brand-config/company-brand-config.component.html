@@ -1,0 +1,373 @@
+<div class="brand-config-page">
+  <div class="brand-config-layout">
+    <!-- Left: Controls -->
+    <section class="brand-config-panel">
+      <header class="panel-header">
+        <div class="panel-title-row">
+          <img src="assets/images-v2/Colour.svg" alt="Branding icon" class="panel-title-icon" />
+          <div class="panel-title-text">
+            <h2>Brand Your Job Board</h2>
+            <p class="panel-subtitle">
+              Customize colors to match your company identity. Changes appear instantly in the preview.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div class="color-section">
+        <label class="section-label">Primary Color</label>
+        <p class="section-helper">Used for CTAs, banners, highlights, links, and primary buttons.</p>
+        <div class="color-input-row">
+          <input
+            class="color-picker"
+            type="color"
+            [(ngModel)]="theme.primaryColor"
+            (ngModelChange)="onPrimaryColorChange($event)" />
+          <input
+            class="hex-input"
+            type="text"
+            maxlength="7"
+            [(ngModel)]="theme.primaryColor"
+            (ngModelChange)="onPrimaryColorChange($event || '#22bd52')" />
+        </div>
+      </div>
+
+      <div class="color-section">
+        <label class="section-label">Secondary Color</label>
+        <p class="section-helper">Used for accents, tags, badges, and secondary buttons.</p>
+        <div class="color-input-row">
+          <input
+            class="color-picker"
+            type="color"
+            [(ngModel)]="theme.secondaryColor"
+            (ngModelChange)="onSecondaryColorChange($event)" />
+          <input
+            class="hex-input"
+            type="text"
+            maxlength="7"
+            [(ngModel)]="theme.secondaryColor"
+            (ngModelChange)="onSecondaryColorChange($event || '#004d73')" />
+        </div>
+      </div>
+
+      <div class="preview-helper">
+        <div class="preview-icon">i</div>
+        <div class="preview-text">
+          <h3>Preview in Real-Time</h3>
+          <p>All changes are reflected instantly in the preview panel. Save when you're happy with the results.</p>
+        </div>
+      </div>
+
+      <footer class="panel-footer">
+        <button
+          type="button"
+          class="btn btn-save"
+          [disabled]="isSaving"
+          (click)="onSaveBranding()">
+          {{ isSaving ? 'Saving…' : 'Save Branding' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-reset"
+          (click)="onResetToDefault()">
+          Reset to Default
+        </button>
+      </footer>
+    </section>
+
+    <!-- Right: Preview -->
+    <section class="brand-preview">
+      <header class="preview-header">
+        <h2>
+          <span class="preview-header-title">Branding Preview</span>
+          <span class="preview-header-separator"> — </span>
+          <span class="preview-header-subtitle">Changes update in real-time</span>
+        </h2>
+      </header>
+
+      <div class="preview-device">
+        <div class="laptop-frame">
+          <div class="laptop-bezel">
+            <div class="laptop-camera"></div>
+            <div class="laptop-screen">
+              <div class="device-screen">
+                <div class="job-board-header">
+                  <div class="job-board-header-inner">
+                    <div class="logo-pill">
+                      <img
+                        *ngIf="companyLogoUrl"
+                        [src]="companyLogoUrl"
+                        alt="Company Logo" />
+                    </div>
+                    <button class="signup-btn" type="button">Sign up</button>
+                  </div>
+                </div>
+
+                <div class="job-board-banner">
+                  <div class="banner-title">Get job Opportunities Faster and Fairer</div>
+                  <div class="banner-search">
+                    <div class="search-input-mock">
+                      <svg class="search-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M9 17C13.4183 17 17 13.4183 17 9C17 4.58172 13.4183 1 9 1C4.58172 1 1 4.58172 1 9C1 13.4183 4.58172 17 9 17Z" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M19 19L14.65 14.65" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span class="search-placeholder">Search for job role here</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="job-board-body">
+                  <div class="job-list">
+              <!-- Static preview jobs (no live data) -->
+              <div class="job-card">
+                <div class="job-card-main">
+                  <div class="job-meta">
+                    <div class="job-title-row">
+                      <div class="job-title-pill">Java Developer (test – do not apply)</div>
+                      <div class="job-tag-pill job-tag-pill--time">53 minutes ago</div>
+                    </div>
+                    <div class="job-details-row">
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none">
+                          <path d="M7.5 7.8125C8.53553 7.8125 9.375 6.97303 9.375 5.9375C9.375 4.90197 8.53553 4.0625 7.5 4.0625C6.46447 4.0625 5.625 4.90197 5.625 5.9375C5.625 6.97303 6.46447 7.8125 7.5 7.8125Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M7.5 13.75C8.75 11.25 12.5 9.63642 12.5 6.25C12.5 3.48858 10.2614 1.25 7.5 1.25C4.73858 1.25 2.5 3.48858 2.5 6.25C2.5 9.63642 6.25 11.25 7.5 13.75Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Chennai, India</span>
+                      </div>
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
+                          <path d="M9.91699 6.37502H8.14616C7.55936 6.37502 7.08366 6.85072 7.08366 7.43752C7.08366 8.02432 7.55936 8.50002 8.14616 8.50002H8.85449C9.4413 8.50002 9.91699 8.97572 9.91699 9.56252C9.91699 10.1493 9.4413 10.625 8.85449 10.625H7.08366M8.50033 5.66669V6.37502M8.50033 10.625V11.3334M12.7503 8.50002H12.7574M4.25033 8.50002H4.25741M1.41699 5.80835L1.41699 11.1917C1.41699 11.9851 1.41699 12.3818 1.5714 12.6848C1.70722 12.9514 1.92394 13.1681 2.19051 13.3039C2.49355 13.4584 2.89025 13.4584 3.68366 13.4584L13.317 13.4584C14.1104 13.4584 14.5071 13.4584 14.8101 13.3039C15.0767 13.1681 15.2934 12.9514 15.4293 12.6848C15.5837 12.3818 15.5837 11.9851 15.5837 11.1917V5.80835C15.5837 5.01495 15.5837 4.61824 15.4293 4.3152C15.2934 4.04864 15.0767 3.83192 14.8101 3.6961C14.5071 3.54169 14.1104 3.54169 13.317 3.54169L3.68366 3.54169C2.89025 3.54169 2.49355 3.54169 2.19051 3.69609C1.92394 3.83191 1.70722 4.04864 1.5714 4.3152C1.41699 4.61824 1.41699 5.01495 1.41699 5.80835ZM13.1045 8.50002C13.1045 8.69562 12.9459 8.85419 12.7503 8.85419C12.5547 8.85419 12.3962 8.69562 12.3962 8.50002C12.3962 8.30442 12.5547 8.14585 12.7503 8.14585C12.9459 8.14585 13.1045 8.30442 13.1045 8.50002ZM4.60449 8.50002C4.60449 8.69562 4.44593 8.85419 4.25033 8.85419C4.05472 8.85419 3.89616 8.69562 3.89616 8.50002C3.89616 8.30442 4.05472 8.14585 4.25033 8.14585C4.44593 8.14585 4.60449 8.30442 4.60449 8.50002Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>₹1,400,000 - ₹2,400,000</span>
+                      </div>
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="13" viewBox="0 0 15 13" fill="none" style="width: 14.25px; height: 12px; flex-shrink: 0; aspect-ratio: 14.25/12.00;">
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M0.0999756 3.52513C0.0999756 2.90355 0.603438 2.40009 1.22502 2.40009H13.225C13.8466 2.40009 14.3501 2.90355 14.3501 3.52513V11.025C14.3501 11.6465 13.8466 12.15 13.225 12.15H1.22502C0.603438 12.15 0.0999756 11.6465 0.0999756 11.025V3.52513ZM1.22502 3.14965C1.0176 3.14965 0.849543 3.31771 0.849543 3.52513V11.025C0.849543 11.2324 1.0176 11.4004 1.22502 11.4004H13.225C13.4324 11.4004 13.6005 11.2324 13.6005 11.025V3.52513C13.6005 3.31771 13.4324 3.14965 13.225 3.14965H1.22502Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M2.34998 11.7753V2.7749H3.09954V11.7753H2.34998Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M11.3505 11.7753V2.7749H12.1V11.7753H11.3505Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M4.97503 0.899575C4.35345 0.899575 3.84998 1.40374 3.84998 2.02462V2.77489C3.84998 2.98231 3.68193 3.14967 3.47521 3.14967C3.26779 3.14967 3.09973 2.98231 3.09973 2.77489V2.02462C3.09973 0.989579 3.9393 0.150024 4.97505 0.150024H9.47523C10.511 0.150024 11.3505 0.989597 11.3505 2.02462V2.77489C11.3505 2.98231 11.1825 3.14967 10.9751 3.14967C10.7683 3.14967 10.6003 2.98231 10.6003 2.77489V2.02462C10.6003 1.40374 10.0968 0.899575 9.47524 0.899575H4.97503Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                        </svg>
+                        <span>On-site</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="job-actions">
+                    <button class="bookmark-btn" type="button">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 21L12 16L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <button class="primary-cta" type="button">Apply</button>
+                  </div>
+                </div>
+                <div class="job-tags-row">
+                  <span class="skill-pill">Java</span>
+                  <span class="skill-pill">Spring Boot</span>
+                  <span class="skill-pill">Hibernate</span>
+                  <span class="skill-pill skill-pill--more">+6 more</span>
+                </div>
+              </div>
+
+              <!-- Job 2: Python Developer - Remote -->
+              <div class="job-card">
+                <div class="job-card-main">
+                  <div class="job-meta">
+                    <div class="job-title-row">
+                      <div class="job-title-pill">Python Developer</div>
+                      <div class="job-tag-pill job-tag-pill--time">2 hours ago</div>
+                    </div>
+                    <div class="job-details-row">
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none">
+                          <path d="M7.5 7.8125C8.53553 7.8125 9.375 6.97303 9.375 5.9375C9.375 4.90197 8.53553 4.0625 7.5 4.0625C6.46447 4.0625 5.625 4.90197 5.625 5.9375C5.625 6.97303 6.46447 7.8125 7.5 7.8125Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M7.5 13.75C8.75 11.25 12.5 9.63642 12.5 6.25C12.5 3.48858 10.2614 1.25 7.5 1.25C4.73858 1.25 2.5 3.48858 2.5 6.25C2.5 9.63642 6.25 11.25 7.5 13.75Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>London, UK; New York, USA</span>
+                      </div>
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
+                          <path d="M9.91699 6.37502H8.14616C7.55936 6.37502 7.08366 6.85072 7.08366 7.43752C7.08366 8.02432 7.55936 8.50002 8.14616 8.50002H8.85449C9.4413 8.50002 9.91699 8.97572 9.91699 9.56252C9.91699 10.1493 9.4413 10.625 8.85449 10.625H7.08366M8.50033 5.66669V6.37502M8.50033 10.625V11.3334M12.7503 8.50002H12.7574M4.25033 8.50002H4.25741M1.41699 5.80835L1.41699 11.1917C1.41699 11.9851 1.41699 12.3818 1.5714 12.6848C1.70722 12.9514 1.92394 13.1681 2.19051 13.3039C2.49355 13.4584 2.89025 13.4584 3.68366 13.4584L13.317 13.4584C14.1104 13.4584 14.5071 13.4584 14.8101 13.3039C15.0767 13.1681 15.2934 12.9514 15.4293 12.6848C15.5837 12.3818 15.5837 11.9851 15.5837 11.1917V5.80835C15.5837 5.01495 15.5837 4.61824 15.4293 4.3152C15.2934 4.04864 15.0767 3.83192 14.8101 3.6961C14.5071 3.54169 14.1104 3.54169 13.317 3.54169L3.68366 3.54169C2.89025 3.54169 2.49355 3.54169 2.19051 3.69609C1.92394 3.83191 1.70722 4.04864 1.5714 4.3152C1.41699 4.61824 1.41699 5.01495 1.41699 5.80835ZM13.1045 8.50002C13.1045 8.69562 12.9459 8.85419 12.7503 8.85419C12.5547 8.85419 12.3962 8.69562 12.3962 8.50002C12.3962 8.30442 12.5547 8.14585 12.7503 8.14585C12.9459 8.14585 13.1045 8.30442 13.1045 8.50002ZM4.60449 8.50002C4.60449 8.69562 4.44593 8.85419 4.25033 8.85419C4.05472 8.85419 3.89616 8.69562 3.89616 8.50002C3.89616 8.30442 4.05472 8.14585 4.25033 8.14585C4.44593 8.14585 4.60449 8.30442 4.60449 8.50002Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>$95,000 - $135,000</span>
+                      </div>
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="13" viewBox="0 0 15 13" fill="none" style="width: 14.25px; height: 12px; flex-shrink: 0; aspect-ratio: 14.25/12.00;">
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M0.0999756 3.52513C0.0999756 2.90355 0.603438 2.40009 1.22502 2.40009H13.225C13.8466 2.40009 14.3501 2.90355 14.3501 3.52513V11.025C14.3501 11.6465 13.8466 12.15 13.225 12.15H1.22502C0.603438 12.15 0.0999756 11.6465 0.0999756 11.025V3.52513ZM1.22502 3.14965C1.0176 3.14965 0.849543 3.31771 0.849543 3.52513V11.025C0.849543 11.2324 1.0176 11.4004 1.22502 11.4004H13.225C13.4324 11.4004 13.6005 11.2324 13.6005 11.025V3.52513C13.6005 3.31771 13.4324 3.14965 13.225 3.14965H1.22502Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M2.34998 11.7753V2.7749H3.09954V11.7753H2.34998Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M11.3505 11.7753V2.7749H12.1V11.7753H11.3505Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M4.97503 0.899575C4.35345 0.899575 3.84998 1.40374 3.84998 2.02462V2.77489C3.84998 2.98231 3.68193 3.14967 3.47521 3.14967C3.26779 3.14967 3.09973 2.98231 3.09973 2.77489V2.02462C3.09973 0.989579 3.9393 0.150024 4.97505 0.150024H9.47523C10.511 0.150024 11.3505 0.989597 11.3505 2.02462V2.77489C11.3505 2.98231 11.1825 3.14967 10.9751 3.14967C10.7683 3.14967 10.6003 2.98231 10.6003 2.77489V2.02462C10.6003 1.40374 10.0968 0.899575 9.47524 0.899575H4.97503Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                        </svg>
+                        <span>Remote</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="job-actions">
+                    <button class="bookmark-btn" type="button">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 21L12 16L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <button class="primary-cta" type="button">Apply</button>
+                  </div>
+                </div>
+                <div class="job-tags-row">
+                  <span class="skill-pill">Python</span>
+                  <span class="skill-pill">FastAPI</span>
+                  <span class="skill-pill">Django</span>
+                  <span class="skill-pill skill-pill--more">+7 more</span>
+                </div>
+              </div>
+
+              <!-- Job 3: Full Stack Developer - Hybrid -->
+              <div class="job-card">
+                <div class="job-card-main">
+                  <div class="job-meta">
+                    <div class="job-title-row">
+                      <div class="job-title-pill">Full Stack Developer</div>
+                      <div class="job-tag-pill job-tag-pill--time">1 day ago</div>
+                    </div>
+                    <div class="job-details-row">
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none">
+                          <path d="M7.5 7.8125C8.53553 7.8125 9.375 6.97303 9.375 5.9375C9.375 4.90197 8.53553 4.0625 7.5 4.0625C6.46447 4.0625 5.625 4.90197 5.625 5.9375C5.625 6.97303 6.46447 7.8125 7.5 7.8125Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M7.5 13.75C8.75 11.25 12.5 9.63642 12.5 6.25C12.5 3.48858 10.2614 1.25 7.5 1.25C4.73858 1.25 2.5 3.48858 2.5 6.25C2.5 9.63642 6.25 11.25 7.5 13.75Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Dubai, UAE; Mumbai, India</span>
+                      </div>
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
+                          <path d="M9.91699 6.37502H8.14616C7.55936 6.37502 7.08366 6.85072 7.08366 7.43752C7.08366 8.02432 7.55936 8.50002 8.14616 8.50002H8.85449C9.4413 8.50002 9.91699 8.97572 9.91699 9.56252C9.91699 10.1493 9.4413 10.625 8.85449 10.625H7.08366M8.50033 5.66669V6.37502M8.50033 10.625V11.3334M12.7503 8.50002H12.7574M4.25033 8.50002H4.25741M1.41699 5.80835L1.41699 11.1917C1.41699 11.9851 1.41699 12.3818 1.5714 12.6848C1.70722 12.9514 1.92394 13.1681 2.19051 13.3039C2.49355 13.4584 2.89025 13.4584 3.68366 13.4584L13.317 13.4584C14.1104 13.4584 14.5071 13.4584 14.8101 13.3039C15.0767 13.1681 15.2934 12.9514 15.4293 12.6848C15.5837 12.3818 15.5837 11.9851 15.5837 11.1917V5.80835C15.5837 5.01495 15.5837 4.61824 15.4293 4.3152C15.2934 4.04864 15.0767 3.83192 14.8101 3.6961C14.5071 3.54169 14.1104 3.54169 13.317 3.54169L3.68366 3.54169C2.89025 3.54169 2.49355 3.54169 2.19051 3.69609C1.92394 3.83191 1.70722 4.04864 1.5714 4.3152C1.41699 4.61824 1.41699 5.01495 1.41699 5.80835ZM13.1045 8.50002C13.1045 8.69562 12.9459 8.85419 12.7503 8.85419C12.5547 8.85419 12.3962 8.69562 12.3962 8.50002C12.3962 8.30442 12.5547 8.14585 12.7503 8.14585C12.9459 8.14585 13.1045 8.30442 13.1045 8.50002ZM4.60449 8.50002C4.60449 8.69562 4.44593 8.85419 4.25033 8.85419C4.05472 8.85419 3.89616 8.69562 3.89616 8.50002C3.89616 8.30442 4.05472 8.14585 4.25033 8.14585C4.44593 8.14585 4.60449 8.30442 4.60449 8.50002Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>AED 180,000 - AED 250,000</span>
+                      </div>
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="13" viewBox="0 0 15 13" fill="none" style="width: 14.25px; height: 12px; flex-shrink: 0; aspect-ratio: 14.25/12.00;">
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M0.0999756 3.52513C0.0999756 2.90355 0.603438 2.40009 1.22502 2.40009H13.225C13.8466 2.40009 14.3501 2.90355 14.3501 3.52513V11.025C14.3501 11.6465 13.8466 12.15 13.225 12.15H1.22502C0.603438 12.15 0.0999756 11.6465 0.0999756 11.025V3.52513ZM1.22502 3.14965C1.0176 3.14965 0.849543 3.31771 0.849543 3.52513V11.025C0.849543 11.2324 1.0176 11.4004 1.22502 11.4004H13.225C13.4324 11.4004 13.6005 11.2324 13.6005 11.025V3.52513C13.6005 3.31771 13.4324 3.14965 13.225 3.14965H1.22502Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M2.34998 11.7753V2.7749H3.09954V11.7753H2.34998Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M11.3505 11.7753V2.7749H12.1V11.7753H11.3505Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M4.97503 0.899575C4.35345 0.899575 3.84998 1.40374 3.84998 2.02462V2.77489C3.84998 2.98231 3.68193 3.14967 3.47521 3.14967C3.26779 3.14967 3.09973 2.98231 3.09973 2.77489V2.02462C3.09973 0.989579 3.9393 0.150024 4.97505 0.150024H9.47523C10.511 0.150024 11.3505 0.989597 11.3505 2.02462V2.77489C11.3505 2.98231 11.1825 3.14967 10.9751 3.14967C10.7683 3.14967 10.6003 2.98231 10.6003 2.77489V2.02462C10.6003 1.40374 10.0968 0.899575 9.47524 0.899575H4.97503Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                        </svg>
+                        <span>Hybrid</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="job-actions">
+                    <button class="bookmark-btn" type="button">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 21L12 16L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <button class="primary-cta" type="button">Apply</button>
+                  </div>
+                </div>
+                <div class="job-tags-row">
+                  <span class="skill-pill">React</span>
+                  <span class="skill-pill">Node.js</span>
+                  <span class="skill-pill">TypeScript</span>
+                  <span class="skill-pill skill-pill--more">+5 more</span>
+                </div>
+              </div>
+
+              <!-- Job 4: Data Scientist - Remote -->
+              <div class="job-card">
+                <div class="job-card-main">
+                  <div class="job-meta">
+                    <div class="job-title-row">
+                      <div class="job-title-pill">Data Scientist</div>
+                      <div class="job-tag-pill job-tag-pill--time">3 days ago</div>
+                    </div>
+                    <div class="job-details-row">
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none">
+                          <path d="M7.5 7.8125C8.53553 7.8125 9.375 6.97303 9.375 5.9375C9.375 4.90197 8.53553 4.0625 7.5 4.0625C6.46447 4.0625 5.625 4.90197 5.625 5.9375C5.625 6.97303 6.46447 7.8125 7.5 7.8125Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M7.5 13.75C8.75 11.25 12.5 9.63642 12.5 6.25C12.5 3.48858 10.2614 1.25 7.5 1.25C4.73858 1.25 2.5 3.48858 2.5 6.25C2.5 9.63642 6.25 11.25 7.5 13.75Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>San Francisco, USA; Toronto, Canada</span>
+                      </div>
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
+                          <path d="M9.91699 6.37502H8.14616C7.55936 6.37502 7.08366 6.85072 7.08366 7.43752C7.08366 8.02432 7.55936 8.50002 8.14616 8.50002H8.85449C9.4413 8.50002 9.91699 8.97572 9.91699 9.56252C9.91699 10.1493 9.4413 10.625 8.85449 10.625H7.08366M8.50033 5.66669V6.37502M8.50033 10.625V11.3334M12.7503 8.50002H12.7574M4.25033 8.50002H4.25741M1.41699 5.80835L1.41699 11.1917C1.41699 11.9851 1.41699 12.3818 1.5714 12.6848C1.70722 12.9514 1.92394 13.1681 2.19051 13.3039C2.49355 13.4584 2.89025 13.4584 3.68366 13.4584L13.317 13.4584C14.1104 13.4584 14.5071 13.4584 14.8101 13.3039C15.0767 13.1681 15.2934 12.9514 15.4293 12.6848C15.5837 12.3818 15.5837 11.9851 15.5837 11.1917V5.80835C15.5837 5.01495 15.5837 4.61824 15.4293 4.3152C15.2934 4.04864 15.0767 3.83192 14.8101 3.6961C14.5071 3.54169 14.1104 3.54169 13.317 3.54169L3.68366 3.54169C2.89025 3.54169 2.49355 3.54169 2.19051 3.69609C1.92394 3.83191 1.70722 4.04864 1.5714 4.3152C1.41699 4.61824 1.41699 5.01495 1.41699 5.80835ZM13.1045 8.50002C13.1045 8.69562 12.9459 8.85419 12.7503 8.85419C12.5547 8.85419 12.3962 8.69562 12.3962 8.50002C12.3962 8.30442 12.5547 8.14585 12.7503 8.14585C12.9459 8.14585 13.1045 8.30442 13.1045 8.50002ZM4.60449 8.50002C4.60449 8.69562 4.44593 8.85419 4.25033 8.85419C4.05472 8.85419 3.89616 8.69562 3.89616 8.50002C3.89616 8.30442 4.05472 8.14585 4.25033 8.14585C4.44593 8.14585 4.60449 8.30442 4.60449 8.50002Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>$120,000 - $180,000</span>
+                      </div>
+                      <div class="job-detail-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="13" viewBox="0 0 15 13" fill="none" style="width: 14.25px; height: 12px; flex-shrink: 0; aspect-ratio: 14.25/12.00;">
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M0.0999756 3.52513C0.0999756 2.90355 0.603438 2.40009 1.22502 2.40009H13.225C13.8466 2.40009 14.3501 2.90355 14.3501 3.52513V11.025C14.3501 11.6465 13.8466 12.15 13.225 12.15H1.22502C0.603438 12.15 0.0999756 11.6465 0.0999756 11.025V3.52513ZM1.22502 3.14965C1.0176 3.14965 0.849543 3.31771 0.849543 3.52513V11.025C0.849543 11.2324 1.0176 11.4004 1.22502 11.4004H13.225C13.4324 11.4004 13.6005 11.2324 13.6005 11.025V3.52513C13.6005 3.31771 13.4324 3.14965 13.225 3.14965H1.22502Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M2.34998 11.7753V2.7749H3.09954V11.7753H2.34998Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M11.3505 11.7753V2.7749H12.1V11.7753H11.3505Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M4.97503 0.899575C4.35345 0.899575 3.84998 1.40374 3.84998 2.02462V2.77489C3.84998 2.98231 3.68193 3.14967 3.47521 3.14967C3.26779 3.14967 3.09973 2.98231 3.09973 2.77489V2.02462C3.09973 0.989579 3.9393 0.150024 4.97505 0.150024H9.47523C10.511 0.150024 11.3505 0.989597 11.3505 2.02462V2.77489C11.3505 2.98231 11.1825 3.14967 10.9751 3.14967C10.7683 3.14967 10.6003 2.98231 10.6003 2.77489V2.02462C10.6003 1.40374 10.0968 0.899575 9.47524 0.899575H4.97503Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                        </svg>
+                        <span>Remote</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="job-actions">
+                    <button class="bookmark-btn" type="button">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 21L12 16L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <button class="primary-cta" type="button">Apply</button>
+                  </div>
+                </div>
+                <div class="job-tags-row">
+                  <span class="skill-pill">Machine Learning</span>
+                  <span class="skill-pill">TensorFlow</span>
+                  <span class="skill-pill">Python</span>
+                  <span class="skill-pill skill-pill--more">+4 more</span>
+                </div>
+              </div>
+                  </div>
+
+                  <aside class="filters-panel">
+                    <div class="filters-header-row">
+                      <div class="filters-title-pill">Add Preferences</div>
+                      <div class="filters-link-pill">Clear all</div>
+                    </div>
+
+                    <div class="filters-chip-group">
+                      <div class="filters-label-pill">Work location preference</div>
+                      <div class="filters-chip-row">
+                        <span class="filter-chip filter-chip--active">Pune</span>
+                        <span class="filter-chip">Hyderabad</span>
+                        <span class="filter-chip">Mumbai</span>
+                      </div>
+                    </div>
+
+                    <div class="filters-chip-group">
+                      <div class="filters-label-pill">Salary</div>
+                      <div class="filters-salary-inputs">
+                        <div class="filters-salary-input">0</div>
+                        <span class="filters-salary-separator">to</span>
+                        <div class="filters-salary-input">100000</div>
+                      </div>
+                    </div>
+
+                    <div class="filters-chip-group">
+                      <div class="filters-label-pill">Job posted</div>
+                      <div class="filters-jobposted-select">
+                        <div class="filters-select-field">
+                          <span>Last 6 months</span>
+                          <span class="filters-select-arrow"></span>
+                        </div>
+                        <div class="filters-select-dropdown">
+                          <div class="filters-select-option">Last Week</div>
+                          <div class="filters-select-option">Last 15 days</div>
+                          <div class="filters-select-option">This month</div>
+                          <div class="filters-select-option">Last 3 months</div>
+                          <div class="filters-select-option">Last 6 months</div>
+                        </div>
+                      </div>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="laptop-base"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+

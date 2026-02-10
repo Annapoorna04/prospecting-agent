@@ -98,11 +98,16 @@
                     </div>
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Valid till</label>
+                    <label class="form-label">Valid till<span class="required">*</span></label>
                     <hb-calendar-input [control]="jobPostFormGroup.controls.expiryDate" view="date" [required]="true"
                       dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"
                       [placeholder]="'Select date'" [minDate]="minDate" [readonlyInput]="false"
+                      [ngClass]="{'error-border': validationErrors['expiryDate']}"
+                      (onChange)="clearFieldError('expiryDate')"
                       appendTo="body"></hb-calendar-input>
+                    <div *ngIf="validationErrors['expiryDate']" class="error-message">
+                      {{ fieldErrorMessages['expiryDate'] }}
+                    </div>
                   </div>
                   <div class="form-group">
                     <label class="form-label">Industry</label>
@@ -346,7 +351,7 @@
                         <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
                       </button>
                     </div>
-                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already selected</div>
+                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already added.</div>
                     <div *ngIf="hasSkillFieldError('required', 'skill', i)" class="error-message">
                       {{ getSkillFieldErrorMessage('required', 'skill', i) }}
                     </div>
@@ -396,7 +401,7 @@
                         <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
                       </button>
                     </div>
-                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already selected</div>
+                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already added.</div>
                     <div *ngIf="hasSkillFieldError('desired', 'skill', i)" class="error-message">
                       {{ getSkillFieldErrorMessage('desired', 'skill', i) }}
                     </div>
@@ -815,7 +820,9 @@
               <tr class="relevant-skills-table-row"
                 *ngFor="let skillRow of relevantSkillsForRoundArray.controls; let i = index" [formGroupName]="i">
                 <td class="table-cell">
-                  <hb-skill-dropdown [selectedOption]="skillRow.get('skillID')?.value" [placeholder]="'Select Skill'"
+                  <hb-skill-dropdown [selectedOption]="getRelevantSkillObject(skillRow.get('skillID')?.value, i)" 
+                    [skillName]="getRelevantSkillName(skillRow.get('skillID')?.value)"
+                    [placeholder]="'Select Skill'"
                     [allowAddNew]="true" [createdBy]="loginData?.email || ''" [error]="hasDuplicateRelevantSkill(i)"
                     (selectionChange)="onRelevantSkillChange($event, i)"
                     class="skill-dropdown-custom"></hb-skill-dropdown>
@@ -954,7 +961,12 @@
               <ng-container *ngFor="let data of interviewRoundFromArray.controls; let pointIndex = index">
                 <tr [formGroupName]="pointIndex">
                   <td style="padding: 10px;">
-                    {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async}}
+                    <ng-container *ngIf="interviewRoundFromArray.value[pointIndex].skillName; else skillNameFromPipe">
+                      {{interviewRoundFromArray.value[pointIndex].skillName}}
+                    </ng-container>
+                    <ng-template #skillNameFromPipe>
+                      {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async}}
+                    </ng-template>
                   </td>
                   <td style="padding: 10px;">
                     {{ applyMonthsToYearAndMonths(interviewRoundFromArray.value[pointIndex].candRelExperience) }}
@@ -1298,7 +1310,7 @@
         </div>
         <div>
           <button type="submit" class="btn btn-success"
-            [disabled]="checkskill(interviewRoundFromArray.value) || (jobPostInterviewFormGroup.get('interviewType')?.value === 1 && !validateBotInterviewSkills().isValid)">
+            [disabled]="isInterviewRoundSaveDisabled()">
             Save
           </button>
         </div>

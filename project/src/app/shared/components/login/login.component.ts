@@ -25,7 +25,8 @@ export class LoginComponent {
   publicKey: string = '';
   guid: string = '';
   isLoading = false;
-  isButtonLoading = false; // New property for button loading state
+  isButtonLoading = false;
+  isPublicKeyReady: boolean = false; 
   constructor(
     private router: Router,
     private userService: UserService,
@@ -92,14 +93,32 @@ export class LoginComponent {
 
   companyFeature: any
   fetchPublicKey() {
+    this.isPublicKeyReady = false;
     this.userService.getPublicKey().subscribe({
       next: (response) => {
-        this.publicKey = response.data.publicKey;
-        this.guid = response.data.keyGuid;
-
+        if (response?.data?.publicKey && response?.data?.keyGuid) {
+          this.publicKey = response.data.publicKey;
+          this.guid = response.data.keyGuid;
+          this.isPublicKeyReady = true;
+        } else {
+          console.error('Invalid public key response:', response);
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to initialize encryption. Please refresh the page.',
+            life: 5000
+          });
+        }
       },
       error: (error) => {
 
+        this.isPublicKeyReady = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to initialize encryption. Please refresh the page.',
+          life: 5000
+        });
       }
     })
   }
@@ -130,15 +149,69 @@ export class LoginComponent {
 
   login() {
     if (this.loginForm.valid) {
+      if (!this.isPublicKeyReady || !this.guid || !this.publicKey) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Please Wait',
+          detail: 'Encryption is still initializing. Please wait a moment and try again.',
+          life: 3000
+        });
+        if (!this.isPublicKeyReady) {
+          this.fetchPublicKey();
+        }
+        return;
+      }
+
       // Set button loading state immediately
       this.isButtonLoading = true;
       
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
+      if (!email || !password) {
+        this.isButtonLoading = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Login Failed',
+          detail: 'Email and password are required.',
+          life: 3000
+        });
+        return;
+      }
+
       const encryptedPassword = this.encryptPassword(password);
       const userType = this.userService.getUserType(this.pageType);
-      const fCMToken = sessionStorage.getItem('FCM_TOKEN')
-      const loginPayload: ILoginRequestPayload = { email, password: encryptedPassword, userType, fCMToken, keyGuid: this.guid };
+      
+      if (!userType) {
+        this.isButtonLoading = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Login Failed',
+          detail: 'Invalid user type. Please refresh the page.',
+          life: 3000
+        });
+        return;
+      }
+
+      const fCMToken = sessionStorage.getItem('FCM_TOKEN') || null;
+      
+      if (!this.guid || this.guid.trim() === '') {
+        this.isButtonLoading = false;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Login Failed',
+          detail: 'Encryption key is not ready. Please refresh the page.',
+          life: 3000
+        });
+        return;
+      }
+
+      const loginPayload: ILoginRequestPayload = { 
+        email, 
+        password: encryptedPassword, 
+        userType, 
+        fCMToken, 
+        keyGuid: this.guid 
+      };
       this.userService.loginPayload.next({ email, userType });
       this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({
@@ -252,7 +325,79 @@ export class LoginComponent {
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
 
               this.candidateService.initializeVariables();
-              this.router.navigate([`/jobseeker/candidate-dashboard`])
+              
+              // Check for save job from career page flow
+              const saveJobFromCareer = sessionStorage.getItem('saveJobFromCareer');
+              if (saveJobFromCareer) {
+                try {
+                  const saveJobData = JSON.parse(saveJobFromCareer);
+                  sessionStorage.removeItem('saveJobFromCareer');
+                  
+                  // Show loading spinner to prevent 404 flash
+                  this.loadingService.showLoading();
+                  
+                  // Save the job after login
+                  const userEmail = response.data?.user?.email || '';
+                  const payload = {
+                    userID: response.data?.user?.userID,
+                    jobPostID: saveJobData.jobPostID,
+                    createdBy: userEmail,
+                    createdDate: new Date().toISOString(),
+                    isActive: true
+                  };
+                  
+                  this.candidateService.saveJob(payload).subscribe({
+                    next: () => {
+                      setTimeout(() => {
+                        this.router.navigate(['/jobseeker/ai-job-matches'], {
+                          queryParams: { tab: 'saved' }
+                        }).then(() => {
+                          this.loadingService.hideLoading();
+                        }).catch(() => {
+                          this.loadingService.hideLoading();
+                        });
+                      }, 800);
+                    },
+                    error: (err) => {
+                      setTimeout(() => {
+                        this.router.navigate(['/jobseeker/ai-job-matches'], {
+                          queryParams: { tab: 'saved' }
+                        }).then(() => {
+                          this.loadingService.hideLoading();
+                        }).catch(() => {
+                          this.loadingService.hideLoading();
+                        });
+                      }, 800);
+                    }
+                  });
+                  return;
+                } catch (e) {
+                  this.loadingService.hideLoading();
+                }
+              }
+              
+              // Check for stored redirect URL
+              const redirectUrl = sessionStorage.getItem('redirectLink');
+              if (redirectUrl) {
+                // For deep links, enable post-login navigation flow handling
+                sessionStorage.setItem('postLoginNavigation', 'true');
+                this.loadingService.showLoading();
+                
+                setTimeout(() => {
+                  this.navigateToRedirectUrl(redirectUrl);
+                }, 2000);
+              } else {
+                this.loadingService.showLoading();
+                setTimeout(() => {
+                  this.router.navigate([`/jobseeker/candidate-dashboard`]).then(() => {
+                    setTimeout(() => {
+                      this.loadingService.hideLoading();
+                    }, 300);
+                  }).catch(() => {
+                    this.loadingService.hideLoading();
+                  });
+                }, 2000);
+              }
             }
             else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {
 
@@ -305,10 +450,28 @@ export class LoginComponent {
 
                   return;
                 }
+                
+                // Store login data with privileges
+                const loginData = {
+                  ...response.data,
+                  // Ensure privilege arrays are present (default to empty arrays if not provided)
+                  userPrevilegeForCache: response.data?.userPrevilegeForCache || [],
+                  userFeatureActivityDTOs: response.data?.userFeatureActivityDTOs || []
+                };
+                
                 localStorage.setItem(
                   'loginData',
-                  JSON.stringify(response.data)
+                  JSON.stringify(loginData)
                 );
+                
+                // Also store privileges separately for easy access
+                if (loginData.userPrevilegeForCache && loginData.userPrevilegeForCache.length > 0) {
+                  localStorage.setItem('superAdminPrivileges', JSON.stringify({
+                    cache: loginData.userPrevilegeForCache,
+                    details: loginData.userFeatureActivityDTOs
+                  }));
+                }
+                
                 this.store.dispatch(
                   setCurrentSessionAction({ session: 'superAdmin' })
                 )
@@ -422,5 +585,51 @@ export class LoginComponent {
 
   switchToSignup() {
     this.router.navigate(['signup', this.pageType]);
+  }
+
+  navigateToHome() {
+    this.router.navigate(['/home']);
+  }
+
+  private navigateToRedirectUrl(redirectUrl: string) {
+    if (!sessionStorage.getItem('postLoginNavigation')) {
+      return;
+    }
+
+    const urlParts = redirectUrl.split('/').filter(part => part);
+    if (urlParts.length >= 3 && urlParts[0] === 'jobseeker' && urlParts[1] === 'view-job-details') {
+      const jobId = urlParts[2];
+      this.router.navigate(['/jobseeker', 'view-job-details', jobId]).then(() => {
+        setTimeout(() => {
+          sessionStorage.removeItem('postLoginNavigation');
+          sessionStorage.removeItem('redirectLink');
+          this.loadingService.hideLoading();
+        }, 300);
+      }).catch(() => {
+        sessionStorage.removeItem('postLoginNavigation');
+        sessionStorage.removeItem('redirectLink');
+        this.router.navigate([`/jobseeker/candidate-dashboard`]).then(() => {
+          this.loadingService.hideLoading();
+        }).catch(() => {
+          this.loadingService.hideLoading();
+        });
+      });
+    } else {
+      this.router.navigateByUrl(redirectUrl).then(() => {
+        setTimeout(() => {
+          sessionStorage.removeItem('postLoginNavigation');
+          sessionStorage.removeItem('redirectLink');
+          this.loadingService.hideLoading();
+        }, 300);
+      }).catch(() => {
+        sessionStorage.removeItem('postLoginNavigation');
+        sessionStorage.removeItem('redirectLink');
+        this.router.navigate([`/jobseeker/candidate-dashboard`]).then(() => {
+          this.loadingService.hideLoading();
+        }).catch(() => {
+          this.loadingService.hideLoading();
+        });
+      });
+    }
   }
 }

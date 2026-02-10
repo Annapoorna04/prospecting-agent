@@ -1,39 +1,75 @@
-<div class="candidate-jobs-page">
+<div class="candidate-jobs-page" [class.company-career-page]="companyPage">
   <hb-spinner></hb-spinner>
   
-  <!-- Page Header with Tabs -->
-  <div class="page-header">
-    <div class="header-content">
-      <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="goBack()" />
-      <div class="header-title">
-        <h1>Job Search</h1>
-        <div class="tabs">
-          <button class="tab" [class.active]="activeTab === 'all'" (click)="switchTab('all')" type="button">All Jobs</button>
-          <button class="tab" [class.active]="activeTab === 'applied'" (click)="switchTab('applied')" type="button">Applied</button>
-          <button class="tab" [class.active]="activeTab === 'saved'" (click)="switchTab('saved')" type="button">Saved Jobs</button>
-        </div>
+  <!-- Top Navbar (Only for Company Career Page) -->
+  <nav class="career-navbar" *ngIf="companyPage">
+    <div class="navbar-container">
+      <div class="navbar-logo" (click)="goToHome()">
+        <img [src]="navbarLogoOrAvatarUrl" [alt]="companyBoardLogoUrl ? 'Company Logo' : 'Company'" class="logo-img">
       </div>
-      
-      <!-- Sort Options -->
-      <div class="sort-section">
-        <span class="sort-label">Sort by:</span>
-        <div class="sort-dropdown">
-          <select [(ngModel)]="selectedSortBy" (change)="onSortChange()" class="header-sort-select">
-            <option value="ascending-date">Ascending by date</option>
-            <option value="descending-date">Descending by date</option>
-            <option value="salary-high">Salary: High to Low</option>
-            <option value="salary-low">Salary: Low to High</option>
-            <option value="relevance">Relevance</option>
-          </select>
-        </div>
+      <button class="navbar-signup-btn" (click)="goToSignup()" type="button">
+        Sign up
+      </button>
+    </div>
+  </nav>
+  
+  <!-- Content Container with Padding (Only for Company Career Page) -->
+  <div class="career-content-wrapper" *ngIf="companyPage">
+    <!-- Banner Section (Only for Company Career Page) -->
+    <div class="banner-section">
+      <div class="banner-content">
+        <h1 class="banner-title">Get job Opportunities Faster and Fairer</h1>
+        <form class="search-bar-container" (ngSubmit)="onSearch(true)">
+          <svg class="search-icon search-icon-clickable" 
+               width="20" height="20" viewBox="0 0 20 20" fill="none"
+               (click)="onSearch(true)"
+               title="Search">
+            <path d="M9 17C13.4183 17 17 13.4183 17 9C17 4.58172 13.4183 1 9 1C4.58172 1 1 4.58172 1 9C1 13.4183 4.58172 17 9 17Z" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 19L14.65 14.65" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input 
+            type="text" 
+            class="search-bar" 
+            placeholder="Search for job role here"
+            [(ngModel)]="searchValue"
+            (input)="onSearchInput()"
+            name="searchInput"
+            autocomplete="off">
+        </form>
       </div>
     </div>
-  </div>
+  
+    <!-- Main Content Layout -->
+    <div class="main-content company-career-content" *ngIf="searchJobResponse">
+      <!-- Left Column: Job Listings -->
+      <div class="job-listings-column">
+        <!-- Jobs Header (Only for Company Career Page) -->
+        <div class="jobs-header">
+        <div class="jobs-header-content">
+          <h2 class="jobs-title">Job Search</h2>
+          <div class="sort-section">
+            <span class="sort-label">Sort by:</span>
+            <app-custom-dropdown
+              *ngIf="companyPage"
+              [options]="sortByOptions"
+              [selectedOption]="selectedSortBy"
+              [optionLabel]="'label'"
+              [optionValue]="'value'"
+              [customClass]="'sort-select'"
+              (selectionChange)="onSortChange($event)"
+              [showCheckmark]="false">
+            </app-custom-dropdown>
+            <select *ngIf="!companyPage" [(ngModel)]="selectedSortBy" (change)="onSortChange()" class="sort-select">
+              <option value="newest-first">Newest first</option>
+              <option value="oldest-first">Oldest first</option>
+              <option value="salary-high">Salary: High to Low</option>
+              <option value="salary-low">Salary: Low to High</option>
+              <option value="relevance">Relevance</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
-  <!-- Main Content Layout -->
-  <div class="main-content" *ngIf="searchJobResponse">
-    <!-- Left Column: Job Listings -->
-    <div class="job-listings-column">
       <!-- Loading State -->
       <div class="loading-state" *ngIf="loading">
         <div class="loading-spinner"></div>
@@ -45,26 +81,17 @@
         <!-- Job Card -->
         <div class="job-match-card" *ngFor="let job of searchJobResponse.data.searchJobDataList" (click)="viewJobDetails(job.jobPostID)">
           <div class="job-card-header">
-            <!-- Company Avatar -->
-            <div class="company-avatar">
-              <img [src]="getCompanyLogoUrl(job.companyName)" 
-                   [alt]="job.companyName + ' logo'" 
-                   [title]="job.companyName"
-                   (error)="onImageError($event, job)" />
-            </div>
-            
-            <!-- Job Info Section -->
-            <div class="job-info-section">
-              <div class="job-title-info">
-                <div class="job-title">{{ job.title }}</div>
-                <div class="job-posted-tag">{{ formatPostedDate(job.postedDate) }}</div>
-              </div>
-              <div class="company-info">
-                <div class="company-name">{{ job.companyName }}</div>
+            <div class="job-card-left">
+              <!-- Job Info Section (company logo and name removed per design) -->
+              <div class="job-info-section">
+                <div class="job-title-info">
+                  <div class="job-title">{{ job.title }}</div>
+                  <div class="job-posted-tag">{{ formatPostedDate(job.postedDate) }}</div>
+                </div>
               </div>
             </div>
             
-            <!-- Header Actions -->
+            <!-- Header Actions - Right Side -->
             <div class="header-actions" (click)="$event.stopPropagation()">
               <button class="bookmark-btn" 
                       [class.saved]="job.isSaved"
@@ -93,13 +120,13 @@
                 <path d="M7.5 7.8125C8.53553 7.8125 9.375 6.97303 9.375 5.9375C9.375 4.90197 8.53553 4.0625 7.5 4.0625C6.46447 4.0625 5.625 4.90197 5.625 5.9375C5.625 6.97303 6.46447 7.8125 7.5 7.8125Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M7.5 13.75C8.75 11.25 12.5 9.63642 12.5 6.25C12.5 3.48858 10.2614 1.25 7.5 1.25C4.73858 1.25 2.5 3.48858 2.5 6.25C2.5 9.63642 6.25 11.25 7.5 13.75Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <span>{{ (job.location && job.location.length > 0 ? job.location.join(', ') : 'Location not specified') }}</span>
+              <span>{{ formatJobLocation(job) }}</span>
             </div>
             <div class="job-detail-item">
               <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none" style="flex-shrink: 0;">
                 <path d="M9.91699 6.37502H8.14616C7.55936 6.37502 7.08366 6.85072 7.08366 7.43752C7.08366 8.02432 7.55936 8.50002 8.14616 8.50002H8.85449C9.4413 8.50002 9.91699 8.97572 9.91699 9.56252C9.91699 10.1493 9.4413 10.625 8.85449 10.625H7.08366M8.50033 5.66669V6.37502M8.50033 10.625V11.3334M12.7503 8.50002H12.7574M4.25033 8.50002H4.25741M1.41699 5.80835L1.41699 11.1917C1.41699 11.9851 1.41699 12.3818 1.5714 12.6848C1.70722 12.9514 1.92394 13.1681 2.19051 13.3039C2.49355 13.4584 2.89025 13.4584 3.68366 13.4584L13.317 13.4584C14.1104 13.4584 14.5071 13.4584 14.8101 13.3039C15.0767 13.1681 15.2934 12.9514 15.4293 12.6848C15.5837 12.3818 15.5837 11.9851 15.5837 11.1917V5.80835C15.5837 5.01495 15.5837 4.61824 15.4293 4.3152C15.2934 4.04864 15.0767 3.83192 14.8101 3.6961C14.5071 3.54169 14.1104 3.54169 13.317 3.54169L3.68366 3.54169C2.89025 3.54169 2.49355 3.54169 2.19051 3.69609C1.92394 3.83191 1.70722 4.04864 1.5714 4.3152C1.41699 4.61824 1.41699 5.01495 1.41699 5.80835ZM13.1045 8.50002C13.1045 8.69562 12.9459 8.85419 12.7503 8.85419C12.5547 8.85419 12.3962 8.69562 12.3962 8.50002C12.3962 8.30442 12.5547 8.14585 12.7503 8.14585C12.9459 8.14585 13.1045 8.30442 13.1045 8.50002ZM4.60449 8.50002C4.60449 8.69562 4.44593 8.85419 4.25033 8.85419C4.05472 8.85419 3.89616 8.69562 3.89616 8.50002C3.89616 8.30442 4.05472 8.14585 4.25033 8.14585C4.44593 8.14585 4.60449 8.30442 4.60449 8.50002Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <span>{{ formatSalary(job.compensation, job.payScalePeriod) }}</span>
+              <span>{{ formatSalary(job.compensation, job.payScalePeriod, job.minPay, job.maxPay, job.currency, job) }}</span>
             </div>
             <div class="job-detail-item">
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="13" viewBox="0 0 15 13" fill="none" style="width: 14.25px; height: 12px; flex-shrink: 0; aspect-ratio: 14.25/12.00;">
@@ -120,8 +147,8 @@
               <span class="skill-tag more-skills" *ngIf="hasMoreSkills(job)">+{{ getMoreSkillsCount(job) }} more</span>
             </div>
             
-            <!-- Match Score -->
-            <div class="match-score">
+            <!-- Match Score (Only show for logged-in users, hide on company career pages before login) -->
+            <div class="match-score" *ngIf="!companyPage && job.matchPercentage !== undefined && job.matchPercentage !== null">
               <div class="match-header">
                 <span class="match-percentage">{{ getMatchPercentage(job) }}%</span>
                 <span class="match-text">Match</span>
@@ -138,15 +165,19 @@
 
       <!-- Empty State -->
       <div class="empty-state" *ngIf="!loading && searchJobResponse?.data?.searchJobDataList?.length === 0">
-        <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
-          <circle cx="60" cy="60" r="50" fill="#f3f4f6"/>
-          <path d="M60 30C43.43 30 30 43.43 30 60c0 24 30 30 30 30s30-6 30-30c0-16.57-13.43-30-30-30zm0 40c-5.52 0-10-4.48-10-10s4.48-10 10-10 10 4.48 10 10-4.48 10-10 10z" fill="#9ca3af"/>
-        </svg>
-        <h3>No jobs found</h3>
-        <p>Try adjusting your preferences or expanding the search radius</p>
-        <button class="primary-btn" (click)="clearFilter()" type="button">
+        <div class="no-data-text">No Data Found.</div>
+        <button *ngIf="hasActiveFilters" class="clear-filters-link" (click)="clearFilter()" type="button">
           Clear Filters
         </button>
+      </div>
+
+      <!-- Pagination (Only for Company Career Page) -->
+      <div class="pagination-container" *ngIf="companyPage && !loading && searchJobResponse?.data?.searchJobDataList && searchJobResponse.data.searchJobDataList.length > 0 && totalPages > 1">
+        <app-custom-pagination 
+          [currentPage]="getCurrentPage()" 
+          [totalPages]="totalPages" 
+          (pageChange)="paginateList($event)">
+        </app-custom-pagination>
       </div>
     </div>
 
@@ -154,7 +185,7 @@
     <div class="filters-column">
       <div class="filters-panel">
         <div class="filters-header">
-          <h2>Filter</h2>
+          <h2>{{ companyPage ? 'Add Preferences' : 'Filter' }}</h2>
           <button class="clear-all-btn" (click)="clearFilter()" type="button">Clear all</button>
         </div>
 
@@ -186,7 +217,8 @@
         </div>
 
         <!-- Experience Slider -->
-        <div class="filter-section">
+        <!-- Commented out for career page -->
+        <div class="filter-section" *ngIf="!companyPage">
           <label class="filter-label">Experience</label>
           <div class="experience-slider-container">
             <div class="experience-range">
@@ -231,7 +263,8 @@
               [(ngModel)]="maxSalary"
               (input)="onSalaryChange()">
           </div>
-          <div class="salary-slider-container">
+          <!-- Hide slider for career page, show only manual inputs -->
+          <div class="salary-slider-container" *ngIf="!companyPage">
             <div class="dual-range-slider">
               <div class="slider-track">
                 <div class="slider-progress" 
@@ -263,7 +296,8 @@
         </div>
 
         <!-- Job Type -->
-        <div class="filter-section">
+        <!-- Commented out for career page -->
+        <div class="filter-section" *ngIf="!companyPage">
           <label class="filter-label">Job type</label>
           <div class="job-type-pills">
             <button 
@@ -281,7 +315,7 @@
         </div>
 
         <!-- Work Mode -->
-        <div class="filter-section">
+        <div class="filter-section" *ngIf="!companyPage">
           <label class="filter-label">Work Mode</label>
           <div class="work-mode-pills">
             <button 
@@ -297,7 +331,54 @@
             </button>
           </div>
         </div>
+
+        <!-- Job Posted (Only for Company Career Page) -->
+        <div class="filter-section" *ngIf="companyPage">
+          <label class="filter-label">Job posted</label>
+          <app-custom-dropdown
+            [options]="jobPostedTimeOptions"
+            [selectedOption]="selectedPostedTime"
+            [optionLabel]="'label'"
+            [optionValue]="'value'"
+            [customClass]="'posted-time-select'"
+            (selectionChange)="onJobPostedTimeChange($event)"
+            [showCheckmark]="false">
+          </app-custom-dropdown>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  
+  <!-- Page Header with Tabs (Only for Regular Candidate Jobs) -->
+  <div class="page-header" *ngIf="!companyPage">
+    <div class="header-content">
+      <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="goBack()" />
+      <div class="header-title">
+        <h1>Job Search</h1>
+        <div class="tabs">
+          <button class="tab" [class.active]="activeTab === 'all'" (click)="switchTab('all')" type="button">All Jobs</button>
+          <button class="tab" [class.active]="activeTab === 'applied'" (click)="switchTab('applied')" type="button">Applied</button>
+          <button class="tab" [class.active]="activeTab === 'saved'" (click)="switchTab('saved')" type="button">Saved Jobs</button>
+        </div>
+      </div>
+      
+      <!-- Sort Options -->
+      <div class="sort-section">
+        <span class="sort-label">Sort by:</span>
+        <div class="sort-dropdown">
+          <select [(ngModel)]="selectedSortBy" (change)="onSortChange()" class="header-sort-select">
+            <option value="ascending-date">Ascending by date</option>
+            <option value="descending-date">Descending by date</option>
+            <option value="salary-high">Salary: High to Low</option>
+            <option value="salary-low">Salary: Low to High</option>
+            <option value="relevance">Relevance</option>
+          </select>
+        </div>
       </div>
     </div>
   </div>
 </div>
+
+<p-toast position="top-right"></p-toast>
+<hb-email-footer></hb-email-footer>

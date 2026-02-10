@@ -1,4 +1,4 @@
-<hb-header-navbar feature="company"></hb-header-navbar>
+<hb-header-navbar *ngIf="userType.toLowerCase() !== 'candidate'" feature="company"></hb-header-navbar>
 <hb-spinner></hb-spinner>
 <ng-container *ngIf="!showConfirmPopup">
    <ng-container *ngIf="userType.toLowerCase() === 'interviewer' || userType.toLowerCase() === 'client'">
@@ -147,15 +147,16 @@
                         (input)="onBackgroundExperienceChange($event); autoResize($event)">
                       </textarea>
 
-                     <!-- Character count display -->
-                     <div class="character-count" [style.color]="getCharCountColor('backgroundExperience')"
-                        style="font-size: 12px; font-weight: 400;" *ngIf="mode === 'edit'">
-                        {{getCharCountDisplay('backgroundExperience')}}
+                     <div class="textarea-footer" *ngIf="mode === 'edit'">
+                        <div class="character-count" [style.color]="getCharCountColor('backgroundExperience')">
+                           {{getCharCountDisplay('backgroundExperience')}}
+                        </div>
+                        <button *ngIf="!hideAIButton" type="button" class="ai-write-btn"
+                           (click)="writeWithAI()" [disabled]="isAILoading">
+                           <img src="assets/images-v2/writewithai.svg" alt="Write with AI" class="ai-btn-icon">
+                           <span *ngIf="isAILoading" class="ai-loading-text">Generating...</span>
+                        </button>
                      </div>
-
-                     <!-- <button type="button" class="ai-write-btn" *ngIf="mode === 'edit'" (click)="writeWithAI()">
-                         <img src="assets/images-v2/writewithai.svg" alt="Write with AI" class="ai-btn-icon">
-                      </button> -->
                   </div>
                </div>
 
@@ -352,7 +353,7 @@
                   <button type="button" class="submit-btn" [disabled]="feedForm.invalid" (click)="feedFormSubmit()">
                      Submit Feedback
                   </button>
-                  <button *ngIf="!hideCandelButton" type="button" class="cancel-btn" (click)="back()">
+                  <button *ngIf="!hideCandelButton" type="button" class="cancel-btn" (click)="handleBack()">
                      Cancel
                   </button>
                </div>

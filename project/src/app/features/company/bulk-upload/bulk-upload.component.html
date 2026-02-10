@@ -3,7 +3,8 @@
     <div class="bulk-upload-container-fluid">
         <h2>Bulk upload</h2>
         <p class="subtitle">
-            Easily upload and manage multiple job openings, jobseekers, and company users in bulk. Collaborate with your team, and streamline your entire
+            Easily upload and manage multiple job openings, jobseekers, and company users in bulk. Collaborate with your
+            team, and streamline your entire
             hiring process in one place
         </p>
 
@@ -16,12 +17,14 @@
             <div class="step-box step-box-flex">
                 <div class="step-box-left">
                     <h3>Select Bulk Upload Type</h3>
-                    <p>Choose what you'd like to upload: post multiple jobs in bulk, add company user details, or upload jobseekers
+                    <p>Choose what you'd like to upload: post multiple jobs in bulk, add company user details, or upload
+                        jobseekers
                         easily</p>
                 </div>
                 <div class="step-box-right">
-                    <app-custom-dropdown class="w-100" [(ngModel)]="selectedOption" [options]="uploadTypes"
-                        [placeholder]="'Select'" [optionLabel]="'label'" [optionValue]="'value'" [searchable]="false">
+                    <app-custom-dropdown class="w-100 bulk-upload-type-dropdown" [(ngModel)]="selectedOption"
+                        [options]="uploadTypes" [placeholder]="'Select'" [optionLabel]="'label'" [optionValue]="'value'"
+                        [searchable]="false">
                     </app-custom-dropdown>
                 </div>
             </div>
@@ -36,7 +39,8 @@
             <div class="step-box step-box-flex">
                 <div class="step-box-left">
                     <h3>Download CSV File</h3>
-                    <p>Please download the appropriate template file and enter your data in the specified columns provided in the sheet.</p>
+                    <p>Please download the appropriate template file and enter your data in the specified columns
+                        provided in the sheet.</p>
                 </div>
                 <div class="step-box-right">
                     <button class="download-btn" [class.disabled]="!selectedOption" [disabled]="!selectedOption"
@@ -106,14 +110,15 @@
                     <div class="filter-item">
                         <app-custom-dropdown [(ngModel)]="statustype" [options]="statustypes" [placeholder]="'Status'"
                             [optionLabel]="'label'" [optionValue]="'value'" [searchable]="false"
-                            (selectionChange)="onStatusChange($event)">
+                            (selectionChange)="onStatusChange($event)" class="bulk-upload-status-dropdown">
                         </app-custom-dropdown>
                     </div>
 
                     <div class="filter-item">
                         <app-custom-dropdown [(ngModel)]="selectedSourceType" [options]="sourcetype"
                             [placeholder]="'Upload type'" [optionLabel]="'label'" [optionValue]="'value'"
-                            [searchable]="false" (selectionChange)="onUploadTypeFilterChange($event)">
+                            [searchable]="false" (selectionChange)="onUploadTypeFilterChange($event)"
+                            class="bulk-upload-type-filter-dropdown">
                         </app-custom-dropdown>
                     </div>
 
@@ -219,24 +224,24 @@
                     <ng-template pTemplate="body" let-item let-i="rowIndex">
                         <tr>
                             <td>
-                                <input type="text" [formControl]="getFirstNameControl(i)" 
-                                       class="form-control" placeholder="First Name">
+                                <input type="text" [formControl]="getFirstNameControl(i)" class="form-control"
+                                    placeholder="First Name">
                             </td>
                             <td>
-                                <input type="text" [formControl]="getLastNameControl(i)" 
-                                       class="form-control" placeholder="Last Name">
+                                <input type="text" [formControl]="getLastNameControl(i)" class="form-control"
+                                    placeholder="Last Name">
                             </td>
                             <td>
-                                <input type="email" [formControl]="getEmailControl(i)" 
-                                       class="form-control" placeholder="Email">
+                                <input type="email" [formControl]="getEmailControl(i)" class="form-control"
+                                    placeholder="Email">
                             </td>
                             <td>
-                                <input type="text" [formControl]="getUserTypeControl(i)" 
-                                       class="form-control" placeholder="User Type">
+                                <input type="text" [formControl]="getUserTypeControl(i)" class="form-control"
+                                    placeholder="User Type">
                             </td>
                             <td>
-                                <input type="text" [formControl]="getCompanyRoleIDsControl(i)" 
-                                       class="form-control" placeholder="Role">
+                                <input type="text" [formControl]="getCompanyRoleIDsControl(i)" class="form-control"
+                                    placeholder="Role">
                             </td>
                             <td>
                                 <span class="error-message">{{ item.remarks }}</span>
@@ -255,7 +260,7 @@
             <div class="action-buttons">
                 <button class="btn btn-primary mx-2" type="submit" (click)="reUploadData()"
                     [disabled]="userListArray.length === 0">Re-upload</button>
-                <button type="button"="btn btn-danger" (click)="closeBulkErrorReport()">Close</button>
+                <button type="button" class="btn btn-danger" (click)="closeBulkErrorReport()">Close</button>
             </div>
         </div>
     </ng-template>

@@ -4,6 +4,11 @@
   min-height: 100vh;
 }
 
+.logo-upload-hint {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+}
+
 .btn-upload {
   display: flex;
   width: 200px;
@@ -58,6 +63,11 @@
   margin: 1rem 0;
   display: block;
   font-size: 14px;
+}
+
+.company-benefit-section small.text-danger {
+  display: block;
+  margin-top: 4px;
 }
 
 .btn-outline-success {
@@ -218,15 +228,18 @@
 
 .benefit-row {
   display: flex;
+  align-items: flex-start;
   gap: 16px;
   margin: 8px 0;
 
   >div:first-child {
     flex: 1;
+    min-width: 0;
   }
 
   >div:last-child {
     flex: 2;
+    min-width: 0;
   }
 }
 
@@ -452,7 +465,7 @@
 .add-more-btn:focus {
   background: #22BD52;
   color: #FFF;
-  
+
   .chevron-down-icon {
     filter: brightness(0) invert(1);
   }

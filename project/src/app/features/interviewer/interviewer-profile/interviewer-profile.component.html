@@ -59,6 +59,8 @@
                                                 </button>
                                             </div>
 
+                                           
+
                                             <div class="profile-info">
                                                 <div class="info-item">
                                                     <span class="material-symbols-outlined info-icon">mail</span>
@@ -88,7 +90,28 @@
                                                         years</span>
                                                 </div>
                                             </div>
+                                            <div class="verification-status">
+                                                <div class="verified-badge" *ngIf="user?.isIDVerified">
+                                                    <img src="/assets/images-v2/Verified_Check.svg" alt="Verified" class="verified-icon" />
+                                                    <span class="verified-text">Verified account</span>
+                                                </div>
+                                                <button class="verify-button" *ngIf="!user?.isIDVerified" (click)="verifyProfile()">
+                                                    Verify your account
+                                                </button>
+                                            </div>
                                         </div>
+                                    </div>
+
+                                    <!-- Ebot Screening Status -->
+                                    <div class="profile-completion-warning" *ngIf="ebotScreeningStatus" 
+                                         [ngClass]="{
+                                           'ebot-status-completed': ebotScreeningStatus === 'completed',
+                                           'ebot-status-scheduled': ebotScreeningStatus === 'scheduled',
+                                           'ebot-status-pending': ebotScreeningStatus === 'pending',
+                                           'ebot-status-failed': ebotScreeningStatus === 'failed'
+                                         }">
+                                        <img src="assets/images-v2/info-icon.svg" alt="Info" class="warning-icon" />
+                                        <span class="warning-text">{{ ebotScreeningMessage }}</span>
                                     </div>
 
                                     <!-- Profile Completion Warning -->
@@ -1108,10 +1131,10 @@
 
 <!-- ID Verification Confirmation Dialog -->
 <p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 400px)'}">
-    <ng-template pTemplate="message">
+    <ng-template pTemplate="message" let-message>
         <div class="confirmation-content">
             <h2>Confirmation</h2>
-            <p>Are you sure you want to delete this certificate?</p>
+            <p>{{ message.message }}</p>
         </div>
     </ng-template>
     <ng-template pTemplate="footer">

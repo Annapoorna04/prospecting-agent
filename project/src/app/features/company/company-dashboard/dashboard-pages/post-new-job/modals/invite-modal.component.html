@@ -39,8 +39,8 @@
       </div>
     </div>
 
-    <!-- Row 2: Email + Role (when company). For other types, Email spans full width -->
-    <ng-container *ngIf="type==='company'; else nonCompanyEmail">
+    <!-- Row 2: Email + Role (when company or superadmin). For other types, Email spans full width -->
+    <ng-container *ngIf="type==='company' || type==='superadmin'; else nonCompanyRow">
       <div class="form-row">
         <div class="field">
           <label>Email<span class="req">*</span></label>
@@ -57,7 +57,7 @@
             {{ getFieldError('email') }}
           </small>
         </div>
-        <div class="field">
+        <div class="field" *ngIf="type==='company'">
           <label>User Role<span class="req">*</span></label>
           <app-custom-dropdown 
             [options]="roles" 
@@ -73,9 +73,11 @@
             {{ getFieldError('roleId') }}
           </small>
         </div>
+        <!-- For superadmin, User Role will be handled in parent component via content projection -->
+        <ng-content *ngIf="type==='superadmin'"></ng-content>
       </div>
     </ng-container>
-    <ng-template #nonCompanyEmail>
+    <ng-template #nonCompanyRow>
       <div class="form-row">
         <div class="field full-width">
           <label>Email<span class="req">*</span></label>

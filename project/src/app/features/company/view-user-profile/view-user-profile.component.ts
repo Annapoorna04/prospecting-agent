@@ -19,6 +19,7 @@ import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 import { TimezoneService } from '../../../shared/services/timezone.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { DateTime } from 'luxon';
 @Component({
   selector: 'hb-view-user-profile',
   templateUrl: './view-user-profile.component.html',
@@ -239,7 +240,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   ngOnInit() {
     this.loginData = this.userService.getLoginData();
     if (this.loginData?.userID) {
-      this.fetchUserData();
+      this.fetchUserData(undefined, true);
     }
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
@@ -1156,13 +1157,21 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.filterForm.get('pageOffSet')?.setValue(i)
     this.fetchAllInterviews()
   }
+  private getFilterValue(val: any, valueKey: string): any {
+    if (val == null || val === '') return null;
+    return typeof val === 'object' && val !== null && valueKey in val ? val[ valueKey ] : val;
+  }
   fetchAllInterviews() {
     this.loadingService.showLoading()
     let formObject = { ...this.filterForm.value }
-    formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null ? [] : [ this.filterForm.value.interviewType ]
-    formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null ? [] : [ this.filterForm.value.interviewRound ]
-    let interviewStatusValue = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [ this.filterForm.value.interviewStatus ]
-    formObject.interviewStatus = interviewStatusValue
+    const interviewTypeVal = this.getFilterValue(this.filterForm.value.interviewType, 'interviewTypeID');
+    const interviewRoundVal = this.getFilterValue(this.filterForm.value.interviewRound, 'value');
+    const interviewStatusVal = this.getFilterValue(this.filterForm.value.interviewStatus, 'value');
+    const sortByVal = this.getFilterValue(this.filterForm.value.sortBy, 'value');
+    formObject.interviewType = interviewTypeVal == null ? [] : [ interviewTypeVal ]
+    formObject.interviewRound = interviewRoundVal == null ? [] : [ interviewRoundVal ]
+    formObject.interviewStatus = interviewStatusVal == null ? [] : [ interviewStatusVal ]
+    formObject.sortBy = sortByVal !== undefined && sortByVal !== null ? sortByVal : false
     formObject.userID = this.loginData.userID
     this.jobPostService.getInterviews(formObject).subscribe({
       next: (data: any) => {
@@ -2133,6 +2142,40 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
   getFormattedTimezone(timezoneOffset: string | undefined | null): string {
     return this.timezoneService.formatTimezoneForDisplay(timezoneOffset);
+  }
+  convertUTCToUserTimezone(utcTime: string | null | undefined): string {
+    if (!utcTime) {
+      return 'N/A';
+    }
+    if (!this.fetchedData?.timezone) {
+      return utcTime;
+    }
+    try {
+      const timezoneOffset = this.fetchedData.timezone;
+      const offsetMatch = timezoneOffset.match(/^([+-])(\d{1,2}):(\d{2})\s*GMT$/);
+      if (!offsetMatch) {
+        return utcTime;
+      }
+      const sign = offsetMatch[1];
+      const hours = offsetMatch[2];
+      const minutes = offsetMatch[3];
+      const offsetString = `${sign}${hours.padStart(2, '0')}:${minutes}`;
+      const timeFormats = ['h:mm a', 'h:mm AM', 'h:mm PM', 'h:mm', 'h a', 'h AM', 'h PM', 'h'];
+      let parsedTime: DateTime | null = null;
+      for (const format of timeFormats) {
+        parsedTime = DateTime.fromFormat(utcTime.trim(), format, { zone: 'UTC' });
+        if (parsedTime.isValid) {
+          break;
+        }
+      }
+      if (!parsedTime || !parsedTime.isValid) {
+        return utcTime;
+      }
+      const convertedTime = parsedTime.setZone(offsetString);
+      return convertedTime.toFormat('h:mm a');
+    } catch (error) {
+      return utcTime;
+    }
   }
   goToPage(page: number): void {
     this.currentPage = page;

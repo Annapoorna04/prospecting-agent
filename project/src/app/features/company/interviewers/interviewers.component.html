@@ -1,40 +1,29 @@
 <div class="page-container">
-    <!-- SIDEBAR SECTION -->
-    <!-- <hb-sidebar></hb-sidebar> -->
-    <!-- END OF SIDE BAR SECTION -->
-
-    <!-- PAGE CONTENT SECTION -->
     <div class="page-content color-bg" style="overflow: unset;">
         <hb-header-navbar feature="company"></hb-header-navbar>
-
-        <!-- <button (click)="redirectTo({id:6})">test</button> -->
-
         <div style="height: 100%;">
-            <!-- <div style="padding: 10px" class="d-flex flex-row justify-content-between">
-                <div class="d-flex justify-content-end w-100">
-                    <div class="home-breadcrum d-flex justify-content-end w-100" style="padding: 0px  !important;">
-                        <a routerLink="/"><i class="pi pi-home"></i> DASHBOARD</a>
-                    </div>
-                </div>
-            </div> -->
             <div class="row m-0" [formGroup]="filterForm" style="padding: 1.25rem;">
                 <div class="col-lg-9" style="padding: 0px !important">
                     <div style="gap: 20px;">
-                        <div class="d-flex flex-row align-items-center gap-4 flex-wrap" style=" justify-content: space-between;">
+                        <div class="d-flex flex-row align-items-center gap-4 flex-wrap"
+                            style=" justify-content: space-between;">
                             <div class="d-flex align-items-center gap-2">
                                 <div class="p-input-icon-right w-100">
                                     <i class="pi pi-search" style="cursor:pointer"></i>
-                                    <input pInputText type="text" formControlName="searchParameter" placeholder="Search by name"
+                                    <input pInputText type="text" formControlName="searchParameter"
+                                        placeholder="Search by name"
                                         style="padding-right: 40px; border-radius: 50px !important;" />
                                 </div>
                             </div>
-                            <div class="d-flex flex-row align-items-center gap-4 flex-wrap" style="gap: 1px !important;">
+                            <div class="d-flex flex-row align-items-center gap-4 flex-wrap"
+                                style="gap: 1px !important;">
                                 <div class="sort-container">
-                                    <label class="sort-label">Sort by:</label>
+                                    <label class="sort-label sort-by-label">Sort by:</label>
                                     <div class="figma-sort-dropdown" style="min-width: 175px;">
                                         <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl"
-                                            [placeholder]="'Select'" [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'"
-                                            [optionValue]="'value'" (selectionChange)="onSortByChange($event)">
+                                            [placeholder]="'Select'" [searchable]="false" [showCheckmark]="true"
+                                            [optionLabel]="'name'" [optionValue]="'value'"
+                                            (selectionChange)="onSortByChange($event)" class="sort-by-dropdown">
                                         </app-custom-dropdown>
                                     </div>
                                 </div>
@@ -46,7 +35,8 @@
                             <div style="font-size: 16px; color: #666;">Loading data...</div>
                         </div>
 
-                        <div *ngIf="!isLoading && candidateList?.length == 0" style="text-align: center;margin-top: 20px;">
+                        <div *ngIf="!isLoading && candidateList?.length == 0"
+                            style="text-align: center;margin-top: 20px;">
                             No Data Found.
                         </div>
 
@@ -54,99 +44,124 @@
                             style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
 
                             <div *ngFor="let appliedListData of candidateList"
-                                class="tile1 tab-tile d-flex flex-row w-full gap-3 align-items-start">
+                                class="tile1 tab-tile d-flex flex-column w-full">
 
-                                <div class="d-flex flex-row gap-3 w-100">
-
-                                    <div class="d-flex flex-column align-items-start" style="width: 50px; flex-shrink: 0;">
+                                <div class="d-flex flex-row align-items-center justify-content-between flex-wrap gap-2">
+                                    <div class="d-flex flex-row align-items-center gap-2 flex-wrap">
                                         <div class="profile-picture">
-                                            <div class="initials-circle" [style.background]="getInitialsColor(appliedListData)">
-                                                {{ getInitials(appliedListData?.name) }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex flex-column gap-2 w-100">
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
-                                            <div class="d-flex flex-row align-items-center gap-2 flex-wrap">
-                                                <div style="font-size: 14px; font-weight: 500;">
-                                                    <span style="cursor: pointer;" (click)="redirectTo(appliedListData)">
-                                                        {{ appliedListData?.name | customtitlecase }}
-                                                    </span>
-                                                </div>
-
-                                                <div *ngIf="appliedListData?.type === 'external' && appliedListData?.hourlyRate !== null && appliedListData?.hourlyRate !== undefined"
-                                                    class="hourly-rate-pill">
-                                                    <img src="assets/images-v2/Dollarimage.svg" alt="dollar" class="dollar-icon">
-                                                    <span class="hourly-rate-text">${{ appliedListData.hourlyRate }}/hr</span>
-                                                </div>
-
-                                                <div *ngIf="shouldShowRating(appliedListData) && appliedListData?.rating && appliedListData?.totalRatingCount > 0"
-                                                    class="rating-pill">
-                                                    <img src="assets/images-v2/Interviewer_star.svg" alt="star" class="star-icon">
-                                                    <span class="rating-text">{{ appliedListData.rating | number:'1.1-1' }}</span>
-                                                </div>
-                                            </div>
-
-                                            <div class="d-flex align-items-center gap-2">
-                                                <button *ngIf="shouldShowFeedbackButton(appliedListData)" 
-                                                    (click)="openFeedbackModal(appliedListData)" 
-                                                    class="give-feedback-btn">
-                                                    Give Feedback
-                                                </button>
-                                                <button (click)="redirectTo(appliedListData)"
-                                                class="give-feedback-btn">
-                                                    View profile
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        <div class="d-flex flex-row align-items-center gap-0"
-                                            style="font-size: 12px; color: #797979; margin-top: -18px;">
-                                            <span style="color: #797979;">{{ appliedListData?.email }}</span>
-                                            <span style="font-size: 18px; line-height: 0;margin: 0px 2px; color: #797979;">•</span>
-                                            <span style="color: #797979;">{{ appliedListData?.type == 'external' ? 'Freelancer' : appliedListData?.type | customtitlecase }}</span>
-                                        </div>
-
-                                        <div class="d-flex flex-row justify-content-between align-items-center mt-2 flex-wrap">
-                                            <div>
-                                                <div style="font-size: 11px; color: #797979; margin-left: -64px;">Experience</div>
-                                                <div style="font-size: 12px; margin-left: -64px;">{{ appliedListData?.experience }} Yrs</div>
-                                            </div>
-                                            <div>
-                                                <div style="font-size: 11px; color: #797979; margin-right: 100px;">Current Designation</div>
-                                                <div style="font-size: 12px;">{{ appliedListData?.designation ? (appliedListData?.designation | customtitlecase) : 'N/A' }}</div>
-                                            </div>
-                                            <div>
-                                                <div style="font-size: 11px; color: #797979; margin-right: 100px;">Total Interviews taken</div>
-                                                <div style="font-size: 12px;">{{ appliedListData?.interviewTakenCount ?? 0 }}</div>
-                                            </div>
-                                            <div>
-                                                <div style="font-size: 11px; color: #797979; margin-right: 100px;">Current Location</div>
-                                                <div style="font-size: 12px;">{{ appliedListData?.location ? (appliedListData?.location | customtitlecase) : 'N/A' }}</div>
-                                            </div>
-                                        </div>
-
-                                        <div *ngIf="appliedListData?.skills && appliedListData?.skills?.length > 0" 
-                                            class="skills-container d-flex flex-wrap gap-2">
-                                            <ng-container *ngFor="let skill of appliedListData?.skills?.slice(0, 8)">
-                                                <span class="skill-tag" *ngIf="skill?.skillName">{{ skill.skillName }}</span>
+                                            <ng-container
+                                                *ngIf="!appliedListData.imageError && appliedListData?.profilePhotoUrl; else initialsAvatar">
+                                                <img [src]="appliedListData?.profilePhotoUrl" alt="profile"
+                                                    class="profile-image"
+                                                    (error)="onImageError(appliedListData)" />
                                             </ng-container>
-                                            <span *ngIf="appliedListData?.skills?.length > 8" class="skill-tag more-skills">
-                                                {{ appliedListData?.skills?.length - 8 }} more..
+                                            <ng-template #initialsAvatar>
+                                                <div class="initials-circle"
+                                                    [style.background]="getInitialsColor(appliedListData)">
+                                                    {{ getInitials(appliedListData?.name) }}
+                                                </div>
+                                            </ng-template>
+                                        </div>
+
+                                        <div style="font-size: 14px; font-weight: 500;">
+                                            <span style="cursor: pointer;" (click)="redirectTo(appliedListData)">
+                                                {{ appliedListData?.name | customtitlecase }}
                                             </span>
                                         </div>
+
+                                        <div *ngIf="appliedListData?.type === 'external' && appliedListData?.hourlyRate !== null && appliedListData?.hourlyRate !== undefined"
+                                            class="hourly-rate-pill">
+                                            <img src="assets/images-v2/Dollarimage.svg" alt="dollar"
+                                                class="dollar-icon">
+                                            <span class="hourly-rate-text">${{ appliedListData.hourlyRate }}/hr</span>
+                                        </div>
+
+                                        <div *ngIf="shouldShowRating(appliedListData) && appliedListData?.rating && appliedListData?.totalRatingCount > 0"
+                                            class="rating-pill">
+                                            <img src="assets/images-v2/Interviewer_star.svg" alt="star"
+                                                class="star-icon">
+                                            <span class="rating-text">{{ appliedListData.rating | number:'1.1-1'
+                                                }}</span>
+                                        </div>
+
+                                        <div class="d-flex flex-row align-items-center gap-0 interviewer-meta-row">
+                                            <span class="interviewer-meta-text">{{ appliedListData?.email }}</span>
+                                            <span class="interviewer-meta-separator">•</span>
+                                            <span class="interviewer-meta-text">{{ appliedListData?.type == 'external' ?
+                                                'Freelancer' : appliedListData?.type | customtitlecase }}</span>
+                                        </div>
                                     </div>
+
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button *ngIf="shouldShowFeedbackButton(appliedListData)"
+                                            (click)="openFeedbackModal(appliedListData)" class="give-feedback-btn">
+                                            Give Feedback
+                                        </button>
+                                        <button (click)="redirectTo(appliedListData)" class="give-feedback-btn">
+                                            View profile
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Row 2: Experience to Current Location -->
+                                <div
+                                    class="interviewer-row-2 d-flex flex-row justify-content-between align-items-center flex-wrap interviewer-details-row">
+                                    <div class="interviewer-detail-item">
+                                        <div class="interviewer-detail-label">Experience</div>
+                                        <div class="interviewer-detail-value">{{ appliedListData?.experience }} Yrs
+                                        </div>
+                                    </div>
+                                    <div class="interviewer-detail-item">
+                                        <div class="interviewer-detail-label">Current Designation</div>
+                                        <div class="interviewer-detail-value">{{ appliedListData?.designation ?
+                                            (appliedListData?.designation | customtitlecase) : 'N/A' }}</div>
+                                    </div>
+                                    <div class="interviewer-detail-item">
+                                        <div class="interviewer-detail-label">Total Interviews</div>
+                                        <div class="interviewer-detail-value">{{ appliedListData?.interviewTakenCount ??
+                                            0 }}</div>
+                                    </div>
+                                    <div class="interviewer-detail-item">
+                                        <div class="interviewer-detail-label">Registered On</div>
+                                        <div class="interviewer-detail-value">{{ appliedListData?.createdDate ?
+                                            (appliedListData?.createdDate | date:'mediumDate') : 'N/A' }}</div>
+                                    </div>
+                                    <div class="interviewer-detail-item">
+                                        <div class="interviewer-detail-label">Current Location</div>
+                                        <div class="interviewer-detail-value">
+                                            <ng-container *ngIf="appliedListData?.cityID || appliedListData?.stateID">
+                                                <ng-container *ngIf="appliedListData?.cityID">
+                                                    {{ appliedListData.cityID | idToNamePipe : 'cityID' | async }}{{
+                                                    appliedListData?.stateID ? ', ' : '' }}
+                                                </ng-container>
+                                                <ng-container *ngIf="appliedListData?.stateID">
+                                                    {{ appliedListData.stateID | idToNamePipe : 'stateID' | async }}
+                                                </ng-container>
+                                            </ng-container>
+                                            <ng-container *ngIf="!appliedListData?.cityID && !appliedListData?.stateID">
+                                                N/A
+                                            </ng-container>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Row 3: Skills -->
+                                <div *ngIf="appliedListData?.skills && appliedListData?.skills?.length > 0"
+                                    class="interviewer-row-3 d-flex flex-wrap gap-2">
+                                    <ng-container *ngFor="let skill of appliedListData?.skills?.slice(0, 8)">
+                                        <span class="skill-tag" *ngIf="skill?.skillName">{{ skill.skillName }}</span>
+                                    </ng-container>
+                                    <span *ngIf="appliedListData?.skills?.length > 8" class="skill-tag more-skills">
+                                        {{ appliedListData?.skills?.length - 8 }} more..
+                                    </span>
                                 </div>
                             </div>
                         </div>
 
                         <ng-container *ngIf="paginationArray.length > 0">
                             <div class="d-flex justify-content-center mb-2">
-                                <app-custom-pagination 
-                                    [currentPage]="filterForm.value.pageOffSet || 1"
-                                    [totalPages]="paginationArray.length" 
-                                    (pageChange)="paginateList($event)" 
+                                <app-custom-pagination [currentPage]="filterForm.value.pageOffSet || 1"
+                                    [totalPages]="paginationArray.length" (pageChange)="paginateList($event)"
                                     style="width: 100%;">
                                 </app-custom-pagination>
                             </div>
@@ -167,13 +182,16 @@
                             </div>
 
                             <div class="experience">
-                                <div class="mt-5 mb-3 bold d-flex justify-content-between flex-wrap" style="margin-top: 1rem !important;">
+                                <div class="mt-5 mb-3 bold d-flex justify-content-between flex-wrap"
+                                    style="margin-top: 1rem !important;">
                                     <span style="font-size: 12px; font-weight: 500; color: #444;">Experience</span>
-                                    <span style="font-size: 12px; font-weight: 400; color: #444;">{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 30}}
+                                    <span style="font-size: 12px; font-weight: 400; color: #444;">{{displayMinExperience
+                                        || 0}} Yrs - {{displayMaxExperience || 30}}
                                         Yrs</span>
                                 </div>
-                                <p-slider (onChange)="configureExperienceRange()" (onSlideEnd)="configureExperienceRange()" [(ngModel)]="experienceRange"
-                                    [ngModelOptions]="{standalone: true}" [range]="true"></p-slider>
+                                <p-slider (onChange)="updateExperienceDisplay()" (onSlideEnd)="onExperienceSlideEnd()"
+                                    [(ngModel)]="experienceRange" [ngModelOptions]="{standalone: true}"
+                                    [range]="true"></p-slider>
                             </div>
 
                             <div class="interview-status-container" style="margin-top: 10px;">
@@ -192,7 +210,8 @@
                                             <ng-container *ngIf="data.display">
                                                 <div class="status-option" [class.active]="getCheckedType(data.value)"
                                                     (click)="toggleType(data)">
-                                                    {{ data?.name == 'External' ? 'Freelancer' : data?.name }} ({{ data?.count }})
+                                                    {{ data?.name == 'External' ? 'Freelancer' : data?.name }} ({{
+                                                    data?.count }})
                                                 </div>
                                             </ng-container>
                                         </ng-container>
@@ -221,26 +240,20 @@
                                 </span>
 
                                 <div class="mt-2" [formGroup]="filterForm">
-                                    <app-custom-dropdown 
-                                        [options]="skillsFilterList" 
-                                        [selectedOption]="getSelectedSkillIds()"
-                                        [placeholder]="getSkillsPlaceholder()" 
-                                        [optionLabel]="'skillName'"
-                                        [optionValue]="'skillName'"
-                                        [searchable]="true"
-                                        [multiSelect]="true"
-                                        [allowAddNew]="false"
+                                    <app-custom-dropdown [options]="skillsFilterList"
+                                        [selectedOption]="getSelectedSkillIds()" [placeholder]="getSkillsPlaceholder()"
+                                        [optionLabel]="'skillName'" [optionValue]="'skillName'" [searchable]="true"
+                                        [multiSelect]="true" [allowAddNew]="false"
                                         (selectionChange)="onSkillsSelectionChange($event)"
                                         (searchChange)="onSkillSearchChange($event)">
                                     </app-custom-dropdown>
                                 </div>
 
-                                <div class="selected-skills-container mt-2" *ngIf="filterForm.value.skillNames?.length > 0">
+                                <div class="selected-skills-container mt-2"
+                                    *ngIf="filterForm.value.skillNames?.length > 0">
                                     <div class="skill-pill" *ngFor="let skillName of filterForm.value.skillNames">
                                         <span class="skill-name">{{ skillName }}</span>
-                                        <img src="assets/images-v2/x-circle.svg" 
-                                            alt="Remove" 
-                                            class="remove-icon" 
+                                        <img src="assets/images-v2/x-circle.svg" alt="Remove" class="remove-icon"
                                             (click)="removeSkill(skillName)">
                                     </div>
                                 </div>
@@ -248,13 +261,10 @@
                         </div>
                     </div>
                 </div>
-               
             </div>
-
             <hb-email-footer></hb-email-footer>
         </div>
         <hb-spinner></hb-spinner>
-
 
         <p-dialog header="Title" header="Contact Details" [(visible)]="numberModal" [modal]="true"
             [style]="{width: '40vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
@@ -270,37 +280,31 @@
 
         </p-dialog>
 
-        <p-dialog [(visible)]="showFeedbackModal" [modal]="true"
-            [style]="{width: '480px', maxWidth: '90vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false"
-            [showHeader]="false" styleClass="feedback-modal">
+        <p-dialog [(visible)]="showFeedbackModal" [modal]="true" [style]="{width: '480px', maxWidth: '90vw'}"
+            [baseZIndex]="10000" [draggable]="false" [resizable]="false" [showHeader]="false"
+            styleClass="feedback-modal">
             <ng-template pTemplate="body">
                 <div class="feedback-modal-content">
                     <div class="feedback-illustration">
                         <img src="assets/images-v2/feedbacktracking.svg" alt="Feedback Illustration">
                     </div>
-                    
+
                     <h2 class="feedback-question">How was your experience with the Interviewer?</h2>
-                    
+
                     <div class="star-rating-container">
-                        <span *ngFor="let star of [1,2,3,4,5]" 
-                            class="star-icon" 
-                            [class.filled]="star <= feedbackRating"
-                            (click)="setRating(star)"
-                            (mouseenter)="hoverRating = star"
-                            (mouseleave)="hoverRating = 0">
-                            <i class="pi" [ngClass]="(hoverRating >= star || feedbackRating >= star) ? 'pi-star-fill' : 'pi-star'"></i>
+                        <span *ngFor="let star of [1,2,3,4,5]" class="star-icon" [class.filled]="star <= feedbackRating"
+                            (click)="setRating(star)" (mouseenter)="hoverRating = star" (mouseleave)="hoverRating = 0">
+                            <i class="pi"
+                                [ngClass]="(hoverRating >= star || feedbackRating >= star) ? 'pi-star-fill' : 'pi-star'"></i>
                         </span>
                     </div>
-                    
+
                     <div class="feedback-textarea-container">
                         <label class="feedback-textarea-label">Add details (please avoid sensitive information)</label>
-                        <textarea 
-                            class="feedback-textarea" 
-                            [(ngModel)]="feedbackDescription"
-                            placeholder="Start writing here..."
-                            rows="5"></textarea>
+                        <textarea class="feedback-textarea" [(ngModel)]="feedbackDescription"
+                            placeholder="Start writing here..." rows="5"></textarea>
                     </div>
-                    
+
                     <div class="feedback-actions">
                         <button class="feedback-cancel-btn" (click)="closeFeedbackModal()">Cancel</button>
                         <button class="feedback-submit-btn" (click)="submitFeedback()">Submit Feedback</button>
@@ -310,3 +314,4 @@
         </p-dialog>
 
     </div>
+</div>

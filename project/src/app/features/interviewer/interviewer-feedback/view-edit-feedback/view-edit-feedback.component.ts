@@ -5,8 +5,17 @@ import { InterviewerService } from '../../interviewer.service';
 import { CandidateService } from '../../../candidate/candidate.service';
 import { UserService } from '../../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { CommonService } from '../../../../shared/services/common.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
+
+export interface AIFeedbackResponse {
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+  overallFit: string;
+  interviewerNotes: string;
+}
 
 @Component({
   selector: 'hb-view-edit-feedback',
@@ -54,6 +63,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
   readonly MIN_CHAR_COUNT = 200;
   private readonly TOAST_LIFE_MS = 6000;
 
+  @Input() hideAIButton: boolean = false;
+  isAILoading: boolean = false;
+  aiFeedback: AIFeedbackResponse | null = null;
+  showAIFeedback: boolean = false;
+
   rating = [ {
     value: 1,
     label: '1'
@@ -100,6 +114,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     private userService: UserService,
     private messageService: MessageService,
     private loadingService: LoadingSpinnerService,
+    private commonService: CommonService,
     private route: ActivatedRoute,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object
@@ -361,11 +376,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
           relevanceRating: [ this.feedbackData?.relevanceRating || null, Validators.required ],
           interestLevel: [ this.feedbackData?.interestLevel || null, Validators.required ],
           processSmoothness: [ this.feedbackData?.processSmoothness || null, Validators.required ],
-          improvements: [ this.feedbackData?.improvements || null, [ Validators.required, this.minLengthValidator.bind(this) ] ],
+          backgroundExperience: [ this.feedbackData?.backgroundExperience || this.feedbackData?.improvements || null, [ Validators.required, this.minLengthValidator.bind(this) ] ],
           interviewScheduleID: [ this.roomDetails?.interviewScheduleID || this.interviewId || null ],
           token: [ this.token || '' ]
         })
-        this.improvementsCharCount = this.feedForm.get('improvements')?.value?.length || 0;
+        this.improvementsCharCount = this.feedForm.get('backgroundExperience')?.value?.length || 0;
 
         if (this.mode === 'view' || this.feedbackData) {
           this.disableInterviewerFeedbackFields();
@@ -733,7 +748,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       relevanceRating: this.feedForm.get('relevanceRating')?.value,
       interestLevel: this.feedForm.get('interestLevel')?.value,
       processSmoothness: this.feedForm.get('processSmoothness')?.value,
-      improvements: this.feedForm.get('improvements')?.value || ''
+      improvements: this.feedForm.get('backgroundExperience')?.value || ''
     };
 
     this.showSpinner.emit();
@@ -793,7 +808,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     this.feedForm.get('relevanceRating')?.disable();
     this.feedForm.get('interestLevel')?.disable();
     this.feedForm.get('processSmoothness')?.disable();
-    this.feedForm.get('improvements')?.disable();
+    this.feedForm.get('backgroundExperience')?.disable();
   }
 
   setDefaultRadio() {
@@ -890,14 +905,6 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         slider.style.background = '#004D73';
       }
     }
-  }
-
-  writeWithAI() {
-    this.toastMessage.emit({
-      severity: 'info',
-      summary: 'AI Assistant',
-      detail: 'AI writing feature coming soon!'
-    });
   }
 
   initializeSliderBackground() {
@@ -1103,15 +1110,16 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         this.feedForm = this.formBuilder.group({
           question: [ this.localStorageInterviewData.question || null ],
           feedback: [ this.localStorageInterviewData.feedback || null ],
-          rating: [ this.localStorageInterviewData.rating || null ],
-          experienceRating: [ this.localStorageInterviewData.experienceRating || null ],
-          relevanceRating: [ this.localStorageInterviewData.relevanceRating || null ],
-          interestLevel: [ this.localStorageInterviewData.interestLevel || null ],
-          processSmoothness: [ this.localStorageInterviewData.processSmoothness || null ],
-          improvements: [ this.localStorageInterviewData.improvements || null, [ Validators.required, this.minLengthValidator.bind(this) ] ],
+          rating: [ this.localStorageInterviewData.rating || null, Validators.required ],
+          experienceRating: [ this.localStorageInterviewData.experienceRating || null, Validators.required ],
+          relevanceRating: [ this.localStorageInterviewData.relevanceRating || null, Validators.required ],
+          interestLevel: [ this.localStorageInterviewData.interestLevel || null, Validators.required ],
+          processSmoothness: [ this.localStorageInterviewData.processSmoothness || null, Validators.required ],
+          backgroundExperience: [ this.localStorageInterviewData.backgroundExperience || this.localStorageInterviewData.improvements || null, [ Validators.required, this.minLengthValidator.bind(this) ] ],
           interviewScheduleID: [ this.localStorageInterviewData.interviewScheduleID || this.interviewId || null ],
           token: [ this.token || '' ]
         });
+        this.improvementsCharCount = this.feedForm.get('backgroundExperience')?.value?.length || 0;
       }
 
       setTimeout(() => {
@@ -1330,13 +1338,12 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       try {
         this.feedForm = this.formBuilder.group({
           question: [ { value: this.feedbackData.question || null, disabled: true } ],
-          backgroundExperience: [ { value: this.feedbackData.backgroundExperience || null, disabled: true } ],
+          backgroundExperience: [ { value: this.feedbackData.backgroundExperience || this.feedbackData.improvements || null, disabled: true } ],
           rating: [ { value: this.feedbackData.rating || null, disabled: true } ],
           experienceRating: [ { value: this.feedbackData.experienceRating || null, disabled: true } ],
           relevanceRating: [ { value: this.feedbackData.relevanceRating || null, disabled: true } ],
           interestLevel: [ { value: this.feedbackData.interestLevel || null, disabled: true } ],
           processSmoothness: [ { value: this.feedbackData.processSmoothness || null, disabled: true } ],
-          improvements: [ { value: this.feedbackData.improvements || null, disabled: true } ],
           interviewScheduleID: [ { value: this.feedbackData.interviewScheduleID || this.interviewId || null, disabled: true } ],
           token: [ { value: this.token || '', disabled: true } ]
         });
@@ -1544,7 +1551,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
 
   onBackgroundExperienceChange(event: any): void {
     const value = event.target.value || '';
-    this.backgroundExperienceCharCount = value.length;
+    if (this.userType.toLowerCase() === 'candidate') {
+      this.improvementsCharCount = value.length;
+    } else {
+      this.backgroundExperienceCharCount = value.length;
+    }
     this.updateTextareaValidation('backgroundExperience', value);
   }
 
@@ -1581,9 +1592,16 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
 
 
   private updateTextareaValidation(fieldName: string, value: string): void {
-    const control = fieldName === 'backgroundExperience'
-      ? this.feedFormCandidate.get('backgroundExperience')
-      : this.feedForm.get('improvements');
+    let control;
+    if (fieldName === 'backgroundExperience') {
+      if (this.userType.toLowerCase() === 'candidate') {
+        control = this.feedForm.get('backgroundExperience');
+      } else {
+        control = this.feedFormCandidate.get('backgroundExperience');
+      }
+    } else {
+      control = this.feedForm.get('improvements');
+    }
 
     if (control) {
       const isValid = value.length >= this.MIN_CHAR_COUNT;
@@ -1603,12 +1621,22 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getCharCountDisplay(fieldName: string): string {
-    const count = fieldName === 'backgroundExperience' ? this.backgroundExperienceCharCount : this.improvementsCharCount;
+    let count: number;
+    if (fieldName === 'backgroundExperience') {
+      count = this.userType.toLowerCase() === 'candidate' ? this.improvementsCharCount : this.backgroundExperienceCharCount;
+    } else {
+      count = this.improvementsCharCount;
+    }
     return `${count} / ${this.MIN_CHAR_COUNT} Word limit`;
   }
 
   getCharCountColor(fieldName: string): string {
-    const count = fieldName === 'backgroundExperience' ? this.backgroundExperienceCharCount : this.improvementsCharCount;
+    let count: number;
+    if (fieldName === 'backgroundExperience') {
+      count = this.userType.toLowerCase() === 'candidate' ? this.improvementsCharCount : this.backgroundExperienceCharCount;
+    } else {
+      count = this.improvementsCharCount;
+    }
 
     if (count === 0) {
       return '#797979';
@@ -1617,6 +1645,154 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     } else {
       return '#797979';
     }
+  }
+
+  writeWithAI(): void {
+    const interviewID = this.roomDetails?.interviewScheduleID ?? this.interviewId ?? this.feedFormCandidate.get('interviewScheduleID')?.value;
+    if (interviewID == null || interviewID === '') {
+      this.notifyToast('warn', 'Unable to Generate Feedback',
+        'Interview ID is required. Please open this form with a valid interview to use Write with AI.');
+      return;
+    }
+
+    this.isAILoading = true;
+    this.showSpinner?.emit();
+
+    this.commonService.getFeedbackPrompt(Number(interviewID)).subscribe({
+      next: (response: any) => {
+        this.isAILoading = false;
+        this.hideSpinner?.emit();
+
+        if (!response || response.success === false || (response.success !== undefined && !response.success)) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+          return;
+        }
+
+        const responseMessage = this.extractMessage(response);
+        if (responseMessage?.toLowerCase().includes('error retrieving transcriptions: notfound')) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+          return;
+        }
+
+        const parsedResponse = this.parseAIResponse(response);
+        if (!parsedResponse || Object.keys(parsedResponse).length === 0) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+          return;
+        }
+
+        const formattedResponse = this.formatAIResponse(parsedResponse);
+        if (!formattedResponse?.trim()) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+          return;
+        }
+
+        this.feedFormCandidate.get('backgroundExperience')?.setValue(formattedResponse);
+        this.backgroundExperienceCharCount = formattedResponse.length;
+        this.updateTextareaValidation('backgroundExperience', formattedResponse);
+      },
+      error: (error: any) => {
+        this.isAILoading = false;
+        this.hideSpinner?.emit();
+        const errorMessage = this.extractMessage(error);
+        if (errorMessage?.toLowerCase().includes('error retrieving transcriptions: notfound')) {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+        } else {
+          this.notifyToast('warn', 'Unable to Generate Feedback',
+            'The meeting has not ended yet. Please end the meeting before generating AI feedback.');
+        }
+      }
+    });
+  }
+
+  private extractMessage(payload: any): string | null {
+    if (!payload) return null;
+    if (typeof payload === 'string') return payload;
+    if (payload?.message && payload?.message !== payload) {
+      const nested = this.extractMessage(payload.message);
+      if (nested) return nested;
+    }
+    if (payload?.error && payload?.error !== payload) {
+      const nested = this.extractMessage(payload.error);
+      if (nested) return nested;
+    }
+    if (payload?.detail && payload?.detail !== payload) {
+      const nested = this.extractMessage(payload.detail);
+      if (nested) return nested;
+    }
+    if (payload?.statusText) return payload.statusText;
+    if (payload?.status && payload?.status !== 200) return `${payload.status}`;
+    try {
+      return JSON.stringify(payload);
+    } catch {
+      return null;
+    }
+  }
+
+  private parseAIResponse(response: any): any {
+    if (!response) return null;
+    if (typeof response === 'string') {
+      try {
+        return JSON.parse(response);
+      } catch {
+        return { overallEvaluation: { Message: response } };
+      }
+    }
+    return response;
+  }
+
+  private formatAIResponse(response: any): string {
+    if (!response) return '';
+
+    const {
+      strengthsObserved,
+      areasForImprovement,
+      overallEvaluation,
+      finalRecommendation
+    } = response;
+
+    let formattedText = '';
+
+    if (strengthsObserved && typeof strengthsObserved === 'object') {
+      formattedText += 'STRENGTHS OBSERVED:\n';
+      Object.entries(strengthsObserved).forEach(([ key, value ]) => {
+        const formattedKey = String(key).replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        formattedText += `• ${formattedKey}: ${value}\n`;
+      });
+      formattedText += '\n';
+    }
+
+    if (areasForImprovement && typeof areasForImprovement === 'object') {
+      formattedText += 'AREAS FOR IMPROVEMENT:\n';
+      Object.entries(areasForImprovement).forEach(([ key, value ]) => {
+        const formattedKey = String(key).replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        formattedText += `• ${formattedKey}: ${value}\n`;
+      });
+      formattedText += '\n';
+    }
+
+    if (overallEvaluation && typeof overallEvaluation === 'object') {
+      formattedText += 'OVERALL EVALUATION:\n';
+      Object.entries(overallEvaluation).forEach(([ key, value ]) => {
+        const formattedKey = String(key).replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        formattedText += `• ${formattedKey}: ${value}\n`;
+      });
+      formattedText += '\n';
+    }
+
+    if (finalRecommendation && typeof finalRecommendation === 'object') {
+      formattedText += 'FINAL RECOMMENDATION:\n';
+      Object.entries(finalRecommendation).forEach(([ key, value ]) => {
+        const formattedKey = String(key).replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        formattedText += `• ${formattedKey}: ${value}\n`;
+      });
+    }
+
+    return formattedText.trim();
   }
 
   private initializeFitAssessmentOptions(): void {

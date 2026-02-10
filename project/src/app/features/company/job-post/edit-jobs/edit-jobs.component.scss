@@ -187,14 +187,18 @@
   display: inline-block;
 }
 
-.job-description-section .job-text p,
-.job-description-section .job-text div {
+::ng-deep .job-description-section .job-text,
+::ng-deep .job-description-section .job-text p,
+::ng-deep .job-description-section .job-text div 
+::ng-deep .job-description-section .job-text div span 
+::ng-deep .job-description-section .job-text .truncated-content{
   color: #444 !important;
-  font-family: Poppins !important;
+  font-family: Poppins, sans-serif !important;
   font-size: 12px !important;
   font-style: normal !important;
   font-weight: 400 !important;
   line-height: 150% !important;
+  margin: 0
 }
 
 .grid-desc {
@@ -870,6 +874,24 @@ input:checked+.slider .off {
   border-radius: 8px !important;
 }
 
+::ng-deep .p-dialog-content {
+  overflow: visible !important;
+}
+
+::ng-deep .p-datepicker {
+  z-index: 9999 !important;
+  position: absolute !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+::ng-deep .p-calendar-panel {
+  z-index: 9999 !important;
+  position: absolute !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+
 // Tag styling from post-job component
 .selected-tags {
   margin-top: 2px;
@@ -1391,6 +1413,11 @@ input:checked+.slider .off {
   border: 1px solid #EAECF0;
   background: #FFF;
   box-shadow: 0px 1px 3px 0px rgba(16, 24, 40, 0.10), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+}
+
+.bot-table-scroll-container {
+  max-height: 220px;
+  overflow-y: auto;
 }
 
 .bot-table-ui input.form-control {

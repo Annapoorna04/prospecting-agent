@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, AfterViewInit } from '@angular/core';
 import { CompanyService } from '../../services/company.service';
 import { UserService } from '../../../../shared/services/user.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,7 +10,7 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
   templateUrl: './coupon-page.component.html',
   styleUrl: './coupon-page.component.scss'
 })
-export class CouponPageComponent {
+export class CouponPageComponent implements AfterViewInit {
 
   couponCode: string = ''
   loginData: any
@@ -30,6 +30,18 @@ export class CouponPageComponent {
 
   ngOnInit(){
     this.currentPlan = this.route.snapshot?.queryParams?.['plan'];
+  }
+
+  ngAfterViewInit() {
+    // Scroll to top after view is initialized
+    window.scrollTo(0, 0);
+    // Also try scrolling the document element for better compatibility
+    if (document.documentElement) {
+      document.documentElement.scrollTop = 0;
+    }
+    if (document.body) {
+      document.body.scrollTop = 0;
+    }
   }
 
   redeemCoupon() {

@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, OnDestroy } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
@@ -8,13 +8,14 @@ import { IAppState } from '../../../../core/store/core.state';
 import { isPlatformBrowser } from '@angular/common';
 import { coreActions } from '../../../../core/store/core.actions';
 import { CompanyService } from '../../../../features/company/services/company.service';
+import { SuperAdminPrivilegeService } from '../../../../features/superadmin/services/super-admin-privilege.service';
 
 @Component({
   selector: 'hb-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss']
 })
-export class SidebarComponent {
+export class SidebarComponent implements OnDestroy {
   loggedInUser: ICurrentUser | null = null;
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
@@ -25,7 +26,31 @@ export class SidebarComponent {
   loggedUser:any
   userRole: string = 'SUPER_ADMIN';
   userType: string = '';
-  constructor(private store: Store<IAppState>, private rotuer: Router, public companySerice: CompanyService, @Inject(PLATFORM_ID) private platformId: Object) {
+  
+  // Cached privilege checks for SuperAdmin sidebar items
+  canViewDashboard: boolean = false;
+  canViewCompanies: boolean = false;
+  canViewFreelancers: boolean = false;
+  canViewJobSeekers: boolean = false;
+  canViewManageServices: boolean = false;
+  canViewPlanConfiguration: boolean = false;
+  canViewRoleManagement: boolean = false;
+  canViewPointSetup: boolean = false;
+  canViewEnterprisePlan: boolean = false;
+  canViewSupportManagement: boolean = false;
+  canViewInquiryManagement: boolean = false;
+  canViewInterviews: boolean = false;
+  canViewChat: boolean = false;
+  canViewUserManagement: boolean = false;
+  canViewGenerateReport: boolean = false;
+  
+  constructor(
+    private store: Store<IAppState>, 
+    private rotuer: Router, 
+    public companySerice: CompanyService,
+    private privilegeService: SuperAdminPrivilegeService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
 
   }
   ngOnInit() {
@@ -41,6 +66,49 @@ export class SidebarComponent {
       this.loggedUser = localStorage.getItem('loginData')
       this.loggedUser = JSON.parse(this.loggedUser)
       this.loggedUser = this.loggedUser.userType[0]
+      
+      // Cache privilege checks for SuperAdmin sidebar
+      if (this.loggedUser === 'SUPER_ADMIN') {
+        this.refreshPrivilegeChecks();
+      }
+      
+      // Listen for privilege refresh events
+      if (this.loggedUser === 'SUPER_ADMIN') {
+        this.privilegeRefreshHandler = () => {
+          this.refreshPrivilegeChecks();
+        };
+        window.addEventListener('privileges-refreshed', this.privilegeRefreshHandler);
+      }
+    }
+  }
+
+  private privilegeRefreshHandler: (() => void) | null = null;
+
+  /**
+   * Refresh privilege checks for sidebar
+   */
+  private refreshPrivilegeChecks() {
+    this.canViewDashboard = this.privilegeService.hasFeatureAccess('Dashboard');
+    this.canViewCompanies = this.privilegeService.hasFeatureAccess('Companies Management');
+    this.canViewFreelancers = this.privilegeService.hasFeatureAccess('Freelancers Management');
+    this.canViewJobSeekers = this.privilegeService.hasFeatureAccess('Job Seekers Management');
+    this.canViewManageServices = this.privilegeService.hasFeatureAccess('Manage Services');
+    this.canViewPlanConfiguration = this.privilegeService.hasFeatureAccess('Plan Configuration');
+    this.canViewRoleManagement = this.privilegeService.hasFeatureAccess('Role Management');
+    this.canViewPointSetup = this.privilegeService.hasFeatureAccess('Point Setup');
+    this.canViewEnterprisePlan = this.privilegeService.hasFeatureAccess('Enterprise Plan Setup');
+    this.canViewSupportManagement = this.privilegeService.hasFeatureAccess('Support Management');
+    this.canViewInquiryManagement = this.privilegeService.hasFeatureAccess('Inquiry Management');
+    this.canViewInterviews = this.privilegeService.hasFeatureAccess('Interviews');
+    this.canViewChat = this.privilegeService.hasFeatureAccess('Chat');
+    this.canViewUserManagement = this.privilegeService.hasFeatureAccess('User Management');
+    this.canViewGenerateReport = this.privilegeService.hasFeatureAccess('Generate Report');
+  }
+
+  ngOnDestroy() {
+    // Clean up event listener
+    if (this.privilegeRefreshHandler) {
+      window.removeEventListener('privileges-refreshed', this.privilegeRefreshHandler);
     }
   }
 

@@ -438,12 +438,16 @@ export class CompanyAppsIntegrationComponent implements OnInit {
     const now = new Date();
     const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
+    const loginData = this.userService.getLoginData() as any;
+    const companyID = loginData?.companyID;
+
     const payload = {
       emails,
       start: now.toISOString(),
       end: weekFromNow.toISOString(),
       timeZone: '',
-      intervalMinutes: 30
+      intervalMinutes: 30,
+      companyID: companyID
     };
 
     this.http
@@ -729,7 +733,8 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       ClientID: companyID,
       AppName: appName,
       IsActive: isActive,
-      CredentialToken: credentialToken
+      CredentialToken: credentialToken,
+      TenantID: ''
     };
 
     this.commonService.saveAppIntegration(payload).subscribe({
@@ -770,7 +775,8 @@ export class CompanyAppsIntegrationComponent implements OnInit {
       ClientID: companyID,
       AppName: appName,
       IsActive: false,
-      CredentialToken: ''
+      CredentialToken: '',
+      TenantID: ''
     };
 
     this.commonService.saveAppIntegration(payload).subscribe({

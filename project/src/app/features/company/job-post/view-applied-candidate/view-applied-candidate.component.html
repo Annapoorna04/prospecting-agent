@@ -69,28 +69,28 @@
   </div>
 </div>
 
-<div class="row" [formGroup]="filterForm" style="height: 100%; margin-right: 0;">
+<div class="row" [formGroup]="filterForm" style="height: 100%;">
   <hb-spinner></hb-spinner>
-  <div class="col-lg-9 candidate-list-wrapper" style="padding-right: 0px;">
+  <div class="col-lg-9 candidate-list-wrapper">
     <!-- Top bar and candidate cards here -->
-    <div class="d-flex flex-row align-items-center topbar-bar" style="width: 98%; margin-bottom: 12px;">
+    <div class="d-flex flex-row align-items-center topbar-bar mb-3">
       <input type="text" class="search-field" formControlName="searchParameter"
         placeholder="Search by name, email, skills, location" />
       <div class="sort-container d-flex align-items-center" style="gap: 8px;">
         <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
-        <div class="figma-sort-dropdown">
-          <select class="figma-select" formControlName="sortBy" (change)="fetchAllCandidate()">
-            <option value="">Select</option>
-            <option *ngFor="let option of sortByList" [value]="option.value">{{ option.name }}</option>
-          </select>
+        <div class="figma-sort-dropdown" style="min-width: 175px;">
+          <app-custom-dropdown [options]="sortByList" formControlName="sortBy" [placeholder]="'Select'"
+            [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'" [optionValue]="'value'"
+            (selectionChange)="fetchAllCandidate()" class="sort-by-dropdown">
+          </app-custom-dropdown>
         </div>
       </div>
-      <div class="topbar-actions d-flex flex-row align-items-center ms-auto" style="gap: 8px;">
-        <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
-          <span class="excel-export-text">Export candidate list</span>
+      <div class="topbar-actions d-flex flex-row align-items-center ms-3" style="gap: 8px;">
+        <button class="view-details-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
+          <span class="view-details-text">Export candidate list</span>
         </button>
-        <button pButton type="submit" [disabled]="isJobExpired" class="upload-resume-btn"
-          (click)="onUploadResumeClick()">
+        <button pButton type="submit" [disabled]="isJobExpired || (jobData?.status?.toUpperCase() === 'CLOSED')"
+          class="upload-resume-btn" (click)="onUploadResumeClick()">
           <span class="upload-resume-text">Upload Resume</span>
         </button>
         <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="onFileSelected($event)">
@@ -148,17 +148,18 @@
                   <span class="reject-text">Reject</span>
                 </button> -->
 
-                <!-- Shortlist Button - show only for Applied status -->
-                <button
-                  *ngIf="['applied'].includes(appliedListData.status?.toLowerCase()) && !appliedListData.isAutomatic"
-                  class="shortlist-btn" (click)="onManualShortlistForApplied(appliedListData)">
-                  <span class="shortlist-text">Shortlist</span>
-                </button>
+               <button
+                 *ngIf="['applied'].includes(appliedListData.status?.toLowerCase()) && !appliedListData.isAutomatic"
+                 class="shortlist-btn"
+                 [disabled]="jobData?.status?.toUpperCase() === 'CLOSED'"
+                 (click)="onManualShortlistForApplied(appliedListData)">
+                 <span class="shortlist-text">Shortlist</span>
+               </button>
 
 
                 <!-- Schedule Bot/Coding Test Button - show only for Shortlisted status and Bot/Coding Test interview types -->
                 <button
-                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotOrCodingTest(appliedListData)"
+                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotOrCodingTest(appliedListData) && jobData?.status?.toUpperCase() !== 'CLOSED'"
                   class="schedule-bot-interview-btn" (click)="openConfirmationDialog(appliedListData)">
                   <span class="schedule-bot-interview-text">{{ getScheduleButtonText(appliedListData) }}</span>
                 </button>
@@ -170,9 +171,17 @@
                   <span class="schedule-bot-interview-text">Reinitiate Bot Interview</span>
                 </button>
 
+                <!-- Reinitiate Coding Test Button - show only for Coding Test interviews with pending/noshow status -->
+                <button
+                  *ngIf="isCodingTest(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
+                  class="schedule-bot-interview-btn"
+                  (click)="reinitiateCodingTest(appliedListData.interviewScheduleID)">
+                  <span class="schedule-bot-interview-text">Reinitiate Coding Test</span>
+                </button>
+
                 <!-- Schedule Manual Interview Button - show for ActionNeeded (bypasses automatic check) or Shortlisted (non-automatic only) status and non-Bot, non-Coding Test interview types -->
                 <button
-                  *ngIf="(appliedListData?.status === 'ActionNeeded' || (appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic)) && !isBotInterview(appliedListData) && !isCodingTest(appliedListData)"
+                  *ngIf="(appliedListData?.status === 'ActionNeeded' || (appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic)) && !isBotInterview(appliedListData) && !isCodingTest(appliedListData) && jobData?.status?.toUpperCase() !== 'CLOSED'"
                   class="schedule-bot-interview-btn" (click)="redirectToManualScheduler(appliedListData)">
                   <span class="schedule-bot-interview-text">Schedule Interview</span>
                 </button>
@@ -187,7 +196,7 @@
                   <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn"
                     style="background: none; border: none; padding: 0; margin-left: 4px; cursor: pointer; z-index: 1;"
                     onmousedown="event.preventDefault();">
-                    <span class="material-symbols-outlined">more_vert</span>
+                    <img src="assets/images-v2/3dots.svg" alt="Menu" style="width: 20px; height: 16px;" />
                   </button>
 
                   <!-- Custom dropdown menu -->
@@ -253,13 +262,13 @@
                   [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)"></div>
               </ng-container>
             </div>
-            <div class="progress-bar-labels" [ngClass]="{'single-status': getRoundsArray(appliedListData).length === 1}">
-              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index; let isFirst = first; let isLast = last">
-                <div class="progress-label"
-                  [ngClass]="{'first-label': isFirst, 'last-label': isLast}"
+            <div class="progress-bar-labels"
+              [ngClass]="{'single-status': getRoundsArray(appliedListData).length === 1}">
+              <ng-container
+                *ngFor="let round of getRoundsArray(appliedListData); let i = index; let isFirst = first; let isLast = last">
+                <div class="progress-label" [ngClass]="{'first-label': isFirst, 'last-label': isLast}"
                   [style.left.%]="getLabelPosition(i, getRoundsArray(appliedListData).length)">
-                  <img *ngIf="round.icon && i > 0" [src]="round.icon" [alt]="round.name" 
-                    class="progress-label-icon" />
+                  <img *ngIf="round.icon && i > 0" [src]="round.icon" [alt]="round.name" class="progress-label-icon" />
                   <span>{{ round.name || round }}</span>
                 </div>
               </ng-container>
@@ -299,23 +308,14 @@
                 </div>
               </div>
               <div class="candidate-details-col">
-                <div class="candidate-details-label">Preferred Location</div>
+                <div class="candidate-details-label">Highest Education</div>
                 <div class="candidate-details-value ellipsis">
-                  <ng-container
-                    *ngIf="(appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async) as prefCityName; else noPrefCity">{{prefCityName}}</ng-container>
-                  <ng-template #noPrefCity>N/A</ng-template>
+                  {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} -
+                  {{appliedListData?.educations[0]?.school || 'N/A'}}
                 </div>
               </div>
               <div class="candidate-details-col">
-                <div class="candidate-details-label">Current CTC</div>
-                <div class="candidate-details-value ellipsis">{{appliedListData?.currentCTC || 'N/A'}}</div>
-              </div>
-            </div>
-            <div class="candidate-details-row education-row">
-              <div class="candidate-details-label">Highest Education :</div>
-              <div class="candidate-details-value education-value ellipsis">
-                {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} -
-                {{appliedListData?.educations[0]?.school || 'N/A'}}
+                <!-- Empty column for alignment -->
               </div>
             </div>
             <div class="candidate-details-row skills-row">
@@ -359,7 +359,7 @@
       </app-custom-pagination>
     </div>
   </div>
-  <div class="col-lg-3" style="margin-left: -16px;">
+  <div class="col-lg-3 pl-0">
     <!-- Filter box as a card -->
     <div class="custom-filter-box" [formGroup]="filterForm">
       <div class="filter-header">
@@ -447,6 +447,19 @@
   </ng-template>
 </p-dialog>
 }
+@if(this.rescheduleCodingTestPopup){
+<p-dialog header="Reinitiate Coding Test" [(visible)]="rescheduleCodingTestPopup" [modal]="true"
+  [breakpoints]=" {'900px': '55vw','600px': '70vw'}" [style]="{width: '35vw'}" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="true">
+  <div class="mt-4">
+    Coding test is re-triggered for this candidate. The link will be valid for next 72 hours.
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton class="p-button-primary" type="button" label="Okay"
+      (click)="onRescheduleCodingTestInterview()"></button>
+  </ng-template>
+</p-dialog>
+}
 
 <p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
   <ng-template pTemplate="header">
@@ -460,35 +473,41 @@
   </ng-template>
 </p-confirmDialog>
 
-<p-dialog header="Manual Shortlist" [(visible)]="descModal" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
+<p-dialog [(visible)]="descModal" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
   [style]="{ width: '30vw', minHeight: '20vh' }" [modal]="true" [draggable]="false" [resizable]="false"
-  [contentStyle]="{'overflow':'auto'}">
+  [contentStyle]="{'overflow':'auto'}" styleClass="push-next-round-dialog" [showHeader]="false">
   <ng-template pTemplate="body">
 
-    <div style="display: flex;flex-direction: column;gap: 4px;flex:1">
-      <div class="jobs-apply-post-detail">
-        <span class="applied-jobs-body-head">Candidate Name</span>
-        <span class="applied-jobs-body-value">{{manualScheduleData?.name |
-          customtitlecase}}
-        </span>
-        <span class="applied-jobs-body-head">Email</span>
-        <span class="applied-jobs-body-value">{{manualScheduleData?.email ?
-          manualScheduleData?.email : 'N/A'}}
-        </span>
-        <span class="applied-jobs-body-head">Shortlisting round</span>
-        <span class="applied-jobs-body-value"> {{manualScheduleData?.currentRound }}</span>
+    <div class="push-next-round-body">
+      <h2 class="push-next-round-heading">Push To Next Round</h2>
+      <div class="candidate-info-section">
+        <div class="info-row">
+          <span class="info-label">Candidate Name:</span>
+          <span class="info-value">{{manualScheduleData?.name | customtitlecase}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Email:</span>
+          <span class="info-value">{{manualScheduleData?.email ? manualScheduleData?.email : 'N/A'}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Shortlisting Round:</span>
+          <span class="info-value">{{manualScheduleData?.currentRound}}</span>
+        </div>
+      </div>
+
+      <div class="reason-section">
+        <h4 class="reason-heading">Reason for pushing to next round</h4>
+        <textarea class="reason-textarea" placeholder="Type the reason in here" rows="4"
+          [(ngModel)]="reason" [ngModelOptions]="{standalone: true}"></textarea>
+      </div>
+
+      <div class="action-buttons">
+        <button type="button" pButton class="cancel-btn-custom" label="Cancel"
+          (click)="descModal=false"></button>
+        <button class="update-btn-custom" type="button" pButton label="Update"
+          (click)="onManualShortlist(manualScheduleData)" (click)="descModal=false"></button>
       </div>
     </div>
-
-    <div class="w-100 divider"></div>
-    <span class="applied-jobs-body-head">Reason</span>
-    <textarea placeholder="Please enter the reason here..." [style]="{ width: '28vw', minHeight: '10vh' }" rows="3"
-      [(ngModel)]="reason" [ngModelOptions]="{standalone: true}">  </textarea>
-    <div class="w-100 divider"></div>
-    <button class="me-2 p-button-primary" type="button" pButton icon="pi pi-check" label="Submit"
-      (click)="onManualShortlist(manualScheduleData)" (click)="descModal=false"></button>
-    <button type="button" pButton class="p-button-danger" icon="pi pi-times" label="Cancel"
-      (click)="descModal=false"></button>
   </ng-template>
 
 </p-dialog>
@@ -514,7 +533,8 @@
 <div *ngIf="showConfirmationDialog" class="bot-interview-popup-overlay" (click)="closeBotInterviewPopup()">
   <div class="bot-interview-popup" (click)="$event.stopPropagation()">
     <div class="bot-interview-header">
-      <h2 class="bot-interview-title">{{ isCodingTest(selectedApplicantData) ? 'Schedule Coding Test' : 'Schedule Bot Interview' }}</h2>
+      <h2 class="bot-interview-title">{{ isCodingTest(selectedApplicantData) ? 'Schedule Coding Test' : 'Schedule Bot
+        Interview' }}</h2>
       <p class="bot-interview-scheduled-info">
         Interview Scheduled on : {{ scheduledDateTime | date: 'd MMM, y, HH:mm' }}
       </p>
@@ -619,7 +639,9 @@
       </div>
 
       <div class="info-message">
-        <i class="pi pi-info-circle info-icon"></i><span class="info-text">{{ isCodingTest(selectedApplicantData) ? 'The coding test link is only valid upto 72 hours from the scheduled time' : 'The Ebot interview link is only valid upto 72 hours from the scheduled time' }}</span>
+        <i class="pi pi-info-circle info-icon"></i><span class="info-text">{{ isCodingTest(selectedApplicantData) ? 'The
+          coding test link is only valid upto 72 hours from the scheduled time' : 'The Ebot interview link is only valid
+          upto 72 hours from the scheduled time' }}</span>
       </div>
     </div>
 
@@ -786,6 +808,7 @@
           <h3 class="upload-resume-title">Jobseeker Details</h3>
         </div>
       </div>
+
       <div class="row pt-3">
         <div class="col-md-12">
           <h3 class="basic-details-title">Basic Details</h3>
@@ -808,7 +831,9 @@
           <label>Email Address<span class="mandatory">*</span></label>
           <input type="email" formControlName="email" pInputText class="w-100" placeholder="Enter email address"
             [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && (candidateFormGroup.get('email')?.touched || candidateFormGroup.get('email')?.dirty || initialEmail)}">
-          <div *ngIf="candidateFormGroup.get('email')?.invalid && (candidateFormGroup.get('email')?.touched || candidateFormGroup.get('email')?.dirty || initialEmail)" class="error-message">
+          <div
+            *ngIf="candidateFormGroup.get('email')?.invalid && (candidateFormGroup.get('email')?.touched || candidateFormGroup.get('email')?.dirty || initialEmail)"
+            class="error-message">
             <span *ngIf="candidateFormGroup.get('email')?.errors?.['required']">Email address is required</span>
             <span *ngIf="candidateFormGroup.get('email')?.errors?.['email']">Please enter a valid email address</span>
           </div>
@@ -816,7 +841,8 @@
 
         <div class="col-lg-3">
           <label for="mobile">Mobile Number<span class="mandatory">*</span></label>
-          <div [ngClass]="{'error-field': candidateFormGroup.get('mobile')?.invalid && candidateFormGroup.get('mobile')?.touched}">
+          <div
+            [ngClass]="{'error-field': candidateFormGroup.get('mobile')?.invalid && candidateFormGroup.get('mobile')?.touched}">
             <app-country-picker [formControl]="candidateFormGroup.get('mobile')" [isRequired]="true"
               [hideVerifyForIndia]="true" [defaultCountry]="getStableCountryCode()"
               [defaultNumber]="candidateFormGroup?.get('mobile')?.value"
@@ -839,6 +865,62 @@
         </div>
       </div>
 
+      <!-- Match Analysis Section -->
+      <div *ngIf="parserDetails?.matchAnalysis" class="row pt-3 mt-3">
+        <div class="col-12">
+          <h3 class="match-analysis-title">Match Analysis</h3>
+          <div class="match-analysis-container">
+            <!-- Overall Match Percentage -->
+            <div class="match-overall-section">
+              <div class="match-overall-percentage">
+                <span class="match-percentage-value" [ngClass]="getMatchPercentageClass(parserDetails.matchAnalysis.overallMatchPercentage)">
+                  {{ parserDetails.matchAnalysis.overallMatchPercentage }}%
+                </span>
+                <span class="match-percentage-label">Overall Match</span>
+              </div>
+            </div>
+
+            <!-- Detailed Match Breakdown -->
+            <div class="match-breakdown-section">
+              <div class="match-breakdown-item">
+                <div class="match-breakdown-label">Skills Match</div>
+                <div class="match-breakdown-value" [ngClass]="getMatchPercentageClass(parserDetails.matchAnalysis.skillMatchPercentage)">
+                  {{ parserDetails.matchAnalysis.skillMatchPercentage }}%
+                </div>
+              </div>
+              <div class="match-breakdown-item">
+                <div class="match-breakdown-label">Experience Match</div>
+                <div class="match-breakdown-value" [ngClass]="getMatchPercentageClass(parserDetails.matchAnalysis.experienceMatchPercentage)">
+                  {{ parserDetails.matchAnalysis.experienceMatchPercentage }}%
+                </div>
+              </div>
+              <div class="match-breakdown-item">
+                <div class="match-breakdown-label">Location Match</div>
+                <div class="match-breakdown-value" [ngClass]="getMatchPercentageClass(parserDetails.matchAnalysis.locationMatchPercentage)">
+                  {{ parserDetails.matchAnalysis.locationMatchPercentage }}%
+                </div>
+              </div>
+            </div>
+
+            <!-- Matching Skills -->
+            <div class="match-skills-section" *ngIf="parserDetails.matchAnalysis.matchingSkills && parserDetails.matchAnalysis.matchingSkills.length > 0">
+              <div class="match-skills-label">Matching Skills:</div>
+              <div class="match-skills-tags">
+                <span class="match-skill-tag" *ngFor="let skill of parserDetails.matchAnalysis.matchingSkills">{{ skill }}</span>
+              </div>
+            </div>
+
+            <!-- Missing Skills -->
+            <div class="match-skills-section" *ngIf="parserDetails.matchAnalysis.missingSkills && parserDetails.matchAnalysis.missingSkills.length > 0">
+              <div class="match-skills-label missing-skills-label">Missing Skills:</div>
+              <div class="match-skills-tags">
+                <span class="match-skill-tag missing-skill-tag" *ngFor="let skill of parserDetails.matchAnalysis.missingSkills">{{ skill }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div
         *ngIf="isSkillsFormReady() && keySkillsFormArray && keySkillsFormArray.controls && keySkillsFormArray.controls.length > 0 && candidateFormGroup && parserDetails">
         <div class="row pt-3">
@@ -858,12 +940,9 @@
           </div>
           <div *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index" class="skill-row">
             <div class="skill-field" style="flex:1;">
-              <hb-skill-dropdown
-                [selectedOption]="getSkillFormControl(data, 'skillID')?.value"
-                [skillName]="getSkillFormControl(data, 'skillName')?.value"
-                [placeholder]="'Skill type'"
-                [allowAddNew]="true"
-                [createdBy]="loginData?.email || ''"
+              <hb-skill-dropdown [selectedOption]="getSkillFormControl(data, 'skillID')?.value"
+                [skillName]="getSkillFormControl(data, 'skillName')?.value" [placeholder]="'Skill type'"
+                [allowAddNew]="true" [createdBy]="loginData?.email || ''"
                 [error]="!!(data.get('skillID')?.invalid && data.get('skillID')?.touched)"
                 (selectionChange)="onSkillChange($event, pointIndex)">
               </hb-skill-dropdown>
@@ -899,6 +978,59 @@
           <button type="button" class="add-more-skill-btn" (click)="addKeySkill()">
             + Add More Skill
           </button>
+        </div>
+      </div>
+
+      <!-- Work Permits Section -->
+      <div class="row pt-3 mt-3">
+        <div class="col-12">
+          <h3 class="skills-title">Work Permits</h3>
+          <div class="work-permits-list">
+            <div *ngFor="let workPermitControl of workPermitFormArray.controls; let i = index" [formGroup]="getWorkPermitFormGroup(i)" class="work-permit-item-row">
+              <div class="work-permit-header-row">
+                <span class="work-permit-number">Work Permit {{ i + 1 }}</span>
+                <button type="button" class="delete-work-permit-btn" (click)="removeWorkPermit(i)" *ngIf="workPermitFormArray.length > 0">
+                  <img src="assets/images-v2/delete.svg" alt="Delete" class="delete-icon" />
+                </button>
+              </div>
+              <div class="row gap-maintain-sm">
+                <div class="col-lg-3">
+                  <label>Permit Type</label>
+                  <app-custom-dropdown [options]="workPermitTypes" [optionLabel]="'name'" [optionValue]="'value'"
+                    [formControl]="getWorkPermitControl(i, 'workPermitType')" [placeholder]="'Select permit type'"
+                    [searchable]="true">
+                  </app-custom-dropdown>
+                </div>
+                <div class="col-lg-3">
+                  <label>Country of Residence</label>
+                  <app-custom-dropdown [options]="masterData?.countries || []" [optionLabel]="'countryName'" [optionValue]="'countryID'"
+                    [formControl]="getWorkPermitControl(i, 'countryID')" [placeholder]="'Select country'"
+                    [searchable]="true">
+                  </app-custom-dropdown>
+                </div>
+                <div class="col-lg-3">
+                  <label>Expiry Date</label>
+                  <p-calendar formControlName="expiryDate" [showIcon]="true" [minDate]="minDate" [yearRange]="'1950:2030'"
+                    dateFormat="mm/dd/yy" placeholder="Select expiry date">
+                  </p-calendar>
+                </div>
+              </div>
+              <div class="row gap-maintain-sm" style="margin-top: 8px;">
+                <div class="col-lg-12">
+                  <label>Description</label>
+                  <textarea formControlName="description" pInputTextarea placeholder="Enter description" rows="3"
+                    class="w-100">
+                  </textarea>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="add-more-skill-btn" (click)="addWorkPermit()">
+              + Add More
+            </button>
+            <div *ngIf="showWorkPermitAddError && workPermitFormArray.length > 0 && !canAddWorkPermit()" class="error-message mt-2">
+              Please complete Permit Type, Country of Residence, and Expiry Date for the current work permit(s) before adding another.
+            </div>
+          </div>
         </div>
       </div>
 
