@@ -250,7 +250,16 @@ export class CompanyService {
     CompanyService.userCompanyLoading.set(userId, true);
     return this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${userId}`).pipe(
       map((response: any) => {
-        // Cache the result
+        try {
+          if (isPlatformBrowser(this.platformId)) {
+            const utcOffset = response?.data?.utcOffset;
+            if (typeof utcOffset === 'string' && utcOffset.trim()) {
+              localStorage.setItem('userUtcOffset', utcOffset);
+            }
+          }
+        } catch {
+        }
+
         CompanyService.userCompanyCache.set(userId, response);
         CompanyService.userCompanyLoading.set(userId, false);
         return response;

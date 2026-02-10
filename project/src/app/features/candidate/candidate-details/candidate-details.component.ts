@@ -1333,6 +1333,16 @@ export class CandidateDetailsComponent implements OnInit {
     } else if (typeof event === 'string') {
       wpGroup.get('workPermitType')?.setValue(event);
     }
+    const typeValue = wpGroup.get('workPermitType')?.value;
+    const expiryControl = wpGroup.get('expiryDate');
+    if (typeValue === 'Permanent Residency') {  
+      expiryControl?.setValue('');
+      expiryControl?.clearValidators();
+      expiryControl?.updateValueAndValidity();
+    } else {
+      expiryControl?.setValidators([Validators.required]);
+      expiryControl?.updateValueAndValidity();
+    }
   }
   onExperienceTypeChange() {
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
@@ -4202,7 +4212,10 @@ export class CandidateDetailsComponent implements OnInit {
       if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
         cleanedWorkPermitPayload = this.workPermitFormArray.value
           .map((wp: any) => {
-            if (!wp.workPermitType || !wp.countryID || !wp.expiryDate) {
+            if (!wp.workPermitType || !wp.countryID) {
+              return null;
+            }
+            if (wp.workPermitType !== 'Permanent Residency' && !wp.expiryDate) {
               return null;
             }
             const currentUserProfileID = this.loginData?.userDetail?.userProfileID || 0;
@@ -4295,6 +4308,7 @@ export class CandidateDetailsComponent implements OnInit {
         const hasCountryID = countryIDControl?.value;
         const hasExpiryDate = expiryDateControl?.value;
         const hasAnyData = hasWorkPermitType || hasCountryID || hasExpiryDate;
+        const isPermanentResidency = workPermitTypeControl?.value === 'Permanent Residency';
         if (hasAnyData) {
           if (!workPermitTypeControl?.value || workPermitTypeControl.value.trim() === '') {
             isValid = false;
@@ -4303,10 +4317,14 @@ export class CandidateDetailsComponent implements OnInit {
           if (!countryIDControl?.value) {
             isValid = false;
             countryIDControl?.setErrors({ required: true });
-          }
-          if (!expiryDateControl?.value) {
-            isValid = false;
-            expiryDateControl?.setErrors({ required: true });
+          }    
+          if (!isPermanentResidency) {
+            if (!expiryDateControl?.value) {
+              isValid = false;
+              expiryDateControl?.setErrors({ required: true });
+            }
+          } else {
+            expiryDateControl?.setErrors(null);
           }
         }
       }
@@ -4336,7 +4354,10 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.workPermitFormGroup && this.workPermitFormArray && this.workPermitFormArray.length > 0) {
       cleanedWorkPermitPayload = this.workPermitFormArray.value
         .map((wp: any) => {
-          if (!wp.workPermitType || !wp.countryID || !wp.expiryDate) {
+          if (!wp.workPermitType || !wp.countryID) {
+            return null;
+          }
+          if (wp.workPermitType !== 'Permanent Residency' && !wp.expiryDate) {
             return null;
           }
           return {
@@ -4649,14 +4670,11 @@ export class CandidateDetailsComponent implements OnInit {
     exp.get('noticePeriod')?.setValue(value, { emitEvent: false });
   }
   get isSkillFormValid() {
-    console.log('[isSkillFormValid] Checking validation for skills:', JSON.stringify(this.userSkills, null, 2));
     const hasUserStartedFilling = this.userSkills.some((s: any) =>
       s && (s.skillID !== null || s.years !== null || s.months !== null)
     );
-    console.log('[isSkillFormValid] hasUserStartedFilling:', hasUserStartedFilling);
     if (!hasUserStartedFilling) {
-      console.log('[isSkillFormValid] No skills filled, returning true');
-      return true;
+      return false;
     }
     const hasValidSkills = this.userSkills.some((s: any) => {
       const hasValidSkillID = s && (
@@ -4665,19 +4683,9 @@ export class CandidateDetailsComponent implements OnInit {
       );
       const hasValidYears = s.years !== null && s.years !== undefined && s.years !== '';
       const isValid = hasValidSkillID && hasValidYears;
-      console.log('[isSkillFormValid] Skill validation:', {
-        skillID: s?.skillID,
-        skillName: s?.skillName,
-        years: s?.years,
-        hasValidSkillID,
-        hasValidYears,
-        isValid
-      });
       return isValid;
     });
-    console.log('[isSkillFormValid] hasValidSkills:', hasValidSkills);
     if (!hasValidSkills) {
-      console.log('[isSkillFormValid] No valid skills found, returning false');
       return false;
     }
     const skillIdentifiers = this.userSkills
@@ -4702,13 +4710,9 @@ export class CandidateDetailsComponent implements OnInit {
         return null;
       })
       .filter((id: any) => id !== null && id !== undefined);
-    console.log('[isSkillFormValid] skillIdentifiers after filter:', skillIdentifiers);
     const uniqueIdentifiers = new Set(skillIdentifiers);
     const hasDuplicates = skillIdentifiers.length !== uniqueIdentifiers.size;
-    console.log('[isSkillFormValid] hasDuplicates:', hasDuplicates, 'skillIdentifiers.length:', skillIdentifiers.length, 'uniqueIdentifiers.size:', uniqueIdentifiers.size);
-    const result = !hasDuplicates;
-    console.log('[isSkillFormValid] Final result:', result);
-    return result;
+    return !hasDuplicates;
   }
   get isExperienceFormValid(): boolean {
     if (this.isFresher) {

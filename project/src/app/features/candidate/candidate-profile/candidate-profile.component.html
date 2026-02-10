@@ -139,10 +139,12 @@
                     (click)="scrollToSection('certificates')">
                     Certificates
                   </button>
+                  <!--
                   <button class="nav-menu-item" [class.active]="activeSection === 'Job Preference'"
                     (click)="scrollToSection('job-preference')">
                     Job Preference
                   </button>
+                  -->
                   <button class="nav-menu-item" [class.active]="activeSection === 'Work Permits'"
                     (click)="scrollToSection('work-permits')">
                     Work Permits
@@ -213,7 +215,7 @@
                         </div>
                       </div>
                       <div class="last-updated" *ngIf="pdfUrl && userDetails.modifiedDate">
-                        Last updated {{ getDaysAgo(userDetails.modifiedDate) }} days ago
+                        Last updated {{ getLastUpdatedLabel(userDetails.modifiedDate) }}
                       </div>
                     </div>
 
@@ -472,6 +474,7 @@
                 </div>
               </div>
 
+              <!--
               <div *ngIf="userJobPreferences && userJobPreferences.length > 0" class="section-card" id="job-preference">
                 <div class="section-header">
                   <div class="section-title">
@@ -514,6 +517,7 @@
                   </div>
                 </div>
               </div>
+              -->
 
               <div *ngIf="userWorkPermits" class="section-card" id="work-permits">
                 <div class="section-header">
@@ -557,7 +561,8 @@
                       <div class="work-permit-value">{{ workPermit.countryID | idToNamePipe : "countryID" | async }}
                       </div>
                     </div>
-                    <div class="work-permit-item">
+                    <div class="work-permit-item"
+                      *ngIf="(workPermit?.workPermitType || '').toLowerCase().trim() !== 'permanent residency' && workPermit?.expiryDate">
                       <div class="work-permit-label">Expiry Date</div>
                       <div class="work-permit-value">{{ workPermit.expiryDate | date : "dd MMMM, yyyy" }}</div>
                     </div>
