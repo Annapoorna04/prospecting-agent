@@ -528,7 +528,7 @@
 <!-- Modal Dialog for Forms -->
 <p-dialog header="Title" [(visible)]="showModal"
     [style]="{width: modalType == 'Interview Preferance' ? '600px' : modalType == 'skills' ? '850px' : '700px',height:'95vh'}"
-    [modal]="true" [contentStyle]="{'overflow':'visible'}">
+    [modal]="true" [contentStyle]="{'overflow':'visible'}" [baseZIndex]="1000">
     <ng-template pTemplate="header">
         <h2>{{ modalFunctionality == 'add' ? 'Add' : 'Update' }} {{ modalType }}</h2>
     </ng-template>
