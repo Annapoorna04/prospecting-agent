@@ -25,8 +25,8 @@
                 <div class="job-info">
                     <div class="job-title-row">
                         <div class="job-title">{{ application.title }}</div>
-                        <span class="status-badge" [ngClass]="getStatusBadgeClass(application.status)">
-                            {{ application.status }}
+                        <span class="status-badge" [ngClass]="getStatusBadgeClass(application.currentStage)">
+                            {{ application.currentStage }}
                         </span>
                     </div>
                     <div class="company-name">{{ application.companyName }}</div>

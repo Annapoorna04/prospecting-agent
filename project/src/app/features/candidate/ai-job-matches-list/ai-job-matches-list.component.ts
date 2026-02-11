@@ -338,7 +338,8 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       companyLogoUrl: this.getCompanyLogoUrl(job.companyName),
       jobTypeLabel: job.jobType,
       rounds: job.rounds,
-      currentRound: job.currentRound,
+      // Same as Application Tracker: normalize null/undefined to 0, keep 1/2/3 from same API (searchPostedJWithParamAppliedJobsOnly)
+      currentRound: job.currentRound ?? (job as any).CurrentRound ?? 0,
       jobPostCode: job.jobPostCode || '',
       isVerifiedCandidate: job.isVerifiedCandidate || false,
       matchedSkills: job.matchedSkills || [],
@@ -633,6 +634,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     // Map sortBy/sortOrder to API's isAscending boolean
     const isAscending = sortBy === 'postedDate' && sortOrder === 'asc';
 
+    // Same API as Application Tracker (searchPostedJWithParamAppliedJobsOnly) – same payload shape and currentRound logic
     const payload: any = {
       jobTitle: null,
       cityID: [],
@@ -1113,6 +1115,14 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Returns badge text: "Apply" when not applied, "Applied" when round 0, "Round 1/2/3" when in that round. */
+  getStatusBadgeText(application: any): string {
+    if (!application?.isApplied) return 'Apply';
+    const round = application?.currentRound ?? 0;
+    if (round === 0) return 'Applied';
+    return 'Round ' + round;
+  }
+
   getStatusBadgeClass(status: string): string {
     switch ((status || '').toLowerCase()) {
       case 'applied':
@@ -1133,7 +1143,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ===== Timeline Helpers (reused from application tracker) =====
+  // ===== Timeline Helpers (same logic as Application Tracker - same API) =====
   getRoundsArray(application: any): string[] {
     const rounds: string[] = ['Applied'];
     const totalRounds = application?.rounds || 3;
@@ -1147,7 +1157,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   }
 
   getDotClass(round: string, i: number, application: any): string {
-    const current = application?.currentRound || 0;
+    const current = application?.currentRound ?? 0;
     const status = (application?.status || '').toLowerCase();
     const rounds = this.getRoundsArray(application);
     const isLastRound = i === rounds.length - 1;
@@ -1180,7 +1190,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   }
 
   getLineColorForSegment(segmentIndex: number, application: any): string {
-    const currentRound = application?.currentRound || 0;
+    const currentRound = application?.currentRound ?? 0;
     if (currentRound === 0) {
       if (segmentIndex === 0) return '#52ABD7';
       return '#E9E9E9';
@@ -1191,8 +1201,8 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   getPartialLinePosition(segmentIndex: number, application: any): number {
     const rounds = this.getRoundsArray(application);
-    const status = (application?.status || '').toLowerCase();
-    if (status === 'applied' && segmentIndex === 0) {
+    const currentRound = application?.currentRound ?? 0;
+    if (currentRound === 0 && segmentIndex === 0) {
       const startPos = this.getDotPosition(0, rounds.length);
       const endPos = this.getDotPosition(1, rounds.length);
       const segmentLength = endPos - startPos;
@@ -1202,12 +1212,12 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   }
 
   shouldShowBlueSegment(segmentIndex: number, application: any): boolean {
-    const currentRound = application?.currentRound || 0;
+    const currentRound = application?.currentRound ?? 0;
     return currentRound === 0 && segmentIndex === 0;
   }
 
   shouldShowGreySegment(segmentIndex: number, application: any): boolean {
-    const currentRound = application?.currentRound || 0;
+    const currentRound = application?.currentRound ?? 0;
     return currentRound === 0 && segmentIndex === 0;
   }
 }
