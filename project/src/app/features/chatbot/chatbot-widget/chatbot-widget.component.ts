@@ -18,26 +18,72 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
     @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
 
     constructor(private chatbotService: ChatbotService, private router: Router) { }
+    userRole: 'company' | 'candidate' | 'freelancer' = 'company';
 
     ngOnInit() {
         if (typeof localStorage !== 'undefined') {
             const token = localStorage.getItem('auth-token');
             this.isLoggedIn = !!token;
+
+            //check persona
+            const storedRole = localStorage.getItem('user-role');
+            if (storedRole === 'freelancer') {
+                this.userRole = 'freelancer';
+            } else if (storedRole === 'candidate' || storedRole === 'jobseeker') {
+                this.userRole = 'candidate';
+            } else {
+                this.userRole = 'company';
+            }
+
+            this.chatbotService.setUserRole(this.userRole);
         }
 
         this.chatbotService.isOpen$.subscribe(isOpen => {
             this.isOpen = isOpen;
         });
 
-        // Initial greeting
+        // Initial greeting 
         if (this.messages.length === 0) {
-            this.addBotMessage('Hello! I can help you navigate the application. How can I help you today?');
+            this.addBotMessage(
+                'Hi — I’m HiperAI. What would you like to do?',
+                this.getRoleBasedSuggestions()
+            );
         }
     }
 
     ngAfterViewChecked() {
         this.scrollToBottom();
     }
+    private getRoleBasedSuggestions(): string[] {
+        switch (this.userRole) {
+            case 'candidate':
+                return [
+                    'Search jobs',
+                    'My applications',
+                    'Interviews',
+                    'Ask a question'
+                ];
+
+            case 'freelancer':
+                return [
+                    'My interviews',
+                    'Availability',
+                    'Earnings',
+                    'Ask a question'
+                ];
+
+            default:
+                return [
+                    'Post a job',
+                    'View candidates',
+                    'Schedule interviews',
+                    'Payments',
+                    'Give Feedback',
+                    'Ask a question'
+                ];
+        }
+    }
+
 
     toggle() {
         this.chatbotService.toggle();
@@ -63,6 +109,22 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
     }
 
     handleSuggestion(suggestion: string) {
+        const normalized = suggestion.toLowerCase();
+        switch (normalized) {
+            case 'give feedback':
+                this.router.navigateByUrl('/company/view-interview/candidate-feedback');
+                this.toggle();
+                return;
+            case 'schedule interviews':
+            case 'schedule interview':
+                this.router.navigateByUrl('/company/interviews');
+                this.toggle();
+                return;
+            case 'payments':
+                this.router.navigateByUrl('/company/payments');
+                this.toggle();
+                return;
+        }
         this.userInput = suggestion;
         this.sendMessage();
     }

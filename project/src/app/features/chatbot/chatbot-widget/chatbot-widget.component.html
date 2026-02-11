@@ -1,4 +1,4 @@
-<div class="chatbot-container" [class.open]="isOpen" *ngIf="isLoggedIn">
+<div class="chatbot-container" [class.open]="isOpen">
     <!-- Toggle Button -->
     <button class="chatbot-toggle" (click)="toggle()">
         <i class="pi" [class.pi-comments]="!isOpen" [class.pi-times]="isOpen"></i>
@@ -7,7 +7,7 @@
     <!-- Chat Panel -->
     <div class="chatbot-panel" *ngIf="isOpen">
         <div class="chatbot-header">
-            <h3>AI Assistant</h3>
+            <h3>HiperAI</h3>
             <button class="settings-icon" (click)="openSettings()" title="Settings">
                 <i class="pi pi-cog"></i>
             </button>
