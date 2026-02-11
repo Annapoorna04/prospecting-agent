@@ -524,5 +524,8 @@ export class ViewSuperAdminCompanyComponent {
     // FeatureName comes from the backend and maps to the same service names shown in credit-point usage
     return activity.featureName || activity.FeatureName || activity.featureCode || activity.FeatureCode || 'Unknown Activity';
   }
+  onBack() {
+    window.history.back();
+  }
 
 }
