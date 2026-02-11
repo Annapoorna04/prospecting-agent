@@ -1840,7 +1840,11 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     if (!interviewData?.joinLink) {
       return false;
     }
-    if (interviewData?.status !== 'InterviewScheduled' && interviewData?.status !== 'FeedbackPending') {
+    const normalizedStatus = (interviewData?.status || '')
+      .toString()
+      .replace(/\s+/g, '')
+      .toLowerCase();
+    if (normalizedStatus !== 'interviewscheduled' && normalizedStatus !== 'feedbackpending') {
       return false;
     }
     try {
