@@ -288,11 +288,8 @@
                      </div>
                   </div>
                </div>
-            </div>
          </div>
-
-         <!-- Email Footer -->
-         <hb-email-footer></hb-email-footer>
+         </div>
       </div>
    </div>
 
@@ -532,17 +529,11 @@
    </p-dialog>
 
    <hb-spinner></hb-spinner>
-
-   <!-- Save Button Footer -->
-   <div class="next-btn-wrapper fixed-footer-btns" id="btn-wrapper">
-      <div class="left-btns" id="footer-left-buttons">
-         <!-- No Back button for now, add if needed -->
-      </div>
-      <div class="right-btns" id="footer-right-buttons">
-         <button type="submit" class="btn btn-success" id="save-profile-btn" (click)="onSave()"
-            [disabled]="disableSaveButton()">Save</button>
-      </div>
+</div>
+<div *ngIf="isSaveButtonEnabled()" class="combined-footer">
+   <div class="footer-actions">
+      <button type="submit" class="btn btn-success" id="save-profile-btn" (click)="onSave()"
+         [disabled]="disableSaveButton()">Save</button>
    </div>
 </div>
-
-<hb-email-footer></hb-email-footer>
+<hb-email-footer *ngIf="!isSaveButtonEnabled()"></hb-email-footer>

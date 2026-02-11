@@ -669,6 +669,14 @@ export class ViewUserProfileComponent implements AfterViewInit {
   disableSaveButton(): boolean {
     return !this.validateMandatoryFields();
   }
+
+  isSaveButtonEnabled(): boolean {
+    const hasBasicDetailsChanges = this.basicDetailsFormGroup?.dirty ?? false;
+    const hasSkillsChanges = !!this.skillsFormGroup && this.skillsFormArray?.dirty;
+    const hasImageChanges = this.isImageChanged === true;
+
+    return (hasImageChanges || hasBasicDetailsChanges || hasSkillsChanges) && !this.disableSaveButton();
+  }
   onUpdate() {
     if (this.isVerified === 'notverified') {
       this.toastService.add({
