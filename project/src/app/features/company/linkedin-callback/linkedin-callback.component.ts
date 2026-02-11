@@ -33,10 +33,19 @@ export class LinkedinCallbackComponent {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       const code = params['code'];
+      const error = params['error'];
       const userType = localStorage.getItem('linkedinLoginUserType') || 'CANDIDATE';
   
-      if (!code) {
-        this.router.navigate(['/login']);
+      if (error || !code) {
+        this.isLoading = false;
+        if (error === 'user_cancelled_login') {
+          this.toastService.add({
+            severity: 'info',
+            summary: 'Login Cancelled',
+            detail: 'LinkedIn login was cancelled.'
+          });
+        }
+        this.router.navigate(['/home']);
         return;
       }
   

@@ -327,9 +327,8 @@
                                             <div class="timeline-content">
                                                 <div class="timeline-header">
                                                     <div class="timeline-info">
-                                                        <div class="timeline-date">{{ education.startDate | date:'MMM d,
-                                                            yyyy'
-                                                            }} - {{ education.endDate | date:'MMM d, yyyy' }}</div>
+                                                        <div class="timeline-date">{{ education.startDate | date:'yyyy'
+                                                            }} - {{ education.endDate | date:'yyyy' }}</div>
                                                         <div class="timeline-title">{{ education.school }}</div>
                                                         <div class="timeline-subtitle">{{ education.degreeID |
                                                             idToNamePipe :
@@ -528,7 +527,7 @@
 <!-- Modal Dialog for Forms -->
 <p-dialog header="Title" [(visible)]="showModal"
     [style]="{width: modalType == 'Interview Preferance' ? '600px' : modalType == 'skills' ? '850px' : '700px',height:'95vh'}"
-    [modal]="true" [contentStyle]="{'overflow':'visible'}">
+    [modal]="true" [contentStyle]="{'overflow':'visible'}" [baseZIndex]="1000">
     <ng-template pTemplate="header">
         <h2>{{ modalFunctionality == 'add' ? 'Add' : 'Update' }} {{ modalType }}</h2>
     </ng-template>
@@ -1158,6 +1157,9 @@
     </ng-template>
 
     <div class="profile-photo-modal-content">
+        <button type="button" class="profile-photo-close-btn" (click)="closeProfilePhotoModal()">
+            <img src="assets/images-v2/x-image.svg" alt="Close" width="16" height="16">
+        </button>
         <div class="profile-photo-container">
             <img class="profile-photo-preview" [src]="validImage ? userImageUrl : images.dummy" alt="Profile Photo" />
         </div>

@@ -361,7 +361,7 @@
                   (selectionChange)="onWorkPermitCountryChange($event, i)">
                 </app-custom-dropdown>
               </div>
-              <div class="form-group">
+              <div class="form-group" *ngIf="wp.get('workPermitType')?.value !== 'Permanent Residency'">
                 <label>Expiry Date</label>
                 <hb-calendar-input class="experience-field" [control]="asFormControl(wp.get('expiryDate'))"
                   placeholder="Select Expiry Date" [showIcon]="true" [minDate]="todayDate"></hb-calendar-input>

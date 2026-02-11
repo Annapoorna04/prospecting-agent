@@ -646,6 +646,29 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         educationalArrayData: new FormArray([ this.createEducationalQualificationArray() ])
       });
     }
+    this.setupDuplicateEducationToastSubscription();
+  }
+  private duplicateEducationToastShown = false;
+  private educationFormSub?: Subscription;
+  private setupDuplicateEducationToastSubscription(): void {
+    this.educationFormSub?.unsubscribe();
+    const arr = this.EducationalQualificationArray;
+    if (!arr) return;
+    this.educationFormSub = arr.valueChanges.pipe(debounceTime(400)).subscribe(() => {
+      if (this.hasDuplicateEducationEntries()) {
+        if (!this.duplicateEducationToastShown) {
+          this.duplicateEducationToastShown = true;
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'Duplicate Education',
+            detail: 'You already have an education entry with the same institute, degree and year. Please remove the duplicate before adding another.',
+            life: 4000
+          });
+        }
+      } else {
+        this.duplicateEducationToastShown = false;
+      }
+    });
   }
   verifyExperience(e: any, formGrading?: any, index?: any) {
     if (e.target.value.endsWith('.0')) {
@@ -730,10 +753,50 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         });
         return;
       }
+      if (this.hasDuplicateEducationEntries()) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Duplicate Education',
+          detail: 'You already have an education entry with the same institute, degree and year. Please remove the duplicate before adding another.',
+          life: 4000
+        });
+        return;
+      }
     }
     
     const eduGroup = this.createEducationalQualificationArray();
     this.EducationalQualificationArray.push(eduGroup);
+  }
+  private hasDuplicateEducationEntries(): boolean {
+    const controls = this.EducationalQualificationArray?.controls || [];
+    const seen = new Set<string>();
+    for (const ctrl of controls) {
+      const school = (ctrl.get('school')?.value || '').trim().toLowerCase();
+      const degreeID = ctrl.get('degreeID')?.value;
+      const startDateVal = ctrl.get('startDateYear')?.value;
+      if (!school || degreeID == null || degreeID === '' || !startDateVal) continue;
+      const startYear = startDateVal instanceof Date ? startDateVal.getFullYear() : new Date(startDateVal)?.getFullYear();
+      if (!startYear) continue;
+      const key = `${school}|${degreeID}|${startYear}`;
+      if (seen.has(key)) return true;
+      seen.add(key);
+    }
+    return false;
+  }
+  private hasDuplicateEducationEntriesFromData(entries: any[]): boolean {
+    const seen = new Set<string>();
+    for (const data of entries) {
+      const school = (data.school || '').trim().toLowerCase();
+      const degreeID = data.degreeID?.value ?? data.degreeID;
+      const startDateVal = data.startDate || data.startDateYear;
+      if (!school || degreeID == null || degreeID === '' || !startDateVal) continue;
+      const startYear = startDateVal instanceof Date ? startDateVal.getFullYear() : new Date(startDateVal)?.getFullYear();
+      if (!startYear) continue;
+      const key = `${school}|${degreeID}|${startYear}`;
+      if (seen.has(key)) return true;
+      seen.add(key);
+    }
+    return false;
   }
   removEducationalQualificationData(index: number) {
     this.EducationalQualificationArray.removeAt(index);
@@ -743,11 +806,12 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (existingEducations.length === 0) {
       return true;
     }
-    return existingEducations.some((eduControl: AbstractControl) => {
+    const hasFilled = existingEducations.some((eduControl: AbstractControl) => {
       const school = eduControl.get('school')?.value;
       const degreeID = eduControl.get('degreeID')?.value;
       return (school && school.trim() !== '') || (degreeID !== null && degreeID !== undefined && degreeID !== '');
     });
+    return hasFilled && !this.hasDuplicateEducationEntries();
   }
   createKeySkillFormArray() {
     return new FormGroup({
@@ -2040,6 +2104,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     return city.name.split('-')[ 0 ];
   }
   ngOnDestroy() {
+    this.educationFormSub?.unsubscribe();
     this.closeFaceCamera()
     this.closeIdCamera()
     if (this.loadingScreenTimer) {
@@ -2617,6 +2682,15 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (validEducationData.length === 0) {
       return;
     }
+    if (this.hasDuplicateEducationEntriesFromData(validEducationData)) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Duplicate Education',
+        detail: 'You have duplicate education entries (same institute, degree and year). Please remove duplicates before saving.',
+        life: 4000
+      });
+      return;
+    }
     const createObject: any[] = [];
     const updateObject: any[] = [];
     validEducationData.forEach((data: any) => {
@@ -2701,6 +2775,15 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         return educationData;
       });
     if (validEducationData.length === 0) {
+      return;
+    }
+    if (this.hasDuplicateEducationEntriesFromData(validEducationData)) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Duplicate Education',
+        detail: 'You have duplicate education entries (same institute, degree and year). Please remove duplicates before saving.',
+        life: 4000
+      });
       return;
     }
     const createObject: any[] = [];

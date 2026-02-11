@@ -1082,6 +1082,32 @@ export class InterviewerProfileComponent implements OnInit {
   removEducationalQualificationData(index: any) {
     this.EducationalQualificationArray.removeAt(index)
   }
+  private getEducationKey(edu: any): string | null {
+    const school = (edu?.school || '').trim().toLowerCase();
+    const degreeID = edu?.degreeID;
+    const startDate = edu?.startDate;
+    if (!school || degreeID == null || degreeID === '' || !startDate) return null;
+    const startYear = startDate instanceof Date ? startDate.getFullYear() : new Date(startDate)?.getFullYear();
+    return startYear ? `${school}|${degreeID}|${startYear}` : null;
+  }
+  private hasDuplicateEducationEntries(entries: any[]): boolean {
+    const seen = new Set<string>();
+    for (const edu of entries) {
+      const key = this.getEducationKey(edu);
+      if (!key) continue;
+      if (seen.has(key)) return true;
+      seen.add(key);
+    }
+    return false;
+  }
+  private wouldDuplicateExistingEducation(formEntries: any[]): boolean {
+    const existingKeys = new Set((this.userEducations || []).map((e: any) => this.getEducationKey(e)).filter(Boolean));
+    for (const edu of formEntries) {
+      const key = this.getEducationKey(edu);
+      if (key && existingKeys.has(key)) return true;
+    }
+    return false;
+  }
   get WorkPermitArray() {
     return this.workPermitFromGroup.get('workPermitData') as FormArray
   }
@@ -1372,6 +1398,26 @@ export class InterviewerProfileComponent implements OnInit {
           summary: 'Validation Error',
           detail: 'Please fill in all required fields (School, Degree, Start Date, End Date) before submitting.',
           life: 3000
+        });
+        return;
+      }
+      if (this.hasDuplicateEducationEntries(formObject)) {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Duplicate Education',
+          detail: 'You have duplicate education entries (same institute, degree and year). Please remove duplicates before saving.',
+          life: 4000
+        });
+        return;
+      }
+      if (this.modalFunctionality === 'add' && this.wouldDuplicateExistingEducation(formObject)) {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Duplicate Education',
+          detail: 'This education entry already exists in your profile (same institute, degree and year).',
+          life: 4000
         });
         return;
       }
@@ -2375,8 +2421,9 @@ export class InterviewerProfileComponent implements OnInit {
               loginData.user.profilePhoto = null;
               localStorage.setItem('loginData', JSON.stringify(loginData));
             }
+            this.commonService.notifyProfileImageUpdated();
             if (this.headerCompnent) {
-              this.headerCompnent.setUserImage();
+              this.headerCompnent.setUserImage(true);
             }
             this.closeProfilePhotoModal();
             this.toastService.add({

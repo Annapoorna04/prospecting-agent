@@ -303,6 +303,7 @@ export class CandidateProfileComponent implements OnInit {
     private router: Router,
     private jobPostService: PostJobService
   ) { }
+  
   calculateProfileCompletion(): number {
     if (!this.userDetails) return 0;
     const sections = [
@@ -312,7 +313,7 @@ export class CandidateProfileComponent implements OnInit {
       { hasData: !!(this.userDetails?.cityID), weight: 1 },
       { hasData: !!(this.userDetails?.stateID), weight: 1 },
       { hasData: !!(this.user?.countryID), weight: 1 },
-      { hasData: !!(this.userDetails?.postalCode), weight: 1 },
+      // { hasData: !!(this.userDetails?.postalCode), weight: 1 },
       { hasData: !!(this.userDetails?.professionalSummary), weight: 1 },
       { hasData: !!(this.userDetails?.jobTitle), weight: 1 },
       { hasData: !!(this.userDetails?.headline), weight: 1 },
@@ -321,9 +322,9 @@ export class CandidateProfileComponent implements OnInit {
       { hasData: !!(this.userEducations && this.userEducations.length > 0), weight: 1 },
       { hasData: !!(this.userEmployments && this.userEmployments.length > 0), weight: 1 },
       { hasData: !!(this.userWorkPermits && this.userWorkPermits.length > 0), weight: 1 },
-      { hasData: !!(this.userLocationPreferences && this.userLocationPreferences.length > 0), weight: 1 },
+      // { hasData: !!(this.userLocationPreferences && this.userLocationPreferences.length > 0), weight: 1 },
       { hasData: !!(this.pdfUrl), weight: 1 },
-      { hasData: !!this.userProfile, weight: 1 },
+      // { hasData: !!this.userProfile, weight: 1 },
       { hasData: !!(this.user?.isIDVerified), weight: 1 }
     ];
     const totalWeight = sections.reduce((sum, section) => sum + section.weight, 0);
@@ -1800,6 +1801,11 @@ export class CandidateProfileComponent implements OnInit {
       }
     }
     if (type == 'Job Preferance') {
+      // Job Preference payload handling:
+      // - `jobPreferanceFormGroup.value.jobPreferanceData` contains both new and existing
+      //   preference rows from the modal.
+      // - Records with `userJobPreferenceID == 0` are treated as new and sent via POST.
+      // - Records with a non‑zero `userJobPreferenceID` are treated as updates and sent via PUT.
       let updateObject: any = [];
       let createObject: any = [];
       this.jobPreferanceFormGroup.value.jobPreferanceData.forEach(
@@ -2436,14 +2442,77 @@ export class CandidateProfileComponent implements OnInit {
       }
     });
   }
+  /**
+   * Parses a UTC offset string like "+05:30" or "-03:00" into total minutes.
+   */
+  private parseUtcOffsetToMinutes(offset: string | null | undefined): number {
+    if (!offset || typeof offset !== 'string') {
+      return 0;
+    }
+    const match = /^([+-])(\d{2}):(\d{2})$/.exec(offset.trim());
+    if (!match) {
+      return 0;
+    }
+    const sign = match[1] === '-' ? -1 : 1;
+    const hours = parseInt(match[2], 10);
+    const minutes = parseInt(match[3], 10);
+    if (isNaN(hours) || isNaN(minutes)) {
+      return 0;
+    }
+    return sign * (hours * 60 + minutes);
+  }
+
+  /**
+   * Converts a UTC ISO date string (e.g. from API) into a Date adjusted by
+   * the user's utcOffset string (stored from Company/getusercompany).
+   *
+   * If no valid offset is available, falls back to the original UTC time.
+   */
+  private convertUtcToUserOffset(dateString: string): Date {
+    const utcDate = new Date(dateString);
+    if (isNaN(utcDate.getTime())) {
+      return utcDate;
+    }
+
+    let utcOffset: string | null = null;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        utcOffset = localStorage.getItem('userUtcOffset');
+      }
+    } catch {
+      utcOffset = null;
+    }
+
+    const offsetMinutes = this.parseUtcOffsetToMinutes(utcOffset);
+    if (!offsetMinutes) {
+      return utcDate;
+    }
+
+    const adjustedTime = utcDate.getTime() + offsetMinutes * 60 * 1000;
+    return new Date(adjustedTime);
+  }
+
   getDaysAgo(dateString: string): number {
     if (!dateString) return 0;
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    // Convert both the stored date and "now" using the same utcOffset
+    const adjustedDate = this.convertUtcToUserOffset(dateString);
+    const nowUtc = new Date();
+    const nowAdjusted = this.convertUtcToUserOffset(nowUtc.toISOString());
+
+    const diffTime = Math.abs(nowAdjusted.getTime() - adjustedDate.getTime());
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
   }
+
+  getLastUpdatedLabel(dateString: string): string {
+    const days = this.getDaysAgo(dateString);
+    if (days === 0) {
+      return 'Today';
+    }
+    return `${days} days ago`;
+  }
+
   getResumeFileName(): string {
     if (!this.pdfUrl) return 'Resume';
     const pathParts = this.pdfUrl.split('/');

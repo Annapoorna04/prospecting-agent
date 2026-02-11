@@ -71,7 +71,7 @@
             <div class="job-info">
               <div class="job-title-row">
                 <div class="job-title">{{ application.title }}</div>
-                <span class="status-badge status-applied">{{ application.isApplied ? 'Applied' : 'Apply' }}</span>
+                <span class="status-badge" [ngClass]="getStatusBadgeClass(getStatusBadgeText(application))">{{ getStatusBadgeText(application) }}</span>
               </div>
               <div class="company-name">{{ application.companyName }}</div>
             </div>

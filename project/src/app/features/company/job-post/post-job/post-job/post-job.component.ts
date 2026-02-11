@@ -949,25 +949,28 @@ export class PostJobComponent implements OnInit {
     this.deleteModal = false;
   }
   recalculateQuestionDistribution(existingRound: any) {
-    const totalQuestions = existingRound.totalQuestions ?? existingRound.botInterviewTotalQuestion ?? 20;
+    const totalQuestions =
+      existingRound.totalQuestions ?? existingRound.botInterviewTotalQuestion ?? 20;
     const difficultyLevel = existingRound.difficultyLevel || 'Intermediate';
+
     const difficultyMapping: { [ key: string ]: 'beginner' | 'intermediate' | 'expert' } = {
       'Beginner': 'beginner',
       'Intermediate': 'intermediate',
       'Expert': 'expert',
       'beginner': 'beginner',
       'intermediate': 'intermediate',
-      'expert': 'expert'
+      'expert': 'expert',
     };
-    const mappedDifficulty = (existingRound.botAutoLevel && difficultyMapping[ existingRound.botAutoLevel ])
-      ? difficultyMapping[ existingRound.botAutoLevel ]
-      : (difficultyMapping[ difficultyLevel ] || 'intermediate');
-    const displayLevelForPass = existingRound.botAutoLevel
-      ? (existingRound.botAutoLevel.charAt(0).toUpperCase() + existingRound.botAutoLevel.slice(1))
-      : difficultyLevel;
+
+    const mappedDifficulty =
+      (existingRound.botAutoLevel && difficultyMapping[ existingRound.botAutoLevel ])
+        ? difficultyMapping[ existingRound.botAutoLevel ]
+        : (difficultyMapping[ difficultyLevel ] || 'intermediate');
+
     const problemSolvingSkills: any[] = [];
     const regularSkills: any[] = [];
-    this.botInterviewRoundFromArray.controls.forEach((control: any, index: number) => {
+
+    this.botInterviewRoundFromArray.controls.forEach((control: any) => {
       const skillName = control.get('skillName')?.value?.toLowerCase();
       if (skillName?.includes('problem solving')) {
         problemSolvingSkills.push(control);
@@ -975,44 +978,13 @@ export class PostJobComponent implements OnInit {
         regularSkills.push(control);
       }
     });
-    const questionsPerSkill = regularSkills.length > 0 ? Math.floor(totalQuestions / regularSkills.length) : 0;
-    const remainingQuestions = regularSkills.length > 0 ? totalQuestions - (questionsPerSkill * regularSkills.length) : totalQuestions;
-    const passPercentage = this.difficultyLevelPassPercentages[ displayLevelForPass ] || 50;
-    regularSkills.forEach((control: any, index: number) => {
-      const skillQuestionDistribution = this.getQuestionDistributionForLevel(mappedDifficulty, questionsPerSkill);
-      control.patchValue({
-        beginner: skillQuestionDistribution.beginner,
-        intermediate: skillQuestionDistribution.intermediate,
-        expert: skillQuestionDistribution.expert,
-        passPercentage: passPercentage
-      });
-    });
-    if (problemSolvingSkills.length > 0) {
-      if (remainingQuestions > 0) {
-        const problemSolvingDistribution = this.getQuestionDistributionForLevel(mappedDifficulty, remainingQuestions);
-        problemSolvingSkills.forEach((control: any) => {
-          control.patchValue({
-            beginner: problemSolvingDistribution.beginner,
-            intermediate: problemSolvingDistribution.intermediate,
-            expert: problemSolvingDistribution.expert,
-            passPercentage: passPercentage
-          });
-          control.get('checked')?.setValue(true);
-          this.updateProblemSolvingSkillFields(control as FormGroup, true);
-        });
-      } else {
-        problemSolvingSkills.forEach((control: any) => {
-          control.patchValue({
-            beginner: '',
-            intermediate: '',
-            expert: '',
-            passPercentage: ''
-          });
-          control.get('checked')?.setValue(false);
-          this.updateProblemSolvingSkillFields(control as FormGroup, false);
-        });
-      }
-    }
+
+    this.distributeQuestionsIntelligently(
+      regularSkills,
+      problemSolvingSkills,
+      totalQuestions,
+      mappedDifficulty
+    );
   }
   redistributeQuestionsForAllRounds(): void {
     this.ensureBotSkillsAreComplete();
@@ -1022,7 +994,11 @@ export class PostJobComponent implements OnInit {
         const originalSkillCount = round.jobPostBotInterviewRoundSkillDetails?.length || 0;
         const currentSkillCount = this.botInterviewRoundFromArray.controls.length;
         const skillCountChanged = originalSkillCount !== currentSkillCount;
-        if (!hasCustomQuestionDistribution || skillCountChanged) {
+        const shouldForceRecalc = !!round.forceRecalculateBotDistribution;
+        if (shouldForceRecalc) {
+          this.recalculateQuestionDistribution(round);
+          round.forceRecalculateBotDistribution = false;
+        } else if (!hasCustomQuestionDistribution || skillCountChanged) {
           this.recalculateQuestionDistribution(round);
         } else {
           setTimeout(() => {
@@ -3479,49 +3455,31 @@ export class PostJobComponent implements OnInit {
           this.setDefaultRadio();
         }
         if (existingRound.interviewType === 1) {
-          if (!existingRound.jobPostBotInterviewRoundSkillDetails || existingRound.jobPostBotInterviewRoundSkillDetails.length === 0) {
-            this.ensureBotSkillsAreComplete();
-          } else {
-            this.ensureBotSkillsAreComplete();
-          }
+          this.ensureBotSkillsAreComplete();
           this.removeDuplicateBotSkills();
-          const hasCustomQuestionDistribution = this.hasExistingRoundCustomQuestionDistributions(existingRound);
-          const originalSkillCount = existingRound.jobPostBotInterviewRoundSkillDetails?.length || 0;
-          const currentSkillCount = this.botInterviewRoundFromArray.controls.length;
-          const skillCountChanged = originalSkillCount !== currentSkillCount;
-          if (!hasCustomQuestionDistribution || skillCountChanged) {
-            this.recalculateQuestionDistribution(existingRound);
-          } else {
-            setTimeout(() => {
-              const originalSkills = existingRound.jobPostBotInterviewRoundSkillDetails || [];
-              this.botInterviewRoundFromArray.controls.forEach((ctrl, index) => {
-                const formGroup = ctrl as FormGroup;
-                const skillName = formGroup.get('skillName')?.value;
-                const originalSkill = originalSkills.find((skill: any) =>
-                  skill.skillName === skillName
-                );
-                if (originalSkill) {
-                  const beginnerValue = originalSkill.beginner || 0;
-                  const intermediateValue = originalSkill.intermediate || 0;
-                  const expertValue = originalSkill.expert || 0;
-                  const passPercentageValue = originalSkill.passPercentage !== undefined ? originalSkill.passPercentage : 50;
-                  const hasValues = beginnerValue > 0 || intermediateValue > 0 || expertValue > 0;
-                  formGroup.patchValue({
-                    beginner: beginnerValue,
-                    intermediate: intermediateValue,
-                    expert: expertValue,
-                    passPercentage: passPercentageValue
-                  });
-                  if (this.isProblemSolvingSkill(formGroup.value)) {
-                    if (hasValues) {
-                      formGroup.get('checked')?.setValue(true);
-                      this.updateProblemSolvingSkillFields(formGroup, true);
-                    }
-                  }
-                }
-              });
-            }, 100);
-          }
+          const totalQuestions =
+            existingRound.totalQuestions ?? existingRound.botInterviewTotalQuestion ?? 20;
+          const level =
+            (existingRound.botAutoLevel || 'intermediate') as
+              'beginner' | 'intermediate' | 'expert';
+
+          const problemSolvingSkills: any[] = [];
+          const regularSkills: any[] = [];
+          this.botInterviewRoundFromArray.controls.forEach(ctrl => {
+            const skillName = ctrl.get('skillName')?.value?.toLowerCase();
+            if (skillName?.includes('problem solving')) {
+              problemSolvingSkills.push(ctrl);
+            } else {
+              regularSkills.push(ctrl);
+            }
+          });
+
+          this.distributeQuestionsIntelligently(
+            regularSkills,
+            problemSolvingSkills,
+            totalQuestions,
+            level
+          );
         }
         if (existingRound.interviewType !== 1 && existingRound?.interviewRoundSkills?.length > 0) {
           setTimeout(() => {
@@ -6776,11 +6734,18 @@ export class PostJobComponent implements OnInit {
     const difficultyMapping: { [ key: string ]: string } = {
       'beginner': 'Beginner',
       'intermediate': 'Intermediate',
-      'expert': 'Expert'
+      'expert': 'Expert',
     };
+
     const difficultyLevel = difficultyMapping[ level ];
     const passPercentage = this.difficultyLevelPassPercentages[ difficultyLevel ] || 50;
-    regularSkills.forEach(ctrl => {
+    const skillsForDistribution = [ ...regularSkills ];
+
+    if (skillsForDistribution.length === 0) {
+      return;
+    }
+
+    skillsForDistribution.forEach(ctrl => {
       ctrl.patchValue({
         beginner: 0,
         intermediate: 0,
@@ -6788,48 +6753,30 @@ export class PostJobComponent implements OnInit {
         passPercentage: passPercentage,
       });
     });
-    problemSolvingSkills.forEach(ctrl => {
-      ctrl.patchValue({
-        beginner: '',
-        intermediate: '',
-        expert: '',
-        passPercentage: '',
-      });
-      ctrl.get('checked')?.setValue(false);
-      this.updateProblemSolvingSkillFields(ctrl as FormGroup, false);
-    });
-    if (regularSkills.length === 0) {
-      return;
-    }
-    const questionsPerSkill = Math.floor(totalQuestions / regularSkills.length);
-    const remainingQuestions = totalQuestions - (questionsPerSkill * regularSkills.length);
-    regularSkills.forEach((ctrl, index) => {
-      const totalQuestionsForThisSkill = questionsPerSkill;
-      const questionDistribution = this.getQuestionDistributionForLevel(level, totalQuestionsForThisSkill);
+    const skillCount = skillsForDistribution.length;
+    const baseQuestions = Math.floor(totalQuestions / skillCount);
+    let remainingQuestions = totalQuestions - (baseQuestions * skillCount);
+
+    skillsForDistribution.forEach((ctrl, index) => {
+      let totalQuestionsForThisSkill = baseQuestions;
+      if (remainingQuestions > 0) {
+        totalQuestionsForThisSkill += 1;
+        remainingQuestions -= 1;
+      }
+
+      const questionDistribution = this.getQuestionDistributionForLevel(
+        level,
+        totalQuestionsForThisSkill
+      );
+
       ctrl.patchValue({
         beginner: questionDistribution.beginner,
         intermediate: questionDistribution.intermediate,
         expert: questionDistribution.expert,
-        passPercentage: passPercentage,
+        passPercentage: totalQuestionsForThisSkill > 0 ? passPercentage : 0,
       });
     });
-    if (problemSolvingSkills.length > 0 && remainingQuestions > 0) {
-      const problemSolvingCtrl = problemSolvingSkills[ 0 ];
-      const remainingDistribution = this.getQuestionDistributionForLevel(level, remainingQuestions);
-      problemSolvingCtrl.get('checked')?.setValue(true);
-      this.updateProblemSolvingSkillFields(problemSolvingCtrl as FormGroup, true);
-      problemSolvingCtrl.patchValue({
-        beginner: remainingDistribution.beginner,
-        intermediate: remainingDistribution.intermediate,
-        expert: remainingDistribution.expert,
-        passPercentage: passPercentage,
-      });
-    } else if (problemSolvingSkills.length > 0) {
-      problemSolvingSkills.forEach(ctrl => {
-        ctrl.get('checked')?.setValue(false);
-        this.updateProblemSolvingSkillFields(ctrl as FormGroup, false);
-      });
-    }
+
     if (this.botInterviewRoundFromArray) {
       this.botInterviewRoundFromArray.markAsDirty();
       this.botInterviewRoundFromArray.markAsTouched();
@@ -7004,55 +6951,23 @@ export class PostJobComponent implements OnInit {
         regularSkills.push(ctrl);
       }
     });
-    if (regularSkills.length === 0) {
-      return;
-    }
-    const questionsPerSkill = Math.floor(totalQuestions / regularSkills.length);
-    const remainingQuestions = totalQuestions - (questionsPerSkill * regularSkills.length);
-    regularSkills.forEach((ctrl, index) => {
-      const totalQuestionsForThisSkill = questionsPerSkill;
-      const questionDistribution = this.getQuestionDistributionForLevel(level, totalQuestionsForThisSkill);
-      ctrl.patchValue({
-        beginner: questionDistribution.beginner,
-        intermediate: questionDistribution.intermediate,
-        expert: questionDistribution.expert,
-      });
+    this.distributeQuestionsIntelligently(regularSkills, problemSolvingSkills, totalQuestions, level);
+
+    regularSkills.forEach(ctrl => {
       ctrl.markAsDirty();
       ctrl.markAsTouched();
     });
-    if (problemSolvingSkills.length > 0 && remainingQuestions > 0) {
-      const problemSolvingCtrl = problemSolvingSkills[ 0 ];
-      const remainingDistribution = this.getQuestionDistributionForLevel(level, remainingQuestions);
-      problemSolvingCtrl.get('checked')?.setValue(true);
-      this.updateProblemSolvingSkillFields(problemSolvingCtrl as FormGroup, true);
-      problemSolvingCtrl.patchValue({
-        beginner: remainingDistribution.beginner,
-        intermediate: remainingDistribution.intermediate,
-        expert: remainingDistribution.expert,
-      });
-      problemSolvingCtrl.markAsDirty();
-      problemSolvingCtrl.markAsTouched();
-    } else if (problemSolvingSkills.length > 0) {
-      problemSolvingSkills.forEach(ctrl => {
-        ctrl.patchValue({
-          beginner: '',
-          intermediate: '',
-          expert: '',
-        });
-        ctrl.get('checked')?.setValue(false);
-        this.updateProblemSolvingSkillFields(ctrl as FormGroup, false);
-        ctrl.markAsDirty();
-        ctrl.markAsTouched();
-      });
-    }
+
     this.botInterviewRoundFromArray.markAsDirty();
     this.botInterviewRoundFromArray.markAsTouched();
     this.updatePassPercentageForBotDifficultyLevel(level);
+
     const currentRoundIndex = this.jobInterviewRounds.findIndex(round =>
       round.interviewType === 1 && round.botAutoLevel === level
     );
     if (currentRoundIndex !== -1) {
-      const roundTotalQuestions = this.jobInterviewRounds[ currentRoundIndex ].totalQuestions ||
+      const roundTotalQuestions =
+        this.jobInterviewRounds[ currentRoundIndex ].totalQuestions ||
         this.jobInterviewRounds[ currentRoundIndex ].botInterviewTotalQuestion ||
         totalQuestions;
       this.updateRoundDataWithNewQuestionDistribution(currentRoundIndex, level, roundTotalQuestions);
@@ -8061,15 +7976,10 @@ export class PostJobComponent implements OnInit {
         if (round.interviewType === 1) {
           this.jobInterviewRounds[ roundIndex ].botInterviewTotalQuestion = actualValue;
           this.jobInterviewRounds[ roundIndex ].totalQuestions = actualValue;
+          this.jobInterviewRounds[ roundIndex ].forceRecalculateBotDistribution = true;
           if (round.botQuestionMode === 'automatic' && round.botAutoLevel) {
             setTimeout(() => {
-              const hasExistingCustomValues = this.botInterviewRoundFromArray?.controls.some((ctrl: any) => {
-                const totalQuestions = (ctrl.get('beginner')?.value || 0) +
-                  (ctrl.get('intermediate')?.value || 0) +
-                  (ctrl.get('expert')?.value || 0);
-                return totalQuestions > 0;
-              });
-              if (!hasExistingCustomValues) {
+              if (this.botInterviewRoundFromArray && this.botInterviewRoundFromArray.controls.length > 0) {
                 this.prefillTableForBotLevel(round.botAutoLevel, actualValue);
               }
             }, 100);
