@@ -2421,8 +2421,9 @@ export class InterviewerProfileComponent implements OnInit {
               loginData.user.profilePhoto = null;
               localStorage.setItem('loginData', JSON.stringify(loginData));
             }
+            this.commonService.notifyProfileImageUpdated();
             if (this.headerCompnent) {
-              this.headerCompnent.setUserImage();
+              this.headerCompnent.setUserImage(true);
             }
             this.closeProfilePhotoModal();
             this.toastService.add({

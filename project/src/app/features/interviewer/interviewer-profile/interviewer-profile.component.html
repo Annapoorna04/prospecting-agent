@@ -1158,6 +1158,9 @@
     </ng-template>
 
     <div class="profile-photo-modal-content">
+        <button type="button" class="profile-photo-close-btn" (click)="closeProfilePhotoModal()">
+            <img src="assets/images-v2/x-image.svg" alt="Close" width="16" height="16">
+        </button>
         <div class="profile-photo-container">
             <img class="profile-photo-preview" [src]="validImage ? userImageUrl : images.dummy" alt="Profile Photo" />
         </div>
