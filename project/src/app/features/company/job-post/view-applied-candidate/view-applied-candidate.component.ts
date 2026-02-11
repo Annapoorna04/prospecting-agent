@@ -1532,8 +1532,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       const cleanedSkills = skills.map((skill: any) => {
         let skillID = parseInt(skill.skillID) || 0;
         const skillName = skill.skillName || '';
-        const yearsOfExperience = parseInt(skill.yearsOfExperience) || 0;
-        const monthsOfExperience = parseInt(skill.monthsOfExperience) || 0;
+        const years = parseInt(skill.yearsOfExperience) || 0;
+        const months = parseInt(skill.monthsOfExperience) || 0;
+        const yearsOfExperience = years * 12 + months;
         return {
           userSkillID: 0,
           skillName: skillName,
