@@ -2666,6 +2666,32 @@ export class InterviewerProfileComponent implements OnInit {
     this.resetEmploymentFormArray();
     this.showModal = true;
   }
+
+  
+  onDropdownOrCalendarShow(): void {
+    setTimeout(() => this.fixOverlayPositionsForModal(), 0);
+  }
+
+  private fixOverlayPositionsForModal(): void {
+    if (!this.showModal || typeof document === 'undefined') return;
+    const fixPosition = (el: HTMLElement) => {
+      const top = el.style.top;
+      const left = el.style.left;
+      if (top && left) {
+        el.style.position = 'fixed';
+        el.style.top = `${parseFloat(top) - window.scrollY}px`;
+        el.style.left = `${parseFloat(left) - window.scrollX}px`;
+      }
+    };
+    const dropdownOverlays = document.querySelectorAll('body .p-overlay:not(.p-overlay-modal)');
+    dropdownOverlays.forEach((el) => {
+      if (!el.querySelector('.p-dropdown-panel')) return;
+      fixPosition(el as HTMLElement);
+    });
+    const datepickerOverlays = document.querySelectorAll('body > .p-datepicker');
+    datepickerOverlays.forEach((el) => fixPosition(el as HTMLElement));
+  }
+
   openSkillsModal() {
     this.modalType = 'skills';
     this.modalFunctionality = 'add';
