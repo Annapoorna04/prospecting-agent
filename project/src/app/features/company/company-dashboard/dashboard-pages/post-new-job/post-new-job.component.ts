@@ -10,9 +10,8 @@ export class PostNewJobComponent {
   @Input() isEmptyState: boolean = false;
   @Input() selectedUser: any = null;
   @Input() dateFilterParams: any = null;
-  constructor(private router: Router) {}
+  constructor(private router: Router) { }
 
-  // Dialog visibility flags for invite actions
   showInviteDialog: boolean = false;
   inviteType: 'company' | 'jobseeker' | 'freelancer' = 'company';
   navigateToPostNewJob() {
@@ -20,8 +19,8 @@ export class PostNewJobComponent {
   }
 
   showAiHiringPopup(): void {
-    this.router.navigate(['/company/jobs'], { 
-      queryParams: { showAiHiringPopup: 'true' } 
+    this.router.navigate(['/company/jobs'], {
+      queryParams: { showAiHiringPopup: 'true' }
     });
   }
   navigateToInviteCompanyMember() {
@@ -37,6 +36,5 @@ export class PostNewJobComponent {
     this.showInviteDialog = true;
   }
 
-  // Optional close helpers (can also be handled by onHide in template)
   closeInviteDialog() { this.showInviteDialog = false; }
 }

@@ -2,6 +2,28 @@
   border-radius: 4px;
 }
 
+.btn-add-feedback {
+  width: auto !important;
+}
+
+.btn-view-details {
+  width: auto !important;
+}
+
+.btn-join-now {
+  padding: 6px 16px;
+  border: 1px solid #22BD52;
+  border-radius: 20px;
+  background: #22BD52;
+  color: white;
+  font-size: 12px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  width: auto !important;
+}
+
 ::ng-deep .custom-dropdown {
   border-radius: 24px !important;
 }

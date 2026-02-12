@@ -89,15 +89,14 @@
                                  style="width: 16px; height: 16px;" />
                            </button>
                            <a *ngIf="shouldShowJoinNowButton(interviewData)" [href]="interviewData?.joinLink || interviewData?.meetingLink" target="_blank"
-                              class="btn btn-success custom-button"
-                              style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: #22BD52; color: white; font-size: 12px; height: 28px; display: flex; align-items: center; text-decoration: none;">
+                              class="btn btn-success custom-button btn-join-now">
                               Join now
                            </a>
                            <button *ngIf="interviewData?.status === 'FeedbackPending' && interviewData?.candidateFeedbackID === 0 && interviewData?.interviewType !== 1" (click)="addCandidateFeedback(interviewData)"
-                              class="btn btn-success custom-button">
+                              class="btn btn-success custom-button btn-add-feedback">
                               Add feedback
                            </button>
-                           <button (click)="onViewInterview(interviewData)" class="btn btn-outline-success custom-button">
+                           <button (click)="onViewInterview(interviewData)" class="btn btn-outline-success custom-button btn-view-details">
                               View details
                            </button>
                         </div>

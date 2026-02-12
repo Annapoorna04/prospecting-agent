@@ -1,4 +1,3 @@
-
 .pixel-perfect-container {
   display: flex;
   gap: 8px;
@@ -138,17 +137,50 @@
   font-weight: 500;
 }
 
+.invite-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: visibility 0.2s, opacity 0.2s;
+
+  &.invite-dialog-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.invite-dialog-box {
+  width: 622px;
+  max-width: calc(100vw - 2rem);
+  max-height: 90vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: 32px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  padding: 28px;
+}
+
 @media (max-width: 900px) {
   .pixel-perfect-container {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
+
   .pixel-perfect-right {
     flex-direction: column;
     gap: 12px;
     width: 100%;
   }
+
   .pixel-perfect-invite-card {
     min-height: 64px;
     margin-left: 0;
@@ -156,6 +188,7 @@
     padding: 8px 12px;
     box-shadow: 0 1px 6px 0 rgba(11, 76, 106, 0.08);
   }
+
   .pixel-perfect-invite-card-empty-state {
     min-height: 64px;
     margin-left: 0;
@@ -164,13 +197,14 @@
     box-shadow: 0 1px 6px 0 rgba(11, 76, 106, 0.08);
     justify-content: space-between;
   }
+
   .pixel-perfect-invite-content {
     font-size: 13px;
     line-height: 1.2;
   }
+
   .pixel-perfect-invite-content-empty-state {
     font-size: 13px;
     line-height: 1.2;
   }
 }
-  
