@@ -105,10 +105,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     { label: 'Active', value: true },
     { label: 'InActive', value: false },
   ];
-  companyLogo = {
-    companyLogo: 'dGVzdA==',
-    companyLogoFileType: 'png',
-  };
+  companyLogo: { companyLogo: string; companyLogoFileType: string } | null = null;
   selectedCountryName: string = '';
   constructor(
     private store: Store<IAppState>,
@@ -465,12 +462,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       isActive: true,
       isDeleted: false,
     };
+    const companyLogoPayload = this.imageEdited ? this.companyLogo : null;
     let finalPayload = this.preparePayload(
       companyProfile,
       this.currentCompany.companyLocations,
       this.currentCompany.companyBenefits,
       this.currentCompany.companySocialMediaLinks,
-      this.companyLogo
+      companyLogoPayload
     );
     this.companyService.updateCompanyprofile(finalPayload).subscribe({
       next: (res: any) => {
@@ -565,10 +563,11 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       );
       companyProfile = {};
     }
-    if (this.clonedCompanyDetails.companyLogoUrl === this.companyLogoUrl) {
+    if (!this.imageEdited || !companyLogo?.companyLogo) {
       companyObjectModifiers = companyObjectModifiers.filter(
         (modifier) => modifier !== 'companylogo'
       );
+      companyLogo = null;
     }
     return {
       userID: this.loginData.userID,
