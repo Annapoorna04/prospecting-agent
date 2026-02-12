@@ -936,6 +936,25 @@ export class EditJobsComponent implements OnInit {
   toggleDescription(): void {
     this.isDescriptionExpanded = !this.isDescriptionExpanded;
   }
+  private stripHtmlTags(value: string | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+    const withLineBreaks = value
+      .replace(/<\s*br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n\n')
+      .replace(/<li>/gi, '- ')
+      .replace(/<\/li>/gi, '\n');
+    const withoutTags = withLineBreaks.replace(/<[^>]*>/g, '');
+    const decodedText = withoutTags
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'");
+    return decodedText.replace(/\n{3,}/g, '\n\n').trim();
+  }
   fetchCompanyUsers(companyID: number | null = null): void {
     if (this.companyUsers && this.companyUsers.length > 0) {
       return;
@@ -2265,6 +2284,7 @@ export class EditJobsComponent implements OnInit {
     }
   }
   setJobDataObtained() {
+    const plainDescription = this.stripHtmlTags(this.jobPostData?.description);
     this.jobPostFormGroup.patchValue({
       industry: this.jobPostData ? this.jobPostData?.industryID : 0,
       jobTitle: this.jobPostData ? this.jobPostData?.title : '',
@@ -2274,7 +2294,7 @@ export class EditJobsComponent implements OnInit {
       interviewRound: this.jobPostData ? this.jobPostData?.rounds : 0,
       payScalePeriod: this.jobPostData ? this.jobPostData?.payScalePeriod : 0,
       joiningPeriod: this.jobPostData ? this.jobPostData?.joiningPeriod : 0,
-      jobDescription: this.jobPostData ? this.jobPostData?.description : '',
+      jobDescription: plainDescription,
       workPlace: this.jobPostData ? this.jobPostData?.modeOfWork : null,
       pointOfContact: this.jobPostData ? this.jobPostData?.poc : 0,
       aboutCompany: this.jobPostData ? this.jobPostData.aboutCompany : '',
@@ -3871,14 +3891,23 @@ export class EditJobsComponent implements OnInit {
     }
   }
   checkHeaderUpdating(): boolean {
-    const { jobTitle, jobDescription, status } =
-      this.jobPostFormGroup.getRawValue();
+    const { jobTitle, jobDescription, status } = this.jobPostFormGroup.getRawValue();
+    const statusValue = status as string | { code?: string };
+    const statusCode = typeof statusValue === 'object' && statusValue != null && 'code' in statusValue
+      ? (statusValue as { code: string }).code
+      : statusValue;
+    const normalizedDescription = this.stripHtmlTags(jobDescription);
     const updatedDataHeader = {
-      title: jobTitle,
-      description: jobDescription,
-      status: status,
+      title: jobTitle ?? '',
+      description: normalizedDescription ?? '',
+      status: statusCode ?? null,
     };
-    const cloneDataHeader = { ...this.latestValueofParticularSection };
+    const latest = this.latestValueofParticularSection || {};
+    const cloneDataHeader = {
+      title: latest.title ?? '',
+      description: this.stripHtmlTags(latest.description),
+      status: latest.status ?? null,
+    };
     if (this.deepValueEqual(cloneDataHeader, updatedDataHeader)) {
       return true;
     } else {
@@ -3978,10 +4007,16 @@ export class EditJobsComponent implements OnInit {
     this.showHeaderModal = true;
     const controls = this.jobPostFormGroup.controls;
     const { title, status, description } = this.jobPostData || {};
+    const plainDescription = this.stripHtmlTags(description);
     controls.jobTitle.setValue(title);
     controls.status.setValue(status);
-    controls.jobDescription.setValue(description);
-    this.quillValue = description;
+    controls.jobDescription.setValue(plainDescription);
+    this.quillValue = plainDescription;
+    this.latestValueofParticularSection = {
+      title: title ?? '',
+      description: plainDescription ?? '',
+      status: status ?? null,
+    };
   }
   changedEditor(e: any) {
     setTimeout(() => {
