@@ -149,6 +149,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   selectedDate: Date = new Date();
   selectedDateQuick: Date = new Date();
   selectedDateCustom: Date = new Date();
+  selectedModalDate: Date = new Date();
 
   minDate: Date = new Date();
   minDateQuick: Date = new Date();
@@ -1649,9 +1650,10 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     for (let hour = 0; hour < 24; hour++) {
       const fullHour = hour.toString().padStart(2, '0') + ':00';
       const halfHour = hour.toString().padStart(2, '0') + ':30';
+      const isWithinAllowedWindow = hour >= 6 && hour < 22;
       const isFullHourInPast = isToday && (hour < currentHour || (hour === currentHour && 0 < currentMinute));
       const isHalfHourInPast = isToday && (hour < currentHour || (hour === currentHour && 30 < currentMinute));
-      if (!isFullHourInPast) {
+      if (isWithinAllowedWindow && !isFullHourInPast) {
         this.startTimeOptions.push({
           label: fullHour,
           value: fullHour,
@@ -1659,7 +1661,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
           minute: 0
         });
       }      
-      if (!isHalfHourInPast) {
+      if (isWithinAllowedWindow && !isHalfHourInPast) {
         this.startTimeOptions.push({
           label: halfHour,
           value: halfHour,
@@ -1669,12 +1671,12 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       }
     }    
     this.endTimeOptions = [...this.startTimeOptions];
-    const hasMidnight = this.endTimeOptions.some(option => option.hour === 0 && option.minute === 0);
-    if (!hasMidnight) {
-      this.endTimeOptions.unshift({
-        label: '00:00',
-        value: '00:00',
-        hour: 0,
+    const hasUpperBound = this.endTimeOptions.some(option => option.hour === 22 && option.minute === 0);
+    if (!hasUpperBound) {
+      this.endTimeOptions.push({
+        label: '22:00',
+        value: '22:00',
+        hour: 22,
         minute: 0
       });
     }    
@@ -3246,6 +3248,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       this.modalType = 'add-time-slot';
     }
 
+    this.syncModalDateWithActiveDate();
     this.showModal = true;
     this.lockBodyScroll();
 
@@ -3502,12 +3505,12 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   private updateEndTimeOptions(): void {
     if (!this.selectedStartTimeOption) {
       this.endTimeOptions = [...this.startTimeOptions];
-      const hasMidnight = this.endTimeOptions.some(option => option.hour === 0 && option.minute === 0);
-      if (!hasMidnight) {
-        this.endTimeOptions.unshift({
-          label: '00:00',
-          value: '00:00',
-          hour: 0,
+      const hasUpperBound = this.endTimeOptions.some(option => option.hour === 22 && option.minute === 0);
+      if (!hasUpperBound) {
+        this.endTimeOptions.push({
+          label: '22:00',
+          value: '22:00',
+          hour: 22,
           minute: 0
         });
       }
@@ -3516,24 +3519,19 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     const startHour = this.selectedStartTimeOption.hour;
     const startMinute = this.selectedStartTimeOption.minute;
     this.endTimeOptions = this.startTimeOptions.filter(option => {
-      if (startHour === 23 && startMinute === 30 && option.hour === 0 && option.minute === 0) {
-        return true;
-      }
       if (option.hour > startHour) return true;
       if (option.hour === startHour && option.minute > startMinute) return true;
       return false;
     });
-    if (startHour === 23 && startMinute === 30) {
-      const hasMidnight = this.endTimeOptions.some(option => option.hour === 0 && option.minute === 0);
-      if (!hasMidnight) {
-        this.endTimeOptions.unshift({
-          label: '00:00',
-          value: '00:00',
-          hour: 0,
-          minute: 0
-        });
-      }
-    }    
+    const hasUpperBound = this.endTimeOptions.some(option => option.hour === 22 && option.minute === 0);
+    if (!hasUpperBound && (startHour < 22 || (startHour === 21 && startMinute < 60))) {
+      this.endTimeOptions.push({
+        label: '22:00',
+        value: '22:00',
+        hour: 22,
+        minute: 0
+      });
+    }
     if (this.selectedEndTimeOption) {
       const isValid = this.endTimeOptions.some(option => 
         option.value === this.selectedEndTimeOption.value
@@ -3644,6 +3642,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   }
   onDateSelectedQuick(event: any): void {
     this.selectedDateQuick = event;    
+    this.selectedModalDate = event;
     this.selectedSlotIndex = -1;
     this.selectedSlot = null;
     this.initializeStartEndTimeOptions();
@@ -3669,6 +3668,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   }
   onDateSelectedCustom(event: any): void {
     this.selectedDateCustom = event;
+    this.selectedModalDate = event;
     this.selectedSlotIndex = -1;
     this.selectedSlot = null;
     this.initializeStartEndTimeOptions();
@@ -3691,6 +3691,22 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       sessionStorage.setItem('selectedDateCustom', this.selectedDateCustom.toISOString());
       sessionStorage.setItem('activeTab', this.activeTab);
     }
+  }
+  private syncModalDateWithActiveDate(): void {
+    const activeDate = this.getCurrentActiveDate();
+    this.selectedModalDate = activeDate instanceof Date ? new Date(activeDate) : new Date();
+  }
+  onModalDateChange(event: any): void {
+    const pickedDate = event instanceof Date ? event : new Date(event);
+    if (!pickedDate || isNaN(pickedDate.getTime())) {
+      return;
+    }
+    this.selectedModalDate = pickedDate;
+    if (this.activeTab === 'quick') {
+      this.onDateSelectedQuick(pickedDate);
+      return;
+    }
+    this.onDateSelectedCustom(pickedDate);
   }
   private getCurrentActiveDate(): Date {
     if (this.activeTab === 'quick') {
@@ -5922,6 +5938,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     });
 
     // Open the modal
+    this.syncModalDateWithActiveDate();
     this.showModal = true;
     this.lockBodyScroll();
     this.closeClientInterviewerForm();

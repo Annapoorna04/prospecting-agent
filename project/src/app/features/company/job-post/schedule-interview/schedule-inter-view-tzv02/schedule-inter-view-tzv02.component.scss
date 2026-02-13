@@ -3468,9 +3468,14 @@
   }
 }
 
-::ng-deep .p-datepicker {
-  top: -166.667px !important;
-  left: -60.6667px !important;
+.modal-date-picker {
+  position: relative;
+}
+
+:host ::ng-deep .modal-datepicker-panel {
+  z-index: 10010 !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
 }
 
 // Low Balance Alert Styles
