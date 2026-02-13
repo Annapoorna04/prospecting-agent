@@ -131,7 +131,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
 
       const payload = {
         IsSpecialRound: false,
-        bulkAction: '',
+        bulkAction: "Reschedule",
         candidateId: null,
         companyID: companyID,
         interviewRound: [],
@@ -143,13 +143,11 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
         minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) 
           ? this.dateFilterParams.startDate 
           : minDateString, 
-        maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) 
-          ? this.dateFilterParams.endDate 
-          : maxDateString, 
+        maxDate: null,
         pageOffSet: this.currentPage,
-        pageSize: this.pageSize, 
+        pageSize: 100, 
         searchParameter: '',
-        sortBy: false,
+        sortBy: null,
         userID: userID,
       };
 

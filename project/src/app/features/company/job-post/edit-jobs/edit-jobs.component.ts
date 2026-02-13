@@ -3109,9 +3109,6 @@ export class EditJobsComponent implements OnInit {
         });
         return;
       }
-      if (!this.jobPostFormGroup.value.aboutCompany?.length) {
-        err += 'About Company, ';
-      }
       if (!this.jobPostFormGroup.controls.workPlace.value) {
         err += 'Work Place, ';
       }
@@ -3191,6 +3188,13 @@ export class EditJobsComponent implements OnInit {
       };
       if (finalPayload.ModifiedObjectNames.indexOf(EditJobModalTypes.JobPostHeader) === -1) {
         finalPayload.ModifiedObjectNames.push(EditJobModalTypes.JobPostHeader);
+      }
+    }
+    if (this.jobStatus.toLowerCase() === 'drafted' && finalPayload.isDraftJob === false) {
+      const currentDateTime = new Date();
+      finalPayload.createdDate = currentDateTime;
+      if (finalPayload.jobPostBasicDetails && Object.keys(finalPayload.jobPostBasicDetails).length > 0) {
+        finalPayload.jobPostBasicDetails.createdDate = currentDateTime;
       }
     }
     finalPayload.jobPostInterviewDetails = JSON.parse(JSON.stringify(this.jobInterviewRounds))
@@ -3502,9 +3506,7 @@ export class EditJobsComponent implements OnInit {
       this.jobPostFormGroup.get('payScalePeriod')?.value === null ||
       this.jobPostFormGroup.get('payScalePeriod')?.value === 0 ||
       this.jobPostFormGroup.get('joiningPeriod')?.value === null ||
-      this.jobPostFormGroup.get('joiningPeriod')?.value === 0 ||
-      this.jobPostFormGroup.get('aboutCompany')?.value === null ||
-      this.jobPostFormGroup.get('aboutCompany')?.value === ''
+      this.jobPostFormGroup.get('joiningPeriod')?.value === 0
     ) {
       return true;
     }
@@ -4813,9 +4815,6 @@ export class EditJobsComponent implements OnInit {
       });
       return;
     }
-    if (!this.jobPostFormGroup.value.aboutCompany?.length) {
-      err += 'About Company, ';
-    }
     if (!this.jobPostFormGroup.controls.pointOfContact.value) {
       err += 'Point of Contact, ';
     }
@@ -4915,6 +4914,13 @@ export class EditJobsComponent implements OnInit {
       };
       if (finalPayload.ModifiedObjectNames.indexOf(EditJobModalTypes.JobPostHeader) === -1) {
         finalPayload.ModifiedObjectNames.push(EditJobModalTypes.JobPostHeader);
+      }
+    }
+    if (this.jobStatus.toLowerCase() === 'drafted' && finalPayload.isDraftJob === false) {
+      const currentDateTime = new Date();
+      finalPayload.createdDate = currentDateTime;
+      if (finalPayload.jobPostBasicDetails && Object.keys(finalPayload.jobPostBasicDetails).length > 0) {
+        finalPayload.jobPostBasicDetails.createdDate = currentDateTime;
       }
     }
     finalPayload.jobPostInterviewDetails = JSON.parse(JSON.stringify(this.jobInterviewRounds))
