@@ -49,6 +49,7 @@
     "@mediapipe/control_utils": "^0.6.1675466023",
     "@mediapipe/drawing_utils": "^0.3.1675466124",
     "@mediapipe/face_mesh": "^0.4.1633559619",
+    "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
     "@mobiscroll/angular-ivy": "file:@mobiscroll/angular",
     "@ng-select/ng-select": "^12.0.4",
     "@ngrx/store": "^17.0.1",

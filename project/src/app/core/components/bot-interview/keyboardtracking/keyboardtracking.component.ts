@@ -257,7 +257,7 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     const forbiddenKeys = [
       'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11',
       'Insert', 'Delete', 'Home', 'End', 'PageUp', 'PageDown',
-      'ScrollLock', 'Pause', 'Break', 'Escape', 'Tab'
+      , 'Pause', 'Break', 'Escape', 'Tab'
     ];
 
     if (forbiddenKeys.includes(event.key)) {

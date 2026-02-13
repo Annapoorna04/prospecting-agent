@@ -349,14 +349,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.dataProcessingInterval = null;
     }
 
-    // Stop MediaPipe camera
-    if (this.camera) {
-      try {
-        this.camera.stop();
-        this.camera = null;
-      } catch (error) {
-      }
-    }
+    // Stop MediaPipe frame processing loop
+    this.stopFrameProcessingLoop();
+    this.camera = null; // Keep for compatibility, but no longer used
 
     // Stop face mesh via service (async, but emergency stop doesn't wait)
     if (this.mediaPipeService.isInitialized()) {
@@ -625,13 +620,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     // Set cleanup flag to prevent new operations
     this.isCleaningUp = true;
 
-    if (this.camera) {
-      try {
-        this.camera.stop();
-        this.camera = null;
-      } catch (error) {
-      }
-    }
+    // Stop MediaPipe frame processing loop
+    this.stopFrameProcessingLoop();
+    this.camera = null; // Keep for compatibility, but no longer used
 
     // Cleanup via service (async, but don't wait in stopTracking)
     if (this.mediaPipeService.isInitialized()) {
@@ -1654,51 +1645,67 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.isMediaPipeProcessingStarting = true;
 
     try {
-      // Clean up existing camera instance if any
-      if (this.camera) {
-        try {
-          this.camera.stop();
-        } catch (e) {
-          // Ignore errors when stopping
-        }
-        this.camera = null;
-      }
-
-      // Use Camera from window object (loaded via CDN)
-      const Camera = (window as any).Camera;
-
-      if (!Camera) {
-        throw new Error('Camera not available. MediaPipe scripts may not be loaded.');
-      }
+      // Clean up existing frame processing loop if any
+      this.stopFrameProcessingLoop();
+      this.camera = null; // Keep for compatibility, but no longer used
 
       // Small delay to ensure video element is fully stable
       await new Promise(resolve => setTimeout(resolve, 200));
 
-      // Final validation before creating camera
+      // Final validation before starting frame processing
       if (!this.validateVideoElement(this.currentVideoElement)) {
         throw new Error('Video element became invalid during initialization');
       }
 
-      // Use Camera from CDN
-      this.camera = new Camera(this.currentVideoElement, {
-        onFrame: async (): Promise<void> => {
-          // Only queue frame if video is still valid and processing is active
-          if (this.isMediaPipeProcessingActive && this.validateVideoElement(this.currentVideoElement!)) {
-            this.queueFrame(this.currentVideoElement!);
-          }
-        }
-      });
-
       // Start async frame processor (performance optimization)
       this.startAsyncFrameProcessor();
 
-      await this.camera.start();
+      // Start frame processing loop using requestAnimationFrame (replaces old Camera utility)
+      this.startFrameProcessingLoop();
+      
       this.isMediaPipeProcessingActive = true;
     } catch (error) {
       console.error('Error starting MediaPipe processing:', error);
       this.isMediaPipeProcessingActive = false;
     } finally {
       this.isMediaPipeProcessingStarting = false;
+    }
+  }
+
+  /**
+   * Start frame processing loop using requestAnimationFrame (replaces old Camera utility)
+   */
+  private startFrameProcessingLoop(): void {
+    // Stop any existing loop
+    this.stopFrameProcessingLoop();
+
+    const processFrame = () => {
+      if (!this.isMediaPipeProcessingActive || !this.currentVideoElement) {
+        return;
+      }
+
+      // Only queue frame if video is still valid and processing is active
+      if (this.validateVideoElement(this.currentVideoElement)) {
+        this.queueFrame(this.currentVideoElement);
+      }
+
+      // Continue the loop
+      if (this.isMediaPipeProcessingActive) {
+        this.animationFrameId = requestAnimationFrame(processFrame);
+      }
+    };
+
+    // Start the loop
+    this.animationFrameId = requestAnimationFrame(processFrame);
+  }
+
+  /**
+   * Stop frame processing loop
+   */
+  private stopFrameProcessingLoop(): void {
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
     }
   }
 
