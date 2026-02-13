@@ -16,7 +16,7 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { debounceTime, filter, Observable, Subject, take, takeUntil } from 'rxjs';
+import { debounceTime, filter, Observable, Subject, take, takeUntil, shareReplay } from 'rxjs';
 import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
@@ -87,8 +87,8 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   otpPopup: boolean = false; 
   selectedCountryName: string = ''; 
   @Output() mobileVerifiedStatus = new EventEmitter<boolean>();
-  private initializedFromDefaultCountry = false;
   hasStoppedTyping: boolean = false;
+  private static countryDataCache$: Observable<any[]> | null = null;
 
   private onChange: (value: any) => void = () => {};
   private onTouched: () => void = () => {};
@@ -134,17 +134,16 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
         countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase())
       );
     });
-    this.getCountryDataAll().subscribe((countryData: any) => {
-      let mappedData: any[] = [];
-      for (let i = 0; i < countryData.length; i++) {
-        for (let j = 0; j < this.countryListAll.length; j++) {
-          if (countryData[i].cca2 === this.countryListAll[j].code) {
-            let formObject = <any>{ ...countryData[i] };
-            formObject.dial_code = this.countryListAll[j].dial_code;
-            mappedData.push(formObject);
-          }
-        }
-      }
+    this.getCountryDataAll().subscribe((countryData: any[]) => {
+      const dialCodeByCode = new Map(
+        this.countryListAll.map((country: ICountry) => [country.code, country.dial_code])
+      );
+      const mappedData = countryData
+        .filter((country: any) => dialCodeByCode.has(country.cca2))
+        .map((country: any) => ({
+          ...country,
+          dial_code: dialCodeByCode.get(country.cca2),
+        }));
       this.countryList = mappedData;
       this.updateSelectedCountryFromDefault();
       
@@ -210,8 +209,13 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
 
 
   getCountryDataAll(): Observable<any> {
-  const filePath = 'assets/country.json';
-    return this.http.get(filePath);
+    if (!CountryPickerComponent.countryDataCache$) {
+      const filePath = 'assets/country.json';
+      CountryPickerComponent.countryDataCache$ = this.http.get<any[]>(filePath).pipe(
+        shareReplay(1)
+      );
+    }
+    return CountryPickerComponent.countryDataCache$;
   }
 
   private preloadFlagImages(): void {
@@ -419,13 +423,8 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   ngOnChanges(changes: SimpleChanges): void {
 
     if (changes["defaultCountry"]) {
-      if (!this.initializedFromDefaultCountry) {
-        this.initializedFromDefaultCountry = true;
-        this.ngOnInit();
-      } else {
-        if (this.defaultCountry && this.countryList.length > 0) {
-          this.updateSelectedCountryFromDefault();
-        }
+      if (this.defaultCountry && this.countryList.length > 0) {
+        this.updateSelectedCountryFromDefault();
       }
     }
     

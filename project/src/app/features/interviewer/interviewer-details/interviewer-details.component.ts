@@ -56,6 +56,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   defaultPhoneNumber: string = '';
   selectedCountryNameInput: string = '';
   private phoneInitialized: boolean = false;
+  private initialFormValues: any = null; // Store initial form values to detect changes
   @ViewChild('mymenu') mymenu!: Menu;
   @ViewChild('imageUpload') imageUpload!: ElementRef<HTMLInputElement>;
   @ViewChild(QuillEditorComponent) editorComponent!: QuillEditorComponent;
@@ -313,6 +314,11 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
           if (this.activeSection === 2 && (!this.experienceFormGroup || this.experienceFormArray?.length === 0)) {
             this.buildSecondPageData();
           }
+          if (this.loginData?.userDetail?.userProfileID) {
+            setTimeout(() => {
+              this.loadFullProfileData();
+            }, 200);
+          }
         });
       } else {
         this.masterData = {
@@ -324,6 +330,12 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         this.initSectionForm();
         if (this.activeSection === 2 && (!this.experienceFormGroup || this.experienceFormArray?.length === 0)) {
           this.buildSecondPageData();
+        }
+
+        if (this.loginData?.userDetail?.userProfileID) {
+          setTimeout(() => {
+            this.loadFullProfileData();
+          }, 200);
         }
       }
     });
@@ -508,21 +520,23 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         }
       });
     }
+    const existingUserProfileID = this.loginData?.userDetail?.userProfileID || 0;
+    const userDetail = this.loginData?.userDetail || {};
     this.interviewerFormGroup = new FormGroup({
       userID: new FormControl(this.loginData?.user?.userID || ''),
       firstName: new FormControl(this.loginData?.user?.firstName || '', { nonNullable: true, validators: [ Validators.required ] }),
       lastName: new FormControl(this.loginData?.user?.lastname || '', { nonNullable: true, validators: [ Validators.required ] }),
       phone: new FormControl(''),
-      userProfileID: new FormControl(0),
-      detailID: new FormControl(0),
-      address: new FormControl('', { nonNullable: true }),
-      cityID: new FormControl('', { nonNullable: true, validators: [ Validators.required ] }),
-      stateID: new FormControl('', { nonNullable: true, validators: [ Validators.required ] }),
-      postalCode: new FormControl('', { nonNullable: true, validators: [ Validators.minLength(5), Validators.maxLength(10) ] }),
+      userProfileID: new FormControl(existingUserProfileID),
+      detailID: new FormControl(userDetail.detailID || 0),
+      address: new FormControl(userDetail.address || '', { nonNullable: true }),
+      cityID: new FormControl(userDetail.cityID || '', { nonNullable: true, validators: [ Validators.required ] }),
+      stateID: new FormControl(userDetail.stateID || '', { nonNullable: true, validators: [ Validators.required ] }),
+      postalCode: new FormControl(userDetail.postalCode || userDetail.postalcode || '', { nonNullable: true, validators: [ Validators.minLength(5), Validators.maxLength(10) ] }),
       email: new FormControl(this.loginData?.user?.email || ''),
       countryID: new FormControl(this.loginData?.user?.countryID || ''),
       country: new FormControl('India', { nonNullable: true, validators: [ Validators.required ] }),
-      overallExperience: new FormControl('', { nonNullable: true, validators: [ Validators.required ] }),
+      overallExperience: new FormControl(userDetail.overallExperience || '', { nonNullable: true, validators: [ Validators.required ] }),
       mobile: new FormControl(this.loginData?.user?.mobile && this.loginData?.user?.mobile.startsWith('+') ? this.loginData?.user?.mobile.split('-')[ 1 ] : this.loginData?.user?.mobile || '', { nonNullable: true, validators: [ Validators.required ] }),
       phoneISDCode: new FormControl(''),
       mobileISDCode: new FormControl(''),
@@ -596,6 +610,9 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     const userCountryID = this.loginData?.user?.countryID;
     const formCountryID = this.interviewerFormGroup?.get('countryID')?.value;
     const countryID = formCountryID || userCountryID;
+    const userDetailStateID = userDetail.stateID;
+    const userDetailCityID = userDetail.cityID;
+    
     if (countryID) {
       this.setStates(countryID);
       if (!this.defaultPhoneCountryCode && this.masterData?.countries) {
@@ -619,8 +636,28 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (userCountryID) {
       this.interviewerFormGroup.get('countryID')?.disable();
     }
-    this.interviewerFormGroup.get('stateID')?.setValue('');
-    this.interviewerFormGroup.get('cityID')?.setValue('');
+    
+    // Only set stateID and cityID if we have values from userDetail, otherwise leave empty
+    if (userDetailStateID) {
+      this.setCities(userDetailStateID);
+      // Use setTimeout to ensure states/cities are loaded before setting values
+      setTimeout(() => {
+        this.interviewerFormGroup.get('stateID')?.setValue(userDetailStateID);
+        if (userDetailCityID) {
+          this.interviewerFormGroup.get('cityID')?.setValue(userDetailCityID);
+        }
+        this.cdr.detectChanges();
+        // Store initial form values after all data is populated
+        this.storeInitialFormValues();
+      }, 200);
+    } else {
+      this.interviewerFormGroup.get('stateID')?.setValue('');
+      this.interviewerFormGroup.get('cityID')?.setValue('');
+      // Store initial form values
+      setTimeout(() => {
+        this.storeInitialFormValues();
+      }, 100);
+    }
     this.interviewerFormGroup.get('stateID')?.valueChanges.subscribe((stateID: number) => {
       this.cityOptions = (this.masterData?.cities ?? []).filter((c: any) => c.stateID === stateID).map((city: any) => ({
         label: city.cityName,
@@ -648,6 +685,161 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     }
     this.setupDuplicateEducationToastSubscription();
   }
+  
+  private loadFullProfileData(): void {
+    const userId = this.loginData?.user?.userID;
+    if (!userId) return;
+    
+    this.candidateEducationService.getInterviewerData().subscribe({
+      next: (response: any) => {
+        if (response?.data) {
+          const profileData = response.data;
+          
+          if (profileData.interviewPreferences) {
+            const pref = Array.isArray(profileData.interviewPreferences) 
+              ? profileData.interviewPreferences[0] 
+              : profileData.interviewPreferences;
+            if (pref && this.interviewPreferanceFormGroup) {
+              this.interviewPreferanceFormGroup.patchValue({
+                interviewPreferenceType: pref.interviewPreferenceType || pref.interviewPreferenceTypeID || '',
+                hourlyRate: pref.hourlyRate || '',
+                currency: pref.currency || pref.currencyID || '',
+              });
+              this.cdr.detectChanges();
+            }
+          }
+          if (profileData.userEducations && profileData.userEducations.length > 0) {
+            if (!this.educationalQualificationFormGroup) {
+              this.educationalQualificationFormGroup = new FormGroup({
+                educationalArrayData: new FormArray([])
+              });
+            }
+            const eduArray = this.EducationalQualificationArray;
+            while (eduArray.length > 0) {
+              eduArray.removeAt(0);
+            }
+            profileData.userEducations.forEach((edu: any) => {
+              const eduForm = this.createEducationalQualificationArray();
+              let startYearDate: Date | null = null;
+              let endYearDate: Date | null = null;
+              
+              if (edu.startDate) {
+                startYearDate = new Date(edu.startDate);
+              } else if (edu.startDateYear) {
+                const year = typeof edu.startDateYear === 'number' ? edu.startDateYear : parseInt(String(edu.startDateYear));
+                if (year && year > 1900 && year <= new Date().getFullYear()) {
+                  startYearDate = new Date(year, 0, 1);
+                }
+              }
+              
+              if (edu.endDate) {
+                endYearDate = new Date(edu.endDate);
+              } else if (edu.endDateYear) {
+                const year = typeof edu.endDateYear === 'number' ? edu.endDateYear : parseInt(String(edu.endDateYear));
+                if (year && year > 1900 && year <= new Date().getFullYear()) {
+                  endYearDate = new Date(year, 0, 1);
+                }
+              }
+              
+              eduForm.patchValue({
+                userProfileID: edu.userProfileID || this.loginData?.userDetail?.userProfileID,
+                userEducationID: edu.userEducationID || 0,
+                school: edu.school || edu.institute || '',
+                degreeID: edu.degreeID || null,
+                fieldOfStudy: edu.fieldOfStudy || '',
+                startDateYear: startYearDate,
+                endDateYear: endYearDate,
+                startDateMonth: edu.startDateMonth || null,
+                endDateMonth: edu.endDateMonth || null,
+                activities: edu.activities || '',
+                grade: edu.grade || '',
+                gradingSystemID: edu.gradingSystemID || 1
+              });
+              eduArray.push(eduForm);
+            });
+            this.cdr.detectChanges();
+          }
+          
+          // Map experience data if needed (for section 2)
+          if (profileData.userEmployments && profileData.userEmployments.length > 0 && this.activeSection === 2) {
+            if (!this.experienceFormGroup) {
+              this.buildSecondPageData();
+            }
+            const expArray = this.experienceFormArray;
+            while (expArray.length > 0) {
+              expArray.removeAt(0);
+            }
+            profileData.userEmployments.forEach((emp: any) => {
+              const expGroup = this.createExperienceFormGroup();
+              expGroup.patchValue({
+                userEmploymentID: emp.userEmploymentID || 0,
+                companyName: emp.companyName || '',
+                jobTitle: emp.jobTitle || '',
+                employmentType: emp.employmentType || '',
+                locationID: emp.cityID || emp.locationID || '',
+                countryID: emp.countryID || '',
+                stateID: emp.stateID || '',
+                cityID: emp.cityID || '',
+                startDate: emp.startDate ? new Date(emp.startDate) : null,
+                endDate: emp.endDate ? new Date(emp.endDate) : null,
+                isWorkingCurrently: emp.isWorkingCurrently || false,
+                jobDescription: emp.jobDescription || '',
+                noticePeriod: emp.noticePeriod || '',
+                isBuyoutAvailable: emp.isBuyoutAvailable || false,
+              });
+              expArray.push(expGroup);
+            });
+            this.cdr.detectChanges();
+          }
+          if (profileData.userSkills && profileData.userSkills.length > 0 && this.activeSection === 3) {
+            if (!this.keySkillsFormGroup) {
+              this.buildThirdPageData();
+            }
+            const skillsArray = this.keySkillsFormArray;
+            while (skillsArray.length > 0) {
+              skillsArray.removeAt(0);
+            }
+            this.userSkills = [];
+            profileData.userSkills.forEach((skill: any) => {
+              const skillFormGroup = this.createKeySkillFormArray();
+              const totalMonths = skill.yearsOfExperience || 0;
+              const years = Math.floor(totalMonths / 12);
+              const months = totalMonths % 12;
+              
+              skillFormGroup.patchValue({
+                skillID: skill.skillID || 0,
+                userSkillID: skill.userSkillID || 0,
+                userProfileID: skill.userProfileID || this.loginData?.userDetail?.userProfileID,
+                yearsOfExperience: totalMonths,
+                monthsOfExperience: months,
+                isPrimary: skill.isPrimary || false,
+              });
+              skillsArray.push(skillFormGroup);
+              
+              this.userSkills.push({
+                skillID: skill.skillID || 0,
+                skillName: skill.skillName || '',
+                years: { label: years.toString(), value: years },
+                months: { label: months.toString(), value: months },
+                yearsOfExperience: totalMonths,
+                monthsOfExperience: months,
+                primary: skill.isPrimary || false,
+              });
+            });
+            this.cdr.detectChanges();
+          }
+          
+          setTimeout(() => {
+            this.storeInitialFormValues();
+          }, 300);
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading full profile data:', err);
+      }
+    });
+  }
+  
   private duplicateEducationToastShown = false;
   private educationFormSub?: Subscription;
   private setupDuplicateEducationToastSubscription(): void {
@@ -1793,6 +1985,22 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (!userId) return;
     this.interviewerservice.getFreelancerProfile(userId).subscribe({
       next: (res: any) => {
+        // If backend returns an existing userProfileID for this freelancer,
+        // make sure we hydrate it into loginData so subsequent submits UPDATE
+        // the same profile instead of creating a new one.
+        const existingProfileId =
+          res?.data?.userProfileID ||
+          res?.data?.userProfileId ||
+          res?.data?.userDetail?.userProfileID ||
+          res?.data?.userDetails?.userProfileID;
+        if (existingProfileId) {
+          if (!this.loginData.userDetail) {
+            this.loginData.userDetail = {};
+          }
+          this.loginData.userDetail.userProfileID = existingProfileId;
+          localStorage.setItem('loginData', JSON.stringify(this.loginData));
+        }
+
         if (res && res.data && res.data.resume) {
           this.uploadedResumeUrl = res.data.resume;
           this.resumeFileName = decodeURIComponent(res.data.resume.split('/').pop()?.split('?')[ 0 ] || 'resume');
@@ -2257,15 +2465,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     });
   }
 
-  /**
-   * Calls POST FreelancerInterview/Create (CreateFreelancerInterview) with InterviewType = BotInterview.
-   * Backend creates schedule, 72h token, and sends e-bot screening email (SendManualBotInterviewConfirmEmail).
-   * 
-   * Handles skills with skillID: 0 (resume-parsed skills) by sending empty skillIDs array.
-   * Backend will then load skills from UserSkills table. If UserSkills also have skillID: 0,
-   * backend will throw "No skills found" - this is expected and indicates skills need to be
-   * matched/linked to existing skills in the system first.
-   */
   scheduleBotInterviewForFreelancer(skillsPayload: any[]): void {
     try {
       const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
@@ -2275,39 +2474,31 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         return;
       }
 
-      // Extract unique skill IDs from the payload
-      // Filter out null/undefined/0 values - skills with skillID: 0 are resume-parsed skills
-      // that haven't been matched to existing skills in the system yet
+   
       const skillIDs = skillsPayload
         .filter(skill => skill.skillID && skill.skillID !== null && skill.skillID !== 0)
         .map(skill => skill.skillID)
-        .filter((id, index, self) => self.indexOf(id) === index); // Remove duplicates
+        .filter((id, index, self) => self.indexOf(id) === index); 
 
-      // If all skills have skillID: 0 (resume-parsed), send empty array
-      // Backend will attempt to load from UserSkills table
-      // Note: If UserSkills also have skillID: 0, backend will fail with "No skills found"
-      // In that case, skills need to be matched/linked to existing skills first
+  
       const now = new Date();
       const startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0);
 
       const interviewRequest: FreelancerInterviewCreateRequest = {
         freelancerUserID: freelancerUserId,
-        interviewType: 1, // BotInterview
+        interviewType: 1, 
         scheduledBy: freelancerUserId,
         startTime: startTime,
-        skillIDs: skillIDs // Empty array if all skills have skillID: 0
+        skillIDs: skillIDs 
       };
 
       this.freelancerInterviewService.scheduleBoInterview(interviewRequest).subscribe({
         next: (response: any) => {
-          // Success - backend created interview and sent e-bot email
           console.log('[scheduleBotInterviewForFreelancer] Bot interview scheduled successfully', response);
         },
         error: (error: any) => {
-          // Log error but don't block navigation - user can schedule manually later
+         
           console.error('[scheduleBotInterviewForFreelancer] Failed to schedule bot interview:', error);
-          // If error is "No skills found", it means skills with skillID: 0 need to be matched first
-          // This is expected for resume-parsed skills that haven't been linked to existing skills
         }
       });
     } catch (error) {
@@ -2341,6 +2532,55 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.submitted = false;
     }
   }
+  private hasFormDataChanged(): boolean {
+    if (!this.interviewerFormGroup || !this.initialFormValues) {
+      return true;
+    }
+    
+    const currentValues = { ...this.interviewerFormGroup.value };
+    const initialValues = { ...this.initialFormValues };
+    const normalizeValue = (val: any): any => {
+      if (val === null || val === undefined) return '';
+      if (typeof val === 'string') return val.trim();
+      return val;
+    };
+    const normalizeMobile = (val: string, isd: string) => {
+      const normalizedVal = normalizeValue(val);
+      if (!normalizedVal) return '';
+      const normalizedIsd = normalizeValue(isd);
+      if (normalizedIsd && !normalizedVal.startsWith('+')) {
+        return `${normalizedIsd}-${normalizedVal}`;
+      }
+      return normalizedVal;
+    };
+    
+    const currentMobile = normalizeMobile(currentValues.mobile, currentValues.mobileISDCode);
+    const initialMobile = normalizeMobile(initialValues.mobile, initialValues.mobileISDCode);
+    const fieldsToCompare = [
+      'address', 'cityID', 'stateID', 'postalCode', 'overallExperience', 
+      'phone', 'phoneISDCode', 'resume'
+    ];
+    
+    for (const field of fieldsToCompare) {
+      const current = normalizeValue(currentValues[field]);
+      const initial = normalizeValue(initialValues[field]);
+      if (current !== initial) {
+        return true;
+      }
+    }
+    if (currentMobile !== initialMobile) {
+      return true;
+    }
+    
+    return false;
+  }
+  
+  private storeInitialFormValues(): void {
+    if (this.interviewerFormGroup) {
+      this.initialFormValues = { ...this.interviewerFormGroup.value };
+    }
+  }
+
   async submitBasicDetails(): Promise<boolean> {
     return new Promise((resolve, reject) => {
       if (this.isVerified == 'notverified') {
@@ -2355,6 +2595,17 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       }
       this.interviewerFormGroup.markAllAsTouched()
       let formObject = { ...this.interviewerFormGroup.value };
+      const existingProfileId = this.loginData?.userDetail?.userProfileID;
+      if (existingProfileId) {
+        formObject.userProfileID = existingProfileId;
+        if (!this.hasFormDataChanged()) {
+          this.loadingService.hideLoading();
+          this.buildSecondPageData();
+          resolve(true);
+          return;
+        }
+      }
+      
       if (formObject.mobile && formObject.mobileISDCode) {
         formObject.mobile = `${formObject.mobileISDCode}-${formObject.mobile}`;
       }
@@ -2371,18 +2622,35 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       formObject.gender = '';
       formObject.dateOfBirth = '';
       formObject.language = '';
-      this.interviewerservice.interviewerBasicDetailsSubmit(formObject).subscribe({
+
+      const basicDetails$ = existingProfileId
+        ? this.candidateEducationService.putInterviewerbasicDetails(formObject)
+        : this.interviewerservice.interviewerBasicDetailsSubmit(formObject);
+
+      basicDetails$.subscribe({
         next: (data: any) => {
-          if (data?.data?.userProfileID) {
+          const returnedProfileId = data?.data?.userProfileID;
+          if (returnedProfileId) {
             if (!this.loginData.userDetail) {
               this.loginData.userDetail = {};
             }
-            this.loginData.userDetail.userProfileID = data.data.userProfileID;
-            localStorage.setItem('loginData', JSON.stringify(this.loginData));
+            this.loginData.userDetail.userProfileID = returnedProfileId;
           }
-          let userDetailObject = { ...this.loginData, userDetail: { ...formObject, ...data.data } }
+          const mergedUserDetail = {
+            ...(this.loginData.userDetail || {}),
+            ...formObject,
+            ...(data?.data || {}),
+          };
+          if (!mergedUserDetail.userProfileID && existingProfileId) {
+            mergedUserDetail.userProfileID = existingProfileId;
+          }
+          let userDetailObject = { ...this.loginData, userDetail: mergedUserDetail }
           localStorage.setItem('loginData', JSON.stringify(userDetailObject))
           this.loginData = userDetailObject
+
+          setTimeout(() => {
+            this.storeInitialFormValues();
+          }, 100);
           this.loadingService.hideLoading()
           this.buildSecondPageData()
           resolve(true);
@@ -2406,6 +2674,19 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     }
     this.interviewerFormGroup.markAllAsTouched();
     let formObject = { ...this.interviewerFormGroup.value };
+    const existingProfileId = this.loginData?.userDetail?.userProfileID;
+    
+    if (existingProfileId) {
+      formObject.userProfileID = existingProfileId;
+      if (!this.hasFormDataChanged()) {
+        if (!this.experienceFormGroup || !this.keySkillsFormGroup) {
+          this.buildSecondPageData();
+        }
+        this.submitInterviewPreferance();
+        return;
+      }
+    }
+    
     if (formObject.mobile && formObject.mobileISDCode) {
       formObject.mobile = `${formObject.mobileISDCode}-${formObject.mobile}`;
     }
@@ -2422,18 +2703,34 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     formObject.gender = '';
     formObject.dateOfBirth = '';
     formObject.language = '';
-    this.interviewerservice.interviewerBasicDetailsSubmit(formObject).subscribe({
+
+    const basicDetails$ = existingProfileId
+      ? this.candidateEducationService.putInterviewerbasicDetails(formObject)
+      : this.interviewerservice.interviewerBasicDetailsSubmit(formObject);
+
+    basicDetails$.subscribe({
       next: (data: any) => {
-        if (data?.data?.userProfileID) {
+        const returnedProfileId = data?.data?.userProfileID;
+        if (returnedProfileId) {
           if (!this.loginData.userDetail) {
             this.loginData.userDetail = {};
           }
-          this.loginData.userDetail.userProfileID = data.data.userProfileID;
-          localStorage.setItem('loginData', JSON.stringify(this.loginData));
+          this.loginData.userDetail.userProfileID = returnedProfileId;
         }
-        let userDetailObject = { ...this.loginData, userDetail: { ...formObject, ...data.data } };
+        const mergedUserDetail = {
+          ...(this.loginData.userDetail || {}),
+          ...formObject,
+          ...(data?.data || {}),
+        };
+        if (!mergedUserDetail.userProfileID && existingProfileId) {
+          mergedUserDetail.userProfileID = existingProfileId;
+        }
+        let userDetailObject = { ...this.loginData, userDetail: mergedUserDetail };
         localStorage.setItem('loginData', JSON.stringify(userDetailObject));
         this.loginData = userDetailObject;
+        setTimeout(() => {
+          this.storeInitialFormValues();
+        }, 100);
         if (!this.experienceFormGroup || !this.keySkillsFormGroup) {
           this.buildSecondPageData();
         }
