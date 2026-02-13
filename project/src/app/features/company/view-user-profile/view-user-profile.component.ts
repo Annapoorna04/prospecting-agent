@@ -27,6 +27,7 @@ import { DateTime } from 'luxon';
 })
 export class ViewUserProfileComponent implements AfterViewInit {
   @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
+  @ViewChild('skillsListScroll', { static: false }) skillsListScroll!: ElementRef<HTMLElement>;
   activeTabIndex = 0;
   @Input() candidateID!: any;
   @Input() fromInnerTab = false
@@ -1624,6 +1625,15 @@ export class ViewUserProfileComponent implements AfterViewInit {
         return;
       }
       formArray.push(this.createSkillFormArray());
+      this.changeDetectorRef.detectChanges();
+      setTimeout(() => this.scrollSkillsListToBottom(), 100);
+    }
+  }
+
+  private scrollSkillsListToBottom(): void {
+    const el = this.skillsListScroll?.nativeElement;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
     }
   }
   removeSkillFromForm(index: number) {
