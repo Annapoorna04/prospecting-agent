@@ -4,6 +4,13 @@
   min-height: 100vh;
 }
 
+:host ::ng-deep .skills-modal .skills-list.skills-list-scrollable {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  min-height: 0 !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
 
 :root {
   --Text-Heading: #101828;
@@ -1689,10 +1696,6 @@
         flex: 1;
         min-height: 0;
         overflow: hidden;
-        height: 340px !important;
-        min-height: 340px !important;
-        max-height: 340px !important;
-        overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-start !important;
@@ -1700,10 +1703,16 @@
         box-sizing: border-box !important;
 
         .skills-section {
-          height: 100%;
+          flex: 1;
           display: flex;
           flex-direction: column;
           min-height: 0;
+          overflow: hidden;
+
+          .skills-title {
+            flex-shrink: 0;
+            margin-bottom: 12px;
+          }
 
           .skills-list {
             display: flex;
@@ -1711,33 +1720,29 @@
             gap: 12px;
             flex: 1;
             overflow-y: auto !important;
-            max-height: 271px !important;
-            min-height: 271px !important;
-            height: 271px !important;
-            overflow: hidden !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: flex-start !important;
-            align-items: stretch !important;
+            overflow-x: hidden !important;
+            min-height: 0;
+            justify-content: flex-start;
+            align-items: stretch;
             padding-right: 8px;
-
+            padding-bottom: 8px;
 
             scrollbar-width: thin;
             scrollbar-color: #c1c1c1 #f1f1f1;
 
             &::-webkit-scrollbar {
               -webkit-appearance: none;
-              width: 6px;
+              width: 8px;
             }
 
             &::-webkit-scrollbar-track {
               background: #f1f1f1;
-              border-radius: 3px;
+              border-radius: 4px;
             }
 
             &::-webkit-scrollbar-thumb {
               background: #c1c1c1;
-              border-radius: 3px;
+              border-radius: 4px;
 
               &:hover {
                 background: #a8a8a8;
@@ -1843,6 +1848,14 @@
       line-height: 130%;
       margin: 0;
     }
+  }
+
+  .popup-body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
   .popup-form {
@@ -2352,6 +2365,42 @@
   max-height: 36px !important;
 }
 
+.combined-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.07);
+  z-index: 100;
+
+  .footer-actions {
+    padding: 10px 32px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    border-bottom: 1px solid #E9E9E9;
+
+    .btn-success {
+      width: 140px;
+      min-height: 36px;
+      max-height: 36px;
+    }
+  }
+
+  hb-email-footer {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .combined-footer {
+    .footer-actions {
+      padding: 12px 8px;
+    }
+  }
+}
+
 @media (min-width: 1780px) {
   #btn-wrapper {
     padding: 1rem 2rem !important;
@@ -2389,6 +2438,45 @@
 
 ::ng-deep .field-edit-popup {
   overflow: visible !important;
+
+  &.skills-modal {
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+
+    .popup-body {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .popup-form.popup-form-flex {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .skills-section {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .skills-list.skills-list-scrollable {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+  }
 }
 
 ::ng-deep .popup-form {
@@ -2493,6 +2581,45 @@
 
 ::ng-deep .field-edit-popup {
   overflow: visible !important;
+
+  &.skills-modal {
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+
+    .popup-body {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .popup-form.popup-form-flex {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .skills-section {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .skills-list.skills-list-scrollable {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+  }
 }
 
 ::ng-deep .popup-form {

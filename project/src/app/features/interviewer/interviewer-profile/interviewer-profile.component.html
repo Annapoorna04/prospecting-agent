@@ -651,7 +651,8 @@
                                     <p-dropdown id="location" [appendTo]="'body'" [options]="formattedCity"
                                         formControlName="cityID" [optionLabel]="'name'" [optionValue]="'id'"
                                         [placeholder]="'Location'" [showClear]="true" [resetFilterOnHide]="true"
-                                        [filter]="filter" [virtualScroll]="true" [virtualScrollItemSize]="20">
+                                        [filter]="filter" [virtualScroll]="true" [virtualScrollItemSize]="20"
+                                        (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
                                 </div>
 
@@ -659,7 +660,7 @@
                                     <label for="employment-type">Employment Type</label>
                                     <p-dropdown [appendTo]="'body'" class="w-100" formControlName="employmentType"
                                         [options]="employmentType" optionLabel="name" optionValue="value"
-                                        placeholder="Select type">
+                                        placeholder="Select type" (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
                                 </div>
                             </div>
@@ -668,7 +669,7 @@
                                 <div class="col-lg-6">
                                     <label for="start-date">Start Date<span class="mandatory">*</span></label>
                                     <p-calendar [appendTo]="'body'" formControlName="startDate" [maxDate]="todayDate"
-                                        [showIcon]="true"></p-calendar>
+                                        [showIcon]="true" (onShow)="onDropdownOrCalendarShow()"></p-calendar>
                                     <ng-container>
                                         <small class="block text-danger"
                                             *ngIf="experienceFormArray.controls[pointIndex].get('startDate')?.touched && experienceFormArray.controls[pointIndex].get('startDate')?.errors?.['required']">Please
@@ -680,7 +681,7 @@
                                     <label for="end-date">End Date<span class="mandatory">*</span></label>
                                     <p-calendar [appendTo]="'body'" formControlName="endDate"
                                         [minDate]="experienceFormArray.controls[pointIndex].get('startDate')?.value ? experienceFormArray.controls[pointIndex].get('startDate')?.value : null"
-                                        [showIcon]="true"
+                                        [showIcon]="true" (onShow)="onDropdownOrCalendarShow()"
                                         (ngModelChange)="employmentDateChanged(pointIndex)"></p-calendar>
                                     <ng-container>
                                         <small class="block text-danger"
@@ -704,7 +705,7 @@
                                     <label for="industry">Industry<span class="mandatory">*</span></label>
                                     <p-dropdown [appendTo]="'body'" class="w-100" formControlName="industryID"
                                         [options]="industry" optionLabel="industryName" optionValue="industryID"
-                                        placeholder="Select industry">
+                                        placeholder="Select industry" (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
                                     <ng-container>
                                         <small class="block text-danger"
@@ -717,7 +718,7 @@
                                     <label for="notice-period">Notice Period</label>
                                     <p-dropdown [appendTo]="'body'" class="w-100" formControlName="noticePeriod"
                                         [options]="noticePeriod" optionLabel="name" optionValue="value"
-                                        placeholder="Select notice period">
+                                        placeholder="Select notice period" (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
                                 </div>
                             </div>
@@ -769,7 +770,8 @@
                                         [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('degreeID')?.invalid && EducationalQualificationArray.controls[pointIndex].get('degreeID')?.touched }"
                                         formControlName="degreeID" [optionLabel]="'degreeName'"
                                         [optionValue]="'degreeID'" [placeholder]="'Degree'" [showClear]="true"
-                                        [resetFilterOnHide]="true" [filter]="filter">
+                                        [resetFilterOnHide]="true" [filter]="filter"
+                                        (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
                                     <ng-container>
                                         <small class="block text-danger"
@@ -790,7 +792,7 @@
                                     <label for="start-date">Start Year<span class="mandatory">*</span></label>
                                     <p-calendar id="start-date" [appendTo]="'body'" formControlName="startDate"
                                         view="year" dateFormat="yy" yearNavigator="true" [showIcon]="true"
-                                        [maxDate]="todayDate">
+                                        [maxDate]="todayDate" (onShow)="onDropdownOrCalendarShow()">
                                     </p-calendar>
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
@@ -803,7 +805,8 @@
                                     <label for="end-date">End Year<span class="mandatory">*</span></label>
                                     <p-calendar id="end-date" [appendTo]="'body'" formControlName="endDate"
                                         [minDate]="EducationalQualificationArray.controls[pointIndex].get('startDate')?.value ? EducationalQualificationArray.controls[pointIndex].get('startDate')?.value : null"
-                                        view="year" dateFormat="yy" yearNavigator="true" [showIcon]="true">
+                                        view="year" dateFormat="yy" yearNavigator="true" [showIcon]="true"
+                                        (onShow)="onDropdownOrCalendarShow()">
                                     </p-calendar>
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
@@ -839,7 +842,8 @@
                                 <p-dropdown [options]="interviewTypes" formControlName="interviewPreferenceType"
                                     [appendTo]="'body'" [optionLabel]="'interviewTypeName'"
                                     [optionValue]="'interviewTypeName'" [placeholder]="'Interview type'"
-                                    [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
+                                    [showClear]="true" [resetFilterOnHide]="true" [filter]="filter"
+                                    (onShow)="onDropdownOrCalendarShow()">
                                 </p-dropdown>
                             </div>
                             <div class="col-lg-4">
@@ -862,7 +866,8 @@
                                 <label for="currency">Currency<span class="mandatory">*</span></label>
                                 <p-dropdown [options]="currencyList" formControlName="currency" [optionLabel]="'name'"
                                     [optionValue]="'value'" [appendTo]="'body'" [placeholder]="'Choose a currency'"
-                                    [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
+                                    [showClear]="true" [resetFilterOnHide]="true" [filter]="filter"
+                                    (onShow)="onDropdownOrCalendarShow()">
                                 </p-dropdown>
                             </div>
                         </div>

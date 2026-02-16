@@ -797,7 +797,19 @@
       <div class="modal-header">
         <div class="modal-title">
           <p>{{ modalType === 'interview-preview' ? 'Interview Preview' : 'Add time slot' }}</p>
-          <p class="modal-info">Only 4 participants can be added in meeting room.</p>
+          <div *ngIf="modalType === 'add-time-slot'"
+            style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <p class="modal-info">Only 4 participants can be added in meeting room.</p>
+            <div class="date-picker-section modal-date-picker" #modalDatePickerHost>
+              <span class="date-label">Date:</span>
+              <p-calendar [(ngModel)]="selectedModalDate" [showIcon]="true" dateFormat="dd MM yy" [readonlyInput]="true"
+                [appendTo]="modalDatePickerHost" [panelStyleClass]="'modal-datepicker-panel'"
+                [minDate]="activeTab === 'quick' ? minDateQuick : minDateCustom" (onSelect)="onModalDateChange($event)"
+                (onChange)="onModalDateChange($event)">
+              </p-calendar>
+            </div>
+          </div>
+          <p class="modal-info" *ngIf="modalType !== 'add-time-slot'">Only 4 participants can be added in meeting room.</p>
         </div>
         <button class="close-btn" (click)="closeModal()">
           <span class="material-symbols-outlined">close</span>

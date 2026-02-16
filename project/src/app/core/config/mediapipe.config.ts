@@ -42,6 +42,16 @@ export const MEDIAPIPE_CONFIG = {
     MAX_RETRIES: 4,
     RETRY_DELAYS: [300, 1000, 3000, 5000],  // Exponential backoff delays with 5-second final retry
     TIMEOUT_MS: 5000                   // Timeout per recovery attempt
+  },
+
+  // Performance and concurrency configuration
+  PERFORMANCE: {
+    MAX_CONCURRENT_STREAMS: 3,        // Maximum concurrent detect() calls (pool size)
+    TARGET_FPS: 15,                    // Target FPS for detection throttling
+    FPS_THROTTLE_ENABLED: true,       // Enable FPS throttling
+    QUEUE_MAX_SIZE: 100,               // Maximum queue size to prevent memory buildup
+    CLEANUP_TIMEOUT_MS: 2000,          // Max time to wait for pending operations during cleanup
+    PENDING_OPS_WARN_THRESHOLD: 10     // Warn if pending operations exceed this
   }
 } as const;
 

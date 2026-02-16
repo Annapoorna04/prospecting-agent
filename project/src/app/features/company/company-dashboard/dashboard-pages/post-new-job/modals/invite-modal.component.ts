@@ -561,8 +561,8 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     // Use selectedFeatureActivities if available, otherwise empty array
-    const featureActivities = this.selectedFeatureActivities && this.selectedFeatureActivities.length > 0 
-      ? this.selectedFeatureActivities 
+    const featureActivities = this.selectedFeatureActivities && this.selectedFeatureActivities.length > 0
+      ? this.selectedFeatureActivities
       : [];
 
     if (featureActivities.length === 0) {

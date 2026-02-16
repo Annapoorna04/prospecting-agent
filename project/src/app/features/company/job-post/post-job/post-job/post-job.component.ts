@@ -4923,44 +4923,53 @@ export class PostJobComponent implements OnInit {
             });
             return;
           }
-          const skillsWithoutQuestions = x.jobPostBotInterviewRoundSkillDetails.filter((skill: any) => {
-            if (skill.skillName === 'Problem Solving' && !skill.checked) {
-              return false;
-            }
-            const beginnerQuestions = Number(skill.beginner) || 0;
-            const intermediateQuestions = Number(skill.intermediate) || 0;
-            const expertQuestions = Number(skill.expert) || 0;
-            const totalQuestions = beginnerQuestions + intermediateQuestions + expertQuestions;
-            return totalQuestions === 0;
-          });
-          if (skillsWithoutQuestions.length > 0) {
-            const skillNames = skillsWithoutQuestions.map((skill: any) => skill.skillName || 'Unknown Skill').join(', ');
-            this.toastService.add({
-              summary: 'Create Job',
-              severity: 'error',
-              detail: `The following skills must have at least one question assigned: ${skillNames}`,
+          const roundData = x as any;
+          const botQuestionMode = (roundData.botQuestionMode || '').toString().toLowerCase();
+          const hasSkillQuestions = x.jobPostBotInterviewRoundSkillDetails.some((skill: any) =>
+            (Number(skill.beginner) || 0) + (Number(skill.intermediate) || 0) + (Number(skill.expert) || 0) > 0
+          );
+          const hasRoundQuestionCount = (Number(roundData.totalQuestions) || Number(roundData.botInterviewTotalQuestion) || 0) > 0;
+          const isAutomaticBotMode = botQuestionMode === 'automatic' || (!hasSkillQuestions && hasRoundQuestionCount);
+          if (!isAutomaticBotMode) {
+            const skillsWithoutQuestions = x.jobPostBotInterviewRoundSkillDetails.filter((skill: any) => {
+              if (skill.skillName === 'Problem Solving' && !skill.checked) {
+                return false;
+              }
+              const beginnerQuestions = Number(skill.beginner) || 0;
+              const intermediateQuestions = Number(skill.intermediate) || 0;
+              const expertQuestions = Number(skill.expert) || 0;
+              const totalQuestions = beginnerQuestions + intermediateQuestions + expertQuestions;
+              return totalQuestions === 0;
             });
-            return;
-          }
-          const skillsWithoutPassPercentage = x.jobPostBotInterviewRoundSkillDetails.filter((skill: any) => {
-            if (skill.skillName === 'Problem Solving' && !skill.checked) {
-              return false;
+            if (skillsWithoutQuestions.length > 0) {
+              const skillNames = skillsWithoutQuestions.map((skill: any) => skill.skillName || 'Unknown Skill').join(', ');
+              this.toastService.add({
+                summary: 'Create Job',
+                severity: 'error',
+                detail: `The following skills must have at least one question assigned: ${skillNames}`,
+              });
+              return;
             }
-            const beginnerQuestions = Number(skill.beginner) || 0;
-            const intermediateQuestions = Number(skill.intermediate) || 0;
-            const expertQuestions = Number(skill.expert) || 0;
-            const totalQuestions = beginnerQuestions + intermediateQuestions + expertQuestions;
-            const passPercentage = Number(skill.passPercentage) || 0;
-            return totalQuestions > 0 && passPercentage === 0;
-          });
-          if (skillsWithoutPassPercentage.length > 0) {
-            const skillNames = skillsWithoutPassPercentage.map((skill: any) => skill.skillName || 'Unknown Skill').join(', ');
-            this.toastService.add({
-              summary: 'Create Job',
-              severity: 'error',
-              detail: `The following skills must have a pass percentage set: ${skillNames}`,
+            const skillsWithoutPassPercentage = x.jobPostBotInterviewRoundSkillDetails.filter((skill: any) => {
+              if (skill.skillName === 'Problem Solving' && !skill.checked) {
+                return false;
+              }
+              const beginnerQuestions = Number(skill.beginner) || 0;
+              const intermediateQuestions = Number(skill.intermediate) || 0;
+              const expertQuestions = Number(skill.expert) || 0;
+              const totalQuestions = beginnerQuestions + intermediateQuestions + expertQuestions;
+              const passPercentage = Number(skill.passPercentage) || 0;
+              return totalQuestions > 0 && passPercentage === 0;
             });
-            return;
+            if (skillsWithoutPassPercentage.length > 0) {
+              const skillNames = skillsWithoutPassPercentage.map((skill: any) => skill.skillName || 'Unknown Skill').join(', ');
+              this.toastService.add({
+                summary: 'Create Job',
+                severity: 'error',
+                detail: `The following skills must have a pass percentage set: ${skillNames}`,
+              });
+              return;
+            }
           }
           const hasAllSkills = params.reqSkillSelectionList.every((skill: any) =>
             x.jobPostBotInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)

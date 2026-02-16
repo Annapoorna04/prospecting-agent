@@ -3,9 +3,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SuperAdminServiceService } from '../../super-admin-service.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
-import { response } from 'express';
 import { MessageService } from 'primeng/api';
-import { debounceTime } from 'rxjs';
 import { AvailabilityService } from '../../../../shared/components/weekly-hours/weekly-hour.service';
 import * as XLSX from 'xlsx';
 
@@ -47,8 +45,7 @@ export class TransactionHistoryComponent {
   currentPlan:any
   currentPlanExpiryDate: string = '';
   remainingDays: number = 0;
-  totalCount: number = 0; 
-  obs: any;
+  totalCount: number = 0;
 
   // paymentHistoryPayload!: paymentHistoryPayload;
 
@@ -88,15 +85,7 @@ export class TransactionHistoryComponent {
       }
     });
 
-    this.obs = this.searchForm.controls['searchParameter'].valueChanges
-              .pipe(debounceTime(500))
-              .subscribe((data: any) => {
-                // Reset pagination when search changes
-                this.paymentHistoryPayload.pageNumber = 1;
-                this.first = 0;
-                this.fetchPaymentHistoryData()
-              });
-  }
+      }
 
   buildFilterPayload(companyID: number) {
     const today = new Date()
@@ -175,6 +164,25 @@ export class TransactionHistoryComponent {
     if (!timeString) return 'Invalid Time';
     let cleanedTime = timeString.replace(/\s+/g, ' ').trim();
     return cleanedTime; 
+  }
+
+  formatDateOnly(value: string | null | undefined): string {
+    if (value == null || value === '') return 'N/A';
+    const trimmed = value.trim();
+    if (!trimmed) return 'N/A';
+    const date = new Date(trimmed);
+    if (isNaN(date.getTime())) return trimmed;
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  onSearch(event?: Event): void {
+    if (event) event.preventDefault();
+    this.paymentHistoryPayload.pageNumber = 1;
+    this.first = 0;
+    this.fetchPaymentHistoryData();
   }
 
   calculateRemainingDays() {
@@ -293,22 +301,8 @@ export class TransactionHistoryComponent {
               }
             }
 
-            // Format dates
-            const planStartDate = transaction.planStartDate 
-              ? new Date(transaction.planStartDate).toLocaleDateString('en-US', { 
-                  year: 'numeric', 
-                  month: 'short', 
-                  day: 'numeric' 
-                })
-              : 'N/A';
-            
-            const planEndDate = transaction.planEndDate 
-              ? new Date(transaction.planEndDate).toLocaleDateString('en-US', { 
-                  year: 'numeric', 
-                  month: 'short', 
-                  day: 'numeric' 
-                })
-              : 'N/A';
+            const planStartDate = transaction.planStartDate || 'N/A';
+            const planEndDate = transaction.planEndDate || 'N/A';
 
             // Format status
             let status = transaction.paymentStatus || 'N/A';

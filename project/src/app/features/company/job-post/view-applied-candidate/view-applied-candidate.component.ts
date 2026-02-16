@@ -1323,8 +1323,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   syncMobileCountryCode(countryId: number): void {
     const selectedCountry = this.masterData?.countries?.find(c => c.countryID === countryId);
     if (selectedCountry && selectedCountry.isdCode) {
-      this.selectedCountry = selectedCountry.isdCode;
-      this.candidateFormGroup?.get('mobileISDCode')?.setValue(selectedCountry.isdCode);
+      const isdCode = String(selectedCountry.isdCode).trim();
+      const normalizedIsdCode = isdCode.startsWith('+')
+        ? isdCode
+        : `+${isdCode}`;
+      this.selectedCountry = normalizedIsdCode;
+      this.candidateFormGroup?.get('mobileISDCode')?.setValue(normalizedIsdCode);
     }
   }
   onStateChange(): void {
@@ -4622,6 +4626,20 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
   private parsePhoneNumber(mobileNumber: string): { countryCode: string; number: string } | null {
     if (!mobileNumber) return null;
+    const plusFormatDigits = mobileNumber.startsWith('+')
+      ? mobileNumber.slice(1).replace(/[^0-9]/g, '')
+      : '';
+    if (plusFormatDigits) {
+      const dialCodeCandidates = [ '971', '91', '1' ];
+      for (const dialCode of dialCodeCandidates) {
+        if (plusFormatDigits.startsWith(dialCode)) {
+          const remainingNumber = plusFormatDigits.substring(dialCode.length);
+          if (remainingNumber.length > 0) {
+            return { countryCode: `+${dialCode}`, number: remainingNumber };
+          }
+        }
+      }
+    }
     const match = mobileNumber.match(/^\+(\d+)-(.+)$/);
     if (match) {
       const countryCode = `+${match[ 1 ]}`;
@@ -4648,6 +4666,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     if (numberOnly.length === 11 && numberOnly.startsWith('0')) {
       const countryCode = '+91';
+      const number = numberOnly.substring(1);
+      return { countryCode, number };
+    }
+    if (numberOnly.length === 11 && numberOnly.startsWith('1')) {
+      const countryCode = '+1';
       const number = numberOnly.substring(1);
       return { countryCode, number };
     }

@@ -16,9 +16,9 @@ header {
 
          .logo {
             height: 35px;
-            width: 35px;
-            border-radius: 50% !important;
-            object-fit: cover;
+            width: auto;
+            border-radius: 0 !important;
+            object-fit: contain;
          }
 
          .company-initials-avatar {
@@ -255,9 +255,9 @@ header {
          .logo-section {
             .logo {
                height: 35px;
-               width: 35px;
-               border-radius: 50% !important;
-               object-fit: cover;
+               width: auto;
+               border-radius: 0 !important;
+               object-fit: contain;
             }
 
             .company-initials-avatar {

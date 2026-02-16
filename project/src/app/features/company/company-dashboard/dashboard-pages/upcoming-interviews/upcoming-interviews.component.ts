@@ -131,7 +131,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
 
       const payload = {
         IsSpecialRound: false,
-        bulkAction: '',
+        bulkAction: "Reschedule",
         candidateId: null,
         companyID: companyID,
         interviewRound: [],
@@ -143,13 +143,11 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
         minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) 
           ? this.dateFilterParams.startDate 
           : minDateString, 
-        maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) 
-          ? this.dateFilterParams.endDate 
-          : maxDateString, 
+        maxDate: null,
         pageOffSet: this.currentPage,
-        pageSize: this.pageSize, 
+        pageSize: 100, 
         searchParameter: '',
-        sortBy: false,
+        sortBy: null,
         userID: userID,
       };
 
@@ -173,7 +171,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
                   localEndTimeStr: localDateTime.localEndTimeStr,
                   candidate: interview.candidate || interview.candidateName || 'N/A',
                   jobPostCode: interview.jobPostCode || interview.jobCode || 'N/A',
-                  currentRound: interview.currentRound || interview.interviewRound || 'N/A',
+                  currentRound: this.getRoundDisplayText(interview),
                   interviewerDetails: interview.interviewerDetails || interview.interviewers || []
                 };
               } catch (error) {
@@ -181,7 +179,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
                   ...interview,
                   candidate: interview.candidate || interview.candidateName || 'N/A',
                   jobPostCode: interview.jobPostCode || interview.jobCode || 'N/A',
-                  currentRound: interview.currentRound || interview.interviewRound || 'N/A',
+                  currentRound: this.getRoundDisplayText(interview),
                   interviewerDetails: interview.interviewerDetails || interview.interviewers || [],
                   localDateStr: 'N/A',
                   localStartTimeStr: 'N/A',
@@ -335,19 +333,22 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     // Convert UTC to user's timezone using UTC offset
     const localStart = this.convertUtcDateToUserTimezone(utcStart);
     const localEnd = this.convertUtcDateToUserTimezone(utcEnd);
-
-    const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-
-    const localStartTimeStr = localStart.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
-      minute: '2-digit',
-      hour12: false 
+    const dateFormatter = new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC'
     });
-    const localEndTimeStr = localEnd.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
+    const timeFormatter = new Intl.DateTimeFormat('en-US', {
+      hour: '2-digit',
       minute: '2-digit',
-      hour12: false 
+      hour12: false,
+      timeZone: 'UTC'
     });
+
+    const localDateStr = dateFormatter.format(localStart);
+    const localStartTimeStr = timeFormatter.format(localStart);
+    const localEndTimeStr = timeFormatter.format(localEnd);
 
     return { localDateStr, localStartTimeStr, localEndTimeStr };
   }
@@ -527,6 +528,16 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
       case 4: return 'Coding Test';
       default: return '';
     }
+  }
+
+  private getRoundDisplayText(interview: any): string {
+    const roundValue = interview?.currentRound ?? interview?.interviewRound;
+
+    if (roundValue === 0 || roundValue === '0') {
+      return interview?.isSpecialRound ? 'Special' : 'N/A';
+    }
+
+    return roundValue ? String(roundValue) : 'N/A';
   }
 
   shouldShowInterviewerSection = (interviewType: number | null | undefined): boolean => {

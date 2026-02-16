@@ -42,7 +42,8 @@
               <div class="p-input-icon-left w-100">
                 <i class="pi pi-search"></i>
                 <input pInputText type="text" formControlName="searchParameter"
-                  placeholder="Search, Name, Services, Start date..." class="search-input" />
+                  placeholder="Search by plan name, activity, transaction ID, created by, or date (yyyy-MM-dd)..." class="search-input"
+                  (keydown.enter)="onSearch($event)" />
               </div>
             </div>
             <div class="export-button-container">
@@ -74,8 +75,8 @@
                 <td>{{ transaction.planName || 'N/A' }}</td>
                 <td>{{ transaction.activity || 'N/A' }}</td>
                 <td>{{ formatTransactionTime(transaction.localTime || transaction.time) }}</td>
-                <td>{{ transaction.planStartDate | date: 'mediumDate' }}</td>
-                <td>{{ transaction.planEndDate | date:'mediumDate' }}</td>
+                <td>{{ formatDateOnly(transaction.planStartDate) }}</td>
+                <td>{{ formatDateOnly(transaction.planEndDate) }}</td>
                 <td>{{ transaction.amount || 0 }}</td>
                 <td>{{ transaction.transactionID || 'N/A' }}</td>
                 <td>{{ transaction.createdBy || 'N/A' }}</td>

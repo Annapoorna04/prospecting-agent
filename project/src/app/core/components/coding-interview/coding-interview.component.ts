@@ -14,7 +14,7 @@ import { ProctoringIntegrationComponent, ProctoringSystemStatus } from '../bot-i
 @Component({
   selector: 'hb-coding-interview',
   templateUrl: './coding-interview.component.html',
-  styleUrls: ['./coding-interview.component.scss']
+  styleUrls: ['./coding-interview.component.scss', './video-flicker-fix.scss']
 })
 export class CodingInterviewComponent implements OnDestroy {
   

@@ -243,6 +243,17 @@
   }
 }
 
+.benefit-description-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.benefit-description-field {
+  flex: 1;
+  width: 100%;
+}
+
 .section-title {
   span:last-child {
     color: #333;

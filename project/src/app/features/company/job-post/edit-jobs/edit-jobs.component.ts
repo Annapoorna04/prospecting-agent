@@ -936,6 +936,25 @@ export class EditJobsComponent implements OnInit {
   toggleDescription(): void {
     this.isDescriptionExpanded = !this.isDescriptionExpanded;
   }
+  private stripHtmlTags(value: string | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+    const withLineBreaks = value
+      .replace(/<\s*br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n\n')
+      .replace(/<li>/gi, '- ')
+      .replace(/<\/li>/gi, '\n');
+    const withoutTags = withLineBreaks.replace(/<[^>]*>/g, '');
+    const decodedText = withoutTags
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'");
+    return decodedText.replace(/\n{3,}/g, '\n\n').trim();
+  }
   fetchCompanyUsers(companyID: number | null = null): void {
     if (this.companyUsers && this.companyUsers.length > 0) {
       return;
@@ -2265,6 +2284,7 @@ export class EditJobsComponent implements OnInit {
     }
   }
   setJobDataObtained() {
+    const plainDescription = this.stripHtmlTags(this.jobPostData?.description);
     this.jobPostFormGroup.patchValue({
       industry: this.jobPostData ? this.jobPostData?.industryID : 0,
       jobTitle: this.jobPostData ? this.jobPostData?.title : '',
@@ -2274,7 +2294,7 @@ export class EditJobsComponent implements OnInit {
       interviewRound: this.jobPostData ? this.jobPostData?.rounds : 0,
       payScalePeriod: this.jobPostData ? this.jobPostData?.payScalePeriod : 0,
       joiningPeriod: this.jobPostData ? this.jobPostData?.joiningPeriod : 0,
-      jobDescription: this.jobPostData ? this.jobPostData?.description : '',
+      jobDescription: plainDescription,
       workPlace: this.jobPostData ? this.jobPostData?.modeOfWork : null,
       pointOfContact: this.jobPostData ? this.jobPostData?.poc : 0,
       aboutCompany: this.jobPostData ? this.jobPostData.aboutCompany : '',
@@ -3089,9 +3109,6 @@ export class EditJobsComponent implements OnInit {
         });
         return;
       }
-      if (!this.jobPostFormGroup.value.aboutCompany?.length) {
-        err += 'About Company, ';
-      }
       if (!this.jobPostFormGroup.controls.workPlace.value) {
         err += 'Work Place, ';
       }
@@ -3171,6 +3188,13 @@ export class EditJobsComponent implements OnInit {
       };
       if (finalPayload.ModifiedObjectNames.indexOf(EditJobModalTypes.JobPostHeader) === -1) {
         finalPayload.ModifiedObjectNames.push(EditJobModalTypes.JobPostHeader);
+      }
+    }
+    if (this.jobStatus.toLowerCase() === 'drafted' && finalPayload.isDraftJob === false) {
+      const currentDateTime = new Date();
+      finalPayload.createdDate = currentDateTime;
+      if (finalPayload.jobPostBasicDetails && Object.keys(finalPayload.jobPostBasicDetails).length > 0) {
+        finalPayload.jobPostBasicDetails.createdDate = currentDateTime;
       }
     }
     finalPayload.jobPostInterviewDetails = JSON.parse(JSON.stringify(this.jobInterviewRounds))
@@ -3482,9 +3506,7 @@ export class EditJobsComponent implements OnInit {
       this.jobPostFormGroup.get('payScalePeriod')?.value === null ||
       this.jobPostFormGroup.get('payScalePeriod')?.value === 0 ||
       this.jobPostFormGroup.get('joiningPeriod')?.value === null ||
-      this.jobPostFormGroup.get('joiningPeriod')?.value === 0 ||
-      this.jobPostFormGroup.get('aboutCompany')?.value === null ||
-      this.jobPostFormGroup.get('aboutCompany')?.value === ''
+      this.jobPostFormGroup.get('joiningPeriod')?.value === 0
     ) {
       return true;
     }
@@ -3871,14 +3893,23 @@ export class EditJobsComponent implements OnInit {
     }
   }
   checkHeaderUpdating(): boolean {
-    const { jobTitle, jobDescription, status } =
-      this.jobPostFormGroup.getRawValue();
+    const { jobTitle, jobDescription, status } = this.jobPostFormGroup.getRawValue();
+    const statusValue = status as string | { code?: string };
+    const statusCode = typeof statusValue === 'object' && statusValue != null && 'code' in statusValue
+      ? (statusValue as { code: string }).code
+      : statusValue;
+    const normalizedDescription = this.stripHtmlTags(jobDescription);
     const updatedDataHeader = {
-      title: jobTitle,
-      description: jobDescription,
-      status: status,
+      title: jobTitle ?? '',
+      description: normalizedDescription ?? '',
+      status: statusCode ?? null,
     };
-    const cloneDataHeader = { ...this.latestValueofParticularSection };
+    const latest = this.latestValueofParticularSection || {};
+    const cloneDataHeader = {
+      title: latest.title ?? '',
+      description: this.stripHtmlTags(latest.description),
+      status: latest.status ?? null,
+    };
     if (this.deepValueEqual(cloneDataHeader, updatedDataHeader)) {
       return true;
     } else {
@@ -3978,10 +4009,16 @@ export class EditJobsComponent implements OnInit {
     this.showHeaderModal = true;
     const controls = this.jobPostFormGroup.controls;
     const { title, status, description } = this.jobPostData || {};
+    const plainDescription = this.stripHtmlTags(description);
     controls.jobTitle.setValue(title);
     controls.status.setValue(status);
-    controls.jobDescription.setValue(description);
-    this.quillValue = description;
+    controls.jobDescription.setValue(plainDescription);
+    this.quillValue = plainDescription;
+    this.latestValueofParticularSection = {
+      title: title ?? '',
+      description: plainDescription ?? '',
+      status: status ?? null,
+    };
   }
   changedEditor(e: any) {
     setTimeout(() => {
@@ -4778,9 +4815,6 @@ export class EditJobsComponent implements OnInit {
       });
       return;
     }
-    if (!this.jobPostFormGroup.value.aboutCompany?.length) {
-      err += 'About Company, ';
-    }
     if (!this.jobPostFormGroup.controls.pointOfContact.value) {
       err += 'Point of Contact, ';
     }
@@ -4880,6 +4914,13 @@ export class EditJobsComponent implements OnInit {
       };
       if (finalPayload.ModifiedObjectNames.indexOf(EditJobModalTypes.JobPostHeader) === -1) {
         finalPayload.ModifiedObjectNames.push(EditJobModalTypes.JobPostHeader);
+      }
+    }
+    if (this.jobStatus.toLowerCase() === 'drafted' && finalPayload.isDraftJob === false) {
+      const currentDateTime = new Date();
+      finalPayload.createdDate = currentDateTime;
+      if (finalPayload.jobPostBasicDetails && Object.keys(finalPayload.jobPostBasicDetails).length > 0) {
+        finalPayload.jobPostBasicDetails.createdDate = currentDateTime;
       }
     }
     finalPayload.jobPostInterviewDetails = JSON.parse(JSON.stringify(this.jobInterviewRounds))

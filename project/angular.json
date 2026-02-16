@@ -80,6 +80,11 @@
                 "input": "node_modules/@mediapipe/drawing_utils",
                 "output": "/assets/mediapipe/drawing_utils"
               },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@mediapipe/tasks-vision/wasm",
+                "output": "/assets/mediapipe/wasm"
+              },
               "src/firebase-messaging-sw.js"
             ],
             "styles": [
