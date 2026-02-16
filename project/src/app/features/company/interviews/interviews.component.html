@@ -191,7 +191,7 @@
                                           </ng-container>
                                           <ng-container *ngIf="!interviewData?.botRemainingTime">
                                              <ng-container
-                                                *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActive">
+                                                *ngIf="(interviewData?.activeFrom && interviewData?.activeUntil) || interviewData?.status === 'LinkResent'; else noLinkActive">
                                                 Active from
                                              </ng-container>
                                              <ng-template #noLinkActive>
@@ -213,8 +213,8 @@
                                           </ng-container>
                                           <ng-container *ngIf="!interviewData?.botRemainingTime">
                                              <ng-container
-                                                *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveValue">
-                                                {{ formatDateInApiTimezone(interviewData.activeFrom) }}
+                                                *ngIf="(interviewData?.activeFrom && interviewData?.activeUntil) || interviewData?.status === 'LinkResent'; else noLinkActiveValue">
+                                                {{ (interviewData?.activeFrom && formatDateInApiTimezone(interviewData.activeFrom)) || '-' }}
                                              </ng-container>
                                              <ng-template #noLinkActiveValue>
                                                 <span style="color: #999;">-</span>
@@ -229,7 +229,7 @@
                                           </ng-container>
                                           <ng-container *ngIf="!interviewData?.botRemainingTime">
                                              <ng-container
-                                                *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntil">
+                                                *ngIf="(interviewData?.activeFrom && interviewData?.activeUntil) || interviewData?.status === 'LinkResent'; else noLinkActiveUntil">
                                                 Active untill
                                              </ng-container>
                                              <ng-template #noLinkActiveUntil>
@@ -251,8 +251,8 @@
                                           </ng-container>
                                           <ng-container *ngIf="!interviewData?.botRemainingTime">
                                              <ng-container
-                                                *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntilValue">
-                                                {{ formatDateInApiTimezone(interviewData.activeUntil) }}
+                                                *ngIf="(interviewData?.activeFrom && interviewData?.activeUntil) || interviewData?.status === 'LinkResent'; else noLinkActiveUntilValue">
+                                                {{ (interviewData?.activeUntil && formatDateInApiTimezone(interviewData.activeUntil)) || '-' }}
                                              </ng-container>
                                              <ng-template #noLinkActiveUntilValue>
                                                 <span style="color: #999;">-</span>
