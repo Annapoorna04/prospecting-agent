@@ -22,7 +22,6 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
       if (!req.url.includes('paypal') && !req.url.includes('openai.com') && err instanceof HttpErrorResponse && err.status === 401) {
         // If there's already a token refresh in progress, wait for it
         if (refreshToken) {
-
           if (!refreshingToken$) {
             // If no refresh is in progress, initiate one
             refreshingToken$ = userSrvc.getNewToken(refreshToken).pipe(
@@ -51,10 +50,17 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
             })
           );
         } else {
-          userSrvc.clearLoginUser()
-          setTimeout(() => {
-            router.navigate(['/home']);
-          }, 100)
+          const currentUrl = router.url;
+          if (!currentUrl.includes('/home') && !currentUrl.includes('/login')) {
+            userSrvc.clearLoginUser()
+            setTimeout(() => {
+              if (!router.url.includes('/home') && !router.url.includes('/login')) {
+                router.navigate([ '/home' ]);
+              }
+            }, 100)
+          } else {
+            userSrvc.clearLoginUser()
+          }
         }
       } else if (err instanceof HttpErrorResponse) {
         console.error('HTTP error:', err);
@@ -63,7 +69,6 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
         console.error('unknown error:', err);
         userSrvc.setErrorMassage(err.error.message);
       }
-
       return throwError(() => err);
     })
   );
