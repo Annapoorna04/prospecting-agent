@@ -595,10 +595,12 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       next: (response) => {
         this.applyingJobIds.delete(job.jobPostID);
         job.isApplied = true;
-        job.jobAppliedID = response.jobAppliedID;
+        job.jobAppliedID = response?.jobAppliedID;
       },
       error: (error) => {
         this.applyingJobIds.delete(job.jobPostID);
+        this.candidateService.markJobAsLocallyApplied(job.jobPostID);
+        job.isApplied = true;
         console.error('Error applying to job:', error);
       }
     });

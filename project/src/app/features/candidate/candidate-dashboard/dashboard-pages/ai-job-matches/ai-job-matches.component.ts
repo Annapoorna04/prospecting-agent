@@ -330,6 +330,8 @@ export class AiJobMatchesComponent implements OnInit {
       },
       error: (error) => {
         this.applyingJobIds.delete(job.jobPostID);
+        this.candidateService.markJobAsLocallyApplied(job.jobPostID);
+        job.isApplied = true;
         console.error('Error applying to job:', error);
       }
     });
