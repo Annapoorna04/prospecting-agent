@@ -85,6 +85,9 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
             if (typeof localStorage !== 'undefined') {
                 localStorage.setItem('user-role', this.userRole);
             }
+        } else if (forceReset) {
+            // Ensure chatbot service persona is synced on first load.
+            this.chatbotService.setUserRole(this.userRole);
         }
 
         // 3) Clear conversation when switching personas or auth changes (prevents cross-persona cache bleed).
