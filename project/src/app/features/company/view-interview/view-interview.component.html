@@ -1024,7 +1024,7 @@
 
 @if (CodingTestPopup) {
 <div class="coding-test-overlay" (click)="CodingTestPopup = false">
-  <div class="coding-test-container" (click)="$event.stopPropagation()">
+  <div class="coding-test-container" [ngClass]="{'coding-test-compact': !hasCodingTestViolations()}" (click)="$event.stopPropagation()">
     <div class="coding-test-header">
       <h2 class="coding-test-title">Coding Test Analysis</h2>
       <div class="coding-test-header-actions">
