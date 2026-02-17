@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { NavigationEnd, NavigationStart, Router, RouterOutlet, UrlTree } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet, UrlTree } from '@angular/router';
 import { CoreModule } from './core/core.module';
 import { CommonService } from './shared/services/common.service';
 import { CompanyService } from './features/company/services/company.service';
@@ -56,13 +56,26 @@ export class AppComponent implements OnInit {
     }
   }
 
+
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       const loginData: any = this.userService.getLoginData();
       if (loginData?.token) {
         localStorage.setItem('auth-token', loginData.token);
+        localStorage.setItem('user-role', loginData.role);
         sessionStorage.setItem('auth-token', loginData.token);
+
+        const path = window.location.pathname;
+        // persona label for chtbot
+        if (path.includes('jobseeker')) {
+          localStorage.setItem('user-role', 'candidate');
+        } else if (path.includes('interviewer')) {
+          localStorage.setItem('user-role', 'freelancer');
+        } else {
+          localStorage.setItem('user-role', 'company');
+        }
       }
+
       let temp = localStorage.getItem('errorPaymentApi');
       let paymentObject: any = localStorage.getItem(
         'payment-transaction-detils'
@@ -140,11 +153,14 @@ export class AppComponent implements OnInit {
               this.router.navigate(['/jobseeker/candidate-dashboard']);
             }, 0);
             return;
+
           }
+          this.handleRoute(this.router.url);
         }
-        this.handleRoute(this.router.url);
       }
     });
+
+
   }
 
   private async handleRoute(data: any) {
@@ -154,7 +170,7 @@ export class AppComponent implements OnInit {
       // Allow navigation to proceed without interference
       return;
     }
-    
+
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
       let loginData: any = {};
