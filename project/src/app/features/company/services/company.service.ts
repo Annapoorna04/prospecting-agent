@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 import { map, switchMap, catchError } from 'rxjs';
 import { filter } from 'rxjs';
 import { combineLatest } from 'rxjs';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { IInviteCandidateFormGroup } from '../../../shared/models/candidate.model';
 import { ICompanyBenefit } from '../job-post/models/job-post.model';
@@ -54,10 +54,22 @@ export class CompanyService {
     { name: 'Sunday', code: 'SUN', value: 6 }
   ]
 
+  private profileUpdated$ = new Subject<void>();
+  profileUpdatePending = false;
+
   constructor(private store: Store<IAppState>, @Inject(PLATFORM_ID) private platformId: Object, private http: HttpClient) {
     this.currentCompany = getDefaultCompany();
     this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  }
+
+  notifyProfileUpdated(): void {
+    this.profileUpdatePending = true;
+    this.profileUpdated$.next();
+  }
+
+  onProfileUpdated(): Observable<void> {
+    return this.profileUpdated$.asObservable();
   }
 
   isCompanyAdminUser(): boolean {

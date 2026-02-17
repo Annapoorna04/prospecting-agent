@@ -350,7 +350,7 @@
                   <div class="form-group">
                      <label for="dob">Date of Birth</label>
                      <hb-calendar-input appendTo="body" placeholder="Select Date of Birth" [maxDate]="maxDate"
-                        [control]="basicDetailsFormGroup.controls.dob">
+                        [control]="basicDetailsFormGroup.controls.dob" [showClear]="false" [readonlyInput]="true">
                      </hb-calendar-input>
                   </div>
                </div>
@@ -440,10 +440,10 @@
          </div>
          <form [formGroup]="dobFormGroup" class="popup-form">
             <div class="form-group">
-               <label for="dob">Date of Birth<span class="mandatory">*</span></label>
+               <label for="dob">Date of Birth</label>
                <p-calendar formControlName="dob" [showIcon]="true" dateFormat="dd/mm/yy" [showButtonBar]="true"
-                  [maxDate]="maxDate" placeholder="Select Date" [touchUI]="false" [inline]="false"
-                  (onShow)="onCalendarShow()" (onHide)="onCalendarHide()" [readonlyInput]="false" [showOnFocus]="true"
+                  [showClear]="false" [maxDate]="maxDate" placeholder="Select Date" [touchUI]="false" [inline]="false"
+                  (onShow)="onCalendarShow()" (onHide)="onCalendarHide()" [readonlyInput]="true" [showOnFocus]="true"
                   [hideOnDateTimeSelect]="true">
                </p-calendar>
             </div>

@@ -188,7 +188,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
       gender: [ null, [ Validators.required ] ]
     });
     this.dobFormGroup = this.fb.group({
-      dob: [ null, [ Validators.required ] ]
+      dob: [ null ]
     });
     this.filterForm = this.fb.group({
       pageOffSet: [ 1 ],
@@ -549,7 +549,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
       email: this.basicDetailsFormGroup.value.email,
       gender: this.basicDetailsFormGroup.value.gender,
       maritalStatus: '',
-      dateOfBirth: this.basicDetailsFormGroup.controls.dob.value ?? undefined,
+      dateOfBirth: this.basicDetailsFormGroup.controls.dob.value ?? null,
       address: this.basicDetailsFormGroup.controls.address.value ?? '',
       stateID: sID,
       cityID: cID,
@@ -601,22 +601,31 @@ export class ViewUserProfileComponent implements AfterViewInit {
             currentStateID !== this.fetchedData?.stateID ||
             currentCountryID !== this.fetchedData?.countryID
           );
-          if (wasLocationChanged) {
-            this.loadingService.hideLoading();
-            this.fetchUserData(undefined, true);
-          } else {
-            this.loadingService.hideLoading();
+
+          // Update fetchedData with saved form values so profile percentage displays correctly immediately
+          if (this.fetchedData) {
+            this.fetchedData.dateOfBirth = this.basicDetailsFormGroup.get('dob')?.value ?? null;
+            this.fetchedData.profilePercentage = payload.profilePercentage;
           }
-          this.basicDetailsFormGroup.markAsPristine();
-          this.skillsFormArray?.markAsPristine();
-          this.isImageChanged = false;
           if (this.skillsFormArray?.dirty) {
             const currentSkills = this.getSkillsFromFormArray();
             this.initialSkillsArray = JSON.parse(JSON.stringify(currentSkills));
             this.fetchedData.userSkills = currentSkills;
+            this.userSkills = currentSkills;
           } else {
             this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills || []));
+            this.userSkills = this.fetchedData.userSkills || [];
           }
+
+          this.loadingService.hideLoading();
+          // Always refetch to ensure we have latest data from server (profile % etc.)
+          this.fetchUserData(undefined, true);
+          // Notify company-users list to refresh so profile % stays in sync
+          this.service.notifyProfileUpdated();
+
+          this.basicDetailsFormGroup.markAsPristine();
+          this.skillsFormArray?.markAsPristine();
+          this.isImageChanged = false;
           this.uploadedPhotoKey = null;
           this.toastService.add({
             severity: 'success',
@@ -732,6 +741,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         } else {
           this.loadingService.hideLoading();
         }
+        this.service.notifyProfileUpdated();
         this.toastService.add({
           severity: 'success',
           summary: 'Profile Update',
@@ -749,14 +759,15 @@ export class ViewUserProfileComponent implements AfterViewInit {
         this.fetchedData.cityID = this.basicDetailsFormGroup.get('cityID')?.value;
         this.fetchedData.stateID = this.basicDetailsFormGroup.get('stateID')?.value;
         this.fetchedData.countryID = this.basicDetailsFormGroup.get('countryID')?.value;
-        this.fetchedData.dateOfBirth = this.basicDetailsFormGroup.get('dob')?.value;
-        this.fetchedData.overallExperience = this.basicDetailsFormGroup.get('overallExperience')?.value;
-        if (this.skillsFormArray?.dirty) {
-          this.fetchedData.userSkills = this.getSkillsFromFormArray();
-        }
-        this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills));
-        this.changeDetectorRef.detectChanges();
-        this.skillsFormArray?.markAsPristine();
+          this.fetchedData.dateOfBirth = this.basicDetailsFormGroup.get('dob')?.value;
+          this.fetchedData.overallExperience = this.basicDetailsFormGroup.get('overallExperience')?.value;
+          if (this.skillsFormArray?.dirty) {
+            this.fetchedData.userSkills = this.getSkillsFromFormArray();
+          }
+          this.fetchedData.profilePercentage = temp.profilePercentage;
+          this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills));
+          this.changeDetectorRef.detectChanges();
+          this.skillsFormArray?.markAsPristine();
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
@@ -804,10 +815,12 @@ export class ViewUserProfileComponent implements AfterViewInit {
             if (this.skillsFormArray?.dirty) {
               this.fetchedData.userSkills = this.getSkillsFromFormArray();
             }
+            this.fetchedData.profilePercentage = temp.profilePercentage;
             this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills));
             this.changeDetectorRef.detectChanges();
             this.skillsFormArray?.markAsPristine();
-            this.loadingService.hideLoading()
+            this.loadingService.hideLoading();
+            this.service.notifyProfileUpdated();
           },
           error: (err: any) => {
             this.toastService.add({
@@ -1050,7 +1063,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
       email: this.basicDetailsFormGroup.value.email,
       gender: this.basicDetailsFormGroup.value.gender,
       maritalStatus: '',
-      dateOfBirth: this.basicDetailsFormGroup.controls.dob.value ?? undefined,
+      dateOfBirth: this.basicDetailsFormGroup.controls.dob.value ?? null,
       address: this.basicDetailsFormGroup.controls.address.value ?? '',
       stateID: sID,
       cityID: cID,
@@ -1408,11 +1421,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
       if (this.fetchedData.email) completedFields++;
       if (this.fetchedData.mobile) completedFields++;
       if (this.fetchedData.userRoles && this.fetchedData.userRoles.length > 0) completedFields++;
-      if (this.fetchedData.departmentID) completedFields++;
+      if (this.fetchedData.gender) completedFields++;
       if (this.fetchedData.dateOfBirth) completedFields++;
     }
     totalFields += 1;
     if (this.userSkills && this.userSkills.length > 0) completedFields++;
+    totalFields += 1;
+    if (this.fetchedData?.profilePhoto) completedFields++;
     totalFields += 3;
     if (this.fetchedData?.cityID) completedFields++;
     if (this.fetchedData?.stateID) completedFields++;
@@ -1429,11 +1444,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
       if (payload.email) completedFields++;
       if (payload.mobile) completedFields++;
       if (payload.userRoles && payload.userRoles.length > 0) completedFields++;
-      if (payload.departmentID) completedFields++;
+      if (payload.gender) completedFields++;
       if (payload.dateOfBirth) completedFields++;
     }
     totalFields += 1;
     if (payload.userSkills && payload.userSkills.length > 0) completedFields++;
+    totalFields += 1;
+    if (payload.profilePhoto) completedFields++;
     totalFields += 3;
     if (payload.cityID) completedFields++;
     if (payload.stateID) completedFields++;
@@ -1981,6 +1998,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
               this.refreshProfileAfterSkillsUpdate();
               this.skillsFormArray.markAsPristine();
               this.closeSkillsModal();
+              this.service.notifyProfileUpdated();
               this.toastService.add({
                 severity: 'success',
                 summary: 'Skills Updated',
@@ -2070,6 +2088,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
           } else {
             this.loadingService.hideLoading();
           }
+          this.fetchedData.profilePercentage = payload.profilePercentage;
+          this.service.notifyProfileUpdated();
           this.refreshUIAfterUpdate(fieldName, value);
         } else {
           this.toastService.add({
