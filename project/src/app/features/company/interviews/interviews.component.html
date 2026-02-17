@@ -16,7 +16,7 @@
                <span *ngFor="let tab of interviewTabs; let idx = index" (click)="onInterviewTabClick(tab.value)"
                   [class.active-tab]="activeTab === tab.value" class="interview-status-tab">
                   {{ tab.label }}
-                  <span class="tab-count">{{ getTabCount(tab.value) }}</span>
+                  <span class="tab-count notranslate" translate="no">{{ getTabCount(tab.value) }}</span>
                </span>
             </div>
             <!-- Filter Bar - Below the separator line -->

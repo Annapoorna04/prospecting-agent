@@ -307,6 +307,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       name: 'Virtual Non-technical',
       icon: 'assets/images-v2/non-technical.svg',
       interviewType: 2
+    },
+    {
+      id: 5,
+      name: 'Telephonic Interview',
+      icon: 'assets/images-v2/phone.svg',
+      interviewType: 5
     }
   ];
   pushToNextRoundTooltip: string = "Will be enabled for 'Reject' or 'Not Shortlisted' Candidates!";
@@ -3634,10 +3640,38 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     };
     if (this.isCodingTest(this.selectedApplicantData)) {
       this.scheduleCodingInterviewManually(interviewData);
+    } else if (this.isTelephonicInterview(this.selectedApplicantData)) {
+      this.scheduleTelephonicInterviewManually(interviewData);
     } else {
       this.scheduleBotInterviewManually(interviewData);
     }
     this.showConfirmationDialog = false;
+  }
+  scheduleTelephonicInterviewManually(interviewData: any) {
+    this.loader.showLoading();
+    this.companySerice.scheduleTelephonicInterview(interviewData).subscribe({
+      next: (response) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Telephonic Interview Scheduled Successfully'
+        });
+        this.fetchAllCandidate();
+      },
+      error: (err) => {
+        this.loader.hideLoading();
+        const errorMessage = err?.error?.message || err?.message || '';
+        const isInsufficientCredit = errorMessage.toLowerCase().includes('sufficient credit') ||
+          errorMessage.toLowerCase().includes('insufficient') ||
+          errorMessage.toLowerCase().includes('credit points');
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: isInsufficientCredit ? 'The company does not have sufficient credit points to perform this action.' : 'Failed to Schedule Telephonic Interview'
+        });
+      }
+    });
   }
   scheduleBotInterviewManually(interviewData: any) {
     this.loader.showLoading();
@@ -4183,8 +4217,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const interviewTypeName = this.getInterviewTypeName(appliedListData.interviewType);
     return interviewTypeName?.toLowerCase().includes('coding test') || appliedListData.interviewType === 4;
   }
+  isTelephonicInterview(appliedListData: any): boolean {
+    if (!appliedListData?.interviewType) return false;
+    return appliedListData.interviewType === 5;
+  }
   isBotOrCodingTest(appliedListData: any): boolean {
     return this.isBotInterview(appliedListData) || this.isCodingTest(appliedListData);
+  }
+  isBotOrCodingTestOrTelephonic(appliedListData: any): boolean {
+    return this.isBotInterview(appliedListData) || this.isCodingTest(appliedListData) || this.isTelephonicInterview(appliedListData);
   }
   getScheduleButtonText(appliedListData: any): string {
     if (this.isBotInterview(appliedListData)) {
@@ -4192,6 +4233,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     if (this.isCodingTest(appliedListData)) {
       return 'Schedule Coding Test';
+    }
+    if (this.isTelephonicInterview(appliedListData)) {
+      return 'Schedule Telephonic Interview';
     }
     return 'Schedule Interview';
   }

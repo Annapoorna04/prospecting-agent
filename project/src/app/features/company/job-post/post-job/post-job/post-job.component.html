@@ -16,7 +16,7 @@
               <a class="nav-link" (click)="onTabClick(2)" style="cursor: pointer;">Interviews rounds</a>
             </li>
           </ul>
-          <div class="tab-content job-tab-content">
+          <div class="tab-content job-tab-content" [class.interview-rounds-tab]="activeTab === 2">
             <div *ngIf="activeTab === 0">
               <div class="form-section">
                 <div class="form-grid">
@@ -459,7 +459,7 @@
                           </div>
                           <div class="round-title">{{ getRoundName(round.interviewType, round.interviewingType) }}</div>
                         </div>
-                        <div class="round-settings">
+                        <div class="round-settings" *ngIf="round.interviewType !== 5">
                           <div class="setting-item" *ngIf="round.interviewType === 1">
                             <span class="setting-label">Total question:</span>
                             <input type="number" class="form-control"
@@ -595,8 +595,28 @@
                             <span class="setting-value">{{ getEvaluationCriteriaDisplayText(round) }}</span>
                           </div>
                         </div>
+                        <!-- Telephonic Interview Questions Display -->
+                        <div class="telephonic-questions-section" *ngIf="round.interviewType === 5">
+                          <div class="questions-list">
+                            <div *ngFor="let question of (round.telephonicInterviewQuestions || []); let qIndex = index"
+                                 class="question-item">
+                              <span class="question-number">{{ qIndex + 1 }}.</span>
+                              <div class="question-answer-block">
+                                <span class="question-text">{{ question.question }}</span>
+                                <span class="answer-text" *ngIf="question.answer">{{ question.answer }}</span>
+                              </div>
+                              <span class="default-badge" *ngIf="question.isDefault">Default</span>
+                            </div>
+                          </div>
+                        </div>
                         <div class="round-card-footer">
                           <button class="btn btn-outline-success advance-setting"
+                            *ngIf="round.interviewType === 5"
+                            (click)="openTelephonicQuestionsDialog(i)">
+                            Advanced Settings
+                          </button>
+                          <button class="btn btn-outline-success advance-setting"
+                            *ngIf="round.interviewType !== 5"
                             (click)="handleActionEvents('EDIT', round, i)">
                             Advanced Settings
                           </button>
@@ -698,11 +718,12 @@
 </p-dialog>
 <!-- <hb-spinner></hb-spinner> -->
 
-<!-- Job Post Interview Details Dialog (Add/Edit Interview Round) -->
-<p-dialog class="popup-dialog" [contentStyle]="{'overflow':'auto'}"
+<!-- Job Post Interview Details Dialog (Add/Edit Interview Round - Advanced Settings) -->
+<p-dialog class="popup-dialog advance-settings-round-dialog"
   [header]="isEditing ? 'Edit Round ' + (selectedDataIndexWhileEditing + 1) : 'Round ' + (countRound + 1)"
-  [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '95vw', height: '25vw'}"
-  [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)" [baseZIndex]="10000">
+  [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '95vw' }"
+  [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'overflow-x': 'hidden'}"
+  (onHide)="cancel(jobPostInterviewFormGroup)" [baseZIndex]="10000">
   <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
     <h1 class="modal-title">
       {{ isEditing ? 'Edit Round ' + (selectedDataIndexWhileEditing + 1) : 'Interview Round ' + (countRound + 1) }}
@@ -1448,6 +1469,62 @@
       </button>
     </div>
   </div>
+</p-dialog>
+
+<!-- Telephonic Interview Questions Dialog (Advanced Settings) -->
+<p-dialog [(visible)]="showTelephonicQuestionsDialog" [modal]="true" [style]="{width: '50vw'}"
+          [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'overflow-x': 'hidden'}"
+          [closable]="true" (onHide)="closeTelephonicQuestionsDialog()"
+          header="Telephonic Interview – Advanced Settings" class="telephonic-questions-dialog">
+  <div class="dialog-content">
+    <div class="telephonic-advanced-fields mb-3">
+      <label class="form-label">Welcome interview message</label>
+      <textarea class="form-control" rows="3" [(ngModel)]="telephonicWelcomeMessage" [ngModelOptions]="{standalone: true}"
+                placeholder="e.g. Welcome to the telephonic round. We will ask you a few questions."></textarea>
+    </div>
+    <div class="questions-container">
+      <div *ngFor="let questionGroup of telephonicQuestionsFormArray.controls; let i = index"
+           [formGroup]="getTelephonicQuestionFormGroup(i)"
+           class="question-form-item">
+        <div class="question-input-row">
+          <span class="question-number-badge">{{ i + 1 }}</span>
+          <input type="text"
+                 formControlName="question"
+                 class="form-control question-input"
+                 placeholder="Enter question" />
+          <button type="button"
+                  class="btn btn-sm btn-remove-question"
+                  (click)="removeTelephonicQuestion(i)"
+                  [disabled]="telephonicQuestionsFormArray.length <= 1">
+            <img src="assets/images-v2/delete.svg" alt="Delete" />
+          </button>
+          <span class="default-badge" *ngIf="questionGroup.get('isDefault')?.value">Default</span>
+        </div>
+        <div class="answer-input-row">
+          <input type="text"
+                 formControlName="answer"
+                 class="form-control answer-input"
+                 placeholder="Expected answer (optional)" />
+        </div>
+        <div class="time-per-question-row">
+          <label class="form-label small">Time (sec)</label>
+          <input type="number"
+                 formControlName="timePerQuestion"
+                 class="form-control time-per-question-input"
+                 min="0" step="1" placeholder="e.g. 60" />
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-outline-primary add-question-btn" (click)="addTelephonicQuestion()">
+      + Add Question
+    </button>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer-actions">
+      <button type="button" class="btn btn-outline" (click)="closeTelephonicQuestionsDialog()">Cancel</button>
+      <button type="button" class="btn btn-success" (click)="saveTelephonicQuestions()">Save</button>
+    </div>
+  </ng-template>
 </p-dialog>
 
 <hb-spinner></hb-spinner>

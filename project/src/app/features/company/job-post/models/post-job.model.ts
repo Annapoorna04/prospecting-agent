@@ -306,6 +306,11 @@ export interface IJobPostInterviewDetails {
     codingTestPassPercentage?: number | null,
     codingTestAttempts?: number | null,
     relevantSkillsForRound?: Array<{ skillID: number | null, requiredExperience: number | null }> | null;
+    telephonicInterviewQuestions?: Array<{ questionID?: number | null, question: string, answer?: string, isDefault?: boolean, timePerQuestion?: number | null }> | null;
+    /** Sent in API payload as list of question strings (PascalCase key). */
+    telephonicQuestions?: string[] | null;
+    /** Telephonic round: welcome message shown at start of interview. */
+    welcomeInterviewMessage?: string | null;
 }
 
 export interface IJobPostInterviewDetailsControls {
@@ -345,6 +350,8 @@ export interface IJobPostInterviewDetailsControls {
     codingTestPassPercentage: FormControl<number | null>;
     codingTestAttempts: FormControl<number | null>;
     relevantSkillsForRound?: any;
+    telephonicInterviewQuestions?: FormControl<Array<{ questionID?: number | null, question: string, answer?: string, isDefault?: boolean, timePerQuestion?: number | null }> | null>;
+    welcomeInterviewMessage?: FormControl<string | null>;
 }
 
 export interface IInterviewType {

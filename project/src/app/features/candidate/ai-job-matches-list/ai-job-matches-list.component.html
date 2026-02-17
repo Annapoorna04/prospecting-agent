@@ -71,6 +71,7 @@
             <div class="job-info">
               <div class="job-title-row">
                 <div class="job-title">{{ application.title }}</div>
+                <span class="subject-hover-tooltip">{{ application.title }}</span>
                 <span class="status-badge" [ngClass]="getStatusBadgeClass(getStatusBadgeText(application))">{{ getStatusBadgeText(application) }}</span>
               </div>
               <div class="company-name">{{ application.companyName }}</div>
@@ -169,6 +170,7 @@
             <div class="job-info-section">
               <div class="job-title-info">
                 <div class="job-title">{{ job.title }}</div>
+                <span class="subject-hover-tooltip">{{ job.title }}</span>
                 <div class="job-posted-tag">{{ job.formattedPostedDate }}</div>
               </div>
               <div class="company-info">
@@ -430,6 +432,7 @@
             <div class="job-info-section">
               <div class="job-title-info">
                 <div class="job-title">{{ job.title }}</div>
+                <span class="subject-hover-tooltip">{{ job.title }}</span>
                 <div class="job-posted-tag">{{ job.formattedPostedDate }}</div>
               </div>
               <div class="company-info">

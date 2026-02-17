@@ -1894,6 +1894,44 @@
                 }
               }
 
+              .telephonic-recording-section {
+                width: 100%;
+                margin-top: 12px;
+                margin-bottom: 12px;
+
+                .telephonic-recording-btn {
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  width: 100%;
+                  padding: 14px 16px;
+                  background: #F9FAFB;
+                  border: 1px solid #E5E7EB;
+                  border-radius: 12px;
+                  cursor: pointer;
+                  transition: background-color 0.2s, border-color 0.2s;
+                  box-sizing: border-box;
+
+                  &:hover {
+                    background: #F3F4F6;
+                    border-color: #D1D5DB;
+                  }
+                }
+
+                .telephonic-recording-icon {
+                  width: 22px;
+                  height: 22px;
+                  flex-shrink: 0;
+                }
+
+                .telephonic-recording-label {
+                  font-size: 13px;
+                  font-weight: 600;
+                  color: #374151;
+                  letter-spacing: -0.01em;
+                }
+              }
+
               .feedback-buttons-container {
                 width: 100%;
                 display: flex;
@@ -1962,6 +2000,11 @@
                   }
                 }
               }
+
+              // When call recording section is above, use normal spacing so "View detailed analysis" doesn't overlap
+              .telephonic-recording-section + .feedback-buttons-container {
+                margin-top: 12px;
+              }
             }
           }
         }
@@ -2017,6 +2060,91 @@
 
   100% {
     transform: rotate(360deg);
+  }
+}
+
+// Call recording popup
+.call-recording-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.call-recording-popup-container {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 360px;
+  max-width: 90vw;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.call-recording-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #F3F4F6;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: #E5E7EB;
+  }
+
+  img {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+}
+
+.call-recording-popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-right: 36px;
+}
+
+.call-recording-popup-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.call-recording-popup-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.call-recording-popup-audio {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+
+  audio {
+    width: 100%;
+    height: 48px;
+    outline: none;
+    display: block;
+
+    &::-webkit-media-controls-panel {
+      background: #F9FAFB;
+    }
   }
 }
 
@@ -2583,6 +2711,10 @@
       .video-thumbnail {
         width: 100% !important;
         height: 120px !important;
+      }
+
+      .telephonic-recording-section {
+        width: 100% !important;
       }
     }
   }
@@ -3814,6 +3946,353 @@
   border-radius: 16px !important;
 }
 
+// Telephonic Result Dialog Styles
+.telephonic-result-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+  box-sizing: border-box;
+}
+
+.telephonic-result-container {
+  background: #FCFCFC;
+  border-radius: 24px;
+  padding: 24px;
+  max-width: 1100px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  z-index: 10000;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.telephonic-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  position: sticky;
+  top: 0;
+  background: #FCFCFC;
+  z-index: 1;
+  padding-bottom: 8px;
+
+  .telephonic-result-title {
+    color: #222;
+    font-family: Poppins, sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  .telephonic-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    img {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.telephonic-result-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.telephonic-top-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.telephonic-card {
+  background: #FFF;
+  border-radius: 16px;
+  border: 1px solid #E5E7EB;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  .telephonic-card-title {
+    color: #444;
+    font-family: Poppins, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .info-icon {
+      color: #797979;
+      font-size: 14px;
+      cursor: help;
+    }
+
+    .ai-summary-icon {
+      color: #22BD52;
+      margin-right: 4px;
+    }
+  }
+}
+
+.english-level-card {
+  .overall-score {
+    font-family: Poppins, sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 4px;
+  }
+
+  .english-level-badge {
+    font-family: Poppins, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #16963E;
+    margin-bottom: 2px;
+  }
+
+  .cefr-level {
+    font-family: Poppins, sans-serif;
+    font-size: 12px;
+    color: #797979;
+    margin-bottom: 10px;
+  }
+
+  .cefr-scale {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #999;
+
+    .cefr-dot {
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: background 0.2s;
+
+      &.active {
+        background: #22BD52;
+        color: #fff;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.communication-overview-card {
+  .communication-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+
+    .metric-label {
+      color: #444;
+    }
+
+    .metric-value {
+      font-weight: 600;
+      color: #222;
+    }
+  }
+}
+
+.ai-summary-card {
+  .ai-summary-list {
+    margin: 0;
+    padding-left: 18px;
+    color: #444;
+    font-size: 13px;
+    line-height: 1.5;
+
+    li {
+      margin-bottom: 6px;
+    }
+  }
+}
+
+.telephonic-accent-row {
+  .accent-card {
+    max-width: 320px;
+  }
+
+  .accent-value {
+    font-family: Poppins, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 4px;
+  }
+
+  .accent-desc {
+    font-size: 12px;
+    color: #797979;
+    margin: 0;
+  }
+}
+
+.telephonic-bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.fluency-card,
+.vocabulary-card,
+.mt-influence-card {
+  .section-score-badge {
+    float: right;
+    font-family: Poppins, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 50px;
+    margin-top: -4px;
+  }
+
+  .fluency-score {
+    background: #DFF1FA;
+    color: #004D73;
+  }
+
+  .vocabulary-score {
+    background: #FEF3C7;
+    color: #92400E;
+  }
+
+  .mt-score {
+    background: #D1FAE5;
+    color: #065F46;
+  }
+
+  .section-desc {
+    font-size: 12px;
+    color: #444;
+    line-height: 1.45;
+    margin: 8px 0 12px 0;
+    clear: both;
+  }
+}
+
+.fluency-card {
+  .wpm-value {
+    font-family: Poppins, sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: #222;
+    margin-top: 8px;
+  }
+
+  .wpm-label {
+    font-size: 11px;
+    color: #797979;
+    margin-bottom: 6px;
+  }
+
+  .wpm-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #797979;
+    max-width: 200px;
+
+    .right-label {
+      color: #22BD52;
+      font-weight: 600;
+    }
+  }
+}
+
+.vocabulary-card {
+  .vocab-stats {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+  }
+
+  .vocab-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .vocab-stat-value {
+      font-family: Poppins, sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .vocab-stat-label {
+      font-size: 11px;
+      color: #797979;
+    }
+  }
+}
+
+.mt-influence-card {
+  .mt-meter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 12px;
+    padding: 12px;
+    background: #F0FDF4;
+    border-radius: 12px;
+    width: 80px;
+    margin-left: auto;
+    margin-right: auto;
+
+    .mt-percent {
+      font-family: Poppins, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #065F46;
+    }
+
+    .mt-label {
+      font-size: 10px;
+      color: #047857;
+      font-weight: 600;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .telephonic-top-row,
+  .telephonic-bottom-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 // Coding Test Analysis Dialog Styles
 .coding-test-overlay {
   position: fixed;
@@ -3837,6 +4316,10 @@
   padding: 20px;
   max-width: 1200px;
   width: 100%;
+
+  &.coding-test-compact {
+    max-width: 680px;
+  }
   max-height: 90vh;
   overflow-y: auto;
   position: relative;

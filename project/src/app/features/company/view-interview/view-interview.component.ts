@@ -1,4 +1,5 @@
 import { Component, ElementRef, signal, ViewChild, WritableSignal, AfterViewInit } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { firstValueFrom, combineLatest } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,6 +19,40 @@ import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { TimezoneService } from '../../../shared/services/timezone.service';
 import { CommonService } from '../../../shared/services/common.service';
+
+export interface TelephonicResultData {
+  overallScore: number;
+  englishLevel: string;
+  cefrLevel: string;
+  accent: string;
+  pass: boolean;
+  communicationOverview: {
+    pronunciation: number;
+    fluency: number;
+    grammar: number;
+    vocabulary: number;
+    fillerWords: number;
+    motherTongueInfluence: number;
+  };
+  fluency: {
+    score: number;
+    wordsPerMinute: number;
+    description?: string;
+  };
+  vocabulary: {
+    score: number;
+    uniqueWords: number;
+    activeVocabulary: number;
+    description?: string;
+  };
+  motherTongueInfluence?: {
+    score: number;
+    description?: string;
+    percentage?: number;
+  };
+  aiSummary: string[];
+}
+
 @Component({
   selector: 'hb-view-interview',
   templateUrl: './view-interview.component.html',
@@ -55,6 +90,8 @@ export class ViewInterviewComponent implements AfterViewInit {
   videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
   botResultPopup: boolean = false;
+  telephonicResultPopup: boolean = false;
+  telephonicResult: TelephonicResultData | null = null;
   CodingTestPopup: boolean = false;
   CodingTestReportPopup: boolean = false;
   parsedCodingFeedback: any[] = [];
@@ -75,6 +112,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   candidateCountryID?: number;
   showShareTimelineModal: boolean = false;
   shareTimelineEmail: string = '';
+  callRecordingPopupRoundIndex: number | null = null;
   isDescriptionExpanded: boolean = false;
   expandedRounds: { [ key: number ]: boolean } = {};
   autoExpandedRounds: { [ key: number ]: boolean } = {};
@@ -117,19 +155,27 @@ export class ViewInterviewComponent implements AfterViewInit {
     return 'NoShow';
   }
   private getInterviewTypeName(interviewTypeId: number): string {
+    let displayName: string;
     if (this.masterData?.interviewTypes) {
       const interviewType = this.masterData.interviewTypes.find(
         (type: any) => type.interviewTypeID === interviewTypeId
       );
-      return interviewType?.interviewTypeName || 'N/A';
+      displayName = interviewType?.interviewTypeName || 'N/A';
+    } else {
+      const fallbackMap: { [ key: number ]: string } = {
+        1: 'Bot',
+        2: 'Virtual',
+        4: 'Coding Test',
+        5: 'Telephonic'
+      };
+      displayName = fallbackMap[ interviewTypeId ] || 'N/A';
     }
-    const fallbackMap: { [ key: number ]: string } = {
-      1: 'Bot',
-      2: 'Virtual',
-      3: 'Phone',
-      4: 'Coding Test'
-    };
-    return fallbackMap[ interviewTypeId ] || 'N/A';
+    // Show "Telephonic" for phone/telephonic rounds instead of "Video" or "Phone"
+    const lower = displayName?.toLowerCase() || '';
+    if (interviewTypeId === 5 || lower.includes('phone') || lower.includes('telephonic')) {
+      return 'Telephonic';
+    }
+    return displayName;
   }
   getRoundNumber(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
@@ -242,7 +288,8 @@ export class ViewInterviewComponent implements AfterViewInit {
     private store: Store<IAppState>,
     private candidateService: CandidateService,
     private timezoneService: TimezoneService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private sanitizer: DomSanitizer
   ) {
     const routerState = this.router.routerState.snapshot.url.split('/');
     this.userLoginType = routerState[ 1 ]
@@ -737,6 +784,132 @@ export class ViewInterviewComponent implements AfterViewInit {
         });
       }
     })
+  }
+  /** Returns true if the round is telephonic and has telephonicFeedback data to show. */
+  hasTelephonicFeedback(roundIndex: number): boolean {
+    if (!this.isTelephonicInterview(roundIndex)) return false;
+    const raw = this.allInterviewRoundDetails?.[ roundIndex ]?.telephonicFeedback;
+    return typeof raw === 'string' && raw.trim() !== '';
+  }
+
+  /**
+   * Parses API telephonicFeedback (PascalCase JSON string) into TelephonicResultData (camelCase).
+   * Returns null if parsing fails or payload is empty.
+   */
+  parseTelephonicFeedback(raw: string): TelephonicResultData | null {
+    if (!raw || typeof raw !== 'string' || raw.trim() === '') return null;
+    try {
+      const d = JSON.parse(raw) as any;
+      const co = d?.CommunicationOverview || {};
+      const flu = d?.Fluency || {};
+      const voc = d?.Vocabulary || {};
+      const aiSummary = Array.isArray(d?.AiSummary) ? d.AiSummary : [];
+      const result: TelephonicResultData = {
+        overallScore: d?.OverallScore ?? 0,
+        englishLevel: (d?.EnglishLevel ?? '').trim() || 'N/A',
+        cefrLevel: (d?.CefrLevel ?? '').trim() || 'N/A',
+        accent: (d?.Accent ?? '').trim() || 'N/A',
+        pass: d?.Pass === true,
+        communicationOverview: {
+          pronunciation: co?.Pronunciation ?? 0,
+          fluency: co?.Fluency ?? 0,
+          grammar: co?.Grammar ?? 0,
+          vocabulary: co?.Vocabulary ?? 0,
+          fillerWords: co?.FillerWords ?? 0,
+          motherTongueInfluence: co?.MotherTongueInfluence ?? 0
+        },
+        fluency: {
+          score: flu?.Score ?? 0,
+          wordsPerMinute: flu?.WordsPerMinute ?? 0,
+          description: (flu?.Description ?? '').trim() || undefined
+        },
+        vocabulary: {
+          score: voc?.Score ?? 0,
+          uniqueWords: voc?.UniqueWords ?? 0,
+          activeVocabulary: voc?.ActiveVocabulary ?? 0,
+          description: (voc?.Description ?? '').trim() || undefined
+        },
+        aiSummary: aiSummary.map((x: any) => (typeof x === 'string' ? x : String(x ?? ''))).filter((s: string) => s.trim() !== '')
+      };
+      if (d?.MotherTongueInfluence && typeof d.MotherTongueInfluence === 'object') {
+        const mti = d.MotherTongueInfluence;
+        result.motherTongueInfluence = {
+          score: mti?.Score ?? 0,
+          description: (mti?.Description ?? '').trim() || undefined,
+          percentage: mti?.Percentage ?? undefined
+        };
+      }
+      return result;
+    } catch {
+      return null;
+    }
+  }
+
+  getMockTelephonicResult(): TelephonicResultData {
+    return {
+      overallScore: 61,
+      englishLevel: 'Upper-Intermediate',
+      cefrLevel: 'B2',
+      accent: 'Indian',
+      pass: true,
+      communicationOverview: {
+        pronunciation: 51,
+        fluency: 75,
+        grammar: 60,
+        vocabulary: 21,
+        fillerWords: 47,
+        motherTongueInfluence: 20
+      },
+      fluency: {
+        score: 75,
+        wordsPerMinute: 123,
+        description: 'Maintains a steady pace of speech with minimal hesitation or self-correction during complex sentences. Natural use of pausing and rhythmic.'
+      },
+      vocabulary: {
+        score: 39,
+        uniqueWords: 84,
+        activeVocabulary: 7082,
+        description: 'Demonstrates a diverse range of professional terminology for everyday business interactions. Successfully utilizes context-specific synonyms.'
+      },
+      motherTongueInfluence: {
+        score: 90,
+        description: 'Native language phonetic patterns occasionally influence the pronunciation of specific vowel sounds. Standard intonation is largely maintained.',
+        percentage: 20
+      },
+      aiSummary: [
+        'Demonstrates good overall spoken English proficiency.',
+        'Suitable for roles requiring regular verbal communication. Communicates ideas clearly with minor fluency or pronunciation variations.',
+        'Shows a solid level of verbal English proficiency. Maintains clarity with occasional pauses.'
+      ]
+    };
+  }
+  openTelephonicResult(roundIndex: number): void {
+    const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
+    if (!roundData?.interviewDetails?.interviewScheduleID) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Interview schedule ID is not available.'
+      });
+      return;
+    }
+    const raw = roundData?.telephonicFeedback;
+    if (typeof raw === 'string' && raw.trim() !== '') {
+      this.telephonicResult = this.parseTelephonicFeedback(raw);
+      if (this.telephonicResult) {
+        this.telephonicResultPopup = true;
+        return;
+      }
+    }
+    this.toastService.add({
+      summary: 'Information',
+      severity: 'info',
+      detail: 'No detailed analysis available for this round yet.'
+    });
+  }
+  closeTelephonicResult(): void {
+    this.telephonicResultPopup = false;
+    this.telephonicResult = null;
   }
   confirmBeforeShare(event?: Event): void {
     if (event) {
@@ -3489,6 +3662,35 @@ export class ViewInterviewComponent implements AfterViewInit {
     const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
     return roundData?.interviewDetails?.interviewType === 2;
   }
+  isTelephonicInterview(roundIndex: number): boolean {
+    return this.getRoundInterviewType(roundIndex) === 'Telephonic';
+  }
+  /**
+   * Returns the recording URL for a telephonic round when present in the response.
+   * Recording is an audio file (e.g. .wav from call recording). Supports both
+   * round-level `recording` and `interviewDetails.recording` from API.
+   */
+  getRoundRecordingUrl(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
+    if (!roundData || !this.isTelephonicInterview(roundIndex)) return null;
+    const url =
+      (typeof roundData.recording === 'string' && roundData.recording.trim() !== ''
+        ? roundData.recording
+        : null) ??
+      (typeof roundData?.interviewDetails?.recording === 'string' && roundData.interviewDetails.recording.trim() !== ''
+        ? roundData.interviewDetails.recording
+        : null);
+    return url ? url.trim() : null;
+  }
+  /** True when the round is telephonic and has a recording URL in the response (audio file). */
+  hasTelephonicRecording(roundIndex: number): boolean {
+    return this.getRoundRecordingUrl(roundIndex) != null;
+  }
+  /** Safe URL for <audio> element (telephonic call recording). Use in template for [src]. */
+  getRoundRecordingSafeUrl(roundIndex: number): SafeResourceUrl | null {
+    const url = this.getRoundRecordingUrl(roundIndex);
+    return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : null;
+  }
   getRoundInterviewID(roundIndex: number): number | null {
     const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
     if (roundData?.interviewDetails?.interviewScheduleID) {
@@ -3506,9 +3708,12 @@ export class ViewInterviewComponent implements AfterViewInit {
       this.roundsWithVideos.has(roundData.interviewDetails.interviewScheduleID);
   }
   shouldShowVideoThumbnail(roundIndex: number): boolean {
+    if (this.isTelephonicInterview(roundIndex)) return false;
     const roundData = this.allInterviewRoundDetails?.[ roundIndex ];
-    return roundData?.interviewDetails?.interviewScheduleID &&
-      !this.roundsWithoutVideos.has(roundData.interviewDetails.interviewScheduleID);
+    return !!(
+      roundData?.interviewDetails?.interviewScheduleID &&
+      !this.roundsWithoutVideos.has(roundData.interviewDetails.interviewScheduleID)
+    );
   }
   async checkVideoAvailabilityForAllRounds(): Promise<void> {
     if (!this.allInterviewRoundDetails || this.allInterviewRoundDetails.length === 0) {
@@ -3962,6 +4167,12 @@ export class ViewInterviewComponent implements AfterViewInit {
   closeVideoPopup(): void {
     this.videoPopup = false;
     this.showVideoSelection = false;
+  }
+  openCallRecordingPopup(roundIndex: number): void {
+    this.callRecordingPopupRoundIndex = roundIndex;
+  }
+  closeCallRecordingPopup(): void {
+    this.callRecordingPopupRoundIndex = null;
   }
   toggleVideoSelection(): void {
     this.showVideoSelection = !this.showVideoSelection;

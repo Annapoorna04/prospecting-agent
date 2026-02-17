@@ -1103,10 +1103,45 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       return 'Virtual Interview';
     } else if (round.interviewType === 3) {
       return 'Virtual Non-technical Interview';
+    } else if (round.interviewType === 5) {
+      return 'Telephonic Interview';
     } else if (round.interviewType === 4) {
       return 'Coding Test';
     }
     return 'Interview';
+  }
+  /** Returns list of question text strings; supports TelephonicQuestions as JSON-object strings (questionID, question, isDefault). */
+  getTelephonicQuestionsList(round: any): string[] {
+    return this.getTelephonicQuestionsWithAnswers(round).map(x => x.question).filter((s: string) => s !== '');
+  }
+  /** Returns list of { question, answer } for telephonic round; supports JSON-object strings and objects with answer. */
+  getTelephonicQuestionsWithAnswers(round: any): { question: string; answer: string }[] {
+    if (!round || round.interviewType !== 5) return [];
+    const parseOne = (s: string): { question: string; answer: string } => {
+      if (s == null || String(s).trim() === '') return { question: '', answer: '' };
+      try {
+        const parsed = JSON.parse(s);
+        return {
+          question: (parsed?.question ?? parsed?.Question ?? '').trim() || s.trim(),
+          answer: (parsed?.answer ?? parsed?.Answer ?? '').trim()
+        };
+      } catch {
+        return { question: s.trim(), answer: '' };
+      }
+    };
+    if (round.telephonicQuestions && Array.isArray(round.telephonicQuestions)) {
+      return round.telephonicQuestions.map(parseOne).filter((x: any) => x.question !== '');
+    }
+    if (round.TelephonicQuestions && Array.isArray(round.TelephonicQuestions)) {
+      return round.TelephonicQuestions.map(parseOne).filter((x: any) => x.question !== '');
+    }
+    if (round.telephonicInterviewQuestions && Array.isArray(round.telephonicInterviewQuestions)) {
+      return (round.telephonicInterviewQuestions as any[]).map((q: any) => {
+        if (typeof q === 'string') return parseOne(q);
+        return { question: (q?.question ?? q?.Question ?? '').trim(), answer: (q?.answer ?? q?.Answer ?? '').trim() };
+      }).filter((x: any) => x.question !== '');
+    }
+    return [];
   }
   getCandidateCount(round: any): number {
     return this.totalCandidatesApplied || 0;
