@@ -72,6 +72,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   jobStatus: any[] = [];
   allJobStatusCounts: any[] = [];
   private statusCountsLoaded: boolean = false;
+  private translationVisibleHandler: (() => void) | null = null;
   isOtherReasons: boolean = false;
   jobType: any;
   selectedJobTypes: string[] = [];
@@ -319,6 +320,14 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     }
     this.getAllStatusCounts();
     this.getJobs();
+    if (isPlatformBrowser(this.platformId)) {
+      this.translationVisibleHandler = () => {
+        this.statusCountsLoaded = false;
+        this.getAllStatusCounts();
+        this.getJobs();
+      };
+      window.addEventListener('translationContentVisible', this.translationVisibleHandler);
+    }
     this.setupCloseJobForm();
     this.closeJobForm.controls.radio.valueChanges.pipe(
       takeUntil(this.destroy$)
@@ -827,6 +836,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
+    if (isPlatformBrowser(this.platformId) && this.translationVisibleHandler) {
+      window.removeEventListener('translationContentVisible', this.translationVisibleHandler);
+      this.translationVisibleHandler = null;
+    }
   }
   showUnauthorized() {
     this.toastService.add({

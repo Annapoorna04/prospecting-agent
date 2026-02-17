@@ -498,6 +498,9 @@
             spinner.style.display = 'none';
           }
           this.cleanup();
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('translationContentVisible'));
+          }
         },
         tryShowContentWhenReady: function () {
           var self = this;

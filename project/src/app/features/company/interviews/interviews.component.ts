@@ -268,6 +268,7 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
   cachedCounts: { [ key: string ]: { counts: { [ key: string ]: number }; timestamp: number } } = {};
   readonly COUNT_CACHE_TTL: number = 30000;
   private initialCountsFetched: boolean = false;
+  private translationVisibleHandler: (() => void) | null = null;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -461,6 +462,13 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
         this.getAllTabCounts();
         this.initialCountsFetched = true;
       }, 300);
+    }
+    if (isPlatformBrowser(this.platformId) && this.showSubTabs) {
+      this.translationVisibleHandler = () => {
+        this.triggerCountFetch();
+        this.cdr.detectChanges();
+      };
+      window.addEventListener('translationContentVisible', this.translationVisibleHandler);
     }
     this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
       .pipe(
@@ -2042,6 +2050,10 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
       this.countFetchSubscription.unsubscribe();
     }
     this.countFetchSubject.complete();
+    if (isPlatformBrowser(this.platformId) && this.translationVisibleHandler) {
+      window.removeEventListener('translationContentVisible', this.translationVisibleHandler);
+      this.translationVisibleHandler = null;
+    }
   }
   completedStatuses = [
     'InterviewCompleted',
