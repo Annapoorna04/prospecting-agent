@@ -459,7 +459,8 @@ export class ChatbotService {
         } else if (this.currentUserType === 'freelancer') {
             this.targets = [
                 { id: 'freelancer-dashboard', label: 'Interviewer Dashboard', route: '/interviewer/dashboard', keywords: ['dashboard', 'home'] },
-                { id: 'freelancer-interviews', label: 'My Interviews', route: '/interviewer/dashboard', keywords: ['interviews', 'schedule'] },
+                { id: 'freelancer-interviews', label: 'My Interviews', route: '/interviewer/interviews', keywords: ['interviews', 'schedule', 'my interviews'] },
+                { id: 'freelancer-earnings', label: 'Earnings', route: '/interviewer/finance', keywords: ['earnings', 'my earnings', 'finance', 'payments'] },
             ];
         } else {
             // Default user
@@ -719,18 +720,43 @@ export class ChatbotService {
     }
     private findNavigationTarget(query: string): NavigationTarget | null {
         const cleaned = query.toLowerCase().trim();
-        const commandMatch = cleaned.match(/^(go to|open|navigate to|show|view)\s+(.+)/);
-        if (!commandMatch) return null;
 
-        const targetText = commandMatch[2];
-        
-        for (const t of this.targets) {
-            const haystack = (t.label + ' ' + t.keywords.join(' ')).toLowerCase();
-            
-            if (haystack.includes(targetText)) return t;
+        // If the user uses a command- go to dashboard, strip the verb part.
+        const commandMatch = cleaned.match(/^(go to|open|navigate to|show|view)\s+(.+)/);
+        const targetText = commandMatch ? commandMatch[2] : cleaned;
+
+        if (!targetText) {
+            return null;
         }
-        
-        return null;}
+
+        const tokens = targetText
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter(t => t.length > 1);
+
+        let best: { target: NavigationTarget; score: number } | null = null;
+
+        for (const t of this.targets) {
+            const haystack = (t.label + ' ' + t.route + ' ' + t.keywords.join(' ')).toLowerCase();
+            let score = 0;
+
+            for (const token of tokens) {
+                if (haystack.includes(token)) {
+                    score++;
+                }
+            }
+
+            if (!best || score > best.score) {
+                best = { target: t, score };
+            }
+        }
+
+        if (best && best.score > 0) {
+            return best.target;
+        }
+
+        return null;
+    }
 
 
     // private findNavigationTarget(query: string): NavigationTarget | null {

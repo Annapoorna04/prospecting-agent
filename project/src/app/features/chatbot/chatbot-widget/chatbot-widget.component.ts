@@ -59,7 +59,7 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
             case 'candidate':
                 return [
                     'Search jobs',
-                    'My applications',
+                    'Go to Dashboard',
                     'Interviews',
                     'Ask a question'
                 ];
@@ -110,21 +110,87 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
 
     handleSuggestion(suggestion: string) {
         const normalized = suggestion.toLowerCase();
-        switch (normalized) {
-            case 'give feedback':
-                this.router.navigateByUrl('/company/view-interview/candidate-feedback');
-                this.toggle();
+
+        // Role-based navigation with confirmation message
+        if (this.userRole === 'freelancer') {
+            if (normalized === 'my interviews' || normalized === 'interviews') {
+                this.addBotMessage('Navigating to My Interviews...');
+                setTimeout(() => {
+                    this.router.navigateByUrl('/interviewer/interviews');
+                    this.toggle();
+                }, 800);
                 return;
-            case 'schedule interviews':
-            case 'schedule interview':
-                this.router.navigateByUrl('/company/interviews');
-                this.toggle();
+            }
+            if (normalized === 'availability' || normalized === 'set availability') {
+                this.addBotMessage('Navigating to Set Availability...');
+                setTimeout(() => {
+                    this.router.navigateByUrl('/interviewer/set-availability');
+                    this.toggle();
+                }, 800);
                 return;
-            case 'payments':
-                this.router.navigateByUrl('/company/payments');
-                this.toggle();
+            }
+            if (normalized === 'earnings' || normalized === 'my earnings') {
+                this.addBotMessage('Navigating to Earnings...');
+                setTimeout(() => {
+                    this.router.navigateByUrl('/interviewer/finance');
+                    this.toggle();
+                }, 800);
                 return;
+            }
+        } else if (this.userRole === 'candidate') {
+            if (normalized === 'search jobs') {
+                this.addBotMessage('Navigating to Job Matches...');
+                setTimeout(() => {
+                    this.router.navigateByUrl('/jobseeker/ai-job-matches');
+                    this.toggle();
+                }, 800);
+                return;
+            }
+            if (normalized === 'go to dashboard' || normalized === 'dashboard') {
+                this.addBotMessage('Navigating to Dashboard...');
+                setTimeout(() => {
+                    this.router.navigateByUrl('/jobseeker/candidate-dashboard');
+                    this.toggle();
+                }, 800);
+                return;
+            }
+            if (normalized === 'interviews' || normalized === 'my interviews') {
+                this.addBotMessage('Navigating to My Interviews...');
+                setTimeout(() => {
+                    this.router.navigateByUrl('/jobseeker/interviews');
+                    this.toggle();
+                }, 800);
+                return;
+            }
+        } else {
+            // Company defaults
+            switch (normalized) {
+                case 'give feedback':
+                    this.addBotMessage('Navigating to Candidate Feedback...');
+                    setTimeout(() => {
+                        this.router.navigateByUrl('/company/view-interview/candidate-feedback');
+                        this.toggle();
+                    }, 800);
+                    return;
+                case 'schedule interviews':
+                case 'schedule interview':
+                    this.addBotMessage('Navigating to Interviews...');
+                    setTimeout(() => {
+                        this.router.navigateByUrl('/company/interviews');
+                        this.toggle();
+                    }, 800);
+                    return;
+                case 'payments':
+                    this.addBotMessage('Navigating to Payments...');
+                    setTimeout(() => {
+                        this.router.navigateByUrl('/company/payments');
+                        this.toggle();
+                    }, 800);
+                    return;
+            }
         }
+
+        // normal user message
         this.userInput = suggestion;
         this.sendMessage();
     }

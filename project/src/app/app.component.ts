@@ -55,7 +55,7 @@ export class AppComponent implements OnInit {
       this.requestNotificationPermission();
     }
   }
-  
+
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -75,7 +75,7 @@ export class AppComponent implements OnInit {
           localStorage.setItem('user-role', 'company');
         }
       }
-      
+
       let temp = localStorage.getItem('errorPaymentApi');
       let paymentObject: any = localStorage.getItem(
         'payment-transaction-detils'
@@ -132,12 +132,45 @@ export class AppComponent implements OnInit {
 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationEnd) {
-        this.handleRoute(this.router.url);
+        // Immediately redirect if we ended up on 404 during post-login flow
+        if (event.url === '/404' || event.urlAfterRedirects === '/404') {
+          const postLoginNavigation = sessionStorage.getItem('postLoginNavigation');
+          if (postLoginNavigation === 'true') {
+            const redirectUrl = sessionStorage.getItem('redirectLink');
+            if (redirectUrl) {
+              sessionStorage.removeItem('postLoginNavigation');
+              sessionStorage.removeItem('redirectLink');
+              // Use setTimeout to ensure this happens after current navigation cycle
+              setTimeout(() => {
+                this.router.navigateByUrl(redirectUrl).catch(() => {
+                  this.router.navigate(['/jobseeker/candidate-dashboard']);
+                });
+              }, 0);
+              return;
+            }
+            sessionStorage.removeItem('postLoginNavigation');
+            setTimeout(() => {
+              this.router.navigate(['/jobseeker/candidate-dashboard']);
+            }, 0);
+            return;
+
+          }
+          this.handleRoute(this.router.url);
+        }
       }
     });
+
+
   }
 
   private async handleRoute(data: any) {
+    // Skip route handling if we're in post-login navigation flow to prevent 404
+    const postLoginNavigation = sessionStorage.getItem('postLoginNavigation');
+    if (postLoginNavigation === 'true' && data.startsWith('/jobseeker')) {
+      // Allow navigation to proceed without interference
+      return;
+    }
+
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
       let loginData: any = {};
