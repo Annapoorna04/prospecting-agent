@@ -236,7 +236,11 @@
               <div class="form-group">
                 <label>End Year</label>
                 <p-calendar formControlName="endDateYear" view="year" dateFormat="yy" placeholder="End Year"
-                  [showIcon]="true"></p-calendar>
+                  [showIcon]="true"
+                  [minDate]="edu.get('startDateYear')?.value || null"></p-calendar>
+                <small class="field-error" *ngIf="edu.hasError('educationEndBeforeStart') && edu.get('endDateYear')?.touched">
+                  End year cannot be earlier than start year.
+                </small>
               </div>
             </div>
             <div class="experience-divider" *ngIf="i < EducationalQualificationFormGroups.length - 1"></div>
