@@ -127,6 +127,10 @@ export class PostJobComponent implements OnInit {
   interviewerRateResp: any;
   companyyID: number | null;
   companyyCode: string | null | undefined;
+  showTelephonicQuestionsDialog: boolean = false;
+  telephonicQuestionsFormArray: FormArray = this.fb.array([]);
+  currentTelephonicRoundIndex: number = -1;
+  telephonicWelcomeMessage: string = '';
   images = {
     nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
@@ -297,6 +301,12 @@ export class PostJobComponent implements OnInit {
       name: 'Virtual Non-technical',
       icon: 'assets/images-v2/non-technical.svg',
       interviewType: 2
+    },
+    {
+      id: 5,
+      name: 'Telephonic Interview',
+      icon: 'assets/images-v2/phone.svg',
+      interviewType: 5
     }
   ];
   isDragOver = false;
@@ -579,6 +589,35 @@ export class PostJobComponent implements OnInit {
               } else if (jobInterviewRounds.difficultyLevel || jobInterviewRounds.botAutoLevel) {
                 jobInterviewRounds.botQuestionMode = 'automatic';
               }
+            } else if (jobInterviewRounds.interviewType === 5) {
+              // Telephonic: ensure round skills arrays exist and normalize telephonic questions for clone
+              jobInterviewRounds.jobPostInterviewRoundSkillDetails = jobInterviewRounds.jobPostInterviewRoundSkillDetails || [];
+              jobInterviewRounds.jobPostBotInterviewRoundSkillDetails = [];
+              const questionsList = jobInterviewRounds.telephonicQuestions ?? jobInterviewRounds.TelephonicQuestions;
+              if (questionsList && Array.isArray(questionsList) && !jobInterviewRounds.telephonicInterviewQuestions?.length) {
+                jobInterviewRounds.telephonicInterviewQuestions = questionsList.map((q: string) => {
+                  if (typeof q !== 'string' || !q.trim()) return { questionID: null, question: '', answer: '', isDefault: false };
+                  try {
+                    const parsed = JSON.parse(q);
+                    return { questionID: parsed.questionID ?? parsed.QuestionID ?? null, question: (parsed.question ?? parsed.Question ?? '').trim(), answer: (parsed.answer ?? parsed.Answer ?? '').trim(), isDefault: parsed.isDefault ?? parsed.IsDefault ?? false };
+                  } catch {
+                    return { questionID: null, question: q.trim(), answer: '', isDefault: false };
+                  }
+                });
+              } else if (jobInterviewRounds.telephonicInterviewQuestions?.length && typeof jobInterviewRounds.telephonicInterviewQuestions[0] === 'object') {
+                // Normalize PascalCase from API to camelCase for template (question, answer, isDefault)
+                jobInterviewRounds.telephonicInterviewQuestions = jobInterviewRounds.telephonicInterviewQuestions.map((q: any) => {
+                  const tp = q.timePerQuestion ?? q.TimePerQuestion;
+                  return {
+                    questionID: q.questionID ?? q.QuestionID ?? null,
+                    question: (q.question ?? q.Question ?? '').trim(),
+                    answer: (q.answer ?? q.Answer ?? '').trim(),
+                    isDefault: q.isDefault ?? q.IsDefault ?? false,
+                    timePerQuestion: tp != null ? Number(tp) : null
+                  };
+                });
+              }
+              jobInterviewRounds.welcomeInterviewMessage = jobInterviewRounds.welcomeInterviewMessage ?? jobInterviewRounds.WelcomeInterviewMessage ?? null;
             }
             jobInterviewRounds.jobPostInterviewDetailID = 0;
             jobInterviewRounds.jobPostID = 0;
@@ -897,6 +936,10 @@ export class PostJobComponent implements OnInit {
       index: i,
     };
     if (event.action.toLowerCase() === 'edit') {
+      if (data.interviewType === 5) {
+        this.openTelephonicQuestionsDialog(event.index);
+        return;
+      }
       this.interviewModelDisplay = true;
       this.isEditing = true;
       this.selectedDataIndexWhileEditing = event.index;
@@ -947,6 +990,94 @@ export class PostJobComponent implements OnInit {
     this.removeInterviewDetails(this.deleteRoundData);
     this.deleteRoundData = '';
     this.deleteModal = false;
+  }
+  openTelephonicQuestionsDialog(roundIndex: number): void {
+    this.currentTelephonicRoundIndex = roundIndex;
+    const round = this.jobInterviewRounds[roundIndex];
+    this.telephonicQuestionsFormArray = this.fb.array([]);
+    this.telephonicWelcomeMessage = round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? '';
+
+    const questions = round.telephonicInterviewQuestions || [
+      { questionID: null, question: 'Tell me about yourself.', answer: '', isDefault: true, timePerQuestion: null },
+      { questionID: null, question: 'Why are you interested in this position?', answer: '', isDefault: true, timePerQuestion: null },
+      { questionID: null, question: 'What are your strengths and weaknesses?', answer: '', isDefault: true, timePerQuestion: null },
+      { questionID: null, question: 'Why do you want to leave your current job?', answer: '', isDefault: true, timePerQuestion: null },
+      { questionID: null, question: 'Where do you see yourself in 5 years?', answer: '', isDefault: true, timePerQuestion: null },
+      { questionID: null, question: 'What is your expected salary?', answer: '', isDefault: true, timePerQuestion: null },
+      { questionID: null, question: 'Do you have any questions for us?', answer: '', isDefault: true, timePerQuestion: null }
+    ];
+
+    questions.forEach((q: any) => {
+      const tp = q.timePerQuestion ?? q.TimePerQuestion;
+      this.telephonicQuestionsFormArray.push(
+        this.fb.group({
+          questionID: [q.questionID || null],
+          question: [q.question || '', Validators.required],
+          answer: [q.answer ?? ''],
+          isDefault: [q.isDefault || false],
+          timePerQuestion: [tp != null ? Number(tp) : null]
+        })
+      );
+    });
+
+    this.showTelephonicQuestionsDialog = true;
+  }
+  closeTelephonicQuestionsDialog(): void {
+    this.showTelephonicQuestionsDialog = false;
+    this.telephonicQuestionsFormArray = this.fb.array([]);
+    this.currentTelephonicRoundIndex = -1;
+    this.telephonicWelcomeMessage = '';
+  }
+  addTelephonicQuestion(): void {
+    this.telephonicQuestionsFormArray.push(
+      this.fb.group({
+        questionID: [null],
+        question: ['', Validators.required],
+        answer: [''],
+        isDefault: [false],
+        timePerQuestion: [null]
+      })
+    );
+  }
+  removeTelephonicQuestion(index: number): void {
+    if (this.telephonicQuestionsFormArray.length > 1) {
+      this.telephonicQuestionsFormArray.removeAt(index);
+    }
+  }
+  saveTelephonicQuestions(): void {
+    if (this.telephonicQuestionsFormArray.invalid) {
+      this.telephonicQuestionsFormArray.markAllAsTouched();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill in all question fields'
+      });
+      return;
+    }
+
+    const questions = this.telephonicQuestionsFormArray.value.map((q: any) => ({
+      questionID: q.questionID,
+      question: q.question.trim(),
+      answer: (q.answer ?? '').trim(),
+      isDefault: q.isDefault,
+      timePerQuestion: q.timePerQuestion != null && q.timePerQuestion >= 0 ? Number(q.timePerQuestion) : null
+    }));
+
+    if (this.currentTelephonicRoundIndex >= 0 && this.currentTelephonicRoundIndex < this.jobInterviewRounds.length) {
+      const round = this.jobInterviewRounds[this.currentTelephonicRoundIndex];
+      round.telephonicInterviewQuestions = questions;
+      round.welcomeInterviewMessage = (this.telephonicWelcomeMessage ?? '').trim() || null;
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: 'Advanced settings saved successfully'
+      });
+      this.closeTelephonicQuestionsDialog();
+      this.cdr.detectChanges();
+    }
+  }
+  getTelephonicQuestionFormGroup(index: number): FormGroup {
+    return this.telephonicQuestionsFormArray.at(index) as FormGroup;
   }
   recalculateQuestionDistribution(existingRound: any) {
     const totalQuestions =
@@ -7716,6 +7847,36 @@ export class PostJobComponent implements OnInit {
           codingInterviewTime: 30,
           codingTestPassPercentage: 50,
           codingTestAttempts: 1,
+          jobPostID: 0,
+          jobPostInterviewDetailID: 0,
+          botInterviewLevel: null,
+          botInterviewOptions: null,
+          botInterviewQualifyingMarks: null,
+          botInterviewTopic: null,
+          botInterviewTotalMarks: null,
+          botInterviewTotalQuestion: null,
+          internalInterviewerIds: []
+        };
+      case 5:
+        const defaultTelephonicQuestions = [
+          { questionID: null, question: 'Tell me about yourself.', answer: '', isDefault: true, timePerQuestion: null },
+          { questionID: null, question: 'Why are you interested in this position?', answer: '', isDefault: true, timePerQuestion: null },
+          { questionID: null, question: 'What are your strengths and weaknesses?', answer: '', isDefault: true, timePerQuestion: null },
+          { questionID: null, question: 'Why do you want to leave your current job?', answer: '', isDefault: true, timePerQuestion: null },
+          { questionID: null, question: 'Where do you see yourself in 5 years?', answer: '', isDefault: true, timePerQuestion: null },
+          { questionID: null, question: 'What is your expected salary?', answer: '', isDefault: true, timePerQuestion: null },
+          { questionID: null, question: 'Do you have any questions for us?', answer: '', isDefault: true, timePerQuestion: null }
+        ];
+        return {
+          ...baseRound,
+          interviewingType: 'HR',
+          telephonicInterviewQuestions: defaultTelephonicQuestions,
+          welcomeInterviewMessage: null,
+          interviewRoundSkills: [],
+          jobPostBotInterviewRoundSkillDetails: [],
+          includeExternalInterviewer: false,
+          IsVerifiedExternalInterviewer: false,
+          difficultyLevels: 'Intermediate',
           jobPostID: 0,
           jobPostInterviewDetailID: 0,
           botInterviewLevel: null,

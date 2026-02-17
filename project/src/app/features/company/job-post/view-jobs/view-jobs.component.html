@@ -104,6 +104,16 @@
                             </div>
                           </div>
                         </div>
+                        <!-- Telephonic round: show questions and answers -->
+                        <div class="telephonic-questions-view" *ngIf="round.interviewType === 5 && getTelephonicQuestionsWithAnswers(round).length">
+                          <div class="telephonic-questions-view-label">Questions &amp; Answers</div>
+                          <ol class="telephonic-questions-view-list">
+                            <li *ngFor="let qa of getTelephonicQuestionsWithAnswers(round)">
+                              <span class="qa-question">{{ qa.question }}</span>
+                              <span class="qa-answer" *ngIf="qa.answer">{{ qa.answer }}</span>
+                            </li>
+                          </ol>
+                        </div>
                       </div>
                     </div>
                   </div>

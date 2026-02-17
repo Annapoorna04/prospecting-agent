@@ -109,7 +109,9 @@ export class PostJobService {
       isCodeTest: new FormControl({ value: jobPostIntData?.isCodeTest ?? false, disabled: false }, { nonNullable: false }),
       codingInterviewTime: new FormControl({ value: jobPostIntData?.codingInterviewTime ?? null, disabled: false }, { nonNullable: false }),
       codingTestPassPercentage: new FormControl({ value: jobPostIntData?.codingTestPassPercentage ?? null, disabled: false }, { nonNullable: false }),
-      codingTestAttempts: new FormControl({ value: jobPostIntData?.codingTestAttempts ?? null, disabled: false }, { nonNullable: false })
+      codingTestAttempts: new FormControl({ value: jobPostIntData?.codingTestAttempts ?? null, disabled: false }, { nonNullable: false }),
+      telephonicInterviewQuestions: new FormControl({ value: jobPostIntData?.telephonicInterviewQuestions ?? null, disabled: false }, { nonNullable: false }),
+      welcomeInterviewMessage: new FormControl({ value: jobPostIntData?.welcomeInterviewMessage ?? null, disabled: false }, { nonNullable: false })
     });
   }
 
@@ -455,14 +457,16 @@ export class PostJobService {
 
   getJobPostInterviewDetailsPayload(formGroup: IJobPostInterviewDetails[]) {
     return formGroup.map(j => {
+      const interviewType = Number(j.interviewType) ?? 0;
+      const isTelephonicInterview = interviewType === 5;
       return {
         jobPostInterviewDetailID: 0,
         jobPostID: 0,
         round: Number(j.round),
-        interviewType: Number(j.interviewType) ?? 0,
-        // interviewingRole: Number(j.interviewingRole) || null,
-        // interviewerCount: Number(j.interviewerCount) || 1,
-        interviewingType: String(j.interviewingType) ?? "",
+        interviewType: interviewType,
+        interviewingType: isTelephonicInterview
+          ? (j.interviewingType && j.interviewingType !== 'undefined' ? String(j.interviewingType) : 'HR')
+          : (j.interviewingType && j.interviewingType !== 'undefined' ? String(j.interviewingType) : ''),
         interviewerExperence: Number(j.interviewerExperence) || 5,
         maxCandidatesAccept: Number(j.maxCandidatesAccept) || 0,
         includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
@@ -490,6 +494,33 @@ export class PostJobService {
         codingInterviewTime: j.codingInterviewTime ?? null,
         codingTestPassPercentage: j.codingTestPassPercentage ?? null,
         codingTestAttempts: j.codingTestAttempts ?? null,
+        telephonicQuestions: isTelephonicInterview && j.telephonicInterviewQuestions && Array.isArray(j.telephonicInterviewQuestions)
+          ? (j.telephonicInterviewQuestions as any[]).map((q: any) => {
+              if (typeof q === 'string') {
+                try {
+                  const parsed = JSON.parse(q);
+                  return JSON.stringify({
+                    questionID: parsed.questionID ?? null,
+                    question: parsed.question ?? '',
+                    answer: parsed.answer ?? '',
+                    isDefault: parsed.isDefault ?? false,
+                    timePerQuestion: parsed.timePerQuestion != null ? Number(parsed.timePerQuestion) : null
+                  });
+                } catch {
+                  return JSON.stringify({ questionID: null, question: q, answer: '', isDefault: false, timePerQuestion: null });
+                }
+              }
+              const obj = {
+                questionID: q?.questionID ?? null,
+                question: (q?.question ?? '').trim(),
+                answer: (q?.answer ?? '').trim(),
+                isDefault: q?.isDefault ?? false,
+                timePerQuestion: q?.timePerQuestion != null ? Number(q.timePerQuestion) : null
+              };
+              return obj.question ? JSON.stringify(obj) : null;
+            }).filter((s: string | null): s is string => s != null && s !== '')
+          : null,
+        welcomeInterviewMessage: isTelephonicInterview ? (j.welcomeInterviewMessage ?? null) : undefined,
         relevantSkillsForRound: j.relevantSkillsForRound || [],
         interviewRoundSkills: (j.interviewRoundSkills || []).map(x => {
           return {

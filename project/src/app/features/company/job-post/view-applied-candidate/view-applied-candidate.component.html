@@ -158,7 +158,7 @@
 
                 <!-- Schedule Bot/Coding Test Button - show only for Shortlisted status and Bot/Coding Test interview types -->
                 <button
-                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotOrCodingTest(appliedListData) && jobData?.status?.toUpperCase() !== 'CLOSED'"
+                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotOrCodingTestOrTelephonic(appliedListData) && jobData?.status?.toUpperCase() !== 'CLOSED'"
                   class="schedule-bot-interview-btn" (click)="openConfirmationDialog(appliedListData)">
                   <span class="schedule-bot-interview-text">{{ getScheduleButtonText(appliedListData) }}</span>
                 </button>
@@ -178,9 +178,17 @@
                   <span class="schedule-bot-interview-text">Reinitiate Coding Test</span>
                 </button>
 
+                <!-- Reinitiate Telephonic Interview Button -->
+                <button
+                  *ngIf="isTelephonicInterview(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
+                  class="schedule-bot-interview-btn"
+                  (click)="openConfirmationDialog(appliedListData)">
+                  <span class="schedule-bot-interview-text">Reinitiate Telephonic Interview</span>
+                </button>
+
                 <!-- Schedule Manual Interview Button - show for ActionNeeded (bypasses automatic check) or Shortlisted (non-automatic only) status and non-Bot, non-Coding Test interview types -->
                 <button
-                  *ngIf="(appliedListData?.status === 'ActionNeeded' || (appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic)) && !isBotInterview(appliedListData) && !isCodingTest(appliedListData) && jobData?.status?.toUpperCase() !== 'CLOSED'"
+                  *ngIf="(appliedListData?.status === 'ActionNeeded' || (appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic)) && !isBotInterview(appliedListData) && !isCodingTest(appliedListData) && !isTelephonicInterview(appliedListData) && jobData?.status?.toUpperCase() !== 'CLOSED'"
                   class="schedule-bot-interview-btn" (click)="redirectToManualScheduler(appliedListData)">
                   <span class="schedule-bot-interview-text">Schedule Interview</span>
                 </button>
@@ -531,8 +539,7 @@
 <div *ngIf="showConfirmationDialog" class="bot-interview-popup-overlay" (click)="closeBotInterviewPopup()">
   <div class="bot-interview-popup" (click)="$event.stopPropagation()">
     <div class="bot-interview-header">
-      <h2 class="bot-interview-title">{{ isCodingTest(selectedApplicantData) ? 'Schedule Coding Test' : 'Schedule Bot
-        Interview' }}</h2>
+      <h2 class="bot-interview-title">{{ isCodingTest(selectedApplicantData) ? 'Schedule Coding Test' : isTelephonicInterview(selectedApplicantData) ? 'Schedule Telephonic Interview' : 'Schedule Bot Interview' }}</h2>
       <p class="bot-interview-scheduled-info">
         Interview Scheduled on : {{ scheduledDateTime | date: 'd MMM, y, HH:mm' }}
       </p>
@@ -637,9 +644,7 @@
       </div>
 
       <div class="info-message">
-        <i class="pi pi-info-circle info-icon"></i><span class="info-text">{{ isCodingTest(selectedApplicantData) ? 'The
-          coding test link is only valid upto 72 hours from the scheduled time' : 'The Ebot interview link is only valid
-          upto 72 hours from the scheduled time' }}</span>
+        <i class="pi pi-info-circle info-icon"></i><span class="info-text">{{ isCodingTest(selectedApplicantData) ? 'The coding test link is only valid upto 72 hours from the scheduled time' : isTelephonicInterview(selectedApplicantData) ? 'The telephonic interview will be scheduled at the selected date and time' : 'The Ebot interview link is only valid upto 72 hours from the scheduled time' }}</span>
       </div>
     </div>
 

@@ -631,6 +631,14 @@
                     </div>
                   </div>
 
+                  <!-- Telephonic round: button to open call recording in popup -->
+                  <div class="telephonic-recording-section" *ngIf="isTelephonicInterview(i) && hasTelephonicRecording(i) && userType !== 'CANDIDATE'">
+                    <button type="button" class="telephonic-recording-btn" (click)="openCallRecordingPopup(i)" title="Listen to call recording">
+                      <img class="telephonic-recording-icon" src="assets/images-v2/audio-recording.svg" alt="">
+                      <span class="telephonic-recording-label">Call recording</span>
+                    </button>
+                  </div>
+
                   <div class="feedback-buttons-container">
                     <img class="feedback-btn interviewer-feedback-btn"
                       *ngIf="!isBotInterview(i) && !isCodingTestInterview(i) && shouldShowInterviewerJobseekerFeedback(i) && userType !== 'CANDIDATE'"
@@ -643,6 +651,11 @@
                     <button class="feedback-btn"
                       *ngIf="isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE'"
                       (click)="viewInterviewScore(i)">
+                      View detailed analysis
+                    </button>
+                    <button class="feedback-btn"
+                      *ngIf="isTelephonicInterview(i) && hasTelephonicFeedback(i) && userType !== 'CANDIDATE'"
+                      (click)="openTelephonicResult(i)">
                       View detailed analysis
                     </button>
 
@@ -810,6 +823,26 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Call recording (audio) popup -->
+@if (callRecordingPopupRoundIndex !== null) {
+<div class="call-recording-popup-overlay" (click)="closeCallRecordingPopup()">
+  <div class="call-recording-popup-container" (click)="$event.stopPropagation()">
+    <button type="button" class="call-recording-close-btn" (click)="closeCallRecordingPopup()" aria-label="Close">
+      <img src="assets/images-v2/x-close.svg" alt="Close" />
+    </button>
+    <div class="call-recording-popup-header">
+      <img class="call-recording-popup-icon" src="assets/images-v2/audio-recording.svg" alt="">
+      <span class="call-recording-popup-title">Call recording</span>
+    </div>
+    <div class="call-recording-popup-audio">
+      <audio controls [src]="getRoundRecordingSafeUrl(callRecordingPopupRoundIndex!)" preload="metadata">
+        Your browser does not support the audio element.
+      </audio>
     </div>
   </div>
 </div>
@@ -1017,6 +1050,141 @@
         </div>
       </div>
       }
+    </div>
+  </div>
+</div>
+}
+
+<!-- Telephonic Result Dialog -->
+@if (telephonicResultPopup && telephonicResult) {
+<div class="telephonic-result-overlay" (click)="closeTelephonicResult()">
+  <div class="telephonic-result-container" (click)="$event.stopPropagation()">
+    <div class="telephonic-result-header">
+      <h2 class="telephonic-result-title">Telephonic Result</h2>
+      <button class="telephonic-close-btn" (click)="closeTelephonicResult()">
+        <img src="assets/images-v2/Close.svg" alt="Close" />
+      </button>
+    </div>
+
+    <div class="telephonic-result-content">
+      <!-- Top row: English Level, Communication Overview, AI Summary -->
+      <div class="telephonic-top-row">
+        <!-- English Level Card -->
+        <div class="telephonic-card english-level-card">
+          <div class="telephonic-card-title">
+            <span>English Level</span>
+            <span class="info-icon" title="CEFR scale">&#9432;</span>
+          </div>
+          <div class="overall-score">{{ telephonicResult.overallScore }} out of 100</div>
+          <div class="english-level-badge">{{ telephonicResult.englishLevel }}</div>
+          <div class="cefr-level">{{ telephonicResult.cefrLevel }}</div>
+          <div class="cefr-scale">
+            <span class="cefr-dot" [class.active]="telephonicResult.cefrLevel === 'A1'">A1</span>
+            <span class="cefr-dot" [class.active]="telephonicResult.cefrLevel === 'A2'">A2</span>
+            <span class="cefr-dot" [class.active]="telephonicResult.cefrLevel === 'B1'">B1</span>
+            <span class="cefr-dot" [class.active]="telephonicResult.cefrLevel === 'B2'">B2</span>
+            <span class="cefr-dot" [class.active]="telephonicResult.cefrLevel === 'C1'">C1</span>
+            <span class="cefr-dot" [class.active]="telephonicResult.cefrLevel === 'C2'">C2</span>
+          </div>
+        </div>
+
+        <!-- Communication Overview (radar-style list) -->
+        <div class="telephonic-card communication-overview-card">
+          <div class="telephonic-card-title">Communication Overview</div>
+          <div class="communication-metrics">
+            <div class="metric-row">
+              <span class="metric-label">Pronunciation</span>
+              <span class="metric-value">{{ telephonicResult.communicationOverview.pronunciation }}%</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Fluency</span>
+              <span class="metric-value">{{ telephonicResult.communicationOverview.fluency }}%</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Grammar</span>
+              <span class="metric-value">{{ telephonicResult.communicationOverview.grammar }}%</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Vocabulary</span>
+              <span class="metric-value">{{ telephonicResult.communicationOverview.vocabulary }}%</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Filler words</span>
+              <span class="metric-value">{{ telephonicResult.communicationOverview.fillerWords }}%</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Mother tongue influence</span>
+              <span class="metric-value">{{ telephonicResult.communicationOverview.motherTongueInfluence }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Summary Card -->
+        <div class="telephonic-card ai-summary-card">
+          <div class="telephonic-card-title">
+            <span class="ai-summary-icon">&#10004;</span> AI Summary
+          </div>
+          <ul class="ai-summary-list">
+            <li *ngFor="let point of telephonicResult.aiSummary">{{ point }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Accent Card (below top row) -->
+      <div class="telephonic-accent-row">
+        <div class="telephonic-card accent-card">
+          <div class="telephonic-card-title">Accent</div>
+          <div class="accent-value">{{ telephonicResult.accent }}</div>
+          <div class="accent-desc">Candidate accent comes from {{ telephonicResult.accent }}</div>
+        </div>
+      </div>
+
+      <!-- Bottom row: Fluency, Vocabulary, Mother Tongue Influence -->
+      <div class="telephonic-bottom-row">
+        <!-- Fluency -->
+        <div class="telephonic-card fluency-card">
+          <div class="telephonic-card-title">Fluency</div>
+          <div class="section-score-badge fluency-score">{{ telephonicResult.fluency.score }} Score</div>
+          <p class="section-desc">{{ telephonicResult.fluency.description }}</p>
+          <div class="wpm-value">{{ telephonicResult.fluency.wordsPerMinute }} words</div>
+          <div class="wpm-label">Words Per Minute</div>
+          <div class="wpm-scale">
+            <span>Slow</span>
+            <span>120</span>
+            <span class="right-label">Right</span>
+            <span>150</span>
+            <span>Fast</span>
+          </div>
+        </div>
+
+        <!-- Vocabulary -->
+        <div class="telephonic-card vocabulary-card">
+          <div class="telephonic-card-title">Vocabulary</div>
+          <div class="section-score-badge vocabulary-score">{{ telephonicResult.vocabulary.score }} Score</div>
+          <p class="section-desc">{{ telephonicResult.vocabulary.description }}</p>
+          <div class="vocab-stats">
+            <div class="vocab-stat">
+              <span class="vocab-stat-value">{{ telephonicResult.vocabulary.uniqueWords }}</span>
+              <span class="vocab-stat-label">Unique words</span>
+            </div>
+            <div class="vocab-stat">
+              <span class="vocab-stat-value">{{ telephonicResult.vocabulary.activeVocabulary | number }}</span>
+              <span class="vocab-stat-label">Active vocabulary</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mother Tongue Influence -->
+        <div class="telephonic-card mt-influence-card" *ngIf="telephonicResult.motherTongueInfluence">
+          <div class="telephonic-card-title">Mother Tongue Influence</div>
+          <div class="section-score-badge mt-score">{{ telephonicResult.motherTongueInfluence.score }} Score</div>
+          <p class="section-desc">{{ telephonicResult.motherTongueInfluence.description }}</p>
+          <div class="mt-meter">
+            <span class="mt-percent">{{ telephonicResult.motherTongueInfluence.percentage ?? 0 }}%</span>
+            <span class="mt-label">LOW</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

@@ -521,6 +521,15 @@
   overflow: auto;
 }
 
+/* Interview rounds tab: ensure content scrolls so Advanced Settings and footer are reachable */
+.job-tab-content.interview-rounds-tab {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 1rem;
+}
+
 .job-description-editor {
   border-radius: 8px;
   border: 1px solid #D0D5DD;
@@ -2663,4 +2672,178 @@ input:checked+.slider:before {
       }
     }
   }
+}
+
+// Telephonic Interview Questions Styles
+.telephonic-questions-section {
+  padding: 1rem;
+
+  .questions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .question-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: #f8f9fa;
+      border-radius: 4px;
+
+      .question-number {
+        font-weight: 600;
+        color: #495057;
+        min-width: 20px;
+      }
+
+      .question-answer-block {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .question-text {
+        color: #212529;
+      }
+      .answer-text {
+        font-size: 0.9em;
+        color: #6c757d;
+        padding-left: 0.5rem;
+      }
+
+      .default-badge {
+        background: #e7f3ff;
+        color: #0066cc;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+::ng-deep .telephonic-questions-dialog {
+  .p-dialog-content {
+    padding: 1.5rem;
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dialog-content {
+    .questions-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1rem;
+
+      .question-form-item {
+        .question-input-row {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+
+          .question-number-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: #007bff;
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+          }
+
+          .question-input {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+          }
+
+          .btn-remove-question {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            img {
+              width: 18px;
+              height: 18px;
+            }
+
+            &:hover {
+              opacity: 0.7;
+            }
+
+            &:disabled {
+              opacity: 0.3;
+              cursor: not-allowed;
+            }
+          }
+
+          .default-badge {
+            background: #e7f3ff;
+            color: #0066cc;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+          }
+        }
+        .answer-input-row {
+          margin-top: 0.5rem;
+          margin-left: calc(28px + 0.75rem);
+
+          .answer-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+          }
+        }
+        .time-per-question-row {
+          margin-top: 0.5rem;
+          margin-left: calc(28px + 0.75rem);
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+
+          .form-label.small { margin-bottom: 0; font-size: 0.85rem; }
+          .time-per-question-input { width: 80px; }
+        }
+      }
+    }
+
+    .add-question-btn {
+      width: 100%;
+      margin-top: 1rem;
+    }
+  }
+
+  .dialog-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 0 0;
+
+    .btn {
+      min-width: 100px;
+    }
+  }
+}
+
+/* Edit Round / Advanced Settings modal: scrollable content */
+::ng-deep .advance-settings-round-dialog .p-dialog-content {
+  max-height: 70vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
 }

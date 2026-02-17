@@ -266,13 +266,24 @@
                                             jobInterviewRounds.interviewingType }}</td>
                                         <td class="interview-body-cell">{{ jobInterviewRounds.isAutomatic ? 'Yes' : 'No'
                                             }}</td>
-                                        <td class="interview-body-cell">{{ getMandatorySkills(jobInterviewRounds.skills,
-                                            jobInterviewRounds.Mandatory,
-                                            jobInterviewRounds.interviewerRelevantExperience,
-                                            jobInterviewRounds.interviewType,
-                                            jobInterviewRounds.relevantSkillsForRound,
-                                            jobInterviewRounds.interviewingType,
-                                            jobInterviewRounds.interviewRoundSkills) }}</td>
+                                        <td class="interview-body-cell">
+                                            <ng-container *ngIf="jobInterviewRounds.interviewType === 5">
+                                                <span *ngIf="getTelephonicQuestionsList(jobInterviewRounds).length">
+                                                    {{ getTelephonicQuestionsList(jobInterviewRounds).length }} question(s)
+                                                    <span class="telephonic-questions-preview" *ngIf="getTelephonicQuestionsList(jobInterviewRounds).length > 0">
+                                                        : {{ getTelephonicQuestionsList(jobInterviewRounds)[0] }}{{ getTelephonicQuestionsList(jobInterviewRounds).length > 1 ? ', ...' : '' }}
+                                                    </span>
+                                                </span>
+                                                <span *ngIf="!getTelephonicQuestionsList(jobInterviewRounds).length">—</span>
+                                            </ng-container>
+                                            <ng-container *ngIf="jobInterviewRounds.interviewType !== 5">{{ getMandatorySkills(jobInterviewRounds.skills,
+                                                jobInterviewRounds.Mandatory,
+                                                jobInterviewRounds.interviewerRelevantExperience,
+                                                jobInterviewRounds.interviewType,
+                                                jobInterviewRounds.relevantSkillsForRound,
+                                                jobInterviewRounds.interviewingType,
+                                                jobInterviewRounds.interviewRoundSkills) }}</ng-container>
+                                        </td>
                                         <td class="interview-body-cell">{{ jobInterviewRounds.interviewType == 1 ||
                                             jobInterviewRounds.interviewType == 4 ? '' :
                                             jobInterviewRounds.interviewerExperence }}</td>
@@ -783,10 +794,11 @@
             </ng-template>
         </p-dialog>
 
-        <p-dialog class="popup-dialog" [contentStyle]="{'overflow':'auto'}"
+        <p-dialog class="popup-dialog advance-settings-round-dialog"
             [header]="isEditing ? 'Edit Round ' + (selectedDataIndexWhileEditing + 1) : 'Round ' + (countRound + 1)"
-            [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '95vw', height: '25vw' }"
-            [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)" [baseZIndex]="10000">
+            [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '95vw' }"
+            [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'overflow-x': 'hidden'}"
+            (onHide)="cancel(jobPostInterviewFormGroup)" [baseZIndex]="10000">
             <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
                 <h1 class="modal-title">
                     {{ isEditing ? 'Edit Round ' + (selectedDataIndexWhileEditing + 1) : 'Interview Round ' +
@@ -803,7 +815,7 @@
                     </div>
 
                     <div class="col-lg-3 col-md-6"
-                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewType')?.value != 4">
+                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewType')?.value != 4 && jobPostInterviewFormGroup.get('interviewType')?.value != 5">
                         <label class="form-label">Interview Round Type<span class="required">*</span></label>
                         <app-custom-dropdown [options]="masterData.interviewRoundTypes"
                             [selectedOption]="jobPostInterviewFormGroup.controls.interviewingType.value"
@@ -824,6 +836,43 @@
                         </label>
                     </div>
 
+                    <!-- Telephonic round (type 5): welcome message and questions with time per question -->
+                    <div class="col-12 mt-3" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 5">
+                        <label class="form-label">Welcome interview message</label>
+                        <textarea class="form-control" rows="3" formControlName="welcomeInterviewMessage"
+                                  placeholder="e.g. Welcome to the telephonic round. We will ask you a few questions."></textarea>
+                        <label class="form-label mt-2">Questions</label>
+                        <div class="telephonic-questions-edit-list">
+                            <div class="telephonic-question-row" *ngFor="let qa of telephonicQuestionsEdit; let qi = index; trackBy: trackByTelephonicQuestionIndex">
+                                <span class="telephonic-question-num">{{ qi + 1 }}.</span>
+                                <div class="telephonic-qaa-fields">
+                                    <input type="text" class="form-control telephonic-question-input"
+                                        [(ngModel)]="telephonicQuestionsEdit[qi].question" [ngModelOptions]="{standalone: true}"
+                                        placeholder="Enter question" />
+                                    <input type="text" class="form-control telephonic-answer-input"
+                                        [(ngModel)]="telephonicQuestionsEdit[qi].answer" [ngModelOptions]="{standalone: true}"
+                                        placeholder="Expected answer (optional)" />
+                                    <div class="telephonic-time-field">
+                                        <label class="form-label small">Time (sec)</label>
+                                        <input type="number" class="form-control telephonic-time-input" min="0" step="1"
+                                            [(ngModel)]="telephonicQuestionsEdit[qi].timePerQuestion" [ngModelOptions]="{standalone: true}"
+                                            placeholder="60" />
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger telephonic-question-remove"
+                                    (click)="removeTelephonicQuestionEdit(qi)" [disabled]="telephonicQuestionsEdit.length <= 1"
+                                    title="Remove question">
+                                    <i class="pi pi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm mt-2" (click)="addTelephonicQuestionEdit()">
+                            + Add Question
+                        </button>
+                    </div>
+
+                    <!-- Non-telephonic: all other fields (hidden when interview type is 5) -->
+                    <ng-container *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value !== 5">
                     <!-- @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
                     @if(jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical'){
                     <div class="col-lg-3 col-md-6">
@@ -1010,9 +1059,11 @@
                             Please enter number of attempts.
                         </small>
                     </div>
+                    </ng-container>
+
                 </div>
 
-                @if(jobPostInterviewFormGroup.get('interviewType')?.value !== 1){
+                @if(jobPostInterviewFormGroup.get('interviewType')?.value !== 1 && jobPostInterviewFormGroup.get('interviewType')?.value !== 5){
                 <div class="row py-3 mb-3" style="margin-top:10px"
                     *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical' && jobPostInterviewFormGroup.get('interviewType')?.value !== 4">
                     <div class="related-skill-set-label">Related Skill Set</div>

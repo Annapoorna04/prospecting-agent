@@ -1335,6 +1335,11 @@ export class CompanyService {
     return this.http.post(url, interviewData);
   }
 
+  scheduleTelephonicInterview(interviewData: any) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/scheduletelephonicinterview`;
+    return this.http.post(url, interviewData);
+  }
+
   getoutlookavailability(interviewData: any): Observable<any> {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getoutlookavailibility`;
     return this.http.post<any>(url, interviewData);
