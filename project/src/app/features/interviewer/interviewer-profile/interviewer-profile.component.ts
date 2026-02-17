@@ -429,6 +429,7 @@ export class InterviewerProfileComponent implements OnInit {
       this.interviewTypes = masterData.interviewTypes.filter(
         x => x.interviewTypeName.toLowerCase() !== 'bot' && x.interviewTypeName.toLowerCase() !== 'coding test'
       );
+      this.formattedCity = [];
       this.masterData?.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
@@ -442,6 +443,10 @@ export class InterviewerProfileComponent implements OnInit {
           city: cityData.cityName
         })
       })
+      const resolvedLocationID = this.getLocationIDFromDetails();
+      if (resolvedLocationID && this.interviewerFormGroup && !this.interviewerFormGroup.get('locationID')?.value) {
+        this.interviewerFormGroup.patchValue({ locationID: resolvedLocationID });
+      }
     });
     this.candidateService.getInterviewerData().subscribe({
       next: (interviewerDetails: any) => {
@@ -625,8 +630,13 @@ export class InterviewerProfileComponent implements OnInit {
       return `${this.userDetails.cityID}-${this.userDetails.stateID}-${this.userDetails.countryID}`;
     }
     if (this.formattedCity.length > 0 && this.userDetails?.cityID) {
-      const location = this.formattedCity.find(loc => loc.id === this.userDetails.cityID);
-      return location ? location.id : null;
+      const cityId = Number(this.userDetails.cityID);
+      if (!Number.isNaN(cityId)) {
+        const location = this.formattedCity.find(
+          (loc: any) => typeof loc?.id === 'string' && loc.id.startsWith(`${cityId}-`)
+        );
+        return location ? location.id : null;
+      }
     }
     return null;
   }
@@ -2645,6 +2655,10 @@ export class InterviewerProfileComponent implements OnInit {
     });
   }
   openProfileEditModal() {
+    const resolvedLocationID = this.getLocationIDFromDetails();
+    if (resolvedLocationID && this.interviewerFormGroup) {
+      this.interviewerFormGroup.patchValue({ locationID: resolvedLocationID });
+    }
     this.showBasicUpdateData = true;
     this.modalType = 'Basic Details';
   }

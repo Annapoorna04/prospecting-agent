@@ -291,6 +291,7 @@
         align-items: center;
         gap: 25px;
         width: 100%;
+        position: relative;
       }
 
       .job-title {
@@ -298,10 +299,12 @@
         font-weight: 500;
         color: #000000;
         line-height: 16px;
-        flex-shrink: 0;
+        flex-shrink: 1;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        max-width: calc(100% - 430px);
+        cursor: default;
         
         @media (max-width: 768px) {
           font-size: 13px;
@@ -315,6 +318,31 @@
           line-height: 16px;
           max-width: 150px;
         }
+      }
+
+      .subject-hover-tooltip {
+        position: absolute;
+        left: 0;
+        top: -38px;
+        z-index: 30;
+        max-width: 420px;
+        padding: 6px 12px;
+        border-radius: 24px;
+        background: #FFFFFF;
+        color: #000000;
+        font-size: 12px;
+        line-height: 16px;
+        white-space: normal;
+        box-shadow: 0 4px 14px rgba(16, 24, 40, 0.18);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+
+      .job-title:hover + .subject-hover-tooltip {
+        opacity: 1;
+        visibility: visible;
       }
 
       .job-posted-tag {
@@ -1468,7 +1496,7 @@
   .application-card .avatar-text { color: #333; font-family: Poppins; font-size: 14px; font-weight: 500; line-height: 1; }
 
   .application-card .job-info { flex: 1; display: flex; flex-direction: column; }
-  .application-card .job-title-row { display: flex; align-items: center; gap: 14px; }
+  .application-card .job-title-row { display: flex; align-items: center; gap: 14px; position: relative; }
   .application-card .job-title { color: #333; font-family: Poppins; font-size: 14px; font-weight: 600; margin: 0; }
   .application-card .company-name { color: #666; font-family: Poppins; font-size: 12px; font-weight: 400; margin: 0; }
 
