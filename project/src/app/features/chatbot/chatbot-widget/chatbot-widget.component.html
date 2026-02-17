@@ -8,9 +8,6 @@
     <div class="chatbot-panel" *ngIf="isOpen">
         <div class="chatbot-header">
             <h3>HiperAI</h3>
-            <button class="settings-icon" (click)="openSettings()" title="Settings">
-                <i class="pi pi-cog"></i>
-            </button>
         </div>
 
         <div class="chatbot-messages" #scrollContainer>
@@ -28,13 +25,6 @@
             <div *ngIf="isLoading" class="message bot loading">
                 <span>.</span><span>.</span><span>.</span>
             </div>
-        </div>
-
-        <div class="chatbot-input">
-            <input type="text" [(ngModel)]="userInput" (keyup.enter)="sendMessage()" placeholder="Type a message...">
-            <button (click)="sendMessage()" [disabled]="!userInput.trim()">
-                <i class="pi pi-send"></i>
-            </button>
         </div>
     </div>
 </div>

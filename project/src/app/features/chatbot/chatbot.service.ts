@@ -470,7 +470,7 @@ export class ChatbotService {
                 { id: 'jobs', label: 'Jobs', route: '/company/jobs', keywords: ['job','jobs','post','posting'] },
                 { id: 'interviews', label: 'Interviews', route: '/company/interviews', keywords: ['meetings', 'schedule'] },
                 { id: 'interviewers', label: 'Interviewers', route: '/company/interviewers', keywords: ['team', 'panel'] },
-                { id: 'payments', label: 'Payments', route: '/company/payments', keywords: ['billing', 'subscription', 'invoices', 'money'] },
+                { id: 'payments', label: 'Billing & Subscription', route: '/company/credit-point', keywords: ['payments', 'payment', 'billing', 'subscription', 'invoices', 'money', 'credits'] },
                 { id: 'role-management', label: 'Role Management', route: '/company/role-management', keywords: ['roles', 'permissions', 'users'] },
                 { id: 'company-profile', label: 'Company Profile', route: '/company/profile', keywords: ['settings', 'account', 'profile'] },
                 { id: 'sa-dashboard', label: 'SuperAdmin Dashboard', route: '/superAdmin/dashboard', keywords: ['admin home'] },
@@ -492,7 +492,7 @@ export class ChatbotService {
             return of({
                 intent: 'answer',
                 navigation: { targetId: null, confidence: 1 },
-                message: { type: 'plain', text: 'Job creation cancelled.', suggestions: [] }
+                message: { type: 'plain', text: 'No problem — I won’t create the job post.', suggestions: [] }
             });
         }
 
@@ -508,7 +508,7 @@ export class ChatbotService {
                 return of({
                     intent: 'answer',
                     navigation: { targetId: null, confidence: 1 },
-                    message: { type: 'plain', text: 'Please set your AI API Key in settings first.', suggestions: [] }
+                    message: { type: 'plain', text: 'To use AI job-post creation, please add your AI API key in Chatbot Settings.', suggestions: [] }
                 });
             }
             return this.createJobPostWithAI(text);
@@ -525,7 +525,7 @@ export class ChatbotService {
                 navigation: { targetId: null, confidence: 1 },
                 message: {
                     type: 'plain',
-                    text: 'Here are some common questions:',
+                    text: 'Here are a few common questions. Pick one:',
                     suggestions: topFaqs.map(f => f.question)
                 }
             });
@@ -552,7 +552,7 @@ export class ChatbotService {
             return of({
                 intent: 'navigate',
                 navigation: { targetId: navMatch.id, confidence: 0.9 },
-                message: { type: 'plain', text: `Navigating to ${navMatch.label}...`, suggestions: [] }
+                message: { type: 'plain', text: `Sure — taking you to ${navMatch.label}.`, suggestions: [] }
             });
         }
 
@@ -564,8 +564,8 @@ export class ChatbotService {
                 navigation: { targetId: null, confidence: 1 },
                 message: {
                     type: 'plain',
-                    text: 'I can help you with FAQs, navigation, or creating job posts. Try asking a question like "How do I post a new job?" or say "Go to Dashboard".',
-                    suggestions: ['How do I post a new job?', 'Go to Dashboard']
+                    text: 'I can help with quick questions, navigation, and (for companies) creating job posts. Try “Would you like to ask a question?” or “Would you like to go to your dashboard?”',
+                    suggestions: ['ask a question', 'go to dashboard']
                 }
             });
         }
@@ -576,8 +576,8 @@ export class ChatbotService {
             navigation: { targetId: null, confidence: 0 },
             message: {
                 type: 'plain',
-                text: "I'm not sure. Try asking an FAQ-style question like \"How do I become a freelance interviewer?\" or ask me to navigate to a page.",
-                suggestions: ['How do I become a freelance interviewer?', 'Go to Dashboard']
+                text: "I didn’t quite catch that. Try choosing one of the options below, or ask a question.",
+                suggestions: []
             }
         });
     }
@@ -623,7 +623,7 @@ export class ChatbotService {
                         navigation: { targetId: null, confidence: 1 },
                         message: {
                             type: 'plain',
-                            text: `I've prepared a job post for "${title}". Do you want to create it?`,
+                            text: `I drafted a job post for “${title}”. Would you like me to create it now?`,
 
                             suggestions: ['Yes', 'No']
                         }
@@ -632,7 +632,7 @@ export class ChatbotService {
                     return {
                         intent: 'answer',
                         navigation: { targetId: null, confidence: 0 },
-                        message: { type: 'plain', text: 'Failed to parse AI response. Please try again.', suggestions: [] }
+                        message: { type: 'plain', text: 'I couldn’t read the AI response. Please try again.', suggestions: [] }
                     } as ChatbotResponse;
                 }
             }),
@@ -674,14 +674,14 @@ export class ChatbotService {
                 return {
                     intent: 'answer',
                     navigation: { targetId: null, confidence: 1 },
-                    message: { type: 'plain', text: 'Job post created successfully!', suggestions: ['Go to Dashboard'] }
+                    message: { type: 'plain', text: 'Done — your job post has been created.', suggestions: ['go to dashboard'] }
                 } as ChatbotResponse;
             }),
             catchError(err => {
                 return of({
                     intent: 'navigate',
                     navigation: { targetId: 'jobs', confidence: 1 },
-                    message: { type: 'plain', text: 'Opening the Job Posting page for manual creation.', suggestions: [] }
+                    message: { type: 'plain', text: 'I couldn’t create it automatically. I’ll open the job posting page so you can finish it manually.', suggestions: [] }
                 } as ChatbotResponse);
             })
         );
@@ -759,17 +759,6 @@ export class ChatbotService {
     }
 
 
-    // private findNavigationTarget(query: string): NavigationTarget | null {
-    //     const hasNavVerb = /(go|open|navigate|show|view)/.test(query);
-    //     if (!hasNavVerb) return null;
-
-    //     const cleanQuery = query.replace(/go to|open|navigate to|show|view/g, '').trim();
-    //     return this.targets.find(t =>
-    //         t.label.toLowerCase().includes(cleanQuery) ||
-    //         t.keywords.some(k => cleanQuery.includes(k)) ||
-    //         (cleanQuery.length > 3 && t.route.includes(cleanQuery))
-    //     ) || null;
-    // }
     private isNavigationCommand(query: string): boolean {
         return /^(go|open|navigate|show|view)\b/.test(query);
     }

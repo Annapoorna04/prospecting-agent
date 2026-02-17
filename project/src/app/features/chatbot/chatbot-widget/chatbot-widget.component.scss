@@ -84,6 +84,8 @@
   background: var(--gradient, linear-gradient(98.26deg, #1db712 11.06%, #5bbf45 93.57%));
   color: white;
   padding: 15px;
+  display: flex;
+  align-items: center;
   
   h3 {
     margin: 0;
@@ -150,39 +152,6 @@
     &:hover {
       background: var(--blue, #22BD52);
       color: white;
-    }
-  }
-}
-
-.chatbot-input {
-  padding: 10px;
-  border-top: 1px solid #e0e0e0;
-  display: flex;
-  gap: 10px;
-  background: white;
-
-  input {
-    flex: 1;
-    border: 1px solid #d9d9d9;
-    border-radius: 20px;
-    padding: 8px 15px;
-    outline: none;
-    font-family: inherit;
-
-    &:focus {
-      border-color: var(--blue, #22BD52);
-    }
-  }
-
-  button {
-    background: none;
-    border: none;
-    color: var(--blue, #22BD52);
-    font-size: 18px;
-    cursor: pointer;
-    
-    &:disabled {
-      color: #ccc;
     }
   }
 }
