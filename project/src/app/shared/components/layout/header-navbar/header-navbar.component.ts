@@ -92,6 +92,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
   private profileImageSubscription: any;
   private static creditPointsCalled: boolean = false;
   private static userCompanyCalled: boolean = false;
+  private translationVisibleHandler: (() => void) | null = null;
   constructor(public commonService: CommonService,
     private userService: UserService,
     private router: Router,
@@ -155,6 +156,13 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     if ((this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user') && !HeaderNavbarComponent.creditPointsCalled) {
       HeaderNavbarComponent.creditPointsCalled = true;
       this.commonService.updateCreditPoints()
+    }
+    if (isPlatformBrowser(this.platformId) && (this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user')) {
+      this.translationVisibleHandler = () => {
+        this.commonService.updateCreditPoints();
+        this.cdr.detectChanges();
+      };
+      window.addEventListener('translationContentVisible', this.translationVisibleHandler);
     }
     this.commonService.getenquirycategory().subscribe({
       next: (res: any) => {
@@ -1122,6 +1130,10 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     }
     if (this.privilegeRefreshHandler) {
       window.removeEventListener('privileges-refreshed', this.privilegeRefreshHandler);
+    }
+    if (isPlatformBrowser(this.platformId) && this.translationVisibleHandler) {
+      window.removeEventListener('translationContentVisible', this.translationVisibleHandler);
+      this.translationVisibleHandler = null;
     }
   }
 }

@@ -53,6 +53,7 @@
                                     </ng-container>
                                     <ng-template #initialsAvatar>
                                         <div class="initials-avatar"
+                                            [class.initials-avatar--arabic]="isArabicName(appliedListData?.name)"
                                             [ngStyle]="{'background': getAvatarColor(appliedListData)}">
                                             {{ getInitials(appliedListData?.name) }}
                                         </div>

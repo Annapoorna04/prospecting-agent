@@ -1044,6 +1044,11 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     }
     return name.charAt(0).toUpperCase();
   }
+  isArabicName(name: string): boolean {
+    if (!name) return false;
+    const arabicRange = /[\u0600-\u06FF]/;
+    return arabicRange.test(name);
+  }
   getAvatarColor(data: any): string {
     const colors = [ '#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8' ];
     const index = data?.userID ? data.userID % colors.length : 0;
