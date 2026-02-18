@@ -430,7 +430,22 @@ export class LoginComponent {
               if (
                 response?.data?.user?.userID > 0
               ) {
-                this.router.navigate(['/interviewer/dashboard']);
+                const interviewerData = response?.data || {};
+                const hasInterviewerProfileId = !!(interviewerData?.userDetail?.userProfileID || interviewerData?.userProfileID);
+                const hasInterviewerExperience = Array.isArray(interviewerData?.userEmployments) && interviewerData.userEmployments.length > 0;
+                const hasInterviewerSkills = Array.isArray(interviewerData?.userSkills) && interviewerData.userSkills.some((skill: any) => {
+                  const hasSkillId = !!skill?.skillID && skill.skillID !== 0;
+                  const hasSkillName = typeof skill?.skillName === 'string' && skill.skillName.trim().length > 0;
+                  return hasSkillId || hasSkillName;
+                });
+                const nextRoute = !hasInterviewerProfileId
+                  ? '/interviewer/registration/1'
+                  : !hasInterviewerExperience
+                    ? '/interviewer/registration/2'
+                    : (!hasInterviewerSkills || !interviewerData?.isKYC)
+                      ? '/interviewer/registration/3'
+                      : '/interviewer/dashboard';
+                this.router.navigate([nextRoute]);
               }
             } else {
               console.log('superadmin')
