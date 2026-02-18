@@ -73,6 +73,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   allJobStatusCounts: any[] = [];
   private statusCountsLoaded: boolean = false;
   private translationVisibleHandler: (() => void) | null = null;
+  private translationRefreshTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private getJobsInFlight: boolean = false;
+  private dashboardInitTime: number = 0;
+  private initialDashboardFetched: boolean = false;
   isOtherReasons: boolean = false;
   jobType: any;
   selectedJobTypes: string[] = [];
@@ -259,7 +263,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
               detail: 'Job deleted successfully.',
             });
           }
-          this.ngOnInit();
+          this.refreshDashboard();
         }, error => {
           this.loadingService.hideLoading();
           this.toastService.add({
@@ -274,7 +278,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     })
   }
   ngOnInit(): void {
-    this.store.select(selectMasterData).subscribe((masterData) => {
+    this.store.select(selectMasterData).pipe(takeUntil(this.destroy$)).subscribe((masterData) => {
       this.jobType = JSON.parse(JSON.stringify(masterData?.jobTypes));
       this.jobType.forEach((job: any) => {
         job.count = 0;
@@ -318,14 +322,14 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (this.startDate && this.startDate != "") {
       this.filterParams.minDate = new Date(this.startDate)
     }
-    this.getAllStatusCounts();
-    this.getJobs();
+    if (!this.initialDashboardFetched) {
+      this.initialDashboardFetched = true;
+      this.dashboardInitTime = Date.now();
+      this.getAllStatusCounts();
+      this.getJobs();
+    }
     if (isPlatformBrowser(this.platformId)) {
-      this.translationVisibleHandler = () => {
-        this.statusCountsLoaded = false;
-        this.getAllStatusCounts();
-        this.getJobs();
-      };
+      this.translationVisibleHandler = this.debounceTranslationRefresh();
       window.addEventListener('translationContentVisible', this.translationVisibleHandler);
     }
     this.setupCloseJobForm();
@@ -394,7 +398,33 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.selectDate = undefined;
     this.searchPostedBy = '';
   }
+  refreshDashboard(): void {
+    this.statusCountsLoaded = false;
+    this.getAllStatusCounts();
+    this.getJobs();
+  }
+  private debounceTranslationRefresh(): () => void {
+    return () => {
+      const elapsedAtEvent = Date.now() - this.dashboardInitTime;
+      if (elapsedAtEvent < 8000) {
+        return;
+      }
+      if (this.translationRefreshTimeoutId != null) {
+        clearTimeout(this.translationRefreshTimeoutId);
+      }
+      this.translationRefreshTimeoutId = setTimeout(() => {
+        this.translationRefreshTimeoutId = null;
+        this.statusCountsLoaded = false;
+        this.getAllStatusCounts();
+        this.getJobs();
+      }, 300);
+    };
+  }
   getJobs() {
+    if (this.getJobsInFlight) {
+      return;
+    }
+    this.getJobsInFlight = true;
     this.isLoading = true;
     this.loadingService.showLoading();
     let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
@@ -514,8 +544,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           });
           this.jobList = jobData
           this.isLoading = false;
+          this.getJobsInFlight = false;
         } else {
           this.isLoading = false;
+          this.getJobsInFlight = false;
           this.loadingService.hideLoading();
           this.toastService.add({
             summary: 'Error - Jobs Dashboard',
@@ -526,6 +558,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       },
       error: (response: any) => {
         this.isLoading = false;
+        this.getJobsInFlight = false;
         this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Error - Jobs Dashboard',
@@ -836,6 +869,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
+    if (this.translationRefreshTimeoutId != null) {
+      clearTimeout(this.translationRefreshTimeoutId);
+      this.translationRefreshTimeoutId = null;
+    }
     if (isPlatformBrowser(this.platformId) && this.translationVisibleHandler) {
       window.removeEventListener('translationContentVisible', this.translationVisibleHandler);
       this.translationVisibleHandler = null;
