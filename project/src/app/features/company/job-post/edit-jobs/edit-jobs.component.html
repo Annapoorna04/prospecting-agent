@@ -194,8 +194,8 @@
                     <div *ngIf="!requiredListSkills.length">
                         <p class="pl-1">No Required SKills Added</p>
                     </div>
-                    <div class="row mt-1" *ngIf="requiredListSkills.length">
-                        <div class="col-md-12 p-0">
+                    <div class="row mt-1 skills-tags-scroll-wrapper" *ngIf="requiredListSkills.length">
+                        <div class="col-md-12 p-0" [class.skills-tags-scroll]="requiredListSkills.length >= 3">
                             <ul class="skilllist m-0">
                                 <span *ngFor="let skill of requiredListSkills; let i = index">
                                     <li>
@@ -216,8 +216,8 @@
                     <div *ngIf="!desiredListSKills.length">
                         <p class="pl-1">No Desired SKills Added</p>
                     </div>
-                    <div class="row mt-1" *ngIf="!!desiredListSKills.length">
-                        <div class="col-md-12 p-0">
+                    <div class="row mt-1 skills-tags-scroll-wrapper" *ngIf="!!desiredListSKills.length">
+                        <div class="col-md-12 p-0" [class.skills-tags-scroll]="desiredListSKills.length >= 3">
                             <ul class="skilllist m-0">
                                 <span *ngFor="let desSkill of desiredListSKills; let i = index">
                                     <li>
@@ -1084,8 +1084,9 @@
                         </label>
                     </div>
                     <div [formGroup]="jobPostInterviewFormGroup">
-                        <table aria-describedby="interview post" *ngIf="interviewRoundFromArray.length >= 0"
-                            style="margin: 1rem 0;" class="tile table bot-table-ui">
+                        <div class="bot-table-scroll-container">
+                            <table aria-describedby="interview post" *ngIf="interviewRoundFromArray.length >= 0"
+                                style="margin: 1rem 0;" class="tile table bot-table-ui">
                             <thead>
                                 <tr>
                                     <th class="table-heading">Skill</th>
@@ -1142,6 +1143,7 @@
                                 </ng-container>
                             </tbody>
                         </table>
+                        </div>
                     </div>
                     <div class="related-skill-set-label">Interviewers Information</div>
                     <div class="col-lg-3 col-md-6"

@@ -630,6 +630,14 @@ h3 {
   margin: 0px 5px 8px 0px;
 }
 
+/* Skills tags scroll: when 3+ skills, show scroll */
+.skills-tags-scroll {
+  max-height: 140px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
 .skilllist {
   list-style: none;
   padding-left: 0;
@@ -880,7 +888,7 @@ input:checked+.slider .off {
 
 /* Advanced Settings Edit Round modal: scrollable content */
 ::ng-deep .advance-settings-round-dialog .p-dialog-content {
-  max-height: 70vh !important;
+  max-height: 90vh !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
