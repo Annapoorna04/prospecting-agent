@@ -445,7 +445,7 @@ export class ChatbotService {
         const newState = !this.isOpenSubject.value;
         this.isOpenSubject.next(newState);
         if (typeof sessionStorage !== 'undefined') {
-            sessionStorage.setItem('_isOpen', String(newState));
+            sessionStorage.setItem('chatbot_isOpen', String(newState));
         }
     }
 
@@ -505,10 +505,28 @@ export class ChatbotService {
 
         if (isJobCreationCommand) {
             if (!this.openaiApiKey) {
+                const jobTarget = this.targets.find(t => t.id === 'jobs');
+
+                if (jobTarget) {
+                    return of({
+                        intent: 'navigate',
+                        navigation: { targetId: jobTarget.id, confidence: 1 },
+                        message: {
+                            type: 'plain',
+                            text: 'AI job-post creation is not configured, so I’ll open the job posting page for you instead.',
+                            suggestions: []
+                        }
+                    });
+                }
+
                 return of({
                     intent: 'answer',
                     navigation: { targetId: null, confidence: 1 },
-                    message: { type: 'plain', text: 'To use AI job-post creation, please add your AI API key in Chatbot Settings.', suggestions: [] }
+                    message: {
+                        type: 'plain',
+                        text: 'AI job-post creation is not configured. Please add your AI API key in Chatbot Settings if you want me to draft job posts automatically.',
+                        suggestions: []
+                    }
                 });
             }
             return this.createJobPostWithAI(text);
