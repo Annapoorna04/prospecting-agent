@@ -2,15 +2,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebas
 import { getMessaging, onBackgroundMessage } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-sw.js";
 // import { onBackgroundMessage } from "firebase/messaging/sw";
 
-const firebaseApp = initializeApp({
-   apiKey: "AIzaSyCQ7RZjfJM5W3jwmuVemWBpmNDCof8C4pw",
-   authDomain: "notificationtest-10604.firebaseapp.com",
-   projectId: "notificationtest-10604",
-   storageBucket: "notificationtest-10604.appspot.com",
-   messagingSenderId: "606119128839",
-   appId: "1:606119128839:web:40634e08c155cb7b7f1fa2",
-   measurementId: "G-3PDNV114MW"
-});
+const firebaseConfig = {
+  apiKey: "AIzaSyADty2DGZPbkwcAhcNTGfuZ5SeNTfzj-1o",
+  authDomain: "hiperbrains-828f3.firebaseapp.com",
+  projectId: "hiperbrains-828f3",
+  storageBucket: "hiperbrains-828f3.firebasestorage.app",
+  messagingSenderId: "155950413276",
+  appId: "1:155950413276:web:b51e5c18511220668c4b19"
+};
 
 const messaging = getMessaging(firebaseApp);
 
