@@ -341,7 +341,9 @@ export class PendingActionComponent implements OnInit, OnChanges {
   }
 
   onViewAll() {
-    this.router.navigateByUrl('/company/interviews');
+    this.router.navigate(['/company/interviews'], {
+      queryParams: { tab: 'history', interviewStatus: 'FeedbackPending' }
+    });
   }
 
   getStatusClass(status: string | null): string {

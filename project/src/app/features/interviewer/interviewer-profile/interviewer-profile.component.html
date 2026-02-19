@@ -619,34 +619,34 @@
                                 </svg>
                             </div>
 
-                            <div class="row" style="padding-bottom: 10px;">
-                                <div class="col-lg-6">
+                            <div class="row employment-dialog-row" style="padding-bottom: 10px;">
+                                <div class="col-lg-6 employment-dialog-field">
                                     <label for="company">Company<span class="mandatory">*</span></label>
                                     <input [type]="'text'" class="w-100"
                                         [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('companyName')?.invalid && experienceFormArray.controls[pointIndex].get('companyName')?.touched }"
                                         pInputText formControlName="companyName" [placeholder]="'Company'" />
-                                    <ng-container>
+                                    <div class="employment-field-error">
                                         <small class="block text-danger"
                                             *ngIf="experienceFormArray.controls[pointIndex].get('companyName')?.touched && experienceFormArray.controls[pointIndex].get('companyName')?.errors?.['required']">Please
                                             enter company name.</small>
-                                    </ng-container>
+                                    </div>
                                 </div>
 
-                                <div class="col-lg-6">
+                                <div class="col-lg-6 employment-dialog-field">
                                     <label for="job-title">Designation<span class="mandatory">*</span></label>
                                     <input [type]="'text'" class="w-100"
                                         [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('jobTitle')?.invalid && experienceFormArray.controls[pointIndex].get('jobTitle')?.touched }"
                                         pInputText formControlName="jobTitle" [placeholder]="'Designation'" />
-                                    <ng-container>
+                                    <div class="employment-field-error">
                                         <small class="block text-danger"
                                             *ngIf="experienceFormArray.controls[pointIndex].get('jobTitle')?.touched && experienceFormArray.controls[pointIndex].get('jobTitle')?.errors?.['required']">Please
                                             enter Designation.</small>
-                                    </ng-container>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row" style="padding-bottom: 10px;">
-                                <div class="col-lg-6">
+                            <div class="row employment-dialog-row" style="padding-bottom: 10px;">
+                                <div class="col-lg-6 employment-dialog-field">
                                     <label for="location">Location</label>
                                     <p-dropdown id="location" [appendTo]="'body'" [options]="formattedCity"
                                         formControlName="cityID" [optionLabel]="'name'" [optionValue]="'id'"
@@ -654,40 +654,42 @@
                                         [filter]="filter" [virtualScroll]="true" [virtualScrollItemSize]="20"
                                         (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
+                                    <div class="employment-field-error"></div>
                                 </div>
 
-                                <div class="col-lg-6">
+                                <div class="col-lg-6 employment-dialog-field">
                                     <label for="employment-type">Employment Type</label>
                                     <p-dropdown [appendTo]="'body'" class="w-100" formControlName="employmentType"
                                         [options]="employmentType" optionLabel="name" optionValue="value"
                                         placeholder="Select type" (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
+                                    <div class="employment-field-error"></div>
                                 </div>
                             </div>
 
-                            <div class="row" style="padding-bottom: 10px;">
-                                <div class="col-lg-6">
+                            <div class="row employment-dialog-row" style="padding-bottom: 10px;">
+                                <div class="col-lg-6 employment-dialog-field">
                                     <label for="start-date">Start Date<span class="mandatory">*</span></label>
                                     <p-calendar [appendTo]="'body'" formControlName="startDate" [maxDate]="todayDate"
                                         [showIcon]="true" (onShow)="onDropdownOrCalendarShow()"></p-calendar>
-                                    <ng-container>
+                                    <div class="employment-field-error">
                                         <small class="block text-danger"
                                             *ngIf="experienceFormArray.controls[pointIndex].get('startDate')?.touched && experienceFormArray.controls[pointIndex].get('startDate')?.errors?.['required']">Please
                                             select start date.</small>
-                                    </ng-container>
+                                    </div>
                                 </div>
 
-                                <div class="col-lg-6">
+                                <div class="col-lg-6 employment-dialog-field">
                                     <label for="end-date">End Date<span class="mandatory">*</span></label>
                                     <p-calendar [appendTo]="'body'" formControlName="endDate"
                                         [minDate]="experienceFormArray.controls[pointIndex].get('startDate')?.value ? experienceFormArray.controls[pointIndex].get('startDate')?.value : null"
                                         [showIcon]="true" (onShow)="onDropdownOrCalendarShow()"
                                         (ngModelChange)="employmentDateChanged(pointIndex)"></p-calendar>
-                                    <ng-container>
+                                    <div class="employment-field-error">
                                         <small class="block text-danger"
                                             *ngIf="experienceFormArray.controls[pointIndex].get('endDate')?.touched && experienceFormArray.controls[pointIndex].get('endDate')?.errors?.['required']">Please
                                             select end date.</small>
-                                    </ng-container>
+                                    </div>
                                     <div class="form-check p-0">
                                         <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
                                             (onChange)="experienceWorkingToggled($event, pointIndex)"
@@ -700,26 +702,27 @@
                                 </div>
                             </div>
 
-                            <div class="row" style="padding-bottom: 10px;">
-                                <div class="col-lg-6">
+                            <div class="row employment-dialog-row" style="padding-bottom: 10px;">
+                                <div class="col-lg-6 employment-dialog-field">
                                     <label for="industry">Industry<span class="mandatory">*</span></label>
                                     <p-dropdown [appendTo]="'body'" class="w-100" formControlName="industryID"
                                         [options]="industry" optionLabel="industryName" optionValue="industryID"
                                         placeholder="Select industry" (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
-                                    <ng-container>
+                                    <div class="employment-field-error">
                                         <small class="block text-danger"
                                             *ngIf="experienceFormArray.controls[pointIndex].get('industryID')?.touched && experienceFormArray.controls[pointIndex].get('industryID')?.errors?.['required']">Please
                                             select industry.</small>
-                                    </ng-container>
+                                    </div>
                                 </div>
 
-                                <div class="col-lg-6">
+                                <div class="col-lg-6 employment-dialog-field">
                                     <label for="notice-period">Notice Period</label>
                                     <p-dropdown [appendTo]="'body'" class="w-100" formControlName="noticePeriod"
                                         [options]="noticePeriod" optionLabel="name" optionValue="value"
                                         placeholder="Select notice period" (onShow)="onDropdownOrCalendarShow()">
                                     </p-dropdown>
+                                    <div class="employment-field-error"></div>
                                 </div>
                             </div>
                         </div>
