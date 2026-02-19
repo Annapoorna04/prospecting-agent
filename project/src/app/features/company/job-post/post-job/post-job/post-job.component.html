@@ -461,14 +461,25 @@
                         </div>
                         <div class="round-settings" *ngIf="round.interviewType !== 5">
                           <div class="setting-item" *ngIf="round.interviewType === 1">
-                            <span class="setting-label">Total question:</span>
+                            <span class="setting-label">Required Skills Questions:</span>
                             <input type="number" class="form-control"
-                              [value]="getCardDisplayValue(round, 'totalQuestions', 20)"
-                              [placeholder]="getCardDisplayValue(round, 'totalQuestions', 20).toString()" min="1"
-                              max="100" (input)="onTotalQuestionsInput($event, round)"
-                              (focus)="onTotalQuestionsFocus($event)"
-                              (blur)="validateAndUpdateTotalQuestions(round, $any($event.target).value)"
-                              (keydown.enter)="validateAndUpdateTotalQuestions(round, $any($event.target).value)"
+                              [value]="getCardDisplayValue(round, 'requiredSkillsQuestions', getDefaultRequiredSkillsQuestions(round))"
+                              [placeholder]="getDefaultRequiredSkillsQuestions(round).toString()" min="0"
+                              max="100" (input)="onRequiredSkillsQuestionsInput($event, round)"
+                              (focus)="onQuestionsInputFocus($event)"
+                              (blur)="validateAndUpdateRequiredSkillsQuestions(round, $any($event.target).value)"
+                              (keydown.enter)="validateAndUpdateRequiredSkillsQuestions(round, $any($event.target).value)"
+                              style="width: 100px; display: inline-block; text-align: center;">
+                          </div>
+                          <div class="setting-item" *ngIf="round.interviewType === 1">
+                            <span class="setting-label">Desired Skills Questions:</span>
+                            <input type="number" class="form-control"
+                              [value]="getCardDisplayValue(round, 'desiredSkillsQuestions', getDefaultDesiredSkillsQuestions(round))"
+                              [placeholder]="getDefaultDesiredSkillsQuestions(round).toString()" min="0"
+                              max="100" (input)="onDesiredSkillsQuestionsInput($event, round)"
+                              (focus)="onQuestionsInputFocus($event)"
+                              (blur)="validateAndUpdateDesiredSkillsQuestions(round, $any($event.target).value)"
+                              (keydown.enter)="validateAndUpdateDesiredSkillsQuestions(round, $any($event.target).value)"
                               style="width: 100px; display: inline-block; text-align: center;">
                           </div>
                           <div class="setting-item">
