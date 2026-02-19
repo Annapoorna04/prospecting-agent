@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebas
 import { getMessaging, onBackgroundMessage } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-sw.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSy...",
+  apiKey: "AIzaSyADty2DGZPbkwcAhcNTGfuZ5SeNTfzj-1o",
   authDomain: "hiperbrains-828f3.firebaseapp.com",
   projectId: "hiperbrains-828f3",
   storageBucket: "hiperbrains-828f3.firebasestorage.app",
@@ -10,7 +10,6 @@ const firebaseConfig = {
   appId: "1:155950413276:web:b51e5c18511220668c4b19"
 };
 
-// 🔥 You forgot this line:
 const app = initializeApp(firebaseConfig);
 
 const messaging = getMessaging(app);
