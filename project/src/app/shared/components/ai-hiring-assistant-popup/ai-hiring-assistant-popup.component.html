@@ -43,11 +43,12 @@
                 </app-custom-dropdown>
               </div>
               <div class="form-field" *ngIf="showLocationField">
-                <label>Location</label>
+                <label>Location<span class="required">*</span></label>
                 <app-custom-dropdown [options]="locationOptions" [selectedOption]="jobForm.get('location')?.value"
                   [placeholder]="'Select Location'" [optionLabel]="'name'" [optionValue]="'id'" [searchable]="true"
                   (selectionChange)="onLocationChange($event)">
                 </app-custom-dropdown>
+                <div *ngIf="showLocationRequiredError()" class="error-message">Please select a location.</div>
               </div>
             </div>
           </div>
