@@ -305,33 +305,39 @@
 }
 
 @media (min-width: 1280px) and (max-width: 1779px) {
-  .auth-container {
-    .right-side {
-      .form-container {
-        .form-control, .form-select {
-          &::placeholder {
-            font-size: 13px !important;
-          }
+    .auth-container {
+        .right-side {
+            .form-container {
+
+                .form-control,
+                .form-select {
+                    &::placeholder {
+                        font-size: 13px !important;
+                    }
+                }
+
+                .form-label {
+                    font-size: 11px !important;
+                }
+
+                .create-account-title {
+                    font-size: 28px !important;
+                }
+
+                .form-description {
+                    font-size: 12px !important;
+                }
+
+                .terms-text {
+                    font-size: 12px !important;
+                }
+            }
         }
-        .form-label {
-          font-size: 11px !important;
-        }
-        .create-account-title {
-          font-size: 28px !important;
-        }
-        .form-description {
-          font-size: 12px !important;
-        }
-        .terms-text {
-          font-size: 12px !important;
-        }
-      }
     }
-  }
 }
 
 @media (min-width: 1780px) {
-    .auth-container{
+    .auth-container {
         padding-left: 100px !important;
         justify-content: start !important;
     }
@@ -460,6 +466,19 @@
     .eye-icon:hover {
         opacity: 1;
     }
+
+    :host-context([dir="rtl"]) &,
+    :host-context(.rtl) & {
+        .form-control {
+            padding-right: 0.5rem;
+            padding-left: 40px;
+        }
+
+        .eye-icon {
+            right: auto;
+            left: 12px;
+        }
+    }
 }
 
 .password-input-wrapper.error,
@@ -536,24 +555,33 @@
 }
 
 @media (max-width: 600px) {
-  .auth-container {
-    padding: 0 !important;
-  }
-  .create-account-title {
-    font-size: 22px !important;
-  }
-  .form-description {
-    font-size: 12px !important;
-  }
-  .terms-text {
-    font-size: 12px !important;
-  }
-  .login-link {
-    font-size: 12px !important;
-  }
+    .auth-container {
+        padding: 0 !important;
+    }
+
+    .create-account-title {
+        font-size: 22px !important;
+    }
+
+    .form-description {
+        font-size: 12px !important;
+    }
+
+    .terms-text {
+        font-size: 12px !important;
+    }
+
+    .login-link {
+        font-size: 12px !important;
+    }
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
 }

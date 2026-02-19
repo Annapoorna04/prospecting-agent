@@ -5,7 +5,7 @@
   font-family: 'Poppins', sans-serif;
   padding: 0 20px;
   padding-right: 0 !important;
-  
+
   .row {
     flex: 1;
     margin: 0;
@@ -50,7 +50,7 @@
         font-style: normal;
         font-weight: 600;
         text-decoration: none;
-        
+
         &:hover {
           text-decoration: underline;
         }
@@ -65,7 +65,8 @@
         color: #344054;
       }
 
-      .form-control, .form-select {
+      .form-control,
+      .form-select {
         padding: 0.5rem 1rem;
         border-radius: 8px;
         font-family: Poppins;
@@ -88,10 +89,11 @@
 
       select.form-select {
         color: #667085;
-        
+
         option:first-child {
           color: #667085;
         }
+
         option {
           color: #344054;
         }
@@ -114,7 +116,7 @@
             height: 0;
             width: 0;
 
-            &:checked ~ .checkbox-mark {
+            &:checked~.checkbox-mark {
               border-color: #004D73;
 
               .check-icon {
@@ -122,7 +124,7 @@
               }
             }
 
-            &:focus ~ .checkbox-mark {
+            &:focus~.checkbox-mark {
               box-shadow: 0 0 0 4px rgba(23, 178, 106, 0.1);
             }
           }
@@ -173,6 +175,7 @@
           }
         }
       }
+
       .input-wrapper {
         position: relative;
         display: flex;
@@ -183,6 +186,11 @@
         position: relative;
         display: flex;
         align-items: center;
+
+        .form-control {
+          padding-right: 40px;
+        }
+
         .eye-icon {
           position: absolute;
           right: 10px;
@@ -191,6 +199,20 @@
           width: 20px;
           height: 20px;
           cursor: pointer;
+        }
+
+        // Arabic / RTL: eye icon on the left
+        :host-context([dir="rtl"]) &,
+        :host-context(.rtl) & {
+          .form-control {
+            padding-right: 0.5rem;
+            padding-left: 40px;
+          }
+
+          .eye-icon {
+            right: auto;
+            left: 12px;
+          }
         }
       }
 
@@ -202,12 +224,14 @@
           box-shadow: none;
         }
       }
+
       .text-danger {
         color: #FF0004;
       }
     }
   }
 }
+
 .create-account-title {
   font-style: normal;
   font-weight: 500;
@@ -215,96 +239,99 @@
   line-height: 1.2;
   margin-bottom: 5px;
 }
+
 .tC,
 .tC a {
-    font-size: 15px !important;
-    font-family: 'inter', sans-serif;
+  font-size: 15px !important;
+  font-family: 'inter', sans-serif;
 }
 
 ::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-    color: var(--blue);
-    box-shadow: 0px 0px 11px #c5e1ff;
+  color: var(--blue);
+  box-shadow: 0px 0px 11px #c5e1ff;
 }
 
 ::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
-    background: white;
-    box-shadow: 0px 0px 11px #c5e1ff;
+  background: white;
+  box-shadow: 0px 0px 11px #c5e1ff;
 }
 
 .p-button:disabled {
-    background-color: rgb(224 224 224) !important;
-    color: rgba(0, 0, 0, 0.38) !important;
-    opacity: 1 !important;
-    cursor: no-drop;
+  background-color: rgb(224 224 224) !important;
+  color: rgba(0, 0, 0, 0.38) !important;
+  opacity: 1 !important;
+  cursor: no-drop;
 }
 
 .signup-tc-btn {
-    place-self:  center;
+  place-self: center;
 }
 
 .signup-tc p {
-    font-size: 16px;
-    line-height: 22px;
-    font-weight: 300;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 300;
 }
 
 .tc-popup-list li {
-    font-size: 14px;
-    font-weight: 300;
-    line-height: 22px;
-    text-align: justify;
-    color: #627e9a;
-    font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 22px;
+  text-align: justify;
+  color: #627e9a;
+  font-family: "Inter", sans-serif;
 }
 
 .signup-tc h5 {
-    font-weight: 600;
-    font-size: 14px;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .signup-tc a {
-    color: #22BD52;
-    font-weight: 400;
+  color: #22BD52;
+  font-weight: 400;
 }
 
 .signup-tc p {
-    text-align: justify;
+  text-align: justify;
 }
 
 .line-through {
-    position: relative;
-    background-color: #627E9A !important;
+  position: relative;
+  background-color: #627E9A !important;
 }
 
 .line-through::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background-color: #627E9A;
-    transform: translateY(-50%);
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #627E9A;
+  transform: translateY(-50%);
 }
 
 .field-checkbox {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    
+  display: flex;
+  gap: 10px;
+  align-items: center;
+
 }
 
 @media screen and (max-width: px) {
-    .country-showing {
-        margin-top: 16px;
-    }
-    .width-full-wrap {
-        display: flex !important;
-        flex-direction: column !important;
-    }
-    .width-full {
-        width: 100% !important;
-    }
+  .country-showing {
+    margin-top: 16px;
+  }
+
+  .width-full-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .width-full {
+    width: 100% !important;
+  }
 
 }
 
@@ -341,7 +368,7 @@
   color: #344054;
   border: 1px solid #d0d5dd;
   border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   padding: 10px 14px;
   font-size: 12px;
   z-index: 10;
@@ -364,7 +391,7 @@
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
-  
+
   &:hover {
     background-color: darken(#22BD52, 5%);
     border-color: darken(#22BD52, 5%);
@@ -375,6 +402,7 @@
   .form-label.password-label-with-icon {
     font-size: 11px;
   }
+
   .password-tooltip {
     left: 0;
     top: 120%;
@@ -383,24 +411,31 @@
     font-size: 11px;
     padding: 8px 10px;
   }
+
   .create-account-title {
     font-size: 22px !important;
   }
+
   .form-description {
     font-size: 12px !important;
   }
+
   .form-container {
     margin-top: 32px !important;
   }
+
   p {
     font-size: 12px !important;
   }
+
   .login-link {
     font-size: 12px !important;
   }
+
   .terms-text {
     font-size: 12px !important;
   }
+
   .terms-text a {
     font-size: 12px !important;
   }
@@ -414,7 +449,8 @@
       .form-container {
         max-width: 1200px;
 
-        h1, .create-account-title {
+        h1,
+        .create-account-title {
           font-size: 56px;
           margin-bottom: 24px;
           line-height: 1.2;
@@ -440,7 +476,8 @@
           margin-bottom: 15px;
         }
 
-        .form-control, .form-select {
+        .form-control,
+        .form-select {
           height: 80px;
           padding: 0.8rem 1.5rem;
           border-radius: 16px;
@@ -492,6 +529,7 @@
 @media (min-width: 1780px) {
   .auth-container {
     padding: 0 53px !important;
+
     .right-side {
       .form-container {
         padding: 0 3rem;
@@ -504,26 +542,34 @@
   .auth-container {
     .right-side {
       .form-container {
-        .form-control, .form-select {
+
+        .form-control,
+        .form-select {
           &::placeholder {
             font-size: 13px !important;
           }
         }
+
         .form-label {
           font-size: 11px !important;
         }
+
         .create-account-title {
           font-size: 28px !important;
           font-family: 'Poppins', sans-serif !important;
         }
+
         .form-description {
           font-size: 12px !important;
         }
+
         .login-link {
           font-size: 12px !important;
         }
+
         .terms-text {
           font-size: 12px !important;
+
           a {
             font-size: 11px !important;
           }
@@ -537,6 +583,7 @@
   font-family: 'Poppins', sans-serif;
   color: #344054;
   background: transparent;
+
   h2 {
     font-size: 22px;
     font-weight: 700;
@@ -544,6 +591,7 @@
     color: #22BD52;
     text-align: center;
   }
+
   h5 {
     font-size: 16px;
     font-weight: 600;
@@ -551,10 +599,12 @@
     margin-bottom: 8px;
     color: #22BD52;
   }
+
   ul {
     padding-left: 20px;
     margin-bottom: 12px;
   }
+
   li {
     font-size: 14px;
     font-weight: 300;
@@ -565,6 +615,7 @@
     margin-bottom: 6px;
     list-style: disc inside;
   }
+
   p {
     font-size: 16px;
     line-height: 22px;
@@ -573,12 +624,14 @@
     margin-bottom: 10px;
     text-align: justify;
   }
+
   a {
     color: #22BD52;
     font-weight: 400;
     text-decoration: underline;
     word-break: break-all;
   }
+
   body {
     background: transparent !important;
     margin: 0;
@@ -591,7 +644,7 @@
     background: #fff;
     border-bottom: 1px solid #e5e7eb;
     padding: 1rem 1.5rem;
-    
+
     .p-dialog-title {
       color: #1F2937;
       font-family: 'Poppins', sans-serif;
@@ -599,12 +652,12 @@
       font-weight: 600;
       margin: 0;
     }
-    
+
     .p-dialog-header-icon {
       color: #6B7280;
       font-size: 1.2rem;
       transition: color 0.2s;
-      
+
       &:hover {
         color: #374151;
       }
@@ -614,11 +667,12 @@
 
 ::ng-deep .p-dialog .p-dialog-content {
   border-radius: 12px !important;
+
   .signup-tc {
     font-family: 'Poppins', sans-serif;
     color: #344054;
     background: transparent;
-    
+
     .tc-main-title {
       font-size: 1.5rem;
       font-weight: bold;
@@ -626,7 +680,7 @@
       margin-bottom: 1.2em;
       font-family: 'Poppins', sans-serif;
     }
-    
+
     .tc-intro {
       font-size: 14px;
       margin-bottom: 1.2em;
@@ -634,7 +688,7 @@
       text-align: left;
       font-family: 'Poppins', sans-serif;
     }
-    
+
     .tc-section-title {
       font-weight: 600;
       font-size: 14px;
@@ -642,12 +696,12 @@
       margin-bottom: 8px;
       color: #000000;
     }
-    
+
     .tc-popup-list {
       margin-left: 0;
       padding-left: 0;
       font-family: 'Poppins', sans-serif;
-      
+
       .tc-list-item {
         font-size: 14px;
         font-weight: 300;
@@ -658,7 +712,7 @@
         margin-bottom: 0.5em;
         padding-left: 1.5em;
         position: relative;
-        
+
         &::before {
           content: "\2022";
           position: absolute;
@@ -667,7 +721,7 @@
         }
       }
     }
-    
+
     .tc-contact {
       font-size: 1rem;
       margin-top: 1.5em;
@@ -675,16 +729,17 @@
       text-align: left;
       font-family: 'Poppins', sans-serif;
     }
-    
+
     .tc-contact-link {
       color: #1ba80f !important;
       text-decoration: underline;
       font-weight: 500;
       font-family: 'Poppins', sans-serif;
       transition: color 0.2s;
-      
-      &:hover, &:focus {
-        color: #1ca80f8f !important; 
+
+      &:hover,
+      &:focus {
+        color: #1ca80f8f !important;
         text-decoration: underline;
       }
     }
@@ -694,8 +749,9 @@
 ::ng-deep .p-dialog .signup-tc-btn {
   text-align: center;
   margin-top: 1rem;
-  
-  .hb-btn, .p-button-primary {
+
+  .hb-btn,
+  .p-button-primary {
     background: #22BD52 !important;
     border: 1px solid #22BD52 !important;
     color: #FFF !important;
@@ -704,7 +760,7 @@
     font-size: 14px;
     font-weight: 500;
     font-family: 'Poppins', sans-serif;
-    
+
     &:hover {
       background: darken(#22BD52, 5%) !important;
       border-color: darken(#22BD52, 5%) !important;
