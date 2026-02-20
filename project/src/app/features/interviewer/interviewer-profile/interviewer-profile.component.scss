@@ -42,6 +42,10 @@
   color: #22BD52;
 }
 
+.btn-add-new {
+  width: auto;
+}
+
 .yellow {
   color: #eed515;
 }
@@ -496,6 +500,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.info-item img.info-icon {
+  display: block;
+  object-fit: contain;
 }
 
 .info-text {

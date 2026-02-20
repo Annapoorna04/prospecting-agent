@@ -1,6 +1,5 @@
 export const environment = {
   production: false,
-
   // apiUrl: 'https://localhost:7193/api',
   // aggBaseUrl: 'https://localhost:7193/api',
   // apiUrl: 'https://aggregatorqa.hiperbrains.com/api',

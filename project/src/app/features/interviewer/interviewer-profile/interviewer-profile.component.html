@@ -63,18 +63,18 @@
 
                                             <div class="profile-info">
                                                 <div class="info-item">
-                                                    <span class="material-symbols-outlined info-icon">mail</span>
+                                                    <img src="assets/images-v2/mail-01.svg" alt="Mail" class="info-icon" />
                                                     <span class="info-text">{{ user.email }}</span>
                                                 </div>
 
                                                 <div class="info-item">
-                                                    <span class="material-symbols-outlined info-icon">call</span>
+                                                    <img src="assets/images-v2/phone.svg" alt="Phone" class="info-icon" />
                                                     <span class="info-text">{{ user.mobile }}</span>
                                                 </div>
 
                                                 <div class="info-item"
                                                     *ngIf="userDetails?.address || userDetails?.cityID || userDetails?.stateID || user.countryID">
-                                                    <span class="material-symbols-outlined info-icon">location_on</span>
+                                                    <img src="assets/images-v2/location.svg" alt="Location" class="info-icon" />
                                                     <span class="info-text">
                                                         {{ userDetails?.cityID ? (userDetails.cityID | idToNamePipe :
                                                         "cityID" | async) : '' }}{{ userDetails?.stateID ? ', ' +
@@ -85,7 +85,7 @@
                                                 </div>
 
                                                 <div class="info-item" *ngIf="userDetails?.overallExperience">
-                                                    <span class="material-symbols-outlined info-icon">work</span>
+                                                    <img src="assets/images-v2/clock.svg" alt="Experience" class="info-icon" />
                                                     <span class="info-text">{{ userDetails.overallExperience }}+
                                                         years</span>
                                                 </div>
@@ -294,9 +294,8 @@
                                             <input type="file" hidden #userResume accept=".pdf, .doc, .docx"
                                                 (change)="handleResumeUpload($event)">
                                             <div class="resume-upload-box" (click)="userResume.click()">
-                                                <div class="upload-icon-wrapper">
-                                                    <span
-                                                        class="material-symbols-outlined upload-icon">cloud_upload</span>
+                                                <div class="upload-icon" *ngIf="!isUploading">
+                                                    <img src="assets/images-v2/upload-icon.svg" alt="Upload" width="32" height="32" />
                                                 </div>
                                                 <p class="upload-text">
                                                     <span class="upload-link">Update resume</span> or drag and drop
@@ -355,7 +354,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <button class="btn btn-outline-success mt-3" (click)="openEducationModal()">
+                                    <button class="btn btn-outline-success mt-3 btn-add-new" (click)="openEducationModal()">
                                         + Add New Education
                                     </button>
                                 </div>
@@ -407,7 +406,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <button class="btn btn-outline-success mt-3" style="width: 195px;"
+                                    <button class="btn btn-outline-success mt-3 btn-add-new"
                                         (click)="openWorkExperienceModal()">
                                         + Add New Work Experience
                                     </button>
@@ -443,7 +442,7 @@
                                             </ul>
                                         </div>
                                     </div>
-                                    <button class="btn btn-outline-success mt-3" (click)="openSkillsModal()"
+                                    <button class="btn btn-outline-success mt-3 btn-add-new" (click)="openSkillsModal()"
                                         pTooltip="Add Skills" tooltipPosition="bottom">
                                         + Add New Skills
                                     </button>
@@ -510,7 +509,7 @@
                                         </div>
                                     </ng-template>
 
-                                    <button class="btn btn-outline-success mt-3" (click)="openCertificationsModal()">
+                                    <button class="btn btn-outline-success mt-3 btn-add-new" (click)="openCertificationsModal()">
                                         + Add New Certificates
                                     </button>
                                 </div>

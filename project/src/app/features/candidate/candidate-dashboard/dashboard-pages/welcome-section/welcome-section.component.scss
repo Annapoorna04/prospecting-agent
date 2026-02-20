@@ -4,6 +4,15 @@
 .welcome-section {
    background: linear-gradient(135deg, #E8F5E8 0%, #F0F9F0 100%);
    background-image: url('/assets/images-v2/js_layout.svg');
+
+   /* Arabic (RTL): position background at 75% from left */
+   :host-context([dir="rtl"]) & {
+      background-position: 75% center;
+
+      @media (max-width: 768px) {
+         background-position: 75% top;
+      }
+   }
    background-repeat: no-repeat;
    background-position: left center;
    background-size: cover;
@@ -448,7 +457,7 @@
       .progress-text-overlay {
          position: absolute;
          top: 50%;
-         left: 50%;
+         left: 70%;
          transform: translate(-50%, -50%);
          display: flex;
          align-items: center;
@@ -510,15 +519,12 @@
    .metric-label {
       display: flex;
       width: 143px;
-      height: 17px;
       flex-direction: column;
-      justify-content: center;
       flex-shrink: 0;
       font-family: Poppins;
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
-      line-height: 34px;
       color: #444;
       margin: 0;
       
