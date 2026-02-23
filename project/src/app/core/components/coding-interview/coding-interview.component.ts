@@ -107,6 +107,10 @@ export class CodingInterviewComponent implements OnDestroy {
     { label: 'Elixir', value: 'elixir' }
   ];
 
+  /** When the API provides sampleCode (e.g. for Dynamic/configuration), store it so switching back restores it. */
+  private apiProvidedSampleCode: string | null = null;
+  private apiProvidedLanguage: string | null = null;
+
   /** Snippets for all dropdown languages so the correct code shows when user changes language. */
   languageSnippets: Record<string, string> = {
     javascript: `// JavaScript Solution\nfunction twoSum(nums, target) {\n  // Your code here\n  \n}\n`,
@@ -1333,8 +1337,14 @@ export class CodingInterviewComponent implements OnDestroy {
     }
     if (c.sampleCode != null && c.sampleCode !== '') {
       this.userCode = c.sampleCode;
-    } else if (c.languageOrModel != null && c.languageOrModel !== '') {
-      this.setLanguageSnippet(this.selectedLanguage);
+      this.apiProvidedSampleCode = c.sampleCode;
+      this.apiProvidedLanguage = this.selectedLanguage;
+    } else {
+      this.apiProvidedSampleCode = null;
+      this.apiProvidedLanguage = null;
+      if (c.languageOrModel != null && c.languageOrModel !== '') {
+        this.setLanguageSnippet(this.selectedLanguage);
+      }
     }
   }
 
@@ -1384,7 +1394,8 @@ export class CodingInterviewComponent implements OnDestroy {
       ex: 'elixir',
       'configuration/model-driven': 'plaintext',
       'configuration': 'plaintext',
-      'model-driven': 'plaintext'
+      'model-driven': 'plaintext',
+      'dynamic': 'plaintext'
     };
     return mapping[normalized] ?? normalized;
   }
@@ -1429,7 +1440,11 @@ export class CodingInterviewComponent implements OnDestroy {
   onLanguageChange(event: any): void {
     const lang = this.getLanguageFromEvent(event);
     this.selectedLanguage = lang;
-    this.setLanguageSnippet(lang);
+    if (this.apiProvidedLanguage != null && lang === this.apiProvidedLanguage && this.apiProvidedSampleCode != null) {
+      this.userCode = this.apiProvidedSampleCode;
+    } else {
+      this.setLanguageSnippet(lang);
+    }
     this.editorOptions = {
       ...this.editorOptions,
       language: this.getMonacoLanguage(lang)
