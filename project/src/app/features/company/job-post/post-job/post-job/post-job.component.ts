@@ -131,6 +131,7 @@ export class PostJobComponent implements OnInit {
   telephonicQuestionsFormArray: FormArray = this.fb.array([]);
   currentTelephonicRoundIndex: number = -1;
   telephonicWelcomeMessage: string = '';
+  telephonicAutomaticSchedule: boolean = true;
   images = {
     nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
@@ -619,7 +620,24 @@ export class PostJobComponent implements OnInit {
                   };
                 });
               }
-              jobInterviewRounds.welcomeInterviewMessage = jobInterviewRounds.welcomeInterviewMessage ?? jobInterviewRounds.WelcomeInterviewMessage ?? null;
+              const questionsArray = jobInterviewRounds.telephonicQuestions ?? jobInterviewRounds.TelephonicQuestions ?? (jobInterviewRounds.telephonicInterviewQuestions && Array.isArray(jobInterviewRounds.telephonicInterviewQuestions) ? jobInterviewRounds.telephonicInterviewQuestions : null);
+              if (questionsArray && Array.isArray(questionsArray) && questionsArray.length > 0) {
+                const first = questionsArray[0];
+                if (typeof first === 'string' && first.trim()) {
+                  try {
+                    const parsed = JSON.parse(first);
+                    jobInterviewRounds.welcomeInterviewMessage = parsed?.welcomeInterviewMessage ?? parsed?.WelcomeInterviewMessage ?? jobInterviewRounds.welcomeInterviewMessage ?? jobInterviewRounds.WelcomeInterviewMessage ?? null;
+                  } catch {
+                    jobInterviewRounds.welcomeInterviewMessage = jobInterviewRounds.welcomeInterviewMessage ?? jobInterviewRounds.WelcomeInterviewMessage ?? null;
+                  }
+                } else if (first && typeof first === 'object') {
+                  jobInterviewRounds.welcomeInterviewMessage = (first as any).welcomeInterviewMessage ?? (first as any).WelcomeInterviewMessage ?? jobInterviewRounds.welcomeInterviewMessage ?? jobInterviewRounds.WelcomeInterviewMessage ?? null;
+                } else {
+                  jobInterviewRounds.welcomeInterviewMessage = jobInterviewRounds.welcomeInterviewMessage ?? jobInterviewRounds.WelcomeInterviewMessage ?? null;
+                }
+              } else {
+                jobInterviewRounds.welcomeInterviewMessage = jobInterviewRounds.welcomeInterviewMessage ?? jobInterviewRounds.WelcomeInterviewMessage ?? null;
+              }
             }
             jobInterviewRounds.jobPostInterviewDetailID = 0;
             jobInterviewRounds.jobPostID = 0;
@@ -998,26 +1016,30 @@ export class PostJobComponent implements OnInit {
     const round = this.jobInterviewRounds[roundIndex];
     this.telephonicQuestionsFormArray = this.fb.array([]);
     this.telephonicWelcomeMessage = round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? '';
+    this.telephonicAutomaticSchedule = round.isAutomatic !== undefined ? round.isAutomatic : true;
 
     const questions = round.telephonicInterviewQuestions || [
-      { questionID: null, question: 'Tell me about yourself.', answer: '', isDefault: true, timePerQuestion: null },
-      { questionID: null, question: 'Why are you interested in this position?', answer: '', isDefault: true, timePerQuestion: null },
-      { questionID: null, question: 'What are your strengths and weaknesses?', answer: '', isDefault: true, timePerQuestion: null },
-      { questionID: null, question: 'Why do you want to leave your current job?', answer: '', isDefault: true, timePerQuestion: null },
-      { questionID: null, question: 'Where do you see yourself in 5 years?', answer: '', isDefault: true, timePerQuestion: null },
-      { questionID: null, question: 'What is your expected salary?', answer: '', isDefault: true, timePerQuestion: null },
-      { questionID: null, question: 'Do you have any questions for us?', answer: '', isDefault: true, timePerQuestion: null }
+      { questionID: null, question: 'Tell me about yourself.', answer: '', isDefault: true, timePerQuestion: 20 },
+      { questionID: null, question: 'Why are you interested in this position?', answer: '', isDefault: true, timePerQuestion: 20 },
+      { questionID: null, question: 'What are your strengths and weaknesses?', answer: '', isDefault: true, timePerQuestion: 20 },
+      { questionID: null, question: 'Why do you want to leave your current job?', answer: '', isDefault: true, timePerQuestion: 20 },
+      { questionID: null, question: 'Where do you see yourself in 5 years?', answer: '', isDefault: true, timePerQuestion: 20 },
+      { questionID: null, question: 'What is your expected salary?', answer: '', isDefault: true, timePerQuestion: 20 },
+      { questionID: null, question: 'Do you have any questions for us?', answer: '', isDefault: true, timePerQuestion: 20 }
     ];
 
     questions.forEach((q: any) => {
       const tp = q.timePerQuestion ?? q.TimePerQuestion;
+      const ans = (q.answer ?? '').trim();
+      const answerType = ans === 'Yes' ? 'yes' : ans === 'No' ? 'no' : 'custom';
       this.telephonicQuestionsFormArray.push(
         this.fb.group({
           questionID: [q.questionID || null],
           question: [q.question || '', Validators.required],
-          answer: [q.answer ?? ''],
+          answerType: [answerType],
+          answer: [answerType === 'custom' ? ans : ''],
           isDefault: [q.isDefault || false],
-          timePerQuestion: [tp != null ? Number(tp) : null]
+          timePerQuestion: [tp != null ? Number(tp) : 20]
         })
       );
     });
@@ -1029,15 +1051,21 @@ export class PostJobComponent implements OnInit {
     this.telephonicQuestionsFormArray = this.fb.array([]);
     this.currentTelephonicRoundIndex = -1;
     this.telephonicWelcomeMessage = '';
+    this.telephonicAutomaticSchedule = true;
+  }
+  getTelephonicRoundDialogTitle(): string {
+    if (this.currentTelephonicRoundIndex < 0 || !this.jobInterviewRounds.length) return 'Telephonic Round';
+    return 'Telephonic Round ' + (this.currentTelephonicRoundIndex + 1);
   }
   addTelephonicQuestion(): void {
     this.telephonicQuestionsFormArray.push(
       this.fb.group({
         questionID: [null],
         question: ['', Validators.required],
+        answerType: ['yes'],
         answer: [''],
         isDefault: [false],
-        timePerQuestion: [null]
+        timePerQuestion: [20]
       })
     );
   }
@@ -1057,18 +1085,23 @@ export class PostJobComponent implements OnInit {
       return;
     }
 
-    const questions = this.telephonicQuestionsFormArray.value.map((q: any) => ({
-      questionID: q.questionID,
-      question: q.question.trim(),
-      answer: (q.answer ?? '').trim(),
-      isDefault: q.isDefault,
-      timePerQuestion: q.timePerQuestion != null && q.timePerQuestion >= 0 ? Number(q.timePerQuestion) : null
-    }));
+    const questions = this.telephonicQuestionsFormArray.value.map((q: any) => {
+      const answerType = q.answerType || 'yes';
+      const answer = answerType === 'yes' ? 'Yes' : answerType === 'no' ? 'No' : (q.answer ?? '').trim();
+      return {
+        questionID: q.questionID,
+        question: q.question.trim(),
+        answer: answer || null,
+        isDefault: q.isDefault,
+        timePerQuestion: q.timePerQuestion != null && q.timePerQuestion >= 0 ? Number(q.timePerQuestion) : null
+      };
+    });
 
     if (this.currentTelephonicRoundIndex >= 0 && this.currentTelephonicRoundIndex < this.jobInterviewRounds.length) {
       const round = this.jobInterviewRounds[this.currentTelephonicRoundIndex];
       round.telephonicInterviewQuestions = questions;
       round.welcomeInterviewMessage = (this.telephonicWelcomeMessage ?? '').trim() || null;
+      round.isAutomatic = this.telephonicAutomaticSchedule;
       this.toastService.add({
         severity: 'success',
         summary: 'Success',

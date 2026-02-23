@@ -104,8 +104,12 @@
                             </div>
                           </div>
                         </div>
-                        <!-- Telephonic round: show questions and answers -->
+                        <!-- Telephonic round: show welcome message (from first question in array) and questions/answers -->
                         <div class="telephonic-questions-view" *ngIf="round.interviewType === 5 && getTelephonicQuestionsWithAnswers(round).length">
+                          <div class="telephonic-welcome-view" *ngIf="getTelephonicWelcomeMessage(round)">
+                            <span class="telephonic-questions-view-label">Welcome message</span>
+                            <p class="telephonic-welcome-text">{{ getTelephonicWelcomeMessage(round) }}</p>
+                          </div>
                           <div class="telephonic-questions-view-label">Questions &amp; Answers</div>
                           <ol class="telephonic-questions-view-list">
                             <li *ngFor="let qa of getTelephonicQuestionsWithAnswers(round)">

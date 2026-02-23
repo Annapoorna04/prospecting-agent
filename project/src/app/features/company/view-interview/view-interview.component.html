@@ -1067,7 +1067,7 @@
     </div>
 
     <div class="telephonic-result-content">
-      <!-- Top row: English Level, Communication Overview, AI Summary -->
+      <!-- Top row: English Level, Pronunciation Result, AI Summary -->
       <div class="telephonic-top-row">
         <!-- English Level Card -->
         <div class="telephonic-card english-level-card">
@@ -1088,33 +1088,29 @@
           </div>
         </div>
 
-        <!-- Communication Overview (radar-style list) -->
-        <div class="telephonic-card communication-overview-card">
-          <div class="telephonic-card-title">Communication Overview</div>
-          <div class="communication-metrics">
+        <!-- Pronunciation Result -->
+        <div class="telephonic-card pronunciation-result-card" *ngIf="telephonicResult.pronunciationResult">
+          <div class="telephonic-card-title">Pronunciation Result</div>
+          <div class="pronunciation-metrics">
             <div class="metric-row">
-              <span class="metric-label">Pronunciation</span>
-              <span class="metric-value">{{ telephonicResult.communicationOverview.pronunciation }}%</span>
+              <span class="metric-label">Accuracy</span>
+              <span class="metric-value">{{ telephonicResult.pronunciationResult.accuracyScore | number:'1.0-0' }}%</span>
             </div>
             <div class="metric-row">
               <span class="metric-label">Fluency</span>
-              <span class="metric-value">{{ telephonicResult.communicationOverview.fluency }}%</span>
+              <span class="metric-value">{{ telephonicResult.pronunciationResult.fluencyScore | number:'1.0-0' }}%</span>
             </div>
             <div class="metric-row">
-              <span class="metric-label">Grammar</span>
-              <span class="metric-value">{{ telephonicResult.communicationOverview.grammar }}%</span>
+              <span class="metric-label">Prosody</span>
+              <span class="metric-value">{{ telephonicResult.pronunciationResult.prosodyScore | number:'1.0-0' }}%</span>
             </div>
             <div class="metric-row">
-              <span class="metric-label">Vocabulary</span>
-              <span class="metric-value">{{ telephonicResult.communicationOverview.vocabulary }}%</span>
+              <span class="metric-label">Completeness</span>
+              <span class="metric-value">{{ telephonicResult.pronunciationResult.completenessScore | number:'1.0-0' }}%</span>
             </div>
             <div class="metric-row">
-              <span class="metric-label">Filler words</span>
-              <span class="metric-value">{{ telephonicResult.communicationOverview.fillerWords }}%</span>
-            </div>
-            <div class="metric-row">
-              <span class="metric-label">Mother tongue influence</span>
-              <span class="metric-value">{{ telephonicResult.communicationOverview.motherTongueInfluence }}%</span>
+              <span class="metric-label">Pronunciation</span>
+              <span class="metric-value">{{ telephonicResult.pronunciationResult.pronunciationScore | number:'1.0-0' }}%</span>
             </div>
           </div>
         </div>

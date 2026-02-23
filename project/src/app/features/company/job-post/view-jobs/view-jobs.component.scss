@@ -745,6 +745,15 @@ input:checked+.slider .off {
   margin-top: 10px;
   padding: 10px 0 0;
   border-top: 1px solid var(--Gray-200, #EAECF0);
+  .telephonic-welcome-view {
+    margin-bottom: 10px;
+    .telephonic-welcome-text {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--Text-Heading, #101828);
+      white-space: pre-wrap;
+    }
+  }
   .telephonic-questions-view-label {
     font-size: 12px;
     font-weight: 600;

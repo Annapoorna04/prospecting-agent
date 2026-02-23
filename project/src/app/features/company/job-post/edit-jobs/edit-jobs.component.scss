@@ -2677,41 +2677,132 @@ input:checked+.slider .off {
   }
 }
 
+.telephonic-questions-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  margin-top: 1rem;
+}
+
 .telephonic-questions-edit-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
   .telephonic-question-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    .telephonic-question-num {
+    .telephonic-question-block {
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fff;
+    }
+
+    .telephonic-question-num-label {
       font-weight: 600;
-      color: #495057;
-      min-width: 24px;
-      padding-top: 0.5rem;
+      margin-bottom: 0.5rem;
+      display: block;
     }
-    .telephonic-qaa-fields {
-      flex: 1;
+
+    .telephonic-question-input-and-time-row {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+
+      .telephonic-question-input {
+        flex: 1;
+        min-width: 0;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+      }
+
+      .telephonic-time-and-delete {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+
+        .telephonic-time-label {
+          margin-bottom: 0;
+          font-size: 0.875rem;
+          white-space: nowrap;
+        }
+        .telephonic-time-input {
+          width: 70px;
+          max-width: 100px;
+          padding: 0.35rem 0.5rem;
+        }
+        .telephonic-question-remove {
+          padding: 0.25rem 0.5rem;
+          border: none;
+          background: transparent;
+          color: #dc3545;
+          cursor: pointer;
+          &:hover:not(:disabled) {
+            opacity: 0.85;
+          }
+          &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            color: #6c757d;
+          }
+        }
+      }
     }
-    .telephonic-question-input,
-    .telephonic-answer-input {
-      width: 100%;
-    }
-    .telephonic-answer-input {
-      font-size: 0.9rem;
-    }
-    .telephonic-time-field {
-      .form-label.small { margin-bottom: 0; font-size: 0.85rem; }
-      .telephonic-time-input { width: 80px; max-width: 100px; }
-    }
-    .telephonic-question-remove {
-      flex-shrink: 0;
-      padding: 0.25rem 0.5rem;
+
+    .telephonic-answer-options-row {
+      .telephonic-answer-label {
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+      .telephonic-answer-radios {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+      }
+      .telephonic-answer-radio-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        input[type="radio"] {
+          margin: 0;
+        }
+        &.telephonic-custom-answer-radio {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          .telephonic-custom-answer-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+          }
+          .telephonic-custom-answer-label {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            font-weight: normal;
+          }
+          .telephonic-custom-answer-input {
+            width: 180px;
+            padding: 0.35rem 0.5rem;
+            font-size: 0.9rem;
+            border-radius: 6px;
+          }
+        }
+      }
     }
   }
+}
+
+.telephonic-add-more-btn {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid #28a745;
+  color: #28a745;
+  background: #fff;
 }
