@@ -21,6 +21,7 @@ export const environment = {
     scope: 'r_basicprofile openid profile email'
   },
   showOldHiperBrainsToggle: false,
+  showLanguageDropdown: false,
   oldHiperBrainsUrl: 'https://qa.hiperbrains.com',
   featureFlags: {
     twowaysyncupcalendar: true

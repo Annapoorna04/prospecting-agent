@@ -21,6 +21,7 @@ export const environment = {
   },
   videocallingBaseUrl: 'https://videocallingqa.hiperbrains.com',
   showOldHiperBrainsToggle: false,
+  showLanguageDropdown: true,
   oldHiperBrainsUrl: 'https://qa.hiperbrains.com',
   featureFlags: {
     twowaysyncupcalendar: true

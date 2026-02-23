@@ -17,16 +17,6 @@
 </head>
 
 <body class="mat-typography">
-  <div id="google_translate_widget" class="google-translate">
-    <div id="google_translate_custom" class="google-translate-custom notranslate" translate="no" lang="en"></div>
-    <div id="google_translate_element"></div>
-  </div>
-  <div id="translation-spinner" class="translation-spinner-overlay" style="display: none;">
-    <div class="translation-spinner-content">
-      <div class="translation-spinner"></div>
-      <span class="translation-spinner-text">Loading...</span>
-    </div>
-  </div>
   <app-root></app-root>
   <script src="https://code.jquery.com/jquery-3.3.1.js" integrity="sha256-2Kok7MbOyxpgUVvAk/HJ2jigOSYS2auK4Pfzbm7uH60="
     crossorigin="anonymous"></script>
@@ -34,6 +24,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/3.3.4/jquery.inputmask.bundle.min.js"></script>
   <script>
     function googleTranslateElementInit() {
+      var el = document.getElementById('google_translate_element');
+      if (!el || !window.google || !window.google.translate) return;
       new google.translate.TranslateElement(
         {
           pageLanguage: 'en',
@@ -44,7 +36,7 @@
       );
     }
   </script>
-  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <!-- Google Translate script is loaded from AppComponent when showLanguageDropdown is true -->
   <script>
     (function () {
       var dragTarget = null;
