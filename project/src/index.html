@@ -18,6 +18,12 @@
 
 <body class="mat-typography">
   <app-root></app-root>
+  <div id="translation-spinner" class="translation-spinner-overlay" style="display: none;">
+    <div class="translation-spinner-content">
+      <div class="translation-spinner"></div>
+      <span class="translation-spinner-text">Loading...</span>
+    </div>
+  </div>
   <script src="https://code.jquery.com/jquery-3.3.1.js" integrity="sha256-2Kok7MbOyxpgUVvAk/HJ2jigOSYS2auK4Pfzbm7uH60="
     crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
@@ -415,16 +421,25 @@
           }
           return null;
         },
+        getCookieDomain: function () {
+          var hostname = (location.hostname || '').replace(/^www\./, '');
+          if (!hostname || hostname === 'localhost' || hostname === '127.0.0.1') return '';
+          var parts = hostname.split('.');
+          if (parts.length >= 2) {
+            var root = parts.slice(-2).join('.');
+            return '; domain=.' + root;
+          }
+          return '; domain=.' + hostname;
+        },
         switchLanguageAndReload: function (newLanguage) {
           var pageLang = 'en';
-          var domain = (location.hostname || '').replace(/^www\./, '');
-          if (newLanguage === 'en') {
-            document.cookie = 'googtrans=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-            document.cookie = 'googtrans=; path=/; domain=' + domain + '; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-          } else {
-            document.cookie = 'googtrans=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-            document.cookie = 'googtrans=; path=/; domain=' + domain + '; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-            document.cookie = 'googtrans=/' + pageLang + '/' + newLanguage + '; path=/; max-age=86400';
+          var domainSuffix = this.getCookieDomain();
+          var clearBase = 'googtrans=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          document.cookie = clearBase;
+          if (domainSuffix) document.cookie = clearBase + domainSuffix;
+          if (newLanguage !== 'en') {
+            var setCookie = 'googtrans=/' + pageLang + '/' + newLanguage + '; path=/; max-age=86400' + domainSuffix;
+            document.cookie = setCookie;
           }
           window.location.reload();
         },
