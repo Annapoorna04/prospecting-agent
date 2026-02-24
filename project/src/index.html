@@ -56,7 +56,7 @@
       }
       function onPointerDown(e) {
         var target = document.getElementById('google_translate_widget');
-        if (!target) return;
+        if (!target || !target.contains(e.target)) return;
         dragTarget = target;
         isDragging = false;
         var rect = dragTarget.getBoundingClientRect();
@@ -94,13 +94,9 @@
         dragTarget = null;
         isDragging = false;
       }
-      window.addEventListener('load', function () {
-        var target = document.getElementById('google_translate_widget');
-        if (!target) return;
-        target.addEventListener('pointerdown', onPointerDown);
-        window.addEventListener('pointermove', onPointerMove);
-        window.addEventListener('pointerup', onPointerUp);
-      });
+      document.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
     })();
   </script>
   <script>
