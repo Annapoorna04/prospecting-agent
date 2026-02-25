@@ -90,7 +90,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
           }
         },
         error: (err: any) => {
-          console.warn('Failed to fetch user timezone, using browser timezone');
+          console.warn('Failed to fetch user timezone from getusercompany; dates will use UTC');
         }
       });
     }
@@ -330,27 +330,28 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     utcStart.setUTCHours(start.hour, start.minute, 0, 0);
     utcEnd.setUTCHours(end.hour, end.minute, 0, 0);
 
-    // Convert UTC to user's timezone using UTC offset
+    // Convert using only utcOffset (positive/negative); never browser/local timezone
     const localStart = this.convertUtcDateToUserTimezone(utcStart);
     const localEnd = this.convertUtcDateToUserTimezone(utcEnd);
-    const dateFormatter = new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      timeZone: 'UTC'
-    });
-    const timeFormatter = new Intl.DateTimeFormat('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: 'UTC'
-    });
-
-    const localDateStr = dateFormatter.format(localStart);
-    const localStartTimeStr = timeFormatter.format(localStart);
-    const localEndTimeStr = timeFormatter.format(localEnd);
-
+    const localDateStr = this.formatDateFromOffsetOnly(localStart);
+    const localStartTimeStr = this.formatTimeFromOffsetOnly(localStart);
+    const localEndTimeStr = this.formatTimeFromOffsetOnly(localEnd);
     return { localDateStr, localStartTimeStr, localEndTimeStr };
+  }
+
+  
+  private formatDateFromOffsetOnly(d: Date): string {
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const year = d.getUTCFullYear();
+    const month = months[d.getUTCMonth()];
+    const day = d.getUTCDate();
+    return `${month} ${day}, ${year}`;
+  }
+
+  private formatTimeFromOffsetOnly(d: Date): string {
+    const h = d.getUTCHours();
+    const m = d.getUTCMinutes();
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
 
   redirectToInterviewer(interviewer: any) {
@@ -729,6 +730,23 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
 
     return `Time left: ${hours} hour${hours !== 1 ? 's' : ''}`;
   }
+  private parseUtcOffsetMinutes(): number {
+    const offsetStr = this.userTimezone?.utcOffset?.trim();
+    if (!offsetStr) {
+      return 0;
+    }
+    const match = offsetStr.match(/^([+-])(\d{1,2}):(\d{2})$/);
+    if (!match) {
+      return 0;
+    }
+    const sign = match[1] === '+' ? 1 : -1;
+    const hours = parseInt(match[2], 10);
+    const minutes = parseInt(match[3], 10);
+    if (hours > 14 || minutes >= 60) {
+      return 0;
+    }
+    return sign * (hours * 60 + minutes);
+  }
 
   private getDateInIST(dateInput: string | Date | null | undefined): Date | null {
     if (!dateInput) {
@@ -746,45 +764,23 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     if (!utcDate || isNaN(utcDate.getTime())) {
       return utcDate;
     }
-
-    if (this.userTimezone.utcOffset) {
-      const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
-      if (match) {
-        const sign = match[1] === '+' ? 1 : -1;
-        const hours = parseInt(match[2], 10);
-        const minutes = parseInt(match[3], 10);
-        const offsetMinutes = sign * (hours * 60 + minutes);
-        return new Date(utcDate.getTime() + offsetMinutes * 60 * 1000);
-      }
-    }
-    return new Date(utcDate);
+    const offsetMinutes = this.parseUtcOffsetMinutes();
+    return new Date(utcDate.getTime() + offsetMinutes * 60 * 1000);
   }
+
   private getCurrentTimeInUserTimezone(): Date {
+    const offsetMinutes = this.parseUtcOffsetMinutes();
     const now = new Date();
-    
-    if (this.userTimezone.utcOffset) {
-      const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
-      if (match) {
-        const sign = match[1] === '+' ? 1 : -1;
-        const hours = parseInt(match[2], 10);
-        const minutes = parseInt(match[3], 10);
-        const offsetMinutes = sign * (hours * 60 + minutes);
-        
-        const utcNow = Date.UTC(
-          now.getUTCFullYear(),
-          now.getUTCMonth(),
-          now.getUTCDate(),
-          now.getUTCHours(),
-          now.getUTCMinutes(),
-          now.getUTCSeconds(),
-          now.getUTCMilliseconds()
-        );
-        
-        return new Date(utcNow + offsetMinutes * 60 * 1000);
-      }
-    }
-    
-    return new Date();
+    const utcNow = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate(),
+      now.getUTCHours(),
+      now.getUTCMinutes(),
+      now.getUTCSeconds(),
+      now.getUTCMilliseconds()
+    );
+    return new Date(utcNow + offsetMinutes * 60 * 1000);
   }
 
   private parseInterviewDateTimeForSort(interview: any): Date {
