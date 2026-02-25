@@ -3939,6 +3939,14 @@ export class ViewInterviewComponent implements AfterViewInit {
     }
     return null;
   }
+ 
+  getFormattedSkillExperience(skill: any): string {
+    if (!skill) return '';
+    const totalMonths = typeof skill.yearsOfExperience === 'number' ? skill.yearsOfExperience : parseInt(skill.yearsOfExperience, 10) || 0;
+    const decimalYears = totalMonths / 12;
+    const value = +(decimalYears).toFixed(1);
+    return `${value} yrs`;
+  }
   applyMonthsToYearAndMonths(months: any): string {
     const years = Math.floor(months / 12);
     const remainingMonths = months % 12;
