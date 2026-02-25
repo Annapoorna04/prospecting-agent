@@ -1061,12 +1061,15 @@ export class CandidateProfileComponent implements OnInit {
     return this.keySkillsFormGroup.get('keySkillData') as FormArray;
   }
   createKeySkillFormArray(data?: any) {
+    const rawId = data?.skillID ?? data?.skillId;
+    const skillID = (rawId != null && rawId !== '') ? rawId : '';
+    const skillName = (data?.skillName ?? data?.displaySkillName ?? data?.skill ?? '') || '';
     return new FormGroup({
-      skillID: new FormControl(data?.skillID ? data?.skillID : '', {
+      skillID: new FormControl(skillID, {
         nonNullable: true,
         validators: [ Validators.required ],
       }),
-      skillName: new FormControl(data?.skillName || ''),
+      skillName: new FormControl(skillName),
       userSkillID: new FormControl(data?.userSkillID ? data?.userSkillID : 0),
       userProfileID: new FormControl(
         data?.userProfileID
