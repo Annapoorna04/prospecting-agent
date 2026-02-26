@@ -253,7 +253,7 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
             return;
         }
 
-        // Fallback: send the suggestion text as-is.
+    
         this.sendText(suggestion);
     }
 
