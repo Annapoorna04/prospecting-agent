@@ -6,6 +6,25 @@
   font-family: 'Poppins', sans-serif;
 }
 
+.chatbot-notification {
+  position: absolute;
+  right: 0;
+  bottom: 80px;
+  max-width: 260px;
+  min-width: 200px;
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  white-space: normal;
+}
+
 .chatbot-toggle {
   width: 60px;
   height: 60px;
@@ -144,10 +163,17 @@
     border: 1px solid var(--blue, #22BD52);
     color: var(--blue, #22BD52);
     border-radius: 15px;
-    padding: 5px 10px;
+    padding: 6px 12px;
     font-size: 12px;
+    line-height: 1.4;
     cursor: pointer;
     transition: all 0.2s;
+    text-align: left;
+    white-space: normal;
+    display: inline-flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    max-width: 100%;
 
     &:hover {
       background: var(--blue, #22BD52);

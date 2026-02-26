@@ -1,4 +1,9 @@
 <div class="chatbot-container" [class.open]="isOpen">
+    <!-- Notification above widget -->
+    <div class="chatbot-notification" *ngIf="!isOpen">
+        Hi there, I'm here to help!
+    </div>
+
     <!-- Toggle Button -->
     <button class="chatbot-toggle" (click)="toggle()">
         <i class="pi" [class.pi-comments]="!isOpen" [class.pi-times]="isOpen"></i>

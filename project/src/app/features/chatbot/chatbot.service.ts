@@ -656,18 +656,30 @@ export class ChatbotService {
             }),
             catchError(err => {
                 console.error('AI API Error:', err);
-                let errorMessage = 'Error calling AI. Check console for details.';
 
-                if (err.status === 429) {
-                    errorMessage = 'AI Rate Limit Exceeded. Please check your API quota/billing.';
-                } else if (err.status === 401) {
-                    errorMessage = 'Invalid AI API Key. Please check your configuration.';
+                // If AI-based job creation fails for any reason, fall back to the manual job posting flow.
+                const jobTarget = this.targets.find(t => t.id === 'jobs');
+
+                if (jobTarget) {
+                    return of({
+                        intent: 'navigate',
+                        navigation: { targetId: jobTarget.id, confidence: 1 },
+                        message: {
+                            type: 'plain',
+                            text: 'I couldn’t create it automatically. I’ll open the job posting page so you can finish it manually.',
+                            suggestions: []
+                        }
+                    } as ChatbotResponse);
                 }
 
                 return of({
                     intent: 'answer',
                     navigation: { targetId: null, confidence: 0 },
-                    message: { type: 'plain', text: errorMessage, suggestions: [] }
+                    message: {
+                        type: 'plain',
+                        text: 'I couldn’t create the job automatically. Please create it from the Jobs page.',
+                        suggestions: []
+                    }
                 } as ChatbotResponse);
             })
         );
