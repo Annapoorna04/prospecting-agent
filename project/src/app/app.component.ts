@@ -18,7 +18,7 @@ import { Observable, tap } from 'rxjs';
 import { ChatbotModule } from './features/chatbot/chatbot.module';
 import { environment } from '../environments/environment';
 import { NgIf } from '@angular/common';
-
+ 
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -45,7 +45,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   companyyCode: string = '';
   isSufficientCreditJobModal = false;
   message$: Observable<any> = new Observable();
-
+ 
   constructor(
     private router: Router,
     private toastService: MessageService,
@@ -59,13 +59,13 @@ export class AppComponent implements OnInit, AfterViewInit {
       this.requestNotificationPermission();
     }
   }
-
+ 
   ngAfterViewInit(): void {
     if (isPlatformBrowser(this.platformId) && this.showLanguageDropdown) {
       this.loadGoogleTranslateScript();
     }
   }
-
+ 
   /** Load Google Translate script after our widget container exists so the dropdown initializes. */
   private loadGoogleTranslateScript(): void {
     if ((window as any).__hiperbrainsTranslateScriptLoaded) return;
@@ -75,7 +75,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     script.async = true;
     document.body.appendChild(script);
   }
-
+ 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       const loginData: any = this.userService.getLoginData();
@@ -92,14 +92,14 @@ export class AppComponent implements OnInit, AfterViewInit {
         window.addEventListener('beforeunload', (e) => {
           e.preventDefault();
         });
-
+ 
         this.paymentService
           .retryablePaymentIntent(paymentObject)
           .subscribe((e: any) => {
             window.removeEventListener('beforeunload', function (e) {
               e.preventDefault();
             });
-
+ 
             alert(
               `Successfully saved ${paymentObject.createdBy} transaction detalis in hyperbrain server.`
             );
@@ -108,7 +108,7 @@ export class AppComponent implements OnInit, AfterViewInit {
           });
       }
     }
-
+ 
     this.paymentService.paymentStatus.subscribe((data: any) => {
       if (data) {
         if (isPlatformBrowser(this.platformId)) {
@@ -116,7 +116,7 @@ export class AppComponent implements OnInit, AfterViewInit {
             e.preventDefault();
           });
         }
-
+ 
         let paymentObject: any = localStorage.getItem(
           'payment-transaction-detils'
         );
@@ -127,7 +127,7 @@ export class AppComponent implements OnInit, AfterViewInit {
             window.removeEventListener('beforeunload', function (e) {
               e.preventDefault();
             });
-
+ 
             alert(
               'Successfully saved your transaction detalis in hyperbrain server.'
             );
@@ -136,7 +136,7 @@ export class AppComponent implements OnInit, AfterViewInit {
           });
       }
     });
-
+ 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationEnd) {
         // Immediately redirect if we ended up on 404 during post-login flow
@@ -166,7 +166,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       }
     });
   }
-
+ 
   private async handleRoute(data: any) {
     // Skip route handling if we're in post-login navigation flow to prevent 404
     const postLoginNavigation = sessionStorage.getItem('postLoginNavigation');
@@ -174,13 +174,13 @@ export class AppComponent implements OnInit, AfterViewInit {
       // Allow navigation to proceed without interference
       return;
     }
-    
+   
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
       let loginData: any = {};
       if (logdata) loginData = JSON.parse(logdata);
-
-
+ 
+ 
       let afterLoginRestictedRoutes = [
         '/signup',
         '/jobs',
@@ -200,7 +200,7 @@ export class AppComponent implements OnInit, AfterViewInit {
         '/interviewer',
         '/superAdmin'
       ];
-
+ 
       let candidateRestrictedRoutes = [
         '/home',
         '/jobseeker/jobseeker-registration/1',
@@ -210,7 +210,7 @@ export class AppComponent implements OnInit, AfterViewInit {
         '/interviewer',
         '/superAdmin'
       ];
-
+ 
       if (loginData && Array.isArray(loginData.userType) && loginData.userType.length > 0) {
         switch (true) {
           case loginData.userType[0] === 'CANDIDATE':
@@ -218,15 +218,15 @@ export class AppComponent implements OnInit, AfterViewInit {
               case !loginData.userDetail:
                 this.navigateTo('/jobseeker/jobseeker-registration/1');
                 break;
-
+ 
               case (loginData?.userDetail?.overallExperience > 0 && (!loginData?.employments || loginData?.employments?.length < 1)):
                 this.navigateTo('/jobseeker/jobseeker-registration/2');
                 break;
-
+ 
               //  case !loginData?.skills || loginData?.skills?.length < 1:
               //    this.navigateTo('/jobseeker/jobseeker-registration/3');
               //    break;
-
+ 
               default:
                 if (
                   candidateRestrictedRoutes.some((route) =>
@@ -246,7 +246,7 @@ export class AppComponent implements OnInit, AfterViewInit {
                 break;
             }
             break;
-
+ 
           case loginData.userType[0] === 'SUPER_ADMIN':
             let superAdminRestrictedRoutes = [
               '/home',
@@ -254,7 +254,7 @@ export class AppComponent implements OnInit, AfterViewInit {
               '/company',
               '/interviewer',
             ];
-
+ 
             if (
               superAdminRestrictedRoutes.some((route) =>
                 data.startsWith(route)
@@ -265,7 +265,7 @@ export class AppComponent implements OnInit, AfterViewInit {
               this.navigateTo(data);
             }
             break;
-
+ 
           case loginData.userType[0] === 'EXTERNAL_INTERVIEWER':
             let interviewerRestrictedRoutes = [
               '/home',
@@ -274,21 +274,21 @@ export class AppComponent implements OnInit, AfterViewInit {
               '/interviewer/registration',
               '/superAdmin'
             ];
-
+ 
             switch (true) {
               case !loginData?.userDetail:
                 this.navigateTo('/interviewer/registration/1');
                 break;
-
+ 
               case !loginData?.userEmployments ||
                 loginData?.userEmployments?.length < 1:
                 this.navigateTo('/interviewer/registration/2');
                 break;
-
+ 
               case !loginData.isKYC:
                 this.navigateTo('/interviewer/registration/3');
                 break;
-
+ 
               default:
                 if (
                   interviewerRestrictedRoutes.some((route) =>
@@ -301,12 +301,12 @@ export class AppComponent implements OnInit, AfterViewInit {
                 }
             }
             break;
-
+ 
           case this.userService.hasCompanyProfile() == 0:
             this.navigateTo('/company/profile');
             sessionStorage.setItem('isNewCompany', 'true');
             break;
-
+ 
           case !this.userService.isPaymentDone():
             // Allow payment-checkout routes even when payment is not done (for subscription changes)
             if (data.startsWith('/company/payment-checkout')) {
@@ -317,7 +317,7 @@ export class AppComponent implements OnInit, AfterViewInit {
               return; // Exit early to prevent fallthrough to default case
             }
             break;
-
+ 
           case loginData.userProfileID === 0 &&
             loginData.companyID > 0 &&
             ['COMPANY_USER', 'COMPANY_ADMIN'].includes(loginData.userType[0]):
@@ -326,14 +326,14 @@ export class AppComponent implements OnInit, AfterViewInit {
               this.navigateTo('/company/create-user');
             }
             break;
-
+ 
           default:
             // Special handling for payment-checkout routes
             if (data.startsWith('/company/payment-checkout')) {
               this.navigateTo(data);
               return;
             }
-
+ 
             if (
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))
             ) {
@@ -349,11 +349,11 @@ export class AppComponent implements OnInit, AfterViewInit {
                 this.navigateTo('/company/dashboard');
                 return;
               }
-
+ 
               if (['/jobs/post-job'].includes(data.routes)) {
                 this.navigateTo(data);
               }
-
+ 
               if (data.includes('/company/create-user')) {
                 if (
                   loginData.userProfileID > 0 ||
@@ -390,23 +390,23 @@ export class AppComponent implements OnInit, AfterViewInit {
     const urlTree: UrlTree = this.router.parseUrl(url);
     this.router.navigateByUrl(urlTree);
   }
-
+ 
   checkRoutePrivilage(data?: any) {
     let loginData: any = {};
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
       if (logdata) loginData = JSON.parse(logdata);
     }
-
+ 
     if (loginData.userType[0] !== 'COMPANY_ADMIN') {
       let route = this.COMPANY_MAIN_ROUTES.find((route: any) =>
         data.startsWith(route.route)
       );
-
+ 
       if (!route) {
         return true;
       }
-
+ 
       if (route?.giveAccess) {
         return true
       }
@@ -452,7 +452,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     }
     return true;
   }
-
+ 
   COMPANY_MAIN_ROUTES: any = [
     { route: '/company/view-profile', adminAccessible: true },
     { route: '/company/profile', adminAccessible: true },
@@ -513,16 +513,16 @@ export class AppComponent implements OnInit, AfterViewInit {
     { route: '/company/reschedule-slot-selection' },
     // , featureId: 2
     { route: '/company/jobs' },
-
+ 
   ];
-
+ 
   async requestNotificationPermission() {
     Notification.requestPermission().then(
       (notificationPermissions: NotificationPermission) => {
-
+ 
       }
     );
-
+ 
     navigator.serviceWorker
       .register('/firebase-messaging-sw.js', {
         type: 'module',
@@ -545,3 +545,4 @@ export class AppComponent implements OnInit, AfterViewInit {
     ).pipe(tap((msg) => { }));
   }
 }
+ 

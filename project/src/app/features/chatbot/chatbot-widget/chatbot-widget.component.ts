@@ -17,8 +17,9 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
 
     @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
 
-    constructor(private chatbotService: ChatbotService, private router: Router) { }
     userRole: 'company' | 'candidate' | 'freelancer' = 'company';
+
+    constructor(private chatbotService: ChatbotService, private router: Router) { }
 
     ngOnInit() {
         // Initial persona sync (handles no-refresh persona switching).
@@ -42,9 +43,11 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
 
     private detectRoleFromUrl(url: string): 'company' | 'candidate' | 'freelancer' | null {
         const u = (url || '').toLowerCase();
+        // If we are under any /company route, we always treat the persona as company,
+        // even if the path includes /interviewer as a sub-section.
+        if (u.includes('/company')) return 'company';
         if (u.includes('/jobseeker')) return 'candidate';
         if (u.includes('/interviewer')) return 'freelancer';
-        if (u.includes('/company')) return 'company';
         return null;
     }
 
@@ -95,6 +98,7 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
             this.resetConversation();
         }
     }
+
     private getRoleBasedSuggestions(): string[] {
         switch (this.userRole) {
             case 'candidate':
@@ -117,14 +121,12 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
                 return [
                     'Would you like to create a job post?',
                     'Would you like to view candidates?',
-                    'Would you like to schedule interviews?',
+                    'Would you like to see interview history?',
                     'Would you like to view billing & subscription?',
-                    'Would you like to give feedback?',
                     'Would you like to ask a question?'
                 ];
         }
     }
-
 
     toggle() {
         this.chatbotService.toggle();
@@ -199,6 +201,12 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
             }
         } else {
             // Company defaults
+            // Special case: "How do I track candidate progress?" should be treated as an FAQ, not navigation.
+            if (normalized.includes('track') && normalized.includes('candidate') && normalized.includes('progress')) {
+                this.sendText(suggestion);
+                return;
+            }
+
             if (normalized.includes('feedback')) {
                 this.addBotMessage('Sure — opening candidate feedback.');
                 setTimeout(() => {
@@ -207,10 +215,10 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
                 }, 800);
                 return;
             }
-            if (normalized.includes('schedule') && normalized.includes('interview')) {
-                this.addBotMessage('Sure — opening interviews.');
+            if (normalized.includes('interview') && (normalized.includes('history') || normalized.includes('schedule'))) {
+                this.addBotMessage('Sure — opening interview history.');
                 setTimeout(() => {
-                    this.router.navigateByUrl('/company/interviews');
+                    this.router.navigateByUrl('/company/interviews?tab=history');
                     this.toggle();
                 }, 800);
                 return;
@@ -245,7 +253,7 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
             return;
         }
 
-        // Fallback: send the suggestion text as-is.
+    
         this.sendText(suggestion);
     }
 
