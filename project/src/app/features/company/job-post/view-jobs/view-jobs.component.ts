@@ -1114,6 +1114,23 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
   getTelephonicQuestionsList(round: any): string[] {
     return this.getTelephonicQuestionsWithAnswers(round).map(x => x.question).filter((s: string) => s !== '');
   }
+  /** Returns welcome message from the first item in telephonic questions array (telephonicQuestions / TelephonicQuestions / telephonicInterviewQuestions). */
+  getTelephonicWelcomeMessage(round: any): string | null {
+    if (!round || round.interviewType !== 5) return null;
+    const arr = round.telephonicQuestions ?? round.TelephonicQuestions ?? (Array.isArray(round.telephonicInterviewQuestions) ? round.telephonicInterviewQuestions : null);
+    if (!arr || !Array.isArray(arr) || arr.length === 0) return round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+    const first = arr[0];
+    if (typeof first === 'string' && first.trim()) {
+      try {
+        const parsed = JSON.parse(first);
+        return parsed?.welcomeInterviewMessage ?? parsed?.WelcomeInterviewMessage ?? round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+      } catch {
+        return round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+      }
+    }
+    if (first && typeof first === 'object') return (first as any).welcomeInterviewMessage ?? (first as any).WelcomeInterviewMessage ?? round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+    return round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+  }
   /** Returns list of { question, answer } for telephonic round; supports JSON-object strings and objects with answer. */
   getTelephonicQuestionsWithAnswers(round: any): { question: string; answer: string }[] {
     if (!round || round.interviewType !== 5) return [];

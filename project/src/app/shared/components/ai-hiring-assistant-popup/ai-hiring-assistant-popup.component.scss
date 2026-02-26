@@ -144,6 +144,17 @@
       line-height: 1.2;
     }
 
+    .required {
+      color: #FF0004;
+      margin-left: 2px;
+    }
+
+    .error-message {
+      color: #FF0004;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
     .form-input {
       width: 100%;
       padding: 12px;

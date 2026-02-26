@@ -166,13 +166,20 @@ export class CompanyUsersComponent implements OnDestroy {
         this.searchForm.setValue(JSON.parse(searchForm))
       }
     }
-    this.getCompanyUsers()
+    this.getCompanyUsers();
+    if (this.companyService.profileUpdatePending) {
+      this.companyService.profileUpdatePending = false;
+    }
 
     this.obs = this.searchForm.controls[ 'searchStr' ].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
         this.getCompanyUsers(true) // Reset pagination on search
       });
+
+    this.obs.add(
+      this.companyService.onProfileUpdated().subscribe(() => this.getCompanyUsers())
+    );
 
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
       next: (res: any) => {

@@ -286,8 +286,8 @@
 
             <div class="form-group">
               <label>Employment Type<span class="required">*</span></label>
-              <app-custom-dropdown [options]="employmentType" [selectedOption]="exp.get('employmentType')?.value"
-                (selectionChange)="exp.get('employmentType')?.setValue($event)" placeholder="Select Employment Type">
+              <app-custom-dropdown [options]="employmentType" [formControl]="asFormControl(exp.get('employmentType'))"
+                [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select Employment Type'">
               </app-custom-dropdown>
             </div>
 

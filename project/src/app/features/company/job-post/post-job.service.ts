@@ -495,30 +495,35 @@ export class PostJobService {
         codingTestPassPercentage: j.codingTestPassPercentage ?? null,
         codingTestAttempts: j.codingTestAttempts ?? null,
         telephonicQuestions: isTelephonicInterview && j.telephonicInterviewQuestions && Array.isArray(j.telephonicInterviewQuestions)
-          ? (j.telephonicInterviewQuestions as any[]).map((q: any) => {
-              if (typeof q === 'string') {
-                try {
-                  const parsed = JSON.parse(q);
-                  return JSON.stringify({
-                    questionID: parsed.questionID ?? null,
-                    question: parsed.question ?? '',
-                    answer: parsed.answer ?? '',
-                    isDefault: parsed.isDefault ?? false,
-                    timePerQuestion: parsed.timePerQuestion != null ? Number(parsed.timePerQuestion) : null
-                  });
-                } catch {
-                  return JSON.stringify({ questionID: null, question: q, answer: '', isDefault: false, timePerQuestion: null });
+          ? (() => {
+              const welcomeMsg = j.welcomeInterviewMessage ?? null;
+              return (j.telephonicInterviewQuestions as any[]).map((q: any) => {
+                if (typeof q === 'string') {
+                  try {
+                    const parsed = JSON.parse(q);
+                    return JSON.stringify({
+                      questionID: parsed.questionID ?? null,
+                      question: parsed.question ?? '',
+                      answer: parsed.answer ?? '',
+                      isDefault: parsed.isDefault ?? false,
+                      timePerQuestion: parsed.timePerQuestion != null ? Number(parsed.timePerQuestion) : null,
+                      welcomeInterviewMessage: welcomeMsg
+                    });
+                  } catch {
+                    return JSON.stringify({ questionID: null, question: q, answer: '', isDefault: false, timePerQuestion: null, welcomeInterviewMessage: welcomeMsg });
+                  }
                 }
-              }
-              const obj = {
-                questionID: q?.questionID ?? null,
-                question: (q?.question ?? '').trim(),
-                answer: (q?.answer ?? '').trim(),
-                isDefault: q?.isDefault ?? false,
-                timePerQuestion: q?.timePerQuestion != null ? Number(q.timePerQuestion) : null
-              };
-              return obj.question ? JSON.stringify(obj) : null;
-            }).filter((s: string | null): s is string => s != null && s !== '')
+                const obj = {
+                  questionID: q?.questionID ?? null,
+                  question: (q?.question ?? '').trim(),
+                  answer: (q?.answer ?? '').trim(),
+                  isDefault: q?.isDefault ?? false,
+                  timePerQuestion: q?.timePerQuestion != null ? Number(q.timePerQuestion) : null,
+                  welcomeInterviewMessage: welcomeMsg
+                };
+                return obj.question ? JSON.stringify(obj) : null;
+              }).filter((s: string | null): s is string => s != null && s !== '');
+            })()
           : null,
         welcomeInterviewMessage: isTelephonicInterview ? (j.welcomeInterviewMessage ?? null) : undefined,
         relevantSkillsForRound: j.relevantSkillsForRound || [],

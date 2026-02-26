@@ -1,4 +1,5 @@
-import { Component, ElementRef, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Inject, OnDestroy, PLATFORM_ID, QueryList, ViewChildren } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Location } from '@angular/common';
 import { UserService } from '../../../shared/services/user.service';
@@ -7,22 +8,18 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { PaymentService } from '../../company/services/payment.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
-import { Panel } from 'primeng/panel';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { Calendar } from 'primeng/calendar';
 
 @Component({
   selector: 'hb-finance',
   templateUrl: './finance.component.html',
   styleUrl: './finance.component.scss'
 })
-export class FinanceComponent {
+export class FinanceComponent implements AfterViewInit, OnDestroy {
 
-  @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
-  @ViewChild('stripeConfirmContainer', { read: ElementRef }) stripeConfirmContainer!: ElementRef<HTMLDivElement>;
-
-  get stripeConfirmAppendTo(): HTMLElement | 'body' {
-    return this.stripeConfirmContainer?.nativeElement ?? 'body';
-  }
+  @ViewChildren(Calendar) calendars!: QueryList<Calendar>;
+  private calendarsChangesSubscription?: Subscription;
 
   filterForm: FormGroup = new FormGroup({})
 
@@ -120,8 +117,23 @@ export class FinanceComponent {
   }
 
   ngAfterViewInit(): void {
-    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    this.enableMonthYearGridForCalendars();
+    this.calendarsChangesSubscription = this.calendars.changes.subscribe(() =>
+      this.enableMonthYearGridForCalendars()
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.calendarsChangesSubscription?.unsubscribe();
+  }
+
+  private enableMonthYearGridForCalendars(): void {
+    this.calendars?.forEach((calendar) => {
+      if (calendar && !(calendar as any)._monthYearGridPatched) {
+        (calendar as any).switchViewButtonDisabled = () => !!calendar.disabled;
+        (calendar as any)._monthYearGridPatched = true;
+      }
+    });
   }
 
   changePageSize(){

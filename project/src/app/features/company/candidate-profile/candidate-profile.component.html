@@ -110,7 +110,7 @@
               <span class="detail-label">Skills:</span>
               <div class="skills-grid">
                 <div *ngFor="let skill of userSkills" class="skill-chip">
-                  <span class="skill-name">{{ getSkillName(skill) }}</span>
+                  <span class="skill-name" [title]="getSkillName(skill)">{{ getSkillName(skill) }}</span>
                   <span class="skill-exp">{{ skill.yearsOfExperience != null ?
                     applyMonthsToYearAndMonths(skill.yearsOfExperience)
                     : '' }}</span>
@@ -151,7 +151,8 @@
                       <span class="doc-viewer-page-info">1 / 1</span>
                     </div>
                     <div class="doc-viewer-content">
-                      <ngx-doc-viewer [url]="pdf" viewer="mammoth" style="width:100%;min-height:600px;"></ngx-doc-viewer>
+                      <ngx-doc-viewer [url]="pdf" viewer="mammoth"
+                        style="width:100%;min-height:600px;"></ngx-doc-viewer>
                     </div>
                   </div>
                   <div *ngIf="resumeFileType !== 'pdf' && resumeFileType !== 'doc'" class="non-pdf-viewer">
@@ -202,7 +203,7 @@
               </div>
               <div class="skills-grid">
                 <div *ngFor="let skill of userSkills" class="skill-chip">
-                  <span class="skill-name">{{ getSkillName(skill) }}</span>
+                  <span class="skill-name" [title]="getSkillName(skill)">{{ getSkillName(skill) }}</span>
                   <span class="skill-exp">{{ skill.yearsOfExperience != null ?
                     applyMonthsToYearAndMonths(skill.yearsOfExperience)
                     : '' }}</span>
@@ -277,21 +278,24 @@
                 </div>
                 <div class="sort-section">
                   <span class="sort-label">Sort by:</span>
-                  <p-dropdown [options]="sortOptions" [ngModel]="currentSortOptionValue" optionLabel="label"
-                    placeholder="Descending by date" (onChange)="onSortByChange($event)" styleClass="custom-dropdown">
-                  </p-dropdown>
+                  <app-custom-dropdown [options]="sortOptions" [selectedOption]="currentSortOptionValue"
+                    [optionLabel]="'label'" [optionValue]="'value'" placeholder="Descending by date"
+                    [searchable]="false" [showAsCapsule]="false" (selectionChange)="onSortByChange($event)">
+                  </app-custom-dropdown>
                 </div>
                 <div class="filter-dropdowns">
-                  <p-dropdown [options]="statusOptions" [ngModel]="currentStatusOption" optionLabel="label"
-                    placeholder="Status" (onChange)="onStatusChange($event)" styleClass="custom-dropdown">
-                  </p-dropdown>
-                  <p-dropdown [options]="roundOptions" [ngModel]="currentRoundOption" optionLabel="label"
-                    placeholder="Round" (onChange)="onRoundChange($event)" styleClass="custom-dropdown">
-                  </p-dropdown>
-                  <p-dropdown [options]="interviewTypeOptions" [ngModel]="currentInterviewTypeOption"
-                    optionLabel="label" placeholder="Interview type" (onChange)="onInterviewTypeChange($event)"
-                    styleClass="custom-dropdown">
-                  </p-dropdown>
+                  <app-custom-dropdown [options]="statusOptions" [selectedOption]="currentStatusOption"
+                    [optionLabel]="'label'" [optionValue]="'value'" placeholder="Status" [searchable]="false"
+                    [showAsCapsule]="false" (selectionChange)="onStatusChange($event)">
+                  </app-custom-dropdown>
+                  <app-custom-dropdown [options]="roundOptions" [selectedOption]="currentRoundOption"
+                    [optionLabel]="'label'" [optionValue]="'value'" placeholder="Round" [searchable]="false"
+                    [showAsCapsule]="false" (selectionChange)="onRoundChange($event)">
+                  </app-custom-dropdown>
+                  <app-custom-dropdown [options]="interviewTypeOptions" [selectedOption]="currentInterviewTypeOption"
+                    [optionLabel]="'label'" [optionValue]="'value'" placeholder="Interview type" [searchable]="false"
+                    [showAsCapsule]="false" (selectionChange)="onInterviewTypeChange($event)">
+                  </app-custom-dropdown>
                 </div>
               </div>
 

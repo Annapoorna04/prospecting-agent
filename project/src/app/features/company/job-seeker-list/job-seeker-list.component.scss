@@ -1204,6 +1204,32 @@
   font-family: Poppins;
   font-size: 14px;
   text-transform: uppercase;
+  padding: 6px;
+  box-sizing: border-box;
+
+  &--arabic {
+    width: 58px;
+    height: 58px;
+    font-size: 13px;
+    padding: 8px;
+    direction: rtl;
+    text-transform: none;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+}
+
+// When page is RTL (Arabic UI), apply Arabic avatar styles so initials are fully inside and centered
+:host-context([dir="rtl"]) .initials-avatar {
+  width: 58px;
+  height: 58px;
+  font-size: 13px;
+  padding: 8px;
+  direction: rtl;
+  text-transform: none;
+  line-height: 1.2;
+  letter-spacing: 0;
+  box-sizing: border-box;
 }
 
 

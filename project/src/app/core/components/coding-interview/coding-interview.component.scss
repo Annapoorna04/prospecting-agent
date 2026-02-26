@@ -397,12 +397,15 @@
   }
 }
 
-// Interview Screen
+// Interview Screen - fixed height so Build/Submit stay visible when Build Results expand
 .interview-container {
   width: 100%;
+  height: 100vh;
   min-height: 100vh;
+  max-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: #1e1e1e;
   color: #d4d4d4;
 }
@@ -542,8 +545,9 @@
 
 .interview-content {
   flex: 1;
+  min-height: 0;
   display: flex;
-  overflow: auto;
+  overflow: hidden;
 }
 
 // Left Panel
@@ -551,6 +555,7 @@
   width: 35%;
   min-width: 300px;
   max-width: 500px;
+  min-height: 0;
   background: #252526;
   border-right: 1px solid #3e3e42;
   display: flex;
@@ -561,7 +566,8 @@
   .panel-content {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding: 20px;
 
@@ -1310,7 +1316,8 @@
     justify-content: space-between;
     align-items: center;
     gap: 20px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
 
     .footer-info {
       display: flex;
@@ -1319,9 +1326,16 @@
       color: #9d9d9d;
       font-size: 14px;
       flex: 1;
+      min-width: 0;
 
       i {
         color: #4fc3f7;
+      }
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     }
 
@@ -1329,7 +1343,8 @@
       display: flex;
       gap: 12px;
       align-items: center;
-      margin-top: 8px;
+      flex-shrink: 0;
+      margin-top: 0;
 
       .btn-build {
         padding: 10px 20px;

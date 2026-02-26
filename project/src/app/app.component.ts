@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet, UrlTree } from '@angular/router';
+import { Component, Inject, OnInit, PLATFORM_ID, AfterViewInit } from '@angular/core';
+import { NavigationEnd, NavigationStart, Router, RouterOutlet, UrlTree } from '@angular/router';
 import { CoreModule } from './core/core.module';
 import { CommonService } from './shared/services/common.service';
 import { CompanyService } from './features/company/services/company.service';
@@ -16,10 +16,13 @@ import { InterviewerService } from './features/interviewer/interviewer.service';
 import { Messaging, getToken, onMessage } from '@angular/fire/messaging';
 import { Observable, tap } from 'rxjs';
 import { ChatbotModule } from './features/chatbot/chatbot.module';
+import { environment } from '../environments/environment';
+import { NgIf } from '@angular/common';
+
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CoreModule, ChatbotModule],
+  imports: [RouterOutlet, NgIf, CoreModule, ChatbotModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   providers: [
@@ -34,8 +37,9 @@ import { ChatbotModule } from './features/chatbot/chatbot.module';
   ],
   host: { ngSkipHydration: 'true' },
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, AfterViewInit {
   title = 'hiperbrains-ui';
+  readonly showLanguageDropdown = environment.showLanguageDropdown;
   loginData: any = '';
   companyyID: any;
   companyyCode: string = '';
@@ -56,6 +60,21 @@ export class AppComponent implements OnInit {
     }
   }
 
+  ngAfterViewInit(): void {
+    if (isPlatformBrowser(this.platformId) && this.showLanguageDropdown) {
+      this.loadGoogleTranslateScript();
+    }
+  }
+
+  /** Load Google Translate script after our widget container exists so the dropdown initializes. */
+  private loadGoogleTranslateScript(): void {
+    if ((window as any).__hiperbrainsTranslateScriptLoaded) return;
+    (window as any).__hiperbrainsTranslateScriptLoaded = true;
+    const script = document.createElement('script');
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    script.async = true;
+    document.body.appendChild(script);
+  }
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {

@@ -13,7 +13,7 @@
 
 .page-content {
   padding: 0;
-  
+
   .container-fluid {
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -42,7 +42,7 @@
   padding: 34px 24px;
   height: fit-content;
   position: sticky;
-  
+
 }
 
 .credit-icon-container {
@@ -58,8 +58,8 @@
   align-items: center;
   justify-self: center;
 
- 
-  
+
+
   .credit-svg {
     width: 48px;
     height: 48px;
@@ -76,17 +76,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  
+
   i {
     font-size: 12px;
     color: white;
   }
-  
+
   &.sparkle-left {
     top: 10px;
     left: 20px;
   }
-  
+
   &.sparkle-right {
     top: 10px;
     right: 20px;
@@ -101,8 +101,7 @@
   margin: 0;
 }
 
-.credit-content {
-}
+.credit-content {}
 
 .credit-header {
   display: flex;
@@ -117,7 +116,7 @@
   color: #004D73;
   text-align: right;
   margin-bottom: 1px;
-  
+
   .left-text {
     font-size: 14px;
     font-weight: 400;
@@ -126,8 +125,7 @@
   }
 }
 
-.progress-container {
-}
+.progress-container {}
 
 .progress-bar {
   width: 100%;
@@ -147,9 +145,9 @@
 
 .progress-text {
   font-size: 16px;
-    color: #004D73;
-    text-align: end;
-    font-weight: 500;
+  color: #004D73;
+  text-align: end;
+  font-weight: 500;
 }
 
 .plan-info {
@@ -162,17 +160,17 @@
   align-items: center;
   padding: 12px 0;
   border-bottom: 1px solid #f1f3f4;
-  
+
   &:last-child {
     border-bottom: none;
   }
-  
+
   .label {
     font-size: 12px;
     color: #797979;
     font-weight: 400;
   }
-  
+
   .value {
     font-size: 12px;
     color: #444;
@@ -196,7 +194,7 @@
   color: white !important;
   transition: all 0.2s ease !important;
   font-family: 'Poppins';
-  
+
   &:hover {
     background: #218838 !important;
     transform: translateY(-1px);
@@ -214,7 +212,7 @@
   color: white !important;
   transition: all 0.2s ease !important;
   font-family: 'Poppins';
-  
+
   &:hover {
     background: #218838 !important;
     transform: translateY(-1px);
@@ -252,25 +250,25 @@
   box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.08);
   cursor: pointer;
   transition: all 0.2s ease;
-  
+
   &:hover {
     background: #f8f9fa;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.12);
   }
-  
+
   span {
     font-size: 14px;
     color: #495057;
     font-weight: 500;
   }
-  
+
   .action-arrow {
     width: 16px;
     height: 16px;
     opacity: 0.6;
   }
-  
+
   // Specific styling for "How credit points are used?" text
   .credit-points-used-text {
     color: #000;
@@ -278,7 +276,7 @@
     font-size: 12px;
     font-weight: 500;
   }
-  
+
   // Specific styling for "Change Subscription" text
   .change-subscription-text {
     color: #000;
@@ -286,24 +284,24 @@
     font-size: 12px;
     font-weight: 500;
   }
-  
+
   // Disabled state styling
   &.disabled {
     cursor: not-allowed;
     opacity: 0.5;
     background: #f8f9fa;
     border-color: #dee2e6;
-    
+
     &:hover {
       background: #f8f9fa;
       transform: none;
       box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.08);
     }
-    
+
     .change-subscription-text {
       color: #6c757d;
     }
-    
+
     .action-arrow {
       opacity: 0.3;
     }
@@ -312,7 +310,7 @@
 
 // Right Section - Usage History
 .usage-history-section {
-  background: white ;
+  background: white;
   border-radius: 24px;
   padding: 10px 0px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -320,7 +318,7 @@
 
 .tabs-container {
   display: flex;
-  
+
   margin-bottom: 6px;
   border-bottom: 1px solid #e9ecef;
 }
@@ -333,14 +331,15 @@
   cursor: pointer;
   position: relative;
   transition: color 0.2s ease;
-  
+
   &:hover {
     color: #495057;
   }
-  
+
   &.active {
-    color: #101828;;
-    
+    color: #101828;
+    ;
+
     &::after {
       content: '';
       position: absolute;
@@ -377,7 +376,7 @@
 
 .date-picker {
   position: relative !important;
-  
+
   .p-inputtext {
     border: 1px solid #e0e0e0 !important;
     border-radius: 24px !important;
@@ -388,17 +387,17 @@
     color: #333 !important;
     min-height: 36px !important;
     transition: all 0.3s ease !important;
-    
+
     &:focus {
       border-color: #004D73 !important;
       box-shadow: 0 0 0 3px rgba(0, 77, 115, 0.1) !important;
       outline: none !important;
     }
-    
+
     &:hover {
       border-color: #004D73 !important;
     }
-    
+
     &::placeholder {
       color: var(--Text-Paragraph, #444) !important;
       text-align: center !important;
@@ -407,7 +406,7 @@
       font-style: normal !important;
       font-weight: 400 !important;
     }
-    
+
     // Hide placeholder when date range is selected
     &.has-value::placeholder {
       opacity: 0 !important;
@@ -426,7 +425,7 @@
   opacity: 0.6 !important;
   transition: opacity 0.3s ease !important;
   z-index: 10 !important;
-  
+
   // Apply the stroke styling you specified
   filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(187deg) brightness(104%) contrast(97%) !important;
 }
@@ -457,18 +456,18 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  
+
   &:hover {
     background: #218838 !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 3px 12px rgba(40, 167, 69, 0.25) !important;
   }
-  
+
   &:active {
     transform: translateY(0) !important;
     box-shadow: 0 2px 6px rgba(40, 167, 69, 0.15) !important;
   }
-  
+
   &:focus {
     outline: none !important;
     box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2) !important;
@@ -499,12 +498,12 @@
 // Table styling
 :host ::ng-deep .credit-table {
   .p-datatable-wrapper {
-    
+
     overflow: hidden;
     border: 1px solid #e9ecef;
   }
-  
-  .p-datatable-thead > tr > th {
+
+  .p-datatable-thead>tr>th {
     background: #f8f9fa;
     border: none;
     border-bottom: 1px solid #e9ecef;
@@ -515,21 +514,21 @@
     font-weight: 500;
     text-align: left;
   }
-  
-  .p-datatable-tbody > tr {
+
+  .p-datatable-tbody>tr {
     border-bottom: 1px solid #f1f3f4;
     transition: background-color 0.2s ease;
-    
+
     &:hover {
       background-color: #f8f9fa;
     }
-    
+
     &:last-child {
       border-bottom: none;
     }
   }
-  
-  .p-datatable-tbody > tr > td {
+
+  .p-datatable-tbody>tr>td {
     border: none;
     padding: 16px 12px;
     color: var(--Text-Paragraph, #444);
@@ -538,26 +537,26 @@
     font-weight: 400;
     vertical-align: middle;
   }
-  
+
   .points-cell {
     font-weight: 500;
-    
+
     &.credit {
       color: #444;
     }
-    
+
     &.debit {
       color: #444;
     }
   }
-  
+
   // Pagination styling
   .p-paginator {
     background: white;
     border: none;
     border-top: 1px solid #e9ecef;
     padding: 16px;
-    
+
     .p-paginator-pages {
       .p-paginator-page {
         width: 36px;
@@ -568,12 +567,12 @@
         color: #495057;
         font-weight: 500;
         transition: all 0.2s ease;
-        
+
         &:hover {
           background: #e9ecef;
           border-color: #adb5bd;
         }
-        
+
         &.p-highlight {
           background: #28a745;
           border-color: #28a745;
@@ -581,7 +580,7 @@
         }
       }
     }
-    
+
     .p-paginator-prev,
     .p-paginator-next {
       width: 36px;
@@ -590,12 +589,12 @@
       border: 1px solid #dee2e6;
       background: white;
       color: #495057;
-      
+
       &:hover {
         background: #e9ecef;
         border-color: #adb5bd;
       }
-      
+
       &:disabled {
         opacity: 0.5;
         cursor: not-allowed;
@@ -606,6 +605,7 @@
 
 // Global calendar overrides - Force override PrimeNG defaults
 :host ::ng-deep {
+
   // Override PrimeNG's default positioning
   .p-calendar-panel {
     position: absolute !important;
@@ -614,15 +614,16 @@
     z-index: 899 !important;
     margin-top: 4px !important;
   }
-  
+
   // Ensure the calendar container is properly positioned
   .p-calendar {
     position: relative !important;
-    
+
     &.p-calendar-w-btn {
       position: relative !important;
     }
   }
+
   .p-calendar {
     .p-inputtext {
       border: 1px solid #dee2e6 !important;
@@ -630,13 +631,13 @@
       padding: 6px 45px 7px 15px !important;
       font-size: 14px !important;
       background: white !important;
-      
+
       &:focus {
         border-color: #004D73 !important;
         box-shadow: 0 0 0 0.2rem rgba(0, 77, 115, 0.25) !important;
         outline: none !important;
       }
-      
+
       &::placeholder {
         color: var(--Text-Paragraph, #444) !important;
         text-align: center !important;
@@ -646,19 +647,19 @@
         font-weight: 400 !important;
       }
     }
-    
+
     .p-calendar-w-btn {
       display: none !important;
     }
   }
-  
+
   // Force override PrimeNG datepicker table styles
   .p-datepicker table {
     width: 100% !important;
     border-collapse: separate !important;
     border-spacing: 0 !important;
     table-layout: fixed !important;
-    
+
     th {
       padding: 6px 1px !important;
       text-align: center !important;
@@ -671,7 +672,7 @@
       height: 30px !important;
       vertical-align: middle !important;
     }
-    
+
     td {
       padding: 1px !important;
       text-align: center !important;
@@ -680,7 +681,7 @@
       width: 30px !important;
       height: 30px !important;
       vertical-align: middle !important;
-      
+
       .p-datepicker-day {
         width: 28px !important;
         height: 28px !important;
@@ -699,18 +700,18 @@
         line-height: 1 !important;
         padding: 0 !important;
         position: relative !important;
-        
+
         &:hover {
           background: #e9ecef !important;
           color: #495057 !important;
         }
-        
+
         &.p-highlight {
           background: #28a745 !important;
           color: white !important;
           font-weight: 500 !important;
         }
-        
+
         &.p-datepicker-range-start {
           background: #28a745 !important;
           color: white !important;
@@ -718,7 +719,7 @@
           border-top-right-radius: 0 !important;
           border-bottom-right-radius: 0 !important;
         }
-        
+
         &.p-datepicker-range-end {
           background: #28a745 !important;
           color: white !important;
@@ -726,24 +727,24 @@
           border-top-left-radius: 0 !important;
           border-bottom-left-radius: 0 !important;
         }
-        
+
         &.p-datepicker-range {
           background: rgba(40, 167, 69, 0.1) !important;
           color: #28a745 !important;
           font-weight: 500 !important;
           border-radius: 0 !important;
         }
-        
+
         &.p-datepicker-today {
           background: #fff3cd !important;
           color: #856404 !important;
           font-weight: 500 !important;
         }
-        
+
         &.p-disabled {
           color: #adb5bd !important;
           cursor: not-allowed !important;
-          
+
           &:hover {
             background: transparent !important;
           }
@@ -768,7 +769,7 @@
   transform: translateX(-50%) !important;
   z-index: 899 !important;
   margin-top: 4px !important;
-  
+
   // Responsive positioning - if calendar would be cut off at bottom, show above
   &.p-datepicker-flipped {
     top: auto !important;
@@ -776,42 +777,42 @@
     margin-top: 0 !important;
     margin-bottom: 4px !important;
   }
-  
+
   // If calendar would overflow to the right, align it to the right edge
   &.p-datepicker-right-aligned {
     left: auto !important;
     right: 0 !important;
     transform: none !important;
   }
-  
+
   // If calendar would overflow to the left, align it to the left edge
   &.p-datepicker-left-aligned {
     left: 0 !important;
     transform: none !important;
   }
-  
-  // Responsive adjustments for smaller screens
+
   @media (max-width: 768px) {
     width: 95vw !important;
     max-width: 95vw !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
   }
-  
+
   .p-datepicker-header {
     background: #f8f9fa !important;
     border-bottom: 1px solid #e9ecef !important;
     padding: 8px 12px !important;
     border-radius: 12px 12px 0 0 !important;
-    
+
     .p-datepicker-title {
+
       .p-datepicker-year,
       .p-datepicker-month {
         font-weight: 500 !important;
         color: #495057 !important;
       }
     }
-    
+
     .p-datepicker-prev,
     .p-datepicker-next {
       width: 32px !important;
@@ -821,70 +822,70 @@
       background: white !important;
       color: #495057 !important;
       transition: all 0.2s ease !important;
-      
+
       &:hover {
         background: #e9ecef !important;
         border-color: #adb5bd !important;
       }
     }
   }
-  
+
   .p-datepicker-calendar {
     padding: 12px !important;
-    
+
     .p-datepicker-calendar-container {
       display: flex !important;
-      
+
       .p-datepicker-panel {
         flex: 1 !important;
         border: none !important;
         background: white !important;
-        
+
         &:first-child {
           border-right: 1px solid #e9ecef !important;
         }
       }
     }
   }
-  
+
   .calendar-footer-wrapper {
     border-top: 1px solid #e9ecef !important;
     background: #f8f9fa !important;
     border-radius: 0 0 12px 12px !important;
-  
-  .calendar-quick-select {
+
+    .calendar-quick-select {
       display: flex !important;
       flex-direction: column !important;
       gap: 6px !important;
       padding: 12px !important;
-    
-    button {
-          text-align: left !important;
-          padding: 8px 12px !important;
-          border: 1px solid #dee2e6 !important;
-          border-radius: 6px !important;
-          background: white !important;
-          color: #495057 !important;
-          font-size: 12px !important;
-          font-weight: 500 !important;
-          transition: all 0.2s ease !important;
-          cursor: pointer !important;
-          font-family: 'Poppins', sans-serif !important;
-      
-      &:hover {
+
+      button {
+        text-align: left !important;
+        padding: 8px 12px !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 6px !important;
+        background: white !important;
+        color: #495057 !important;
+        font-size: 12px !important;
+        font-weight: 500 !important;
+        transition: all 0.2s ease !important;
+        cursor: pointer !important;
+        font-family: 'Poppins', sans-serif !important;
+
+        &:hover {
           background: #e9ecef !important;
           border-color: #adb5bd !important;
           color: #495057 !important;
           transform: translateY(-1px) !important;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
         }
-        
+
         &:focus {
           outline: none !important;
           border-color: #28a745 !important;
           box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
         }
-        
+
         &:active {
           transform: translateY(0) !important;
           box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1) !important;
@@ -894,26 +895,45 @@
   }
 }
 
+:host-context([dir="rtl"]) ::ng-deep .p-datepicker,
+:host-context(.rtl) ::ng-deep .p-datepicker {
+  left: auto !important;
+  right: 50% !important;
+  transform: translateX(calc(50% + 24px)) !important;
+
+  &.p-datepicker-right-aligned {
+    right: 0 !important;
+    left: auto !important;
+    transform: none !important;
+  }
+
+  &.p-datepicker-left-aligned {
+    left: 0 !important;
+    right: auto !important;
+    transform: none !important;
+  }
+}
+
 // Date range picker specific styling - Additional overrides
 :host ::ng-deep .date-picker {
   position: relative !important;
-  
+
   .p-calendar {
     position: relative !important;
-    
+
     .p-inputtext {
       border: 1px solid #dee2e6 !important;
       border-radius: 24px !important;
       padding: 6px 45px 7px 15px !important;
       font-size: 12px !important;
       background: white !important;
-      
+
       &:focus {
         border-color: #004D73 !important;
         box-shadow: 0 0 0 0.2rem rgba(0, 77, 115, 0.25) !important;
         outline: none !important;
       }
-      
+
       &::placeholder {
         color: var(--Text-Paragraph, #444) !important;
         text-align: center !important;
@@ -923,12 +943,12 @@
         font-weight: 400 !important;
       }
     }
-    
+
     .p-calendar-w-btn {
       display: none !important;
     }
   }
-  
+
   .p-datepicker {
     width: 520px !important;
     max-width: 90vw !important;
@@ -938,15 +958,15 @@
     transform: translateX(-50%) !important;
     z-index: 899 !important;
     margin-top: 4px !important;
-    
+
     .p-datepicker-calendar-container {
       display: flex !important;
-      
+
       .p-datepicker-panel {
         flex: 1 !important;
         border: none !important;
         background: white !important;
-        
+
         &:first-child {
           border-right: 1px solid #e9ecef !important;
         }
@@ -962,11 +982,11 @@
     gap: 24px;
     padding: 16px;
   }
-  
+
   .credit-summary-card {
     padding: 24px 20px;
   }
-  
+
   .usage-history-section {
     padding: 24px;
   }
@@ -977,21 +997,21 @@
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  
+
   .credit-summary-card {
     position: static;
   }
-  
+
   .table-controls {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
   }
-  
+
   .date-range-container {
     width: 100%;
   }
-  
+
   .export-btn {
     width: 100%;
   }
@@ -1001,37 +1021,37 @@
   .credit-points-layout {
     padding: 12px;
   }
-  
+
   .credit-summary-card {
     padding: 20px 16px;
   }
-  
+
   .usage-history-section {
     padding: 20px 16px;
   }
-  
+
   .tabs-container {
     gap: 16px;
   }
-  
+
   .tab {
     font-size: 14px;
   }
-  
+
   .credit-icon {
     width: 60px;
     height: 60px;
-    
+
     .credit-svg {
       width: 36px;
       height: 36px;
     }
   }
-  
+
   .sparkle {
     width: 20px;
     height: 20px;
-    
+
     i {
       font-size: 10px;
     }
@@ -1042,20 +1062,20 @@
   .credit-points-layout {
     padding: 8px;
   }
-  
+
   .credit-summary-card {
     padding: 16px 12px;
   }
-  
+
   .usage-history-section {
     padding: 16px 12px;
   }
-  
+
   .tabs-container {
     flex-direction: column;
     gap: 8px;
   }
-  
+
   .table-controls {
     flex-direction: column;
     gap: 8px;
@@ -1214,19 +1234,19 @@
   overflow: visible;
   margin: 0 auto;
 
-      .dialog-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 20px 0px;
-      border-bottom: 1px solid #e5e7eb;
+  .dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px 0px;
+    border-bottom: 1px solid #e5e7eb;
 
-      h2 {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 600;
-        color: #1f2937;
-      }
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1f2937;
+    }
 
     .close-btn {
       background: none;
@@ -1248,21 +1268,21 @@
   .dialog-content {
     padding: 14px;
 
-          .plan-toggle-row {
-        position: relative;
-        display: inline-flex;
-        border: 2px solid #004D73;
-        border-radius: 2em;
-        overflow: hidden;
-        background: #fff;
-        margin-bottom: 0.5rem;
-        width: 200px;
-        height: 40px;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 0;
-        margin-left: auto;
-        margin-right: auto;
+    .plan-toggle-row {
+      position: relative;
+      display: inline-flex;
+      border: 2px solid #004D73;
+      border-radius: 2em;
+      overflow: hidden;
+      background: #fff;
+      margin-bottom: 0.5rem;
+      width: 200px;
+      height: 40px;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0;
+      margin-left: auto;
+      margin-right: auto;
 
       .plan-toggle-slider {
         position: absolute;
@@ -1307,7 +1327,7 @@
       display: flex;
       flex-direction: row;
       gap: 24px;
-      
+
     }
 
     .section-title {
@@ -1315,7 +1335,7 @@
       font-weight: 500;
       color: #231D4F;
       margin-bottom: 6px;
-      
+
     }
 
     .current-plan-section,
@@ -1332,14 +1352,14 @@
       justify-content: space-between;
       flex-wrap: nowrap;
       align-items: stretch;
-      
+
       &.current-plan-row {
         .plan-card {
           flex: 1;
           max-width: 100%;
         }
       }
-      
+
       &.other-plans-row {
         .plan-card {
           flex: 1;
@@ -1347,78 +1367,78 @@
         }
       }
 
-                      .plan-card {
-          background: #FFFFFF;
+      .plan-card {
+        background: #FFFFFF;
+        border-radius: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: none;
+        padding: 15px;
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        // Most Popular Badge
+        .most-popular-badge {
+          position: absolute;
+          top: -8px;
+          right: 16px;
+          background: #10B981;
+          color: white;
+          padding: 4px 12px;
           border-radius: 24px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-          border: none;
-          padding: 15px;
-          flex: 1;
-          min-width: 0;
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          text-align: left;
-          cursor: pointer;
-          transition: all 0.3s ease;
+          font-size: 10px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          z-index: 10;
+        }
 
-          // Most Popular Badge
-          .most-popular-badge {
-            position: absolute;
-            top: -8px;
-            right: 16px;
-            background: #10B981;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 24px;
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            z-index: 10;
-          }
+        // Active Plan Badge
+        .active-plan-badge {
+          position: absolute;
+          top: 16px;
+          right: 16px;
+          background: #DFF1FA;
+          color: #1273A2;
+          padding: 4px 12px;
+          border-radius: 24px;
+          font-size: 11px;
+          font-family: 'Poppins', sans-serif;
+          font-weight: 400;
+          z-index: 10;
+        }
 
-          // Active Plan Badge
-          .active-plan-badge {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            background: #DFF1FA;
-            color: #1273A2;
-            padding: 4px 12px;
-            border-radius: 24px;
-            font-size: 11px;
-            font-family: 'Poppins', sans-serif;
-            font-weight: 400;
-            z-index: 10;
-          }
+        &:hover {
+          background: #004D73;
+          color: #fff;
+          box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.1);
+          transform: translateY(-4px);
 
-          &:hover {
-            background: #004D73;
+          .plan-title {
             color: #fff;
-            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.1);
-            transform: translateY(-4px);
-
-            .plan-title {
-              color: #fff;
-            }
-
-            .plan-price-row {
-              color: #fff;
-            }
-
-            .plan-features li {
-              color: #fff;
-            }
           }
 
-          &.active {
-            background: #004D73;
+          .plan-price-row {
             color: #fff;
-            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.1);
-            transform: translateY(-4px);
           }
+
+          .plan-features li {
+            color: #fff;
+          }
+        }
+
+        &.active {
+          background: #004D73;
+          color: #fff;
+          box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.1);
+          transform: translateY(-4px);
+        }
 
         &.pro:hover .plan-title,
         &.pro.active .plan-title {
@@ -1759,7 +1779,7 @@
   padding: 24px;
   position: relative;
   transition: all 0.3s ease;
-  
+
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1862,7 +1882,7 @@
   padding: 10px 40px 40px 40px;
   background: #FFF;
   border-radius: 12px;
-  
+
 
   .tips-title {
     color: #222;
@@ -2001,7 +2021,7 @@
 
   .modal-illustration {
     margin-bottom: 24px;
-    
+
     img {
       width: 120px;
       height: 120px;
@@ -2132,11 +2152,11 @@
     justify-content: center;
     opacity: 0;
     transition: opacity 0.3s ease;
-    
+
     &.visible {
       opacity: 1;
     }
-    
+
     span {
       display: inline-block;
     }
@@ -2252,6 +2272,7 @@
     }
   }
 }
+
 .payment-dialog-layout {
   display: flex;
   gap: 20px;
@@ -2347,7 +2368,7 @@
 
 .summary-icon {
   flex-shrink: 0;
-  
+
   img {
     width: 48px;
     height: 48px;

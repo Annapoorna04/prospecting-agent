@@ -23,6 +23,7 @@ export class AiHiringAssistantPopupComponent implements OnInit {
   showLocationField: boolean = false;
   remoteWorkplaceCode: number = 2; // Remote = 2 from workPlace enum
   isLoading: boolean = false;
+  attemptedSubmit: boolean = false;
   constructor(
     private fb: FormBuilder,
     private store: Store<IAppState>,
@@ -72,6 +73,7 @@ export class AiHiringAssistantPopupComponent implements OnInit {
       });
     } else {
       // Use structured form data - call copilot API
+      this.attemptedSubmit = true;
       if (this.isFormValid()) {
         const formData = this.jobForm.value;
         // Map workplace code to API format: Remote=2, Onsite=1, Hybrid=3, Others=4
@@ -132,6 +134,13 @@ export class AiHiringAssistantPopupComponent implements OnInit {
     }
     return false;
   }
+  showLocationRequiredError(): boolean {
+    if (!this.showLocationField) return false;
+    const location = this.jobForm.get('location')?.value;
+    const isEmpty = !location || (typeof location === 'string' && !location.trim());
+    return this.attemptedSubmit && isEmpty;
+  }
+
   isFormValid(): boolean {
     const jobTitle = this.jobForm.get('jobTitle')?.value;
     const yearsOfExperience = this.jobForm.get('yearsOfExperience')?.value;
@@ -162,10 +171,14 @@ export class AiHiringAssistantPopupComponent implements OnInit {
     this.jobForm.get('workMode')?.setValue(workplaceCode);
     // Show location field only if work mode is not Remote
     this.showLocationField = workplaceCode !== this.remoteWorkplaceCode;
-    // Clear location if switching to Remote
-    if (workplaceCode === this.remoteWorkplaceCode) {
-      this.jobForm.get('location')?.setValue('');
+    const locationControl = this.jobForm.get('location');
+    if (this.showLocationField) {
+      locationControl?.setValidators(Validators.required);
+    } else {
+      locationControl?.clearValidators();
+      locationControl?.setValue('');
     }
+    locationControl?.updateValueAndValidity();
     // Load location options when work mode changes (only when needed)
     if (workplaceCode !== this.remoteWorkplaceCode) {
       this.loadLocationOptions();
@@ -198,6 +211,7 @@ export class AiHiringAssistantPopupComponent implements OnInit {
   }
   closePopup(): void {
     this.visible = false;
+    this.attemptedSubmit = false;
     this.visibleChange.emit(false);
   }
 

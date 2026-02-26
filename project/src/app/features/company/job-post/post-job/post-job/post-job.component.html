@@ -461,14 +461,25 @@
                         </div>
                         <div class="round-settings" *ngIf="round.interviewType !== 5">
                           <div class="setting-item" *ngIf="round.interviewType === 1">
-                            <span class="setting-label">Total question:</span>
+                            <span class="setting-label">Required Skills Questions:</span>
                             <input type="number" class="form-control"
-                              [value]="getCardDisplayValue(round, 'totalQuestions', 20)"
-                              [placeholder]="getCardDisplayValue(round, 'totalQuestions', 20).toString()" min="1"
-                              max="100" (input)="onTotalQuestionsInput($event, round)"
-                              (focus)="onTotalQuestionsFocus($event)"
-                              (blur)="validateAndUpdateTotalQuestions(round, $any($event.target).value)"
-                              (keydown.enter)="validateAndUpdateTotalQuestions(round, $any($event.target).value)"
+                              [value]="getCardDisplayValue(round, 'requiredSkillsQuestions', getDefaultRequiredSkillsQuestions(round))"
+                              [placeholder]="getDefaultRequiredSkillsQuestions(round).toString()" min="0"
+                              max="100" (input)="onRequiredSkillsQuestionsInput($event, round)"
+                              (focus)="onQuestionsInputFocus($event)"
+                              (blur)="validateAndUpdateRequiredSkillsQuestions(round, $any($event.target).value)"
+                              (keydown.enter)="validateAndUpdateRequiredSkillsQuestions(round, $any($event.target).value)"
+                              style="width: 100px; display: inline-block; text-align: center;">
+                          </div>
+                          <div class="setting-item" *ngIf="round.interviewType === 1">
+                            <span class="setting-label">Desired Skills Questions:</span>
+                            <input type="number" class="form-control"
+                              [value]="getCardDisplayValue(round, 'desiredSkillsQuestions', getDefaultDesiredSkillsQuestions(round))"
+                              [placeholder]="getDefaultDesiredSkillsQuestions(round).toString()" min="0"
+                              max="100" (input)="onDesiredSkillsQuestionsInput($event, round)"
+                              (focus)="onQuestionsInputFocus($event)"
+                              (blur)="validateAndUpdateDesiredSkillsQuestions(round, $any($event.target).value)"
+                              (keydown.enter)="validateAndUpdateDesiredSkillsQuestions(round, $any($event.target).value)"
                               style="width: 100px; display: inline-block; text-align: center;">
                           </div>
                           <div class="setting-item">
@@ -1475,54 +1486,84 @@
 <p-dialog [(visible)]="showTelephonicQuestionsDialog" [modal]="true" [style]="{width: '50vw'}"
           [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'overflow-x': 'hidden'}"
           [closable]="true" (onHide)="closeTelephonicQuestionsDialog()"
-          header="Telephonic Interview – Advanced Settings" class="telephonic-questions-dialog">
+          [header]="getTelephonicRoundDialogTitle()" class="telephonic-questions-dialog">
   <div class="dialog-content">
-    <div class="telephonic-advanced-fields mb-3">
-      <label class="form-label">Welcome interview message</label>
-      <textarea class="form-control" rows="3" [(ngModel)]="telephonicWelcomeMessage" [ngModelOptions]="{standalone: true}"
-                placeholder="e.g. Welcome to the telephonic round. We will ask you a few questions."></textarea>
+    <div class="telephonic-welcome-and-schedule-row">
+      <div class="telephonic-advanced-fields">
+        <label class="form-label">Welcome Message</label>
+        <textarea class="form-control" rows="3" [(ngModel)]="telephonicWelcomeMessage" [ngModelOptions]="{standalone: true}"
+                  placeholder="Hello, this is a prescreening round for the role of Senior Developer Role."></textarea>
+      </div>
+      <div class="telephonic-automatic-schedule-row">
+        <label class="form-label">Automatic schedule</label>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="telephonicAutomaticSchedule" [ngModelOptions]="{standalone: true}">
+          <div class="slider round"></div>
+        </label>
+      </div>
     </div>
+    <h3 class="questions-section-title">Question and Answers</h3>
     <div class="questions-container">
       <div *ngFor="let questionGroup of telephonicQuestionsFormArray.controls; let i = index"
            [formGroup]="getTelephonicQuestionFormGroup(i)"
            class="question-form-item">
-        <div class="question-input-row">
-          <span class="question-number-badge">{{ i + 1 }}</span>
-          <input type="text"
-                 formControlName="question"
-                 class="form-control question-input"
-                 placeholder="Enter question" />
-          <button type="button"
-                  class="btn btn-sm btn-remove-question"
-                  (click)="removeTelephonicQuestion(i)"
-                  [disabled]="telephonicQuestionsFormArray.length <= 1">
-            <img src="assets/images-v2/delete.svg" alt="Delete" />
-          </button>
-          <span class="default-badge" *ngIf="questionGroup.get('isDefault')?.value">Default</span>
-        </div>
-        <div class="answer-input-row">
-          <input type="text"
-                 formControlName="answer"
-                 class="form-control answer-input"
-                 placeholder="Expected answer (optional)" />
-        </div>
-        <div class="time-per-question-row">
-          <label class="form-label small">Time (sec)</label>
-          <input type="number"
-                 formControlName="timePerQuestion"
-                 class="form-control time-per-question-input"
-                 min="0" step="1" placeholder="e.g. 60" />
+        <div class="question-block">
+          <label class="form-label question-num-label">Question {{ i + 1 }}</label>
+          <div class="question-input-and-time-row">
+            <input type="text"
+                   formControlName="question"
+                   class="form-control question-input"
+                   placeholder="Question text" />
+            <div class="time-and-delete">
+              <label class="form-label time-label">Time Per Question (in seconds)</label>
+              <input type="number"
+                     formControlName="timePerQuestion"
+                     class="form-control time-per-question-input"
+                     min="0" step="1" />
+              <button type="button"
+                      class="btn btn-sm btn-remove-question"
+                      (click)="removeTelephonicQuestion(i)"
+                      [disabled]="telephonicQuestionsFormArray.length <= 1"
+                      title="Remove question">
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
+          </div>
+          <div class="answer-options-row">
+            <label class="form-label answer-label">Answer</label>
+            <div class="answer-radios">
+              <label class="answer-radio-item">
+                <input type="radio" formControlName="answerType" value="yes" />
+                <span>Yes</span>
+              </label>
+              <label class="answer-radio-item">
+                <input type="radio" formControlName="answerType" value="no" />
+                <span>No</span>
+              </label>
+              <label class="answer-radio-item custom-answer-radio">
+                <input type="radio" formControlName="answerType" value="custom" />
+                <span>Custom Answer</span>
+                <span *ngIf="questionGroup.get('answerType')?.value === 'custom'" class="custom-answer-wrap">
+                  <label class="form-label custom-answer-label">Custom Answer</label>
+                  <input type="text"
+                         formControlName="answer"
+                         class="form-control custom-answer-input"
+                         placeholder="Answer Text" />
+                </span>
+              </label>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-    <button type="button" class="btn btn-outline-primary add-question-btn" (click)="addTelephonicQuestion()">
-      + Add Question
+    <button type="button" class="btn btn-outline-success add-more-questions-btn" (click)="addTelephonicQuestion()">
+      +Add More Questions
     </button>
   </div>
   <ng-template pTemplate="footer">
     <div class="dialog-footer-actions">
-      <button type="button" class="btn btn-outline" (click)="closeTelephonicQuestionsDialog()">Cancel</button>
-      <button type="button" class="btn btn-success" (click)="saveTelephonicQuestions()">Save</button>
+      <button type="button" class="btn btn-outline-success" (click)="closeTelephonicQuestionsDialog()">Cancel</button>
+      <button type="button" class="btn btn-success" (click)="saveTelephonicQuestions()">Add Round</button>
     </div>
   </ng-template>
 </p-dialog>

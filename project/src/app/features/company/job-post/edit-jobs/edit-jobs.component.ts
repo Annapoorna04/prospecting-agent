@@ -521,7 +521,24 @@ export class EditJobsComponent implements OnInit {
                     round.internalInterviewerIds = [];
                   }
                   if (round.interviewType === 5) {
-                    round.welcomeInterviewMessage = round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+                    const questionsArray = round.telephonicQuestions ?? round.TelephonicQuestions ?? (round.telephonicInterviewQuestions && Array.isArray(round.telephonicInterviewQuestions) ? round.telephonicInterviewQuestions : null);
+                    if (questionsArray && Array.isArray(questionsArray) && questionsArray.length > 0) {
+                      const first = questionsArray[0];
+                      if (typeof first === 'string' && first.trim()) {
+                        try {
+                          const parsed = JSON.parse(first);
+                          round.welcomeInterviewMessage = parsed?.welcomeInterviewMessage ?? parsed?.WelcomeInterviewMessage ?? round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+                        } catch {
+                          round.welcomeInterviewMessage = round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+                        }
+                      } else if (first && typeof first === 'object') {
+                        round.welcomeInterviewMessage = (first as any).welcomeInterviewMessage ?? (first as any).WelcomeInterviewMessage ?? round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+                      } else {
+                        round.welcomeInterviewMessage = round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+                      }
+                    } else {
+                      round.welcomeInterviewMessage = round.welcomeInterviewMessage ?? round.WelcomeInterviewMessage ?? null;
+                    }
                   }
                 });
               }
@@ -587,12 +604,19 @@ export class EditJobsComponent implements OnInit {
                   const questionsList = jobInterviewRounds.telephonicQuestions ?? jobInterviewRounds.TelephonicQuestions;
                   if (questionsList && Array.isArray(questionsList) && !jobInterviewRounds.telephonicInterviewQuestions) {
                     jobInterviewRounds.telephonicInterviewQuestions = questionsList.map((q: string) => {
-                      if (typeof q !== 'string' || !q.trim()) return { questionID: null, question: '', answer: '', isDefault: false };
+                      if (typeof q !== 'string' || !q.trim()) return { questionID: null, question: '', answer: '', isDefault: false, timePerQuestion: null };
                       try {
                         const parsed = JSON.parse(q);
-                        return { questionID: parsed.questionID ?? null, question: (parsed.question ?? '').trim(), answer: (parsed.answer ?? '').trim(), isDefault: parsed.isDefault ?? false };
+                        const tp = parsed?.timePerQuestion ?? parsed?.TimePerQuestion;
+                        return {
+                          questionID: parsed.questionID ?? null,
+                          question: (parsed.question ?? '').trim(),
+                          answer: (parsed.answer ?? '').trim(),
+                          isDefault: parsed.isDefault ?? false,
+                          timePerQuestion: tp != null ? Number(tp) : null
+                        };
                       } catch {
-                        return { questionID: null, question: q.trim(), answer: '', isDefault: false };
+                        return { questionID: null, question: q.trim(), answer: '', isDefault: false, timePerQuestion: null };
                       }
                     });
                   }
@@ -3264,6 +3288,7 @@ export class EditJobsComponent implements OnInit {
         jobPostInterviewRoundSkillDetails: []
       };
       if (val?.interviewType === 5) {
+        const welcomeMsg = val.welcomeInterviewMessage ?? val.WelcomeInterviewMessage ?? null;
         let questions: string[] = [];
         if (val?.telephonicInterviewQuestions && Array.isArray(val.telephonicInterviewQuestions)) {
           questions = (val.telephonicInterviewQuestions as any[]).map((q: any) => {
@@ -3271,13 +3296,13 @@ export class EditJobsComponent implements OnInit {
               try {
                 const parsed = JSON.parse(q);
                 const tp = parsed?.timePerQuestion ?? parsed?.TimePerQuestion;
-                return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null });
+                return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null, welcomeInterviewMessage: welcomeMsg });
               } catch {
-                return JSON.stringify({ questionID: null, question: q, answer: '', isDefault: false, timePerQuestion: null });
+                return JSON.stringify({ questionID: null, question: q, answer: '', isDefault: false, timePerQuestion: null, welcomeInterviewMessage: welcomeMsg });
               }
             }
             const tp = q?.timePerQuestion ?? q?.TimePerQuestion;
-            const obj = { questionID: q?.questionID ?? null, question: (q?.question ?? '').trim(), answer: (q?.answer ?? '').trim(), isDefault: q?.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null };
+            const obj = { questionID: q?.questionID ?? null, question: (q?.question ?? '').trim(), answer: (q?.answer ?? '').trim(), isDefault: q?.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null, welcomeInterviewMessage: welcomeMsg };
             return obj.question ? JSON.stringify(obj) : null;
           }).filter((s: string | null): s is string => s != null && s !== '');
         } else if (val?.TelephonicQuestions && Array.isArray(val.TelephonicQuestions)) {
@@ -3286,9 +3311,9 @@ export class EditJobsComponent implements OnInit {
             try {
               const parsed = JSON.parse(s);
               const tp = parsed?.timePerQuestion ?? parsed?.TimePerQuestion;
-              return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null });
+              return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null, welcomeInterviewMessage: welcomeMsg });
             } catch {
-              return JSON.stringify({ questionID: null, question: s.trim(), answer: '', isDefault: false, timePerQuestion: null });
+              return JSON.stringify({ questionID: null, question: s.trim(), answer: '', isDefault: false, timePerQuestion: null, welcomeInterviewMessage: welcomeMsg });
             }
           }).filter((s: string | null): s is string => s != null);
         } else if (val?.telephonicQuestions && Array.isArray(val.telephonicQuestions)) {
@@ -3297,14 +3322,14 @@ export class EditJobsComponent implements OnInit {
             try {
               const parsed = JSON.parse(s);
               const tp = parsed?.timePerQuestion ?? parsed?.TimePerQuestion;
-              return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null });
+              return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null, welcomeInterviewMessage: welcomeMsg });
             } catch {
-              return JSON.stringify({ questionID: null, question: s.trim(), answer: '', isDefault: false, timePerQuestion: null });
+              return JSON.stringify({ questionID: null, question: s.trim(), answer: '', isDefault: false, timePerQuestion: null, welcomeInterviewMessage: welcomeMsg });
             }
           }).filter((s: string | null): s is string => s != null);
         }
         cleanInterviewDetail.TelephonicQuestions = questions.length ? questions : null;
-        cleanInterviewDetail.welcomeInterviewMessage = val.welcomeInterviewMessage ?? val.WelcomeInterviewMessage ?? null;
+        cleanInterviewDetail.welcomeInterviewMessage = welcomeMsg;
       }
       if (val?.jobPostBotInterviewRoundSkillDetails?.length > 0) {
         val.jobPostBotInterviewRoundSkillDetails?.forEach((bval: any) => {
@@ -4333,7 +4358,7 @@ export class EditJobsComponent implements OnInit {
         if (selectedData.interviewType === 5) {
           this.telephonicQuestionsEdit = this.getTelephonicQuestionsWithAnswersList(this.jobInterviewRounds[index] || selectedData).slice();
           if (this.telephonicQuestionsEdit.length === 0) {
-            this.telephonicQuestionsEdit = [{ question: '', answer: '', timePerQuestion: null }];
+            this.telephonicQuestionsEdit = [{ question: '', answer: 'Yes', timePerQuestion: 20 }];
           }
         } else {
           this.telephonicQuestionsEdit = [];
@@ -4766,8 +4791,25 @@ export class EditJobsComponent implements OnInit {
   trackByTelephonicQuestionIndex(index: number): number {
     return index;
   }
+  getTelephonicAnswerType(index: number): 'Yes' | 'No' | 'custom' {
+    const a = (this.telephonicQuestionsEdit[index]?.answer ?? '').trim();
+    if (a === 'Yes') return 'Yes';
+    if (a === 'No') return 'No';
+    return 'custom';
+  }
+  setTelephonicAnswerType(index: number, value: 'Yes' | 'No' | 'custom'): void {
+    if (!this.telephonicQuestionsEdit[index]) return;
+    if (value === 'Yes' || value === 'No') {
+      this.telephonicQuestionsEdit[index].answer = value;
+    } else {
+      // Keep existing custom text when switching to custom
+      const cur = this.telephonicQuestionsEdit[index].answer;
+      if (cur !== 'Yes' && cur !== 'No') return;
+      this.telephonicQuestionsEdit[index].answer = '';
+    }
+  }
   addTelephonicQuestionEdit(): void {
-    this.telephonicQuestionsEdit = [...this.telephonicQuestionsEdit, { question: '', answer: '', timePerQuestion: null }];
+    this.telephonicQuestionsEdit = [...this.telephonicQuestionsEdit, { question: '', answer: 'Yes', timePerQuestion: 20 }];
   }
   removeTelephonicQuestionEdit(index: number): void {
     if (this.telephonicQuestionsEdit.length <= 1) return;
@@ -5115,6 +5157,7 @@ export class EditJobsComponent implements OnInit {
         jobPostInterviewRoundSkillDetails: []
       };
       if (val?.interviewType === 5) {
+        const welcomeMsg = val.welcomeInterviewMessage ?? val.WelcomeInterviewMessage ?? null;
         let questions: string[] = [];
         if (val?.telephonicInterviewQuestions && Array.isArray(val.telephonicInterviewQuestions)) {
           questions = (val.telephonicInterviewQuestions as any[]).map((q: any) => {
@@ -5122,13 +5165,13 @@ export class EditJobsComponent implements OnInit {
               try {
                 const parsed = JSON.parse(q);
                 const tp = parsed?.timePerQuestion ?? parsed?.TimePerQuestion;
-                return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null });
+                return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null, welcomeInterviewMessage: welcomeMsg });
               } catch {
-                return JSON.stringify({ questionID: null, question: q, answer: '', isDefault: false, timePerQuestion: null });
+                return JSON.stringify({ questionID: null, question: q, answer: '', isDefault: false, timePerQuestion: null, welcomeInterviewMessage: welcomeMsg });
               }
             }
             const tp = q?.timePerQuestion ?? q?.TimePerQuestion;
-            const obj = { questionID: q?.questionID ?? null, question: (q?.question ?? '').trim(), answer: (q?.answer ?? '').trim(), isDefault: q?.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null };
+            const obj = { questionID: q?.questionID ?? null, question: (q?.question ?? '').trim(), answer: (q?.answer ?? '').trim(), isDefault: q?.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null, welcomeInterviewMessage: welcomeMsg };
             return obj.question ? JSON.stringify(obj) : null;
           }).filter((s: string | null): s is string => s != null && s !== '');
         } else if (val?.TelephonicQuestions && Array.isArray(val.TelephonicQuestions)) {
@@ -5137,9 +5180,9 @@ export class EditJobsComponent implements OnInit {
             try {
               const parsed = JSON.parse(s);
               const tp = parsed?.timePerQuestion ?? parsed?.TimePerQuestion;
-              return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null });
+              return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null, welcomeInterviewMessage: welcomeMsg });
             } catch {
-              return JSON.stringify({ questionID: null, question: s.trim(), answer: '', isDefault: false, timePerQuestion: null });
+              return JSON.stringify({ questionID: null, question: s.trim(), answer: '', isDefault: false, timePerQuestion: null, welcomeInterviewMessage: welcomeMsg });
             }
           }).filter((s: string | null): s is string => s != null);
         } else if (val?.telephonicQuestions && Array.isArray(val.telephonicQuestions)) {
@@ -5148,14 +5191,14 @@ export class EditJobsComponent implements OnInit {
             try {
               const parsed = JSON.parse(s);
               const tp = parsed?.timePerQuestion ?? parsed?.TimePerQuestion;
-              return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null });
+              return JSON.stringify({ questionID: parsed.questionID ?? null, question: parsed.question ?? '', answer: parsed.answer ?? '', isDefault: parsed.isDefault ?? false, timePerQuestion: tp != null ? Number(tp) : null, welcomeInterviewMessage: welcomeMsg });
             } catch {
-              return JSON.stringify({ questionID: null, question: s.trim(), answer: '', isDefault: false, timePerQuestion: null });
+              return JSON.stringify({ questionID: null, question: s.trim(), answer: '', isDefault: false, timePerQuestion: null, welcomeInterviewMessage: welcomeMsg });
             }
           }).filter((s: string | null): s is string => s != null);
         }
         cleanInterviewDetail.TelephonicQuestions = questions.length ? questions : null;
-        cleanInterviewDetail.welcomeInterviewMessage = val.welcomeInterviewMessage ?? val.WelcomeInterviewMessage ?? null;
+        cleanInterviewDetail.welcomeInterviewMessage = welcomeMsg;
       }
       if (val?.jobPostBotInterviewRoundSkillDetails?.length > 0) {
         val.jobPostBotInterviewRoundSkillDetails?.forEach((bval: any) => {
@@ -5888,7 +5931,7 @@ export class EditJobsComponent implements OnInit {
       }
     } else if (selectedTypeID === 5) {
       if (!this.isEditing && this.telephonicQuestionsEdit.length === 0) {
-        this.telephonicQuestionsEdit = [{ question: '', answer: '' }];
+        this.telephonicQuestionsEdit = [{ question: '', answer: 'Yes', timePerQuestion: 20 }];
       }
       this.jobPostInterviewFormGroup.patchValue({ interviewingType: this.jobPostInterviewFormGroup.get('interviewingType')?.value || 'HR' });
     }

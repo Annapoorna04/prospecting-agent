@@ -34,6 +34,7 @@ export class CalendarInputComponent {
   @Input() showIcon: boolean = false;
   @Input() selectionMode: any = 'single';
   @Input() appendTo: any = '';
+  @Input() showClear: boolean = true;
 
   @Output() onChange = new EventEmitter<Event>();
 

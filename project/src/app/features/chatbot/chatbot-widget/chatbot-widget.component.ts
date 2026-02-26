@@ -2,6 +2,7 @@ import { Component, OnInit, ElementRef, ViewChild, AfterViewChecked } from '@ang
 import { ChatbotService } from '../chatbot.service';
 import { ChatMessage, ChatbotResponse } from '../chatbot.types';
 import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 
 @Component({
     selector: 'hb-chatbot-widget',
@@ -14,13 +15,17 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
     isLoading = false;
     isLoggedIn = false;
     private lastAuthToken: string | null = null;
+    private lastAuthToken: string | null = null;
 
     @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
 
     constructor(private chatbotService: ChatbotService, private router: Router) { }
     userRole: 'company' | 'candidate' | 'freelancer' = 'company';
+    userRole: 'company' | 'candidate' | 'freelancer' = 'company';
 
     ngOnInit() {
+        // Initial persona sync (handles no-refresh persona switching).
+        this.syncPersonaAndResetIfNeeded(this.router.url, true);
         // Initial persona sync (handles no-refresh persona switching).
         this.syncPersonaAndResetIfNeeded(this.router.url, true);
 
@@ -28,6 +33,12 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
             this.isOpen = isOpen;
         });
 
+        // Keep persona and conversation aligned as the user navigates between personas.
+        this.router.events.subscribe((event) => {
+            if (event instanceof NavigationEnd) {
+                this.syncPersonaAndResetIfNeeded(event.urlAfterRedirects || event.url, false);
+            }
+        });
         // Keep persona and conversation aligned as the user navigates between personas.
         this.router.events.subscribe((event) => {
             if (event instanceof NavigationEnd) {
@@ -134,10 +145,15 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
     private sendText(text: string) {
         const trimmed = text.trim();
         if (!trimmed) return;
+    private sendText(text: string) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
 
+        this.addUserMessage(trimmed);
         this.addUserMessage(trimmed);
         this.isLoading = true;
 
+        this.chatbotService.sendMessage(trimmed).subscribe(response => {
         this.chatbotService.sendMessage(trimmed).subscribe(response => {
             this.isLoading = false;
             this.handleResponse(response);
@@ -257,6 +273,9 @@ export class ChatbotWidgetComponent implements OnInit, AfterViewChecked {
     }
 
     private handleResponse(response: ChatbotResponse) {
+        const suggestions =
+            response?.message?.suggestions?.length ? response.message.suggestions : this.getRoleBasedSuggestions();
+        this.addBotMessage(response.message.text, suggestions);
         const suggestions =
             response?.message?.suggestions?.length ? response.message.suggestions : this.getRoleBasedSuggestions();
         this.addBotMessage(response.message.text, suggestions);

@@ -33,6 +33,13 @@ export class SetPassword {
   passVerified = false
   userType: string = '';
 
+  get pageTypeForLeftSection(): 'company' | 'candidate' | 'interviewer' {
+    const normalized = (this.userType || '').toUpperCase();
+    if (normalized === 'EXTERNAL_INTERVIEWER') return 'interviewer';
+    if (normalized === 'CANDIDATE') return 'candidate';
+    return 'company';
+  }
+
   constructor(
     private commonService: CommonService,
     private toastService: MessageService,

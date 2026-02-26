@@ -388,6 +388,7 @@
   align-self: flex-start;
   box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
   width: -webkit-fill-available;
+  min-width: 0;
 
   .section-heading {
     color: var(--Text-Heading, #101828);
@@ -578,6 +579,8 @@
   }
 
   .skills-section {
+    min-width: 0;
+
     .section-title {
       color: var(--Text-Subtext, #797979);
       font-family: Poppins;
@@ -592,6 +595,9 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
 
       .skill-chip {
         display: flex;
@@ -1017,6 +1023,8 @@
   }
 
   .skills-section {
+    min-width: 0;
+
     .section-title {
       color: var(--Text-Subtext, #797979);
       font-family: Poppins;
@@ -1031,6 +1039,9 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
 
       .skill-chip {
         display: flex;
@@ -4102,8 +4113,8 @@
   }
 }
 
-.communication-overview-card {
-  .communication-metrics {
+.pronunciation-result-card {
+  .pronunciation-metrics {
     display: flex;
     flex-direction: column;
     gap: 8px;

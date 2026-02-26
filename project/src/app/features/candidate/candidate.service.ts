@@ -249,6 +249,11 @@ export class CandidateService {
     clearLocallyAppliedJobs(): void {
         this.locallyAppliedJobIds.clear();
     }
+
+    markJobAsLocallyApplied(jobPostID: number): void {
+        this.locallyAppliedJobIds.add(jobPostID);
+    }
+
     saveJob(jobStatus: JobStatus): Observable<any> {
         const url = `${environment.aggBaseUrl}/Candidate/createcandidatesavedjob`;
         return this.http.post<any>(url, jobStatus).pipe(

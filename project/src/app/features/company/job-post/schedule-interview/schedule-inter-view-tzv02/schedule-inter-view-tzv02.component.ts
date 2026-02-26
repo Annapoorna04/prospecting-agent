@@ -500,7 +500,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       }
     }
 
-    const dateIso = this.selectedDateCustom.toISOString().split('T')[0];
+    const dateIso = this.formatDateForAPI(this.selectedDateCustom);
 
     this.selectedCandidateAvailability = { startTime, endTime };
     this.selectedCandidateInterviewDate = dateIso;
@@ -900,9 +900,12 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     const displayZone = (this.showModal && this.modalType === 'add-time-slot')
       ? this.timezoneService.resolveToIana(this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary || 'UTC')
       : this.getSelectedDisplayTimezone();
-    const localDateISO = `${(this.showModal && this.modalType === 'add-time-slot')
-      ? (this.getCurrentActiveDate().toISOString().split('T')[0])
-      : (this.selectedCandidateInterviewDate || this.getCurrentActiveDate().toISOString().split('T')[0])}T00:00:00`;
+    const activeDateIso = this.formatDateForAPI(this.getCurrentActiveDate());
+    const selectedCandidateDateIso = this.normalizeDateOnly(this.selectedCandidateInterviewDate);
+    const scheduleDateIso = (this.showModal && this.modalType === 'add-time-slot')
+      ? activeDateIso
+      : selectedCandidateDateIso;
+    const localDateISO = `${scheduleDateIso}T00:00:00`;
 
     const startUtcClock = this.timezoneService.convertZoneTimeToUtcClock(localStart, displayZone, localDateISO, 'HH:mm');
     const endUtcClock = this.timezoneService.convertZoneTimeToUtcClock(localEnd, displayZone, localDateISO, 'HH:mm');
@@ -913,7 +916,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     formObject.timeZoneID = 1;
     // Set status based on whether it's a special round or not
     formObject.status = this.isFromSpecialRound ? "SpecialInterviewScheduled" : "InterviewScheduled";
-    const interviewDateStr = (this.selectedCandidateInterviewDate || this.getCurrentActiveDate().toISOString().split('T')[0]);
+    const interviewDateStr = scheduleDateIso;
     formObject.InteviewDate = `${interviewDateStr}T00:00:00.000Z`;
 
 
@@ -2861,7 +2864,33 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     }
   }
   private formatDateForAPI(date: Date): string {
-    return date.toISOString().split('T')[0];
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private normalizeDateOnly(dateValue: Date | string | null | undefined): string {
+    if (dateValue instanceof Date && !isNaN(dateValue.getTime())) {
+      return this.formatDateForAPI(dateValue);
+    }
+
+    if (typeof dateValue === 'string' && dateValue.trim()) {
+      const trimmedDate = dateValue.trim();
+      const datePart = trimmedDate.includes('T') ? trimmedDate.split('T')[0] : trimmedDate;
+
+      const parsed = DateTime.fromISO(datePart);
+      if (parsed.isValid) {
+        return parsed.toFormat('yyyy-LL-dd');
+      }
+
+      const fallbackParsed = new Date(trimmedDate);
+      if (!isNaN(fallbackParsed.getTime())) {
+        return this.formatDateForAPI(fallbackParsed);
+      }
+    }
+
+    return this.formatDateForAPI(this.getCurrentActiveDate());
   }
   getInitials(name: string): string {
     if (!name) return '';
@@ -2940,7 +2969,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     } else {
       this.selectedSlotIndex = index;
       this.selectedSlot = slot;
-      const dateData = { date: this.selectedDateQuick.toISOString().split('T')[0] };
+      const dateData = { date: this.formatDateForAPI(this.selectedDateQuick) };
       this.selectCandidateAvailability(dateData, slot);
     }
     this.updateInterviewerMatchingSlots();
@@ -3142,7 +3171,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       if (this.selectedSlot && interviewer.matchingSlots?.length > 0) {
         const matchingSlot = interviewer.matchingSlots[0];
         this.interviewerSelections[userID] = {
-          date: this.getCurrentActiveDate().toISOString().split('T')[0],
+          date: this.formatDateForAPI(this.getCurrentActiveDate()),
           slot: matchingSlot,
           email: interviewer.userProfiles?.user?.email || '',
           hourlyRate: interviewer.hourlyRate || 0

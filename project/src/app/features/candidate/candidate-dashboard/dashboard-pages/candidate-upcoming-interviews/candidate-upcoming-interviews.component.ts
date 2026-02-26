@@ -84,7 +84,7 @@ export class CandidateUpcomingInterviewsComponent implements OnInit {
 
   private processInterviews(interviews: TJobSeekerInterviewSchedule): void {
     const processInterview = (interview: any) => {
-      const utcDateTime = interview.interviewDateTime || this.buildUtcDateTime(interview.scheduledDate, interview.startTime);
+      const utcDateTime = this.resolveUtcDateTime(interview);
       const localDateTime = this.convertUtcToLocal(utcDateTime);
       const { date: localDate, time: localTime } = this.formatDateTime(localDateTime);
       const minutesDiff = this.getMinutesUntil(localDateTime);
@@ -107,16 +107,51 @@ export class CandidateUpcomingInterviewsComponent implements OnInit {
     ];
   }
 
+  private resolveUtcDateTime(interview: any): string {
+    const dt = interview?.interviewDateTime;
+    const hasValidTime = dt && !this.isMidnightUtc(dt);
+    if (hasValidTime) return dt;
+    return this.buildUtcDateTime(interview?.scheduledDate, interview?.startTime);
+  }
+
+  private isMidnightUtc(isoString: string): boolean {
+    try {
+      const d = new Date(isoString);
+      return d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0;
+    } catch {
+      return true;
+    }
+  }
+
   private buildUtcDateTime(scheduledDate: any, startTime?: string): string {
     if (!scheduledDate || !startTime) return '';
     try {
       const date = new Date(scheduledDate);
-      const [h, m] = startTime.split(':').map(Number);
-      date.setUTCHours(h || 0, m || 0, 0, 0);
+      const { hours, minutes } = this.parseTimeString12Hour(startTime) ?? { hours: 0, minutes: 0 };
+      date.setUTCHours(hours, minutes, 0, 0);
       return date.toISOString();
     } catch {
       return '';
     }
+  }
+
+  private parseTimeString12Hour(timeStr: string): { hours: number; minutes: number } | null {
+    if (!timeStr || typeof timeStr !== 'string') return null;
+    const trimmed = timeStr.trim();
+    const match = trimmed.match(/^(\d{1,2})\s*:\s*(\d{1,2})\s*(AM|PM)$/i);
+    if (match) {
+      let h = parseInt(match[1], 10);
+      const m = parseInt(match[2], 10);
+      const ampm = (match[3] || '').toUpperCase();
+      if (ampm === 'PM' && h < 12) h += 12;
+      if (ampm === 'AM' && h === 12) h = 0;
+      return { hours: h, minutes: m };
+    }
+    const colonSplit = trimmed.split(':').map(Number);
+    if (colonSplit.length >= 2 && !isNaN(colonSplit[0]) && !isNaN(colonSplit[1])) {
+      return { hours: colonSplit[0] % 24, minutes: colonSplit[1] % 60 };
+    }
+    return null;
   }
 
   private convertUtcToLocal(utcDateTime: string | undefined): Date | null {

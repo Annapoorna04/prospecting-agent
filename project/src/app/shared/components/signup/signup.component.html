@@ -24,7 +24,8 @@
                 *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
                 class="text-danger" style="font-size: 12px;">
                 <span *ngIf="signupForm.get('firstName')?.errors?.['required']">Please enter your first name.</span>
-                <span *ngIf="signupForm.get('firstName')?.errors?.['minlength']">First name must be at least 3 characters long.</span>
+                <span *ngIf="signupForm.get('firstName')?.errors?.['minlength']">First name must be at least 3
+                  characters long.</span>
               </div>
             </div>
             <div class="col-md-6">
@@ -39,7 +40,8 @@
                 *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
                 class="text-danger" style="font-size: 12px;">
                 <span *ngIf="signupForm.get('lastName')?.errors?.['required']">Please enter your last name.</span>
-                <span *ngIf="signupForm.get('lastName')?.errors?.['minlength']">Last name must be at least 3 characters long.</span>
+                <span *ngIf="signupForm.get('lastName')?.errors?.['minlength']">Last name must be at least 3 characters
+                  long.</span>
               </div>
             </div>
             <div class="col-md-12">
@@ -155,7 +157,8 @@
                 *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
                 class="text-danger" style="font-size: 12px;">
                 <span *ngIf="signupForm.get('firstName')?.errors?.['required']">Please enter your first name.</span>
-                <span *ngIf="signupForm.get('firstName')?.errors?.['minlength']">First name must be at least 3 characters long.</span>
+                <span *ngIf="signupForm.get('firstName')?.errors?.['minlength']">First name must be at least 3
+                  characters long.</span>
               </div>
             </div>
             <div class="col-md-6">
@@ -170,7 +173,8 @@
                 *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
                 class="text-danger" style="font-size: 12px;">
                 <span *ngIf="signupForm.get('lastName')?.errors?.['required']">Please enter your last name.</span>
-                <span *ngIf="signupForm.get('lastName')?.errors?.['minlength']">Last name must be at least 3 characters long.</span>
+                <span *ngIf="signupForm.get('lastName')?.errors?.['minlength']">Last name must be at least 3 characters
+                  long.</span>
               </div>
             </div>
             <div class="col-md-12">
@@ -193,7 +197,8 @@
                 [defaultCountry]="selectedPhoneCountry" [fromSignUp]="true" [hideVerifyButton]="true" [showFlag]="true"
                 (countryChange)="onPhoneCountrySelected($event)">
               </app-country-picker>
-              <div *ngIf="phoneTouched && !isPhoneValid && countryPickerValid && (signupForm.get('mobile')?.value || signupForm.get('mobile')?.touched)" 
+              <div
+                *ngIf="phoneTouched && !isPhoneValid && countryPickerValid && (signupForm.get('mobile')?.value || signupForm.get('mobile')?.touched)"
                 class="text-danger" style="font-size: 12px;">
                 Please enter a valid phone number.
               </div>

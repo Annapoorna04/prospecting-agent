@@ -160,9 +160,25 @@
   }
 }
 
+// Arabic/RTL: open notification panel from the right side of the viewport
+:host-context([dir="rtl"]) .notification-dropdown,
+:host-context(.rtl) .notification-dropdown {
+  position: fixed;
+  right: auto;
+  left: 60px;
+  top: 70px;
+  margin-right: 0;
+}
+
 @media (max-width: 990px) {
   .notification-dropdown {
     right: -400%;
+  }
+
+  :host-context([dir="rtl"]) .notification-dropdown,
+  :host-context(.rtl) .notification-dropdown {
+    right: auto;
+    left: 60px;
   }
 }
 
@@ -171,6 +187,12 @@
     right: unset;
     left: -500%;
     min-width: 350px;
+  }
+
+  :host-context([dir="rtl"]) .notification-dropdown,
+  :host-context(.rtl) .notification-dropdown {
+    right: auto;
+    left: 60px;
   }
 }
 
@@ -181,6 +203,12 @@
     min-width: 300px;
     max-width: 320px;
     max-height: 70vh;
+  }
+
+  :host-context([dir="rtl"]) .notification-dropdown,
+  :host-context(.rtl) .notification-dropdown {
+    right: auto;
+    left: 60px;
   }
 
   .notification-header {

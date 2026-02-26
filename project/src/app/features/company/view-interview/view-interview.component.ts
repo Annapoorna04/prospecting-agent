@@ -26,13 +26,12 @@ export interface TelephonicResultData {
   cefrLevel: string;
   accent: string;
   pass: boolean;
-  communicationOverview: {
-    pronunciation: number;
-    fluency: number;
-    grammar: number;
-    vocabulary: number;
-    fillerWords: number;
-    motherTongueInfluence: number;
+  pronunciationResult?: {
+    accuracyScore: number;
+    fluencyScore: number;
+    prosodyScore: number;
+    completenessScore: number;
+    pronunciationScore: number;
   };
   fluency: {
     score: number;
@@ -800,9 +799,9 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (!raw || typeof raw !== 'string' || raw.trim() === '') return null;
     try {
       const d = JSON.parse(raw) as any;
-      const co = d?.CommunicationOverview || {};
       const flu = d?.Fluency || {};
       const voc = d?.Vocabulary || {};
+      const pr = d?.PronunciationResult || {};
       const aiSummary = Array.isArray(d?.AiSummary) ? d.AiSummary : [];
       const result: TelephonicResultData = {
         overallScore: d?.OverallScore ?? 0,
@@ -810,14 +809,6 @@ export class ViewInterviewComponent implements AfterViewInit {
         cefrLevel: (d?.CefrLevel ?? '').trim() || 'N/A',
         accent: (d?.Accent ?? '').trim() || 'N/A',
         pass: d?.Pass === true,
-        communicationOverview: {
-          pronunciation: co?.Pronunciation ?? 0,
-          fluency: co?.Fluency ?? 0,
-          grammar: co?.Grammar ?? 0,
-          vocabulary: co?.Vocabulary ?? 0,
-          fillerWords: co?.FillerWords ?? 0,
-          motherTongueInfluence: co?.MotherTongueInfluence ?? 0
-        },
         fluency: {
           score: flu?.Score ?? 0,
           wordsPerMinute: flu?.WordsPerMinute ?? 0,
@@ -831,6 +822,15 @@ export class ViewInterviewComponent implements AfterViewInit {
         },
         aiSummary: aiSummary.map((x: any) => (typeof x === 'string' ? x : String(x ?? ''))).filter((s: string) => s.trim() !== '')
       };
+      if (pr && (pr.AccuracyScore != null || pr.FluencyScore != null || pr.ProsodyScore != null || pr.CompletenessScore != null || pr.PronunciationScore != null)) {
+        result.pronunciationResult = {
+          accuracyScore: pr?.AccuracyScore ?? 0,
+          fluencyScore: pr?.FluencyScore ?? 0,
+          prosodyScore: pr?.ProsodyScore ?? 0,
+          completenessScore: pr?.CompletenessScore ?? 0,
+          pronunciationScore: pr?.PronunciationScore ?? 0
+        };
+      }
       if (d?.MotherTongueInfluence && typeof d.MotherTongueInfluence === 'object') {
         const mti = d.MotherTongueInfluence;
         result.motherTongueInfluence = {
@@ -852,13 +852,12 @@ export class ViewInterviewComponent implements AfterViewInit {
       cefrLevel: 'B2',
       accent: 'Indian',
       pass: true,
-      communicationOverview: {
-        pronunciation: 51,
-        fluency: 75,
-        grammar: 60,
-        vocabulary: 21,
-        fillerWords: 47,
-        motherTongueInfluence: 20
+      pronunciationResult: {
+        accuracyScore: 88,
+        fluencyScore: 93,
+        prosodyScore: 78,
+        completenessScore: 100,
+        pronunciationScore: 89
       },
       fluency: {
         score: 75,
@@ -3939,6 +3938,14 @@ export class ViewInterviewComponent implements AfterViewInit {
       return this.candidateDetails.experience;
     }
     return null;
+  }
+ 
+  getFormattedSkillExperience(skill: any): string {
+    if (!skill) return '';
+    const totalMonths = typeof skill.yearsOfExperience === 'number' ? skill.yearsOfExperience : parseInt(skill.yearsOfExperience, 10) || 0;
+    const decimalYears = totalMonths / 12;
+    const value = +(decimalYears).toFixed(1);
+    return `${value} yrs`;
   }
   applyMonthsToYearAndMonths(months: any): string {
     const years = Math.floor(months / 12);

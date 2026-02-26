@@ -5,9 +5,8 @@
     <div class="panel-content" *ngIf="!isLeftPanelCollapsed">
       <!-- Timezone Display -->
       <div class="timezone-section">
-        <span class="material-symbols-outlined location-icon">location_on</span>
+        <img src="assets/images-v2/location.svg" alt="Location" class="location-icon" />
         <span class="timezone-text">Time zone : {{ getCurrentTimezone() }}</span>
-        <span class="material-symbols-outlined info-icon">info</span>
       </div>
       
       <!-- Collapse Toggle Button (inside the card) -->
@@ -17,7 +16,7 @@
       
       <!-- Add Availability Button -->
       <button class="add-availability-btn" (click)="openAddAvailability()">
-        <span class="material-symbols-outlined">add</span>
+        <img src="assets/images-v2/plusss.svg" alt="Add" class="add-availability-icon" />
         Add Availability
       </button>
       
@@ -26,7 +25,7 @@
       <!-- Existing Availability Section -->
       <div class="existing-availability">
         <div class="availability-header">
-          <span class="material-symbols-outlined clock-icon">schedule</span>
+          <img src="assets/images-v2/clock.svg" alt="Schedule" class="clock-icon" />
           <h4>Existing Availability</h4>
         </div>
         <div class="availability-list">
@@ -42,7 +41,7 @@
           
           <!-- No availability message -->
           <div class="no-availability" *ngIf="existingAvailabilityList.length === 0">
-            <span class="material-symbols-outlined">schedule</span>
+            <img src="assets/images-v2/clock.svg" alt="Schedule" class="clock-icon" />
             <p>No availability set yet</p>
             <small>Click "Add Availability" to get started</small>
           </div>
@@ -58,7 +57,7 @@
       </div>
       
       <button class="collapsed-add-btn" (click)="openAddAvailability()" title="Add Availability">
-        <span class="material-symbols-outlined">add</span>
+        <img src="assets/images-v2/plusss.svg" alt="Add" class="add-availability-icon" />
       </button>
     </div>
   </div>

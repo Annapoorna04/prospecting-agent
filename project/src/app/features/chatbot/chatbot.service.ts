@@ -445,7 +445,7 @@ export class ChatbotService {
         const newState = !this.isOpenSubject.value;
         this.isOpenSubject.next(newState);
         if (typeof sessionStorage !== 'undefined') {
-            sessionStorage.setItem('chatbot_isOpen', String(newState));
+            sessionStorage.setItem('_isOpen', String(newState));
         }
     }
 
@@ -522,11 +522,7 @@ export class ChatbotService {
                 return of({
                     intent: 'answer',
                     navigation: { targetId: null, confidence: 1 },
-                    message: {
-                        type: 'plain',
-                        text: 'AI job-post creation is not configured. Please add your AI API key in Chatbot Settings if you want me to draft job posts automatically.',
-                        suggestions: []
-                    }
+                    message: { type: 'plain', text: 'To use AI job-post creation, please add your AI API key in Chatbot Settings.', suggestions: [] }
                 });
             }
             return this.createJobPostWithAI(text);

@@ -125,27 +125,18 @@
                         *ngIf="userTypeString.toLowerCase() == 'company_admin' || (userTypeString.toLowerCase() == 'company_user' && companyService.getRoleManagementPrivilege(6,'View'))"
                         routerLink="/company/credit-point">
                         <img src="assets/images/credit-balance.svg" alt="credit-balance">
-                        <span class="count">{{this.commonService.creditPoints$.value}}&nbsp;</span>
-                        <!-- <span class="label">Credit Balance</span> -->
+                        <span class="count notranslate" translate="no">{{this.commonService.creditPoints$.value}}&nbsp;</span>
                     </div>
                     <ul class="navbar-nav navbar-nav-right">
                         <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                             <a class="nav-link active" aria-current="page" href="#"></a>
                         </li>
-                        <!-- <li *ngIf="temporaryPass !== 'true'" class="nav-item">
-                        <a class="nav-link" href="#"><i class="pi pi-question-circle"></i></a>
-                    </li> -->
                         <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                             <div class="navdropdown">
                                 <a class="nav-link" (click)="toggleNotofication()">
                                     <div pbadge="" value="2" pTooltip="Notifications" tooltipPosition="bottom"
                                         class="p-element p-overlay-badge">
                                         <img src="assets/images-v2/Notification-logo.svg" alt="Notifications">
-                                        <!-- <span
-                                        class="p-badge p-component p-badge-no-gutter p-badge-danger"
-                                        *ngIf="getUnreadNotificationCount(0) > 0" style="font-size: 11px;">
-                                        {{getUnreadNotificationCount(0)}}
-                                    </span> -->
                                     </div>
                                 </a>
                                 <div class="notification-dropdown" *ngIf="openNotification">
@@ -299,9 +290,6 @@
                                 </div>
                             </div>
                         </li>
-                        <!-- <li *ngIf="temporaryPass !== 'true'" class="nav-item me-2">
-                        <a class="nav-link" routerLink="/coming-soon"><i class="pi pi-envelope"></i></a>
-                    </li> -->
                         <li class="nav-item">
                             <div class="navdropdown-head">
                                 <div class="usernav" (click)="op1.toggle($event);toggleNotoficationOff();">
@@ -322,12 +310,6 @@
                                                 [ngIf]="userTypeString === 'COMPANY_ADMIN' || userTypeString === 'COMPANY_USER'">
                                                 <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i
                                                         class="pi pi-desktop"></i>Dashboard</a>
-                                                <!-- <a *ngIf="companyService.getRoleManagementPrivilege(3,'View' )"
-                                                routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
-                                            <a *ngIf="userTypeString == 'COMPANY_ADMIN' "
-                                                routerLink="/company/view-profile"><i
-                                                    class="pi pi-user-edit"></i>View/Edit
-                                                Company Profile</a> -->
                                                 <a *ngIf="userTypeString == 'COMPANY_USER' || userTypeString == 'COMPANY_ADMIN' "
                                                     (click)="onViewEditUserProfileClick($event)"><i
                                                         class="pi pi-user-edit"></i>View/Edit User Profile</a>
@@ -357,7 +339,6 @@
                                                     class="pi pi-envelope"></i>Contact Us</a>
                                             <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>
                                         </div>
-
                                     </div>
                                 </p-overlayPanel>
                             </div>

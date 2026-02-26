@@ -42,6 +42,10 @@
   color: #22BD52;
 }
 
+.btn-add-new {
+  width: auto;
+}
+
 .yellow {
   color: #eed515;
 }
@@ -180,6 +184,35 @@
 .dialog-content {
   max-height: 65vh;
   overflow-y: auto;
+}
+
+.employment-dialog-row {
+  align-items: flex-start;
+}
+
+.employment-dialog-field {
+  display: flex;
+  flex-direction: column;
+
+  label {
+    flex-shrink: 0;
+  }
+
+  input,
+  ::ng-deep .p-dropdown,
+  ::ng-deep .p-calendar {
+    flex-shrink: 0;
+  }
+}
+
+.employment-field-error {
+  min-height: 1.25rem;
+  flex-shrink: 0;
+
+  .text-danger {
+    display: block;
+    margin-top: 2px;
+  }
 }
 
 .upload input {
@@ -467,6 +500,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.info-item img.info-icon {
+  display: block;
+  object-fit: contain;
 }
 
 .info-text {

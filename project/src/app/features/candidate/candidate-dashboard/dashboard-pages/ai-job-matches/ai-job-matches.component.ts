@@ -13,7 +13,7 @@ import { CurrencyCode } from '../../../../company/job-post/enums/job-masters-enu
 })
 export class AiJobMatchesComponent implements OnInit {
   jobMatches: any[] = [];
-  applyingJobIds: Set<number> = new Set(); 
+  applyingJobIds: Set<number> = new Set();
 
   constructor(
     private candidateService: CandidateService,
@@ -66,7 +66,7 @@ export class AiJobMatchesComponent implements OnInit {
       }
 
       page += 1;
-      if (page > 5) break; 
+      if (page > 5) break;
     }
 
     const top10Jobs = collected
@@ -100,11 +100,11 @@ export class AiJobMatchesComponent implements OnInit {
 
   getCurrencySymbol(currency?: string): string {
     if (!currency) {
-      return '$'; 
+      return '$';
     }
-    
+
     const normalizedCurrency = currency.toString().toUpperCase().trim();
-    
+
     switch (normalizedCurrency) {
       case CurrencyCode.INR:
       case 'INR':
@@ -119,7 +119,7 @@ export class AiJobMatchesComponent implements OnInit {
       case '3':
         return 'AED ';
       default:
-        return '$'; 
+        return '$';
     }
   }
 
@@ -198,7 +198,7 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   getColorFromString(str: string): string {
-    if (!str) return '#6366f1'; 
+    if (!str) return '#6366f1';
 
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -292,7 +292,7 @@ export class AiJobMatchesComponent implements OnInit {
             console.log('Job unsaved successfully');
           },
           error: (error) => {
-            console.error('Error unsaving job:', error);  
+            console.error('Error unsaving job:', error);
           }
         });
       } else {
@@ -330,6 +330,8 @@ export class AiJobMatchesComponent implements OnInit {
       },
       error: (error) => {
         this.applyingJobIds.delete(job.jobPostID);
+        this.candidateService.markJobAsLocallyApplied(job.jobPostID);
+        job.isApplied = true;
         console.error('Error applying to job:', error);
       }
     });
