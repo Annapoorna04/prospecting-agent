@@ -241,6 +241,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   verifiedCountryDetail: any = null;
   rescheduleBotPopup: boolean = false;
   rescheduleCodingTestPopup: boolean = false;
+  showReasonForCancelPopup: boolean = false;
+  reasonForCancel: string = '';
+  isInvalidCancelReason: boolean = true;
+  interviewDataToCancel: any;
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
   locationFilterList: any = []
@@ -2886,6 +2890,108 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     const queryString = queryParams.join('&');
     this.router.navigateByUrl(`company/view-interview/${data.interviewScheduleID}?${queryString}`);
+  }
+  canRescheduleInterview(data: any): boolean {
+    if (!data?.interviewScheduleID) return false;
+    if (data.interviewType === 1 || data.interviewType === 4) return false;
+    const status = (data?.status || '').toString();
+    const statusLower = status.toLowerCase();
+    const rescheduleCount = data?.resheduleCount ?? data?.rescheduleCount ?? 0;
+    if (rescheduleCount >= 2) return false;
+    if (status === 'Rejected' || status === 'Failed' || status === 'InterviewCompleted' || status === 'Rescheduled') return false;
+    if (status === 'DecisionPending' || status === 'Shortlisted') return false;
+    if (statusLower.startsWith('cancel')) return false;
+    if (status === 'FinalReview' || status === 'OnHold') return false;
+    return true;
+  }
+  canCancelInterview(data: any): boolean {
+    if (!data?.interviewScheduleID) return false;
+    if (data.interviewType === 1 || data.interviewType === 4) return false;
+    const status = (data?.status || '').toString();
+    const statusLower = status.toLowerCase();
+    if (status === 'Rejected' || status === 'Failed' || status === 'InterviewCompleted' || status === 'Rescheduled') return false;
+    if (status === 'DecisionPending' || status === 'Shortlisted') return false;
+    if (statusLower.startsWith('cancel')) return false;
+    if (status === 'FeedbackPending' || status === 'FinalReview' || status === 'OnHold') return false;
+    return true;
+  }
+  onCancelInterview(data: any) {
+    if (!this.canCancelInterview(data)) return;
+    this.interviewDataToCancel = data;
+    this.showReasonForCancelPopup = true;
+  }
+  validateReasonForCancelInput() {
+    this.isInvalidCancelReason = !this.reasonForCancel.trim();
+  }
+  closesReasonForCancelPopup() {
+    this.showReasonForCancelPopup = false;
+  }
+  addReasonForCancelAndSubmit() {
+    if (!this.interviewDataToCancel) return;
+    this.loader.showLoading();
+    const jobPostID = this.jobId || this.jobData?.jobPostID;
+    const payload = {
+      interviewScheduleID: this.interviewDataToCancel.interviewScheduleID,
+      userID: this.loginData.userID,
+      candidateUserID: this.interviewDataToCancel.userID,
+      interviewerUserID: this.interviewDataToCancel.interviewerID ?? 0,
+      jobPostID: jobPostID,
+      CancellationReason: this.reasonForCancel
+    } as any;
+    this.cs.cancelinterviewbycandidate(payload).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.loader.hideLoading();
+          this.showReasonForCancelPopup = false;
+          this.reasonForCancel = '';
+          this.isInvalidCancelReason = true;
+          const cancelledStatus = res.data?.status || 'CancelledByCompany';
+          const idx = this.candidateList.findIndex(
+            (c: any) => c.interviewScheduleID === this.interviewDataToCancel.interviewScheduleID
+          );
+          if (idx !== -1) {
+            this.candidateList[idx].status = cancelledStatus;
+            this.candidateList = [ ...this.candidateList ];
+            this.cd.detectChanges();
+          }
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success - Cancel Interview',
+            detail: 'Interview cancelled successfully!'
+          });
+          this.filterForm.patchValue({ pageOffSet: 1 }, { emitEvent: false });
+          setTimeout(() => this.fetchAllCandidate(), 100);
+        }
+      },
+      error: (err: any) => {
+        this.loader.hideLoading();
+        this.showReasonForCancelPopup = false;
+        this.reasonForCancel = '';
+        this.isInvalidCancelReason = true;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Cancel Interview',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    });
+  }
+  rescheduleInterviewSlotSelection(data: any) {
+    if (!this.canRescheduleInterview(data)) return;
+    const jobPostID = this.jobId || this.jobData?.jobPostID;
+    const jobPostCode = this.jobData?.jobPostCode;
+    const scheduleRound = data?.isSpecialRound ? 'special' : 'manual';
+    this.router.navigate([ '/company/jobs/schedule-interview-tzv02' ], {
+      queryParams: {
+        userID: data.userID,
+        jobId: jobPostID,
+        jobPostCode: jobPostCode,
+        interviewScheduleID: data.interviewScheduleID,
+        scheduleRound,
+        currentRound: data.currentRound,
+        totalRounds: data.currentRound ?? data.totalRounds
+      }
+    });
   }
   redirectToScheduler() {
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));

@@ -193,6 +193,23 @@
                   <span class="schedule-bot-interview-text">Schedule Interview</span>
                 </button>
 
+                <button
+                  *ngIf="companySerice.getRoleManagementPrivilege(5,'Cancel') && canCancelInterview(appliedListData) && jobData?.status?.toUpperCase() !== 'CLOSED'"
+                  pTooltip="Cancel Interview" tooltipPosition="top"
+                  (click)="onCancelInterview(appliedListData)"
+                  style="border-radius: 24px; border: 1px solid #FF0004; box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05); display: flex; height: 28px; padding: 10px 5px; justify-content: center; align-items: center; gap: 8px; background: white; cursor: pointer;">
+                  <img src="assets/images-v2/x-closed.svg" alt="Cancel" style="width: 16px; height: 16px;" />
+                </button>
+
+                <button
+                  *ngIf="companySerice.getRoleManagementPrivilege(5,'Reshedule') && canRescheduleInterview(appliedListData) && jobData?.status?.toUpperCase() !== 'CLOSED'"
+                  pTooltip="Reschedule Interview" tooltipPosition="left"
+                  (click)="rescheduleInterviewSlotSelection(appliedListData)"
+                  class="reschedule-icon-btn"
+                  style="border-radius: 24px; border: 1px solid #22BD52; box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05); display: flex; width: 28px; height: 28px; padding: 10px 4px; justify-content: center; align-items: center; gap: 8px; flex-shrink: 0; background: white; cursor: pointer;">
+                  <img src="assets/images-v2/Reschedule.svg" alt="Reschedule" style="width: 16px; height: 16px;" />
+                </button>
+
                 <!-- View Details Button -->
                 <button class="view-details-btn" (click)="redirectTo(appliedListData)">
                   <span class="view-details-text">View details</span>
@@ -479,6 +496,25 @@
       (click)="cd.accept()"></button>
   </ng-template>
 </p-confirmDialog>
+
+<!-- Reason For Cancel Interview (same as Scheduled Interviews tab) -->
+<div class="card flex text-center" style="border: none;">
+  <p-dialog [(visible)]="showReasonForCancelPopup" [modal]="true" header="Reason For Cancel Interview"
+    [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
+    (onHide)="closesReasonForCancelPopup()">
+    <div class="flex flex-col gap-2">
+      <h3 class="reason-popup-heading">Reason For Cancel Interview</h3>
+      <textarea id="message" pInputTextarea [(ngModel)]="reasonForCancel" style="height: 140px"
+        (ngModelChange)="validateReasonForCancelInput()"></textarea>
+      <div class="flex justify-between items-center">
+        <button (click)="closesReasonForCancelPopup()" pButton type="button" label="Cancel"
+          class="cancel-btn-style"></button>
+        <button (click)="addReasonForCancelAndSubmit()" pButton type="button" label="Add Reason"
+          class="cancel-btn-style add-reason-btn" [disabled]="isInvalidCancelReason"></button>
+      </div>
+    </div>
+  </p-dialog>
+</div>
 
 <p-dialog [(visible)]="descModal" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
   [style]="{ width: '30vw', minHeight: '20vh' }" [modal]="true" [draggable]="false" [resizable]="false"
