@@ -325,8 +325,8 @@ export class EditJobsComponent implements OnInit {
   pocIdPayload: number[] | null = [];
   jobBenfitIDMappingWithBenefitId: Record<string, any> = {};
   interviewIndexSetForEditing: number = 0;
-  /** For telephonic round edit: list of { question, answer, timePerQuestion } (from TelephonicQuestions / telephonicInterviewQuestions). */
-  telephonicQuestionsEdit: { question: string; answer: string; timePerQuestion?: number | null }[] = [];
+  /** For telephonic round edit: list of { question, answer, timePerQuestion, showAnswerField } (from TelephonicQuestions / telephonicInterviewQuestions). */
+  telephonicQuestionsEdit: { question: string; answer: string; timePerQuestion?: number | null; showAnswerField?: boolean }[] = [];
   particularDataForCheckingChange: any = {};
   quillValue: any = '';
   quillConfig = {
@@ -4356,9 +4356,10 @@ export class EditJobsComponent implements OnInit {
         this.interviewModelDisplay = true;
         this.interviewIndexSetForEditing = index;
         if (selectedData.interviewType === 5) {
-          this.telephonicQuestionsEdit = this.getTelephonicQuestionsWithAnswersList(this.jobInterviewRounds[index] || selectedData).slice();
+          const list = this.getTelephonicQuestionsWithAnswersList(this.jobInterviewRounds[index] || selectedData).slice();
+          this.telephonicQuestionsEdit = list.map((q) => ({ ...q, showAnswerField: !!(q.answer && q.answer.trim()) }));
           if (this.telephonicQuestionsEdit.length === 0) {
-            this.telephonicQuestionsEdit = [{ question: '', answer: 'Yes', timePerQuestion: 20 }];
+            this.telephonicQuestionsEdit = [{ question: '', answer: '', timePerQuestion: 20, showAnswerField: false }];
           }
         } else {
           this.telephonicQuestionsEdit = [];
@@ -4791,25 +4792,23 @@ export class EditJobsComponent implements OnInit {
   trackByTelephonicQuestionIndex(index: number): number {
     return index;
   }
-  getTelephonicAnswerType(index: number): 'Yes' | 'No' | 'custom' {
-    const a = (this.telephonicQuestionsEdit[index]?.answer ?? '').trim();
-    if (a === 'Yes') return 'Yes';
-    if (a === 'No') return 'No';
-    return 'custom';
+  isTelephonicAnswerFieldVisible(index: number): boolean {
+    return !!this.telephonicQuestionsEdit[index]?.showAnswerField;
   }
-  setTelephonicAnswerType(index: number, value: 'Yes' | 'No' | 'custom'): void {
+  hasTelephonicAnswer(index: number): boolean {
+    const a = (this.telephonicQuestionsEdit[index]?.answer ?? '').trim();
+    return !!a;
+  }
+  showTelephonicAnswerField(index: number): void {
     if (!this.telephonicQuestionsEdit[index]) return;
-    if (value === 'Yes' || value === 'No') {
-      this.telephonicQuestionsEdit[index].answer = value;
-    } else {
-      // Keep existing custom text when switching to custom
-      const cur = this.telephonicQuestionsEdit[index].answer;
-      if (cur !== 'Yes' && cur !== 'No') return;
-      this.telephonicQuestionsEdit[index].answer = '';
-    }
+    this.telephonicQuestionsEdit[index].showAnswerField = true;
+  }
+  clearTelephonicAnswer(index: number): void {
+    if (!this.telephonicQuestionsEdit[index]) return;
+    this.telephonicQuestionsEdit[index].answer = '';
   }
   addTelephonicQuestionEdit(): void {
-    this.telephonicQuestionsEdit = [...this.telephonicQuestionsEdit, { question: '', answer: 'Yes', timePerQuestion: 20 }];
+    this.telephonicQuestionsEdit = [...this.telephonicQuestionsEdit, { question: '', answer: '', timePerQuestion: 20, showAnswerField: false }];
   }
   removeTelephonicQuestionEdit(index: number): void {
     if (this.telephonicQuestionsEdit.length <= 1) return;
@@ -5931,7 +5930,7 @@ export class EditJobsComponent implements OnInit {
       }
     } else if (selectedTypeID === 5) {
       if (!this.isEditing && this.telephonicQuestionsEdit.length === 0) {
-        this.telephonicQuestionsEdit = [{ question: '', answer: 'Yes', timePerQuestion: 20 }];
+        this.telephonicQuestionsEdit = [{ question: '', answer: '', timePerQuestion: 20, showAnswerField: false }];
       }
       this.jobPostInterviewFormGroup.patchValue({ interviewingType: this.jobPostInterviewFormGroup.get('interviewingType')?.value || 'HR' });
     }

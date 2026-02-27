@@ -2698,56 +2698,68 @@ input:checked+.slider .off {
       background: #fff;
     }
 
-    .telephonic-question-num-label {
-      font-weight: 600;
-      margin-bottom: 0.5rem;
-      display: block;
+    .telephonic-question-top-section {
+      margin-bottom: 0.75rem;
     }
 
-    .telephonic-question-input-and-time-row {
+    .telephonic-labels-row {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .telephonic-question-num-label,
+    .telephonic-time-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+
+    .telephonic-time-label {
+      font-weight: 500;
+    }
+
+    .telephonic-inputs-row {
+      display: flex;
+      align-items: center;
       gap: 1rem;
-      margin-bottom: 0.75rem;
+    }
 
-      .telephonic-question-input {
-        flex: 1;
-        min-width: 0;
-        padding: 0.5rem 0.75rem;
-        border-radius: 6px;
+    .telephonic-question-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+    }
+
+    .telephonic-time-and-delete {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .telephonic-time-input {
+      width: 70px;
+      max-width: 100px;
+      padding: 0.35rem 0.5rem;
+    }
+
+    .telephonic-question-remove {
+      padding: 0.25rem 0.5rem;
+      border: none;
+      background: transparent;
+      color: #dc3545;
+      cursor: pointer;
+      &:hover:not(:disabled) {
+        opacity: 0.85;
       }
-
-      .telephonic-time-and-delete {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        flex-shrink: 0;
-
-        .telephonic-time-label {
-          margin-bottom: 0;
-          font-size: 0.875rem;
-          white-space: nowrap;
-        }
-        .telephonic-time-input {
-          width: 70px;
-          max-width: 100px;
-          padding: 0.35rem 0.5rem;
-        }
-        .telephonic-question-remove {
-          padding: 0.25rem 0.5rem;
-          border: none;
-          background: transparent;
-          color: #dc3545;
-          cursor: pointer;
-          &:hover:not(:disabled) {
-            opacity: 0.85;
-          }
-          &:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            color: #6c757d;
-          }
-        }
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        color: #6c757d;
       }
     }
 
@@ -2757,40 +2769,58 @@ input:checked+.slider .off {
         margin-bottom: 0.5rem;
         display: block;
       }
-      .telephonic-answer-radios {
+      .telephonic-answer-button-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 1rem;
+        gap: 0.75rem;
+        width: 100%;
       }
-      .telephonic-answer-radio-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        cursor: pointer;
+      .telephonic-answer-btn {
         font-size: 0.9rem;
-        input[type="radio"] {
-          margin: 0;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        border: 1px solid #22BD52;
+        color: #22BD52;
+        background: #fff;
+        &:hover:not(:disabled) {
+          background-color: #22BD52;
+          color: #fff;
+          border-color: #22BD52;
         }
-        &.telephonic-custom-answer-radio {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.5rem;
-          .telephonic-custom-answer-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-          }
-          .telephonic-custom-answer-label {
-            margin-bottom: 0;
-            font-size: 0.9rem;
-            font-weight: normal;
-          }
-          .telephonic-custom-answer-input {
-            width: 180px;
-            padding: 0.35rem 0.5rem;
-            font-size: 0.9rem;
-            border-radius: 6px;
+        &:focus {
+          border-color: #22BD52;
+          box-shadow: 0 0 0 0.2rem rgba(34, 189, 82, 0.25);
+        }
+        &:disabled {
+          border-color: #6c757d;
+          color: #6c757d;
+          opacity: 0.65;
+        }
+      }
+      .telephonic-answer-field-wrap {
+        flex: 1;
+        min-width: 200px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        .telephonic-answer-input {
+          flex: 1;
+          min-width: 0;
+          padding: 0.35rem 0.5rem;
+          font-size: 0.9rem;
+          border-radius: 6px;
+        }
+        .telephonic-answer-delete {
+          flex-shrink: 0;
+          padding: 0.25rem 0.5rem;
+          border: none;
+          background: transparent;
+          color: #dc3545;
+          cursor: pointer;
+          &:hover {
+            opacity: 0.85;
           }
         }
       }

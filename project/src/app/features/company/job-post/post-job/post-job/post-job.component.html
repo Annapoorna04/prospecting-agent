@@ -1508,49 +1508,49 @@
            [formGroup]="getTelephonicQuestionFormGroup(i)"
            class="question-form-item">
         <div class="question-block">
-          <label class="form-label question-num-label">Question {{ i + 1 }}</label>
-          <div class="question-input-and-time-row">
-            <input type="text"
-                   formControlName="question"
-                   class="form-control question-input"
-                   placeholder="Question text" />
-            <div class="time-and-delete">
+          <div class="question-top-section">
+            <div class="labels-row">
+              <label class="form-label question-num-label">Question {{ i + 1 }}</label>
               <label class="form-label time-label">Time Per Question (in seconds)</label>
-              <input type="number"
-                     formControlName="timePerQuestion"
-                     class="form-control time-per-question-input"
-                     min="0" step="1" />
-              <button type="button"
-                      class="btn btn-sm btn-remove-question"
-                      (click)="removeTelephonicQuestion(i)"
-                      [disabled]="telephonicQuestionsFormArray.length <= 1"
-                      title="Remove question">
-                <i class="pi pi-trash"></i>
-              </button>
+            </div>
+            <div class="inputs-row">
+              <input type="text"
+                     formControlName="question"
+                     class="form-control question-input"
+                     placeholder="Question text" />
+              <div class="time-and-delete">
+                <input type="number"
+                       formControlName="timePerQuestion"
+                       class="form-control time-per-question-input"
+                       min="0" step="1" />
+                <button type="button"
+                        class="btn btn-sm btn-remove-question"
+                        (click)="removeTelephonicQuestion(i)"
+                        [disabled]="telephonicQuestionsFormArray.length <= 1"
+                        title="Remove question">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
             </div>
           </div>
           <div class="answer-options-row">
             <label class="form-label answer-label">Answer</label>
-            <div class="answer-radios">
-              <label class="answer-radio-item">
-                <input type="radio" formControlName="answerType" value="yes" />
-                <span>Yes</span>
-              </label>
-              <label class="answer-radio-item">
-                <input type="radio" formControlName="answerType" value="no" />
-                <span>No</span>
-              </label>
-              <label class="answer-radio-item custom-answer-radio">
-                <input type="radio" formControlName="answerType" value="custom" />
-                <span>Custom Answer</span>
-                <span *ngIf="questionGroup.get('answerType')?.value === 'custom'" class="custom-answer-wrap">
-                  <label class="form-label custom-answer-label">Custom Answer</label>
-                  <input type="text"
-                         formControlName="answer"
-                         class="form-control custom-answer-input"
-                         placeholder="Answer Text" />
-                </span>
-              </label>
+            <div class="answer-button-row">
+              <button type="button" class="btn telephonic-answer-btn"
+                  *ngIf="!hasTelephonicAnswer(i) && !isTelephonicAnswerFieldVisible(i)"
+                  (click)="showTelephonicAnswerField(i)">
+                Answer
+              </button>
+              <div *ngIf="hasTelephonicAnswer(i) || isTelephonicAnswerFieldVisible(i)" class="answer-field-wrap">
+                <input type="text"
+                       formControlName="answer"
+                       class="form-control answer-input"
+                       placeholder="Answer Text" />
+                <button type="button" class="btn btn-sm telephonic-answer-delete" *ngIf="hasTelephonicAnswer(i)"
+                    (click)="clearTelephonicAnswer(i)" title="Remove answer">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
             </div>
           </div>
         </div>

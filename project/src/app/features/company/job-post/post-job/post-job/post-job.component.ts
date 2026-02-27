@@ -1031,13 +1031,13 @@ export class PostJobComponent implements OnInit {
     questions.forEach((q: any) => {
       const tp = q.timePerQuestion ?? q.TimePerQuestion;
       const ans = (q.answer ?? '').trim();
-      const answerType = ans === 'Yes' ? 'yes' : ans === 'No' ? 'no' : 'custom';
+      const showAnswerField = !!(ans);
       this.telephonicQuestionsFormArray.push(
         this.fb.group({
           questionID: [q.questionID || null],
           question: [q.question || '', Validators.required],
-          answerType: [answerType],
-          answer: [answerType === 'custom' ? ans : ''],
+          answer: [ans],
+          showAnswerField: [showAnswerField],
           isDefault: [q.isDefault || false],
           timePerQuestion: [tp != null ? Number(tp) : 20]
         })
@@ -1062,8 +1062,8 @@ export class PostJobComponent implements OnInit {
       this.fb.group({
         questionID: [null],
         question: ['', Validators.required],
-        answerType: ['yes'],
         answer: [''],
+        showAnswerField: [false],
         isDefault: [false],
         timePerQuestion: [20]
       })
@@ -1085,17 +1085,13 @@ export class PostJobComponent implements OnInit {
       return;
     }
 
-    const questions = this.telephonicQuestionsFormArray.value.map((q: any) => {
-      const answerType = q.answerType || 'yes';
-      const answer = answerType === 'yes' ? 'Yes' : answerType === 'no' ? 'No' : (q.answer ?? '').trim();
-      return {
-        questionID: q.questionID,
-        question: q.question.trim(),
-        answer: answer || null,
-        isDefault: q.isDefault,
-        timePerQuestion: q.timePerQuestion != null && q.timePerQuestion >= 0 ? Number(q.timePerQuestion) : null
-      };
-    });
+    const questions = this.telephonicQuestionsFormArray.value.map((q: any) => ({
+      questionID: q.questionID,
+      question: q.question.trim(),
+      answer: (q.answer ?? '').trim() || null,
+      isDefault: q.isDefault,
+      timePerQuestion: q.timePerQuestion != null && q.timePerQuestion >= 0 ? Number(q.timePerQuestion) : null
+    }));
 
     if (this.currentTelephonicRoundIndex >= 0 && this.currentTelephonicRoundIndex < this.jobInterviewRounds.length) {
       const round = this.jobInterviewRounds[this.currentTelephonicRoundIndex];
@@ -1113,6 +1109,25 @@ export class PostJobComponent implements OnInit {
   }
   getTelephonicQuestionFormGroup(index: number): FormGroup {
     return this.telephonicQuestionsFormArray.at(index) as FormGroup;
+  }
+  isTelephonicAnswerFieldVisible(index: number): boolean {
+    const group = this.getTelephonicQuestionFormGroup(index);
+    return !!group?.get('showAnswerField')?.value;
+  }
+  hasTelephonicAnswer(index: number): boolean {
+    const group = this.getTelephonicQuestionFormGroup(index);
+    const a = (group?.get('answer')?.value ?? '').trim();
+    return !!a;
+  }
+  showTelephonicAnswerField(index: number): void {
+    const group = this.getTelephonicQuestionFormGroup(index);
+    const ctrl = group?.get('showAnswerField');
+    if (ctrl) ctrl.setValue(true);
+  }
+  clearTelephonicAnswer(index: number): void {
+    const group = this.getTelephonicQuestionFormGroup(index);
+    const ctrl = group?.get('answer');
+    if (ctrl) ctrl.setValue('');
   }
   recalculateQuestionDistribution(existingRound: any) {
     const { required, desired } = this.getRequiredAndDesiredQuestionsFromRound(existingRound);
