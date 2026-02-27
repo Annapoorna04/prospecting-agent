@@ -1885,10 +1885,11 @@
 
             <div class="form-field">
               <label for="language">Language</label>
-              <app-custom-dropdown class="select-company-location" [options]="languages" formControlName="language"
-                [placeholder]="'Select language'" [optionLabel]="'name'" [optionValue]="'value'"
-                [searchable]="true" [minSearchLength]="1">
-              </app-custom-dropdown>
+              <p-multiSelect id="language" [appendTo]="'body'" class="language-multiselect" [options]="languages"
+                formControlName="language" placeholder="Select language" optionLabel="name" optionValue="value"
+                [filter]="true" display="chip" defaultLabel="Select language" [maxSelectedLabels]="5"
+                [showToggleAll]="false">
+              </p-multiSelect>
             </div>
           </div>
 

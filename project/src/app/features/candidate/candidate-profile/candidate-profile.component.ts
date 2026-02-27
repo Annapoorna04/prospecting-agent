@@ -772,7 +772,7 @@ export class CandidateProfileComponent implements OnInit {
         [ Validators.required, this.minimumAgeValidator(18) ]
       ),
       language: new FormControl(
-        this.userDetails?.language ? this.userDetails?.language : null
+        this.parseLanguageToValues(this.userDetails?.language) || []
       ),
       maritalStatus: new FormControl(
         this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : null
@@ -2259,7 +2259,7 @@ export class CandidateProfileComponent implements OnInit {
         : this.userDetails?.dateOfBirth ?? null;
     const resolvedLanguage = skipProfessionalDetails
       ? this.userDetails?.language ?? ''
-      : (this.normalizeDropdownValue(professionalFormValue.language) ?? this.userDetails?.language ?? '');
+      : (this.formatLanguageForApi(professionalFormValue.language) ?? this.userDetails?.language ?? '');
     const resolvedMaritalStatus = skipProfessionalDetails
       ? this.userDetails?.maritalStatus ?? null
       : (this.normalizeDropdownValue(professionalFormValue.maritalStatus) ?? this.userDetails?.maritalStatus ?? null);
@@ -3550,7 +3550,7 @@ export class CandidateProfileComponent implements OnInit {
       this.professionalDetailsFormGroup.patchValue({
         dateOfBirth: this.userDetails.dateOfBirth ? new Date(this.userDetails.dateOfBirth) : null,
         gender: this.userDetails.gender ? this.userDetails.gender.toLowerCase() : null,
-        language: this.userDetails.language || null,
+        language: this.parseLanguageToValues(this.userDetails.language) || [],
         maritalStatus: this.userDetails.maritalStatus || null
       }, { emitEvent: false });
       this.professionalDetailsFormGroup.markAsUntouched();
@@ -3582,6 +3582,41 @@ export class CandidateProfileComponent implements OnInit {
       }
     }
     return value;
+  }
+  parseLanguageToValues(langStr: string | null | undefined): string[] {
+    if (!langStr || typeof langStr !== 'string') {
+      return [];
+    }
+    const parts = langStr.split(/,\s*/).filter((p) => p?.trim());
+    if (!parts.length) {
+      return [];
+    }
+    return parts
+      .map((p) => {
+        const trimmed = p.trim();
+        const opt = this.languages?.find(
+          (l) =>
+            (l?.name && String(l.name).toLowerCase() === trimmed.toLowerCase()) ||
+            (l?.value && String(l.value).toLowerCase() === trimmed.toLowerCase())
+        );
+        return opt?.value ?? trimmed.toLowerCase();
+      })
+      .filter(Boolean);
+  }
+  formatLanguageForApi(value: any): string {
+    if (!value) {
+      return '';
+    }
+    if (Array.isArray(value)) {
+      return value
+        .map((v) => {
+          const opt = this.languages?.find((l) => l?.value === v);
+          return opt?.name ?? (typeof v === 'string' ? v : String(v));
+        })
+        .filter(Boolean)
+        .join(',');
+    }
+    return this.normalizeDropdownValue(value) ?? '';
   }
   private calculateMaxDob(): Date {
     const today = new Date();
