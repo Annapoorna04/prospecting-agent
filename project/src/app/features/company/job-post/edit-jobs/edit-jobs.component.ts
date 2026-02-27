@@ -6519,7 +6519,7 @@ export class EditJobsComponent implements OnInit {
   }
   private extractYearsFromFormattedExperience(experience: any): number {
     if (typeof experience === 'number') {
-      return experience;
+      return experience > 12 ? Math.floor(experience / 12) : experience;
     }
     if (typeof experience === 'string') {
       const match = experience.match(/(\d+)\s*yr/);
