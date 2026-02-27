@@ -1345,9 +1345,17 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   onCityChange(option: any) {
     this.interviewerFormGroup.get('cityID')?.setValue(option.value);
   }
+  get stateOptionsForDropdown(): any[] {
+    const countryID = this.interviewerFormGroup?.get('countryID')?.value;
+    if (countryID == null || countryID === '') return this.stateOptions ?? [];
+    const states = (this.masterData?.states ?? []).filter((s: any) => s.countryID === Number(countryID));
+    return states.map((s: any) => ({ label: s.stateName, value: s.stateID }))
+      .sort((a: any, b: any) => (a.label || '').localeCompare(b.label || ''));
+  }
   get selectedStateOption() {
     const stateID = this.interviewerFormGroup?.get('stateID')?.value;
-    return this.stateOptions.find(opt => opt.value === stateID) || null;
+    const options = this.stateOptionsForDropdown.length ? this.stateOptionsForDropdown : this.stateOptions;
+    return options.find((opt: any) => opt.value === stateID) || null;
   }
   get selectedCityOption() {
     const cityID = this.interviewerFormGroup?.get('cityID')?.value;

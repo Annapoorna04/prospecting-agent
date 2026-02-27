@@ -77,7 +77,8 @@
             <div class="resume-upload-hint">PDF or DOCX (max. 5MB)</div>
           </div>
           <div *ngIf="uploadedResume" class="uploaded-resume-figma custom-uploaded-resume">
-            <img src="assets/images-v2/pdf_4726010 1.svg" alt="PDF" class="resume-pdf-icon">
+            <img *ngIf="isPdfFile()" src="assets/images-v2/pdf_4726010 1.svg" alt="PDF" class="resume-pdf-icon">
+            <img *ngIf="!isPdfFile()" src="assets/images-v2/word-icon.svg" alt="Word" class="resume-pdf-icon">
             <div class="resume-file-details">
               <span class="resume-file-name">{{uploadedResume.name}}</span>
               <span class="resume-size">{{uploadedResume.size | fileSize}}</span>
