@@ -396,11 +396,13 @@
           </p-tabPanel>
           <p-tabPanel *ngIf="(checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)) && (jobPostData?.status?.toUpperCase() !== 'DRAFTED')"
             header="Scheduled Interviews">
-            <div *ngIf="isTabRefreshing" class="d-flex justify-content-center align-items-center" style="height: 200px;">
-              <hb-spinner></hb-spinner>
+            <div *ngIf="activeTabIndex === 2">
+              <div *ngIf="isTabRefreshing" class="d-flex justify-content-center align-items-center" style="height: 200px;">
+                <hb-spinner></hb-spinner>
+              </div>
+              <hb-interviews *ngIf="!isTabRefreshing" [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
+                [showSubTabs]="false" [isSpecial]="false"></hb-interviews>
             </div>
-            <hb-interviews *ngIf="!isTabRefreshing" [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
-              [showSubTabs]="false" [isSpecial]="false"></hb-interviews>
           </p-tabPanel>
         </p-tabView>
       </div>
