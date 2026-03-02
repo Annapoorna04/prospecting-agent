@@ -104,7 +104,7 @@
                 (error)="onImageError($event)" />
             </ng-container>
             <ng-template #initialsAvatar>
-              <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(candidateDetails)}">
+              <div class="initials-avatar notranslate" translate="no" [ngStyle]="{'background': getAvatarColor(candidateDetails)}">
                 {{ getInitials(candidateDetails.name) }}
               </div>
             </ng-template>
@@ -112,9 +112,9 @@
 
           <!-- Contact Information -->
           <div class="contact-info">
-            <div class="candidate-name">{{ candidateDetails.name }} <span class="id-text">(ID: {{
+            <div class="candidate-name notranslate" translate="no">{{ candidateDetails.name }} <span class="id-text">(ID: {{
                 candidateDetails.userID }})</span></div>
-            <div class="candidate-email">
+            <div class="candidate-email notranslate" translate="no">
               <img src="assets/images-v2/mail-01.svg" alt="Mail" class="user-icon" />
               {{ candidateDetails.email }}
             </div>
@@ -265,7 +265,7 @@
               (error)="onImageError($event)" />
           </ng-container>
           <ng-template #appliedInitialsAvatar>
-            <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
+            <div class="initials-avatar notranslate" translate="no" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
               {{ getInitials(appliedListData?.name) }}
             </div>
           </ng-template>
