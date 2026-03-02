@@ -5,7 +5,6 @@
             <hb-spinner></hb-spinner>
             <div class="ms-md-7 me-md-7">
                 <div>
-                    <!-- Back Navigation -->
                     <div class="profile-header">
                         <a class="back-button" routerLink="/interviewer/dashboard">
                             <img class="back-arrow" src="assets/images-v2/arrow-left.svg" alt="Back" />
@@ -15,9 +14,7 @@
                 </div>
 
                 <div class="row">
-                    <!-- Left Sidebar -->
                     <div class="col-lg-4 col-md-5 col-12" style="padding-top: 0;">
-                        <!-- Profile Summary Card -->
                         <div class="profile-card">
                             <div class="profile-card-content">
                                 <div class="profile-main-content">
@@ -59,22 +56,23 @@
                                                 </button>
                                             </div>
 
-                                           
-
                                             <div class="profile-info">
                                                 <div class="info-item">
-                                                    <img src="assets/images-v2/mail-01.svg" alt="Mail" class="info-icon" />
+                                                    <img src="assets/images-v2/mail-01.svg" alt="Mail"
+                                                        class="info-icon" />
                                                     <span class="info-text">{{ user.email }}</span>
                                                 </div>
 
                                                 <div class="info-item">
-                                                    <img src="assets/images-v2/phone.svg" alt="Phone" class="info-icon" />
+                                                    <img src="assets/images-v2/phone.svg" alt="Phone"
+                                                        class="info-icon" />
                                                     <span class="info-text">{{ user.mobile }}</span>
                                                 </div>
 
                                                 <div class="info-item"
                                                     *ngIf="userDetails?.address || userDetails?.cityID || userDetails?.stateID || user.countryID">
-                                                    <img src="assets/images-v2/location.svg" alt="Location" class="info-icon" />
+                                                    <img src="assets/images-v2/location.svg" alt="Location"
+                                                        class="info-icon" />
                                                     <span class="info-text">
                                                         {{ userDetails?.cityID ? (userDetails.cityID | idToNamePipe :
                                                         "cityID" | async) : '' }}{{ userDetails?.stateID ? ', ' +
@@ -85,17 +83,20 @@
                                                 </div>
 
                                                 <div class="info-item" *ngIf="userDetails?.overallExperience">
-                                                    <img src="assets/images-v2/clock.svg" alt="Experience" class="info-icon" />
+                                                    <img src="assets/images-v2/clock.svg" alt="Experience"
+                                                        class="info-icon" />
                                                     <span class="info-text">{{ userDetails.overallExperience }}+
                                                         years</span>
                                                 </div>
                                             </div>
                                             <div class="verification-status">
                                                 <div class="verified-badge" *ngIf="user?.isIDVerified">
-                                                    <img src="/assets/images-v2/Verified_Check.svg" alt="Verified" class="verified-icon" />
+                                                    <img src="/assets/images-v2/Verified_Check.svg" alt="Verified"
+                                                        class="verified-icon" />
                                                     <span class="verified-text">Verified account</span>
                                                 </div>
-                                                <button class="verify-button" *ngIf="!user?.isIDVerified" (click)="verifyProfile()">
+                                                <button class="verify-button" *ngIf="!user?.isIDVerified"
+                                                    (click)="verifyProfile()">
                                                     Verify your account
                                                 </button>
                                             </div>
@@ -103,8 +104,7 @@
                                     </div>
 
                                     <!-- Ebot Screening Status -->
-                                    <div class="profile-completion-warning" *ngIf="ebotScreeningStatus" 
-                                         [ngClass]="{
+                                    <div class="profile-completion-warning" *ngIf="ebotScreeningStatus" [ngClass]="{
                                            'ebot-status-completed': ebotScreeningStatus === 'completed',
                                            'ebot-status-scheduled': ebotScreeningStatus === 'scheduled',
                                            'ebot-status-pending': ebotScreeningStatus === 'pending',
@@ -274,7 +274,8 @@
                                                     <div class="file-actions">
                                                         <button class="download-btn" (click)="viewResume()"
                                                             title="Download Resume">
-                                                            <span class="material-symbols-outlined">download</span>
+                                                            <img src="assets/images-v2/Download_Resume.svg"
+                                                                alt="Download" class="download-icon">
                                                         </button>
                                                         <button class="delete-btn" (click)="deleteResume()"
                                                             title="Delete Resume">
@@ -295,7 +296,8 @@
                                                 (change)="handleResumeUpload($event)">
                                             <div class="resume-upload-box" (click)="userResume.click()">
                                                 <div class="upload-icon" *ngIf="!isUploading">
-                                                    <img src="assets/images-v2/upload-icon.svg" alt="Upload" width="32" height="32" />
+                                                    <img src="assets/images-v2/upload-icon.svg" alt="Upload" width="32"
+                                                        height="32" />
                                                 </div>
                                                 <p class="upload-text">
                                                     <span class="upload-link">Update resume</span> or drag and drop
@@ -354,7 +356,8 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <button class="btn btn-outline-success mt-3 btn-add-new" (click)="openEducationModal()">
+                                    <button class="btn btn-outline-success mt-3 btn-add-new"
+                                        (click)="openEducationModal()">
                                         + Add New Education
                                     </button>
                                 </div>
@@ -509,7 +512,8 @@
                                         </div>
                                     </ng-template>
 
-                                    <button class="btn btn-outline-success mt-3 btn-add-new" (click)="openCertificationsModal()">
+                                    <button class="btn btn-outline-success mt-3 btn-add-new"
+                                        (click)="openCertificationsModal()">
                                         + Add New Certificates
                                     </button>
                                 </div>
