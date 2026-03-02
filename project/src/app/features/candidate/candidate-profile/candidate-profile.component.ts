@@ -495,12 +495,7 @@ export class CandidateProfileComponent implements OnInit {
       },
       error: (error: any) => {
         this.spinnerService.hideLoading();
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Could not load profile',
-          detail: this.candidatePayload?.message,
-          life: 2500,
-        });
+        console.warn('Candidate profile load failed:', error, this.candidatePayload);
       },
     });
   }
