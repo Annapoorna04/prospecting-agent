@@ -348,7 +348,8 @@
     <div class="score-display" [ngClass]="getScoreClass()">
       <div class="score-circle">
         <div class="score-value">{{ evaluationResults?.score || 0 }}</div>
-        <div class="score-total">/ {{ evaluationResults?.totalScore || 100 }}</div>
+        <div class="score-total">/ </div>
+        <div class="score-total"> {{ evaluationResults?.totalScore || 100 }}</div>
       </div>
       <div class="score-percentage">
         {{ getScorePercentage() }}%
@@ -430,7 +431,7 @@
   [contentStyle]="{'text-align': 'center'}">
   <div class="fullscreen-warning-dialog">
     <div class="warning-icon-container">
-      <span class="material-symbols-outlined warning-icon-large">fullscreen_exit</span>
+      <span class="material-symbols-outlined warning-icon-large notranslate" translate="no">fullscreen_exit</span>
     </div>
     <h3 class="warning-title">Fullscreen Mode Required</h3>
     <p class="warning-message">
@@ -471,7 +472,7 @@
 >
   <div class="screen-permission-dialog">
     <div class="permission-icon-container">
-      <span class="material-symbols-outlined permission-icon-large">screen_share</span>
+      <span class="material-symbols-outlined permission-icon-large notranslate" translate="no">screen_share</span>
     </div>
     <h3 class="permission-title">Screen Sharing Required</h3>
     <p class="permission-message" [innerHTML]="screenPermissionMessage">
