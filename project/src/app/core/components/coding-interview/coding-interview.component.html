@@ -120,7 +120,7 @@
     </div>
     
     <div class="header-right">
-      <div class="timer" [ngClass]="{'warning': timeLeft < 300, 'danger': timeLeft < 60}">
+      <div class="timer notranslate" translate="no" [ngClass]="{'warning': timeLeft < 300, 'danger': timeLeft < 60}">
         <i class="pi pi-clock"></i>
         <span>{{ formatTime(timeLeft) }}</span>
       </div>
