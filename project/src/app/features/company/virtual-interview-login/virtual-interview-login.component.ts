@@ -33,7 +33,36 @@ export class VirtualInterviewLoginComponent implements OnInit {
   setPasswordToken: string | null = null;
   notRegistered: boolean = false;
   loginData: any;
-  isInitialLoading: boolean = true; // New property for initial loading state
+  isInitialLoading: boolean = true;
+  get passwordPlaceholder(): string {
+    return typeof document !== 'undefined' && document.documentElement?.dir === 'rtl'
+      ? 'أدخل كلمة المرور'
+      : 'Enter your password';
+  }
+
+  get setNewPasswordPlaceholder(): string {
+    return typeof document !== 'undefined' && document.documentElement?.dir === 'rtl'
+      ? 'تعيين كلمة مرور جديدة'
+      : 'Set new password';
+  }
+
+  get confirmPasswordPlaceholder(): string {
+    return typeof document !== 'undefined' && document.documentElement?.dir === 'rtl'
+      ? 'تأكيد كلمة المرور الجديدة'
+      : 'Confirm new password';
+  }
+  get passwordLabelText(): string {
+    return typeof document !== 'undefined' && document.documentElement?.dir === 'rtl'
+      ? 'كلمة المرور'
+      : 'Password';
+  }
+
+  get forgotPasswordText(): string {
+    return typeof document !== 'undefined' && document.documentElement?.dir === 'rtl'
+      ? 'هل نسيت كلمة السر؟'
+      : 'Forgot Password?';
+  }
+
   constructor(
     private fb: FormBuilder,
     private userService: UserService,

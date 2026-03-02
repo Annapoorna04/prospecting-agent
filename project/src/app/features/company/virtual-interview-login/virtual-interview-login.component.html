@@ -43,26 +43,36 @@
         </div>
 
         <div *ngIf="hasPassword === true" class="form-group">
-          <label class="password-label">
-            Password<span class="required-asterisk">*</span>
+          <label class="password-label notranslate" translate="no">
+            {{ passwordLabelText }}<span class="required-asterisk">*</span>
           </label>
           <div class="input-container">
             <input 
               [type]="hidePassword ? 'password' : 'text'" 
               formControlName="password" 
-              placeholder="Enter your password" 
-              class="password-input"
+              [attr.placeholder]="passwordPlaceholder"
+              class="password-input notranslate"
+              translate="no"
             />
             <button 
               type="button" 
-              class="toggle-password-btn" 
+              class="toggle-password-btn notranslate"
+              translate="no"
               (click)="togglePasswordVisibility()"
+              aria-label="Toggle password visibility"
             >
               <i class="material-icons">{{ hidePassword ? 'visibility_off' : 'visibility' }}</i>
             </button>
           </div>
           <div class="forgot-password-container">
-            <a [routerLink]="['/forgot-password']" [queryParams]="{ interviewId: interviewId }" class="forgot-password-link">Forgot Password?</a>
+            <a
+              [routerLink]="['/forgot-password']"
+              [queryParams]="{ interviewId: interviewId }"
+              class="forgot-password-link notranslate"
+              translate="no"
+            >
+              {{ forgotPasswordText }}
+            </a>
           </div>
         </div>
 
@@ -75,14 +85,17 @@
               <input 
                 [type]="hidePassword ? 'password' : 'text'" 
                 formControlName="newPassword" 
-                placeholder="Set new password" 
-                class="password-input"
+                [attr.placeholder]="setNewPasswordPlaceholder"
+                class="password-input notranslate"
+                translate="no"
                 (input)="onNewPasswordChange()"
               />
               <button 
                 type="button" 
-                class="toggle-password-btn" 
+                class="toggle-password-btn notranslate"
+                translate="no"
                 (click)="togglePasswordVisibility()"
+                aria-label="Toggle password visibility"
               >
                 <i class="material-icons">{{ hidePassword ? 'visibility_off' : 'visibility' }}</i>
               </button>
@@ -113,14 +126,17 @@
               <input 
                 [type]="hideConfirmPassword ? 'password' : 'text'" 
                 formControlName="confirmPassword" 
-                placeholder="Confirm new password" 
-                class="password-input"
+                [attr.placeholder]="confirmPasswordPlaceholder"
+                class="password-input notranslate"
+                translate="no"
                 [disabled]="isConfirmPasswordDisabled()"
               />
               <button 
                 type="button" 
-                class="toggle-password-btn" 
+                class="toggle-password-btn notranslate"
+                translate="no"
                 (click)="toggleConfirmPasswordVisibility()"
+                aria-label="Toggle password visibility"
               >
                 <i class="material-icons">{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</i>
               </button>
