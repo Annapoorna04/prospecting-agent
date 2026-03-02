@@ -635,29 +635,35 @@
 }
 
 .bot-interview-popup {
-  width: 287px;
-  height: 558px;
+  width: 360px;
+  min-height: 558px;
   flex-shrink: 0;
   border-radius: 24px;
   border: 1px solid var(--Gray-Primary, #C6C6C6);
   background: #FFF;
   display: flex;
   flex-direction: column;
-  padding: 14px;
+  padding: 20px;
   box-sizing: border-box;
 }
 
+.bot-interview-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 .bot-interview-title {
-  width: 322px;
-  height: 29px;
-  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
   color: #222;
   font-family: Poppins;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
   line-height: 130%;
-  margin: 0 0 0 0;
+  margin: 0;
 }
 
 .bot-interview-scheduled-info {
@@ -674,11 +680,13 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 16px;
 }
 
 .date-section {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
 .select-date-label {
@@ -938,6 +946,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  align-self: stretch;
 }
 
 .select-time-label {
@@ -975,12 +984,10 @@
 
 .info-message {
   display: flex;
-  height: 28px;
-  flex-direction: column;
-  justify-content: center;
-  flex-shrink: 0;
+  flex-direction: row;
   align-items: flex-start;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .info-icon {
@@ -1000,8 +1007,11 @@
 .bot-interview-actions {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--Gray-200, #EAECF0);
 }
 
 .bot-interview-cancel-btn {

@@ -2996,7 +2996,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
   canRescheduleInterview(data: any): boolean {
     if (!data?.interviewScheduleID) return false;
-    if (data.interviewType === 1 || data.interviewType === 4) return false;
+    if (data.interviewType === 1 || data.interviewType === 4 || data.interviewType === 5) return false;
     const status = (data?.status || '').toString();
     const statusLower = status.toLowerCase();
     const rescheduleCount = data?.resheduleCount ?? data?.rescheduleCount ?? 0;
@@ -3009,7 +3009,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
   canCancelInterview(data: any): boolean {
     if (!data?.interviewScheduleID) return false;
-    if (data.interviewType === 1 || data.interviewType === 4) return false;
+    if (data.interviewType === 1 || data.interviewType === 4 || data.interviewType === 5) return false;
     const status = (data?.status || '').toString();
     const statusLower = status.toLowerCase();
     if (status === 'Rejected' || status === 'Failed' || status === 'InterviewCompleted' || status === 'Rescheduled') return false;

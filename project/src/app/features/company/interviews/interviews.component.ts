@@ -1806,6 +1806,17 @@ export class InterviewsComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
+  getScheduledDateForBotCodingTelephonic(interviewData: InterviewSchedule | null | undefined): string {
+    if (!interviewData) return 'N/A';
+    const dateObj = interviewData.botScheduledTime
+      ? this.convertUtcDateToUserTimezone(interviewData.botScheduledTime)
+      : interviewData.localDate
+        ? new Date(interviewData.localDate)
+        : null;
+    if (!dateObj || isNaN(dateObj.getTime())) return 'N/A';
+    return moment(dateObj).format('MMM D, YYYY');
+  }
+
   formatDateInApiTimezone(utcDateString: string | Date | null | undefined, format: string = 'd MMM yyyy : HH:mm'): string {
     if (!utcDateString) {
       return '';
