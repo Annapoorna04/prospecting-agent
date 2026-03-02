@@ -158,11 +158,10 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       if (typeof this.defaultCountry === 'string' && !this.defaultCountry.startsWith('+')) {
         this.defaultCountry = `+${this.defaultCountry}`;
       }
-      let temp = [...this.countryList];
-      
+      let temp: any[] = [];
       
       if (this.selectedCountryName) {
-        temp = temp.filter((e: any) => {
+        temp = this.countryList.filter((e: any) => {
           return e.dial_code == this.defaultCountry && e.name.common == this.selectedCountryName;
         });
       }
@@ -185,7 +184,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       }
       
       if (this.isCanada && temp.length === 0) {
-        temp = temp.filter((e: any) => {
+        temp = this.countryList.filter((e: any) => {
           return e.name.common == "Canada";
         });
       }
