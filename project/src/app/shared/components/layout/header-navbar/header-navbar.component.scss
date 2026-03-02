@@ -49,7 +49,6 @@
   color: var(--gray);
 }
 
-// Global Navbar Styles (Moved from bottom)
 .navbar {
   z-index: 999;
   padding: 5px 18px;
@@ -95,7 +94,6 @@
 }
 
 .topnavbar {
-  // left: 254px;
   width: 100%;
 }
 
@@ -133,8 +131,6 @@
 }
 
 .notification-dropdown {
-  // min-width: 400px;
-  // max-width: 450px;
   max-height: 80vh;
   padding: 0;
   position: absolute;
@@ -143,8 +139,6 @@
   box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.15);
   z-index: 1000;
   right: 0;
-  // top: 100%;
-  // margin-top: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -160,7 +154,6 @@
   }
 }
 
-// Arabic/RTL: open notification panel from the right side of the viewport
 :host-context([dir="rtl"]) .notification-dropdown,
 :host-context(.rtl) .notification-dropdown {
   position: fixed;
@@ -275,18 +268,15 @@
     .view-all-btn {
       padding: 8px 16px;
       font-size: 13px;
-
     }
   }
 }
 
-// New notification styles
 .notification-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 8px 16px;
-  // border-bottom: 1px solid #f0f0f0;
 
   .notification-title {
     margin: 0;
@@ -398,7 +388,7 @@
 .notification-content {
   flex: 1;
   overflow-y: auto;
-  min-height: 0; // Important for flex child to shrink
+  min-height: 0;
 
   .tab-content {
     padding: 0;
@@ -520,7 +510,6 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    // padding-right: 1.5rem;
 
     .notification-title-text {
       color: var(--Text-Heading, #101828);
@@ -603,7 +592,6 @@
     cursor: pointer;
     transition: all 0.2s;
     display: inline-block;
-    // min-width: 200px;
     text-align: center;
 
     &:hover {
@@ -612,7 +600,6 @@
     }
   }
 }
-
 
 .nfn-header {
   background: #ff8181;
@@ -643,13 +630,11 @@
 
 .navdropdown-head {
   position: relative;
-  // display: inline-block;
 }
 
 .navdropdown-content-set {
   background-color: #f9f9f9;
   min-width: 161px;
-  // box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
   padding: 0px;
   color: var(--gray);
 }
@@ -774,8 +759,6 @@
   }
 }
 
-
-
 .cards {
   color: #0465CB
 }
@@ -793,13 +776,11 @@
 }
 
 hr {
-  // margin: auto;
   width: 96%;
 }
 
 .container-interviewer {
   display: flex;
-  // width: 100%;
   padding: 0px 30px;
 }
 
@@ -811,7 +792,6 @@ hr {
   position: relative;
 }
 
-// Super Admin Dropdown Styles
 .dropdown-wrapper {
   position: relative;
   display: inline-block;
@@ -824,7 +804,6 @@ hr {
   gap: 6px;
   user-select: none;
 
-  // Hide any default dropdown caret/icons from Bootstrap
   &::after {
     display: none !important;
   }
@@ -833,7 +812,7 @@ hr {
     font-size: 12px;
     transition: transform 0.3s ease;
     margin-left: 4px;
-    
+
     &.rotate {
       transform: rotate(180deg);
     }
@@ -898,13 +877,12 @@ hr {
   cursor: default;
   color: #333 !important;
   opacity: 0.7;
-  
+
   &:hover {
     color: #333 !important;
   }
 }
 
-// Responsive dropdown styles
 @media screen and (max-width: 1230px) {
   .dropdown-menu {
     position: static;
@@ -938,10 +916,6 @@ hr {
   }
 }
 
-
-
-
-
 tr {
   border-bottom: 1px solid #d1d1d1;
 
@@ -962,9 +936,6 @@ tr:last-child {
   border-bottom: none;
 }
 
-
-
-
 @media screen and (max-width: 1230px) {
   .logo {
     width: 235px;
@@ -975,7 +946,7 @@ tr:last-child {
   .main-nav-wrapper {
     display: flex;
     flex-direction: column;
-    align-items: stretch; // Ensure children take full width (fixing centered hamburger)
+    align-items: stretch;
   }
 
   .container-fluid,
@@ -989,7 +960,6 @@ tr:last-child {
     flex: 1;
   }
 
-  // Override centered class for mobile
   .navbar-nav-centered {
     align-items: flex-start !important;
     justify-content: flex-start !important;
@@ -1003,7 +973,6 @@ tr:last-child {
     margin-bottom: 15px;
   }
 
-  // Ensure proper mobile layout when navbar is collapsed
   .navbar-collapse {
     order: 3;
     width: 100%;
@@ -1027,8 +996,8 @@ tr:last-child {
     display: flex;
     gap: 10px;
     align-items: center;
-    width: 100%; // Ensure it takes full width for left alignment of hamburger
-    justify-content: flex-start; // Explicitly start from left
+    width: 100%;
+    justify-content: flex-start;
   }
 }
 
@@ -1037,7 +1006,6 @@ tr:last-child {
     align-self: center;
   }
 }
-
 
 .credit-balance {
   background: #ffffff;
@@ -1121,7 +1089,6 @@ tr:last-child {
   }
 }
 
-// Ensure navbar-toggler is properly styled
 .navbar-toggler {
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 0.375rem;
@@ -1158,23 +1125,14 @@ tr:last-child {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%280, 0, 0, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='m4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
-// .p-overlay-badge{
-//   border-radius: 50%;
-//   border: 1px solid black;
-//   padding: 5px;
-// }
-
-// Make navbar expanded (i.e., horizontal menu) above 1196px
 .custom-expand .navbar-collapse {
   display: flex !important;
 }
 
-// Hide navbar-toggler by default on larger screens
 .custom-expand .navbar-toggler {
   display: none !important;
 }
 
-// Collapse below 1230px
 @media (max-width: 1230px) {
   .custom-expand .navbar-collapse {
     display: none !important;
@@ -1184,7 +1142,6 @@ tr:last-child {
     display: block !important;
   }
 
-  // Ensure navbar-collapse shows when toggled
   .custom-expand .navbar-collapse.show {
     display: flex !important;
     flex-direction: column;
@@ -1192,7 +1149,6 @@ tr:last-child {
   }
 }
 
-// Contact Modal Styles
 .contact-modal-overlay {
   position: fixed;
   top: 0;
@@ -1226,7 +1182,6 @@ tr:last-child {
   align-items: center;
 }
 
-// Contact Icon
 .contact-icon {
   display: flex;
   justify-content: center;
@@ -1239,7 +1194,6 @@ tr:last-child {
   }
 }
 
-// Contact Title
 .contact-title {
   width: 362px;
   height: 29px;
@@ -1255,7 +1209,6 @@ tr:last-child {
   margin: 0;
 }
 
-// Contact Description
 .contact-description {
   color: var(--Text-Subtext, #797979);
   font-family: Poppins;
@@ -1268,7 +1221,6 @@ tr:last-child {
   margin: 0 0 13px;
 }
 
-// Form
 .contact-form {
   width: 100%;
   display: flex;
@@ -1276,7 +1228,6 @@ tr:last-child {
   gap: 16px;
 }
 
-// Form Field
 .form-field {
   display: flex;
   flex-direction: column;
@@ -1284,7 +1235,6 @@ tr:last-child {
   width: 100%;
 }
 
-// Field Label
 .field-label {
   color: var(--Gray-700, #344054);
   font-family: Poppins;
@@ -1300,7 +1250,6 @@ tr:last-child {
   }
 }
 
-// Input Container
 .input-container {
   display: flex;
   height: 40px;
@@ -1318,7 +1267,6 @@ tr:last-child {
   }
 }
 
-// Form Input
 .form-input {
   width: 100%;
   border: none;
@@ -1337,7 +1285,6 @@ tr:last-child {
   }
 }
 
-// Form Dropdown
 .form-dropdown {
   width: 100%;
 
@@ -1382,7 +1329,6 @@ tr:last-child {
   }
 }
 
-// Form Textarea
 .form-textarea {
   width: 100%;
   min-height: 80px;
@@ -1416,7 +1362,6 @@ tr:last-child {
   }
 }
 
-// Error Message
 .error-message {
   color: #F04438;
   font-family: Poppins;
@@ -1425,14 +1370,12 @@ tr:last-child {
   margin: 0;
 }
 
-// Button Container
 .button-container {
   display: flex;
   justify-content: space-between;
   margin-top: 8px;
 }
 
-// Cancel Button
 .cancel-button {
   width: 91px;
   height: 35px;
@@ -1458,7 +1401,6 @@ tr:last-child {
   }
 }
 
-// Send Button
 .send-button {
   width: 105px;
   height: 35px;
@@ -1493,7 +1435,6 @@ tr:last-child {
   }
 }
 
-// Invalid state for inputs
 .ng-invalid.ng-dirty {
   border-color: #F04438 !important;
 
@@ -1507,7 +1448,6 @@ ul {
   padding-left: 1px !important;
 }
 
-// Navigation Layout Styles
 .nav-label-section {
   flex: 1;
   display: flex;
@@ -1521,7 +1461,6 @@ ul {
   margin-left: auto;
 }
 
-// Job Search Bar Styles
 .job-search-bar {
   display: flex;
   align-items: center;
@@ -1581,7 +1520,6 @@ ul {
       }
     }
 
-    // Enhanced PrimeNG autocomplete styling for inline search
     ::ng-deep {
       .p-autocomplete {
         width: 100%;
@@ -1608,7 +1546,6 @@ ul {
           display: none !important;
         }
 
-        // Enhanced dropdown panel styling
         .p-autocomplete-panel {
           margin-top: 8px !important;
           border: 1px solid #E5E7EB !important;
@@ -1647,7 +1584,6 @@ ul {
                 color: #1F2937 !important;
               }
 
-              // Suggestion item content styling
               .suggestion-item {
                 display: flex;
                 align-items: center;
@@ -1687,7 +1623,6 @@ ul {
                 }
               }
 
-              // Style direct text suggestions
               font-size: 14px !important;
               color: #1F2937 !important;
               font-weight: 400 !important;
@@ -1704,7 +1639,6 @@ ul {
             }
           }
 
-          // Scrollbar styling
           .p-autocomplete-items::-webkit-scrollbar {
             width: 6px;
           }
@@ -1728,7 +1662,6 @@ ul {
   }
 }
 
-// Responsive adjustments for search bar
 @media (max-width: 768px) {
   .nav-label-section {
     justify-content: flex-start;
@@ -1783,14 +1716,13 @@ ul {
   }
 }
 
-
-
 .navbar-nav-right {
   display: flex;
   align-items: center;
   gap: 0;
   flex-direction: row;
   margin: 0;
+  padding: 0 !important;
 }
 
 .p-overlay-badge {
