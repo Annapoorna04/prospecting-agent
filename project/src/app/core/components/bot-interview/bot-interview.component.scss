@@ -444,6 +444,32 @@ header {
    }
 
    .warning-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      .submitting-label {
+         display: inline-block;
+         font-size: 16px;
+         font-weight: 600;
+         color: #3b82f6;
+         padding: 12px 24px;
+      }
+      .cancel-fullscreen-exit-btn {
+         background: #6b7280;
+         border: none;
+         color: white;
+         padding: 12px 24px;
+         border-radius: 8px;
+         font-size: 16px;
+         font-weight: 600;
+         cursor: pointer;
+         transition: background-color 0.2s;
+
+         &:hover {
+            background: #4b5563;
+         }
+      }
       .return-fullscreen-btn {
          background: #3b82f6;
          border: none;

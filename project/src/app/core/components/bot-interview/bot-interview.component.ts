@@ -112,7 +112,7 @@ export class BotInterviewComponent implements OnDestroy {
       this.botViolationTrackingService.flushPendingViolations(true);
     }
     this.synchronousRecordingCapture();
-    if (!this.recordingSavingInProgress) {
+    if (this.isRecording && !this.recordingSavingInProgress) {
       this.stopRecording();
     }
   }
@@ -509,6 +509,17 @@ export class BotInterviewComponent implements OnDestroy {
     }
   };
   handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && this.preventFullscreenExit && this.interviewStarted && this.isInFullscreen()) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Fullscreen Required',
+        detail: 'Exiting fullscreen will submit your test. Stay in fullscreen to continue.',
+        life: 3000
+      });
+      return;
+    }
     if (event.key === 'F11') {
       event.preventDefault();
       if (this.preventFullscreenExit && this.interviewStarted) {
@@ -531,11 +542,6 @@ export class BotInterviewComponent implements OnDestroy {
     this.isInFullscreenMode = isCurrentlyFullscreen;
     if (!isCurrentlyFullscreen && this.preventFullscreenExit && this.interviewStarted) {
       this.showFullscreenWarning = true;
-      setTimeout(() => {
-        this.enterFullscreen().catch((error) => {
-          this.setupFullscreenClickHandler();
-        });
-      }, 1000);
     } else if (isCurrentlyFullscreen) {
       this.showFullscreenWarning = false;
     }
@@ -1705,6 +1711,13 @@ export class BotInterviewComponent implements OnDestroy {
     if (this.recordingSavingInProgress) {
       return;
     }
+    const hasNothingToSave = !this.isRecording &&
+      !this.mediaRecorder &&
+      this.bufferChunks.length === 0 &&
+      !this.uploadId;
+    if (hasNothingToSave) {
+      return;
+    }
     let mediaRecorderStopError: Error | null = null;
     this.recordingSavingInProgress = true;
     console.log('[Recording] stopRecording started');
@@ -2359,8 +2372,7 @@ export class BotInterviewComponent implements OnDestroy {
       this.isScreenSharingActive = false;
       this.isCameraOn = false;
       if (this.showInterviewModal) {
-        this.closeInterviewModal();
-        return;
+        this.closeInterviewModal(true);
       }
       if (isPlatformBrowser(this.platformId)) {
         window.location.href = '/home';
@@ -3237,7 +3249,7 @@ export class BotInterviewComponent implements OnDestroy {
   public isMediaPipePreloaded(): boolean {
     return this.mediaPipeService.isInitialized();
   }
-  closeInterviewModal() {
+  closeInterviewModal(skipNavigateHome?: boolean) {
     this.showInterviewModal = false;
     this.interviewCompleted = false;
     this.timerStarted = false;
@@ -3261,7 +3273,15 @@ export class BotInterviewComponent implements OnDestroy {
     this.stopRecording().catch(error => {
     });
     this.loadingService?.hideLoading?.();
-    this.forceCleanupAndNavigateHome();
+    if (!skipNavigateHome) {
+      this.forceCleanupAndNavigateHome();
+    }
+  }
+  confirmFullscreenExitAndSubmit(): void {
+    this.showFullscreenWarning = false;
+    this.isSubmittingInterview = true;
+    this.cdr.detectChanges();
+    this.submitInterviewAndStopRecording();
   }
   returnToFullscreen() {
     this.showFullscreenWarning = false;
