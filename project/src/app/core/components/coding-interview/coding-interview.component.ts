@@ -150,12 +150,15 @@ export class CodingInterviewComponent implements OnDestroy {
   private pendingUploads: Promise<void>[] = [];
   isRecording: boolean = false;
   recordingStooppedByUser: boolean = false;
+  recordingSavingInProgress: boolean = false;
+  private recordingCompleteSafetyTimerId: ReturnType<typeof setTimeout> | null = null;
   private bufferChunks: Blob[] = [];
   private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
   private readonly MIN_VIDEO_SIZE_FOR_UPLOAD = 7 * 1024 * 1024; // 7MB minimum for AWS S3
   private readonly MIN_RECORDING_TIME_SECONDS = 30; // 30 seconds minimum recording time
   private uploadCompleted: boolean = false;
   enableVideoConversion: boolean = true;
+  private requestDataIntervalId: ReturnType<typeof setInterval> | null = null;
   
   // Additional UI-only properties for coding interview
   uploadProgress: number = 0;
@@ -353,6 +356,9 @@ export class CodingInterviewComponent implements OnDestroy {
   // Synchronous recording capture for page refresh/close
   private synchronousRecordingCapture(): boolean {
     try {
+      if (this.recordingSavingInProgress) {
+        return false;
+      }
       if (!this.isRecording || this.bufferChunks.length === 0) {
         return false;
       }
@@ -713,36 +719,50 @@ export class CodingInterviewComponent implements OnDestroy {
   
   /** Initiate multipart upload early (before "Start Coding Interview"). Called when camera/screen setup succeeds. */
   async ensureUploadInitiated(): Promise<void> {
-    if (this.uploadId) {
+    if (this.uploadId && this.uploadKey) {
       return;
     }
     if (this.token && (!this.interviewScheduleID || this.interviewScheduleID > 1e12)) {
       return;
     }
-    try {
-      const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
-      const initRes = await firstValueFrom(
-        this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
-      );
-      this.uploadId = initRes.uploadId;
-      this.uploadKey = initRes.key;
-      this.chunkIndex = 1;
-      this.uploadedParts = [];
-      this.pendingUploads = [];
-      this.bufferChunks = [];
-      this.uploadCompleted = false;
-      console.log('Upload initiated (before Start Coding Interview)');
-    } catch (error: unknown) {
-      const err = error as { message?: string; error?: string | { message?: string } };
-      const message = err?.message || (typeof err?.error === 'string' ? err.error : err?.error?.message) || 'Unknown error';
-      console.warn('Pre-initiate upload failed:', message);
-      this.toastService.add({
-        severity: 'warn',
-        summary: 'Upload Prep',
-        detail: 'Recording upload will start when you begin the interview.',
-        life: 5000
-      });
+    const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
+    const maxAttempts = 3;
+    const delayMs = 1500;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const initRes = await firstValueFrom(
+          this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
+        );
+        const d = (initRes?.data ?? initRes) || {};
+        const id = (d.uploadId ?? d.UploadId ?? '').toString().trim();
+        const key = (d.key ?? d.Key ?? '').toString().trim();
+        if (id && key) {
+          this.uploadId = id;
+          this.uploadKey = key;
+          this.chunkIndex = 1;
+          this.uploadedParts = [];
+          this.pendingUploads = [];
+          this.bufferChunks = [];
+          this.uploadCompleted = false;
+          console.log('Upload initiated (before Start Coding Interview)');
+          return;
+        }
+      } catch (error: unknown) {
+        const err = error as { message?: string; error?: string | { message?: string } };
+        const message = err?.message || (typeof err?.error === 'string' ? err.error : err?.error?.message) || 'Unknown error';
+        console.warn(`Pre-initiate upload attempt ${attempt}/${maxAttempts} failed:`, message);
+      }
+      if (attempt < maxAttempts) {
+        await new Promise(r => setTimeout(r, delayMs));
+      }
     }
+    console.warn('Pre-initiate upload failed after retries. Recording will init when you start the interview.');
+    this.toastService.add({
+      severity: 'warn',
+      summary: 'Upload Prep',
+      detail: 'Recording upload will start when you begin the interview.',
+      life: 5000
+    });
   }
 
   // Recording with AWS S3 Upload
@@ -768,14 +788,40 @@ export class CodingInterviewComponent implements OnDestroy {
     }
 
     try {
-      // Use pre-initiated upload if available (from ensureUploadInitiated), otherwise initiate now
-      if (!this.uploadId) {
+      if (!this.uploadId || !this.uploadKey) {
         const fileName = `coding-interview-${this.interviewScheduleID}-${Date.now()}.webm`;
-        const initRes = await firstValueFrom(
-          this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
-        );
-        this.uploadId = initRes.uploadId;
-        this.uploadKey = initRes.key;
+        const maxAttempts = 3;
+        const delayMs = 1500;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          try {
+            const initRes = await firstValueFrom(
+              this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID)
+            );
+            const d = (initRes?.data ?? initRes) || {};
+            const id = (d.uploadId ?? d.UploadId ?? '').toString().trim();
+            const key = (d.key ?? d.Key ?? '').toString().trim();
+            if (id && key) {
+              this.uploadId = id;
+              this.uploadKey = key;
+              break;
+            }
+          } catch (e) {
+            console.warn(`Init upload attempt ${attempt}/${maxAttempts} failed:`, e);
+          }
+          if (attempt < maxAttempts) {
+            await new Promise(r => setTimeout(r, delayMs));
+          }
+        }
+        if (!this.uploadId || !this.uploadKey) {
+          console.warn('Could not obtain uploadId/uploadKey after retries; skipping recording start.');
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'Recording',
+            detail: 'Recording could not be started. You can continue the test; try again if you restart.',
+            life: 6000
+          });
+          return;
+        }
       }
       this.chunkIndex = 1;
       this.uploadedParts = [];
@@ -816,17 +862,43 @@ export class CodingInterviewComponent implements OnDestroy {
       };
       
       this.mediaRecorder.onstop = async () => {
-        if (this.bufferChunks.length > 0) {
-          const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
-          this.bufferChunks = [];
+        if (this.requestDataIntervalId) {
+          clearInterval(this.requestDataIntervalId);
+          this.requestDataIntervalId = null;
+        }
+        try {
+          if (this.bufferChunks.length > 0) {
+            const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+            this.uploadChunkToS3Async(finalBlob, this.chunkIndex++);
+            this.bufferChunks = [];
+          }
+        } catch (e) {
+          console.warn('Final blob upload in onstop failed:', e);
         }
         await this.waitForAllChunksUploaded();
-        const completeRes = await firstValueFrom(this.commonService
-          .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts));
-        this.uploadCompleted = true; // Mark upload as completed
+        // Short recording: if we never hit 7MB/30s we may have no parts; upload remaining buffer as part 1
+        if (this.uploadedParts.length === 0 && this.bufferChunks.length > 0 && this.uploadId && this.uploadKey) {
+          try {
+            const shortBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+            await this.uploadChunkToS3(shortBlob, 1);
+            this.bufferChunks = [];
+          } catch (e2) {
+            console.warn('Short recording upload failed:', e2);
+          }
+          await this.waitForAllChunksUploaded();
+        }
+        if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+          try {
+            const completed = await this.attemptMultipartCompletion();
+            if (completed) {
+              this.uploadCompleted = true;
+            }
+          } catch (e3) {
+            console.warn('Multipart completion in onstop failed:', e3);
+          }
+        }
         this.uploadId = '';
-        this.uploadKey = ''; // Clear so restart initiates a new upload
+        this.uploadKey = '';
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
           this.recordingStooppedByUser = false;
@@ -837,6 +909,11 @@ export class CodingInterviewComponent implements OnDestroy {
       this.mediaRecorder.start(8000); // Capture every 8 seconds
       this.isRecording = true;
       this.recordingStartTime = Date.now();
+      this.requestDataIntervalId = setInterval(() => {
+        if (this.mediaRecorder?.state === 'recording') {
+          this.mediaRecorder.requestData();
+        }
+      }, 10000);
       
       console.log('Recording started with AWS S3 upload');
       
@@ -857,6 +934,17 @@ export class CodingInterviewComponent implements OnDestroy {
   
   // Stop recording and complete upload (same as bot interview)
   private async stopRecording() {
+    let mediaRecorderStopError: Error | null = null;
+    if (this.recordingSavingInProgress) {
+      return;
+    }
+    this.recordingSavingInProgress = true;
+    this.toastService.add({
+      severity: 'info',
+      summary: 'Saving recording',
+      detail: 'Please wait, do not close or refresh this window.',
+      life: 15000
+    });
     try {
       this.loadingService.showLoading();
       
@@ -874,46 +962,74 @@ export class CodingInterviewComponent implements OnDestroy {
         });
       }
       
-      // Wait for MediaRecorder to stop with timeout
       if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-        await new Promise<void>((resolve, reject) => {
-          const timeout = setTimeout(() => {
-            reject(new Error('MediaRecorder stop timeout'));
-          }, 10000);
-          
-          this.mediaRecorder!.onstop = () => {
-            clearTimeout(timeout);
-            resolve();
-          };
-          
-          this.mediaRecorder!.onerror = (event) => {
-            clearTimeout(timeout);
-            reject(new Error('MediaRecorder error'));
-          };
-          
-          this.mediaRecorder!.stop();
-        });
+        try {
+          await new Promise<void>((resolve, reject) => {
+            const timeout = setTimeout(() => {
+              reject(new Error('MediaRecorder stop timeout'));
+            }, 10000);
+            
+            this.mediaRecorder!.onstop = () => {
+              clearTimeout(timeout);
+              resolve();
+            };
+            
+            this.mediaRecorder!.onerror = () => {
+              clearTimeout(timeout);
+              reject(new Error('MediaRecorder error'));
+            };
+            
+            this.mediaRecorder!.stop();
+          });
+        } catch (stopErr) {
+          mediaRecorderStopError = stopErr instanceof Error ? stopErr : new Error(String(stopErr));
+          console.warn('MediaRecorder stop issue:', mediaRecorderStopError);
+        }
       }
       
-      // Upload any remaining buffer chunks
       if (this.bufferChunks.length > 0) {
         const originalConversionSetting = this.enableVideoConversion;
         this.enableVideoConversion = false;
         
         try {
           const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+          this.uploadChunkToS3Async(finalBlob, this.chunkIndex++);
           this.bufferChunks = [];
+        } catch (e) {
+          console.warn('Final blob queue in stopRecording failed:', e);
         } finally {
           this.enableVideoConversion = originalConversionSetting;
         }
       }
       
-      // Wait for all pending uploads
+      const safetyDelayMs = 20000;
+      this.recordingCompleteSafetyTimerId = setTimeout(() => {
+        this.recordingCompleteSafetyTimerId = null;
+        if (this.uploadCompleted || !this.uploadId || !this.uploadKey || !this.uploadedParts?.length) {
+          return;
+        }
+        this.attemptMultipartCompletion().then(success => {
+          if (success) {
+            this.uploadCompleted = true;
+          }
+        }).catch(() => {});
+      }, safetyDelayMs);
+      
       await this.waitForAllChunksUploaded();
       
-      // Complete multipart upload
-      if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+      if (this.uploadedParts.length === 0 && this.bufferChunks.length > 0 && this.uploadId && this.uploadKey) {
+        try {
+          const shortBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          await this.uploadChunkToS3(shortBlob, 1);
+          this.bufferChunks = [];
+        } catch (e2) {
+          console.warn('Short recording upload failed:', e2);
+        }
+        await this.waitForAllChunksUploaded();
+      }
+      
+      // Complete multipart upload when we have at least one part (and not already completed)
+      if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey && !this.uploadCompleted) {
         const completionSuccess = await this.attemptMultipartCompletion();
         if (completionSuccess) {
           this.uploadCompleted = true;
@@ -921,11 +1037,19 @@ export class CodingInterviewComponent implements OnDestroy {
         } else {
           console.warn('⚠️ Multipart upload completion failed');
         }
-      } else {
+      } else if (this.uploadedParts.length === 0) {
         console.warn('⚠️ No uploaded parts to complete');
       }
       
       this.isRecording = false;
+      if (mediaRecorderStopError) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Recording Saved',
+          detail: 'Recording was saved; there was an issue stopping the recorder.'
+        });
+        throw mediaRecorderStopError;
+      }
       
     } catch (error) {
       console.error('Error stopping recording:', error);
@@ -936,8 +1060,16 @@ export class CodingInterviewComponent implements OnDestroy {
       });
       throw error;
     } finally {
+      if (this.recordingCompleteSafetyTimerId != null) {
+        clearTimeout(this.recordingCompleteSafetyTimerId);
+        this.recordingCompleteSafetyTimerId = null;
+      }
+      this.recordingSavingInProgress = false;
       this.loadingService.hideLoading();
-      
+      if (this.requestDataIntervalId) {
+        clearInterval(this.requestDataIntervalId);
+        this.requestDataIntervalId = null;
+      }
       // Cleanup resources
       this.screenStream = null;
       this.cameraStream = null;
@@ -987,15 +1119,26 @@ export class CodingInterviewComponent implements OnDestroy {
       
       let mp4Chunk: Blob;
       if (this.enableVideoConversion) {
+        mp4Chunk = chunk;
         try {
           if (this.videoConversionService.isReadyForConversion()) {
-            const conversionPromise = this.videoConversionService.convertWebMToMP4(chunk);
-            const timeoutPromise = new Promise<Blob>((_, reject) =>
-              setTimeout(() => reject(new Error('Conversion timeout')), 30000)
-            );
-            mp4Chunk = await Promise.race([conversionPromise, timeoutPromise]);
-          } else {
-            mp4Chunk = chunk;
+            const conversionBaseTimeoutMs = 45000;
+            const conversionPerMbMs = 25000;
+            const conversionTimeoutMs = Math.min(180000, conversionBaseTimeoutMs + (chunk.size / (1024 * 1024)) * conversionPerMbMs);
+            for (let attempt = 1; attempt <= 2; attempt++) {
+              try {
+                const conversionPromise = this.videoConversionService.convertWebMToMP4(chunk);
+                const timeoutPromise = new Promise<Blob>((_, reject) =>
+                  setTimeout(() => reject(new Error('Conversion timeout')), conversionTimeoutMs)
+                );
+                mp4Chunk = await Promise.race([conversionPromise, timeoutPromise]);
+                break;
+              } catch (err) {
+                if (attempt === 2) {
+                  mp4Chunk = chunk;
+                }
+              }
+            }
           }
         } catch (conversionError) {
           mp4Chunk = chunk;
@@ -1003,37 +1146,92 @@ export class CodingInterviewComponent implements OnDestroy {
       } else {
         mp4Chunk = chunk;
       }
-      const presignRes = await firstValueFrom(this.commonService
-        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber));
-      const response = await fetch(presignRes.url, {
-        method: 'PUT',
-        body: mp4Chunk,
-        headers: {
-          'Content-Type': mp4Chunk.type === 'video/mp4' ? 'video/mp4' : 'video/webm'
+      const presignPayload = (presignRes: any) => {
+        const p = presignRes?.data ?? presignRes;
+        if (typeof p === 'string') return p;
+        return (p?.url ?? p?.Url ?? '') || '';
+      };
+      const isNetworkError = (e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        return msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed') ||
+          msg.includes('AbortError') || msg.includes('signal is aborted') ||
+          (e instanceof TypeError && msg.includes('fetch'));
+      };
+      const maxAttempts = 5;
+      const delayMs = 1500;
+      const networkErrorDelayMs = 2500;
+      const baseTimeoutMs = 90000;
+      const timeoutPerMbMs = 40000;
+      const s3PutTimeoutMs = Math.min(360000, Math.max(baseTimeoutMs, (mp4Chunk.size / (1024 * 1024)) * timeoutPerMbMs));
+      let lastError: unknown;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          let uploadUrl: string;
+          try {
+            const presignRes = await firstValueFrom(this.commonService
+              .getPresignedUrl(this.uploadId, this.uploadKey, partNumber));
+            uploadUrl = presignPayload(presignRes);
+          } catch (presignErr) {
+            console.warn('[Recording] RCA: presign request failed', { partNumber, attempt, error: String(presignErr) });
+            throw presignErr;
+          }
+          if (!uploadUrl) {
+            throw new Error('No presigned URL in response');
+          }
+          const ac = new AbortController();
+          const timeoutId = setTimeout(() => ac.abort(), s3PutTimeoutMs);
+          let response: Response;
+          try {
+            response = await fetch(uploadUrl, {
+              method: 'PUT',
+              body: mp4Chunk,
+              headers: {
+                'Content-Type': mp4Chunk.type === 'video/mp4' ? 'video/mp4' : 'video/webm'
+              },
+              signal: ac.signal
+            });
+          } catch (fetchErr) {
+            clearTimeout(timeoutId);
+            console.warn('[Recording] RCA: S3 PUT fetch failed', { partNumber, attempt, error: String(fetchErr) });
+            throw fetchErr;
+          }
+          clearTimeout(timeoutId);
+          if (!response.ok) {
+            throw new Error(`Upload failed with status ${response.status}: ${response.statusText}`);
+          }
+          const etag = response.headers.get('ETag')?.replace(/"/g, '');
+          if (!etag) {
+            throw new Error('No ETag received from S3');
+          }
+          if (partNumber > 0 && etag && etag.length > 0) {
+            this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
+          }
+          return;
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxAttempts) {
+            const wait = isNetworkError(err) ? networkErrorDelayMs : delayMs;
+            await new Promise(r => setTimeout(r, wait));
+          }
         }
-      });
-      if (!response.ok) {
-        throw new Error(`Upload failed with status ${response.status}: ${response.statusText}`);
       }
-      const etag = response.headers.get('ETag')?.replace(/"/g, '');
-      if (!etag) {
-        throw new Error('No ETag received from S3');
-      }
-      if (partNumber > 0 && etag && etag.length > 0) {
-        this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
-      }
+      throw lastError;
     } catch (error) {
       throw error;
     }
   }
   
   private async waitForAllChunksUploaded() {
-    try {
-      await Promise.all(this.pendingUploads);
-      this.pendingUploads = [];
-    } catch (error) {
-      throw error;
+    if (this.pendingUploads.length === 0) {
+      return;
     }
+    const results = await Promise.allSettled(this.pendingUploads);
+    this.pendingUploads = [];
+    results.forEach((r, i) => {
+      if (r.status === 'rejected') {
+        console.warn(`Chunk upload ${i + 1} failed:`, r.reason);
+      }
+    });
   }
   
   private validateUploadData(): { isValid: boolean; issues: string[] } {
@@ -1162,7 +1360,7 @@ export class CodingInterviewComponent implements OnDestroy {
           .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts));
         
         const timeoutPromise = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('Completion timeout')), 30000)
+          setTimeout(() => reject(new Error('Completion timeout')), 60000)
         );
         
         const completeRes = await Promise.race([completionPromise, timeoutPromise]);
