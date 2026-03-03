@@ -4,7 +4,7 @@
         <div class="recruiter-row" *ngFor="let recruiter of recruiters">
             <div class="recruiter-avatar">
                 <div class="profile-picture" *ngIf="!recruiter.avatarUrl">
-                    <div class="initials-circle" [style.background]="getInitialsColor(recruiter)">
+                    <div class="initials-circle" [style.background]="getInitialsColor(recruiter)" translate="no">
                         {{ getInitials(recruiter.name) }}
                     </div>
                 </div>

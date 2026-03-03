@@ -579,7 +579,8 @@
                                 </ng-container>
                                 <ng-template #cardInitialsAvatar>
                                   <div class="avatar-initials"
-                                    [style.background]="getAvatarColorForSelected(interviewer)">
+                                    [style.background]="getAvatarColorForSelected(interviewer)"
+                                    translate="no">
                                     {{ getInitialsForSelected(interviewer.name) }}
                                   </div>
                                 </ng-template>
@@ -594,7 +595,8 @@
                                 class="avatar-item"
                                 [title]="interviewer.poc || (interviewer.firstName + ' ' + interviewer.lastName)">
                                 <div class="avatar-initials"
-                                  [style.background]="getAvatarColorForSelected(interviewer)">
+                                  [style.background]="getAvatarColorForSelected(interviewer)"
+                                  translate="no">
                                   {{ getInitialsForSelected(interviewer.poc || (interviewer.firstName + ' ' +
                                   interviewer.lastName)) }}
                                 </div>
@@ -1078,7 +1080,7 @@
                       (error)="onImageError(interviewer)" />
                   </ng-container>
                   <ng-template #initialsAvatar>
-                    <div class="avatar-initials" [style.background]="getAvatarColorForSelected(interviewer)">
+                    <div class="avatar-initials" [style.background]="getAvatarColorForSelected(interviewer)" translate="no">
                       {{ getInitialsForSelected(interviewer.name) }}
                     </div>
                   </ng-template>
@@ -1420,7 +1422,8 @@
               <img [src]="interviewer.profilePictureUrl" [alt]="interviewer.name" (error)="onImageError(interviewer)" />
             </div>
             <div *ngIf="!interviewer.profilePictureUrl || interviewer.imageLoadError" class="initials-circle"
-              [style.background]="getAvatarColor(interviewer)">
+              [style.background]="getAvatarColor(interviewer)"
+              translate="no">
               {{ getInitials(interviewer.name) }}
             </div>
           </div>

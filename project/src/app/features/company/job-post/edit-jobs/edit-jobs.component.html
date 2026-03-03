@@ -1221,7 +1221,8 @@
                                         </ng-container>
                                         <ng-template #initialsAvatar>
                                             <div class="avatar-initials"
-                                                [style.background]="getAvatarColorForSelected(interviewer)">
+                                                [style.background]="getAvatarColorForSelected(interviewer)"
+                                                translate="no">
                                                 {{ getInitialsForSelected(interviewer.name) }}
                                             </div>
                                         </ng-template>
@@ -1632,7 +1633,8 @@
                                 (error)="onImageError(interviewer)" />
                         </div>
                         <div *ngIf="!interviewer.profilePictureUrl || interviewer.imageLoadError"
-                            class="initials-circle" [style.background]="getAvatarColor(interviewer)">
+                            class="initials-circle" [style.background]="getAvatarColor(interviewer)"
+                            translate="no">
                             {{ getInitials(interviewer.name) }}
                         </div>
                     </div>

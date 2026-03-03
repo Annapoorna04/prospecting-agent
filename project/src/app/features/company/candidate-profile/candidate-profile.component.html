@@ -20,7 +20,7 @@
                     <img [src]="userImageUrl" alt="Candidate Profile" id="candidate-profile-pic" />
                   </ng-container>
                   <ng-template #initialsAvatar>
-                    <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(user)}">
+                    <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(user)}" translate="no">
                       {{ getInitials(user.firstName + ' ' + user.lastname) }}
                     </div>
                   </ng-template>

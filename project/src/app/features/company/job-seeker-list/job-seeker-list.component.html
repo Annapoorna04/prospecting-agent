@@ -54,7 +54,8 @@
                                     <ng-template #initialsAvatar>
                                         <div class="initials-avatar"
                                             [class.initials-avatar--arabic]="isArabicName(appliedListData?.name)"
-                                            [ngStyle]="{'background': getAvatarColor(appliedListData)}">
+                                            [ngStyle]="{'background': getAvatarColor(appliedListData)}"
+                                            translate="no">
                                             {{ getInitials(appliedListData?.name) }}
                                         </div>
                                     </ng-template>

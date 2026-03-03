@@ -2222,9 +2222,8 @@
   border: 1px solid #28a745;
 }
 
-:host ::ng-deep .p-menu-overlay {
-  z-index: 99999 !important;
-  position: fixed !important;
+:host ::ng-deep .p-menu.p-menu-overlay {
+  display: none !important;
 }
 
 :host ::ng-deep .p-menu {
@@ -2235,11 +2234,6 @@
 :host ::ng-deep .custom-menu {
   z-index: 99999 !important;
   position: absolute !important;
-}
-
-:host ::ng-deep .custom-menu .p-menu-overlay {
-  z-index: 99999 !important;
-  position: fixed !important;
 }
 
 :host ::ng-deep .p-menuitem-link {

@@ -111,7 +111,7 @@
                 (error)="appliedListData.imageError = true" />
             </ng-container>
             <ng-template #initialsAvatar>
-              <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
+              <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}" translate="no">
                 {{ getInitials(appliedListData?.name) }}
               </div>
             </ng-template>
@@ -232,17 +232,6 @@
                     </div>
                   </div>
 
-                  <!-- Keep PrimeNG menu as fallback -->
-                  <p-menu #globalMenu [model]="currentMenuModel" [popup]="true" appendTo="body"
-                    styleClass="custom-menu">
-                    <ng-template pTemplate="item" let-item>
-                      <div
-                        style="padding: 10px; cursor: pointer; background-color: #fff; border-bottom: 1px solid #eee;"
-                        (click)="handleMenuItemClick(item, appliedListData, $event)">
-                        <span>{{ item.label }}</span>
-                      </div>
-                    </ng-template>
-                  </p-menu>
                 </div>
               </div>
             </div>

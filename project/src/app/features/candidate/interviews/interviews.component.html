@@ -49,7 +49,8 @@
                              (error)="interviewData.showProfilePhoto = false" />
                         <div *ngIf="!interviewData?.showProfilePhoto || !interviewData?.profilePhotoUrl" 
                              class="initials-circle" 
-                             [style.background]="getInitialsColor(interviewData)">
+                             [style.background]="getInitialsColor(interviewData)"
+                             translate="no">
                            {{ getInitials(interviewData?.candidate || '') }}
                         </div>
                      </div>
