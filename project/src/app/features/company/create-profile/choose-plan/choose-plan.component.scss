@@ -88,7 +88,7 @@
   }
 
   .plan-toggle-row {
-    margin-left: 6rem !important;
+    margin-inline-start: 6rem !important;
   }
 
   .credits-steps-row {
@@ -133,23 +133,23 @@
   align-items: center;
   justify-content: flex-start;
   gap: 0;
-  margin-left: 4rem;
+  margin-inline-start: 4rem;
 }
 
 .plan-toggle-slider {
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: calc(50% - 6px);
   height: calc(100% - 6px);
   background: #004D73;
   border-radius: 2em;
-  transition: left 0.3s;
+  transition: inset-inline-start 0.3s;
   z-index: 1;
 }
 
 .plan-toggle-slider.right {
-  left: calc(50% + 3px);
+  inset-inline-start: calc(50% + 3px);
 }
 
 .plan-toggle-btn {
@@ -231,7 +231,7 @@
 .plan-card .plan-features,
 .plan-card .plan-card-header,
 .plan-card .badge-popular {
-  text-align: left;
+  text-align: start;
   align-items: flex-start;
   width: 100%;
 }
@@ -481,7 +481,7 @@
   width: 20px;
   height: 20px;
   vertical-align: middle;
-  margin-right: 10px;
+  margin-inline-end: 10px;
   margin-bottom: 3px;
 }
 
@@ -548,7 +548,7 @@
   .plan-toggle-row {
     height: 32px !important;
     max-width: 180px !important;
-    margin-left: 1rem !important;
+    margin-inline-start: 1rem !important;
     margin-bottom: 0 !important;
 
   }
