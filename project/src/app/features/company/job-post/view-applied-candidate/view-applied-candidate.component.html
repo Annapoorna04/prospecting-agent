@@ -178,9 +178,9 @@
                   <span class="schedule-bot-interview-text">Reinitiate Coding Test</span>
                 </button>
 
-                <!-- Reinitiate Telephonic Interview Button -->
+                <!-- Reinitiate Telephonic Interview Button - show for Telephonic with pending/noshow or Action Needed/Rejected (like Bot) -->
                 <button
-                  *ngIf="isTelephonicInterview(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
+                  *ngIf="isTelephonicInterview(appliedListData) && (['pending', 'noshow', 'actionneeded', 'rejected'].includes(appliedListData.status?.toLowerCase())) && jobData?.status?.toUpperCase() !== 'CLOSED'"
                   class="schedule-bot-interview-btn"
                   (click)="openConfirmationDialog(appliedListData)">
                   <span class="schedule-bot-interview-text">Reinitiate Telephonic Interview</span>

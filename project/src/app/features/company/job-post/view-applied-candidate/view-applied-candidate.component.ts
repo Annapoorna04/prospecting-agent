@@ -4225,7 +4225,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.manualScheduleData.currentDesignation = data?.currentDesignation || data?.employments?.[ 0 ]?.jobTitle || null;
     this.manualScheduleData.currentRound = data.currentRound;
     if (mode === 'Push to next round') {
-      if ([ 'rejected', 'notshortlisted' ].includes(data.status.toLowerCase())) {
+      const allowedStatuses = [ 'rejected', 'notshortlisted' ];
+      const telephonicActionOrRejected = this.isTelephonicInterview(data) && [ 'actionneeded', 'rejected' ].includes((data?.status || '').toLowerCase());
+      const canPush = allowedStatuses.includes((data?.status || '').toLowerCase()) || telephonicActionOrRejected;
+      if (canPush) {
         if (data.currentRound === data.totalRounds) {
           this.toastService.add({
             severity: 'error',
@@ -4443,13 +4446,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const isBot = interviewTypeName?.toLowerCase().includes('bot');
     const isCodingTest = interviewTypeName?.toLowerCase().includes('coding test');
     const isJobClosed = this.jobData?.status?.toUpperCase() === 'CLOSED';
+    const isTelephonic = this.isTelephonicInterview(data);
+    const statusLower = data?.status?.toLowerCase() || '';
+    const pushAllowedForRejectedOrNotShortlisted = [ 'rejected', 'notshortlisted' ].includes(statusLower);
+    const pushAllowedForTelephonicActionOrRejected = isTelephonic && [ 'actionneeded', 'rejected' ].includes(statusLower);
+    const pushToNextRoundEnabled = (pushAllowedForRejectedOrNotShortlisted || pushAllowedForTelephonicActionOrRejected) && !isJobClosed;
     const menuItems = [
       {
         label: 'Push to next round',
         command: () => {
           this.onActionClick('Push to next round', data);
         },
-        disabled: ![ 'rejected', 'notshortlisted' ].includes(data?.status?.toLowerCase()) || isJobClosed,
+        disabled: !pushToNextRoundEnabled,
       },
       {
         label: 'Special Round',
