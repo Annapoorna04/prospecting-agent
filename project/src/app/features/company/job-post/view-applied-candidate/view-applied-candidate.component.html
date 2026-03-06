@@ -872,7 +872,9 @@
               [defaultNumber]="candidateFormGroup?.get('mobile')?.value"
               [selectedCountryNameInput]="getSelectedCountryName()" [isCanada]="isCurrentCountryCanada()"
               [isPhoneVerified]="isPhoneVerified" verifybutton="notverified" (updateValue)="updateMobileValue($event)"
-              (mobileVerifiedStatus)="onMobileVerified($event)" maxlength="10">
+              (mobileVerifiedStatus)="onMobileVerified($event)" maxlength="10"
+              [suppressValidationError]="phoneFromResume"
+              (userInteraction)="phoneFromResume = false">
             </app-country-picker>
           </div>
         </div>
@@ -1076,7 +1078,8 @@
           <button type="button" class="cancel-btn" (click)="onClose()">
             Cancel
           </button>
-          <button type="button" class="add-round-btn" (click)="validateAndSubmitForm()">
+          <button type="button" class="add-round-btn" (click)="validateAndSubmitForm()"
+            [disabled]="!isFormValid()">
             Add Candidate
           </button>
         </div>

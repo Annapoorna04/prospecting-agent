@@ -130,7 +130,7 @@
           <app-country-picker [formControl]="interviewerFormGroup.get('mobile')" [isRequired]="true"
             [hideVerifyForIndia]="true" [defaultCountry]="defaultPhoneCountryCode" [defaultNumber]="defaultPhoneNumber"
             [selectedCountryNameInput]="selectedCountryNameInput" (updateValue)="updateMobileValue($event)"
-            (isValidNumber)="onMobileVerified($event)" maxlength="10">
+            (isValidNumber)="onMobileVerified($event)" maxlength="10" [suppressValidationError]="true">
           </app-country-picker>
         </div>
         <div class="form-group">

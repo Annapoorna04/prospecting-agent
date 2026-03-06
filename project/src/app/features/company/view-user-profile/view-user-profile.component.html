@@ -332,7 +332,8 @@
                            [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
                            [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
                            [verifybutton]="this.isVerified" (mobileVerifiedStatus)="onMobileVerified($event)"
-                           [hideVerifyForIndia]="true" [ngClass]="{'error-field': shouldHighlightField('phoneNumber')}">
+                           [hideVerifyForIndia]="true" [ngClass]="{'error-field': shouldHighlightField('phoneNumber')}"
+                           [suppressValidationError]="true">
                         </app-country-picker>
                      </div>
                   </div>
@@ -376,7 +377,8 @@
 
          <div class="popup-footer">
             <button type="button" class="btn-cancel" (click)="cancelModalEdit()">Cancel</button>
-            <button type="button" class="btn-update" (click)="onUpdate()">Update</button>
+            <button type="button" class="btn-update" (click)="onUpdate()"
+               [disabled]="!validateMandatoryFields() || !isPhoneValid">Update</button>
          </div>
       </div>
    </p-dialog>

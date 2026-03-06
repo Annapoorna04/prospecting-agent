@@ -35,7 +35,7 @@ export class InterviewerProfileComponent implements OnInit {
   isCanada: boolean = false;
   visible: boolean = false;
   number: string = '';
-  isPhoneValid = false;
+  isPhoneValid = true;
   serviceCharge: number = 0;
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = [ 'html', 'css', 'java', 'angular' ];
@@ -684,7 +684,7 @@ export class InterviewerProfileComponent implements OnInit {
       }
     }
   }
-  isMobileValid = false;
+  isMobileValid = true;
   isFormValid(): boolean {
     const firstNameValid = this.interviewerFormGroup?.get('firstName')?.valid;
     const lastNameValid = this.interviewerFormGroup?.get('lastName')?.valid;
@@ -703,7 +703,10 @@ export class InterviewerProfileComponent implements OnInit {
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e?.countryCode?.slice(1));
     this.selectedCountry = e.countryCode.slice(1);
-    this.isMobileValid = e.validNumber;
+    const digitsMobile = (e.number ?? '').replace(/\D/g, '');
+    this.isMobileValid = e.countryCode === '+971'
+      ? (digitsMobile.length === 9 || (digitsMobile.length === 10 && digitsMobile.startsWith('0')))
+      : digitsMobile.length === 10;
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
@@ -722,7 +725,10 @@ export class InterviewerProfileComponent implements OnInit {
       ?.setValue(e?.countryCode?.substring(1));
     this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
-    this.isPhoneValid = e.validNumber;
+    const digits = (e.number ?? '').replace(/\D/g, '');
+    this.isPhoneValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
   }
   @HostListener('window:resize', [ '$event' ])
   onResize(event: any) {

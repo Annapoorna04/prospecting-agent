@@ -1053,7 +1053,7 @@
                             [defaultCountry]="selectedCountry" [defaultNumber]="interviewerFormGroup?.value?.mobile"
                             [isCanada]="isCanada" [verifybutton]="this.isVerified"
                             (updateValue)="updateMobileValue($event)" (mobileVerifiedStatus)="onMobileVerified($event)"
-                            [hideVerifyForIndia]="true">
+                            [hideVerifyForIndia]="true" [suppressValidationError]="true">
                         </app-country-picker>
                     </div>
                 </div>

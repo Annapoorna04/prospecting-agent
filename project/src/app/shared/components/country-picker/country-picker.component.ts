@@ -69,7 +69,17 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   @Input() hideVerifyForIndia: boolean = false;
   @Input() hideVerifyButton: boolean = false;
   @Input() isPhoneVerified: boolean = false;
-  
+  @Input() suppressValidationError: boolean = false;
+  get computedValid(): boolean {
+    const dialCode = this.selectedCountry?.dial_code;
+    const digits = (this.fb.get('searchControl')?.value ?? '').replace(/\D/g, '');
+    if (!digits) return true;
+    if (dialCode === '+971') {
+      return digits.length === 9 || (digits.length === 10 && digits.startsWith('0'));
+    }
+    return digits.length === 10;
+  }
+
   buttonverify = signal('notverified');
   fb: FormGroup = new FormGroup({
     searchControl: new FormControl('', [Validators.required])
@@ -87,6 +97,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   otpPopup: boolean = false; 
   selectedCountryName: string = ''; 
   @Output() mobileVerifiedStatus = new EventEmitter<boolean>();
+  @Output() userInteraction = new EventEmitter<void>();
   hasStoppedTyping: boolean = false;
   private static countryDataCache$: Observable<any[]> | null = null;
 
@@ -236,6 +247,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   onCountryChange(country: any) {
     this.isChangingCountry = true;
     this.selectedCountry = country;
+    this.userInteraction.emit();
     this.focusTextField();
     
     // Reset the flag after a short delay to allow the country change to complete
@@ -399,6 +411,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   handleKeyDown(event: any) {
     this.elementKeydownErrorShow = true;
     this.hasStoppedTyping = false;
+    this.userInteraction.emit();
   }
 
   handleBlur(event: any) {

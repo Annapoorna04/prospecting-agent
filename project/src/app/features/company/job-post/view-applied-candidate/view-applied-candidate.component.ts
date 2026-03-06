@@ -237,6 +237,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   updateUserFlag: boolean = false;
   selectedCountryDetail: any = null;
   phoneCountryName: string = '';
+  phoneFromResume: boolean = false;
   isPhoneVerified: boolean = false;
   verifiedPhoneNumber: string = '';
   verifiedCountryDetail: any = null;
@@ -745,6 +746,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.phoneCountryCodeSet = false;
     this.stablePhoneCountryCode = '+91';
     this.phoneCountryName = '';
+    this.phoneFromResume = false;
     this.createInitialForms();
     this.setPageOneValuesFromParser();
     this.waitForFormDataAndOpenModal();
@@ -916,6 +918,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (!e || !e.number) {
       this.isVerified = '';
       this.isMobileValid = false;
+      if (e?.countryCode && e.countryCode !== this.stablePhoneCountryCode) {
+        this.stablePhoneCountryCode = e.countryCode;
+      }
       this.candidateFormGroup?.get('mobile')?.setValue('');
       this.candidateFormGroup?.get('mobileISDCode')?.setValue('');
       return;
@@ -923,9 +928,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (!e.validNumber) {
       this.isVerified = '';
     }
-    setTimeout(() => {
-      this.changedCountryCode = e.countryCode;
-    }, 0);
+    if (e.countryCode && e.countryCode !== this.stablePhoneCountryCode) {
+      this.stablePhoneCountryCode = e.countryCode;
+    }
+    this.changedCountryCode = e.countryCode;
     const emittedName = e.countryName;
     this.phoneCountryName = typeof emittedName === 'string'
       ? emittedName
@@ -936,7 +942,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.candidateFormGroup?.get('mobile')?.setValue(cleanedNumber);
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
-    this.isMobileValid = e.validNumber;
+    const digits = cleanedNumber;
+    this.isMobileValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
     const countryObj = this.masterData?.countries?.find(c => c.isdCode === e.countryCode);
     if (countryObj) {
       this.selectedCountry = countryObj?.isdCode;
@@ -1053,9 +1062,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const countryNameLower = (b.countryName ?? '').toLowerCase().trim();
     const stateNameLower = (b.stateName ?? '').toLowerCase().trim();
     const cityNameLower = (b.cityName ?? '').toLowerCase().trim();
-    const countryID = this.masterData?.countries
-      ?.find(c => (c.countryName ?? '').toLowerCase().includes(countryNameLower))
-      ?.countryID;
+    const countryID = countryNameLower
+      ? this.masterData?.countries
+          ?.find(c => (c.countryName ?? '').toLowerCase().includes(countryNameLower))
+          ?.countryID
+      : undefined;
     if (countryID) {
       const countryObj = this.masterData?.countries?.find(c => c.countryID === countryID);
       this.selectedCountry = countryObj?.isdCode || '';
@@ -1104,76 +1115,53 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     let mobileNumber = b.Mobile || '';
     let mobileISDCode = '+91';
 
-    const resumeCountryObj = (() => {
-      if (!countryID || !this.masterData?.countries) return null;
-      return this.masterData.countries.find((c: any) => c.countryID === countryID) ?? null;
+    const effectiveCountryID: number | null | undefined = (() => {
+      if (countryNameLower && countryID) return countryID;
+      if (stateID && this.masterData?.states) {
+        const resolvedState = this.masterData.states.find((s: any) => s.stateID === stateID);
+        if (resolvedState?.countryID) return resolvedState.countryID;
+      }
+      return countryID ?? null;
     })();
+
+    const resumeCountryObj = (effectiveCountryID && this.masterData?.countries)
+      ? (this.masterData.countries.find((c: any) => c.countryID === effectiveCountryID) ?? null)
+      : null;
+    const resumeCountryName: string = resumeCountryObj?.countryName ?? '';
     const resumeCountryIsdCode: string | null = (() => {
       if (!resumeCountryObj?.isdCode) return null;
-      const code = String(resumeCountryObj.isdCode).trim();
-      return code.startsWith('+') ? code : `+${code}`;
+      const raw = String(resumeCountryObj.isdCode).trim();
+      return raw.startsWith('+') ? raw : `+${raw}`;
     })();
-    const resumeCountryName: string = resumeCountryObj?.countryName ?? '';
 
     if (mobileNumber) {
-      const phoneData = this.parsePhoneNumber(mobileNumber);
-      if (phoneData) {
-        if (mobileNumber.trim().startsWith('+')) {
-          mobileNumber = phoneData.number;
-          mobileISDCode = phoneData.countryCode;
-          this.stablePhoneCountryCode = phoneData.countryCode;
-          this.changedCountryCode = phoneData.countryCode;
-          this.selectedCountry = phoneData.countryCode.replace('+', '');
-          this.phoneCountryName = resumeCountryName;
-          this.candidateFormGroup.patchValue({
-            mobileISDCode: phoneData.countryCode
-          });
-        } else if (resumeCountryIsdCode) {
-          mobileNumber = phoneData.number;
-          mobileISDCode = resumeCountryIsdCode;
-          this.stablePhoneCountryCode = resumeCountryIsdCode;
-          this.changedCountryCode = resumeCountryIsdCode;
-          this.selectedCountry = resumeCountryIsdCode.replace('+', '');
-          this.phoneCountryName = resumeCountryName;
-          this.candidateFormGroup.patchValue({
-            mobileISDCode: resumeCountryIsdCode
-          });
-        } else {
-          const validatedData = this.validateNumberAgainstCountries(phoneData.number);
-          if (validatedData) {
-            mobileNumber = validatedData.number;
-            mobileISDCode = validatedData.countryCode;
-            this.stablePhoneCountryCode = validatedData.countryCode;
-            this.changedCountryCode = validatedData.countryCode;
-            this.selectedCountry = validatedData.countryCode.replace('+', '');
-            this.phoneCountryName = validatedData.preferredCountry ?? '';
-            this.candidateFormGroup.patchValue({
-              mobileISDCode: validatedData.countryCode
-            });
-          } else {
-            mobileNumber = phoneData.number;
-            mobileISDCode = phoneData.countryCode;
-            this.stablePhoneCountryCode = phoneData.countryCode;
-            this.changedCountryCode = phoneData.countryCode;
-            this.selectedCountry = phoneData.countryCode.replace('+', '');
-            this.phoneCountryName = '';
-            this.candidateFormGroup.patchValue({
-              mobileISDCode: phoneData.countryCode
-            });
-          }
-        }
-      } else if (resumeCountryIsdCode) {
-        const cleanNumber = mobileNumber.replace(/[^0-9]/g, '');
-        mobileNumber = cleanNumber;
-        mobileISDCode = resumeCountryIsdCode;
-        this.stablePhoneCountryCode = resumeCountryIsdCode;
-        this.changedCountryCode = resumeCountryIsdCode;
-        this.selectedCountry = resumeCountryIsdCode.replace('+', '');
-        this.phoneCountryName = resumeCountryName;
-        this.candidateFormGroup.patchValue({
-          mobileISDCode: resumeCountryIsdCode
-        });
+      let localNumber: string;
+      if (mobileNumber.trim().startsWith('+')) {
+        const parsed = this.parsePhoneNumber(mobileNumber);
+        localNumber = parsed ? parsed.number : mobileNumber.replace(/[^0-9]/g, '');
+      } else {
+        localNumber = mobileNumber.replace(/[^0-9]/g, '');
       }
+      if (resumeCountryIsdCode) {
+        mobileNumber          = localNumber;
+        mobileISDCode         = resumeCountryIsdCode;
+        this.phoneCountryName = resumeCountryName;
+      } else {
+        const phoneData = this.parsePhoneNumber(localNumber);
+        if (phoneData) {
+          mobileNumber  = phoneData.number;
+          mobileISDCode = phoneData.countryCode;
+        } else {
+          mobileNumber  = localNumber;
+        }
+        this.phoneCountryName = '';
+      }
+
+      this.stablePhoneCountryCode = mobileISDCode;
+      this.changedCountryCode     = mobileISDCode;
+      this.selectedCountry        = mobileISDCode.replace('+', '');
+      this.candidateFormGroup.patchValue({ mobileISDCode });
+      this.phoneFromResume = true;
     }
     if (!this.candidateFormGroup) {
       this.createInitialForms();
@@ -1600,7 +1588,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (this.candidateFormGroup.get('email')?.invalid && this.candidateFormGroup.get('email')?.touched) {
       missingFields.push('Email Address');
     }
-    if (this.candidateFormGroup.get('mobile')?.invalid && this.candidateFormGroup.get('mobile')?.touched) {
+    if (this.candidateFormGroup.get('mobile')?.value && !this.isMobileValid) {
+      missingFields.push('Mobile Number (UAE: 9 digits or 10 starting with 0; other countries: 10 digits)');
+    } else if (this.candidateFormGroup.get('mobile')?.invalid && this.candidateFormGroup.get('mobile')?.touched) {
       missingFields.push('Mobile Number');
     }
     if (this.candidateFormGroup.get('locationID')?.invalid && this.candidateFormGroup.get('locationID')?.touched) {
@@ -4790,7 +4780,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
     }
-    return candidateValid && hasValidSkills && allSkillsValid && hasAtLeastOneValidSkill;
+    return candidateValid && hasValidSkills && allSkillsValid && hasAtLeastOneValidSkill && this.isMobileValid;
   }
   get defaultPhoneCountryCode(): string {
     return this.stablePhoneCountryCode;

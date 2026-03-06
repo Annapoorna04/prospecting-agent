@@ -65,7 +65,7 @@ export class CandidateProfileComponent implements OnInit {
   isCanada: boolean = false;
   visible: boolean = false;
   number: string = '';
-  isPhoneValid = false;
+  isPhoneValid = true;
   isScreenSizeGreaterThan500: boolean = this.window.innerWidth > 500;
   skills = [ 'html', 'css', 'java', 'angular' ];
   showModal = false;
@@ -513,7 +513,7 @@ export class CandidateProfileComponent implements OnInit {
     const hasInvalidCandidateControl = this.profileEditRequiredControls.some(
       controlName => this.candidateFormGroup?.get(controlName)?.invalid
     );
-    return hasInvalidCandidateControl || !this.isPhoneValid;
+    return hasInvalidCandidateControl;
   }
   onScroll(event: any) {
     const scrollTop = event.target.scrollTop;
@@ -566,25 +566,14 @@ export class CandidateProfileComponent implements OnInit {
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     
 
-    let isValidPhone = e.validNumber;
-    const phoneNumber = e.number?.toString().trim();
-    const indianPhonePattern = /^[6-9]\d{9}$/;
-    
-    const isIndianNumber = phoneNumber && indianPhonePattern.test(phoneNumber);
-    
-    if (e.countryCode == '+91') { 
-      if (phoneNumber && !indianPhonePattern.test(phoneNumber)) {
-        isValidPhone = false;
-      }
-    } else if (isIndianNumber) {
-      isValidPhone = false;
-    }
-    
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e?.countryCode?.slice(1));
     this.selectedCountry = e.countryCode.slice(1);
     this.number = e.countryCode + '-' + e.number;
-    this.isPhoneValid = isValidPhone;
+    const digits = (e.number ?? '').replace(/\D/g, '');
+    this.isPhoneValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;

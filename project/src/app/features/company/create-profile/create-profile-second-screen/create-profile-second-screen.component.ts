@@ -86,7 +86,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   duplicateSkillIndices: number[] = [];
   experienceOptions = Array.from({ length: 99 }, (_, i) => ({ label: (i + 1).toString(), value: i + 1 }));
   monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
-  isPhoneValid = false;
+  isPhoneValid = true;
   loginData: any;
   selectedCountryName: string = '';
   selectedCountryNameInput: string = '';
@@ -531,7 +531,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.selectedCountry = e && e.countryCode ? e.countryCode.replace('+', '') : '';
     this.dialCode = e && e.countryCode ? e.countryCode : '';
     this.countryName = e && e.countryName ? e.countryName : '';
-    this.isPhoneValid = e && e.validNumber ? e.validNumber : false;
+    const digits = (e?.number ?? '').replace(/\D/g, '');
+    this.isPhoneValid = e?.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
     if (!cleanNumber) {
       const phoneControl = this.createCompanyUserForm.get('phoneNumber');
       if (phoneControl) {

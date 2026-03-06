@@ -64,7 +64,7 @@ export class InviteJobseekersComponent {
 
   loginData: any;
   countries: ICountry[] | any = [];
-  isPhoneValid: boolean = false;
+  isPhoneValid: boolean = true;
   selectedCountry: any = null
   isAlive: boolean = true;
   isCanada: boolean = false;
@@ -138,7 +138,10 @@ export class InviteJobseekersComponent {
   updateValue(e: any) {
     this.inviteJobseekersForm?.get('mobile')?.setValue(e.number)
     this.inviteJobseekersForm?.get('phoneISDCode')?.setValue(e.countryCode)
-    this.isPhoneValid = e.validNumber
+    const digits = (e.number ?? '').replace(/\D/g, '')
+    this.isPhoneValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10
   }
 
 }
