@@ -480,58 +480,60 @@ export class PostJobComponent implements OnInit {
           this.loadExternalInterviewersForRounds();
           if (data?.jobPostSkills?.length) {
             let skillSet = data?.jobPostSkills.map((skill: any) => {
-              skill.experience = skill.yearsOfExperience;
+              skill.experience = skill.yearsOfExperience ?? skill.YearsOfExperience;
               return skill;
             });
             skillSet.forEach((skillSet: any) => {
+              const isRequired = skillSet.isRequired ?? skillSet.IsRequired;
               this.addInterviewRoundArray(
                 skillSet,
-                skillSet.isRequired ? 'required' : ''
+                isRequired === true || isRequired === 'isRequired' ? 'required' : ''
               );
             });
           }
-          this.requiredListSkills = res?.data.jobPostSkills?.filter(
-            (data: IJobPostSkill) => data?.isRequired === true
-          );
+          const jobSkills = res?.data?.jobPostSkills || [];
+          const isSkillRequired = (d: any) => (d?.isRequired ?? d?.IsRequired) === true;
+          const isSkillDesired = (d: any) => (d?.isRequired ?? d?.IsRequired) === false;
+          this.requiredListSkills = jobSkills.filter((data: any) => isSkillRequired(data));
+          this.desiredListSKills = jobSkills.filter((data: any) => isSkillDesired(data));
           const skillsFromResponse: any[] = [];
           (res?.data.jobPostSkills || []).forEach((jobSkill: any) => {
-            if (jobSkill.skill && jobSkill.skill.skillID && jobSkill.skill.skillName) {
+            const sid = jobSkill.skill?.skillID ?? jobSkill.skillID;
+            const sname = jobSkill.skill?.skillName ?? jobSkill.skillName;
+            if (sid != null && sname != null) {
+              skillsFromResponse.push({ skillID: Number(sid), skillName: sname });
+            } else if (jobSkill.skillID != null && jobSkill.skillName != null) {
               skillsFromResponse.push({
-                skillID: jobSkill.skill.skillID,
-                skillName: jobSkill.skill.skillName
-              });
-            } else if (jobSkill.skillID && jobSkill.skillName) {
-              skillsFromResponse.push({
-                skillID: jobSkill.skillID,
+                skillID: Number(jobSkill.skillID),
                 skillName: jobSkill.skillName
               });
             }
           });
-          const existingSkillIDs = new Set(this.skillOptions.map((s: any) => s.skillID));
-          const newSkills = skillsFromResponse.filter((s: any) => !existingSkillIDs.has(s.skillID));
+          const existingSkillIDs = new Set(this.skillOptions.map((s: any) => Number(s.skillID)));
+          const newSkills = skillsFromResponse.filter((s: any) => !existingSkillIDs.has(Number(s.skillID)));
           if (newSkills.length > 0) {
             this.skillOptions = [ ...this.skillOptions, ...newSkills ];
           }
+          const normalizeSkillId = (s: any) => (s.skill?.skillID ?? s.skillID) != null ? Number(s.skill?.skillID ?? s.skillID) : (s.skillID ?? null);
           const requiredISkills = (this.requiredListSkills || []).map((s: any) => {
+            const skillID = normalizeSkillId(s);
             const skillNameFromResponse = s.skill?.skillName || s.skillName;
-            const skillObj = this.skillOptions.find((sk: any) => sk.skillID === s.skillID);
+            const skillObj = this.skillOptions.find((sk: any) => this.skillIdsMatch(sk.skillID, skillID));
             return {
-              skillID: s.skillID,
+              skillID,
               skillName: skillNameFromResponse || (skillObj ? skillObj.skillName : ''),
-              experience: s.yearsOfExperience || 0,
+              experience: s.yearsOfExperience ?? s.YearsOfExperience ?? 0,
             };
           });
           this.reqSkillSelectionList = this.mapISkillsToSkillRows(requiredISkills);
-          this.desiredListSKills = res?.data.jobPostSkills?.filter(
-            (data: IJobPostSkill) => data?.isRequired === false
-          );
           const desiredISkills = (this.desiredListSKills || []).map((s: any) => {
+            const skillID = normalizeSkillId(s);
             const skillNameFromResponse = s.skill?.skillName || s.skillName;
-            const skillObj = this.skillOptions.find((sk: any) => sk.skillID === s.skillID);
+            const skillObj = this.skillOptions.find((sk: any) => this.skillIdsMatch(sk.skillID, skillID));
             return {
-              skillID: s.skillID,
+              skillID,
               skillName: skillNameFromResponse || (skillObj ? skillObj.skillName : ''),
-              experience: s.yearsOfExperience || 0,
+              experience: s.yearsOfExperience ?? s.YearsOfExperience ?? 0,
             };
           });
           this.desSkillSelectionList = this.mapISkillsToSkillRows(desiredISkills);
@@ -551,6 +553,23 @@ export class PostJobComponent implements OnInit {
             });
             // Sync totalQuestions and botInterviewTotalQuestion for clone job
             if (jobInterviewRounds.interviewType === 1) {
+              jobInterviewRounds.requiredSkillsQuestions = jobInterviewRounds.requiredSkillsQuestions ?? jobInterviewRounds.RequiredSkillsQuestions ?? null;
+              jobInterviewRounds.desiredSkillsQuestions = jobInterviewRounds.desiredSkillsQuestions ?? jobInterviewRounds.DesiredSkillsQuestions ?? null;
+              if (jobInterviewRounds.jobPostBotInterviewRoundSkillDetails?.length) {
+                jobInterviewRounds.jobPostBotInterviewRoundSkillDetails = jobInterviewRounds.jobPostBotInterviewRoundSkillDetails.map((s: any) => {
+                  const skillID = s.skillID ?? s.SkillID;
+                  const isRequiredFromApi = s.isRequired ?? s.IsRequired ?? false;
+                  return {
+                    ...s,
+                    skillID: skillID != null ? Number(skillID) : skillID,
+                    beginner: s.beginner ?? s.Beginner ?? 0,
+                    intermediate: s.intermediate ?? s.Intermediate ?? 0,
+                    expert: s.expert ?? s.Expert ?? 0,
+                    passPercentage: s.passPercentage ?? s.PassPercentage ?? 0,
+                    isRequired: isRequiredFromApi === true || isRequiredFromApi === 'isRequired'
+                  };
+                });
+              }
               const totalQuestionsValue = jobInterviewRounds.totalQuestions ?? jobInterviewRounds.botInterviewTotalQuestion ?? 20;
               jobInterviewRounds.totalQuestions = totalQuestionsValue;
               jobInterviewRounds.botInterviewTotalQuestion = totalQuestionsValue;
@@ -668,19 +687,19 @@ export class PostJobComponent implements OnInit {
                 (mappingData: any) => {
                   jobInterviewRounds.skills.push(mappingData.skillID);
                   let desInd: any = this.desSkillSelectionList.findIndex(
-                    (x: any) => x.skillID === mappingData.skillID
+                    (x: any) => this.skillIdsMatch(x.skillID, mappingData.skillID)
                   );
                   let reqInd: any = this.reqSkillSelectionList.findIndex(
-                    (x: any) => x.skillID === mappingData.skillID
+                    (x: any) => this.skillIdsMatch(x.skillID, mappingData.skillID)
                   );
                   const matchedSkill = this.skillOptions.find(
-                    (masterSkill: any) => masterSkill.skillID === mappingData.skillID
+                    (masterSkill: any) => this.skillIdsMatch(masterSkill.skillID, mappingData.skillID)
                   );
                   mappingData.checked = true;
                   mappingData.skillName = matchedSkill?.skillName;
                   if (desInd == -1 && reqInd == -1) {
                     jobInterviewRounds.Mandatory.push(false);
-                    mappingData.isRequired = false;
+                    mappingData.isRequired = mappingData.isRequired ?? false;
                     jobInterviewRounds.interviewerRelevantExperience.push(
                       'null yrs'
                     );
@@ -735,6 +754,21 @@ export class PostJobComponent implements OnInit {
                   (item: any) => item.jobPostBotInterviewRoundSkillDetails
                 );
             }
+              if (jobInterviewRounds.interviewType === 1 && jobInterviewRounds.jobPostBotInterviewRoundSkillDetails?.length) {
+                let requiredSum = 0;
+                let desiredSum = 0;
+                jobInterviewRounds.jobPostBotInterviewRoundSkillDetails.forEach((s: any) => {
+                  const q = (Number(s.beginner) || 0) + (Number(s.intermediate) || 0) + (Number(s.expert) || 0);
+                  const isRequired = s.isRequired === true || s.isRequired === 'isRequired' || s.IsRequired === true;
+                  if (isRequired) {
+                    requiredSum += q;
+                  } else {
+                    desiredSum += q;
+                  }
+                });
+                jobInterviewRounds.requiredSkillsQuestions = requiredSum;
+                jobInterviewRounds.desiredSkillsQuestions = desiredSum;
+              }
           });
           
           this.jobInterviewRounds.forEach((round: any) => {
@@ -776,19 +810,31 @@ export class PostJobComponent implements OnInit {
             }
           });
           this.countRound = this.jobInterviewRounds?.length;
-          this.requiredListSkills = res?.data.jobPostSkills?.filter(
-            (data: IJobPostSkill) => data?.isRequired === true
-          );
+          this.requiredListSkills = jobSkills.filter((data: any) => isSkillRequired(data));
+          this.desiredListSKills = jobSkills.filter((data: any) => isSkillDesired(data));
+          const normalizeSkillId2 = (s: any) => (s.skill?.skillID ?? s.skillID) != null ? Number(s.skill?.skillID ?? s.skillID) : (s.skillID ?? null);
           const requiredISkills2 = (this.requiredListSkills || []).map((s: any) => {
+            const skillID = normalizeSkillId2(s);
             const skillNameFromResponse = s.skill?.skillName || s.skillName;
-            const skillObj = this.skillOptions.find((sk: any) => sk.skillID === s.skillID);
+            const skillObj = this.skillOptions.find((sk: any) => this.skillIdsMatch(sk.skillID, skillID));
             return {
-              skillID: s.skillID,
+              skillID,
               skillName: skillNameFromResponse || (skillObj ? skillObj.skillName : ''),
-              experience: s.yearsOfExperience || 0,
+              experience: s.yearsOfExperience ?? s.YearsOfExperience ?? 0,
             };
           });
           this.reqSkillSelectionList = this.mapISkillsToSkillRows(requiredISkills2);
+          const desiredISkills2 = (this.desiredListSKills || []).map((s: any) => {
+            const skillID = normalizeSkillId2(s);
+            const skillNameFromResponse = s.skill?.skillName || s.skillName;
+            const skillObj = this.skillOptions.find((sk: any) => this.skillIdsMatch(sk.skillID, skillID));
+            return {
+              skillID,
+              skillName: skillNameFromResponse || (skillObj ? skillObj.skillName : ''),
+              experience: s.yearsOfExperience ?? s.YearsOfExperience ?? 0,
+            };
+          });
+          this.desSkillSelectionList = this.mapISkillsToSkillRows(desiredISkills2);
           const maxSelectionOrder2 = Math.max(
             ...this.reqSkillSelectionList.map(row => row.selectionOrder || 0),
             ...this.desSkillSelectionList.map(row => row.selectionOrder || 0),
@@ -3473,7 +3519,10 @@ export class PostJobComponent implements OnInit {
           }, 100);
           if (existingRound.interviewType === 1) {
             const hasCustomQuestionDistribution = this.hasExistingRoundCustomQuestionDistributions(existingRound);
-            if (!hasCustomQuestionDistribution) {
+            const hasExistingQuestionCountsFromDb = existingRound?.jobPostBotInterviewRoundSkillDetails?.some(
+              (s: any) => (Number(s.beginner) || 0) + (Number(s.intermediate) || 0) + (Number(s.expert) || 0) > 0
+            );
+            if (!hasCustomQuestionDistribution && !hasExistingQuestionCountsFromDb) {
               setTimeout(() => {
                 this.recalculateQuestionDistribution(existingRound);
               }, 100);
@@ -3643,29 +3692,34 @@ export class PostJobComponent implements OnInit {
         if (existingRound.interviewType === 1) {
           this.ensureBotSkillsAreComplete();
           this.removeDuplicateBotSkills();
-          const { required, desired } = this.getRequiredAndDesiredQuestionsFromRound(existingRound);
-          const level =
-            (existingRound.botAutoLevel || 'intermediate') as
-              'beginner' | 'intermediate' | 'expert';
-
-          const problemSolvingSkills: any[] = [];
-          const regularSkills: any[] = [];
-          this.botInterviewRoundFromArray.controls.forEach(ctrl => {
-            const skillName = ctrl.get('skillName')?.value?.toLowerCase();
-            if (skillName?.includes('problem solving')) {
-              problemSolvingSkills.push(ctrl);
-            } else {
-              regularSkills.push(ctrl);
-            }
-          });
-
-          this.distributeQuestionsIntelligently(
-            regularSkills,
-            problemSolvingSkills,
-            required,
-            desired,
-            level
+          const hasExistingQuestionCounts = existingRound?.jobPostBotInterviewRoundSkillDetails?.some(
+            (s: any) => (Number(s.beginner) || 0) + (Number(s.intermediate) || 0) + (Number(s.expert) || 0) > 0
           );
+          if (!hasExistingQuestionCounts) {
+            const { required, desired } = this.getRequiredAndDesiredQuestionsFromRound(existingRound);
+            const level =
+              (existingRound.botAutoLevel || 'intermediate') as
+                'beginner' | 'intermediate' | 'expert';
+
+            const problemSolvingSkills: any[] = [];
+            const regularSkills: any[] = [];
+            this.botInterviewRoundFromArray.controls.forEach(ctrl => {
+              const skillName = ctrl.get('skillName')?.value?.toLowerCase();
+              if (skillName?.includes('problem solving')) {
+                problemSolvingSkills.push(ctrl);
+              } else {
+                regularSkills.push(ctrl);
+              }
+            });
+
+            this.distributeQuestionsIntelligently(
+              regularSkills,
+              problemSolvingSkills,
+              required,
+              desired,
+              level
+            );
+          }
         }
         if (existingRound.interviewType !== 1 && existingRound?.interviewRoundSkills?.length > 0) {
           setTimeout(() => {
@@ -8076,11 +8130,22 @@ export class PostJobComponent implements OnInit {
     const count = this.getDesiredSkillCountForRound(round);
     return count * this.questionsPerDesiredSkill;
   }
+  private skillIdsMatch(a: any, b: any): boolean {
+    const toId = (v: any) => (v != null && typeof v === 'object' && 'skillID' in v) ? v.skillID : v;
+    const idA = toId(a);
+    const idB = toId(b);
+    if (idA == null && idB == null) return true;
+    if (idA == null || idB == null) return false;
+    const na = Number(idA);
+    const nb = Number(idB);
+    if (!Number.isNaN(na) && !Number.isNaN(nb)) return na === nb;
+    return idA === idB;
+  }
   private getRequiredSkillCountForRound(round: any): number {
     if (!round) return 0;
     if (round.jobPostBotInterviewRoundSkillDetails?.length) {
       return round.jobPostBotInterviewRoundSkillDetails.filter(
-        (s: any) => s.isRequired === true || s.isRequired === 'isRequired'
+        (s: any) => s.isRequired === true || s.isRequired === 'isRequired' || s.IsRequired === true
       ).length;
     }
     return this.reqSkillSelectionList.filter(s => s?.skillID !== null).length;
@@ -8089,21 +8154,24 @@ export class PostJobComponent implements OnInit {
     if (!round) return 0;
     if (round.jobPostBotInterviewRoundSkillDetails?.length) {
       return round.jobPostBotInterviewRoundSkillDetails.filter(
-        (s: any) => !s.isRequired && s.isRequired !== 'isRequired'
+        (s: any) => !s.isRequired && s.isRequired !== 'isRequired' && s.IsRequired !== true
       ).length;
     }
     return this.desSkillSelectionList.filter(s => s?.skillID !== null).length;
   }
   private getRequiredAndDesiredQuestionsFromRound(round: any): { required: number; desired: number } {
-    if (round?.requiredSkillsQuestions != null && round?.desiredSkillsQuestions != null) {
-      return { required: round.requiredSkillsQuestions, desired: round.desiredSkillsQuestions };
+    const storedRequired = round?.requiredSkillsQuestions ?? round?.RequiredSkillsQuestions;
+    const storedDesired = round?.desiredSkillsQuestions ?? round?.DesiredSkillsQuestions;
+    if (storedRequired != null && storedDesired != null) {
+      return { required: Number(storedRequired), desired: Number(storedDesired) };
     }
     const details = round?.jobPostBotInterviewRoundSkillDetails || [];
     let requiredSum = 0;
     let desiredSum = 0;
     details.forEach((s: any) => {
       const q = (Number(s.beginner) || 0) + (Number(s.intermediate) || 0) + (Number(s.expert) || 0);
-      if (s.isRequired === true || s.isRequired === 'isRequired') {
+      const isRequired = s.isRequired === true || s.isRequired === 'isRequired' || s.IsRequired === true;
+      if (isRequired) {
         requiredSum += q;
       } else {
         desiredSum += q;
@@ -8123,11 +8191,11 @@ export class PostJobComponent implements OnInit {
   getCardDisplayValue(round: any, property: string, defaultValue: any): any {
     if (round) {
       if (property === 'requiredSkillsQuestions') {
-        const value = round.requiredSkillsQuestions ?? round[ property ] ?? defaultValue;
+        const value = round.requiredSkillsQuestions ?? round.RequiredSkillsQuestions ?? round[ property ] ?? defaultValue;
         return value;
       }
       if (property === 'desiredSkillsQuestions') {
-        const value = round.desiredSkillsQuestions ?? round[ property ] ?? defaultValue;
+        const value = round.desiredSkillsQuestions ?? round.DesiredSkillsQuestions ?? round[ property ] ?? defaultValue;
         return value;
       }
       if (property === 'totalQuestions') {
