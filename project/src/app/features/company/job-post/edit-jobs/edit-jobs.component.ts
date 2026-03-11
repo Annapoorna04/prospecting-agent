@@ -2730,15 +2730,25 @@ export class EditJobsComponent implements OnInit {
     this.selectedPOCIDs = this.selectedPOCIDs.filter(id => id !== userID);
     this.jobPostFormGroup.controls.POCIDs.setValue(this.selectedPOCIDs);
     this.jobPostFormGroup.controls.POCIDs.markAsDirty();
+    if (this.selectedPOCIDs.length === 0) {
+      this.jobPostFormGroup.controls.pointOfContact.setValue(0);
+      this.jobPostFormGroup.controls.pointOfContact.markAsDirty();
+    }
   }
   getPOCName(userID: number | string): string {
-    const user = this.companyUsers.find(u => String(u.userID) === String(userID));
+    const user = this.companyUsers?.find(u => String(u.userID) === String(userID));
     if (user) {
       if (user.fullName) {
         return user.fullName;
       } else if (user.poc) {
         return user.poc.split(' (')[0];
       }
+    }
+    const poc = this.jobPostData?.jobPostPOCDTOs?.find(
+      (p: any) => String(p.userId ?? p.userID) === String(userID)
+    );
+    if (poc?.fullName) {
+      return poc.fullName;
     }
     return '';
   }
@@ -2769,10 +2779,8 @@ export class EditJobsComponent implements OnInit {
           this.jobPostFormGroup.controls.jobDescription.value;
         this.jobPostData.modeOfWork =
           this.jobPostFormGroup.controls.workPlace.value;
-        this.jobPostData.poc =
-          this.jobPostFormGroup.controls.pointOfContact.value;
-        const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
         this.pocIdPayload = this.selectedPOCIDs;
+        this.jobPostData.poc = (this.selectedPOCIDs.length > 0) ? this.selectedPOCIDs[0] : 0;
         this.jobPostData.jobPostPOCDTOs = this.selectedPOCIDs?.map((pocID: any) => {
           const pocData = this.companyUsers.find((user: any) => user.userID === pocID);
           return pocData;
@@ -3224,7 +3232,9 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostQualifications
     );
     if (finalPayload.jobPostBasicDetails && Object.keys(finalPayload.jobPostBasicDetails).length > 0) {
-      finalPayload.jobPostBasicDetails.POCIDs = this.pocIdPayload;
+      const currentPOCIDs = this.selectedPOCIDs ?? this.pocIdPayload ?? [];
+      finalPayload.jobPostBasicDetails.POCIDs = currentPOCIDs;
+      finalPayload.jobPostBasicDetails.poc = (currentPOCIDs.length > 0) ? currentPOCIDs[0] : 0;
       finalPayload.jobPostBasicDetails.watcherIDs = this.selectedWatcherIDs;
       delete finalPayload.jobPostBasicDetails.jobPostPOCDTO;
     } else {
@@ -3599,8 +3609,6 @@ export class EditJobsComponent implements OnInit {
       this.jobPostFormGroup.get('departmentID')?.value === 0 ||
       this.jobPostFormGroup.get('workPlace')?.value === null ||
       this.jobPostFormGroup.get('workPlace')?.value === 0 ||
-      this.jobPostFormGroup.get('pointOfContact')?.value === null ||
-      this.jobPostFormGroup.get('pointOfContact')?.value === 0 ||
       this.jobPostFormGroup.get('interviewRound')?.value === null ||
       this.jobPostFormGroup.get('interviewRound')?.value === 0 ||
       this.jobPostFormGroup.get('payScalePeriod')?.value === null ||
@@ -5005,9 +5013,6 @@ export class EditJobsComponent implements OnInit {
       });
       return;
     }
-    if (!this.jobPostFormGroup.controls.pointOfContact.value) {
-      err += 'Point of Contact, ';
-    }
     if (!this.jobPostFormGroup.controls.workPlace.value) {
       err += 'Work Place, ';
     }
@@ -5084,7 +5089,9 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostQualifications
     );
     if (finalPayload.jobPostBasicDetails && Object.keys(finalPayload.jobPostBasicDetails).length > 0) {
-      finalPayload.jobPostBasicDetails.POCIDs = this.pocIdPayload;
+      const currentPOCIDs = this.selectedPOCIDs ?? this.pocIdPayload ?? [];
+      finalPayload.jobPostBasicDetails.POCIDs = currentPOCIDs;
+      finalPayload.jobPostBasicDetails.poc = (currentPOCIDs.length > 0) ? currentPOCIDs[0] : 0;
       finalPayload.jobPostBasicDetails.watcherIDs = this.selectedWatcherIDs;
       delete finalPayload.jobPostBasicDetails.jobPostPOCDTOs;
     } else {

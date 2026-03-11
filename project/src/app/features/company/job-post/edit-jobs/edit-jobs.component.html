@@ -508,13 +508,13 @@
                                         </app-custom-dropdown>
                                         <div class="selected-tags" *ngIf="selectedPOCIDs?.length">
                                             <ng-container *ngIf="!showAllPOCs">
-                                                <span class="tag" *ngFor="let userID of selectedPOCIDs | slice:0:1">
+                                                <span class="tag" *ngFor="let userID of selectedPOCIDs | slice:0:2">
                                                     {{ getPOCName(userID) }}
                                                     <span class="tag-close" (click)="removePOC(userID)">&times;</span>
                                                 </span>
-                                                <span *ngIf="selectedPOCIDs.length > 1" class="tag more-tag"
+                                                <span *ngIf="selectedPOCIDs.length > 2" class="tag more-tag"
                                                     (click)="showAllPOCs = true">
-                                                    +{{ selectedPOCIDs.length - 1 }} more
+                                                    +{{ selectedPOCIDs.length - 2 }} more
                                                 </span>
                                             </ng-container>
                                             <ng-container *ngIf="showAllPOCs">
