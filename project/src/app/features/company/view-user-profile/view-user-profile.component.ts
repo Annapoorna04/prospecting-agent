@@ -77,7 +77,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     keySkillData: new FormArray([])
   });
   number: string = '';
-  isPhoneValid = false;
+  isPhoneValid = true;
   loginData: any;
   filter: boolean = true;
   currentIndex: number | null = null;
@@ -700,6 +700,15 @@ export class ViewUserProfileComponent implements AfterViewInit {
     if (!this.validateMandatoryFields()) {
       return;
     }
+    if (!this.isPhoneValid) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid Phone Number',
+        detail: 'UAE numbers must be 9 digits (or 10 starting with 0). Other countries must be 10 digits.',
+        life: 3000
+      });
+      return;
+    }
     const locationID = this.basicDetailsFormGroup.get('locationID')?.value;
     const originalCityID = this.fetchedData?.cityID;
     const originalStateID = this.fetchedData?.stateID;
@@ -1007,7 +1016,10 @@ export class ViewUserProfileComponent implements AfterViewInit {
       ?.setValue(e.countryCode.substring(1));
     this.selectedCountry = e.countryCode.substring(1);
     this.number = e.countryCode + '-' + e.number;
-    this.isPhoneValid = e.validNumber;
+    const digits = (e.number ?? '').replace(/\D/g, '');
+    this.isPhoneValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;

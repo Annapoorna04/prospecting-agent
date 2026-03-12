@@ -36,6 +36,7 @@ export class ChoosePlanComponent implements OnInit {
   subscriptionPlan: any  
   providedServices: any
   hoveredCard: number | null = null;
+  currentLang: string = 'en';
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
@@ -49,7 +50,32 @@ export class ChoosePlanComponent implements OnInit {
       this.loginData = localStorage.getItem('loginData')
       if (this.loginData)
         this.loginData = JSON.parse(this.loginData)
+      this.currentLang = this.getLanguageFromCookie();
     }
+  }
+
+  private getLanguageFromCookie(): string {
+    try {
+      const cookies = document.cookie.split(';');
+      for (const cookie of cookies) {
+        const parts = cookie.trim().split('=');
+        if (parts[0] === 'googtrans' && parts[1]) {
+          const value = decodeURIComponent(parts[1].trim());
+          if (value && value.includes('/')) {
+            const target = value.split('/').pop();
+            if (target && target !== 'en') return target;
+          }
+        }
+      }
+    } catch (e) {}
+    return 'en';
+  }
+
+  getPeriodLabel(type: string): string {
+    const isYearly = type === 'yearly';
+    if (this.currentLang === 'ar') return isYearly ? 'سنوياً' : 'شهرياً';
+    if (this.currentLang === 'es') return isYearly ? 'año' : 'mes';
+    return isYearly ? 'year' : 'month';
   }
 
   ngOnInit(): void {

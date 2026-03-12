@@ -103,11 +103,18 @@ export class BotInterviewComponent implements OnDestroy {
   showQuestionModuleTooltip: boolean = true;
   @HostListener('window:beforeunload', [ '$event' ])
   unloadNotification($event: any): void {
+    if (this.isRecording || this.recordingSavingInProgress) {
+      $event.preventDefault();
+      $event.returnValue = 'Recording is still saving. Leave anyway?';
+      this.sendCompleteOnUnload();
+    }
     if (this.botViolationTrackingService?.isSessionActive()) {
       this.botViolationTrackingService.flushPendingViolations(true);
     }
     this.synchronousRecordingCapture();
-    this.stopRecording();
+    if (this.isRecording && !this.recordingSavingInProgress) {
+      this.stopRecording();
+    }
   }
   @HostListener('document:contextmenu', [ '$event' ])
   onContextMenu(event: Event): void {
@@ -143,6 +150,9 @@ export class BotInterviewComponent implements OnDestroy {
     if (this.botViolationTrackingService?.isSessionActive()) {
       this.botViolationTrackingService.flushPendingViolations(true);
     }
+    if (this.isRecording || this.recordingSavingInProgress) {
+      this.sendCompleteOnUnload();
+    }
     this.synchronousRecordingCapture();
   }
   @HostListener('window:visibilitychange', [ '$event' ])
@@ -158,6 +168,9 @@ export class BotInterviewComponent implements OnDestroy {
   onUnload($event: any): void {
     if (this.botViolationTrackingService?.isSessionActive()) {
       this.botViolationTrackingService.flushPendingViolations(true);
+    }
+    if (this.isRecording || this.recordingSavingInProgress) {
+      this.sendCompleteOnUnload();
     }
     this.synchronousRecordingCapture();
   }
@@ -177,6 +190,74 @@ export class BotInterviewComponent implements OnDestroy {
     } catch (error) {
     }
   }
+
+  /**
+   * Call complete API with current multipart state during page unload/refresh.
+   * Uses fetch with keepalive so the request can outlive the page.
+   * Ensures we complete with whatever parts are already uploaded (partial save).
+   */
+  private sendCompleteViaBeacon(): void {
+    try {
+      if (!this.uploadId || !this.uploadKey || !this.uploadedParts?.length) {
+        return;
+      }
+      const parts = this.uploadedParts.slice();
+      const token = this.userService.getToken();
+      if (!token) {
+        return;
+      }
+      const url = `${this.commonService.aggBaseUrl}/ScheduleInterview/complete`;
+      const payload = JSON.stringify({ uploadId: this.uploadId, key: this.uploadKey, parts });
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: payload,
+        keepalive: true
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  /**
+   * Synchronous XHR to complete API during unload. Some browsers allow this to finish before page teardown.
+   * Use same payload as normal complete; call when we have at least one part.
+   */
+  private sendCompleteViaSyncXHR(): void {
+    try {
+      if (!this.uploadId || !this.uploadKey || !this.uploadedParts?.length) {
+        return;
+      }
+      const parts = this.uploadedParts.slice().filter(p =>
+        p && typeof p.PartNumber === 'number' && p.PartNumber > 0 &&
+        p.ETag && typeof p.ETag === 'string' && p.ETag.length > 0
+      ).sort((a, b) => a.PartNumber - b.PartNumber);
+      if (parts.length === 0) {
+        return;
+      }
+      const token = this.userService.getToken();
+      if (!token) {
+        return;
+      }
+      const url = `${this.commonService.aggBaseUrl}/ScheduleInterview/complete`;
+      const payload = JSON.stringify({ uploadId: this.uploadId, key: this.uploadKey, parts });
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', url, false);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      xhr.send(payload);
+    } catch (_) {}
+  }
+
+  /**
+   * Try all unload-safe ways to call complete API with current parts (partial save).
+   */
+  private sendCompleteOnUnload(): void {
+    if (!this.uploadId || !this.uploadKey || !this.uploadedParts?.length) {
+      return;
+    }
+    this.sendCompleteViaBeacon();
+    this.sendCompleteViaSyncXHR();
+  }
+
   private async sendRecordingViaBeacon(): Promise<boolean> {
     try {
       if (this.bufferChunks.length === 0) {
@@ -251,19 +332,38 @@ export class BotInterviewComponent implements OnDestroy {
         return;
       }
       const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+      const maxBackupBytes = 2 * 1024 * 1024;
+      if (recordingBlob.size > maxBackupBytes) {
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
-        const base64Data = reader.result as string;
-        const recordingData = {
-          data: base64Data,
-          interviewScheduleID: this.interviewScheduleID,
-          token: this.token,
-          timestamp: new Date().toISOString(),
-          uploadType: 'session_storage_backup',
-          captureType: 'synchronous'
-        };
-        sessionStorage.setItem('emergency_recording_backup', JSON.stringify(recordingData));
+        try {
+          const base64Data = reader.result as string;
+          if (!base64Data || base64Data.length > 2 * 1024 * 1024) {
+            return;
+          }
+          const recordingData = {
+            data: base64Data,
+            interviewScheduleID: this.interviewScheduleID,
+            token: this.token,
+            timestamp: new Date().toISOString(),
+            uploadType: 'session_storage_backup',
+            captureType: 'synchronous'
+          };
+          const payload = JSON.stringify(recordingData);
+          if (payload.length > 2 * 1024 * 1024) {
+            return;
+          }
+          sessionStorage.setItem('emergency_recording_backup', payload);
+        } catch (e: unknown) {
+          const isQuota = e instanceof DOMException && (e.name === 'QuotaExceededError' || e.code === 22);
+          if (!isQuota) {
+            try { if (typeof console !== 'undefined' && console.warn) console.warn('Session storage backup skipped (quota or other)'); } catch (_) {}
+          }
+        }
       };
+      reader.onerror = () => {};
       reader.readAsDataURL(recordingBlob);
     } catch (error) {
     }
@@ -409,6 +509,17 @@ export class BotInterviewComponent implements OnDestroy {
     }
   };
   handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && this.preventFullscreenExit && this.interviewStarted && this.isInFullscreen()) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Fullscreen Required',
+        detail: 'Exiting fullscreen will submit your test. Stay in fullscreen to continue.',
+        life: 3000
+      });
+      return;
+    }
     if (event.key === 'F11') {
       event.preventDefault();
       if (this.preventFullscreenExit && this.interviewStarted) {
@@ -431,11 +542,6 @@ export class BotInterviewComponent implements OnDestroy {
     this.isInFullscreenMode = isCurrentlyFullscreen;
     if (!isCurrentlyFullscreen && this.preventFullscreenExit && this.interviewStarted) {
       this.showFullscreenWarning = true;
-      setTimeout(() => {
-        this.enterFullscreen().catch((error) => {
-          this.setupFullscreenClickHandler();
-        });
-      }, 1000);
     } else if (isCurrentlyFullscreen) {
       this.showFullscreenWarning = false;
     }
@@ -1359,6 +1465,12 @@ export class BotInterviewComponent implements OnDestroy {
   private readonly MIN_VIDEO_SIZE_FOR_UPLOAD = 7 * 1024 * 1024;
   private readonly MIN_RECORDING_TIME_SECONDS = 30;
   private uploadCompleted: boolean = false;
+  /** Interval for periodic requestData() to force keyframes and reduce mid-video gray/corruption */
+  private requestDataIntervalId: ReturnType<typeof setInterval> | null = null;
+  /** Safety timer: complete with current parts after delay if user might leave */
+  private recordingCompleteSafetyTimerId: ReturnType<typeof setTimeout> | null = null;
+  /** True while stopRecording() is running (upload + complete). Used to show beforeunload warning. */
+  recordingSavingInProgress: boolean = false;
   async startRecording() {
     if (this.isScreenSharingActive && this.screenStream && this.screenStream.active) {
       return;
@@ -1455,13 +1567,46 @@ export class BotInterviewComponent implements OnDestroy {
         return;
       }
       const fileName = `session-${Date.now()}.mp4`;
-      const initRes = await firstValueFrom(this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID));
-      this.uploadId = initRes.uploadId;
-      this.uploadKey = initRes.key;
+      const initMaxAttempts = 3;
+      const delayMs = 1500;
+      for (let attempt = 1; attempt <= initMaxAttempts; attempt++) {
+        try {
+          const initRes = await firstValueFrom(this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID));
+          const d = (initRes?.data ?? initRes) || {};
+          const id = (d.uploadId ?? d.UploadId ?? '').toString().trim();
+          const key = (d.key ?? d.Key ?? '').toString().trim();
+          if (id && key) {
+            this.uploadId = id;
+            this.uploadKey = key;
+            break;
+          }
+        } catch (e) {
+          console.log('[Recording] startRecording init attempt failed', { attempt, initMaxAttempts, error: String(e) });
+        }
+        if (attempt < initMaxAttempts) {
+          await new Promise(r => setTimeout(r, delayMs));
+        }
+      }
+      if (!this.uploadId || !this.uploadKey) {
+        console.log('[Recording] startRecording FAILED: no uploadId/uploadKey after retries');
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Recording',
+          detail: 'Recording could not be started. You can continue the interview; try again if you restart.',
+          life: 6000
+        });
+        if (this.screenStream) {
+          this.screenStream.getTracks().forEach(track => track.stop());
+          this.screenStream = null;
+        }
+        this.isScreenSharingActive = false;
+        return;
+      }
       this.chunkIndex = 1;
       this.uploadedParts = [];
       this.pendingUploads = [];
       this.bufferChunks = [];
+      console.log('[Recording] startRecording init OK', { uploadId: this.uploadId?.substring(0, 16) + '...', key: this.uploadKey?.substring(0, 50) + '...' });
       const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
         ? 'video/webm;codecs=vp9'
         : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
@@ -1487,15 +1632,52 @@ export class BotInterviewComponent implements OnDestroy {
         }
       };
       this.mediaRecorder.onstop = async () => {
-        if (this.bufferChunks.length > 0) {
-          const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
-          this.bufferChunks = [];
+        console.log('[Recording] onstop started');
+        if (this.requestDataIntervalId) {
+          clearInterval(this.requestDataIntervalId);
+          this.requestDataIntervalId = null;
         }
+        try {
+          if (this.bufferChunks.length > 0) {
+            const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+            console.log('[Recording] onstop queueing final blob', { size: finalBlob.size, partNumber: this.chunkIndex });
+            this.uploadChunkToS3Async(finalBlob, this.chunkIndex++);
+            this.bufferChunks = [];
+          }
+        } catch (e) {
+          console.log('[Recording] onstop final blob queue FAILED', { error: String(e) });
+        }
+        console.log('[Recording] onstop waitForAllChunksUploaded', { pendingCount: this.pendingUploads.length });
         await this.waitForAllChunksUploaded();
-        const completeRes = await firstValueFrom(this.commonService
-          .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts));
-        this.uploadCompleted = true;
+        if (this.uploadedParts.length === 0 && this.bufferChunks.length > 0 && this.uploadId && this.uploadKey) {
+          console.log('[Recording] onstop short-recording fallback', { bufferChunks: this.bufferChunks.length });
+          try {
+            const shortBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+            await this.uploadChunkToS3(shortBlob, 1);
+            this.bufferChunks = [];
+          } catch (e2) {
+            console.log('[Recording] onstop short-recording upload FAILED', { error: String(e2) });
+          }
+          await this.waitForAllChunksUploaded();
+        }
+        console.log('[Recording] onstop before complete', { uploadedPartsCount: this.uploadedParts.length, hasUploadId: !!this.uploadId, hasUploadKey: !!this.uploadKey });
+        if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+          try {
+            const completed = await this.attemptMultipartCompletion();
+            if (completed) {
+              this.uploadCompleted = true;
+              console.log('[Recording] onstop completion OK');
+            } else {
+              console.log('[Recording] onstop completion FAILED (attemptMultipartCompletion returned false)');
+            }
+          } catch (e3) {
+            console.log('[Recording] onstop completion threw', { error: String(e3) });
+          }
+        } else {
+          console.log('[Recording] onstop skip complete (no parts or no id/key)');
+        }
+        this.uploadId = '';
+        this.uploadKey = '';
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
           this.recordingStooppedByUser = false;
@@ -1505,6 +1687,12 @@ export class BotInterviewComponent implements OnDestroy {
       this.mediaRecorder.start(8000);
       this.isRecording = true;
       this.recordingStartTime = Date.now();
+      // Force keyframes every 10s to reduce gray/corruption in middle of long videos
+      this.requestDataIntervalId = setInterval(() => {
+        if (this.mediaRecorder?.state === 'recording') {
+          this.mediaRecorder.requestData();
+        }
+      }, 10000);
     } catch (error) {
       this.toastService.add({
         severity: 'error',
@@ -1520,6 +1708,25 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   private async stopRecording() {
+    if (this.recordingSavingInProgress) {
+      return;
+    }
+    const hasNothingToSave = !this.isRecording &&
+      !this.mediaRecorder &&
+      this.bufferChunks.length === 0 &&
+      !this.uploadId;
+    if (hasNothingToSave) {
+      return;
+    }
+    let mediaRecorderStopError: Error | null = null;
+    this.recordingSavingInProgress = true;
+    console.log('[Recording] stopRecording started');
+    this.toastService.add({
+      severity: 'info',
+      summary: 'Saving recording',
+      detail: 'Please wait, do not close or refresh this window.',
+      life: 15000
+    });
     try {
       this.loadingService.showLoading();
       if (this.screenStream) {
@@ -1533,42 +1740,88 @@ export class BotInterviewComponent implements OnDestroy {
         });
       }
       if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-        await new Promise<void>((resolve, reject) => {
-          const timeout = setTimeout(() => {
-            reject(new Error('MediaRecorder stop timeout'));
-          }, 10000);
-          this.mediaRecorder!.onstop = () => {
-            clearTimeout(timeout);
-            resolve();
-          };
-          this.mediaRecorder!.onerror = (event) => {
-            clearTimeout(timeout);
-            reject(new Error('MediaRecorder error'));
-          };
-          this.mediaRecorder!.stop();
-        });
+        try {
+          await new Promise<void>((resolve, reject) => {
+            const timeout = setTimeout(() => {
+              reject(new Error('MediaRecorder stop timeout'));
+            }, 10000);
+            this.mediaRecorder!.onstop = () => {
+              clearTimeout(timeout);
+              resolve();
+            };
+            this.mediaRecorder!.onerror = () => {
+              clearTimeout(timeout);
+              reject(new Error('MediaRecorder error'));
+            };
+            this.mediaRecorder!.stop();
+          });
+        } catch (stopErr) {
+          mediaRecorderStopError = stopErr instanceof Error ? stopErr : new Error(String(stopErr));
+          console.log('[Recording] stopRecording MediaRecorder stop issue', { error: String(mediaRecorderStopError) });
+        }
       }
       if (this.bufferChunks.length > 0) {
         const originalConversionSetting = this.enableVideoConversion;
         this.enableVideoConversion = false;
         try {
           const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+          console.log('[Recording] stopRecording queueing final blob', { size: finalBlob.size, partNumber: this.chunkIndex });
+          this.uploadChunkToS3Async(finalBlob, this.chunkIndex++);
           this.bufferChunks = [];
+        } catch (e) {
+          console.log('[Recording] stopRecording final blob queue FAILED', { error: String(e) });
         } finally {
           this.enableVideoConversion = originalConversionSetting;
         }
       }
+      console.log('[Recording] stopRecording waitForAllChunksUploaded', { pendingCount: this.pendingUploads.length });
+      const safetyDelayMs = 20000;
+      this.recordingCompleteSafetyTimerId = setTimeout(() => {
+        this.recordingCompleteSafetyTimerId = null;
+        if (this.uploadCompleted || !this.uploadId || !this.uploadKey || !this.uploadedParts?.length) {
+          return;
+        }
+        console.log('[Recording] safety timer: completing with current parts', { count: this.uploadedParts.length });
+        this.attemptMultipartCompletion().then(success => {
+          if (success) {
+            this.uploadCompleted = true;
+          }
+        }).catch(() => {});
+      }, safetyDelayMs);
       await this.waitForAllChunksUploaded();
-      if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+      console.log('[Recording] stopRecording waitForAllChunksUploaded returned', { uploadedPartsCount: this.uploadedParts.length });
+      if (this.uploadedParts.length === 0 && this.bufferChunks.length > 0 && this.uploadId && this.uploadKey) {
+        console.log('[Recording] stopRecording short-recording fallback');
+        try {
+          const shortBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          await this.uploadChunkToS3(shortBlob, 1);
+          this.bufferChunks = [];
+        } catch (e2) {
+          console.log('[Recording] stopRecording short-recording upload FAILED', { error: String(e2) });
+        }
+        await this.waitForAllChunksUploaded();
+      }
+      console.log('[Recording] stopRecording before complete', { uploadedPartsCount: this.uploadedParts.length, hasUploadId: !!this.uploadId, hasUploadKey: !!this.uploadKey });
+      if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey && !this.uploadCompleted) {
         const completionSuccess = await this.attemptMultipartCompletion();
         if (completionSuccess) {
           this.uploadCompleted = true;
+          console.log('[Recording] stopRecording completion OK');
         } else {
+          console.log('[Recording] stopRecording completion FAILED');
         }
       } else {
+        console.log('[Recording] stopRecording no parts to complete', { uploadedPartsCount: this.uploadedParts.length });
       }
       this.isRecording = false;
+      if (mediaRecorderStopError) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Recording Saved',
+          detail: 'Recording was saved; there was an issue stopping the recorder.'
+        });
+        throw mediaRecorderStopError;
+      }
     } catch (error) {
       this.toastService.add({
         severity: 'error',
@@ -1577,7 +1830,16 @@ export class BotInterviewComponent implements OnDestroy {
       });
       throw error;
     } finally {
+      if (this.recordingCompleteSafetyTimerId != null) {
+        clearTimeout(this.recordingCompleteSafetyTimerId);
+        this.recordingCompleteSafetyTimerId = null;
+      }
+      this.recordingSavingInProgress = false;
       this.loadingService.hideLoading();
+      if (this.requestDataIntervalId) {
+        clearInterval(this.requestDataIntervalId);
+        this.requestDataIntervalId = null;
+      }
       this.screenStream = null;
       this.cameraStream = null;
       this.mediaRecorder = null;
@@ -1596,12 +1858,22 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   private async waitForAllChunksUploaded() {
-    try {
-      await Promise.all(this.pendingUploads);
-      this.pendingUploads = [];
-    } catch (error) {
-      throw error;
+    if (this.pendingUploads.length === 0) {
+      console.log('[Recording] waitForAllChunksUploaded skip (no pending)');
+      return;
     }
+    const pendingCount = this.pendingUploads.length;
+    console.log('[Recording] waitForAllChunksUploaded waiting', { pendingCount });
+    const results = await Promise.allSettled(this.pendingUploads);
+    this.pendingUploads = [];
+    const rejected = results.filter(r => r.status === 'rejected');
+    const fulfilled = results.filter(r => r.status === 'fulfilled');
+    console.log('[Recording] waitForAllChunksUploaded done', { pendingCount, fulfilled: fulfilled.length, rejected: rejected.length, uploadedPartsNow: this.uploadedParts.length });
+    rejected.forEach((r, i) => {
+      if (r.status === 'rejected') {
+        console.log('[Recording] chunk upload rejected', { index: i + 1, reason: String(r.reason) });
+      }
+    });
   }
   private uploadChunkToS3Async(chunk: Blob, partNumber: number): void {
     const uploadPromise = this.uploadChunkToS3(chunk, partNumber);
@@ -1618,17 +1890,29 @@ export class BotInterviewComponent implements OnDestroy {
       if (this.uploadCompleted) {
         return;
       }
+      console.log('[Recording] uploadChunkToS3 start', { partNumber, size: chunk.size });
       let mp4Chunk: Blob;
       if (this.enableVideoConversion) {
+        mp4Chunk = chunk;
         try {
           if (this.videoConversionService.isReadyForConversion()) {
-            const conversionPromise = this.videoConversionService.convertWebMToMP4(chunk);
-            const timeoutPromise = new Promise<Blob>((_, reject) =>
-              setTimeout(() => reject(new Error('Conversion timeout')), 30000)
-            );
-            mp4Chunk = await Promise.race([ conversionPromise, timeoutPromise ]);
-          } else {
-            mp4Chunk = chunk;
+            const conversionBaseTimeoutMs = 45000;
+            const conversionPerMbMs = 25000;
+            const conversionTimeoutMs = Math.min(180000, conversionBaseTimeoutMs + (chunk.size / (1024 * 1024)) * conversionPerMbMs);
+            for (let attempt = 1; attempt <= 2; attempt++) {
+              try {
+                const conversionPromise = this.videoConversionService.convertWebMToMP4(chunk);
+                const timeoutPromise = new Promise<Blob>((_, reject) =>
+                  setTimeout(() => reject(new Error('Conversion timeout')), conversionTimeoutMs)
+                );
+                mp4Chunk = await Promise.race([ conversionPromise, timeoutPromise ]);
+                break;
+              } catch (err) {
+                if (attempt === 2) {
+                  mp4Chunk = chunk;
+                }
+              }
+            }
           }
         } catch (conversionError) {
           mp4Chunk = chunk;
@@ -1636,25 +1920,87 @@ export class BotInterviewComponent implements OnDestroy {
       } else {
         mp4Chunk = chunk;
       }
-      const presignRes = await firstValueFrom(this.commonService
-        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber));
-      const response = await fetch(presignRes.url, {
-        method: 'PUT',
-        body: mp4Chunk,
-        headers: {
-          'Content-Type': mp4Chunk.type === 'video/mp4' ? 'video/mp4' : 'video/webm'
+      const presignPayload = (presignRes: any) => {
+        const p = presignRes?.data ?? presignRes;
+        if (typeof p === 'string') return p;
+        return (p?.url ?? p?.Url ?? '') || '';
+      };
+      const isNetworkError = (e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        return msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed') ||
+          msg.includes('AbortError') || msg.includes('signal is aborted') ||
+          (e instanceof TypeError && msg.includes('fetch'));
+      };
+      const uploadMaxAttempts = 5;
+      const delayMs = 1500;
+      const networkErrorDelayMs = 2500;
+      // Scale timeout with chunk size: ~9MB+ chunks can exceed 60s on slow connections
+      const baseTimeoutMs = 90000;
+      const timeoutPerMbMs = 40000;
+      const s3PutTimeoutMs = Math.min(360000, Math.max(baseTimeoutMs, (mp4Chunk.size / (1024 * 1024)) * timeoutPerMbMs));
+      let lastError: unknown;
+      for (let attempt = 1; attempt <= uploadMaxAttempts; attempt++) {
+        try {
+          console.log('[Recording] uploadChunkToS3 presign start', { partNumber, attempt });
+          let uploadUrl: string;
+          try {
+            const presignRes = await firstValueFrom(this.commonService
+              .getPresignedUrl(this.uploadId, this.uploadKey, partNumber));
+            uploadUrl = presignPayload(presignRes);
+          } catch (presignErr) {
+            console.log('[Recording] RCA: presign request failed', { partNumber, attempt, error: String(presignErr) });
+            throw presignErr;
+          }
+          if (!uploadUrl) {
+            console.log('[Recording] uploadChunkToS3 no presigned URL', { partNumber, attempt });
+            throw new Error('No presigned URL in response');
+          }
+          console.log('[Recording] uploadChunkToS3 presign OK', { partNumber, attempt, urlLen: uploadUrl.length });
+          const ac = new AbortController();
+          const timeoutId = setTimeout(() => ac.abort(), s3PutTimeoutMs);
+          let response: Response;
+          try {
+            response = await fetch(uploadUrl, {
+              method: 'PUT',
+              body: mp4Chunk,
+              headers: {
+                'Content-Type': mp4Chunk.type === 'video/mp4' ? 'video/mp4' : 'video/webm'
+              },
+              signal: ac.signal
+            });
+          } catch (fetchErr) {
+            clearTimeout(timeoutId);
+            console.log('[Recording] RCA: S3 PUT fetch failed', { partNumber, attempt, error: String(fetchErr) });
+            throw fetchErr;
+          }
+          clearTimeout(timeoutId);
+          if (!response.ok) {
+            const text = await response.text().catch(() => '');
+            console.log('[Recording] uploadChunkToS3 S3 PUT failed', { partNumber, attempt, status: response.status, statusText: response.statusText, body: text?.substring(0, 200) });
+            throw new Error(`Upload failed with status ${response.status}: ${response.statusText}`);
+          }
+          const etag = response.headers.get('ETag')?.replace(/"/g, '');
+          if (!etag) {
+            console.log('[Recording] uploadChunkToS3 no ETag in response', { partNumber, attempt });
+            throw new Error('No ETag received from S3');
+          }
+          if (partNumber > 0 && etag && etag.length > 0) {
+            this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
+            console.log('[Recording] uploadChunkToS3 success', { partNumber, etagLen: etag?.length });
+          }
+          return;
+        } catch (err) {
+          lastError = err;
+          const isNetwork = isNetworkError(err);
+          console.log('[Recording] uploadChunkToS3 attempt failed', { partNumber, attempt, uploadMaxAttempts, isNetworkError: isNetwork, error: String(err) });
+          if (attempt < uploadMaxAttempts) {
+            const wait = isNetwork ? networkErrorDelayMs : delayMs;
+            await new Promise(r => setTimeout(r, wait));
+          }
         }
-      });
-      if (!response.ok) {
-        throw new Error(`Upload failed with status ${response.status}: ${response.statusText}`);
       }
-      const etag = response.headers.get('ETag')?.replace(/"/g, '');
-      if (!etag) {
-        throw new Error('No ETag received from S3');
-      }
-      if (partNumber > 0 && etag && etag.length > 0) {
-        this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
-      }
+      console.log('[Recording] uploadChunkToS3 all attempts failed', { partNumber, error: String(lastError) });
+      throw lastError;
     } catch (error) {
       throw error;
     }
@@ -1990,8 +2336,14 @@ export class BotInterviewComponent implements OnDestroy {
       } catch (error) {
       }
     }
-    this.stopRecording().catch(error => {
-    });
+    try {
+      await Promise.race([
+        this.stopRecording(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Saving recording timeout')), 120000))
+      ]);
+    } catch (e) {
+      try { console.warn('Stop recording before navigate', e); } catch (_) {}
+    }
     this.loadingService?.hideLoading?.();
     this.forceCleanupAndNavigateHome();
   }
@@ -2020,8 +2372,7 @@ export class BotInterviewComponent implements OnDestroy {
       this.isScreenSharingActive = false;
       this.isCameraOn = false;
       if (this.showInterviewModal) {
-        this.closeInterviewModal();
-        return;
+        this.closeInterviewModal(true);
       }
       if (isPlatformBrowser(this.platformId)) {
         window.location.href = '/home';
@@ -2281,6 +2632,7 @@ export class BotInterviewComponent implements OnDestroy {
     try {
       const validation = this.validateUploadData();
       if (!validation.isValid) {
+        console.log('[Recording] attemptMultipartCompletion validation FAILED', { issues: validation.issues });
         return false;
       }
       const validParts = this.uploadedParts.filter(part =>
@@ -2292,18 +2644,21 @@ export class BotInterviewComponent implements OnDestroy {
         part.ETag.length > 0
       );
       if (validParts.length === 0) {
+        console.log('[Recording] attemptMultipartCompletion no valid parts');
         return false;
       }
-      if (validParts.length !== this.uploadedParts.length) {
-      }
       validParts.sort((a, b) => a.PartNumber - b.PartNumber);
+      console.log('[Recording] attemptMultipartCompletion trying completion', { partsCount: validParts.length, partNumbers: validParts.map(p => p.PartNumber) });
       const success = await this.tryDifferentPayloadFormats(validParts);
       if (success) {
+        console.log('[Recording] attemptMultipartCompletion OK');
         return true;
       } else {
+        console.log('[Recording] attemptMultipartCompletion tryDifferentPayloadFormats returned false');
         return false;
       }
     } catch (completeError) {
+      console.log('[Recording] attemptMultipartCompletion threw', { error: String(completeError) });
       return false;
     }
   }
@@ -2360,14 +2715,17 @@ export class BotInterviewComponent implements OnDestroy {
     ];
     for (const format of payloadFormats) {
       try {
+        console.log('[Recording] calling complete API', { format: format.name, uploadId: format.payload.uploadId?.substring(0, 12), partsCount: format.payload.parts?.length });
         const completionPromise = firstValueFrom(this.commonService
           .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts));
         const timeoutPromise = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('Completion timeout')), 30000)
         );
         const completeRes = await Promise.race([ completionPromise, timeoutPromise ]);
+        console.log('[Recording] tryDifferentPayloadFormats success', { format: format.name });
         return true;
       } catch (error) {
+        console.log('[Recording] tryDifferentPayloadFormats format failed', { format: format.name, error: String(error), status: (error as any)?.status });
         if (error && typeof error === 'object') {
           const errorObj = error as any;
           if (errorObj.status !== 400) {
@@ -2376,6 +2734,7 @@ export class BotInterviewComponent implements OnDestroy {
       }
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
+    console.log('[Recording] tryDifferentPayloadFormats all formats failed');
     return false;
   }
   public diagnoseRecordingIssues(): string[] {
@@ -2890,7 +3249,7 @@ export class BotInterviewComponent implements OnDestroy {
   public isMediaPipePreloaded(): boolean {
     return this.mediaPipeService.isInitialized();
   }
-  closeInterviewModal() {
+  closeInterviewModal(skipNavigateHome?: boolean) {
     this.showInterviewModal = false;
     this.interviewCompleted = false;
     this.timerStarted = false;
@@ -2914,7 +3273,15 @@ export class BotInterviewComponent implements OnDestroy {
     this.stopRecording().catch(error => {
     });
     this.loadingService?.hideLoading?.();
-    this.forceCleanupAndNavigateHome();
+    if (!skipNavigateHome) {
+      this.forceCleanupAndNavigateHome();
+    }
+  }
+  confirmFullscreenExitAndSubmit(): void {
+    this.showFullscreenWarning = false;
+    this.isSubmittingInterview = true;
+    this.cdr.detectChanges();
+    this.submitInterviewAndStopRecording();
   }
   returnToFullscreen() {
     this.showFullscreenWarning = false;

@@ -148,11 +148,12 @@
                       </textarea>
 
                      <div class="textarea-footer" *ngIf="mode === 'edit'">
-                        <div class="character-count" [style.color]="getCharCountColor('backgroundExperience')">
+                        <div class="character-count notranslate" translate="no"
+                           [style.color]="getCharCountColor('backgroundExperience')">
                            {{getCharCountDisplay('backgroundExperience')}}
                         </div>
-                        <button *ngIf="!hideAIButton" type="button" class="ai-write-btn"
-                           (click)="writeWithAI()" [disabled]="isAILoading">
+                        <button *ngIf="!hideAIButton" type="button" class="ai-write-btn" (click)="writeWithAI()"
+                           [disabled]="isAILoading">
                            <img src="assets/images-v2/writewithai.svg" alt="Write with AI" class="ai-btn-icon">
                            <span *ngIf="isAILoading" class="ai-loading-text">Generating...</span>
                         </button>
@@ -337,7 +338,8 @@
                       </textarea>
 
                      <!-- Character count display -->
-                     <div class="character-count" [style.color]="getCharCountColor('backgroundExperience')"
+                     <div class="character-count notranslate" translate="no"
+                        [style.color]="getCharCountColor('backgroundExperience')"
                         style="font-size: 12px; font-weight: 400;" *ngIf="mode === 'edit'">
                         {{getCharCountDisplay('backgroundExperience')}}
                      </div>
@@ -384,7 +386,7 @@
          <button class="btn btn-success custom-button" (click)="confirmSubmit()">
             Yes
          </button>
-         
+
          <button class="btn btn-outline-success custom-button" (click)="cancelSubmit()">
             No
          </button>

@@ -270,7 +270,6 @@ export class InterviewsInterviewerComponent implements OnInit, OnChanges {
     this.sortByControl = this.filterForm.get('sortBy');
     this.applyDateFilter();
     this.fetchUserUtcOffset();
-    this.fetchAllInterviews()
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.handleNavigation(event.url);
@@ -950,14 +949,21 @@ export class InterviewsInterviewerComponent implements OnInit, OnChanges {
   }
 
   fetchUserUtcOffset(): void {
-   
     if (this.loginData?.utcOffset) {
       this.userUtcOffset = this.loginData.utcOffset;
+      this.fetchAllInterviews();
       return;
     }
-
-   
-    this.userUtcOffset = '+00:00';
+    this.availabilityService.getAvailabilityByUser().subscribe({
+      next: () => {
+        this.userUtcOffset = this.availabilityService.currentUtcOffset || '+00:00';
+        this.fetchAllInterviews();
+      },
+      error: () => {
+        this.userUtcOffset = '+00:00';
+        this.fetchAllInterviews();
+      }
+    });
   }
 
   parseTimeString12Hour(timeStr: string): { hours: number; minutes: number } | null {

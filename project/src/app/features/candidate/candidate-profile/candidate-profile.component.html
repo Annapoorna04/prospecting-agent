@@ -51,18 +51,18 @@
 
                       <div class="profile-info">
                         <div class="info-item">
-                          <span class="material-symbols-outlined info-icon">mail</span>
+                          <img src="assets/images-v2/mail-01.svg" alt="Mail" class="info-icon" />
                           <span class="info-text">{{ user.email }}</span>
                         </div>
 
                         <div class="info-item">
-                          <span class="material-symbols-outlined info-icon">call</span>
+                          <img src="assets/images-v2/phone.svg" alt="Phone" class="info-icon" />
                           <span class="info-text">{{ user.mobile }}</span>
                         </div>
 
                         <div class="info-item"
                           *ngIf="userDetails?.address || userDetails?.cityID || userDetails?.stateID || user.countryID">
-                          <span class="material-symbols-outlined info-icon">location_on</span>
+                          <img src="assets/images-v2/location.svg" alt="Location" class="info-icon" />
                           <span class="info-text">
                             {{ userDetails?.cityID ? (userDetails.cityID | idToNamePipe : "cityID" | async) : '' }}{{
                             userDetails?.stateID ? ', ' + (userDetails.stateID | idToNamePipe : "stateID" | async) : ''
@@ -71,7 +71,7 @@
                         </div>
 
                         <div class="info-item" *ngIf="userDetails?.overallExperience">
-                          <span class="material-symbols-outlined info-icon">work</span>
+                          <img src="assets/images-v2/clock.svg" alt="Experience" class="info-icon" />
                           <span class="info-text">{{ userDetails.overallExperience }}+ years experience</span>
                         </div>
                       </div>
@@ -206,7 +206,7 @@
                           </div>
                           <div class="file-actions">
                             <button class="download-btn" (click)="viewResume()" title="Download Resume">
-                              <span class="material-symbols-outlined">download</span>
+                              <img src="assets/images-v2/Download_Resume.svg" alt="Download" class="download-icon">
                             </button>
                             <button class="delete-btn" (click)="deleteResume()" title="Delete Resume">
                               <img src="assets/images-v2/delete.svg" alt="Delete" class="delete-icon">
@@ -225,7 +225,7 @@
                         (change)="handleResumeUpload($event)">
                       <div class="resume-upload-box" (click)="userResume.click()">
                         <div class="upload-icon-wrapper">
-                          <span class="material-symbols-outlined upload-icon">cloud_upload</span>
+                          <img src="assets/images-v2/upload-icon.svg" alt="Upload" width="32" height="32" />
                         </div>
                         <p class="upload-text">
                           <span class="upload-link">Click to upload</span> or drag and drop
@@ -624,7 +624,8 @@
                     <small class="block text-danger"
                       *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">Please
                       select skill.</small>
-                    <small class="block text-danger" *ngIf="isSkillDuplicateInModal(pointIndex)">Skill already added.</small>
+                    <small class="block text-danger" *ngIf="isSkillDuplicateInModal(pointIndex)">Skill already
+                      added.</small>
                   </ng-container>
                 </div>
 
@@ -1532,7 +1533,8 @@
                     candidateFormGroup?.get('mobile')?.touched" [defaultCountry]="selectedCountry"
                       [defaultNumber]="candidateFormGroup?.value?.mobile" [isCanada]="isCanada"
                       [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
-                      [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"></app-country-picker>
+                      [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"
+                      [suppressValidationError]="true"></app-country-picker>
                   </div>
                 </div>
               </div>
@@ -1761,7 +1763,7 @@
         <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
           style="color: #22BD52" (click)="cancelModalEdit()"></button>
         <button pButton type="submit" class="p-button-primary" [disabled]="
-          (candidateFormGroup?.invalid || professionalDetailsFormGroup?.invalid || !isPhoneValid)
+          (candidateFormGroup?.invalid || professionalDetailsFormGroup?.invalid)
         " label="Update" (click)="updateBasicDetails()"></button>
       </div>
     </ng-template>
@@ -1863,8 +1865,8 @@
 
   <!-- Personal Info Modal -->
   <p-dialog header="Personal Information" [(visible)]="showPersonalInfoModal" [style]="{ width: '520px' }"
-    [modal]="true" (onHide)="closePersonalInfoModal()" [contentStyle]="{ overflow: 'visible' }"
-    [focusOnShow]="false" styleClass="personal-info-modal">
+    [modal]="true" (onHide)="closePersonalInfoModal()" [contentStyle]="{ overflow: 'visible' }" [focusOnShow]="false"
+    styleClass="personal-info-modal">
     <div class="personal-info-content">
       <div [formGroup]="professionalDetailsFormGroup">
         <div class="form-section">
@@ -1885,10 +1887,11 @@
 
             <div class="form-field">
               <label for="language">Language</label>
-              <app-custom-dropdown class="select-company-location" [options]="languages" formControlName="language"
-                [placeholder]="'Select language'" [optionLabel]="'name'" [optionValue]="'value'"
-                [searchable]="true" [minSearchLength]="1">
-              </app-custom-dropdown>
+              <p-multiSelect id="language" [appendTo]="'body'" class="language-multiselect" [options]="languages"
+                formControlName="language" placeholder="Select language" optionLabel="name" optionValue="value"
+                [filter]="true" display="chip" defaultLabel="Select language" [maxSelectedLabels]="5"
+                [showToggleAll]="false">
+              </p-multiSelect>
             </div>
           </div>
 
@@ -1896,8 +1899,8 @@
             <div class="form-field">
               <label for="gender">Gender<span class="mandatory">*</span></label>
               <app-custom-dropdown class="select-company-location" [options]="gender" formControlName="gender"
-                [placeholder]="'Select gender'" [optionLabel]="'name'" [optionValue]="'value'"
-                [searchable]="true" [minSearchLength]="1">
+                [placeholder]="'Select gender'" [optionLabel]="'name'" [optionValue]="'value'" [searchable]="true"
+                [minSearchLength]="1">
               </app-custom-dropdown>
               <small class="error-message"
                 *ngIf="professionalDetailsFormGroup.get('gender')?.errors?.['required'] && professionalDetailsFormGroup.get('gender')?.touched">
@@ -1988,7 +1991,8 @@
               <app-country-picker [isRequired]="true" [formControlTouched]="candidateFormGroup?.get('mobile')?.touched"
                 [defaultCountry]="selectedCountry" [defaultNumber]="candidateFormGroup?.value?.mobile"
                 [isCanada]="isCanada" [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
-                [verifybutton]="this.isVerified" [hideVerifyForIndia]="true">
+                [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"
+                [suppressValidationError]="true">
               </app-country-picker>
             </div>
           </div>
@@ -2108,9 +2112,9 @@
         <div class="form-row">
           <div class="form-field">
             <label for="startDateYear">Start Year<span class="required">*</span></label>
-            <hb-dropdown id="startDateYear" optionLabel="label" optionValue="value"
-              placeholder="Select start year" [control]="educationForm.controls.startDateYear"
-              [options]="yearOptions" [showClear]="false" [filter]="true" class="form-dropdown">
+            <hb-dropdown id="startDateYear" optionLabel="label" optionValue="value" placeholder="Select start year"
+              [control]="educationForm.controls.startDateYear" [options]="yearOptions" [showClear]="false"
+              [filter]="true" class="form-dropdown">
             </hb-dropdown>
             <small class="error-message"
               *ngIf="educationForm.get('startDateYear')?.errors?.['required'] && educationForm.get('startDateYear')?.touched">
@@ -2120,9 +2124,9 @@
 
           <div class="form-field">
             <label for="endDateYear">End Year<span class="required">*</span></label>
-            <hb-dropdown id="endDateYear" optionLabel="label" optionValue="value"
-              placeholder="Select end year" [control]="educationForm.controls.endDateYear"
-              [options]="yearOptions" [showClear]="false" [filter]="true" class="form-dropdown">
+            <hb-dropdown id="endDateYear" optionLabel="label" optionValue="value" placeholder="Select end year"
+              [control]="educationForm.controls.endDateYear" [options]="yearOptions" [showClear]="false" [filter]="true"
+              class="form-dropdown">
             </hb-dropdown>
             <small class="error-message"
               *ngIf="educationForm.get('endDateYear')?.errors?.['required'] && educationForm.get('endDateYear')?.touched">
@@ -2193,9 +2197,9 @@
         <div class="form-row">
           <div class="form-field">
             <label for="newStartDateYear">Start Year<span class="required">*</span></label>
-            <hb-dropdown id="newStartDateYear" optionLabel="label" optionValue="value"
-              placeholder="Select start year" [control]="newEducationForm.controls.startDateYear"
-              [options]="yearOptions" [showClear]="false" [filter]="true" class="form-dropdown">
+            <hb-dropdown id="newStartDateYear" optionLabel="label" optionValue="value" placeholder="Select start year"
+              [control]="newEducationForm.controls.startDateYear" [options]="yearOptions" [showClear]="false"
+              [filter]="true" class="form-dropdown">
             </hb-dropdown>
             <small class="error-message"
               *ngIf="newEducationForm.get('startDateYear')?.errors?.['required'] && newEducationForm.get('startDateYear')?.touched">
@@ -2205,9 +2209,9 @@
 
           <div class="form-field">
             <label for="newEndDateYear">End Year<span class="required">*</span></label>
-            <hb-dropdown id="newEndDateYear" optionLabel="label" optionValue="value"
-              placeholder="Select end year" [control]="newEducationForm.controls.endDateYear"
-              [options]="yearOptions" [showClear]="false" [filter]="true" class="form-dropdown">
+            <hb-dropdown id="newEndDateYear" optionLabel="label" optionValue="value" placeholder="Select end year"
+              [control]="newEducationForm.controls.endDateYear" [options]="yearOptions" [showClear]="false"
+              [filter]="true" class="form-dropdown">
             </hb-dropdown>
             <small class="error-message"
               *ngIf="newEducationForm.get('endDateYear')?.errors?.['required'] && newEducationForm.get('endDateYear')?.touched">

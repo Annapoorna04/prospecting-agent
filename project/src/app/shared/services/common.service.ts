@@ -376,6 +376,8 @@ export class CommonService {
 
   updateCreditPoints() {
     let loginData: any = this.userService.getLoginData();
+    if (!loginData?.companyID) return;
+    CommonService.subscriptionPlanCache.delete(loginData.companyID);
     this.GetCompanySubscriptionPlanDetails(loginData.companyID).subscribe({
       next: (res: any) => {
         this.creditPoints$.next(res.data.remainingPoints)

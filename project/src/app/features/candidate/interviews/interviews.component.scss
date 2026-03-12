@@ -76,6 +76,16 @@
   border-radius: 24px;
 }
 
+// Root container padding so cards have equal gap on both sides
+:host {
+  .page-container {
+    width: 100%;
+    padding-inline: 16px;
+    background-color: #f8f9fa;
+    box-sizing: border-box;
+  }
+}
+
 .tab-tile {
   position: relative;
 }
@@ -1909,10 +1919,14 @@ th {
   line-height: 20px;
 }
 
+// Company & Meta Info alignment (avoid negative margins for RTL/LTR)
+.meta-info-row,
+.company-name {
+  margin-inline-start: 0;
+}
+
 // Company Name Styles
 .company-name {
-  margin-left: -64px;
-  
   span {
     color: #004D73;
     font-family: Poppins;

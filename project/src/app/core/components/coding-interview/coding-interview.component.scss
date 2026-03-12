@@ -1280,6 +1280,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    row-gap: 8px;
 
     .editor-title {
       display: flex;
@@ -1288,11 +1290,29 @@
       font-weight: 600;
       color: #ffffff;
       font-size: 16px;
+      flex: 1 1 auto;
+      min-width: 0;
 
       i {
         color: #4fc3f7;
         font-size: 20px;
       }
+
+      span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .editor-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      /* Ensure the code-language dropdown (e.g., Salesforce Flow) always has space,
+         especially in translated languages like Spanish where the header text is longer. */
+      min-width: 200px;
+      flex: 0 0 auto;
     }
   }
 
@@ -1359,6 +1379,7 @@
         display: flex;
         align-items: center;
         gap: 6px;
+        white-space: nowrap;
 
         &:hover:not(:disabled) {
           background: #3ba3d1;
@@ -1389,6 +1410,7 @@
         display: flex;
         align-items: center;
         gap: 6px;
+        white-space: nowrap;
 
         &:hover:not(:disabled) {
           background: #1ba80f;
@@ -1453,6 +1475,21 @@
         }
       }
     }
+  }
+}
+
+// In Spanish (Google Translate sets lang="es" on <html>), allow footer actions to wrap
+// so longer translated labels don't push the Powered by logo out of view.
+html[lang='es'] hb-coding-interview .editor-footer {
+  .footer-actions {
+    flex-wrap: wrap;
+  }
+
+  .footer-actions .powered-by-footer {
+    margin-left: 0;
+    margin-top: 4px;
+    width: 100%;
+    justify-content: flex-end;
   }
 }
 
@@ -1795,6 +1832,69 @@
 
   .right-panel {
     height: 60%;
+  }
+}
+
+// Fullscreen Required Modal - prevent Spanish/long titles from overlapping or truncating
+:host ::ng-deep .fullscreen-required-dialog {
+  .p-dialog-header {
+    padding: 1rem 1.5rem;
+  }
+  .p-dialog-title {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.3;
+    max-width: 100%;
+  }
+}
+
+.fullscreen-warning-dialog {
+  text-align: center;
+  padding: 20px;
+
+  .warning-icon-container {
+    margin-bottom: 20px;
+
+    .warning-icon-large {
+      font-size: 64px;
+      color: #f59e0b;
+    }
+  }
+
+  .warning-title {
+    color: #1f2937;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .warning-message {
+    color: #6b7280;
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .warning-actions {
+    .return-fullscreen-btn {
+      background: #3b82f6;
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background: #2563eb;
+      }
+    }
   }
 }
 

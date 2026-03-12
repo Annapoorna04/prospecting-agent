@@ -68,7 +68,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   loginData: any;
   companyLogoUrl: any;
   showLocations = false;
-  isPhoneValid = false;
+  isPhoneValid = true;
   validImage: boolean = false;
   private isLoadingCompanyLogo = false;
   private companyLogoObjectUrl?: string;
@@ -775,6 +775,15 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       });
       return;
     }
+    if (!this.isPhoneValid) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid Phone Number',
+        detail: 'UAE numbers must be 9 digits (or 10 starting with 0). Other countries must be 10 digits.',
+        life: 3000,
+      });
+      return;
+    }
     const formValues = this.editCompanyProfileForm?.controls?.basicDetails.value;
     this.currentCompany.aboutCompany = formValues.aboutCompany;
     this.currentCompany.industryID = formValues.industryId && typeof formValues.industryId === 'object'
@@ -920,7 +929,10 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.selectedCountry = e.countryCode.substring(1);
     this.currentCompany['phone'] = e.countryCode + '-' + e.number;
     this.phone = e.countryCode + '-' + e.number;
-    this.isPhoneValid = e.validNumber;
+    const digits = (e.number ?? '').replace(/\D/g, '');
+    this.isPhoneValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;

@@ -43,7 +43,7 @@
                                        [attr.stroke-dashoffset]="getStrokeDashoffset()" stroke-linecap="round"
                                        transform="rotate(-90 60 60)" />
                                  </svg>
-                                 <div class="percentage-text" [ngClass]="{
+                                 <div class="percentage-text notranslate" translate="no" [ngClass]="{
                                     'low': getProfileCompletionPercentage() < 30,
                                     'medium': getProfileCompletionPercentage() >= 30 && getProfileCompletionPercentage() < 70,
                                     'high': getProfileCompletionPercentage() >= 70
@@ -64,7 +64,7 @@
                                  'low': getProfileCompletionPercentage() < 30,
                                  'medium': getProfileCompletionPercentage() >= 30 && getProfileCompletionPercentage() < 70,
                                  'high': getProfileCompletionPercentage() >= 70
-                               }">{{getProfileCompletionPercentage()}}% Profile Updated
+                               }"><span class="notranslate" translate="no">{{getProfileCompletionPercentage()}}%</span> Profile Updated
                               </div>
                            </div>
                            <input type="file" hidden #userProfileArea accept="'.png, .jpg, .jpeg, .webp'"
@@ -79,15 +79,15 @@
                            <div class="contact-info">
                               <div class="contact-item">
                                  <img src="assets/images-v2/mail-01.svg" alt="Mail" class="contact-icon" />
-                                 <span>{{fetchedData?.email}}</span>
+                                 <span class="notranslate" translate="no">{{fetchedData?.email}}</span>
                               </div>
                               <div class="contact-item">
                                  <img src="assets/images-v2/phone.svg" alt="Phone" class="contact-icon" />
-                                 <span>{{fetchedData?.mobile || 'N/A'}}</span>
+                                 <span class="notranslate" translate="no">{{fetchedData?.mobile || 'N/A'}}</span>
                               </div>
                               <div class="contact-item" *ngIf="fetchedData?.timezone">
                                  <img src="assets/images-v2/clock.svg" alt="Clock" class="contact-icon" />
-                                 <span>{{ getFormattedTimezone(fetchedData?.timezone) }}</span>
+                                 <span class="notranslate" translate="no">{{ getFormattedTimezone(fetchedData?.timezone) }}</span>
                               </div>
                            </div>
                            <button *ngIf="!previewMode && !isCompanyUser()" class="verify-id-button" type="button"
@@ -253,7 +253,7 @@
                                  </span>
                               </div>
                               <div class="table-cell jobcode-cell">
-                                 <span class="jobcode-link" (click)="redirectToJob(appliedListData)">
+                                 <span class="jobcode-link notranslate" translate="no" (click)="redirectToJob(appliedListData)">
                                     {{appliedListData?.jobPostCode}}
                                  </span>
                               </div>
@@ -263,13 +263,13 @@
                                  </span>
                               </div>
                               <div class="table-cell date-cell">
-                                 {{appliedListData?.inteviewDate | date:'MMM d, yyyy'}}
+                                 <span class="notranslate" translate="no">{{appliedListData?.inteviewDate | date:'MMM d, yyyy'}}</span>
                               </div>
                               <div class="table-cell time-cell">
-                                 {{convertUTCToUserTimezone(appliedListData?.startTime)}}
+                                 <span class="notranslate" translate="no">{{convertUTCToUserTimezone(appliedListData?.startTime)}}</span>
                               </div>
                               <div class="table-cell round-cell">
-                                 {{appliedListData?.currentRound}}
+                                 <span class="notranslate" translate="no">{{appliedListData?.currentRound}}</span>
                               </div>
                               <div class="table-cell type-cell">
                                  <div class="interviewer-type">
@@ -332,7 +332,8 @@
                            [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
                            [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
                            [verifybutton]="this.isVerified" (mobileVerifiedStatus)="onMobileVerified($event)"
-                           [hideVerifyForIndia]="true" [ngClass]="{'error-field': shouldHighlightField('phoneNumber')}">
+                           [hideVerifyForIndia]="true" [ngClass]="{'error-field': shouldHighlightField('phoneNumber')}"
+                           [suppressValidationError]="true">
                         </app-country-picker>
                      </div>
                   </div>
@@ -376,7 +377,8 @@
 
          <div class="popup-footer">
             <button type="button" class="btn-cancel" (click)="cancelModalEdit()">Cancel</button>
-            <button type="button" class="btn-update" (click)="onUpdate()">Update</button>
+            <button type="button" class="btn-update" (click)="onUpdate()"
+               [disabled]="!validateMandatoryFields() || !isPhoneValid">Update</button>
          </div>
       </div>
    </p-dialog>

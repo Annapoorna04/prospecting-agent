@@ -525,20 +525,22 @@
 }
 
 <!-- Fullscreen Exit Warning Dialog -->
-<p-dialog [(visible)]="showFullscreenWarning" header="Fullscreen Required" [style]="{ width: '35vw' }" [modal]="true"
+<p-dialog [(visible)]="showFullscreenWarning" header="Fullscreen Exited" [style]="{ width: '35vw' }" [modal]="true"
    [closable]="false" [dismissableMask]="false" [contentStyle]="{'text-align': 'center'}">
    <div class="fullscreen-warning-dialog">
       <div class="warning-icon-container">
          <span class="material-symbols-outlined warning-icon-large">fullscreen_exit</span>
       </div>
-      <h3 class="warning-title">Fullscreen Mode Required</h3>
+      <h3 class="warning-title">Exiting fullscreen mode will submit the interview</h3>
       <p class="warning-message">
-         You must stay in fullscreen mode during the interview.
-         Please return to fullscreen to continue answering questions.
+         Do you want to submit the interview now, or return to fullscreen to continue?
       </p>
       <div class="warning-actions">
-         <button pButton type="button" label="Return to Fullscreen" class="return-fullscreen-btn"
+         <button pButton type="button" label="Cancel" class="cancel-fullscreen-exit-btn"
             (click)="returnToFullscreen()">
+         </button>
+         <button pButton type="button" label="OK" class="return-fullscreen-btn"
+            (click)="confirmFullscreenExitAndSubmit()">
          </button>
       </div>
    </div>
@@ -569,7 +571,7 @@
    [modal]="true" [closable]="false" [dismissableMask]="false" [contentStyle]="{'text-align': 'center'}">
    <div class="screen-permission-dialog">
       <div class="permission-icon-container">
-         <span class="material-symbols-outlined permission-icon-large">screen_share</span>
+         <span class="material-symbols-outlined permission-icon-large notranslate" translate="no">screen_share</span>
       </div>
       <h3 class="permission-title">Screen Sharing Required</h3>
       <p class="permission-message" [innerHTML]="screenPermissionMessage">

@@ -69,7 +69,7 @@
                 [formControlTouched]="companyForm.get('phone')?.touched" (updateValue)="updateValue($event)"
                 [verifybutton]="isVerified" [hideVerifyForIndia]="true" [hideVerifyButton]="true"
                 (mobileVerifiedStatus)="onMobileVerified($event)" [isPhoneVerified]="otpVerified"
-                [selectedCountryNameInput]="selectedCountryName">
+                [selectedCountryNameInput]="selectedCountryName" [suppressValidationError]="true">
               </app-country-picker>
             </div>
             <div *ngIf="submitted && companyForm.get('phone')?.errors" class="error-messages">

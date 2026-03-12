@@ -1,6 +1,6 @@
 <div style="width: 100%;">
     <div class="phone-main-section" 
-         [ngClass]="{'error': (isRequired && (fb.get('searchControl')?.touched && fb.get('searchControl')?.errors?.['required'])) || (!isRequired && !!fb.value.searchControl && !valid && ((fb.get('searchControl')?.touched || elementBlurred) || hasStoppedTyping))}"
+         [ngClass]="{'error': (isRequired && (fb.get('searchControl')?.touched && fb.get('searchControl')?.errors?.['required'])) || (!isRequired && !!fb.value.searchControl && !computedValid && ((fb.get('searchControl')?.touched || elementBlurred) || hasStoppedTyping))}"
          style="justify-content: start;">
         <ng-select style="flex-basis:155px" #Selecter placeholder="Select"
             [disabled]="disableBothField || disabledCountryPicker" class="country"
@@ -21,7 +21,7 @@
         </ng-select>
         <div class="phone-section" [formGroup]="fb">
             <input
-                [ngClass]="(isRequired && (fb.get('searchControl')?.dirty && fb.get('searchControl')?.hasError) && !valid) || (!isRequired && !!fb.value.searchControl && !valid)  ? 'formInValid' : 'formValid' "
+                [ngClass]="(isRequired && (fb.get('searchControl')?.dirty && fb.get('searchControl')?.hasError) && !computedValid) || (!isRequired && !!fb.value.searchControl && !computedValid)  ? 'formInValid' : 'formValid' "
                 #phoneNumberSection class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
                 formControlName="searchControl" (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
                 appNumbersOnly
@@ -39,11 +39,11 @@
         <span class="text-danger" *ngIf="fb.get('searchControl')?.errors?.['required'] && fb.get('searchControl')?.touched">
             Phone number is required.
         </span>
-        <span class="text-danger" *ngIf="!fb.get('searchControl')?.errors?.['required'] && fb.get('searchControl')?.value && !valid && hasStoppedTyping">
+        <span class="text-danger" *ngIf="!fb.get('searchControl')?.errors?.['required'] && fb.get('searchControl')?.value && !computedValid && hasStoppedTyping">
             Invalid phone number.
         </span>
     </div>
-    <div class="text-danger" *ngIf="!isRequired && !!fb.value.searchControl && !valid && ((fb.get('searchControl')?.touched || elementBlurred) || hasStoppedTyping)">
+    <div class="text-danger" *ngIf="!isRequired && !!fb.value.searchControl && !computedValid && ((fb.get('searchControl')?.touched || elementBlurred) || hasStoppedTyping)">
         Invalid phone number.
     </div>
 </div>

@@ -68,7 +68,6 @@ export class AppComponent implements OnInit, AfterViewInit {
     }
   }
  
-
   private loadGoogleTranslateScript(): void {
     if ((window as any).__hiperbrainsTranslateScriptLoaded) return;
     (window as any).__hiperbrainsTranslateScriptLoaded = true;

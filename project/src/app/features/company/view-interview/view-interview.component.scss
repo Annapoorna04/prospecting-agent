@@ -491,7 +491,6 @@
 
   .job-description-section {
     margin-bottom: 8px;
-    position: relative;
 
     .section-title {
       color: var(--Text-Subtext, #797979);
@@ -510,19 +509,15 @@
       font-style: normal;
       font-weight: 400;
       line-height: 150%;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
       overflow: hidden;
       transition: max-height 0.3s ease;
-      position: relative;
       word-wrap: break-word;
       white-space: pre-wrap;
-      padding-bottom: 20px;
-      /* Add space for the button */
 
       &.expanded {
         max-height: none;
         overflow: visible;
-        padding-bottom: 0;
       }
 
       p {
@@ -535,25 +530,10 @@
         margin: 0 !important;
         margin-bottom: 8px !important;
       }
-
-      // Add space for view more button when not expanded
-      &:not(.expanded) {
-
-        // Add a white overlay to hide text behind the view more button
-        &::before {
-          content: '';
-          position: absolute;
-          bottom: 0;
-          right: 0;
-          width: 80px;
-          height: 18px; // Height of one line
-          background: white;
-          z-index: 1;
-        }
-      }
     }
 
     .view-more-btn {
+      display: block;
       background: none;
       color: var(--Elements-Blue, #004D73);
       font-family: Poppins;
@@ -563,14 +543,11 @@
       line-height: 150%;
       border: none;
       cursor: pointer;
-      position: absolute;
-      right: 0;
-      bottom: 5px;
-      /* Adjust position to be visible */
       padding: 0;
       text-decoration: none;
-      z-index: 10;
-      /* Higher z-index to ensure visibility */
+      text-align: end;
+      width: 100%;
+      margin-bottom: 4px;
 
       &:hover {
         text-decoration: underline;
@@ -626,7 +603,7 @@
         }
 
         .skill-exp {
-          width: 34px;
+          width: auto;
           height: 22px;
           flex-shrink: 0;
           border-radius: 24px;
@@ -1070,7 +1047,7 @@
         }
 
         .skill-exp {
-          width: 34px;
+          width: auto;
           height: 22px;
           flex-shrink: 0;
           border-radius: 24px;
@@ -1489,7 +1466,7 @@
       &::before {
         content: '';
         position: absolute;
-        left: 3px;
+        inset-inline-start: 3px;
         top: 12px;
         width: 2px;
         height: var(--blue-line-height, 0px);
@@ -1501,7 +1478,7 @@
       &::after {
         content: '';
         position: absolute;
-        left: 3px;
+        inset-inline-start: 3px;
         top: var(--blue-line-height, 12px);
         width: 2px;
         height: calc(100% - var(--blue-line-height, 12px) - 12px);
@@ -1530,7 +1507,7 @@
           flex-shrink: 0;
           z-index: 3; // Above the line
           position: relative;
-          margin-right: 12px; // Space between dot and content
+          margin-inline-end: 12px; // Space between dot and content
           margin-top: 8px; // Align with the first line of text
 
           &.applied-dot {

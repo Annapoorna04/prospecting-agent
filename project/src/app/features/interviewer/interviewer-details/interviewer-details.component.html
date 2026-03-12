@@ -79,7 +79,8 @@
           <input #userResumeInput type="file" hidden accept=".pdf,.doc,.docx" (change)="onFileSelected($event)" />
           <div *ngIf="uploadedResumeUrl" class="resume-preview-bar figma-style uploaded-resume-figma">
             <div class="resume-file-card">
-              <img src="assets/images-v2/pdf_4726010 1 1.svg" alt="PDF" class="resume-pdf-icon">
+              <img *ngIf="isPdfFile(resumeFileName)" src="assets/images-v2/pdf_4726010 1 1.svg" alt="PDF" class="resume-pdf-icon">
+              <img *ngIf="!isPdfFile(resumeFileName)" src="assets/images-v2/word-icon.svg" alt="Word" class="resume-pdf-icon">
               <div class="resume-details">
                 <span class="resume-filename resume-file-name">{{ resumeFileName }}</span>
                 <span class="resume-size">{{ resumeFileSize }}</span>
@@ -129,7 +130,7 @@
           <app-country-picker [formControl]="interviewerFormGroup.get('mobile')" [isRequired]="true"
             [hideVerifyForIndia]="true" [defaultCountry]="defaultPhoneCountryCode" [defaultNumber]="defaultPhoneNumber"
             [selectedCountryNameInput]="selectedCountryNameInput" (updateValue)="updateMobileValue($event)"
-            (isValidNumber)="onMobileVerified($event)" maxlength="10">
+            (isValidNumber)="onMobileVerified($event)" maxlength="10" [suppressValidationError]="true">
           </app-country-picker>
         </div>
         <div class="form-group">
@@ -139,7 +140,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">State<span class="required">*</span></label>
-          <app-custom-dropdown [options]="filteredStateOptions" [formControl]="interviewerFormGroup.get('stateID')"
+          <app-custom-dropdown [options]="stateOptionsForDropdown" [formControl]="interviewerFormGroup.get('stateID')"
             [placeholder]="'Select'" [searchable]="true" (selectionChange)="onStateChange($event)"
             [selectedOption]="selectedStateOption" [showCheckmark]="true">
           </app-custom-dropdown>

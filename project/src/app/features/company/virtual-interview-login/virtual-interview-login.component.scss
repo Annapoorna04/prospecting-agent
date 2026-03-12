@@ -30,7 +30,7 @@
   background: var(--Base-White, #FFF);
   display: flex;
   align-items: center;
-  justify-content: left;
+  justify-content: flex-start; 
 }
 
 .loading-container {
@@ -65,7 +65,8 @@
 
 .login-form-container {
   width: 100%;
-  padding-left: 14px !important;
+  padding-inline-start: 14px !important; 
+  padding-block-start: 14px; 
 }
 
 .interview-login-title {

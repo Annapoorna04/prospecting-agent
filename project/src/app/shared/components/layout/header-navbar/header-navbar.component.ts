@@ -145,6 +145,12 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
           }
         });
       }
+      const companyId = (this.loggedInUser as any)?.companyID;
+      if (companyId && !HeaderNavbarComponent.creditPointsCalled &&
+        (this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user')) {
+        HeaderNavbarComponent.creditPointsCalled = true;
+        this.commonService.updateCreditPoints();
+      }
     });
     this.clickListener = this.renderer.listen('document', 'click', this.onDocumentClick.bind(this));
     if (!this.loggedInUser) {
@@ -152,10 +158,6 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
       if (typeof this.loggedInUser === 'object' && this.loggedInUser !== null) {
         this.loggedInUser.userType = this.loggedInUser.userType?.[0] || null;
       }
-    }
-    if ((this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user') && !HeaderNavbarComponent.creditPointsCalled) {
-      HeaderNavbarComponent.creditPointsCalled = true;
-      this.commonService.updateCreditPoints()
     }
     if (isPlatformBrowser(this.platformId) && (this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user')) {
       this.translationVisibleHandler = () => {
@@ -287,6 +289,14 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     }
     this.setUserImage();
     this.setCompanyLogo();
+    if (!HeaderNavbarComponent.creditPointsCalled &&
+      (this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user')) {
+      const loginData: any = this.userService.getLoginData();
+      if (loginData?.companyID) {
+        HeaderNavbarComponent.creditPointsCalled = true;
+        this.commonService.updateCreditPoints();
+      }
+    }
     if (this.userTypeString === 'SUPER_ADMIN') {
       this.initializeSuperAdminMenu();
       if (isPlatformBrowser(this.platformId)) {
@@ -1119,6 +1129,7 @@ export class HeaderNavbarComponent implements OnInit, OnDestroy {
     this.router.navigate(['/company/view-user']);
   }
   ngOnDestroy(): void {
+    HeaderNavbarComponent.creditPointsCalled = false;
     if (this.userSubscription) {
       this.userSubscription.unsubscribe();
     }

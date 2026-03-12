@@ -49,7 +49,8 @@
                              (error)="interviewData.showProfilePhoto = false" />
                         <div *ngIf="!interviewData?.showProfilePhoto || !interviewData?.profilePhotoUrl" 
                              class="initials-circle" 
-                             [style.background]="getInitialsColor(interviewData)">
+                             [style.background]="getInitialsColor(interviewData)"
+                             translate="no">
                            {{ getInitials(interviewData?.candidate || '') }}
                         </div>
                      </div>
@@ -116,8 +117,7 @@
                            </span>
                         </ng-template>
                      </div>
-                     <div class="d-flex flex-row justify-content-between align-items-center mt-2 flex-wrap"
-                        style="margin-left: -64px !important;">
+                     <div class="d-flex flex-row justify-content-between align-items-center mt-2 flex-wrap meta-info-row">
                         <div>
                            <div style="font-size: 11px; color: #797979;">Job Code</div>
                            <div style="font-size: 12px; font-family: Poppins;">

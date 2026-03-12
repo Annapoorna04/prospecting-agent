@@ -31,7 +31,7 @@
                   'low': getProfileCompletionPercentage() < 30,
                   'medium': getProfileCompletionPercentage() >= 30 && getProfileCompletionPercentage() < 70,
                   'high': getProfileCompletionPercentage() >= 70
-                }">{{ getProfileCompletionPercentage() }}% Profile Updated</span>
+                }"><span class="notranslate" translate="no">{{ getProfileCompletionPercentage() }}%</span> Profile Updated</span>
             </div>
           </div>
 
@@ -260,7 +260,7 @@
                   [selectedCountryNameInput]="selectedCountryName" (updateValue)="updateValue($event)"
                   [notDisableForVerifiedToo]="true" [verifybutton]="this.isVerified"
                   (mobileVerifiedStatus)="onMobileVerified($event)" [hideVerifyForIndia]="true"
-                  id="country-picker-component"></app-country-picker>
+                  id="country-picker-component" [suppressValidationError]="true"></app-country-picker>
               </div>
             </div>
             <div class="col-lg-4 col-md-6" id="industry-field">
@@ -306,7 +306,7 @@
             <button type="button" class="btn btn-outline" id="cancel-basic-details-btn"
               (click)="toggleBasicDetailsModal()">Cancel</button>
             <button type="submit" class="btn btn-success" id="update-basic-details-btn" (click)="updateBasicDetails()"
-              [disabled]="!isPhoneValid || validateBasicDetails()">Update</button>
+              [disabled]="validateBasicDetails() || !isPhoneValid">Update</button>
           </div>
         </ng-template>
       </p-dialog>

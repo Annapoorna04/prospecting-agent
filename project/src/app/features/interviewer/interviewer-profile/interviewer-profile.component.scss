@@ -272,7 +272,6 @@
   column-gap: 14px;
 }
 
-// Profile Card Styles
 .profile-card {
   background: #FFF;
   border-radius: 24px;
@@ -516,7 +515,6 @@
   line-height: 1.4;
 }
 
-// Profile Completion Warning Card
 .profile-completion-warning {
   display: flex;
   align-items: center;
@@ -545,10 +543,9 @@
     flex: 1;
   }
 
-  // Ebot Screening Status Styles
   &.ebot-status-completed {
     background: #E8F5E9;
-    
+
     .warning-text {
       color: #2E7D32;
       font-weight: 500;
@@ -557,7 +554,7 @@
 
   &.ebot-status-scheduled {
     background: #FFF3E0;
-    
+
     .warning-text {
       color: #F57C00;
       font-weight: 500;
@@ -566,7 +563,7 @@
 
   &.ebot-status-pending {
     background: #FFE8E8;
-    
+
     .warning-text {
       color: #C62828;
       font-weight: 500;
@@ -575,7 +572,7 @@
 
   &.ebot-status-failed {
     background: #FFEBEE;
-    
+
     .warning-text {
       color: #C62828;
       font-weight: 600;
@@ -587,7 +584,6 @@
   margin-bottom: 24px;
 }
 
-// Page Container - Full viewport width (no max-width constraint for zoom/resize)
 .page-container {
   width: 100%;
   padding: 7px;
@@ -595,7 +591,6 @@
   min-height: 100vh;
 }
 
-// Profile Header Styling
 .profile-header {
   display: flex;
   align-items: center;
@@ -649,7 +644,6 @@
   flex: 1;
 }
 
-// Row and Column Full Width
 .row {
   width: 100%;
   margin: 0;
@@ -658,7 +652,6 @@
   gap: 0;
 }
 
-// Left column (Profile sidebar)
 .col-lg-4,
 .col-md-5 {
   flex: 0 0 33.333333%;
@@ -666,7 +659,6 @@
   padding-right: 12px;
 }
 
-// Right column (Main content)
 .col-lg-8,
 .col-md-7 {
   flex: 0 0 66.666667%;
@@ -674,7 +666,6 @@
   padding-left: 12px;
 }
 
-// Mobile responsive
 @media (max-width: 768px) {
   .row {
     flex-direction: column;
@@ -725,7 +716,6 @@
   }
 }
 
-// Right Side Content Alignment
 .right-content-wrapper {
   padding-top: 0;
   display: flex;
@@ -738,7 +728,6 @@
   min-height: calc(100vh - 100px);
 }
 
-// Navigation Card Styling (Left Side)
 .navigation-card {
   background: #FFF;
   border-radius: 24px;
@@ -807,7 +796,6 @@
   }
 }
 
-// Interview Rating Card
 .rating-card {
   background: #FFF;
   border-radius: 24px;
@@ -992,7 +980,6 @@
   line-height: 1.4;
 }
 
-// Scrollable Content Area
 .scrollable-content {
   max-height: calc(192vh - 100px);
   overflow-y: auto;
@@ -1018,7 +1005,6 @@
   }
 }
 
-// Individual Section Cards
 .section-card {
   background: #FFF;
   border-radius: 24px;
@@ -1086,7 +1072,6 @@
   }
 }
 
-// Section Title Styling
 .section-title h2 {
   color: var(--Text-Heading, #101828);
   font-family: Poppins !important;
@@ -1097,7 +1082,6 @@
   line-height: 1.2;
 }
 
-// Section Content Styling
 .section-content {
   padding-top: 0;
 
@@ -1131,7 +1115,6 @@
   }
 }
 
-// Edit Button Styling
 .edit-button {
   background: transparent !important;
   border: none !important;
@@ -1156,7 +1139,6 @@
   }
 }
 
-// Interview Preference Grid Layout
 .preference-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -1212,7 +1194,6 @@
   }
 }
 
-// Resume Update Section - Two Column Layout
 .resume-update-container {
   padding: 0px 0px !important;
 }
@@ -1224,14 +1205,12 @@
   align-items: start;
 }
 
-// Resume Left Content Wrapper
 .resume-left-content {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-// Existing Resume Card (Left Side)
 .existing-resume-card {
   border-radius: 12px;
   border: 1px solid rgba(0, 77, 115, 0.53);
@@ -1341,7 +1320,6 @@
   margin: 0;
 }
 
-// Upload Resume Area (Right Side)
 .upload-resume-area {
   display: flex;
   flex-direction: column;
@@ -1415,7 +1393,6 @@
   line-height: 1.4;
 }
 
-// Timeline Styles for Education and Employment
 .timeline-container {
   position: relative;
   padding-left: 30px;
@@ -1518,7 +1495,6 @@
   margin-left: 0;
 }
 
-
 .timeline-header {
   display: flex;
   align-items: flex-start;
@@ -1566,7 +1542,6 @@
   }
 }
 
-// Skills specific styles
 .skilllist {
   list-style: none;
   padding-left: 0;
@@ -1632,7 +1607,6 @@
   }
 }
 
-// Certificate Section Styles
 .certificates-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
@@ -1771,7 +1745,6 @@
   }
 }
 
-// Responsive Design
 @media (max-width: 768px) {
   .preference-grid {
     grid-template-columns: 1fr;
@@ -1811,7 +1784,6 @@
   }
 }
 
-// Profile Photo Modal Styles
 .modal-header-content {
   display: flex;
   justify-content: space-between;
@@ -1951,7 +1923,6 @@
   }
 }
 
-// Edit Profile Modal Styles
 .edit-profile-modal-content {
   padding: 24px 0;
 
@@ -2075,7 +2046,6 @@
       font-weight: 400;
     }
 
-    // Calendar styling
     ::ng-deep .p-calendar {
       width: 100%;
 
@@ -2099,7 +2069,6 @@
       }
     }
 
-    // AutoComplete styling
     ::ng-deep .p-autocomplete {
       width: 100%;
 

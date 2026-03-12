@@ -598,11 +598,18 @@ export class ViewInterviewComponent implements AfterViewInit {
               skillName: skillName || `Skill ${skill.skillID}`
             };
           });
+          const user = candidatePayload.data.user;
+          const userDetails = candidatePayload.data.userDetails;
+          const computedName = user?.firstName
+            ? `${user.firstName} ${(user as any).lastName || user.lastname || ''}`.trim()
+            : this.candidateDetails.name;
           this.candidateDetails = {
             ...this.candidateDetails,
-            ...candidatePayload.data.user,
-            ...candidatePayload.data.userDetails,
-            phone: candidatePayload.data.user?.mobile || candidatePayload.data.user?.phone,
+            ...user,
+            ...userDetails,
+            name: computedName || this.candidateDetails.name,
+            profilePhoto: (user as any).profilePhoto || this.candidateDetails.profilePhoto || null,
+            phone: user?.mobile || user?.phone,
             userSkills: mappedUserSkills
           };
           const countryID = candidatePayload.data.user?.countryID || candidatePayload.data.userDetails?.countryID;
@@ -4024,7 +4031,13 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
   getInitials(name: string | null | undefined): string {
     if (!name) return '?';
-    return name.split(' ').map(n => n.charAt(0)).join('').toUpperCase().substring(0, 2);
+    return name
+      .split(' ')
+      .filter(n => n && n !== 'undefined' && n !== 'null')
+      .map(n => n.charAt(0))
+      .join('')
+      .toUpperCase()
+      .substring(0, 2) || '?';
   }
   viewJobPost(): void {
     if (this.jobDetails?.jobPostID) {

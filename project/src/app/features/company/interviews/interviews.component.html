@@ -84,7 +84,7 @@
                      <div class="d-flex flex-row gap-3 w-100">
                         <div class="d-flex flex-column align-items-start" style="width: 50px; flex-shrink: 0;">
                            <div class="profile-picture">
-                              <div class="initials-circle" [style.background]="getInitialsColor(interviewData)">
+                              <div class="initials-circle" [style.background]="getInitialsColor(interviewData)" translate="no">
                                  {{ getInitials(interviewData?.candidate || '') }}
                               </div>
                            </div>
@@ -113,7 +113,7 @@
                               </div>
                               <div class="d-flex align-items-center gap-2">
                                  <button
-                                    *ngIf="(loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Cancel')) && !(interviewData.interviewType == 1 || interviewData.interviewType == 4 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending' || interviewData?.status == 'FinalReview' || interviewData?.status == 'OnHold')"
+                                    *ngIf="(loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Cancel')) && !(interviewData.interviewType == 1 || interviewData.interviewType == 4 || interviewData.interviewType == 5 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending' || interviewData?.status == 'FinalReview' || interviewData?.status == 'OnHold')"
                                     pTooltip="Cancel Interview" tooltipPosition="top"
                                     (click)="onCancelInterview(interviewData)"
                                     [ngStyle]="{'border-radius': '24px', 'border': '1px solid #FF0004', 'box-shadow': '0 1px 2px 0 rgba(16, 24, 40, 0.05)', 'display': 'flex', 'height': '28px', 'padding': '10px 5px', 'justify-content': 'center', 'align-items': 'center', 'gap': '8px', 'background': 'white', 'cursor': 'pointer'}"
@@ -122,7 +122,7 @@
                                        style="width: 16px; height: 16px;" />
                                  </button>
                                  <button
-                                    *ngIf="(loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Reshedule')) && !(interviewData.interviewType == 1 || interviewData.interviewType == 4 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status == 'FinalReview' || interviewData?.status == 'OnHold')"
+                                    *ngIf="(loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Reshedule')) && !(interviewData.interviewType == 1 || interviewData.interviewType == 4 || interviewData.interviewType == 5 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status == 'FinalReview' || interviewData?.status == 'OnHold')"
                                     pTooltip="Reschedule Interview" tooltipPosition="left"
                                     (click)="rescheduleInterviewSlotSelection(interviewData)"
                                     [ngStyle]="{'border-radius': '24px', 'border': '1px solid #22BD52', 'box-shadow': '0 1px 2px 0 rgba(16, 24, 40, 0.05)', 'display': 'flex', 'width': '28px', 'height': '28px', 'padding': '10px 4px', 'justify-content': 'center', 'align-items': 'center', 'gap': '8px', 'flex-shrink': '0', 'background': 'white', 'cursor': 'pointer'}"
@@ -168,17 +168,15 @@
                               </div>
                               <!-- Bot Round Logic: Show different content for bot rounds and coding test -->
                               <ng-container
-                                 *ngIf="interviewData?.interviewType === 1 || interviewData?.interviewType === 4; else regularInterviewInfo">
-                                 <div [style.flex]="interviewData?.interviewType === 4 ? '1' : '0 0 auto'"
-                                    [style.display]="interviewData?.interviewType === 4 ? 'flex' : 'block'"
-                                    [style.flex-direction]="interviewData?.interviewType === 4 ? 'column' : 'row'"
-                                    [style.align-items]="interviewData?.interviewType === 4 ? 'center' : 'flex-start'"
-                                    [style.justify-content]="interviewData?.interviewType === 4 ? 'center' : 'flex-start'">
+                                 *ngIf="interviewData?.interviewType === 1 || interviewData?.interviewType === 4 || interviewData?.interviewType === 5; else regularInterviewInfo">
+                                 <div [style.flex]="(interviewData?.interviewType === 4 || interviewData?.interviewType === 5) ? '1' : '0 0 auto'"
+                                    [style.display]="(interviewData?.interviewType === 4 || interviewData?.interviewType === 5) ? 'flex' : 'block'"
+                                    [style.flex-direction]="(interviewData?.interviewType === 4 || interviewData?.interviewType === 5) ? 'column' : 'row'"
+                                    [style.align-items]="(interviewData?.interviewType === 4 || interviewData?.interviewType === 5) ? 'center' : 'flex-start'"
+                                    [style.justify-content]="(interviewData?.interviewType === 4 || interviewData?.interviewType === 5) ? 'center' : 'flex-start'">
                                     <div style="font-size: 11px; color: #797979;">Scheduled on</div>
                                     <div style="font-size: 12px;">
-                                       {{ interviewData?.botScheduledTime ? (convertUtcDateToUserTimezone(interviewData.botScheduledTime) | date:'MMM
-                                       d,
-                                       yyyy') : 'N/A' }}
+                                       {{ getScheduledDateForBotCodingTelephonic(interviewData) }}
                                     </div>
                                  </div>
                                  <!-- Show Active From and Active Until only for active Bot interviews (not Coding Test) -->
@@ -312,9 +310,9 @@
                               </ng-template>
                            </div>
                            <div>
-                              <!-- Hide Interviewer section for bot rounds and coding test -->
+                              <!-- Hide Interviewer section for bot rounds, coding test and telephonic interview -->
                               <ng-container
-                                 *ngIf="interviewData?.interviewType !== 1 && interviewData?.interviewType !== 4">
+                                 *ngIf="interviewData?.interviewType !== 1 && interviewData?.interviewType !== 4 && interviewData?.interviewType !== 5">
                                  <div style="font-size: 12px; font-weight: 400; color: #797979; margin-left: -64px;">
                                     Interviewer:
                                     <ng-container

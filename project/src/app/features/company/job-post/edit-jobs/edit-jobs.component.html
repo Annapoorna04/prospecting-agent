@@ -508,13 +508,13 @@
                                         </app-custom-dropdown>
                                         <div class="selected-tags" *ngIf="selectedPOCIDs?.length">
                                             <ng-container *ngIf="!showAllPOCs">
-                                                <span class="tag" *ngFor="let userID of selectedPOCIDs | slice:0:1">
+                                                <span class="tag" *ngFor="let userID of selectedPOCIDs | slice:0:2">
                                                     {{ getPOCName(userID) }}
                                                     <span class="tag-close" (click)="removePOC(userID)">&times;</span>
                                                 </span>
-                                                <span *ngIf="selectedPOCIDs.length > 1" class="tag more-tag"
+                                                <span *ngIf="selectedPOCIDs.length > 2" class="tag more-tag"
                                                     (click)="showAllPOCs = true">
-                                                    +{{ selectedPOCIDs.length - 1 }} more
+                                                    +{{ selectedPOCIDs.length - 2 }} more
                                                 </span>
                                             </ng-container>
                                             <ng-container *ngIf="showAllPOCs">
@@ -845,51 +845,45 @@
                         <div class="telephonic-questions-edit-list">
                             <div class="telephonic-question-row" *ngFor="let qa of telephonicQuestionsEdit; let qi = index; trackBy: trackByTelephonicQuestionIndex">
                                 <div class="telephonic-question-block">
-                                    <label class="form-label telephonic-question-num-label">Question {{ qi + 1 }}</label>
-                                    <div class="telephonic-question-input-and-time-row">
-                                        <input type="text" class="form-control telephonic-question-input"
-                                            [(ngModel)]="telephonicQuestionsEdit[qi].question" [ngModelOptions]="{standalone: true}"
-                                            placeholder="Question text" />
-                                        <div class="telephonic-time-and-delete">
+                                    <div class="telephonic-question-top-section">
+                                        <div class="telephonic-labels-row">
+                                            <label class="form-label telephonic-question-num-label">Question {{ qi + 1 }}</label>
                                             <label class="form-label telephonic-time-label">Time Per Question (in seconds)</label>
-                                            <input type="number" class="form-control telephonic-time-input" min="0" step="1"
-                                                [(ngModel)]="telephonicQuestionsEdit[qi].timePerQuestion" [ngModelOptions]="{standalone: true}"
-                                                placeholder="20" />
-                                            <button type="button" class="btn btn-sm telephonic-question-remove"
-                                                (click)="removeTelephonicQuestionEdit(qi)" [disabled]="telephonicQuestionsEdit.length <= 1"
-                                                title="Remove question">
-                                                <i class="pi pi-trash"></i>
-                                            </button>
+                                        </div>
+                                        <div class="telephonic-inputs-row">
+                                            <input type="text" class="form-control telephonic-question-input"
+                                                [(ngModel)]="telephonicQuestionsEdit[qi].question" [ngModelOptions]="{standalone: true}"
+                                                placeholder="Question text" />
+                                            <div class="telephonic-time-and-delete">
+                                                <input type="number" class="form-control telephonic-time-input" min="0" step="1"
+                                                    [(ngModel)]="telephonicQuestionsEdit[qi].timePerQuestion" [ngModelOptions]="{standalone: true}"
+                                                    placeholder="20" />
+                                                <button type="button" class="btn btn-sm telephonic-question-remove"
+                                                    (click)="removeTelephonicQuestionEdit(qi)" [disabled]="telephonicQuestionsEdit.length <= 1"
+                                                    title="Remove question">
+                                                    <i class="pi pi-trash"></i>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="telephonic-answer-options-row">
                                         <label class="form-label telephonic-answer-label">Answer</label>
-                                        <div class="telephonic-answer-radios">
-                                            <label class="telephonic-answer-radio-item">
-                                                <input type="radio" [name]="'telephonicAnswer' + qi" value="Yes"
-                                                    [checked]="getTelephonicAnswerType(qi) === 'Yes'"
-                                                    (change)="setTelephonicAnswerType(qi, 'Yes')" />
-                                                <span>Yes</span>
-                                            </label>
-                                            <label class="telephonic-answer-radio-item">
-                                                <input type="radio" [name]="'telephonicAnswer' + qi" value="No"
-                                                    [checked]="getTelephonicAnswerType(qi) === 'No'"
-                                                    (change)="setTelephonicAnswerType(qi, 'No')" />
-                                                <span>No</span>
-                                            </label>
-                                            <label class="telephonic-answer-radio-item telephonic-custom-answer-radio">
-                                                <input type="radio" [name]="'telephonicAnswer' + qi" value="custom"
-                                                    [checked]="getTelephonicAnswerType(qi) === 'custom'"
-                                                    (change)="setTelephonicAnswerType(qi, 'custom')" />
-                                                <span>Custom Answer</span>
-                                                <span *ngIf="getTelephonicAnswerType(qi) === 'custom'" class="telephonic-custom-answer-wrap">
-                                                    <label class="form-label telephonic-custom-answer-label">Custom Answer</label>
-                                                    <input type="text"
-                                                        class="form-control telephonic-custom-answer-input"
-                                                        [(ngModel)]="telephonicQuestionsEdit[qi].answer" [ngModelOptions]="{standalone: true}"
-                                                        placeholder="Answer Text" />
-                                                </span>
-                                            </label>
+                                        <div class="telephonic-answer-button-row">
+                                            <button type="button" class="btn telephonic-answer-btn"
+                                                *ngIf="!hasTelephonicAnswer(qi) && !isTelephonicAnswerFieldVisible(qi)"
+                                                (click)="showTelephonicAnswerField(qi)">
+                                                Answer
+                                            </button>
+                                            <div *ngIf="hasTelephonicAnswer(qi) || isTelephonicAnswerFieldVisible(qi)" class="telephonic-answer-field-wrap">
+                                                <input type="text"
+                                                    class="form-control telephonic-answer-input"
+                                                    [(ngModel)]="telephonicQuestionsEdit[qi].answer" [ngModelOptions]="{standalone: true}"
+                                                    placeholder="Answer Text" />
+                                                <button type="button" class="btn btn-sm telephonic-answer-delete" *ngIf="hasTelephonicAnswer(qi)"
+                                                    (click)="clearTelephonicAnswer(qi)" title="Remove answer">
+                                                    <i class="pi pi-trash"></i>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1227,7 +1221,8 @@
                                         </ng-container>
                                         <ng-template #initialsAvatar>
                                             <div class="avatar-initials"
-                                                [style.background]="getAvatarColorForSelected(interviewer)">
+                                                [style.background]="getAvatarColorForSelected(interviewer)"
+                                                translate="no">
                                                 {{ getInitialsForSelected(interviewer.name) }}
                                             </div>
                                         </ng-template>
@@ -1638,7 +1633,8 @@
                                 (error)="onImageError(interviewer)" />
                         </div>
                         <div *ngIf="!interviewer.profilePictureUrl || interviewer.imageLoadError"
-                            class="initials-circle" [style.background]="getAvatarColor(interviewer)">
+                            class="initials-circle" [style.background]="getAvatarColor(interviewer)"
+                            translate="no">
                             {{ getInitials(interviewer.name) }}
                         </div>
                     </div>

@@ -57,7 +57,8 @@
                                             </ng-container>
                                             <ng-template #initialsAvatar>
                                                 <div class="initials-circle"
-                                                    [style.background]="getInitialsColor(appliedListData)">
+                                                    [style.background]="getInitialsColor(appliedListData)"
+                                                    translate="no">
                                                     {{ getInitials(appliedListData?.name) }}
                                                 </div>
                                             </ng-template>

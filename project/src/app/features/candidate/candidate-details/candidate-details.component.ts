@@ -986,7 +986,7 @@ export class CandidateDetailsComponent implements OnInit {
       firstName: new FormControl(this.loginData?.user?.firstName || '', { nonNullable: true, validators: [ Validators.required ] }),
       lastName: new FormControl(this.loginData?.user?.lastname || '', { nonNullable: true, validators: [ Validators.required ] }),
       email: new FormControl(this.loginData?.user?.email || '', { nonNullable: true, validators: [ Validators.required, Validators.email ] }),
-      phoneNumber: new FormControl(this.loginData?.user?.phoneNumber || '', { nonNullable: true, validators: [ Validators.required, this.phoneNumberValidator.bind(this) ] }),
+      phoneNumber: new FormControl(this.loginData?.user?.phoneNumber || '', { nonNullable: true, validators: [ Validators.required ] }),
       countryID: new FormControl(this.loginData?.user?.countryID || '', { validators: [ Validators.required ] }),
       stateID: new FormControl('', { validators: [ Validators.required ] }),
       cityID: new FormControl('', { validators: [ Validators.required ] }),
@@ -1711,7 +1711,10 @@ export class CandidateDetailsComponent implements OnInit {
       this.defaultPhoneCountryCode = e.countryCode;
     }
     this.candidateFormGroup?.get('phoneNumber')?.setValue(e.number);
-    this.isMobileValid = e.validNumber;
+    const digits = (e.number ?? '').replace(/\D/g, '');
+    this.isMobileValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
     this.handlePhoneCountrySelection(e);
     if (!this.isRestoringFormData && !this.preservedFormData) {
       const currentPhoneNumber = e.number;
@@ -3106,22 +3109,13 @@ export class CandidateDetailsComponent implements OnInit {
   }
   isPhoneNumberInvalid(): boolean {
     const phoneControl = this.candidateFormGroup?.get('phoneNumber');
-    if (!phoneControl) return false;
-    const errors = phoneControl.errors;
-    if (errors && errors['invalidPhoneNumber']) {
-      return true;
+    const digits = (phoneControl?.value ?? '').replace(/\D/g, '');
+    if (!digits) return false;
+    const currentDialCode = this.changedCountryCode || this.defaultPhoneCountryCode || '';
+    if (currentDialCode === '+971') {
+      return !(digits.length === 9 || (digits.length === 10 && digits.startsWith('0')));
     }
-    const phoneNumber = phoneControl.value;
-    if (!phoneNumber) return false;
-    const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
-    const validationRules = [
-      { pattern: /^[6-9]\d{9}$/ },
-      { pattern: /^[2-9]\d{9}$/ },
-      { pattern: /^[1-9]\d{9,10}$/ },
-      { pattern: /^[2-9]\d{7,8}$/ },
-    ];
-    const isValid = validationRules.some(rule => rule.pattern.test(numberOnly));
-    return !isValid;
+    return digits.length !== 10;
   }
   onNext() {
     if (this.activeSection === 1) {
@@ -4853,26 +4847,8 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return null;
   }
-  phoneNumberValidator(control: AbstractControl): { [key: string]: any } | null {
-    const phoneNumber = control.value;
-    if (!phoneNumber) return null;
-    const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
-    const validationResult = this.validateNumberAgainstCountries(numberOnly);
-    if (validationResult) {
-      return null;
-    }
-    const validationRules = [
-      { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: [ 'India' ] },
-      { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: [ 'United States', 'Canada' ] },
-      { countryCode: '+44', pattern: /^[1-9]\d{9,10}$/, countries: [ 'United Kingdom' ] },
-      { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: [ 'United Arab Emirates' ] },
-    ];
-    for (const rule of validationRules) {
-      if (rule.pattern.test(numberOnly)) {
-        return null;
-      }
-    }
-    return { invalidPhoneNumber: { value: phoneNumber } };
+  phoneNumberValidator(_control: AbstractControl): { [key: string]: any } | null {
+    return null;
   }
   private validateNumberAgainstCountries(phoneNumber: string): { countryCode: string; number: string; preferredCountry?: string } | null {
     if (!this.masterData?.countries || !phoneNumber) return null;

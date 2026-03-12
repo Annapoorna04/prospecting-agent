@@ -1483,13 +1483,18 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
   }
 
   onBackgroundExperienceChange(event: any): void {
-    const value = event.target.value || '';
-    if (this.userType.toLowerCase() === 'candidate') {
-      this.improvementsCharCount = value.length;
-    } else {
-      this.backgroundExperienceCharCount = value.length;
-    }
-    this.updateTextareaValidation('backgroundExperience', value);
+    setTimeout(() => {
+      const control = this.userType.toLowerCase() === 'candidate'
+        ? this.feedForm.get('backgroundExperience')
+        : this.feedFormCandidate.get('backgroundExperience');
+      const value = (control?.value ?? event?.target?.value ?? '') || '';
+      if (this.userType.toLowerCase() === 'candidate') {
+        this.improvementsCharCount = value.length;
+      } else {
+        this.backgroundExperienceCharCount = value.length;
+      }
+      this.updateTextareaValidation('backgroundExperience', value);
+    }, 0);
   }
 
   onImprovementsChange(event: any): void {

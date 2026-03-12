@@ -195,13 +195,8 @@
               <app-country-picker [isRequired]="true" [formControlTouched]="signupForm.get('mobile').touched"
                 (updateValue)="updateValue($event)" [isCanada]="isCanada" [countries]="countries"
                 [defaultCountry]="selectedPhoneCountry" [fromSignUp]="true" [hideVerifyButton]="true" [showFlag]="true"
-                (countryChange)="onPhoneCountrySelected($event)">
+                (countryChange)="onPhoneCountrySelected($event)" [suppressValidationError]="true">
               </app-country-picker>
-              <div
-                *ngIf="phoneTouched && !isPhoneValid && countryPickerValid && (signupForm.get('mobile')?.value || signupForm.get('mobile')?.touched)"
-                class="text-danger" style="font-size: 12px;">
-                Please enter a valid phone number.
-              </div>
             </div>
             <div class="col-md-6">
               <label for="countryID" class="form-label">Country<span class="text-danger">*</span></label>
@@ -257,7 +252,7 @@
             </label>
           </div>
           <button type="submit" class="btn btn-succes"
-            [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !isPhoneValid">Get started</button>
+            [disabled]="signupForm.invalid || !signupForm.get('terms')?.value">Get started</button>
         </form>
       </div>
     </div>

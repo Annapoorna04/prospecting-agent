@@ -325,8 +325,8 @@ export class EditJobsComponent implements OnInit {
   pocIdPayload: number[] | null = [];
   jobBenfitIDMappingWithBenefitId: Record<string, any> = {};
   interviewIndexSetForEditing: number = 0;
-  /** For telephonic round edit: list of { question, answer, timePerQuestion } (from TelephonicQuestions / telephonicInterviewQuestions). */
-  telephonicQuestionsEdit: { question: string; answer: string; timePerQuestion?: number | null }[] = [];
+  /** For telephonic round edit: list of { question, answer, timePerQuestion, showAnswerField } (from TelephonicQuestions / telephonicInterviewQuestions). */
+  telephonicQuestionsEdit: { question: string; answer: string; timePerQuestion?: number | null; showAnswerField?: boolean }[] = [];
   particularDataForCheckingChange: any = {};
   quillValue: any = '';
   quillConfig = {
@@ -2730,15 +2730,25 @@ export class EditJobsComponent implements OnInit {
     this.selectedPOCIDs = this.selectedPOCIDs.filter(id => id !== userID);
     this.jobPostFormGroup.controls.POCIDs.setValue(this.selectedPOCIDs);
     this.jobPostFormGroup.controls.POCIDs.markAsDirty();
+    if (this.selectedPOCIDs.length === 0) {
+      this.jobPostFormGroup.controls.pointOfContact.setValue(0);
+      this.jobPostFormGroup.controls.pointOfContact.markAsDirty();
+    }
   }
   getPOCName(userID: number | string): string {
-    const user = this.companyUsers.find(u => String(u.userID) === String(userID));
+    const user = this.companyUsers?.find(u => String(u.userID) === String(userID));
     if (user) {
       if (user.fullName) {
         return user.fullName;
       } else if (user.poc) {
         return user.poc.split(' (')[0];
       }
+    }
+    const poc = this.jobPostData?.jobPostPOCDTOs?.find(
+      (p: any) => String(p.userId ?? p.userID) === String(userID)
+    );
+    if (poc?.fullName) {
+      return poc.fullName;
     }
     return '';
   }
@@ -2769,10 +2779,8 @@ export class EditJobsComponent implements OnInit {
           this.jobPostFormGroup.controls.jobDescription.value;
         this.jobPostData.modeOfWork =
           this.jobPostFormGroup.controls.workPlace.value;
-        this.jobPostData.poc =
-          this.jobPostFormGroup.controls.pointOfContact.value;
-        const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
         this.pocIdPayload = this.selectedPOCIDs;
+        this.jobPostData.poc = (this.selectedPOCIDs.length > 0) ? this.selectedPOCIDs[0] : 0;
         this.jobPostData.jobPostPOCDTOs = this.selectedPOCIDs?.map((pocID: any) => {
           const pocData = this.companyUsers.find((user: any) => user.userID === pocID);
           return pocData;
@@ -3224,7 +3232,9 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostQualifications
     );
     if (finalPayload.jobPostBasicDetails && Object.keys(finalPayload.jobPostBasicDetails).length > 0) {
-      finalPayload.jobPostBasicDetails.POCIDs = this.pocIdPayload;
+      const currentPOCIDs = this.selectedPOCIDs ?? this.pocIdPayload ?? [];
+      finalPayload.jobPostBasicDetails.POCIDs = currentPOCIDs;
+      finalPayload.jobPostBasicDetails.poc = (currentPOCIDs.length > 0) ? currentPOCIDs[0] : 0;
       finalPayload.jobPostBasicDetails.watcherIDs = this.selectedWatcherIDs;
       delete finalPayload.jobPostBasicDetails.jobPostPOCDTO;
     } else {
@@ -3599,8 +3609,6 @@ export class EditJobsComponent implements OnInit {
       this.jobPostFormGroup.get('departmentID')?.value === 0 ||
       this.jobPostFormGroup.get('workPlace')?.value === null ||
       this.jobPostFormGroup.get('workPlace')?.value === 0 ||
-      this.jobPostFormGroup.get('pointOfContact')?.value === null ||
-      this.jobPostFormGroup.get('pointOfContact')?.value === 0 ||
       this.jobPostFormGroup.get('interviewRound')?.value === null ||
       this.jobPostFormGroup.get('interviewRound')?.value === 0 ||
       this.jobPostFormGroup.get('payScalePeriod')?.value === null ||
@@ -4356,9 +4364,10 @@ export class EditJobsComponent implements OnInit {
         this.interviewModelDisplay = true;
         this.interviewIndexSetForEditing = index;
         if (selectedData.interviewType === 5) {
-          this.telephonicQuestionsEdit = this.getTelephonicQuestionsWithAnswersList(this.jobInterviewRounds[index] || selectedData).slice();
+          const list = this.getTelephonicQuestionsWithAnswersList(this.jobInterviewRounds[index] || selectedData).slice();
+          this.telephonicQuestionsEdit = list.map((q) => ({ ...q, showAnswerField: !!(q.answer && q.answer.trim()) }));
           if (this.telephonicQuestionsEdit.length === 0) {
-            this.telephonicQuestionsEdit = [{ question: '', answer: 'Yes', timePerQuestion: 20 }];
+            this.telephonicQuestionsEdit = [{ question: '', answer: '', timePerQuestion: 20, showAnswerField: false }];
           }
         } else {
           this.telephonicQuestionsEdit = [];
@@ -4791,25 +4800,23 @@ export class EditJobsComponent implements OnInit {
   trackByTelephonicQuestionIndex(index: number): number {
     return index;
   }
-  getTelephonicAnswerType(index: number): 'Yes' | 'No' | 'custom' {
-    const a = (this.telephonicQuestionsEdit[index]?.answer ?? '').trim();
-    if (a === 'Yes') return 'Yes';
-    if (a === 'No') return 'No';
-    return 'custom';
+  isTelephonicAnswerFieldVisible(index: number): boolean {
+    return !!this.telephonicQuestionsEdit[index]?.showAnswerField;
   }
-  setTelephonicAnswerType(index: number, value: 'Yes' | 'No' | 'custom'): void {
+  hasTelephonicAnswer(index: number): boolean {
+    const a = (this.telephonicQuestionsEdit[index]?.answer ?? '').trim();
+    return !!a;
+  }
+  showTelephonicAnswerField(index: number): void {
     if (!this.telephonicQuestionsEdit[index]) return;
-    if (value === 'Yes' || value === 'No') {
-      this.telephonicQuestionsEdit[index].answer = value;
-    } else {
-      // Keep existing custom text when switching to custom
-      const cur = this.telephonicQuestionsEdit[index].answer;
-      if (cur !== 'Yes' && cur !== 'No') return;
-      this.telephonicQuestionsEdit[index].answer = '';
-    }
+    this.telephonicQuestionsEdit[index].showAnswerField = true;
+  }
+  clearTelephonicAnswer(index: number): void {
+    if (!this.telephonicQuestionsEdit[index]) return;
+    this.telephonicQuestionsEdit[index].answer = '';
   }
   addTelephonicQuestionEdit(): void {
-    this.telephonicQuestionsEdit = [...this.telephonicQuestionsEdit, { question: '', answer: 'Yes', timePerQuestion: 20 }];
+    this.telephonicQuestionsEdit = [...this.telephonicQuestionsEdit, { question: '', answer: '', timePerQuestion: 20, showAnswerField: false }];
   }
   removeTelephonicQuestionEdit(index: number): void {
     if (this.telephonicQuestionsEdit.length <= 1) return;
@@ -5006,9 +5013,6 @@ export class EditJobsComponent implements OnInit {
       });
       return;
     }
-    if (!this.jobPostFormGroup.controls.pointOfContact.value) {
-      err += 'Point of Contact, ';
-    }
     if (!this.jobPostFormGroup.controls.workPlace.value) {
       err += 'Work Place, ';
     }
@@ -5085,7 +5089,9 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostQualifications
     );
     if (finalPayload.jobPostBasicDetails && Object.keys(finalPayload.jobPostBasicDetails).length > 0) {
-      finalPayload.jobPostBasicDetails.POCIDs = this.pocIdPayload;
+      const currentPOCIDs = this.selectedPOCIDs ?? this.pocIdPayload ?? [];
+      finalPayload.jobPostBasicDetails.POCIDs = currentPOCIDs;
+      finalPayload.jobPostBasicDetails.poc = (currentPOCIDs.length > 0) ? currentPOCIDs[0] : 0;
       finalPayload.jobPostBasicDetails.watcherIDs = this.selectedWatcherIDs;
       delete finalPayload.jobPostBasicDetails.jobPostPOCDTOs;
     } else {
@@ -5931,7 +5937,7 @@ export class EditJobsComponent implements OnInit {
       }
     } else if (selectedTypeID === 5) {
       if (!this.isEditing && this.telephonicQuestionsEdit.length === 0) {
-        this.telephonicQuestionsEdit = [{ question: '', answer: 'Yes', timePerQuestion: 20 }];
+        this.telephonicQuestionsEdit = [{ question: '', answer: '', timePerQuestion: 20, showAnswerField: false }];
       }
       this.jobPostInterviewFormGroup.patchValue({ interviewingType: this.jobPostInterviewFormGroup.get('interviewingType')?.value || 'HR' });
     }
@@ -6520,7 +6526,7 @@ export class EditJobsComponent implements OnInit {
   }
   private extractYearsFromFormattedExperience(experience: any): number {
     if (typeof experience === 'number') {
-      return experience;
+      return experience > 12 ? Math.floor(experience / 12) : experience;
     }
     if (typeof experience === 'string') {
       const match = experience.match(/(\d+)\s*yr/);

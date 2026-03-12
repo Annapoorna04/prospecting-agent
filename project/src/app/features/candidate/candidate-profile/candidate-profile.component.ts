@@ -65,7 +65,7 @@ export class CandidateProfileComponent implements OnInit {
   isCanada: boolean = false;
   visible: boolean = false;
   number: string = '';
-  isPhoneValid = false;
+  isPhoneValid = true;
   isScreenSizeGreaterThan500: boolean = this.window.innerWidth > 500;
   skills = [ 'html', 'css', 'java', 'angular' ];
   showModal = false;
@@ -495,12 +495,7 @@ export class CandidateProfileComponent implements OnInit {
       },
       error: (error: any) => {
         this.spinnerService.hideLoading();
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Could not load profile',
-          detail: this.candidatePayload?.message,
-          life: 2500,
-        });
+        console.warn('Candidate profile load failed:', error, this.candidatePayload);
       },
     });
   }
@@ -518,7 +513,7 @@ export class CandidateProfileComponent implements OnInit {
     const hasInvalidCandidateControl = this.profileEditRequiredControls.some(
       controlName => this.candidateFormGroup?.get(controlName)?.invalid
     );
-    return hasInvalidCandidateControl || !this.isPhoneValid;
+    return hasInvalidCandidateControl;
   }
   onScroll(event: any) {
     const scrollTop = event.target.scrollTop;
@@ -571,25 +566,14 @@ export class CandidateProfileComponent implements OnInit {
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     
 
-    let isValidPhone = e.validNumber;
-    const phoneNumber = e.number?.toString().trim();
-    const indianPhonePattern = /^[6-9]\d{9}$/;
-    
-    const isIndianNumber = phoneNumber && indianPhonePattern.test(phoneNumber);
-    
-    if (e.countryCode == '+91') { 
-      if (phoneNumber && !indianPhonePattern.test(phoneNumber)) {
-        isValidPhone = false;
-      }
-    } else if (isIndianNumber) {
-      isValidPhone = false;
-    }
-    
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e?.countryCode?.slice(1));
     this.selectedCountry = e.countryCode.slice(1);
     this.number = e.countryCode + '-' + e.number;
-    this.isPhoneValid = isValidPhone;
+    const digits = (e.number ?? '').replace(/\D/g, '');
+    this.isPhoneValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
@@ -772,7 +756,7 @@ export class CandidateProfileComponent implements OnInit {
         [ Validators.required, this.minimumAgeValidator(18) ]
       ),
       language: new FormControl(
-        this.userDetails?.language ? this.userDetails?.language : null
+        this.parseLanguageToValues(this.userDetails?.language) || []
       ),
       maritalStatus: new FormControl(
         this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : null
@@ -2259,7 +2243,7 @@ export class CandidateProfileComponent implements OnInit {
         : this.userDetails?.dateOfBirth ?? null;
     const resolvedLanguage = skipProfessionalDetails
       ? this.userDetails?.language ?? ''
-      : (this.normalizeDropdownValue(professionalFormValue.language) ?? this.userDetails?.language ?? '');
+      : (this.formatLanguageForApi(professionalFormValue.language) ?? this.userDetails?.language ?? '');
     const resolvedMaritalStatus = skipProfessionalDetails
       ? this.userDetails?.maritalStatus ?? null
       : (this.normalizeDropdownValue(professionalFormValue.maritalStatus) ?? this.userDetails?.maritalStatus ?? null);
@@ -3550,7 +3534,7 @@ export class CandidateProfileComponent implements OnInit {
       this.professionalDetailsFormGroup.patchValue({
         dateOfBirth: this.userDetails.dateOfBirth ? new Date(this.userDetails.dateOfBirth) : null,
         gender: this.userDetails.gender ? this.userDetails.gender.toLowerCase() : null,
-        language: this.userDetails.language || null,
+        language: this.parseLanguageToValues(this.userDetails.language) || [],
         maritalStatus: this.userDetails.maritalStatus || null
       }, { emitEvent: false });
       this.professionalDetailsFormGroup.markAsUntouched();
@@ -3582,6 +3566,41 @@ export class CandidateProfileComponent implements OnInit {
       }
     }
     return value;
+  }
+  parseLanguageToValues(langStr: string | null | undefined): string[] {
+    if (!langStr || typeof langStr !== 'string') {
+      return [];
+    }
+    const parts = langStr.split(/,\s*/).filter((p) => p?.trim());
+    if (!parts.length) {
+      return [];
+    }
+    return parts
+      .map((p) => {
+        const trimmed = p.trim();
+        const opt = this.languages?.find(
+          (l) =>
+            (l?.name && String(l.name).toLowerCase() === trimmed.toLowerCase()) ||
+            (l?.value && String(l.value).toLowerCase() === trimmed.toLowerCase())
+        );
+        return opt?.value ?? trimmed.toLowerCase();
+      })
+      .filter(Boolean);
+  }
+  formatLanguageForApi(value: any): string {
+    if (!value) {
+      return '';
+    }
+    if (Array.isArray(value)) {
+      return value
+        .map((v) => {
+          const opt = this.languages?.find((l) => l?.value === v);
+          return opt?.name ?? (typeof v === 'string' ? v : String(v));
+        })
+        .filter(Boolean)
+        .join(',');
+    }
+    return this.normalizeDropdownValue(value) ?? '';
   }
   private calculateMaxDob(): Date {
     const today = new Date();

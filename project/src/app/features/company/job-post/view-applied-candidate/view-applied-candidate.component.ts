@@ -236,11 +236,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   userExistsData: any = null;
   updateUserFlag: boolean = false;
   selectedCountryDetail: any = null;
+  phoneCountryName: string = '';
+  phoneFromResume: boolean = false;
   isPhoneVerified: boolean = false;
   verifiedPhoneNumber: string = '';
   verifiedCountryDetail: any = null;
   rescheduleBotPopup: boolean = false;
   rescheduleCodingTestPopup: boolean = false;
+  showReasonForCancelPopup: boolean = false;
+  reasonForCancel: string = '';
+  isInvalidCancelReason: boolean = true;
+  interviewDataToCancel: any;
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
   locationFilterList: any = []
@@ -686,6 +692,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.candidateService.parseResume(this.file, jobDescription, requiredSkills, jobLocation).subscribe({
       next: (res: any) => {
         this.parserDetails = res;
+        this.reconcileMatchAnalysisWithExtractedSkills(this.parserDetails);
         this.loginData.userDetail ||= {};
         this.loginData.userDetail.userProfileID = 0;
         const parsedEmail = res?.basicDetails?.email;
@@ -738,9 +745,51 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.duplicateEmailFound = false;
     this.phoneCountryCodeSet = false;
     this.stablePhoneCountryCode = '+91';
+    this.phoneCountryName = '';
+    this.phoneFromResume = false;
     this.createInitialForms();
     this.setPageOneValuesFromParser();
     this.waitForFormDataAndOpenModal();
+  }
+  private reconcileMatchAnalysisWithExtractedSkills(parserResult: any): void {
+    if (!parserResult?.matchAnalysis || !Array.isArray(parserResult.skills)) return;
+    const extractedNames: string[] = parserResult.skills
+      .map((s: any) => (s.skill || s.skillName || '').toLowerCase().trim())
+      .filter(Boolean);
+    if (!Array.isArray(parserResult.matchAnalysis.missingSkills)) return;
+    const stillMissing: string[] = [];
+    const nowMatching: string[] = [];
+    for (const skill of parserResult.matchAnalysis.missingSkills) {
+      const normalized = (skill ?? '').toLowerCase().trim();
+      const isPresent = extractedNames.some(extracted =>
+        extracted === normalized ||
+        (normalized.length > 2 && extracted.includes(normalized))
+      );
+      if (isPresent) {
+        nowMatching.push(skill);
+      } else {
+        stillMissing.push(skill);
+      }
+    }
+    parserResult.matchAnalysis.missingSkills = stillMissing;
+    if (nowMatching.length > 0 && Array.isArray(parserResult.matchAnalysis.matchingSkills)) {
+      const existingNorm = new Set<string>(
+        parserResult.matchAnalysis.matchingSkills.map((s: string) => (s ?? '').toLowerCase().trim())
+      );
+      for (const skill of nowMatching) {
+        if (!existingNorm.has((skill ?? '').toLowerCase().trim())) {
+          parserResult.matchAnalysis.matchingSkills.push(skill);
+        }
+      }
+    }
+    if (nowMatching.length > 0 && Array.isArray(parserResult.matchAnalysis.matchingSkills)) {
+      const totalSkills = parserResult.matchAnalysis.matchingSkills.length + parserResult.matchAnalysis.missingSkills.length;
+      if (totalSkills > 0) {
+        parserResult.matchAnalysis.skillMatchPercentage = Math.round(
+          (parserResult.matchAnalysis.matchingSkills.length / totalSkills) * 100
+        );
+      }
+    }
   }
   private showError(detail: string) {
     this.toastService.add({
@@ -869,6 +918,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (!e || !e.number) {
       this.isVerified = '';
       this.isMobileValid = false;
+      if (e?.countryCode && e.countryCode !== this.stablePhoneCountryCode) {
+        this.stablePhoneCountryCode = e.countryCode;
+      }
       this.candidateFormGroup?.get('mobile')?.setValue('');
       this.candidateFormGroup?.get('mobileISDCode')?.setValue('');
       return;
@@ -876,16 +928,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (!e.validNumber) {
       this.isVerified = '';
     }
-    setTimeout(() => {
-      this.changedCountryCode = e.countryCode;
-    }, 0);
+    if (e.countryCode && e.countryCode !== this.stablePhoneCountryCode) {
+      this.stablePhoneCountryCode = e.countryCode;
+    }
+    this.changedCountryCode = e.countryCode;
+    const emittedName = e.countryName;
+    this.phoneCountryName = typeof emittedName === 'string'
+      ? emittedName
+      : (emittedName?.common ?? '');
     let cleanedNumber = e.number.replace(/\D/g, '');
     if (cleanedNumber.length > 10) {
       cleanedNumber = cleanedNumber.slice(-10);
     }
     this.candidateFormGroup?.get('mobile')?.setValue(cleanedNumber);
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
-    this.isMobileValid = e.validNumber;
+    const digits = cleanedNumber;
+    this.isMobileValid = e.countryCode === '+971'
+      ? (digits.length === 9 || (digits.length === 10 && digits.startsWith('0')))
+      : digits.length === 10;
     const countryObj = this.masterData?.countries?.find(c => c.isdCode === e.countryCode);
     if (countryObj) {
       this.selectedCountry = countryObj?.isdCode;
@@ -1002,9 +1062,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const countryNameLower = (b.countryName ?? '').toLowerCase().trim();
     const stateNameLower = (b.stateName ?? '').toLowerCase().trim();
     const cityNameLower = (b.cityName ?? '').toLowerCase().trim();
-    const countryID = this.masterData?.countries
-      ?.find(c => (c.countryName ?? '').toLowerCase().includes(countryNameLower))
-      ?.countryID;
+    const countryID = countryNameLower
+      ? this.masterData?.countries
+          ?.find(c => (c.countryName ?? '').toLowerCase().includes(countryNameLower))
+          ?.countryID
+      : undefined;
     if (countryID) {
       const countryObj = this.masterData?.countries?.find(c => c.countryID === countryID);
       this.selectedCountry = countryObj?.isdCode || '';
@@ -1052,21 +1114,54 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       : b.overallExperience ?? 0;
     let mobileNumber = b.Mobile || '';
     let mobileISDCode = '+91';
-    if (mobileNumber) {
-      const phoneData = this.parsePhoneNumber(mobileNumber);
-      if (phoneData) {
-        const validatedData = this.validateNumberAgainstCountries(phoneData.number);
-        if (validatedData) {
-          mobileNumber = validatedData.number;
-          mobileISDCode = validatedData.countryCode;
-          this.stablePhoneCountryCode = validatedData.countryCode;
-          this.changedCountryCode = validatedData.countryCode;
-          this.selectedCountry = validatedData.countryCode.replace('+', '');
-          this.candidateFormGroup.patchValue({
-            mobileISDCode: validatedData.countryCode
-          });
-        }
+
+    const effectiveCountryID: number | null | undefined = (() => {
+      if (countryNameLower && countryID) return countryID;
+      if (stateID && this.masterData?.states) {
+        const resolvedState = this.masterData.states.find((s: any) => s.stateID === stateID);
+        if (resolvedState?.countryID) return resolvedState.countryID;
       }
+      return countryID ?? null;
+    })();
+
+    const resumeCountryObj = (effectiveCountryID && this.masterData?.countries)
+      ? (this.masterData.countries.find((c: any) => c.countryID === effectiveCountryID) ?? null)
+      : null;
+    const resumeCountryName: string = resumeCountryObj?.countryName ?? '';
+    const resumeCountryIsdCode: string | null = (() => {
+      if (!resumeCountryObj?.isdCode) return null;
+      const raw = String(resumeCountryObj.isdCode).trim();
+      return raw.startsWith('+') ? raw : `+${raw}`;
+    })();
+
+    if (mobileNumber) {
+      let localNumber: string;
+      if (mobileNumber.trim().startsWith('+')) {
+        const parsed = this.parsePhoneNumber(mobileNumber);
+        localNumber = parsed ? parsed.number : mobileNumber.replace(/[^0-9]/g, '');
+      } else {
+        localNumber = mobileNumber.replace(/[^0-9]/g, '');
+      }
+      if (resumeCountryIsdCode) {
+        mobileNumber          = localNumber;
+        mobileISDCode         = resumeCountryIsdCode;
+        this.phoneCountryName = resumeCountryName;
+      } else {
+        const phoneData = this.parsePhoneNumber(localNumber);
+        if (phoneData) {
+          mobileNumber  = phoneData.number;
+          mobileISDCode = phoneData.countryCode;
+        } else {
+          mobileNumber  = localNumber;
+        }
+        this.phoneCountryName = '';
+      }
+
+      this.stablePhoneCountryCode = mobileISDCode;
+      this.changedCountryCode     = mobileISDCode;
+      this.selectedCountry        = mobileISDCode.replace('+', '');
+      this.candidateFormGroup.patchValue({ mobileISDCode });
+      this.phoneFromResume = true;
     }
     if (!this.candidateFormGroup) {
       this.createInitialForms();
@@ -1137,7 +1232,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const parsedSkills = p.skills || [];
     for (let i = 0; i < parsedSkills.length; i++) {
       const skillObj = parsedSkills[ i ];
-      const skillName = (skillObj.skill ?? '').trim();
+      const skillName = (skillObj.skill || skillObj.skillName || '').trim();
       if (!skillName) continue;
       const fg = this.createKeySkillFormArray();
       const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
@@ -1493,7 +1588,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (this.candidateFormGroup.get('email')?.invalid && this.candidateFormGroup.get('email')?.touched) {
       missingFields.push('Email Address');
     }
-    if (this.candidateFormGroup.get('mobile')?.invalid && this.candidateFormGroup.get('mobile')?.touched) {
+    if (this.candidateFormGroup.get('mobile')?.value && !this.isMobileValid) {
+      missingFields.push('Mobile Number (UAE: 9 digits or 10 starting with 0; other countries: 10 digits)');
+    } else if (this.candidateFormGroup.get('mobile')?.invalid && this.candidateFormGroup.get('mobile')?.touched) {
       missingFields.push('Mobile Number');
     }
     if (this.candidateFormGroup.get('locationID')?.invalid && this.candidateFormGroup.get('locationID')?.touched) {
@@ -2887,6 +2984,108 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const queryString = queryParams.join('&');
     this.router.navigateByUrl(`company/view-interview/${data.interviewScheduleID}?${queryString}`);
   }
+  canRescheduleInterview(data: any): boolean {
+    if (!data?.interviewScheduleID) return false;
+    if (!data?.isSpecialRound && (data.interviewType === 1 || data.interviewType === 4 || data.interviewType === 5)) return false;
+    const status = (data?.status || '').toString();
+    const statusLower = status.toLowerCase();
+    const rescheduleCount = data?.resheduleCount ?? data?.rescheduleCount ?? 0;
+    if (rescheduleCount >= 2) return false;
+    if (status === 'Rejected' || status === 'Failed' || status === 'InterviewCompleted' || status === 'Rescheduled') return false;
+    if (status === 'DecisionPending' || status === 'Shortlisted') return false;
+    if (statusLower.startsWith('cancel')) return false;
+    if (status === 'FinalReview' || status === 'OnHold') return false;
+    return true;
+  }
+  canCancelInterview(data: any): boolean {
+    if (!data?.interviewScheduleID) return false;
+    if (!data?.isSpecialRound && (data.interviewType === 1 || data.interviewType === 4 || data.interviewType === 5)) return false;
+    const status = (data?.status || '').toString();
+    const statusLower = status.toLowerCase();
+    if (status === 'Rejected' || status === 'Failed' || status === 'InterviewCompleted' || status === 'Rescheduled') return false;
+    if (status === 'DecisionPending' || status === 'Shortlisted') return false;
+    if (statusLower.startsWith('cancel')) return false;
+    if (status === 'FeedbackPending' || status === 'FinalReview' || status === 'OnHold') return false;
+    return true;
+  }
+  onCancelInterview(data: any) {
+    if (!this.canCancelInterview(data)) return;
+    this.interviewDataToCancel = data;
+    this.showReasonForCancelPopup = true;
+  }
+  validateReasonForCancelInput() {
+    this.isInvalidCancelReason = !this.reasonForCancel.trim();
+  }
+  closesReasonForCancelPopup() {
+    this.showReasonForCancelPopup = false;
+  }
+  addReasonForCancelAndSubmit() {
+    if (!this.interviewDataToCancel) return;
+    this.loader.showLoading();
+    const jobPostID = this.jobId || this.jobData?.jobPostID;
+    const payload = {
+      interviewScheduleID: this.interviewDataToCancel.interviewScheduleID,
+      userID: this.loginData.userID,
+      candidateUserID: this.interviewDataToCancel.userID,
+      interviewerUserID: this.interviewDataToCancel.interviewerID ?? 0,
+      jobPostID: jobPostID,
+      CancellationReason: this.reasonForCancel
+    } as any;
+    this.cs.cancelinterviewbycandidate(payload).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.loader.hideLoading();
+          this.showReasonForCancelPopup = false;
+          this.reasonForCancel = '';
+          this.isInvalidCancelReason = true;
+          const cancelledStatus = res.data?.status || 'CancelledByCompany';
+          const idx = this.candidateList.findIndex(
+            (c: any) => c.interviewScheduleID === this.interviewDataToCancel.interviewScheduleID
+          );
+          if (idx !== -1) {
+            this.candidateList[idx].status = cancelledStatus;
+            this.candidateList = [ ...this.candidateList ];
+            this.cd.detectChanges();
+          }
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success - Cancel Interview',
+            detail: 'Interview cancelled successfully!'
+          });
+          this.filterForm.patchValue({ pageOffSet: 1 }, { emitEvent: false });
+          setTimeout(() => this.fetchAllCandidate(), 100);
+        }
+      },
+      error: (err: any) => {
+        this.loader.hideLoading();
+        this.showReasonForCancelPopup = false;
+        this.reasonForCancel = '';
+        this.isInvalidCancelReason = true;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Cancel Interview',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    });
+  }
+  rescheduleInterviewSlotSelection(data: any) {
+    if (!this.canRescheduleInterview(data)) return;
+    const jobPostID = this.jobId || this.jobData?.jobPostID;
+    const jobPostCode = this.jobData?.jobPostCode;
+    const scheduleRound = data?.isSpecialRound ? 'special' : 'manual';
+    this.router.navigate([ '/company/jobs/schedule-interview-tzv02' ], {
+      queryParams: {
+        userID: data.userID,
+        jobId: jobPostID,
+        jobPostCode: jobPostCode,
+        interviewScheduleID: data.interviewScheduleID,
+        scheduleRound,
+        currentRound: data.currentRound,
+        totalRounds: data.currentRound ?? data.totalRounds
+      }
+    });
+  }
   redirectToScheduler() {
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
     const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
@@ -4026,7 +4225,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.manualScheduleData.currentDesignation = data?.currentDesignation || data?.employments?.[ 0 ]?.jobTitle || null;
     this.manualScheduleData.currentRound = data.currentRound;
     if (mode === 'Push to next round') {
-      if ([ 'rejected', 'notshortlisted' ].includes(data.status.toLowerCase())) {
+      const allowedStatuses = [ 'rejected', 'notshortlisted' ];
+      const telephonicActionOrRejected = this.isTelephonicInterview(data) && [ 'actionneeded', 'rejected' ].includes((data?.status || '').toLowerCase());
+      const canPush = allowedStatuses.includes((data?.status || '').toLowerCase()) || telephonicActionOrRejected;
+      if (canPush) {
         if (data.currentRound === data.totalRounds) {
           this.toastService.add({
             severity: 'error',
@@ -4244,13 +4446,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const isBot = interviewTypeName?.toLowerCase().includes('bot');
     const isCodingTest = interviewTypeName?.toLowerCase().includes('coding test');
     const isJobClosed = this.jobData?.status?.toUpperCase() === 'CLOSED';
+    const isTelephonic = this.isTelephonicInterview(data);
+    const statusLower = data?.status?.toLowerCase() || '';
+    const pushAllowedForRejectedOrNotShortlisted = [ 'rejected', 'notshortlisted' ].includes(statusLower);
+    const pushAllowedForTelephonicActionOrRejected = isTelephonic && [ 'actionneeded', 'rejected' ].includes(statusLower);
+    const pushToNextRoundEnabled = (pushAllowedForRejectedOrNotShortlisted || pushAllowedForTelephonicActionOrRejected) && !isJobClosed;
     const menuItems = [
       {
         label: 'Push to next round',
         command: () => {
           this.onActionClick('Push to next round', data);
         },
-        disabled: ![ 'rejected', 'notshortlisted' ].includes(data?.status?.toLowerCase()) || isJobClosed,
+        disabled: !pushToNextRoundEnabled,
       },
       {
         label: 'Special Round',
@@ -4581,7 +4788,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
     }
-    return candidateValid && hasValidSkills && allSkillsValid && hasAtLeastOneValidSkill;
+    return candidateValid && hasValidSkills && allSkillsValid && hasAtLeastOneValidSkill && this.isMobileValid;
   }
   get defaultPhoneCountryCode(): string {
     return this.stablePhoneCountryCode;
@@ -4599,10 +4806,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (this.selectedCountryDetail && this.selectedCountryDetail.name) {
       return this.selectedCountryDetail.name;
     }
-    return '';
+    return this.phoneCountryName;
   }
   isCurrentCountryCanada(): boolean {
-    return this.selectedCountryDetail?.name === 'Canada' || this.changedCountryCode === '+1';
+    if (this.selectedCountryDetail?.name === 'Canada') return true;
+    const name = this.phoneCountryName.toLowerCase();
+    return name === 'canada' || name.includes('canada');
   }
   getStableCountryCode(): string {
     return this.stablePhoneCountryCode;
@@ -4670,37 +4879,42 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
   private parsePhoneNumber(mobileNumber: string): { countryCode: string; number: string } | null {
     if (!mobileNumber) return null;
-    const plusFormatDigits = mobileNumber.startsWith('+')
-      ? mobileNumber.slice(1).replace(/[^0-9]/g, '')
-      : '';
-    if (plusFormatDigits) {
-      const dialCodeCandidates = [ '971', '91', '1' ];
-      for (const dialCode of dialCodeCandidates) {
-        if (plusFormatDigits.startsWith(dialCode)) {
-          const remainingNumber = plusFormatDigits.substring(dialCode.length);
-          if (remainingNumber.length > 0) {
-            return { countryCode: `+${dialCode}`, number: remainingNumber };
+
+    if (mobileNumber.startsWith('+')) {
+      const dashMatch = mobileNumber.match(/^\+(\d+)-(.+)$/);
+      if (dashMatch) {
+        return { countryCode: `+${dashMatch[1]}`, number: dashMatch[2].replace(/[^0-9]/g, '') };
+      }
+
+      const spaceMatch = mobileNumber.match(/^\+(\d+)\s+(.+)$/);
+      if (spaceMatch) {
+        return { countryCode: `+${spaceMatch[1]}`, number: spaceMatch[2].replace(/[^0-9]/g, '') };
+      }
+
+      const digitsAfterPlus = mobileNumber.slice(1).replace(/[^0-9]/g, '');
+      if (this.masterData?.countries) {
+        const knownCodes: string[] = [];
+        for (const c of this.masterData.countries) {
+          if (c.isdCode) {
+            const code = String(c.isdCode).trim().replace(/^\+/, '');
+            if (code && !knownCodes.includes(code)) knownCodes.push(code);
+          }
+        }
+        knownCodes.sort((a, b) => b.length - a.length);
+        for (const code of knownCodes) {
+          if (digitsAfterPlus.startsWith(code)) {
+            const remaining = digitsAfterPlus.substring(code.length);
+            if (remaining.length >= 4) {
+              return { countryCode: `+${code}`, number: remaining };
+            }
           }
         }
       }
-    }
-    const match = mobileNumber.match(/^\+(\d+)-(.+)$/);
-    if (match) {
-      const countryCode = `+${match[ 1 ]}`;
-      const number = match[ 2 ].replace(/[^0-9]/g, '');
-      return { countryCode, number };
-    }
-    const spaceMatch = mobileNumber.match(/^\+(\d+)\s+(.+)$/);
-    if (spaceMatch) {
-      const countryCode = `+${spaceMatch[ 1 ]}`;
-      const number = spaceMatch[ 2 ].replace(/[^0-9]/g, '');
-      return { countryCode, number };
-    }
-    const noSeparatorMatch = mobileNumber.match(/^\+(\d{1,3})(.+)$/);
-    if (noSeparatorMatch) {
-      const countryCode = `+${noSeparatorMatch[ 1 ]}`;
-      const number = noSeparatorMatch[ 2 ].replace(/[^0-9]/g, '');
-      return { countryCode, number };
+
+      const noSepFallback = mobileNumber.match(/^\+(\d{1,3})(.+)$/);
+      if (noSepFallback) {
+        return { countryCode: `+${noSepFallback[1]}`, number: noSepFallback[2].replace(/[^0-9]/g, '') };
+      }
     }
     const numberOnly = mobileNumber.replace(/[^0-9]/g, '');
     if (numberOnly.length === 12 && numberOnly.startsWith('91')) {
@@ -4718,7 +4932,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       const number = numberOnly.substring(1);
       return { countryCode, number };
     }
+    if (numberOnly.length === 9) {
+      return { countryCode: '+971', number: numberOnly };
+    }
     if (numberOnly.length === 10) {
+      if (numberOnly.startsWith('0')) {
+        return { countryCode: '+971', number: numberOnly.substring(1) };
+      }
       if (/^[6-9]/.test(numberOnly)) {
         const countryCode = '+91';
         return { countryCode, number: numberOnly };

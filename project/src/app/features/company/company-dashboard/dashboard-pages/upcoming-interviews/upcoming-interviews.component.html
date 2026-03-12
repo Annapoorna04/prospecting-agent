@@ -45,7 +45,8 @@
                                         <ng-template #initialsAvatar>
                                             <div 
                                                 class="avatar-initials"
-                                                [ngStyle]="{'background-color': getAvatarColor(interviewer)}">
+                                                [ngStyle]="{'background-color': getAvatarColor(interviewer)}"
+                                                translate="no">
                                                 {{ getInitials(interviewer) }}
                                             </div>
                                         </ng-template>

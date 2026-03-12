@@ -663,6 +663,67 @@
       window.addEventListener('popstate', handleNavigation);
     })();
   </script>
+  <!-- Number Protection: Keep numbers in Western numerals (0-9), never translate -->
+  <script>
+    (function () {
+      var ARABIC_INDIC = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+      var EASTERN_ARABIC = '\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9';
+      var WESTERN = '0123456789';
+      function toWestern(str) {
+        if (!str || typeof str !== 'string') return str;
+        var out = '';
+        for (var i = 0; i < str.length; i++) {
+          var c = str[i];
+          var ai = ARABIC_INDIC.indexOf(c);
+          var ea = EASTERN_ARABIC.indexOf(c);
+          if (ai !== -1) out += WESTERN[ai];
+          else if (ea !== -1) out += WESTERN[ea];
+          else out += c;
+        }
+        return out;
+      }
+      function restoreNumbersInNode(node) {
+        if (node.nodeType === 3) {
+          var text = node.textContent;
+          var fixed = toWestern(text);
+          if (fixed !== text) node.textContent = fixed;
+          return;
+        }
+        if (node.nodeType === 1 && node.childNodes) {
+          for (var i = 0; i < node.childNodes.length; i++) {
+            restoreNumbersInNode(node.childNodes[i]);
+          }
+        }
+      }
+      function restoreNumbersInDocument() {
+        var root = document.querySelector('app-root') || document.body;
+        if (root) restoreNumbersInNode(root);
+      }
+      function runNumberProtection() {
+        restoreNumbersInDocument();
+      }
+      window.addEventListener('translationContentVisible', runNumberProtection);
+      var debounceTimer = null;
+      function debouncedRun() {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function () {
+          debounceTimer = null;
+          runNumberProtection();
+        }, 150);
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          setTimeout(runNumberProtection, 500);
+          var mo = new MutationObserver(debouncedRun);
+          mo.observe(document.body, { childList: true, subtree: true });
+        });
+      } else {
+        setTimeout(runNumberProtection, 500);
+        var mo = new MutationObserver(debouncedRun);
+        if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+      }
+    })();
+  </script>
 </body>
 
 </html>
