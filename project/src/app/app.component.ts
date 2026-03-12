@@ -45,6 +45,8 @@ export class AppComponent implements OnInit, AfterViewInit {
   companyyCode: string = '';
   isSufficientCreditJobModal = false;
   message$: Observable<any> = new Observable();
+  
+  showChatbotWidget = false;
  
   constructor(
     private router: Router,
@@ -66,7 +68,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     }
   }
  
-  /** Load Google Translate script after our widget container exists so the dropdown initializes. */
+
   private loadGoogleTranslateScript(): void {
     if ((window as any).__hiperbrainsTranslateScriptLoaded) return;
     (window as any).__hiperbrainsTranslateScriptLoaded = true;
@@ -137,8 +139,10 @@ export class AppComponent implements OnInit, AfterViewInit {
       }
     });
  
+    this.updateChatbotVisibility();
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationEnd) {
+        this.updateChatbotVisibility();
         // Immediately redirect if we ended up on 404 during post-login flow
         if (event.url === '/404' || event.urlAfterRedirects === '/404') {
           const postLoginNavigation = sessionStorage.getItem('postLoginNavigation');
@@ -386,6 +390,15 @@ export class AppComponent implements OnInit, AfterViewInit {
       }
     }
   }
+  private updateChatbotVisibility(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      this.showChatbotWidget = false;
+      return;
+    }
+    const data = this.userService.getLoginData() as any;
+    this.showChatbotWidget = !!(data && data.token);
+  }
+
   private navigateTo(url: string) {
     const urlTree: UrlTree = this.router.parseUrl(url);
     this.router.navigateByUrl(urlTree);
