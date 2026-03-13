@@ -764,8 +764,49 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     if (!utcDate || isNaN(utcDate.getTime())) {
       return utcDate;
     }
-    const offsetMinutes = this.parseUtcOffsetMinutes();
+    const offsetMinutes = this.getEffectiveOffsetMinutesForDate(utcDate);
     return new Date(utcDate.getTime() + offsetMinutes * 60 * 1000);
+  }
+
+  private getEffectiveOffsetMinutesForDate(utcDate: Date): number {
+    const baseOffset = this.parseUtcOffsetMinutes();
+    const timeZoneName = (this.userTimezone?.timeZoneName || '').toLowerCase();
+
+    if (!utcDate || isNaN(utcDate.getTime())) {
+      return baseOffset;
+    }
+
+    const usesUsCentralDst =
+      timeZoneName.includes('central') &&
+      (timeZoneName.includes('standard') || timeZoneName.includes('daylight') || timeZoneName.includes('time'));
+
+    if (!usesUsCentralDst) {
+      return baseOffset;
+    }
+
+    if (this.isDateInUsDst(utcDate, baseOffset)) {
+      return baseOffset + 60;
+    }
+
+    return baseOffset;
+  }
+
+  private isDateInUsDst(utcDate: Date, baseOffsetMinutes: number): boolean {
+    const localApprox = new Date(utcDate.getTime() + baseOffsetMinutes * 60 * 1000);
+    const year = localApprox.getUTCFullYear();
+
+    const dstStart = this.getNthWeekdayOfMonthUtc(year, 2, 0, 2);
+    const dstEnd = this.getNthWeekdayOfMonthUtc(year, 10, 0, 1);
+
+    return localApprox >= dstStart && localApprox < dstEnd;
+  }
+
+  private getNthWeekdayOfMonthUtc(year: number, month: number, weekday: number, nth: number): Date {
+    const firstOfMonth = new Date(Date.UTC(year, month, 1));
+    const firstWeekday = firstOfMonth.getUTCDay();
+    const dayOffset = (7 + weekday - firstWeekday) % 7;
+    const day = 1 + dayOffset + (nth - 1) * 7;
+    return new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
   }
 
   private getCurrentTimeInUserTimezone(): Date {
