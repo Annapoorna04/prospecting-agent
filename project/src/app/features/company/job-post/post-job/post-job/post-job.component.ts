@@ -755,20 +755,73 @@ export class PostJobComponent implements OnInit {
                 );
             }
               if (jobInterviewRounds.interviewType === 1 && jobInterviewRounds.jobPostBotInterviewRoundSkillDetails?.length) {
-                let requiredSum = 0;
-                let desiredSum = 0;
-                jobInterviewRounds.jobPostBotInterviewRoundSkillDetails.forEach((s: any) => {
-                  const q = (Number(s.beginner) || 0) + (Number(s.intermediate) || 0) + (Number(s.expert) || 0);
-                  const isRequired = s.isRequired === true || s.isRequired === 'isRequired' || s.IsRequired === true;
-                  if (isRequired) {
-                    requiredSum += q;
-                  } else {
-                    desiredSum += q;
-                  }
-                });
-                jobInterviewRounds.requiredSkillsQuestions = requiredSum;
-                jobInterviewRounds.desiredSkillsQuestions = desiredSum;
+                const hasStored = jobInterviewRounds.requiredSkillsQuestions != null && jobInterviewRounds.desiredSkillsQuestions != null;
+                if (!hasStored) {
+                  let requiredSum = 0;
+                  let desiredSum = 0;
+                  jobInterviewRounds.jobPostBotInterviewRoundSkillDetails.forEach((s: any) => {
+                    const q = (Number(s.beginner) || 0) + (Number(s.intermediate) || 0) + (Number(s.expert) || 0);
+                    const isRequired = s.isRequired === true || s.isRequired === 'isRequired' || s.IsRequired === true;
+                    if (isRequired) {
+                      requiredSum += q;
+                    } else {
+                      desiredSum += q;
+                    }
+                  });
+                  jobInterviewRounds.requiredSkillsQuestions = requiredSum;
+                  jobInterviewRounds.desiredSkillsQuestions = desiredSum;
+                }
               }
+          });
+
+          this.jobInterviewRounds.forEach((round: any) => {
+            if (round?.interviewType !== 1 || !round?.jobPostBotInterviewRoundSkillDetails?.length) {
+              return;
+            }
+            const storedRequired = round.requiredSkillsQuestions ?? round.RequiredSkillsQuestions;
+            const storedDesired = round.desiredSkillsQuestions ?? round.DesiredSkillsQuestions;
+            if (storedRequired != null && storedDesired != null && (Number(storedRequired) + Number(storedDesired)) > 0) {
+              round.requiredSkillsQuestions = Number(storedRequired);
+              round.desiredSkillsQuestions = Number(storedDesired);
+              round.jobPostBotInterviewRoundSkillDetails.forEach((s: any) => {
+                const sid = s.skillID ?? s.SkillID;
+                if (sid == null) return;
+                const reqInd = this.reqSkillSelectionList.findIndex((x: any) => this.skillIdsMatch(x.skillID, sid));
+                s.isRequired = reqInd !== -1;
+              });
+              return;
+            }
+            round.jobPostBotInterviewRoundSkillDetails.forEach((s: any) => {
+              const sid = s.skillID ?? s.SkillID;
+              if (sid == null) return;
+              const reqInd = this.reqSkillSelectionList.findIndex((x: any) => this.skillIdsMatch(x.skillID, sid));
+              s.isRequired = reqInd !== -1;
+            });
+            let requiredSum = 0;
+            let desiredSum = 0;
+            round.jobPostBotInterviewRoundSkillDetails.forEach((s: any) => {
+              const q = (Number(s.beginner) || 0) + (Number(s.intermediate) || 0) + (Number(s.expert) || 0);
+              if (s.isRequired === true || s.isRequired === 'isRequired' || s.IsRequired === true) {
+                requiredSum += q;
+              } else {
+                desiredSum += q;
+              }
+            });
+            const totalFromDetails = requiredSum + desiredSum;
+            const roundTotal = round?.botInterviewTotalQuestion ?? round?.totalQuestions ?? round?.BotInterviewTotalQuestion ?? round?.TotalQuestions ?? 0;
+            if (totalFromDetails === 0 && Number(roundTotal) > 0) {
+              const reqCount = round.jobPostBotInterviewRoundSkillDetails.filter(
+                (s: any) => s.isRequired === true || s.isRequired === 'isRequired' || s.IsRequired === true
+              ).length;
+              const desCount = round.jobPostBotInterviewRoundSkillDetails.length - reqCount;
+              const totalCount = reqCount + desCount;
+              if (totalCount > 0) {
+                requiredSum = Math.round((reqCount / totalCount) * Number(roundTotal));
+                desiredSum = Number(roundTotal) - requiredSum;
+              }
+            }
+            round.requiredSkillsQuestions = requiredSum;
+            round.desiredSkillsQuestions = desiredSum;
           });
           
           this.jobInterviewRounds.forEach((round: any) => {

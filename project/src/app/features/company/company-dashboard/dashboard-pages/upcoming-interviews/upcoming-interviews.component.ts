@@ -120,14 +120,14 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     const userID = this.selectedUser?.userID || loginData?.userID;
 
     if (companyID) {
-      const today = new Date();
-      const minDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
-      const minDateString = minDate.toISOString();
-      const maxDate = new Date(today);
-      maxDate.setMonth(today.getMonth() + 1);
-      maxDate.setDate(maxDate.getDate() - 1);
-      maxDate.setHours(23, 59, 59, 999);
-      const maxDateString = maxDate.toISOString();
+      const todayUtc = new Date();
+      const minDateUtc = new Date(Date.UTC(
+        todayUtc.getUTCFullYear(),
+        todayUtc.getUTCMonth(),
+        todayUtc.getUTCDate(),
+        0, 0, 0, 0
+      ));
+      const minDateString = minDateUtc.toISOString();
 
       const payload = {
         IsSpecialRound: false,
@@ -764,8 +764,49 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     if (!utcDate || isNaN(utcDate.getTime())) {
       return utcDate;
     }
-    const offsetMinutes = this.parseUtcOffsetMinutes();
+    const offsetMinutes = this.getEffectiveOffsetMinutesForDate(utcDate);
     return new Date(utcDate.getTime() + offsetMinutes * 60 * 1000);
+  }
+
+  private getEffectiveOffsetMinutesForDate(utcDate: Date): number {
+    const baseOffset = this.parseUtcOffsetMinutes();
+    const timeZoneName = (this.userTimezone?.timeZoneName || '').toLowerCase();
+
+    if (!utcDate || isNaN(utcDate.getTime())) {
+      return baseOffset;
+    }
+
+    const usesUsCentralDst =
+      timeZoneName.includes('central') &&
+      (timeZoneName.includes('standard') || timeZoneName.includes('daylight') || timeZoneName.includes('time'));
+
+    if (!usesUsCentralDst) {
+      return baseOffset;
+    }
+
+    if (this.isDateInUsDst(utcDate, baseOffset)) {
+      return baseOffset + 60;
+    }
+
+    return baseOffset;
+  }
+
+  private isDateInUsDst(utcDate: Date, baseOffsetMinutes: number): boolean {
+    const localApprox = new Date(utcDate.getTime() + baseOffsetMinutes * 60 * 1000);
+    const year = localApprox.getUTCFullYear();
+
+    const dstStart = this.getNthWeekdayOfMonthUtc(year, 2, 0, 2);
+    const dstEnd = this.getNthWeekdayOfMonthUtc(year, 10, 0, 1);
+
+    return localApprox >= dstStart && localApprox < dstEnd;
+  }
+
+  private getNthWeekdayOfMonthUtc(year: number, month: number, weekday: number, nth: number): Date {
+    const firstOfMonth = new Date(Date.UTC(year, month, 1));
+    const firstWeekday = firstOfMonth.getUTCDay();
+    const dayOffset = (7 + weekday - firstWeekday) % 7;
+    const day = 1 + dayOffset + (nth - 1) * 7;
+    return new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
   }
 
   private getCurrentTimeInUserTimezone(): Date {
@@ -787,7 +828,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     const dateStr = interview.inteviewDate;
     const timeStr = interview.startTime;
     let hour = 0, minute = 0;
-    
+
     if (timeStr && (timeStr.includes('AM') || timeStr.includes('PM'))) {
       const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
       if (match) {
@@ -804,10 +845,10 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
         minute = parseInt(match[2], 10);
       }
     }
-    
-    const date = new Date(dateStr);
-    date.setHours(hour, minute, 0, 0);
-    return date;
+
+    const dateUtc = new Date(dateStr);
+    dateUtc.setUTCHours(hour, minute, 0, 0);
+    return dateUtc;
   }
 
   private sortInterviewsByDateTime(interviews: any[]): any[] {
