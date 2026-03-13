@@ -120,14 +120,14 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     const userID = this.selectedUser?.userID || loginData?.userID;
 
     if (companyID) {
-      const today = new Date();
-      const minDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
-      const minDateString = minDate.toISOString();
-      const maxDate = new Date(today);
-      maxDate.setMonth(today.getMonth() + 1);
-      maxDate.setDate(maxDate.getDate() - 1);
-      maxDate.setHours(23, 59, 59, 999);
-      const maxDateString = maxDate.toISOString();
+      const todayUtc = new Date();
+      const minDateUtc = new Date(Date.UTC(
+        todayUtc.getUTCFullYear(),
+        todayUtc.getUTCMonth(),
+        todayUtc.getUTCDate(),
+        0, 0, 0, 0
+      ));
+      const minDateString = minDateUtc.toISOString();
 
       const payload = {
         IsSpecialRound: false,
@@ -787,7 +787,7 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
     const dateStr = interview.inteviewDate;
     const timeStr = interview.startTime;
     let hour = 0, minute = 0;
-    
+
     if (timeStr && (timeStr.includes('AM') || timeStr.includes('PM'))) {
       const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
       if (match) {
@@ -804,10 +804,10 @@ export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterView
         minute = parseInt(match[2], 10);
       }
     }
-    
-    const date = new Date(dateStr);
-    date.setHours(hour, minute, 0, 0);
-    return date;
+
+    const dateUtc = new Date(dateStr);
+    dateUtc.setUTCHours(hour, minute, 0, 0);
+    return dateUtc;
   }
 
   private sortInterviewsByDateTime(interviews: any[]): any[] {
