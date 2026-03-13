@@ -1,7 +1,7 @@
 .chatbot-container {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 70px; /* slightly lower so bottom aligns with footer line */
+  right: 36px;  /* moved slightly left from the edge */
   z-index: 9999;
   font-family: 'Poppins', sans-serif;
 }
@@ -12,7 +12,7 @@
   bottom: 80px;
   max-width: 260px;
   min-width: 200px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.9); /* slightly translucent */
   border-radius: 999px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   padding: 10px 16px;
@@ -30,6 +30,7 @@
   height: 60px;
   border-radius: 50%;
   background: var(--gradient, linear-gradient(98.26deg, #1db712 11.06%, #5bbf45 93.57%));
+  opacity: 0.85; /* make the green button more translucent */
   border: none;
   color: white;
   font-size: 24px;
@@ -90,7 +91,7 @@
   right: 0;
   width: 350px;
   height: 500px;
-  background: white;
+  background: rgba(255, 255, 255, 0.96); /* subtle translucency for panel */
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.15);
   display: flex;
@@ -105,6 +106,7 @@
   padding: 15px;
   display: flex;
   align-items: center;
+  opacity: 0.9; /* soften green header slightly */
   
   h3 {
     margin: 0;
